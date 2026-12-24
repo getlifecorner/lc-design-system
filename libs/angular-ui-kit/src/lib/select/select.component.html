@@ -165,7 +165,10 @@
                         aria-hidden="true"
                       />
                     }
-                    <span class="lc-select__option-label">{{ item.option.label }}</span>
+                    <span class="lc-select__option-label"
+                      >{{ item.option.label
+                      }}@if (item.option.description) {&ngsp;<span class="lc-select__option-desc">{{ item.option.description }}</span>}</span
+                    >
                     @if (isSelected(item.option) && !multiple()) {
                       <svg
                         class="lc-select__check"
@@ -222,7 +225,10 @@
                   aria-hidden="true"
                 />
               }
-              <span class="lc-select__option-label">{{ option.label }}</span>
+              <span class="lc-select__option-label"
+                >{{ option.label
+                }}@if (option.description) {&ngsp;<span class="lc-select__option-desc">{{ option.description }}</span>}</span
+              >
               @if (isSelected(option) && !multiple()) {
                 <svg
                   class="lc-select__check"

@@ -8,6 +8,7 @@ import {
   AssignmentComponent,
   type AssignmentItem,
   type AssignmentLabels,
+  type AssignmentPoolShows,
   type AssignmentSize,
   type AssignmentSlot,
   type AssignmentValue,
@@ -40,6 +41,7 @@ const SLOTS: AssignmentSlot[] = [
       [labels]="labels()"
       [size]="size()"
       [searchFrom]="searchFrom()"
+      [(poolShows)]="poolShows"
     >
       @if (action()) {
         <ng-template lcAssignmentAction let-slot let-item="item">
@@ -57,6 +59,7 @@ class HostComponent {
   readonly labels = signal<Partial<AssignmentLabels>>({});
   readonly size = signal<AssignmentSize>('md');
   readonly searchFrom = signal(10);
+  readonly poolShows = signal<AssignmentPoolShows>('free');
   readonly action = signal(false);
   readonly emitted: AssignmentValue[] = [];
   /** `true`: the page takes every change back. */
@@ -98,7 +101,11 @@ describe('AssignmentComponent', () => {
   const item = (key: string) => one(`[data-item-key="${key}"]`) as HTMLElement;
   const slot = (key: string) => one(`[data-slot-key="${key}"]`) as HTMLElement;
   const select = (key: string) => one('.lc-select', slot(key)) as HTMLElement;
+  /** What the select says, and what the place shows over it. */
   const shown = (key: string) => text(one('.lc-select__value', slot(key)));
+  const face = (key: string) => text(one('.lc-assignment__face', slot(key)));
+  const pool = () => all('.lc-assignment__item').map((el) => el.dataset['itemKey']);
+  const toggle = () => one('.lc-assignment__toggle button');
   const target = (key: string) => one('.lc-assignment__target', slot(key));
   const status = () => text(one('[role="status"]'));
   const key = (element: Element | null, name: string) => {
@@ -138,24 +145,29 @@ describe('AssignmentComponent', () => {
   describe('structure', () => {
     it('names the pool, the slots and every select, and describes them', () => {
       create((h) => h.value.set({ task: 'title' }));
-      const pool = one('.lc-assignment__pool') as HTMLElement;
-      expect(pool.getAttribute('role')).toBe('group');
-      expect(computedName(root, pool)).toBe('Columns');
-      expect(text(document.getElementById(pool.getAttribute('aria-describedby') ?? ''))).toBe('Drag an item onto a slot, or select an item and then a slot.');
+      const group = one('.lc-assignment__pool') as HTMLElement;
+      expect(group.getAttribute('role')).toBe('group');
+      expect(computedName(root, group)).toBe('Columns');
+      expect(text(document.getElementById(group.getAttribute('aria-describedby') ?? ''))).toBe('Select an item, then a slot, or drag it with the mouse.');
       expect(all('ul').map((list) => [list.getAttribute('role'), computedName(root, list)])).toEqual([
         ['list', 'Columns'],
         ['list', 'Fields'],
       ]);
       expect(select('task').getAttribute('aria-label')).toBe('Task');
       const ids = (select('task').getAttribute('aria-describedby') ?? '').split(' ');
-      expect(ids.map((id) => text(document.getElementById(id)))).toEqual(['Required', 'A short name']);
+      expect(ids.map((id) => text(document.getElementById(id)))).toEqual(['Order the raised beds', 'Required', 'A short name']);
       expect(select('person').hasAttribute('aria-describedby')).toBe(false);
     });
 
     it('names an item by label, sample and use count', () => {
-      create((h) => h.value.set({ task: 'title', person: 'title' }));
+      create((h) => {
+        h.value.set({ task: 'title', person: 'title', date: 'responsible' });
+        h.poolShows.set('all');
+      });
       expect(computedName(root, item('title'))).toBe('Title Order the raised beds, In use: 2');
       expect(text(one('.lc-assignment__count', item('title')))).toBe('2×');
+      expect(computedName(root, item('responsible'))).toBe('Responsible Ben Ito, In use: 1');
+      expect(one('.lc-assignment__count lc-icon', item('responsible'))).not.toBeNull();
       expect(one('.lc-assignment__count', item('due'))).toBeNull();
       expect(item('title').getAttribute('aria-pressed')).toBe('false');
     });
@@ -181,15 +193,36 @@ describe('AssignmentComponent', () => {
 
     it('renders the values with the first change detection, so they are in prerendered HTML', () => {
       create((h) => h.value.set({ task: 'title' }));
-      expect(shown('task')).toBe('Title · Order the raised beds');
+      expect(shown('task')).toBe('Title');
+      expect(face('task')).toBe('Title Order the raised beds');
     });
 
-    it('cuts a long sample in the options at 40 characters', async () => {
+    it('shows the item in its place without repeating it to assistive technology', () => {
+      create((h) => h.value.set({ task: 'title', project: 'due' }));
+      expect(all('.lc-assignment__face').map((el) => el.getAttribute('aria-hidden'))).toEqual(['true', 'true', 'true', 'true']);
+      expect(face('person')).toBe('Drop or choose an item');
+      expect(face('project')).toBe('Due on');
+      expect(one('.lc-assignment__face .lc-assignment__lock', slot('project'))).not.toBeNull();
+    });
+
+    it('shows a long sample in full', () => {
+      const sample = 'x'.repeat(60);
       create((h) => {
-        h.items.set([{ key: 'a', label: 'Customer', sample: 'x'.repeat(60) }]);
+        h.items.set([{ key: 'a', label: 'Customer', sample }]);
         h.value.set({ task: 'a' });
       });
-      expect(shown('task')).toBe(`Customer · ${'x'.repeat(39)}…`);
+      expect(face('task')).toBe(`Customer ${sample}`);
+    });
+
+    it('puts an error into the empty place, and below the item of a filled one', () => {
+      create((h) => {
+        h.value.set({ task: 'title' });
+        h.invalid.set({ task: 'Choose another one.', person: 'Choose a person.' });
+      });
+      expect(one('.lc-assignment__face', slot('person'))).toBeNull();
+      expect(text(one('[role="alert"]', slot('person')))).toBe('Choose a person.');
+      expect(face('task')).toBe('Title Order the raised beds');
+      expect(text(one('[role="alert"]', slot('task')))).toBe('Choose another one.');
     });
 
     it('shows the trailing action per slot with the slot and what it holds', () => {
@@ -246,7 +279,7 @@ describe('AssignmentComponent', () => {
       });
       await click(one('.lc-select__clear', slot('task')));
       expect(host.emitted).toEqual([{ task: null }]);
-      expect(shown('task')).toBe('Title · Order the raised beds');
+      expect(face('task')).toBe('Title Order the raised beds');
     });
 
     it('renders empty lists and an empty pool without throwing', () => {
@@ -256,6 +289,119 @@ describe('AssignmentComponent', () => {
       });
       expect(text(one('.lc-assignment__none'))).toBe('No items');
       expect(all('.lc-assignment__slot')).toHaveLength(0);
+    });
+  });
+
+  describe('pool', () => {
+    it('shows the items no slot holds, and the others with the button', async () => {
+      create();
+      expect(pool()).toEqual(['title', 'responsible', 'due']);
+      expect(text(one('.lc-assignment__pool .lc-assignment__tally'))).toBe('3 free');
+      // With nothing in use both views are the same.
+      expect(toggle()).toBeNull();
+
+      host.value.set({ task: 'title', person: 'title' });
+      await settle();
+      expect(pool()).toEqual(['responsible', 'due']);
+      expect(text(one('.lc-assignment__pool .lc-assignment__tally'))).toBe('2 free');
+      expect(text(toggle())).toBe('Show all 3');
+
+      await click(toggle());
+      expect(host.poolShows()).toBe('all');
+      expect(pool()).toEqual(['title', 'responsible', 'due']);
+      expect(item('title').classList).toContain('lc-assignment__item--used');
+      expect(text(toggle())).toBe('Show free only');
+      await click(toggle());
+      expect(host.poolShows()).toBe('free');
+      expect(pool()).toEqual(['responsible', 'due']);
+    });
+
+    it('says when every item is in a slot, and when there is none', async () => {
+      create((h) => h.value.set({ task: 'title', person: 'responsible', date: 'due' }));
+      expect(pool()).toEqual([]);
+      expect(text(one('.lc-assignment__none'))).toBe('All items are assigned.');
+      expect(one('.lc-assignment__none lc-icon')).not.toBeNull();
+      expect(text(one('.lc-assignment__pool .lc-assignment__tally'))).toBe('0 free');
+
+      host.items.set([]);
+      await settle();
+      expect(text(one('.lc-assignment__none'))).toBe('No items');
+      expect(one('.lc-assignment__none lc-icon')).toBeNull();
+      expect(one('.lc-assignment__pool .lc-assignment__tally')).toBeNull();
+      expect(toggle()).toBeNull();
+    });
+
+    it('searches the free items only, and all of them while all are shown', async () => {
+      create((h) => {
+        h.searchFrom.set(3);
+        h.value.set({ task: 'title' });
+      });
+      const search = one<HTMLInputElement>('.lc-assignment__search') as HTMLInputElement;
+      search.value = 'title';
+      search.dispatchEvent(new Event('input'));
+      await settle();
+      expect(pool()).toEqual([]);
+      expect(text(one('.lc-assignment__none'))).toBe('No matching items');
+      host.poolShows.set('all');
+      await settle();
+      expect(pool()).toEqual(['title']);
+    });
+  });
+
+  describe('groups', () => {
+    const GROUPED: AssignmentSlot[] = [
+      { key: 'task', label: 'Task', required: true, group: 'Work' },
+      { key: 'person', label: 'Person', group: 'Who' },
+      { key: 'date', label: 'Date', required: true, group: 'Work' },
+    ];
+    const tally = () => all('.lc-assignment__main .lc-assignment__tally').map(text);
+
+    it('counts the filled slots, with a ring until all are filled', async () => {
+      create((h) => h.value.set({ task: 'title' }));
+      expect(tally()).toEqual(['1 of 4 assigned']);
+      expect((one('.lc-assignment__ring') as HTMLElement).style.getPropertyValue('--_share')).toBe('0.25');
+      host.value.set({ task: 'title', person: 'title', date: 'due', project: 'due' });
+      await settle();
+      expect(tally()).toEqual(['4 of 4 assigned']);
+      expect(one('.lc-assignment__ring')).toBeNull();
+      expect(one('.lc-assignment__main .lc-assignment__done')).not.toBeNull();
+    });
+
+    it('puts slots with the same `group` under one heading, in the order of their first slot', () => {
+      create((h) => {
+        h.slots.set(GROUPED);
+        h.value.set({ task: 'title', person: 'responsible' });
+      });
+      expect(all('.lc-assignment__group-label').map(text)).toEqual(['Work', 'Who']);
+      expect(tally()).toEqual(['1 of 2 assigned', '1 of 1 assigned']);
+      expect(all('.lc-assignment__slot').map((el) => el.dataset['slotKey'])).toEqual(['task', 'date', 'person']);
+      expect(all('.lc-assignment__slots').map((list) => computedName(root, list))).toEqual(['Fields Work', 'Fields Who']);
+      expect(one('.lc-assignment__groups--split')).not.toBeNull();
+    });
+
+    it('says "Required" once in the heading of a group of required slots, and still describes each select', () => {
+      create((h) => h.slots.set(GROUPED));
+      expect(all('.lc-assignment__required').map(text)).toEqual(['Required']);
+      expect(text(one('.lc-assignment__title--group .lc-assignment__required'))).toBe('Required');
+      for (const name of ['task', 'date']) {
+        expect(text(document.getElementById(select(name).getAttribute('aria-describedby') ?? ''))).toBe('Required');
+      }
+      expect(select('person').hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('does not repeat "Required" in a group that is called so', () => {
+      create((h) => h.slots.set([{ key: 'task', label: 'Task', required: true, group: 'Required' }]));
+      expect(one('.lc-assignment__required')).toBeNull();
+      expect(text(document.getElementById(select('task').getAttribute('aria-describedby') ?? ''))).toBe('Required');
+    });
+
+    it('has no axe violation', async () => {
+      create((h) => {
+        h.slots.set(GROUPED);
+        h.value.set({ task: 'title' });
+        h.invalid.set({ date: 'Choose a date.' });
+      });
+      expect(violations(await audit(root))).toEqual([]);
     });
   });
 
@@ -313,7 +459,7 @@ describe('AssignmentComponent', () => {
       search.value = 'ben';
       search.dispatchEvent(new Event('input'));
       await settle();
-      expect([...document.querySelectorAll('.lc-select__option')].map((el) => text(el))).toEqual(['Column 7 · Ben Ito']);
+      expect([...document.querySelectorAll('.lc-select__option')].map((el) => text(el))).toEqual(['Column 7 Ben Ito']);
       key(search, 'Escape');
       await settle();
       expect(document.querySelector('.lc-select__option')).toBeNull();
@@ -329,7 +475,7 @@ describe('AssignmentComponent', () => {
       search.value = 'ben';
       search.dispatchEvent(new Event('input'));
       await settle();
-      expect(all('.lc-assignment__item').map((el) => el.dataset['itemKey'])).toEqual(['c7']);
+      expect(pool()).toEqual(['c7']);
       search.value = 'zzz';
       search.dispatchEvent(new Event('input'));
       await settle();
@@ -356,7 +502,10 @@ describe('AssignmentComponent', () => {
 
   describe('picking', () => {
     it('marks the item and every slot, and moves nothing', async () => {
-      create((h) => h.value.set({ task: 'title', person: 'due' }));
+      create((h) => {
+        h.value.set({ task: 'title', person: 'due' });
+        h.poolShows.set('all');
+      });
       const rows = () => all('.lc-assignment__slot').length + all('.lc-assignment__entry').length;
       const before = rows();
       await click(item('title'));
@@ -399,7 +548,10 @@ describe('AssignmentComponent', () => {
     });
 
     it('changes and announces nothing on the slot that holds the item already', async () => {
-      create((h) => h.value.set({ task: 'title' }));
+      create((h) => {
+        h.value.set({ task: 'title' });
+        h.poolShows.set('all');
+      });
       await click(item('title'));
       const before = status();
       await click(target('task'));
@@ -452,7 +604,7 @@ describe('AssignmentComponent', () => {
       expect(document.activeElement).toBe(item('title'));
     });
 
-    it('goes to the first empty slot, moves between the slots that take the item, and returns to it', async () => {
+    it('goes to the first empty slot, moves between the slots that take the item, and then on to the next item', async () => {
       create((h) => h.value.set({ task: 'due' }));
       item('title').focus();
       await click(item('title'), 0);
@@ -464,11 +616,32 @@ describe('AssignmentComponent', () => {
       expect(document.activeElement).toBe(target('date'));
       await click(target('date'), 0);
       expect(host.emitted).toEqual([{ task: 'due', date: 'title' }]);
+      // The item is in use now and no longer among the free ones.
+      expect(document.activeElement).toBe(item('responsible'));
+    });
+
+    it('returns to the item while the pool shows all, and goes to the slot after the last free one', async () => {
+      create((h) => {
+        h.value.set({ task: 'due', person: 'responsible' });
+        h.poolShows.set('all');
+      });
+      await click(item('title'), 0);
+      await click(target('date'), 0);
       expect(document.activeElement).toBe(item('title'));
+
+      host.poolShows.set('free');
+      host.value.set({ task: 'due', person: 'responsible' });
+      await settle();
+      expect(pool()).toEqual(['title']);
+      await click(item('title'), 0);
+      await click(target('date'), 0);
+      expect(pool()).toEqual([]);
+      expect(document.activeElement).toBe(select('date'));
     });
 
     it('goes to the first slot when none is empty', async () => {
       create((h) => h.value.set({ task: 'due', person: 'due', date: 'due' }));
+      expect(pool()).toEqual(['title', 'responsible']);
       await click(item('title'), 0);
       expect(document.activeElement).toBe(target('task'));
     });
@@ -502,7 +675,7 @@ describe('AssignmentComponent', () => {
       pointer('pointermove', document, 110, 100);
       await settle();
       const ghost = document.querySelector('.cdk-overlay-container .lc-assignment__ghost') as HTMLElement;
-      expect(text(ghost)).toBe('TitleOrder the raised beds');
+      expect(text(ghost)).toBe('Title Order the raised beds');
       expect(ghost.getAttribute('aria-hidden')).toBe('true');
       expect(all('.lc-assignment__target')).toHaveLength(3);
       expect(item('title').classList).toContain('lc-assignment__item--dragged');
@@ -558,7 +731,7 @@ describe('AssignmentComponent', () => {
 
     it('empties a slot when its item is dropped on the pool', async () => {
       create((h) => h.value.set({ task: 'title' }));
-      await startDrag(one('.lc-assignment__slot-grip', slot('task')) as HTMLElement);
+      await startDrag(one('.lc-select__value', slot('task')) as HTMLElement);
       await dropOn(one('.lc-assignment__items'));
       expect(host.emitted).toEqual([{ task: null }]);
       expect(status()).toBe('Title removed from Task.');
@@ -571,7 +744,7 @@ describe('AssignmentComponent', () => {
         await startDrag(one(from) as HTMLElement);
         pointer('pointerup', document, 110, 100, { buttons: 0 });
       }
-      await startDrag(item('title'), { button: 2 });
+      await startDrag(item('responsible'), { button: 2 });
       expect(document.querySelector('.lc-assignment__ghost')).toBeNull();
     });
 
@@ -642,30 +815,34 @@ describe('assignment.component.scss', () => {
     return '';
   };
 
-  it('stands side by side only from 1024 px of window and 40rem of container', () => {
-    expect(css.match(/grid-template-columns: var\(--lc-assignment-pool-width, clamp\(15rem, 28%, 20rem\)\) minmax\(0, 1fr\)/g)).toHaveLength(1);
-    const desktop = block('@media (min-width: 1024px)');
-    expect(desktop).toMatch(/@container lc-assignment \(width >= 40rem\) \{\s*\.lc-assignment \{\s*display: grid;/);
+  it('puts the label beside its place from 36rem of its own width, and two groups side by side from 60rem', () => {
+    expect(block('@container lc-assignment (width >= 36rem)')).toMatch(/\.lc-assignment__slots \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 2fr\);/);
+    expect(block('@container lc-assignment (width >= 60rem)')).toMatch(/\.lc-assignment__groups--split \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   });
 
-  it('gives every target 44 px below 1024 px in all sizes', () => {
-    const base = css.slice(0, css.indexOf('@media (min-width: 1024px)'));
-    expect(base).toContain('--_field: max(44px, var(--lc-control-height))');
-    expect(base).toContain('--_item: 44px');
-    const desktop = block('@media (min-width: 1024px)');
-    expect(desktop).toMatch(/\.lc-assignment--sm \{\s*--_field: var\(--lc-control-height-sm\);\s*--_item: 2rem;\s*--_item-sample: 2\.75rem;/);
-    expect(desktop).toMatch(/\.lc-assignment--lg \{\s*--_field: var\(--lc-control-height-lg\);\s*--_item: 3rem;\s*--_item-sample: 3\.75rem;/);
+  it('takes its heights from the control sizes, which are at least 44 px below 1024 px', () => {
+    expect(css).toContain('--_field: var(--lc-control-height);');
+    expect(css).toContain('--_item: var(--lc-control-height-sm);');
+    expect(css).toMatch(/\.lc-assignment--sm \{\s*--_field: var\(--lc-control-height-sm\);\s*--_item: max\(28px, var\(--lc-control-height-xs\)\);/);
+    expect(css).toMatch(/\.lc-assignment--lg \{\s*--_field: var\(--lc-control-height-lg\);\s*--_item: var\(--lc-control-height\);/);
   });
 
-  it('keeps the sticky pool to 40 % of the window and off low windows', () => {
-    expect(css).toContain('--_pool-max: var(--lc-assignment-pool-max-height, 40dvh)');
-    expect(css).toContain('--_pool-top: var(--lc-assignment-pool-top, calc(var(--_lc-app-shell-header, 0px) + 8px))');
+  it('keeps the sticky pool to 14rem or 40 % of the window, and off low windows', () => {
+    expect(css).toContain('--_pool-max: var(--lc-assignment-pool-max-height, min(40dvh, 14rem))');
+    expect(css).toContain('--_pool-top: var(--lc-assignment-pool-top, var(--_lc-app-shell-header, 0px))');
     expect(css.match(/position: sticky/g)).toHaveLength(1);
     expect(block('@media (min-height: 30rem)')).toContain('position: sticky');
+    // `hidden` would make the card a scroll container, and the pool would stick to nothing.
+    expect(css).toContain('overflow: clip');
   });
 
-  it('moves nothing and uses tokens only', () => {
+  it('gives the finger one row of tiles that scrolls sideways', () => {
+    expect(block('@media (pointer: coarse)')).toMatch(/\.lc-assignment__items \{\s*flex-wrap: nowrap;/);
+  });
+
+  it('moves nothing and uses roles only', () => {
     expect(css).not.toMatch(/transition|animation/);
-    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+    // The mask's black is no colour on the page.
+    expect(css.replace(/mask: [^;]+;/g, '')).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
   });
 });

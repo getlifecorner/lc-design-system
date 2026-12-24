@@ -120,7 +120,7 @@ Reactive forms (`[formControl]`) and `[(ngModel)]` work on the same components.
 | `lc-file-upload` | Files by dragging or choosing, with progress and errors |
 | `lc-rich-text-editor` | Formatted text |
 | `lc-field-group`, `lc-filter-bar` | Fields that belong together, the filters above a list |
-| `lc-assignment` | Assigns items to slots, such as the columns of a file to the fields of a form |
+| `lc-assignment` | Assigns items to slots, such as the columns of a file to the fields of a form, in groups that count what is done |
 | `lc-choice-prompt` | A question with a few prepared answers |
 
 ### Page and layout

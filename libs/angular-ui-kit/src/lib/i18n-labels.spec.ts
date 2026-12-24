@@ -805,17 +805,34 @@ describe('Translatable labels (i18n)', () => {
       attr(el, '.lc-assignment__search', 'placeholder'),
     ];
     expect(headings()).toEqual(['Items', 'Slots']);
-    expect(texts()).toEqual(['Drag an item onto a slot, or select an item and then a slot.', 'Required', 'Search items', 'Search items']);
+    const counts = () => [...el.querySelectorAll('.lc-assignment__tally')].map((tally) => tally.textContent?.trim());
+    const toggle = () => text(el, '.lc-assignment__toggle');
+    expect(texts()).toEqual(['Select an item, then a slot, or drag it with the mouse.', 'Required', 'Search items', 'Search items']);
     expect(el.textContent).toContain('Drop or choose an item');
+    expect(counts()).toEqual(['1 free', '0 of 1 assigned']);
     set(f, {
       poolLabel: 'Elemente',
       slotsLabel: 'Felder',
       // A part of the texts: the others stay English.
-      labels: { required: 'Pflicht', search: 'Elemente suchen', placeholder: 'Element ablegen oder wählen' },
+      labels: {
+        required: 'Pflicht',
+        search: 'Elemente suchen',
+        placeholder: 'Element ablegen oder wählen',
+        free: '{n} frei',
+        assignedCount: '{n} von {m} zugeordnet',
+      },
     });
     expect(headings()).toEqual(['Elemente', 'Felder']);
-    expect(texts()).toEqual(['Drag an item onto a slot, or select an item and then a slot.', 'Pflicht', 'Elemente suchen', 'Elemente suchen']);
+    expect(texts()).toEqual(['Select an item, then a slot, or drag it with the mouse.', 'Pflicht', 'Elemente suchen', 'Elemente suchen']);
     expect(el.textContent).toContain('Element ablegen oder wählen');
+    expect(counts()).toEqual(['1 frei', '0 von 1 zugeordnet']);
+
+    set(f, { value: { title: 'a' } });
+    expect([text(el, '.lc-assignment__none'), toggle()]).toEqual(['All items are assigned.', 'Show all 1']);
+    set(f, { labels: { allAssigned: 'Alle Elemente sind zugeordnet.', showAll: 'Alle {n} anzeigen', showFree: 'Nur freie anzeigen' } });
+    expect([text(el, '.lc-assignment__none'), toggle()]).toEqual(['Alle Elemente sind zugeordnet.', 'Alle 1 anzeigen']);
+    set(f, { poolShows: 'all' });
+    expect(toggle()).toBe('Nur freie anzeigen');
   });
 
   it('lc-target-bar: valueLabel, forecastLabel, targetLabel, emptyText (3.65)', () => {

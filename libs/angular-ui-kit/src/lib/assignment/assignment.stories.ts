@@ -56,9 +56,14 @@ const SLOTS_DE: AssignmentSlot[] = [
 ];
 
 const LABELS_DE: AssignmentLabels = {
-  poolHint: 'Element auf ein Feld ziehen oder erst das Element und dann das Feld wählen.',
+  poolHint: 'Element wählen und dann ein Feld, oder mit der Maus ziehen.',
   poolHintPicked: '{item} ausgewählt. Jetzt ein Feld wählen.',
   poolEmpty: 'Keine Elemente',
+  allAssigned: 'Alle Elemente sind zugeordnet.',
+  free: '{n} frei',
+  showAll: 'Alle {n} anzeigen',
+  showFree: 'Nur freie anzeigen',
+  assignedCount: '{n} von {m} zugeordnet',
   searchEmpty: 'Keine passenden Elemente',
   search: 'Elemente suchen',
   used: 'Verwendet: {n}',
@@ -86,6 +91,7 @@ const TEMPLATE = `
     [invalidSlots]="invalidSlots || {}"
     [size]="size || 'md'"
     [searchFrom]="searchFrom ?? 10"
+    [poolShows]="poolShows || 'free'"
     [stickyPool]="stickyPool ?? true"
     [poolLabel]="poolLabel || 'Columns'"
     [slotsLabel]="slotsLabel || 'Template fields'"
@@ -101,19 +107,23 @@ const meta: Meta<AssignmentComponent> = {
     docs: {
       description: {
         component: `
-Assigns the items of a pool to slots: the columns of an imported table to the fields of a template, people to roles, files to chapters. A slot holds one item; an item can fill several slots and stays in the pool, which counts its uses. Since 3.65.
+Assigns the items of a pool to slots: the columns of an imported table to the fields of a template, people to roles, files to chapters. A slot holds one item; an item can fill several slots. Since 3.65, as one card since 4.0.
 
 **Four ways to the same value:**
-- choose the item in the slot's select (searchable from 10 items)
+- choose the item in the slot's select (searchable from 10 items, by name and sample)
 - pick an item, then a slot: by tap, by click, or with Space or Enter and the arrow keys
 - drag an item onto a slot with the mouse
 - drag an item from a slot to another slot (moves it) or back to the pool (empties the slot); × empties it too
 
+**The pool shows what is still free.** An assigned item stands in its slot, so nothing is on the page twice. "Show all" brings the assigned ones back, with a check mark or the number of uses, to use one again; \`poolShows\` sets this from outside.
+
+**Groups:** slots with the same \`group\` stand below its name with "2 of 5 assigned". From 60rem of width two groups stand beside each other. When every slot of a group is required, its heading says so once.
+
 **While an item is picked or dragged** every slot that takes it shows "Place here", a disabled one a lock and "Not assignable". No box moves. Escape cancels.
 
-**Layout:** below 1024 px window width, or in less than 40rem of width (a dialog), the pool is a wrapping area above the slots, else a column beside them. The pool stays in view with at most 40 % of the window's height and scrolls inside. CSS only, so it holds in prerendered HTML.
+**Layout:** one card with the pool as its head and one row per slot. From 36rem of width the label stands beside its place, below it above. The pool stays in view and scrolls inside. CSS only, so it holds in prerendered HTML.
 
-**Hooks:** \`--lc-assignment-pool-width\` (default \`clamp(15rem, 28%, 20rem)\`), \`--lc-assignment-pool-max-height\` (\`40dvh\`; a page may raise it where the pool stands beside the slots) and \`--lc-assignment-pool-top\` (8 px below the header of \`lc-app-shell\`).
+**Hooks:** \`--lc-assignment-pool-max-height\` (default \`min(40dvh, 14rem)\`) and \`--lc-assignment-pool-top\` (below the header of \`lc-app-shell\`).
 
 **Checking:** it is not a form control. Read \`value\`, check it on submit and report with \`invalidSlots\`. While the items load, show \`lc-skeleton\` in its place.
 
@@ -123,12 +133,13 @@ Assigns the items of a pool to slots: the columns of an imported table to the fi
     },
   },
   argTypes: {
-    slots: { control: 'object', description: 'The slots to fill, in order: `key`, `label`, `required`, `description`, `disabled`', table: { defaultValue: { summary: '[]' } } },
-    items: { control: 'object', description: 'The pool: `key`, `label`, `sample`. An item can fill several slots and stays in the pool', table: { defaultValue: { summary: '[]' } } },
+    slots: { control: 'object', description: 'The slots to fill, in order: `key`, `label`, `required`, `description`, `disabled`, `group`', table: { defaultValue: { summary: '[]' } } },
+    items: { control: 'object', description: 'The pool: `key`, `label`, `sample`. An item can fill several slots', table: { defaultValue: { summary: '[]' } } },
     value: { control: 'object', description: 'Slot key → item key or `null` (two-way). Every change emits a new object', table: { defaultValue: { summary: '{}' } } },
     invalidSlots: { control: 'object', description: 'Error message per slot key, shown at the slot', table: { defaultValue: { summary: '{}' } } },
-    size: { control: 'select', options: ['sm', 'md', 'lg'], description: 'Height of items and fields from 1024 px window width: 32, 40 or 44 px; below it at least 44 px', table: { defaultValue: { summary: 'md' } } },
+    size: { control: 'select', options: ['sm', 'md', 'lg'], description: 'Height of items and fields from 1024 px window width: 32, 36 or 44 px; below it at least 44 px', table: { defaultValue: { summary: 'md' } } },
     searchFrom: { control: 'number', description: 'Number of items from which the pool and the selects offer a search', table: { defaultValue: { summary: '10' } } },
+    poolShows: { control: 'inline-radio', options: ['free', 'all'], description: 'Which items the pool shows: the free ones, or all with a mark on the assigned (two-way; the button in the pool switches it)', table: { defaultValue: { summary: 'free' } } },
     stickyPool: { control: 'boolean', description: 'Keeps the pool in view while the slots scroll', table: { defaultValue: { summary: 'true' } } },
     poolLabel: { control: 'text', description: 'Name and heading of the pool', table: { defaultValue: { summary: 'Items' } } },
     slotsLabel: { control: 'text', description: 'Name and heading of the slots', table: { defaultValue: { summary: 'Slots' } } },
@@ -141,8 +152,33 @@ Assigns the items of a pool to slots: the columns of an imported table to the fi
 export default meta;
 type Story = StoryObj<AssignmentComponent>;
 
-/** Half filled: "Project" fills two fields, so the pool shows `2×`. */
+/** Half filled: the pool holds the four columns that are still free. */
 export const Default: Story = {};
+
+/** `poolShows="all"`: the assigned columns stay in the pool with a check mark, "Project" with `2×` for its two fields. */
+export const AllShown: Story = { name: 'All Shown', args: { poolShows: 'all' } };
+
+/** Nothing is free any more: the pool says so and still offers all columns. */
+export const AllAssigned: Story = {
+  name: 'All Assigned',
+  args: { items: ITEMS.slice(0, 4), slots: SLOTS.slice(0, 4), value: { task: 'title', person: 'responsible', date: 'due', project: 'project' } },
+};
+
+/** `group` on the slots: required fields and optional ones, beside each other from 60rem of width. */
+export const Groups: Story = {
+  args: {
+    slots: [
+      { key: 'task', label: 'Title', required: true, group: 'Needed for the import', description: 'A short name for the task' },
+      { key: 'date', label: 'Due on', required: true, group: 'Needed for the import', description: 'A date without a time' },
+      { key: 'project', label: 'Project', required: true, group: 'Needed for the import' },
+      { key: 'person', label: 'Responsible', group: 'Optional details', description: 'Someone from the team' },
+      { key: 'customer', label: 'Customer', group: 'Optional details' },
+      { key: 'effort', label: 'Effort in hours', group: 'Optional details' },
+      { key: 'note', label: 'Note', group: 'Optional details', description: 'Shown under the title' },
+    ],
+    value: { task: 'title', project: 'project', person: 'responsible' },
+  },
+};
 
 export const Empty: Story = { args: { value: {} } };
 
@@ -182,7 +218,7 @@ export const DisabledSlot: Story = {
   },
 };
 
-/** The mouse holds "Title" over the third slot: the item stays in the pool, and no row moves. */
+/** The mouse holds "Title" over the third slot: its place in the pool stays, and no row moves. */
 export const Dragging: Story = {
   args: { slots: SLOTS.map((slot) => (slot.key === 'note' ? { ...slot, disabled: true } : slot)), value: { task: 'due', person: 'responsible' } },
   play: async ({ canvasElement }) => {
@@ -238,7 +274,7 @@ export const ManyItems: Story = {
   },
 };
 
-/** 32, 40 and 44 px high fields from 1024 px window width; on a phone all are at least 44 px. */
+/** 32, 36 and 44 px high fields from 1024 px window width; on a phone all are at least 44 px. */
 export const Sizes: Story = {
   render: (args) => ({
     props: { ...args, sizes: ['sm', 'md', 'lg'] },
@@ -252,14 +288,13 @@ export const Sizes: Story = {
   }),
 };
 
-/** `data-lc-density="compact"` on an ancestor halves the gaps and the padding of the rows. */
-export const CompactDensity: Story = {
-  name: 'Compact Density',
-  args: { size: 'sm' },
-  render: (args) => ({ props: { ...args }, template: `<div data-lc-density="compact">${TEMPLATE}</div>` }),
+/** `data-lc-density="roomy"` on an ancestor, as on a website, makes the rows and the places higher. */
+export const RoomyDensity: Story = {
+  name: 'Roomy Density',
+  render: (args) => ({ props: { ...args }, template: `<div data-lc-density="roomy">${TEMPLATE}</div>` }),
 };
 
-/** In less than 40rem of width, as in a dialog, the pool stands above the slots at every window width. */
+/** In less than 36rem of width, as in a dialog, the label stands above its place at every window width. */
 export const NarrowContainer: Story = {
   name: 'Narrow Container',
   render: (args) => ({ props: { ...args }, template: `<div style="max-width: 480px;">${TEMPLATE}</div>` }),

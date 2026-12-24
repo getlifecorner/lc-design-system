@@ -24,6 +24,8 @@ import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } fro
 export interface SelectOption {
   value: string | number;
   label: string;
+  /** A second line in the list, as in `lc-combobox`; the search finds it too (since 4.0). */
+  description?: string;
   disabled?: boolean;
 }
 
@@ -291,7 +293,9 @@ export class SelectComponent implements FormValueControl<SelectValue> {
       return this.flattenOptions(opts);
     }
 
-    return this.flattenOptions(opts).filter((opt) => opt.label.toLowerCase().includes(query));
+    return this.flattenOptions(opts).filter(
+      (opt) => opt.label.toLowerCase().includes(query) || !!opt.description?.toLowerCase().includes(query),
+    );
   });
 
   /**

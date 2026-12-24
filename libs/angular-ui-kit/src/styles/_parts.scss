@@ -1,0 +1,180 @@
+// The parts that several components share, so that they look the same everywhere.
+// Only mixins, which emit nothing until they are included. Each one reads the roles,
+// so it follows the theme, the frame, a band and the density.
+//
+//   @use '../../styles/parts';
+//   .my-list { @include parts.panel; }
+
+// ── Surfaces ─────────────────────────────────────────────────────────────
+
+// A card on the page: a hairline, no shadow.
+@mixin card {
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-surface);
+}
+
+// What floats above the page: a list, a menu, a small panel.
+@mixin panel($padding: 0.375rem) {
+  padding: $padding;
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-card);
+  background-color: var(--lc-surface);
+  box-shadow: var(--lc-shadow-float);
+}
+
+// ── Rows to choose from ──────────────────────────────────────────────────
+
+// A row in a panel. It is as high as a control, so 44 px on a touch screen.
+@mixin option {
+  box-sizing: border-box;
+  min-block-size: var(--lc-control-height);
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--lc-radius-control);
+  color: var(--lc-ink);
+  font-size: var(--lc-text);
+}
+
+@mixin option-hover {
+  background-color: var(--lc-hover);
+}
+
+// Where the keyboard is in the list.
+@mixin option-active {
+  background-color: var(--lc-hover);
+  outline: 2px solid var(--lc-focus);
+  outline-offset: -2px;
+}
+
+@mixin option-selected {
+  background-color: var(--lc-selected);
+  color: var(--lc-on-selected);
+  font-weight: var(--lc-font-weight-semibold);
+}
+
+// ── Small lines of text ──────────────────────────────────────────────────
+
+// The name of a group of rows, of a figure or of a column, as written.
+@mixin group-label {
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: var(--lc-line-height-normal);
+}
+
+// ── Segments ─────────────────────────────────────────────────────────────
+
+// A switch between a few views or values: one tinted ground, the current value a
+// plate on it. `segment` goes on every button, `segment-on` on the current one.
+@mixin segments {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-selected);
+}
+
+@mixin segment($height: var(--lc-control-height), $inline: 0.875rem, $text: var(--lc-text)) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: calc(#{$height} - 6px);
+  padding: 0 $inline;
+  border: none;
+  border-radius: calc(var(--lc-radius-control) - 3px);
+  background: transparent;
+  color: var(--lc-ink-2);
+  font-family: inherit;
+  font-size: $text;
+  font-weight: var(--lc-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  // The hit area covers the padding of the group, so a segment is as tall as the
+  // control; on a coarse pointer it reaches --lc-touch without a change of the look.
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: -3px;
+    inset-inline: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--lc-focus);
+  }
+
+  @media (pointer: coarse) {
+    min-inline-size: var(--lc-touch);
+
+    &::before {
+      inset-block: min(-3px, calc((100% - var(--lc-touch)) / 2));
+    }
+  }
+
+  // Forced colours drop the box-shadow ring.
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@mixin segment-hover {
+  background-color: var(--lc-hover);
+  color: var(--lc-ink);
+}
+
+// Marked by its edge (3:1) and its weight, not by its ground alone.
+@mixin segment-on {
+  background-color: var(--lc-surface);
+  box-shadow: inset 0 0 0 1px var(--lc-field-line);
+  color: var(--lc-ink);
+  font-weight: 640;
+
+  @media (forced-colors: active) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
+// ── Steps on a line ──────────────────────────────────────────────────────
+
+// The mark of a step: a circle with its number or icon. Without one of the states
+// below it is a plain step.
+@mixin marker($size: 2rem) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: $size;
+  block-size: $size;
+  border-radius: 50%;
+  background-color: var(--lc-selected);
+  color: var(--lc-mark);
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+@mixin marker-done {
+  background-color: var(--lc-mark);
+  color: var(--lc-surface);
+}
+
+@mixin marker-current {
+  background-color: var(--lc-selected);
+  box-shadow: inset 0 0 0 2px var(--lc-mark);
+  color: var(--lc-mark);
+}
+
+@mixin marker-next {
+  background-color: var(--lc-track);
+  color: var(--lc-ink-2);
+}

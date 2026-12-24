@@ -237,6 +237,7 @@ const LEFT = /^--color-(?:sun-|land-|horizon-line|bubble|next-step-soft-)|^--lc-
 
 /** Hooks of a component that are gone, with what replaces them. */
 const HOOKS = {
+  '--lc-assignment-pool-width': 'is gone: the pool is the head of the card and as wide as it',
   '--lc-note-shadow': 'is gone: a note has a hairline instead of a shadow',
   '--lc-button-inverse-fg': 'is gone: the buttons in `class="lc-band"` take their colours from the band',
 };

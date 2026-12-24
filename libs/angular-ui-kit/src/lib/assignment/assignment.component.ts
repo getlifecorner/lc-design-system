@@ -22,8 +22,9 @@ import {
   afterNextRender,
 } from '@angular/core';
 import { OverlayContainer } from '@angular/cdk/overlay';
+import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_CHECK, ICON_LOCK, ICON_SEARCH } from '@lifecorner/angular-ui-kit/icons';
+import { ICON_ALERT_CIRCLE, ICON_CHECK, ICON_CIRCLE_CHECK, ICON_LOCK, ICON_SEARCH } from '@lifecorner/angular-ui-kit/icons';
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { SelectComponent, type SelectOption, type SelectValue } from '@lifecorner/angular-ui-kit/select';
 import { type AssignmentActionContext, AssignmentActionDirective } from './assignment-action.directive';
@@ -36,12 +37,17 @@ export interface AssignmentSlot {
   key: string;
   /** The visible name; it also names the slot's select. */
   label: string;
-  /** Shows "Required" under the label. The page checks it and reports with `invalidSlots`. */
+  /** Shows "Required" behind the label. The page checks it and reports with `invalidSlots`. */
   required?: boolean;
   /** One line under the label. */
   description?: string;
   /** Takes no item: its select is disabled, and it is marked while an item is picked. */
   disabled?: boolean;
+  /**
+   * Heading above the slots with the same `group` (since 4.0), with "2 of 3 assigned" beside it. The groups
+   * stand in the order of their first slot, side by side from 60rem of width.
+   */
+  group?: string;
 }
 
 /** An item of the pool of `lc-assignment` (since 3.65). */
@@ -50,17 +56,20 @@ export interface AssignmentItem {
   key: string;
   /** The visible name. */
   label: string;
-  /** A second line, for example a sample of the content. */
+  /** Behind the name, for example a sample of the content. */
   sample?: string;
 }
+
+/** Which items the pool of `lc-assignment` shows (since 4.0): the ones no slot holds, or all. */
+export type AssignmentPoolShows = 'free' | 'all';
 
 /** Slot key → item key, or `null` for an empty slot (since 3.65). */
 export type AssignmentValue = Record<string, string | null>;
 
-/** Height of the items and fields of `lc-assignment` from 1024 px window width (since 3.65). */
+/** Height of the fields of `lc-assignment` from 1024 px window width (since 3.65). */
 export type AssignmentSize = 'sm' | 'md' | 'lg';
 
-/** The built-in texts of `lc-assignment` (since 3.65). `{item}`, `{slot}`, `{from}`, `{previous}` and `{n}` are filled in. */
+/** The built-in texts of `lc-assignment` (since 3.65). `{item}`, `{slot}`, `{from}`, `{previous}`, `{n}` and `{m}` are filled in. */
 export interface AssignmentLabels {
   /** Under the pool's heading. */
   poolHint: string;
@@ -68,13 +77,23 @@ export interface AssignmentLabels {
   poolHintPicked: string;
   /** Instead of the pool's list when there are no items. */
   poolEmpty: string;
+  /** Instead of the free items when every item is in a slot (since 4.0). */
+  allAssigned: string;
+  /** Beside the pool's heading, how many items no slot holds: `{n}` (since 4.0). */
+  free: string;
+  /** The button that also shows the items in use: `{n}` is the number of all (since 4.0). */
+  showAll: string;
+  /** The same button while all are shown (since 4.0). */
+  showFree: string;
+  /** Beside the slots' heading and each group's: `{n}` of `{m}` (since 4.0). */
+  assignedCount: string;
   /** Instead of the list when the search finds nothing. */
   searchEmpty: string;
   /** Name and placeholder of the search fields. */
   search: string;
-  /** How many slots hold an item: `{n}`. Read after the item's name, which shows "2×". */
+  /** How many slots hold an item: `{n}`. Read after the item's name, which shows a check mark or "2×". */
   used: string;
-  /** Under the label of a required slot. */
+  /** Behind the label of a required slot; once in the group's heading when all of its slots are required. */
   required: string;
   /** In an empty slot. */
   placeholder: string;
@@ -104,9 +123,14 @@ export interface AssignmentLabels {
 
 /** English texts of `lc-assignment`; pass `labels` for another language (since 3.65). */
 export const DEFAULT_ASSIGNMENT_LABELS: Readonly<AssignmentLabels> = {
-  poolHint: 'Drag an item onto a slot, or select an item and then a slot.',
+  poolHint: 'Select an item, then a slot, or drag it with the mouse.',
   poolHintPicked: '{item} selected. Now choose a slot.',
   poolEmpty: 'No items',
+  allAssigned: 'All items are assigned.',
+  free: '{n} free',
+  showAll: 'Show all {n}',
+  showFree: 'Show free only',
+  assignedCount: '{n} of {m} assigned',
   searchEmpty: 'No matching items',
   search: 'Search items',
   used: 'In use: {n}',
@@ -135,11 +159,12 @@ interface Drag {
   readonly over: DropPlace;
 }
 
-/** Characters of a sample in an option, and of an item's name in the pool's hint. */
-const SAMPLE_MAX = 40;
+/** Characters of an item's name in the pool's hint. */
 const HINT_MAX = 28;
 
 const cut = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
+
+const groupOf = (slot: AssignmentSlot): string => slot.group?.trim() ?? '';
 
 const fill = (text: string, values: Record<string, string>): string =>
   text.replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match);
@@ -149,31 +174,35 @@ let nextId = 0;
 /**
  * Assigns the items of a pool to slots (since 3.65), for example the columns of
  * an imported table to the fields of a template. A slot holds one item; an item
- * can fill several slots and stays in the pool, which counts its uses.
+ * can fill several slots.
  *
- * Every result is reached in four ways: choose the item in the slot's select;
- * pick the item (tap, click, Space or Enter) and then a slot; drag it with the
- * mouse onto a slot; or drag from a slot to another one or back to the pool.
- * A picked item marks every slot: a slot that takes it shows "Place here", a
- * disabled one a lock and "Not assignable". Escape cancels.
+ * One card (since 4.0): the pool is its head and shows the items no slot holds
+ * yet, so it gets shorter with every step; "Show all" brings back the ones in
+ * use. Below it stands one row per slot, in groups if the slots have a `group`.
+ * An empty slot is a dashed place, a filled one shows its item with the sample.
  *
- * Layout: below 1024 px window width or 40rem container width the pool is a
- * wrapping area above the slots, else a column beside them. The pool stays in
- * view (`stickyPool`) with at most 40 % of the window's height. CSS only, so it
- * holds in prerendered HTML.
+ * Every result is reached in four ways: choose the item in the slot's list; pick
+ * the item (tap, click, Space or Enter) and then a slot; drag it with the mouse
+ * onto a slot; or drag from a slot to another one or back to the pool. A picked
+ * item marks every slot: a slot that takes it shows "Place here", a disabled one
+ * a lock and "Not assignable". Escape cancels.
+ *
+ * Layout: the pool stays in view (`stickyPool`) with at most 14rem or 40 % of the
+ * window's height. The label stands beside its place from 36rem of width, above
+ * it in less. CSS only, so it holds in prerendered HTML.
  *
  * Accessibility: the pool is a named group with one Tab stop (arrow keys, Home
- * and End move), each slot a select named by the slot, described by "Required"
- * and the description; a `role="status"` region announces every pick, change and
- * cancel. Touch and pen never drag, so the page scrolls as usual. Below 1024 px
- * every target is at least 44 px.
+ * and End move), each slot a select named by the slot, described by the sample,
+ * "Required", the description and the error; a `role="status"` region announces
+ * every pick, change and cancel. After a pick by keyboard the focus goes on to
+ * the next free item. Touch and pen never drag, so the page scrolls as usual.
+ * Below 1024 px every target is at least 44 px.
  *
  * Not a form control: read `value`, check it and report errors with
  * `invalidSlots`.
  *
- * Hooks: `--lc-assignment-pool-width` (default `clamp(15rem, 28%, 20rem)`),
- * `--lc-assignment-pool-max-height` (`40dvh`), `--lc-assignment-pool-top` (8 px
- * below the header of `lc-app-shell`).
+ * Hooks: `--lc-assignment-pool-max-height` (default `min(40dvh, 14rem)`),
+ * `--lc-assignment-pool-top` (below the header of `lc-app-shell`).
  *
  * @example
  * ```html
@@ -181,7 +210,7 @@ let nextId = 0;
  *   poolLabel="Columns"
  *   slotsLabel="Template fields"
  *   [items]="[{ key: 'title', label: 'Title', sample: 'Order the raised beds' }]"
- *   [slots]="[{ key: 'task', label: 'Task', required: true }]"
+ *   [slots]="[{ key: 'task', label: 'Task', required: true, group: 'Task' }]"
  *   [(value)]="mapping"
  *   [invalidSlots]="errors"
  * />
@@ -190,10 +219,10 @@ let nextId = 0;
 @Component({
   selector: 'lc-assignment',
   standalone: true,
-  imports: [AssignmentValueDirective, IconComponent, NgTemplateOutlet, SelectComponent],
+  imports: [AssignmentValueDirective, ButtonComponent, IconComponent, NgTemplateOutlet, SelectComponent],
   templateUrl: './assignment.component.html',
   styleUrl: './assignment.component.scss',
-  viewProviders: [ɵprovideKitIcons([ICON_CHECK, ICON_LOCK, ICON_SEARCH])],
+  viewProviders: [ɵprovideKitIcons([ICON_ALERT_CIRCLE, ICON_CHECK, ICON_CIRCLE_CHECK, ICON_LOCK, ICON_SEARCH])],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssignmentComponent {
@@ -211,7 +240,7 @@ export class AssignmentComponent {
   readonly slots = input<AssignmentSlot[]>([]);
 
   /**
-   * The pool. An item can fill several slots and stays in the pool.
+   * The items to assign. One item can fill several slots.
    * @default []
    */
   readonly items = input<AssignmentItem[]>([]);
@@ -225,13 +254,22 @@ export class AssignmentComponent {
   readonly value = model<AssignmentValue>({});
 
   /**
-   * Error message per slot key, shown at the slot.
+   * Which items the pool shows (since 4.0, two-way): the ones no slot holds
+   * (`'free'`), or all, the ones in use with a check mark. The button in the
+   * pool's head switches it.
+   * @default 'free'
+   */
+  readonly poolShows = model<AssignmentPoolShows>('free');
+
+  /**
+   * Error message per slot key. It stands in the empty place, or below the item
+   * the slot holds.
    * @default {}
    */
   readonly invalidSlots = input<Record<string, string>>({});
 
   /**
-   * Height of items and fields from 1024 px window width: 32, 40 or 44 px.
+   * Height of the fields from 1024 px window width: 32, 36 or 44 px.
    * Below it every target is at least 44 px.
    * @default 'md'
    */
@@ -303,10 +341,7 @@ export class AssignmentComponent {
   protected readonly searchable = computed(() => this.itemsByKey().size > 0 && this.itemsByKey().size >= this.searchFrom());
 
   protected readonly options = computed<SelectOption[]>(() =>
-    [...this.itemsByKey().values()].map(({ key, label, sample }) => ({
-      value: key,
-      label: sample ? `${label} · ${cut(sample, SAMPLE_MAX)}` : label,
-    })),
+    [...this.itemsByKey().values()].map(({ key, label, sample }) => ({ value: key, label, description: sample })),
   );
 
   protected readonly pickedHint = computed(() => {
@@ -314,15 +349,36 @@ export class AssignmentComponent {
     return item ? fill(this.texts().poolHintPicked, { item: cut(item.label, HINT_MAX) }) : '';
   });
 
-  /** The pool's items that match the search, with their use count and state. */
-  protected readonly poolItems = computed(() => {
-    const query = this.searchable() ? this.query().trim().toLowerCase() : '';
+  /** How many slots hold each item. */
+  private readonly uses = computed(() => {
     const uses = new Map<string, number>();
     for (const row of this.rows()) {
       if (row.item) uses.set(row.item.key, (uses.get(row.item.key) ?? 0) + 1);
     }
+    return uses;
+  });
+
+  /** The count and the button in the pool's head; nothing without items. */
+  protected readonly poolHead = computed(() => {
+    const all = this.itemsByKey().size;
+    if (!all) return null;
+    const free = all - this.uses().size;
+    const texts = this.texts();
+    return {
+      free: fill(texts.free, { n: String(free) }),
+      // With nothing in use both views are the same.
+      toggle: free === all ? '' : this.poolShows() === 'all' ? texts.showFree : fill(texts.showAll, { n: String(all) }),
+    };
+  });
+
+  /** The pool's items that match the search, with their use count and state. */
+  protected readonly poolItems = computed(() => {
+    const query = this.searchable() ? this.query().trim().toLowerCase() : '';
+    const uses = this.uses();
+    const all = this.poolShows() === 'all';
     const found = [...this.itemsByKey().values()].filter(
-      ({ label, sample }) => !query || label.toLowerCase().includes(query) || !!sample?.toLowerCase().includes(query),
+      ({ key, label, sample }) =>
+        (all || !uses.has(key)) && (!query || label.toLowerCase().includes(query) || !!sample?.toLowerCase().includes(query)),
     );
     const stop = found.some((item) => item.key === this.itemStop()) ? this.itemStop() : (found[0]?.key ?? null);
     const active = this.active()?.key;
@@ -340,27 +396,72 @@ export class AssignmentComponent {
     });
   });
 
+  /** Why the pool shows no item. */
+  protected readonly poolNone = computed(() => {
+    const texts = this.texts();
+    if (!this.itemsByKey().size) return { text: texts.poolEmpty, done: false };
+    const done = this.poolShows() !== 'all' && this.uses().size === this.itemsByKey().size;
+    return { text: done ? texts.allAssigned : texts.searchEmpty, done };
+  });
+
   /** The slots with the item each holds. */
   protected readonly rows = computed(() => {
     const value = this.value() ?? {};
     const texts = this.texts();
     const items = this.itemsByKey();
     const errors = this.invalidSlots() ?? {};
-    return (this.slots() ?? []).map((slot, index) => {
+    const slots = this.slots() ?? [];
+    const allRequired = (group: string) => slots.every((slot) => slot.required || groupOf(slot) !== group);
+    return slots.map((slot, index) => {
       const item = items.get(value[slot.key] ?? '') ?? null;
       const id = `${this.uid}-slot-${index}`;
-      const describedBy = [slot.required ? `${id}-required` : '', slot.description ? `${id}-description` : ''].filter(Boolean).join(' ');
+      const group = groupOf(slot);
+      const error = errors[slot.key]?.trim() ?? '';
+      // In a group of required slots only, the group's heading says it once.
+      const byGroup = !!slot.required && !!group && allRequired(group);
+      const describedBy = [
+        item?.sample ? `${id}-sample` : '',
+        byGroup ? `${this.uid}-group-${slots.findIndex((other) => groupOf(other) === group)}-required` : '',
+        slot.required && !byGroup ? `${id}-required` : '',
+        slot.description ? `${id}-description` : '',
+        error ? `${id}-error` : '',
+      ];
       return {
         slot,
         item,
         id,
-        describedBy: describedBy || undefined,
+        group,
+        required: !!slot.required && !byGroup,
+        describedBy: describedBy.filter(Boolean).join(' ') || undefined,
         remove: item ? fill(texts.remove, { item: item.label, slot: slot.label }) : '',
-        error: errors[slot.key]?.trim() ?? '',
+        error,
         context: { $implicit: slot, item } satisfies AssignmentActionContext,
       };
     });
   });
+
+  /** The rows under their headings, in the order of each group's first slot. */
+  protected readonly groups = computed(() => {
+    const rows = this.rows();
+    const texts = this.texts();
+    return [...new Set(rows.map((row) => row.group))].map((label) => {
+      const own = rows.filter((row) => row.group === label);
+      const filled = own.filter((row) => row.item).length;
+      const required = !!label && own.every((row) => row.slot.required);
+      return {
+        label,
+        id: `${this.uid}-group-${rows.indexOf(own[0])}`,
+        rows: own,
+        count: fill(texts.assignedCount, { n: String(filled), m: String(own.length) }),
+        share: own.length ? filled / own.length : 0,
+        required,
+        // A group that is called "Required" doesn't say it twice.
+        shown: required && label.toLowerCase() !== texts.required.trim().toLowerCase(),
+      };
+    });
+  });
+
+  protected readonly grouped = computed(() => this.groups().some((group) => group.label));
 
   /** What each slot shows while an item is picked or dragged. */
   protected readonly targets = computed(() => {
@@ -426,6 +527,10 @@ export class AssignmentComponent {
     this.status.set(this.poolItems().length ? '' : this.texts().searchEmpty);
   }
 
+  protected togglePool(): void {
+    this.poolShows.set(this.poolShows() === 'all' ? 'free' : 'all');
+  }
+
   protected onItemFocus(key: string): void {
     this.itemStop.set(key);
   }
@@ -482,10 +587,17 @@ export class AssignmentComponent {
   protected onTargetClick(slot: AssignmentSlot, event: MouseEvent): void {
     const item = this.active();
     if (!item) return;
+    const at = this.poolItems().findIndex((entry) => entry.item.key === item.key);
     this.picked.set(null);
     this.assign(slot, item);
-    if (event.detail === 0) this.focus(this.itemSelector(item.key));
-    else this.focus(this.selectSelector(slot.key), { preventScroll: true });
+    if (event.detail !== 0) {
+      this.focus(this.selectSelector(slot.key), { preventScroll: true });
+      return;
+    }
+    // By keyboard on to the next item: the one just assigned has left the free ones.
+    const left = this.poolItems();
+    const next = left.find((entry) => entry.item.key === item.key) ?? left[Math.min(at, left.length - 1)];
+    this.focus(next ? this.itemSelector(next.item.key) : this.selectSelector(slot.key));
   }
 
   protected onSelect(slot: AssignmentSlot, value: SelectValue): void {
@@ -517,7 +629,7 @@ export class AssignmentComponent {
 
   protected onSlotPress(slot: AssignmentSlot, item: AssignmentItem | null, event: PointerEvent): void {
     const target = event.target as Element;
-    if (item && !slot.disabled && target.closest('.lc-select__value, .lc-assignment__slot-grip')) this.press(item, slot, event);
+    if (item && !slot.disabled && !target.closest('.lc-select__icons, .lc-assignment__error, .lc-assignment__target')) this.press(item, slot, event);
   }
 
   /** Touch and pen never drag, so the page scrolls as usual. */

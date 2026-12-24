@@ -263,7 +263,7 @@ export const GroupedOptionsDe: Story = {
     docs: {
       description: {
         story:
-          'The customer filter of the Services page (since 3.42): three groups, each with a header (12 px, semibold, uppercase, `--lc-ink-3`: 5.85:1 light, 5.80:1 dark) and a divider between groups. A long German header wraps hyphenated in the panel’s `lang` instead of overflowing at 360 px. The listbox holds one `role="group"` per group, named by its header; arrow keys skip the headers and scroll the highlighted option into view. The story opens the panel (in the story view).',
+          'The customer filter of the Services page (since 3.42): three groups, each with a header (13 px, semibold, `--lc-ink-2`) and a divider between groups. A long German header wraps hyphenated in the panel’s `lang` instead of overflowing at 360 px. The listbox holds one `role="group"` per group, named by its header; arrow keys skip the headers and scroll the highlighted option into view. The story opens the panel (in the story view).',
       },
     },
   },
