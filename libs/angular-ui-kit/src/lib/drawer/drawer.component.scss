@@ -30,20 +30,23 @@
     background-color: var(--lc-surface);
     box-shadow: var(--lc-shadow-float);
     pointer-events: auto;
-    transition: transform 0.25s var(--lc-ease);
+    transition: transform 0.2s var(--lc-ease);
     max-width: 90vw;
     overflow: hidden;
 
+    // The inner corners are round, the corners at the screen edge square.
     &--right {
       right: 0;
       transform: translateX(100%);
       border-left: 1px solid var(--lc-hairline);
+      border-radius: var(--lc-radius-sheet) 0 0 var(--lc-radius-sheet);
     }
 
     &--left {
       left: 0;
       transform: translateX(-100%);
       border-right: 1px solid var(--lc-hairline);
+      border-radius: 0 var(--lc-radius-sheet) var(--lc-radius-sheet) 0;
     }
 
     &--open {
@@ -116,8 +119,38 @@
 
   &__body {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+
+    // The scroll body as a tab stop: a focus ring inside the panel.
+    &:focus-visible {
+      outline: 2px solid var(--lc-focus);
+      outline-offset: -2px;
+    }
+  }
+}
+
+// Slides in from its edge when it is first drawn: the starting style is the
+// closed position, so the open class transitions. Reduced motion: no slide.
+@starting-style {
+  .lc-drawer__panel--right.lc-drawer__panel--open {
+    transform: translateX(100%);
+  }
+
+  .lc-drawer__panel--left.lc-drawer__panel--open {
+    transform: translateX(-100%);
+  }
+
+  .lc-drawer__overlay--visible {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-drawer__panel,
+  .lc-drawer__overlay {
+    transition: none;
   }
 }
 

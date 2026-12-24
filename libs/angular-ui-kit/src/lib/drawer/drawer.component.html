@@ -16,9 +16,9 @@
     <div
       [class]="panelClasses()"
       [style.width]="widthValue()"
-      role="dialog"
+      [attr.role]="resolvedPanelRole()"
       [attr.aria-label]="ariaLabel() || heading() || 'Drawer'"
-      [attr.aria-modal]="hasOverlay() ? 'true' : null"
+      [attr.aria-modal]="hasOverlay() && resolvedPanelRole() === 'dialog' ? 'true' : null"
       [cdkTrapFocus]="hasOverlay()"
       [cdkTrapFocusAutoCapture]="true"
     >
@@ -48,7 +48,11 @@
       }
 
       <!-- Projected content -->
-      <div class="lc-drawer__body">
+      <!-- A scroll body with nothing to Tab to is a named stop of its own (since 4.0). -->
+      <div
+        #body
+        class="lc-drawer__body"
+      >
         <ng-content />
       </div>
     </div>

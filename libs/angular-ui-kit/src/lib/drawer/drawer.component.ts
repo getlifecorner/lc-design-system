@@ -9,17 +9,24 @@ import {
   untracked,
   inject,
   HostListener,
+  ElementRef,
+  Renderer2,
   OnDestroy,
+  afterEveryRender,
   afterNextRender,
+  viewChild,
   EnvironmentInjector,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
+import { needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { OverlayStackService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
 
 export type DrawerPosition = 'left' | 'right';
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
+/** Role of the panel (since 4.0): `auto` is a dialog with an overlay, a region without one. */
+export type DrawerPanelRole = 'auto' | 'dialog' | 'region' | 'complementary';
 
 /** Duration of the slide-out transition (see drawer.component.scss). */
 const CLOSE_ANIMATION_MS = 250;
@@ -114,6 +121,14 @@ export class DrawerComponent implements OnDestroy {
   /** Emitted when the drawer should close. */
   readonly closed = output<void>();
 
+  /**
+   * The role of the panel (since 4.0). `auto`: a dialog with an overlay (modal),
+   * a region beside the page without one. `complementary` suits a side panel that
+   * is not the main content.
+   * @default 'auto'
+   */
+  readonly panelRole = input<DrawerPanelRole>('auto');
+
   /** Internal visibility — stays true during the slide-out animation. */
   protected _visible = signal(false);
 
@@ -127,6 +142,18 @@ export class DrawerComponent implements OnDestroy {
     };
     return map[this.size()];
   });
+
+  /** The role the panel renders with: `auto` resolves by the overlay. */
+  protected readonly resolvedPanelRole = computed(() => {
+    const role = this.panelRole();
+    if (role !== 'auto') return role;
+    return this.hasOverlay() ? 'dialog' : 'region';
+  });
+
+  private readonly renderer = inject(Renderer2);
+  private readonly bodyEl = viewChild<ElementRef<HTMLElement>>('body');
+  private bodyObserved: HTMLElement | undefined;
+  private bodyObserver: ResizeObserver | undefined;
 
   protected readonly panelClasses = computed(() => {
     const cls = ['lc-drawer__panel', 'lc-surface', `lc-drawer__panel--${this.position()}`];
@@ -147,6 +174,8 @@ export class DrawerComponent implements OnDestroy {
   private destroyed = false;
 
   constructor() {
+    // After every render: the body can change without the drawer's inputs changing.
+    afterEveryRender(() => this.updateBodyStop());
     effect(() => {
       const isOpen = this.open();
       untracked(() => {
@@ -156,7 +185,8 @@ export class DrawerComponent implements OnDestroy {
           // `open()` is still true.
           this.clearCloseTimer();
           this._visible.set(true);
-          this.lockScroll();
+          // Only a drawer with an overlay locks the page's scroll (since 4.0).
+          if (this.hasOverlay()) this.lockScroll();
           this.overlayStack.push(this.drawerId);
         } else if (this._visible()) {
           this.overlayStack.remove(this.drawerId);
@@ -174,6 +204,7 @@ export class DrawerComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.bodyObserver?.disconnect();
     // Navigating away while open must not leave the page scroll-locked
     this.clearCloseTimer();
     this.overlayStack.remove(this.drawerId);
@@ -226,6 +257,31 @@ export class DrawerComponent implements OnDestroy {
     event.stopPropagation();
     if (this.closeOnEscape()) {
       this.close();
+    }
+  }
+
+  /**
+   * Re-checks the scroll body: it needs a tab stop while it scrolls and holds
+   * nothing focusable. A resize re-checks it too (since 4.0).
+   */
+  private updateBodyStop(): void {
+    const el = this.bodyEl()?.nativeElement;
+    if (el && el !== this.bodyObserved) {
+      this.bodyObserver?.disconnect();
+      this.bodyObserver = new ResizeObserver(() => this.updateBodyStop());
+      this.bodyObserver.observe(el);
+      this.bodyObserved = el;
+    }
+    // Set on the element, not through a binding: the check runs after the view.
+    if (!el) return;
+    if (needsScrollStop(el)) {
+      this.renderer.setAttribute(el, 'tabindex', '0');
+      this.renderer.setAttribute(el, 'role', 'region');
+      this.renderer.setAttribute(el, 'aria-label', this.ariaLabel() || this.heading() || 'Drawer');
+    } else if (el.hasAttribute('tabindex')) {
+      this.renderer.removeAttribute(el, 'tabindex');
+      this.renderer.removeAttribute(el, 'role');
+      this.renderer.removeAttribute(el, 'aria-label');
     }
   }
 

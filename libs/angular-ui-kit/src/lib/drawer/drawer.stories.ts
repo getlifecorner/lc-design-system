@@ -36,6 +36,17 @@ Use it for secondary navigation, detail panels, filters, and forms.
       table: { defaultValue: { summary: 'md' } },
     },
     open: { control: 'boolean', description: 'Controls visibility' },
+    hasOverlay: {
+      control: 'boolean',
+      description: 'Since 4.0: with an overlay the drawer is modal (dialog, page inert, scroll locked); without it a panel beside the page that keeps both',
+      table: { defaultValue: { summary: 'true' } },
+    },
+    panelRole: {
+      control: 'select',
+      options: ['auto', 'dialog', 'region', 'complementary'],
+      description: 'Since 4.0: the role of the panel. `auto` is a dialog with an overlay, a region without one',
+      table: { defaultValue: { summary: 'auto' } },
+    },
     heading: { control: 'text', description: 'Drawer heading text' },
     ariaLabel: {
       control: 'text',
@@ -346,5 +357,24 @@ export const ToolDrawerWithChat: Story = {
           sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
           style="display: block; height: 100%; --lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 12px 16px;"></lc-chat>
       </lc-drawer>`,
+  }),
+};
+
+/** Since 4.0: a panel beside the page, no overlay: the page stays usable and its scroll is not locked. */
+export const BesidePage: Story = {
+  name: 'Beside the page (no overlay)',
+  args: { open: true, position: 'right', size: 'sm', heading: 'Filters', hasOverlay: false },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: flex; min-height: 320px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); overflow: hidden;">
+        <div style="flex: 1; padding: 16px; color: var(--lc-ink-2);">The list stays usable while the panel is open.</div>
+        <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading" [hasOverlay]="hasOverlay" [panelRole]="panelRole">
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+            <lc-checkbox label="Open only" />
+            <lc-checkbox label="Assigned to me" />
+          </div>
+        </lc-drawer>
+      </div>`,
   }),
 };
