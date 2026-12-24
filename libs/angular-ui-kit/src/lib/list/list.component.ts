@@ -199,10 +199,13 @@ export type ListItemPart = 'row' | 'action';
  *   split, a heading stays with its first row). CSS hooks:
  *   `--lc-list-column-width` (18rem), `--lc-list-column-gap` (`--lc-space-6`),
  *   `--lc-list-indent-step` (sm 28 / md 32 / lg 36 px)
- * - `--lc-list-row-padding-inline` (since 4.0; default sm 12 / md 16 / lg 20 px):
- *   the room at both sides of every row. `0px` puts the rows of a list in a card
- *   flush with the card's title; with `clickable` or `href` rows use `8px` and a
- *   `margin-inline` of `-8px`, so the hover ground keeps its edge
+ * - Since 4.0: directly in the body of an `lc-card`, an `lc-drawer` or an
+ *   `lc-modal`, the texts start and end on the heading's edges, and only the
+ *   ground of a hovered or selected row stands out by 8 px. A `framed` list, the
+ *   variant `card` and a list in a wrapper of its own keep their padding
+ * - `--lc-list-row-padding-inline` (since 4.0; default sm 12 / md 17 / lg 20 px):
+ *   the room at both sides of every row. A list that sets it stays where it is,
+ *   also in a card
  *
  * @example
  * ```html
@@ -222,6 +225,8 @@ export type ListItemPart = 'row' | 'action';
   styleUrl: './list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [ɵprovideKitIcons([ICON_CHEVRON_RIGHT])],
+  // Flat rows: the ones that line up with the heading of a card, a drawer or a dialog (the sheet's first rule).
+  host: { '[class.lc-list-host]': "!framed() && variant() !== 'card'" },
 })
 export class ListComponent {
   /** Custom item template provided via lcListItem directive */

@@ -236,8 +236,8 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
       expect(css).toMatch(/\n\.lc-list--sm \{\s*--_lc-list-indent-step: var\(--lc-list-indent-step, 28px\);\s*\}/);
       expect(css).toMatch(/\n\.lc-list--lg \{\s*--_lc-list-indent-step: var\(--lc-list-indent-step, 36px\);\s*\}/);
       expect(rule('.lc-list :is(.lc-list__item, .lc-list__heading-item).lc-list__indent-2')).toBe(
-        // The row's padding can be set with --lc-list-row-padding-inline (list.row-padding.spec.ts).
-        'padding-inline-start: calc(var(--lc-list-row-padding-inline, var(--lc-card-padding)) + 2 * var(--_lc-list-indent-step));',
+        // The row's padding can be set with --lc-list-row-padding-inline, and a card sets --_lc-list-in (list.row-padding.spec.ts).
+        'padding-inline-start: calc(var(--lc-list-row-padding-inline, var(--_lc-list-in, var(--lc-card-padding))) + 2 * var(--_lc-list-indent-step));',
       );
     });
 
@@ -251,7 +251,7 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
 
     it('heading: 14/20 semibold, secondary ink, 12 · row-x · 4, 36 px', () => {
       expect(rule('.lc-list__heading-item')).toContain('min-height: var(--lc-control-height);');
-      expect(rule('.lc-list__heading-item')).toContain('padding: var(--lc-space-3) var(--lc-list-row-padding-inline, var(--lc-card-padding)) var(--lc-space-1);');
+      expect(rule('.lc-list__heading-item')).toContain('padding: var(--lc-space-3) var(--lc-list-row-padding-inline, var(--_lc-list-in, var(--lc-card-padding))) var(--lc-space-1);');
       expect(rule('.lc-list__heading')).toContain('font-size: var(--lc-font-size-sm); line-height: 1.25rem; font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink-2);');
     });
   });

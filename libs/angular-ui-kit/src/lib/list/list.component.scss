@@ -1,5 +1,36 @@
 @use '../../styles/tones';
 
+// The room at both sides of a row: the public hook, else the value of a list in
+// a card, a drawer or a dialog (below), else the padding of the size.
+@function row-padding($size) {
+  @return var(--lc-list-row-padding-inline, var(--_lc-list-in, #{$size}));
+}
+
+// ── In a card, a drawer or a dialog (4.0) ───────────────────────────────────
+// The texts of a list that stands directly in the body start on the heading's
+// edge: the rows keep 8 px at both sides, and the list reaches as far into the
+// body's padding. So only the ground of a hovered or selected row stands out.
+// A list that sets `--lc-list-row-padding-inline` stays where it is: an unset
+// hook counts as -1px, a set one is 0 or more, and `clamp()` turns that into
+// "on" or "off".
+:host {
+  --_lc-list-in: initial;
+  --_lc-list-divider-end: initial;
+  --_lc-list-row-radius: initial;
+}
+
+.card:not(.card-padding-none) > .card__body > :host(.lc-list-host),
+.lc-drawer__panel:not(.lc-drawer__panel--body-flush) .lc-drawer__body > :host(.lc-list-host),
+.lc-modal:not(.lc-modal--body-flush) .lc-modal__body > :host(.lc-list-host),
+.lc-modal:not(.lc-modal--body-flush) .lc-modal__body > [slot='body'] > :host(.lc-list-host) {
+  display: block;
+  margin-inline: clamp(-1 * var(--lc-space-2), var(--lc-list-row-padding-inline, -1px) * 9999, 0px);
+
+  --_lc-list-in: var(--lc-space-2);
+  --_lc-list-divider-end: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, var(--lc-space-2));
+  --_lc-list-row-radius: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, var(--lc-radius-control));
+}
+
 // List Component Styles
 .lc-list {
   display: flex;
@@ -9,7 +40,7 @@
   overflow: hidden;
 
   // The row inset: the padding the rows use, for the dividers and the sizes.
-  --_lc-list-pad: var(--lc-list-row-padding-inline, var(--lc-card-padding));
+  --_lc-list-pad: #{row-padding(var(--lc-card-padding))};
 
   // The column of the picture before the text, and its gap (4.0).
   --_lc-list-lead: 38px;
@@ -37,13 +68,18 @@
     }
 
     // 4.0: the dividers are inset by the row's padding, a line under each row.
+    // In a card they end where the texts end.
     &.lc-list--with-dividers {
       .lc-list__item {
         background-image: linear-gradient(var(--lc-divider), var(--lc-divider));
         background-repeat: no-repeat;
-        background-position: right bottom;
-        background-size: calc(100% - var(--_lc-list-pad) - var(--_lc-list-divider-start, 0px)) 1px;
+        background-position: right var(--_lc-list-divider-end, 0px) bottom 0;
+        background-size: calc(100% - var(--_lc-list-pad) - var(--_lc-list-divider-start, 0px) - var(--_lc-list-divider-end, 0px)) 1px;
         border-bottom-color: transparent;
+
+        &:dir(rtl) {
+          background-position: left var(--_lc-list-divider-end, 0px) bottom 0;
+        }
       }
 
       > .lc-list__item:last-child,
@@ -104,7 +140,8 @@
   gap: var(--lc-gap-sm);
   min-height: var(--lc-row-height);
   box-sizing: border-box;
-  padding: var(--lc-space-2) var(--lc-list-row-padding-inline, var(--lc-card-padding));
+  padding: var(--lc-space-2) row-padding(var(--lc-card-padding));
+  border-radius: var(--_lc-list-row-radius, 0);
   transition: background-color 0.2s ease;
 
   &:focus-visible {
@@ -405,13 +442,13 @@
 
 // ── Size variants ───────────────────────────────
 .lc-list--sm {
-  --_lc-list-pad: var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
+  --_lc-list-pad: #{row-padding(var(--lc-card-padding-sm))};
   --_lc-list-lead: 32px;
   --_lc-list-lead-gap: var(--lc-space-2-5);
 
   .lc-list__item {
     min-height: var(--lc-control-height);
-    padding: var(--lc-space-1) var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
+    padding: var(--lc-space-1) row-padding(var(--lc-card-padding-sm));
     gap: var(--lc-gap-sm);
   }
 
@@ -433,12 +470,12 @@
 }
 
 .lc-list--lg {
-  --_lc-list-pad: var(--lc-list-row-padding-inline, var(--lc-space-5));
+  --_lc-list-pad: #{row-padding(var(--lc-space-5))};
   --_lc-list-lead: 48px;
   --_lc-list-lead-gap: var(--lc-gap);
 
   .lc-list__item {
-    padding: var(--lc-card-padding) var(--lc-list-row-padding-inline, var(--lc-space-5));
+    padding: var(--lc-card-padding) row-padding(var(--lc-space-5));
     gap: var(--lc-gap);
   }
 
@@ -549,15 +586,15 @@
   align-items: flex-end;
   box-sizing: border-box;
   min-height: var(--lc-control-height);
-  padding: var(--lc-space-3) var(--lc-list-row-padding-inline, var(--lc-card-padding)) var(--lc-space-1);
+  padding: var(--lc-space-3) row-padding(var(--lc-card-padding)) var(--lc-space-1);
 }
 
 .lc-list--sm .lc-list__heading-item {
-  padding-inline: var(--lc-list-row-padding-inline, var(--lc-card-padding-sm));
+  padding-inline: row-padding(var(--lc-card-padding-sm));
 }
 
 .lc-list--lg .lc-list__heading-item {
-  padding-inline: var(--lc-list-row-padding-inline, var(--lc-space-5));
+  padding-inline: row-padding(var(--lc-space-5));
 }
 
 .lc-list--card .lc-list__heading-item {
@@ -593,16 +630,16 @@
 }
 
 $_list-row-padding: (
-  '.lc-list': var(--lc-card-padding),
-  '.lc-list--sm': var(--lc-card-padding-sm),
-  '.lc-list--lg': var(--lc-space-5),
-  '.lc-list--card': 1rem,
+  '.lc-list': row-padding(var(--lc-card-padding)),
+  '.lc-list--sm': row-padding(var(--lc-card-padding-sm)),
+  '.lc-list--lg': row-padding(var(--lc-space-5)),
+  '.lc-list--card': var(--lc-list-row-padding-inline, 1rem),
 );
 
 @each $list, $padding in $_list-row-padding {
   @for $n from 1 through 4 {
     #{$list} :is(.lc-list__item, .lc-list__heading-item).lc-list__indent-#{$n} {
-      padding-inline-start: calc(var(--lc-list-row-padding-inline, #{$padding}) + #{$n} * var(--_lc-list-indent-step));
+      padding-inline-start: calc(#{$padding} + #{$n} * var(--_lc-list-indent-step));
     }
   }
 }

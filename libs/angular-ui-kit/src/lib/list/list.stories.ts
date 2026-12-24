@@ -1090,7 +1090,7 @@ export const ReserveChevron: Story = {
   }),
 };
 
-/** Since 4.0: rows in line with the title of the card around them. */
+/** Since 4.0: in a card, a drawer or a dialog the texts start on the heading's edge. */
 export const RowsInLineWithCard: Story = {
   name: 'Rows In Line With Card',
   decorators: [moduleMetadata({ imports: [CardComponent] })],
@@ -1099,25 +1099,27 @@ export const RowsInLineWithCard: Story = {
     docs: {
       description: {
         story:
-          'Since 4.0: `--lc-list-row-padding-inline` sets the room at both sides of every row (default: sm 12, md 16, lg 20 px). Left: `0px`, for rows that only show something. Right: `8px` with a `margin-inline` of `-8px` on the list, for link and button rows: the text stands in line with the title and the hover ground keeps 8 px around it.',
+          'Since 4.0: a list directly in the body of an `lc-card`, an `lc-drawer` or an `lc-modal` starts and ends on the edges of the heading. Only the ground of a hovered or selected row stands out by 8 px. A `framed` list, the variant `card` and a list in a wrapper of its own keep their padding, and so does a list that sets `--lc-list-row-padding-inline`, the room at both sides of every row (default: sm 12, md 17, lg 20 px).',
       },
     },
   },
   render: () => ({
     props: {
-      rows: [
-        { id: 'a', label: 'Teichpumpe', subtitle: 'Hofgarten Süd', metadata: '3 Stück' },
-        { id: 'b', label: 'Rollrasen', subtitle: 'Lager Halle 2', metadata: '120 m²' },
+      visits: [
+        { id: 'v4', label: 'Choose the lights on site', subtitle: 'Wed, 18 Nov · Ben Ito', icon: 'sun', iconAccent: 1 },
+        { id: 'v5', label: 'Take a soil sample', subtitle: 'Fri, 20 Nov · Emil Sandoval', icon: 'building-library', iconAccent: 5 },
+        { id: 'v6', label: 'Site visit', subtitle: 'Tue, 24 Nov · Jonas Weber', icon: 'home', iconAccent: 2 },
       ],
-      links: [
-        { id: 'c', label: 'Angebot Hofgarten Süd', subtitle: 'gestern', href: '#angebot' },
-        { id: 'd', label: 'Pflanzliste Frühjahr', subtitle: 'am Montag', href: '#pflanzliste' },
+      projects: [
+        { id: 'p1', label: 'Morgenbucht roof garden', metadata: '72%', href: '#morgenbucht' },
+        { id: 'p2', label: 'Ostkai courtyard', metadata: '25%', href: '#ostkai', selected: true },
+        { id: 'p3', label: 'Halmgrund green roof', metadata: '48%', href: '#halmgrund' },
       ],
     },
     template: `
-      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 760px; align-items: start;">
-        <lc-card variant="outlined" title="Material"><lc-list [items]="rows" [showDividers]="true" style="--lc-list-row-padding-inline: 0px" /></lc-card>
-        <lc-card variant="outlined" title="Zuletzt geöffnet"><lc-list [items]="links" style="display: block; margin-inline: -8px; --lc-list-row-padding-inline: 8px" /></lc-card>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 760px; align-items: start;">
+        <lc-card variant="outlined" title="Next visits"><lc-list [items]="visits" [clickable]="true" [showDividers]="true" /></lc-card>
+        <lc-card variant="outlined" title="Projects"><lc-list [items]="projects" [showDividers]="true" /></lc-card>
       </div>`,
   }),
 };
