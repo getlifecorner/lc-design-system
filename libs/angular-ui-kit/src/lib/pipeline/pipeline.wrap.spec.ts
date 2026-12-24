@@ -11,9 +11,9 @@ import { resolve } from 'path';
 const css = compile(resolve(__dirname, 'pipeline.component.scss')).css;
 
 describe('pipeline: horizontal labels break inside their column (3.64, request 089)', () => {
-  it('the label and caption of every horizontal line wrap anywhere, with hyphens', () => {
+  it('the label and caption of every horizontal line wrap anywhere, without hyphens (4.0)', () => {
     expect(css).toMatch(
-      /\n\.lc-pipeline--horizontal \.lc-pipeline__label,\n\.lc-pipeline--horizontal \.lc-pipeline__caption \{\s*overflow-wrap: anywhere;\s*hyphens: auto;\s*\}/,
+      /\n\.lc-pipeline--horizontal \.lc-pipeline__label,\n\.lc-pipeline--horizontal \.lc-pipeline__caption \{\s*overflow-wrap: anywhere;\s*\}/,
     );
   });
 
@@ -27,8 +27,8 @@ describe('pipeline: horizontal labels break inside their column (3.64, request 0
     expect(css).not.toMatch(/\.lc-pipeline--vertical[^{]*\{[^}]*overflow-wrap/);
   });
 
-  it('the progress rule (3.63) is unchanged', () => {
-    expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__label \{[^}]*font-weight: var\(--lc-font-weight-medium\);[^}]*overflow-wrap: anywhere;[^}]*hyphens: auto;/);
-    expect(css.match(/overflow-wrap: anywhere;/g)).toHaveLength(2);
+  it('the progress rule (3.63) keeps its weights', () => {
+    expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__label \{[^}]*font-weight: var\(--lc-font-weight-medium\);[^}]*overflow-wrap: anywhere;/);
+    expect(css).not.toMatch(/hyphens: auto/);
   });
 });

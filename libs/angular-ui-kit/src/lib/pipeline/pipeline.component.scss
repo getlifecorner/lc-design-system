@@ -10,11 +10,8 @@
   --lc-pipeline-line-done: var(--lc-mark);
   // Public theming hooks for the marker node (stable API — override from the
   // outside instead of piercing .lc-pipeline__marker/__node):
-  --lc-pipeline-node-bg: var(--lc-surface);
-  --lc-pipeline-node-fg: var(--lc-ink-3);
-  // 3.63 (request 087 AC-24): the node border only pending nodes keep is the
-  // field border (4.83 / 7.31 on the background); border-strong was 1.60 / 1.86.
-  --lc-pipeline-node-border: var(--lc-field-line);
+  --lc-pipeline-node-bg: var(--lc-track);
+  --lc-pipeline-node-fg: var(--lc-ink-2);
 
   // Compact spine: smaller nodes, thinner connectors, tighter grid. The label
   // and caption drop a step so the whole chain reads as a dense status strip.
@@ -86,9 +83,12 @@
     height: var(--lc-pipeline-node-size);
     border-radius: var(--lc-radius-full);
     background-color: var(--lc-pipeline-node-bg);
-    border: var(--lc-pipeline-line-weight) solid var(--lc-pipeline-node-border);
+    border: 0;
     color: var(--lc-pipeline-node-fg);
     box-sizing: border-box;
+    font-size: var(--lc-text-sm);
+    font-weight: var(--lc-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
     // 3.63 (review 087 r1-1): an inline-flex box without an icon (pending)
     // takes its baseline at its bottom edge and grew the marker's line box
     // (34 instead of 28 px at md), so its label sat 6 px lower. Top-aligned,
@@ -145,16 +145,16 @@
 
     .lc-pipeline__text {
       margin-top: var(--lc-space-2);
-      padding-right: var(--lc-space-3);
     }
 
     // A label or caption wider than its column breaks inside the column
     // (3.64): it used to run into the next step's label. The progress rule
     // (3.63) widened to every horizontal line; the vertical one is unchanged.
+    // Anywhere, so the minimum width is the column's: a word breaks only when it
+    // is wider than the column (the text uses the whole step, no padding).
     .lc-pipeline__label,
     .lc-pipeline__caption {
       overflow-wrap: anywhere;
-      hyphens: auto;
     }
   }
 
@@ -197,10 +197,10 @@
 
   // ── Status treatments ───────────────────────────────────────────────────────
   // A step colors the connector leaving it as "done" once it is complete.
+  // Done: petrol with a check; current: tinted with a ring; coming: the track.
   &__step--complete {
     .lc-pipeline__node {
       background-color: var(--lc-mark);
-      border-color: var(--lc-mark);
       // The surface knocks the check out of the fill: white was 1.89:1 on the
       // dark theme's primary-500; the surface is 9.12:1 (light unchanged, white).
       color: var(--lc-surface);
@@ -212,7 +212,8 @@
 
   &__step--current {
     .lc-pipeline__node {
-      border-color: var(--lc-mark);
+      background-color: var(--lc-selected);
+      box-shadow: inset 0 0 0 2px var(--lc-mark);
       color: var(--lc-mark);
     }
     .lc-pipeline__connector {
@@ -220,25 +221,22 @@
     }
   }
 
-  // Status inks: border and glyph reach 3:1 on the surface in both themes.
+  // Warning and danger: a soft tone ground with the tone as ink, as a badge does.
   &__step--warning {
     .lc-pipeline__node {
-      border-color: var(--lc-tone-warning);
+      background-color: var(--lc-tone-warning-soft);
       color: var(--lc-tone-warning);
     }
   }
 
   &__step--error {
     .lc-pipeline__node {
-      border-color: var(--lc-tone-danger);
+      background-color: var(--lc-tone-danger-soft);
       color: var(--lc-tone-danger);
     }
   }
 
   &__step--pending {
-    .lc-pipeline__node {
-      border-style: dashed;
-    }
     .lc-pipeline__label {
       color: var(--lc-ink-2);
     }
@@ -272,7 +270,6 @@
   .lc-pipeline__label {
     font-weight: var(--lc-font-weight-medium);
     overflow-wrap: anywhere;
-    hyphens: auto;
   }
 
   .lc-pipeline__step--current .lc-pipeline__label {

@@ -90,7 +90,7 @@ export const AllStatuses: Story = {
     docs: {
       description: {
         story:
-          'The five statuses in order: `complete` („Done“, check), `current` („Now“), `warning` („Late“), `error` („Error“) and `pending` („Next“, dashed node). Since 3.64 the labels are short, so they stand apart at 360 px.',
+          'The five statuses in order: `complete` („Done“, check), `current` („Now“), `warning` („Late“), `error` („Error“) and `pending` („Next“, on the track). Since 3.64 the labels are short, so they stand apart at 360 px.',
       },
     },
   },
@@ -133,7 +133,7 @@ export const Progress: Story = {
     docs: {
       description: {
         story:
-          'Since 3.63: `[activeStep]="1"` on four steps: „Choose“ is done (check, read „Choose, done“), „Read“ is current (`aria-current="step"`, semibold), „Check“ and „Done“ are pending (medium, dashed node in `--lc-field-line`). No button and no tab stop; the system moves `activeStep` on.',
+          'Since 3.63: `[activeStep]="1"` on four steps: „Choose“ is done (check, read „Choose, done“), „Read“ is current (`aria-current="step"`, semibold), „Check“ and „Done“ are pending (medium labels, nodes on the track). No button and no tab stop; the system moves `activeStep` on.',
       },
     },
   },
@@ -181,7 +181,7 @@ export const LongLabelsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.64: a horizontal label or caption wider than its column breaks inside the column (`overflow-wrap: anywhere; hyphens: auto`) instead of running into the next step. German words get hyphens where the page sets `lang="de"`; at 360 px „Bestandsaufnahme“, „Pflanzplanung“ and „Pflegevertrag“ break inside their columns and every label ends at least 12 px plus the gap before the next one. At 1280 px each label is one line. An English word too wide for its column breaks without a hyphen (browsers don\'t hyphenate capitalised English words), so keep horizontal labels short. The vertical orientation is unchanged.',
+          'Since 3.64: a horizontal label or caption wider than its column breaks inside the column instead of running into the next step. A word breaks only when it alone is wider than its column (no hyphens; since 4.0 the text uses the full step); at 360 px „Bestandsaufnahme“, „Pflanzplanung“ and „Pflegevertrag“ break inside their columns and every label ends at least 12 px plus the gap before the next one. At 1280 px each label is one line. Keep horizontal labels short: a word wider than its column is cut. The vertical orientation is unchanged.',
       },
     },
   },
@@ -189,5 +189,28 @@ export const LongLabelsDe: Story = {
   render: (args) => ({
     props: args,
     template: `<div lang="de" style="max-width: 760px;"><lc-pipeline [steps]="steps" [statusLabels]="statusLabels" [size]="size" [orientation]="orientation" /></div>`,
+  }),
+};
+
+export const MonthsDeCompact: Story = {
+  name: 'Months DE (compact, 360 px)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: four month steps with the caption „Freigegeben“ in `size="sm"` in a 360 px column. Whole words stay whole: „September“ and „Oktober“ fit their step, the text uses the full width of the step, and no word is hyphenated.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      steps: [
+        { label: 'August', caption: 'Freigegeben', status: 'complete' },
+        { label: 'September', caption: 'Freigegeben', status: 'complete' },
+        { label: 'Oktober', caption: 'Freigegeben', status: 'current' },
+        { label: 'November', caption: 'Freigegeben', status: 'pending' },
+      ],
+    },
+    template: `<div lang="de" style="inline-size: 360px; max-inline-size: 100%;"><lc-pipeline [steps]="steps" size="sm" /></div>`,
   }),
 };

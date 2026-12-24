@@ -114,7 +114,7 @@ describe('PipelineComponent activeStep (3.63, request 087)', () => {
 
   it('AC-22: the current label is semibold, every other label medium (compiled CSS)', () => {
     const css = compile(resolve(__dirname, 'pipeline.component.scss')).css;
-    expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__label \{[^}]*font-weight: var\(--lc-font-weight-medium\);[^}]*overflow-wrap: anywhere;[^}]*hyphens: auto;/);
+    expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__label \{[^}]*font-weight: var\(--lc-font-weight-medium\);[^}]*overflow-wrap: anywhere;/);
     expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__step--current \.lc-pipeline__label \{\s*font-weight: var\(--lc-font-weight-semibold\);/);
     expect(css).toMatch(/:host\(\.lc-pipeline-host--progress\) \{\s*container: lc-pipeline ?\/ ?inline-size;/);
     expect(css).toMatch(/@container lc-pipeline \(width < 16rem\) \{\s*\.lc-pipeline--progress\.lc-pipeline--horizontal \{\s*flex-direction: column;/);
