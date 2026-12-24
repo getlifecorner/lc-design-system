@@ -4,6 +4,7 @@
  * (libs/angular-ui-kit/src/docs/sample-data.mdx); a new one is added there
  * first.
  */
+import type { IconTileAccent } from '@lifecorner/angular-ui-kit/icon-tile';
 
 /** A text in both languages. */
 export interface Text {
@@ -174,14 +175,17 @@ export interface Project {
   readonly budgetMinor: number;
   /** Due date, ISO. */
   readonly due: string;
+  /** The project's own icon and area colour, the same on every page. */
+  readonly icon: string;
+  readonly accent: IconTileAccent;
 }
 
 export const projects: readonly Project[] = [
-  { slug: 'morgenbucht-roof-garden', name: { en: 'Morgenbucht roof garden', de: 'Dachgarten Morgenbucht' }, customer: 'morgenbucht', lead: 'Ben Ito', status: 'progress', progress: 72, budgetMinor: 8_400_000, due: '2026-12-18' },
-  { slug: 'ostkai-courtyard', name: { en: 'Ostkai courtyard', de: 'Innenhof Ostkai' }, customer: 'ostkai', lead: 'Aylin Demir', status: 'planning', progress: 25, budgetMinor: 4_650_000, due: '2027-03-31' },
-  { slug: 'talbrueck-reading-garden', name: { en: 'Talbrück reading garden', de: 'Lesegarten Talbrück' }, customer: 'talbrueck', lead: 'Jonas Weber', status: 'completed', progress: 100, budgetMinor: 3_120_000, due: '2026-09-30' },
-  { slug: 'halmgrund-green-roof', name: { en: 'Halmgrund green roof', de: 'Gründach Halmgrund' }, customer: 'halmgrund', lead: 'Jonas Weber', status: 'delayed', progress: 48, budgetMinor: 12_800_000, due: '2026-12-11' },
-  { slug: 'rotkessel-terrace', name: { en: 'Rotkessel terrace', de: 'Terrasse Rotkessel' }, customer: 'rotkessel', lead: 'Aylin Demir', status: 'proposal', progress: 0, budgetMinor: 1_890_000, due: '2027-04-15' },
+  { slug: 'morgenbucht-roof-garden', name: { en: 'Morgenbucht roof garden', de: 'Dachgarten Morgenbucht' }, customer: 'morgenbucht', lead: 'Ben Ito', status: 'progress', progress: 72, budgetMinor: 8_400_000, due: '2026-12-18', icon: 'sun', accent: 1 },
+  { slug: 'ostkai-courtyard', name: { en: 'Ostkai courtyard', de: 'Innenhof Ostkai' }, customer: 'ostkai', lead: 'Aylin Demir', status: 'planning', progress: 25, budgetMinor: 4_650_000, due: '2027-03-31', icon: 'building-library', accent: 5 },
+  { slug: 'talbrueck-reading-garden', name: { en: 'Talbrück reading garden', de: 'Lesegarten Talbrück' }, customer: 'talbrueck', lead: 'Jonas Weber', status: 'completed', progress: 100, budgetMinor: 3_120_000, due: '2026-09-30', icon: 'heart', accent: 3 },
+  { slug: 'halmgrund-green-roof', name: { en: 'Halmgrund green roof', de: 'Gründach Halmgrund' }, customer: 'halmgrund', lead: 'Jonas Weber', status: 'delayed', progress: 48, budgetMinor: 12_800_000, due: '2026-12-11', icon: 'home', accent: 2 },
+  { slug: 'rotkessel-terrace', name: { en: 'Rotkessel terrace', de: 'Terrasse Rotkessel' }, customer: 'rotkessel', lead: 'Aylin Demir', status: 'proposal', progress: 0, budgetMinor: 1_890_000, due: '2027-04-15', icon: 'pencil', accent: 4 },
 ];
 
 /** Budget total: 308.600,00 €. */
@@ -197,6 +201,9 @@ export const costsMinor = (p: Project): number => Math.round((p.budgetMinor * bu
 export const costsTotalMinor = projects.reduce((sum, p) => sum + costsMinor(p), 0);
 
 export const projectBySlug = (slug: string): Project | undefined => projects.find((p) => p.slug === slug);
+
+/** The project a row belongs to (every slug in this file exists). */
+export const projectOf = (slug: string): Project => projectBySlug(slug) ?? projects[0];
 
 export type TaskStatus = 'done' | 'progress' | 'review' | 'todo';
 
@@ -228,6 +235,31 @@ export const tasks: readonly Task[] = [
   { id: 't10', title: { en: 'Book the crane for Monday', de: 'Kran für Montag buchen' }, project: 'halmgrund-green-roof', assignee: 'Jonas Weber', status: 'todo' },
   { id: 't11', title: { en: 'Sign off the waterproofing', de: 'Abdichtung abnehmen' }, project: 'halmgrund-green-roof', assignee: 'Emil Sandoval', status: 'review' },
   { id: 't12', title: { en: 'Write the terrace proposal', de: 'Angebot für die Terrasse schreiben' }, project: 'rotkessel-terrace', assignee: 'Aylin Demir', status: 'todo' },
+];
+
+/** Tasks that aren't done: 9. */
+export const openTasks = tasks.filter((task) => task.status !== 'done');
+
+export interface Visit {
+  readonly id: string;
+  readonly title: Text;
+  readonly project: string;
+  readonly person: string;
+  readonly start: Date;
+  readonly end: Date;
+}
+
+const at = (day: number, hour: number, minute = 0): Date => new Date(2026, 10, day, hour, minute);
+
+/** The visits of November 2026. */
+export const visits: readonly Visit[] = [
+  { id: 'v1', title: { en: 'Check the roof load on site', de: 'Traglast vor Ort prüfen' }, project: 'morgenbucht-roof-garden', person: 'Jonas Weber', start: at(3, 9), end: at(3, 11) },
+  { id: 'v2', title: { en: 'Measure the terrace', de: 'Terrasse aufmessen' }, project: 'rotkessel-terrace', person: 'Aylin Demir', start: at(10, 11), end: at(10, 12, 30) },
+  { id: 'v3', title: { en: 'Inspect the waterproofing', de: 'Abdichtung prüfen' }, project: 'halmgrund-green-roof', person: 'Emil Sandoval', start: at(12, 14), end: at(12, 16) },
+  { id: 'v4', title: { en: 'Choose the lights on site', de: 'Leuchten vor Ort auswählen' }, project: 'morgenbucht-roof-garden', person: 'Ben Ito', start: at(18, 10), end: at(18, 11, 30) },
+  { id: 'v5', title: { en: 'Take a soil sample', de: 'Bodenprobe nehmen' }, project: 'ostkai-courtyard', person: 'Emil Sandoval', start: at(20, 14), end: at(20, 15) },
+  { id: 'v6', title: { en: 'Site visit', de: 'Ortstermin' }, project: 'halmgrund-green-roof', person: 'Jonas Weber', start: at(24, 9), end: at(24, 10, 30) },
+  { id: 'v7', title: { en: 'Autumn care', de: 'Herbstpflege' }, project: 'talbrueck-reading-garden', person: 'Clara Bennett', start: at(26, 13), end: at(26, 16) },
 ];
 
 export type InvoiceStatus = 'paid' | 'overdue' | 'open' | 'draft';
@@ -298,6 +330,15 @@ export const tickets: readonly Ticket[] = [
 
 /** "Today" in the sample: Tuesday, 17 November 2026. */
 export const referenceDate = new Date(2026, 10, 17, 9, 0);
+
+/** The visits still to come: 4. */
+export const nextVisits = visits.filter((visit) => visit.start > referenceDate);
+
+/** Tickets that aren't solved: 6. */
+export const openTickets = tickets.filter((ticket) => ticket.status !== 'solved');
+
+/** The one overdue invoice: 38.400,00 € of Wohnbau Halmgrund. */
+export const overdueInvoice = invoices.find((invoice) => invoice.status === 'overdue') ?? invoices[0];
 
 /** The project template's fields and the columns of the exported task list (sample page: Other content). */
 export const taskImport = {
