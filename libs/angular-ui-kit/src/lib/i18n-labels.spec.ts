@@ -368,14 +368,15 @@ describe('Translatable labels (i18n)', () => {
 
   it('lc-code-block: copy labels', () => {
     const f = create(CodeBlockComponent, { code: 'const a = 1;' });
-    expect(text(f.nativeElement, '.code-block__copy')).toBe('Copy');
+    // Since 4.0 the copy button is an icon: its label is the title (the tooltip).
+    expect(attr(f.nativeElement, '.code-block__copy', 'title')).toBe('Copy');
     expect(attr(f.nativeElement, '.code-block__copy')).toBe('Copy code');
     set(f, { copyLabel: 'Kopieren', copyAriaLabel: 'Code kopieren', copiedLabel: 'Kopiert', copiedAnnouncement: 'In die Zwischenablage kopiert' });
-    expect(text(f.nativeElement, '.code-block__copy')).toBe('Kopieren');
+    expect(attr(f.nativeElement, '.code-block__copy', 'title')).toBe('Kopieren');
     expect(attr(f.nativeElement, '.code-block__copy')).toBe('Code kopieren');
     (f.componentInstance as unknown as { copied: { set(v: boolean): void } }).copied.set(true);
     f.detectChanges();
-    expect(text(f.nativeElement, '.code-block__copy')).toBe('Kopiert');
+    expect(attr(f.nativeElement, '.code-block__copy', 'title')).toBe('Kopiert');
     expect(attr(f.nativeElement, '.code-block__copy')).toBe('Kopiert');
     expect(text(f.nativeElement, '.code-block__live')).toBe('In die Zwischenablage kopiert');
   });

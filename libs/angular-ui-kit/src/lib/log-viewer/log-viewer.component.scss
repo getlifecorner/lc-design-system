@@ -130,6 +130,13 @@
     @include parts.segment-hover;
   }
 
+  // The focus is an outline, 2 px outside the plate (the group's shadow ring is off).
+  &:focus-visible {
+    box-shadow: none;
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 2px;
+  }
+
   // A dot in the level's tone, and the word; the colour is never the only mark.
   .lc-log-viewer__level-dot {
     width: 8px;

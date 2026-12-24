@@ -127,13 +127,13 @@ describe('dense toolbars', () => {
     expect([mode['min-width'], mode['min-height']]).toEqual([SM, SM]);
   });
 
-  it('the tools of the document viewer are 44 px, and its toolbar wraps instead of overflowing', () => {
+  it('the tools of the document viewer are 44 px, and its toolbar stays on one line (the name gives way)', () => {
     const file = 'document-viewer/document-viewer.component.scss';
     const button = valuesOf(file, '.doc-viewer__btn');
     expect([button['width'], button['height']]).toEqual([TOUCH, TOUCH]);
-    expect(valuesOf(file, '.doc-viewer__toolbar')['flex-wrap']).toBe('wrap');
+    expect(valuesOf(file, '.doc-viewer__toolbar')['flex-wrap']).toBe('nowrap');
     expect(valuesOf(file, '.doc-viewer__toolbar-left')).toMatchObject({ flex: '1 1 10rem', 'min-width': '0' });
-    expect(valuesOf(file, '.doc-viewer__toolbar-right')).toMatchObject({ 'flex-wrap': 'wrap', 'justify-content': 'flex-end', 'flex-shrink': '1', 'min-width': '0' });
+    expect(valuesOf(file, '.doc-viewer__toolbar-right')).toMatchObject({ 'flex-wrap': 'nowrap', 'justify-content': 'flex-end', 'flex-shrink': '0' });
   });
 
   // A row that scrolls cuts off what stands out of it, so it is as high as the areas.

@@ -73,13 +73,13 @@
 
   // 44 × 44 (WCAG 2.5.8, request 043 F-22; was 32): the buttons sit 2–4 px
   // apart, so a hit area alone would overlap the neighbour.
-  // Quiet ghosts: 36 px here, 44 px on a touch screen (below).
+  // Quiet ghosts in a 44 px target: the tools are big enough to tap everywhere.
   &__btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--lc-control-height);
-    height: var(--lc-control-height);
+    width: var(--lc-touch);
+    height: var(--lc-touch);
     border: none;
     border-radius: var(--lc-radius-badge);
     background: transparent;
@@ -318,17 +318,13 @@
 }
 
 // Since 3.64: below 1024 px the download button is a 44 px target (39 before).
-// Since 4.0: below 1024 px every tool is a 44 px target; below 640 px the reset of
-// the zoom leaves the line (the zoom keeps its in and out buttons and its figure).
+// Since 4.0: below 640 px the reset of the zoom leaves the line (the zoom keeps its
+// in and out buttons and its figure).
 @media (max-width: 1023.98px) {
   .doc-viewer__download-btn {
     min-block-size: 44px;
   }
 
-  .doc-viewer__btn {
-    width: var(--lc-touch);
-    height: var(--lc-touch);
-  }
 }
 
 @media (max-width: 639.98px) {
