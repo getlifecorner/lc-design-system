@@ -1,36 +1,36 @@
 import type { Meta, StoryObj } from '@storybook/angular';
-import { FunnelChartComponent } from './funnel-chart.component';
+import { moduleMetadata } from '@storybook/angular';
+import { CardComponent } from '../card/card.component';
+import { FunnelChartComponent, type FunnelStep } from './funnel-chart.component';
 
 const meta: Meta<FunnelChartComponent> = {
   title: 'Charts/Funnel Chart',
   component: FunnelChartComponent,
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
   tags: ['autodocs'],
   argTypes: {
-    orientation: {
-      control: 'radio',
-      options: ['vertical', 'horizontal'],
-      description: 'Layout direction of the funnel',
-      table: { defaultValue: { summary: 'vertical' } },
-    },
-    showPercentage: { control: 'boolean', description: 'Display conversion percentage relative to first step', table: { defaultValue: { summary: 'true' } } },
-    showValues: { control: 'boolean', description: 'Show absolute values on each step', table: { defaultValue: { summary: 'true' } } },
-    width: { control: 'number', description: 'Chart width in px' },
-    height: { control: 'number', description: 'Chart height in px' },
+    steps: { control: 'object', description: 'The steps from the first to the last: `{ label, value, color? }`', table: { defaultValue: { summary: '(required)' } } },
+    showValues: { control: 'boolean', description: 'Show the number of each step', table: { defaultValue: { summary: 'true' } } },
+    showPercentage: { control: 'boolean', description: 'Show each step\'s share of the first step', table: { defaultValue: { summary: 'true' } } },
+    showRates: { control: 'boolean', description: 'Show the rate to the next step between two rows', table: { defaultValue: { summary: 'true' } } },
+    rateLabel: { control: 'text', description: 'Text of a rate; `{rate}` is the rounded percentage', table: { defaultValue: { summary: "'{rate}% continue'" } } },
+    formatValue: { control: false, description: 'Formats the numbers', table: { defaultValue: { summary: 'String(value)' } } },
+    ariaLabel: { control: 'text', description: 'Accessible name of the list of steps', table: { defaultValue: { summary: "'' (a generated summary)" } } },
   },
   parameters: {
     docs: {
       description: {
         component: `
-Funnel chart for visualizing conversion pipelines and progressive filtering.
+How many things reach each step of a process: one row per step, the name above a thick bar on a track, the number and the share of the first step at the end. Since 4.0.
 
 **Key Features:**
-- Vertical and horizontal orientations
-- Automatic percentage calculation relative to first step
-- Toggleable value and percentage labels
-- Per-step custom colors
-- Smooth trapezoidal step rendering
-- Labels readable on any step fill (ink picked from literal colours, halo on tokens)
-- Responsive SVG rendering
+- The bars share one scale, from 0 to the largest step
+- Between two rows the rate to the next step, small (\`rateLabel\` sets the words)
+- On phones the name and the figures sit above the bar; nothing is cut or drawn over a fill
+- Colour per step with \`color\`; the default is the first area colour
+- A list for assistive technology, with a generated summary or \`ariaLabel\`
+
+The chart fills its container and has no height of its own.
         `,
       },
     },
@@ -39,84 +39,78 @@ Funnel chart for visualizing conversion pipelines and progressive filtering.
 export default meta;
 type Story = StoryObj<FunnelChartComponent>;
 
-export const SalesFunnel: Story = {
-  parameters: {
-    docs: { description: { story: 'Classic sales funnel from website visits through to retained customers.' } },
-  },
-  args: {
-    steps: [
-      { label: 'Website Visits', value: 15000 },
-      { label: 'Sign-ups', value: 8000 },
-      { label: 'Trial Started', value: 4000 },
-      { label: 'Paid Conversion', value: 1200 },
-      { label: 'Retained', value: 900 },
-    ],
-    width: 450,
-    height: 350,
-  },
+const sales: FunnelStep[] = [
+  { label: 'Enquiries', value: 412 },
+  { label: 'Site visits', value: 255 },
+  { label: 'Offers sent', value: 118 },
+  { label: 'Orders', value: 46 },
+];
+
+/** Enquiries that become orders. The rates say how many go on to the next step. */
+export const Default: Story = {
+  args: { steps: sales, showValues: true, showPercentage: true, showRates: true },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="max-width: 640px">
+        <lc-card variant="outlined" title="Enquiries to orders, this quarter" [headingLevel]="3">
+          <lc-funnel-chart [steps]="steps" [showValues]="showValues" [showPercentage]="showPercentage" [showRates]="showRates" />
+        </lc-card>
+      </div>`,
+  }),
 };
 
-export const Horizontal: Story = {
-  parameters: {
-    docs: { description: { story: 'Horizontal orientation for side-by-side funnel visualisation.' } },
-  },
-  args: {
-    steps: [
-      { label: 'Leads', value: 500 },
-      { label: 'Qualified', value: 300 },
-      { label: 'Proposal', value: 150 },
-      { label: 'Closed', value: 60 },
-    ],
-    orientation: 'horizontal',
-    width: 500,
-    height: 250,
-  },
+/** The same steps in German: the rate text comes from the language of the page. */
+export const GermanDe: Story = {
+  name: 'German (DE)',
+  args: { steps: [
+    { label: 'Anfragen', value: 412 },
+    { label: 'Ortstermine', value: 255 },
+    { label: 'Angebote versendet', value: 118 },
+    { label: 'Aufträge', value: 46 },
+  ], rateLabel: '{rate} % gehen weiter' },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" style="max-width: 640px">
+        <lc-card variant="outlined" title="Von der Anfrage zum Auftrag" [headingLevel]="3">
+          <lc-funnel-chart [steps]="steps" [rateLabel]="rateLabel" />
+        </lc-card>
+      </div>`,
+  }),
 };
 
+/** A step that stands for a state of its own gets its own colour. */
 export const CustomColors: Story = {
-  parameters: {
-    docs: { description: { story: 'Each step can define its own color for brand-aligned funnels.' } },
-  },
   args: {
     steps: [
-      { label: 'Awareness', value: 10000, color: 'var(--lc-tone-info)' },
-      { label: 'Interest', value: 6000, color: 'var(--lc-tone-neutral)' },
-      { label: 'Decision', value: 2500, color: 'var(--lc-tone-neutral)' },
-      { label: 'Action', value: 1000, color: 'var(--lc-tone-neutral)' },
+      { label: 'Open', value: 64 },
+      { label: 'In progress', value: 41 },
+      { label: 'Waiting for customer', value: 22 },
+      { label: 'Resolved', value: 18, color: 'var(--lc-tone-success)' },
     ],
-    width: 400,
-    height: 300,
   },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="max-width: 640px">
+        <lc-card variant="outlined" title="Support tickets" [headingLevel]="3">
+          <lc-funnel-chart [steps]="steps" />
+        </lc-card>
+      </div>`,
+  }),
 };
 
-export const ValuesOnly: Story = {
-  parameters: {
-    docs: { description: { story: 'Only absolute values displayed, percentages hidden.' } },
-  },
-  args: {
-    steps: [
-      { label: 'Step 1', value: 800 },
-      { label: 'Step 2', value: 500 },
-      { label: 'Step 3', value: 200 },
-    ],
-    showPercentage: false,
-    width: 350,
-    height: 250,
-  },
-};
-
-export const PercentagesOnly: Story = {
-  parameters: {
-    docs: { description: { story: 'Only conversion percentages displayed, absolute values hidden.' } },
-  },
-  args: {
-    steps: [
-      { label: 'Total', value: 5000 },
-      { label: 'Filtered', value: 3000 },
-      { label: 'Result', value: 500 },
-    ],
-    showValues: false,
-    width: 350,
-    height: 250,
-  },
+/** Phone width: the name and the figures above the bar, one column. */
+export const Phone: Story = {
+  args: { steps: sales },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="max-width: 360px">
+        <lc-card variant="outlined" title="Enquiries to orders" [headingLevel]="3">
+          <lc-funnel-chart [steps]="steps" />
+        </lc-card>
+      </div>`,
+  }),
 };

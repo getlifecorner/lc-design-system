@@ -1,224 +1,128 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
-  inject,
-  input,
-  computed,
-  signal,
-} from '@angular/core';
-import { readableInk } from '@lifecorner/angular-ui-kit/internal/chart';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
   ChartValueFormatter,
   formatChartValue,
   toFinite,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
+/** A step of `lc-funnel-chart`: a name and the number of things that reached it. */
 export interface FunnelStep {
+  /** The name of the step, shown above its bar. */
   label: string;
+  /** The number of things at this step. Negative and missing values count as 0. */
   value: number;
+  /** CSS colour of this step's bar. Default: the area colour 1 of the kit. */
   color?: string;
 }
 
+/** One rendered row of the funnel. */
+interface FunnelRow {
+  readonly label: string;
+  readonly valueText: string;
+  readonly shareText: string;
+  /** Width of the bar, as a CSS length, relative to the largest step. */
+  readonly width: string | null;
+  readonly color: string;
+  /** The conversion to the next step, as text; null for the last step or no base. */
+  readonly rateText: string | null;
+}
+
 /**
- * Sequential default fills: 500 → 700 of each brand scale. Only 500+ shades are
- * used because the 300/400 shades resolve to dark, low-contrast teals on the
- * dark theme (the scales invert there).
+ * Funnel chart (4.0): how many things reach each step of a process, one row per
+ * step. The name sits above a thick bar on a track, with the number and the share
+ * of the first step at the end. Between two rows the rate to the next step is
+ * written in small type.
+ *
+ * - The bars share one scale, from 0 to the largest step.
+ * - On phones the name and the figures sit above the bar, so nothing is cut.
+ * - The steps form a list; `ariaLabel` replaces the generated summary.
+ *
+ * @example
+ * ```html
+ * <lc-funnel-chart [steps]="steps" rateLabel="{rate}% continue" />
+ * ```
  */
-const DEFAULT_COLORS = [
-  'var(--lc-mark)',
-  'var(--lc-mark)',
-  'var(--lc-mark-hover)',
-  'var(--lc-tone-neutral)',
-  'var(--lc-tone-neutral)',
-  'var(--lc-tone-neutral)',
-  'var(--lc-tone-success)',
-  'var(--lc-tone-warning)',
-];
-
-/** viewBox width used until the container has been measured. */
-const DEFAULT_WIDTH = 400;
-
 @Component({
   selector: 'lc-funnel-chart',
   standalone: true,
   templateUrl: './funnel-chart.component.html',
-  styleUrls: ['./funnel-chart.component.scss'],
+  styleUrl: './funnel-chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[style.max-width.px]': 'width()',
-  },
+  host: { class: 'lc-funnel-chart' },
 })
-/**
- * Funnel chart for visualizing conversion pipelines and progressive filtering.
- *
- * Features:
- * - Vertical and horizontal orientations
- * - Automatic percentage calculation relative to the first step
- * - Toggleable value and percentage labels, readable on any step fill
- * - Per-step custom colors
- * - Responsive SVG rendering
- *
- * @example
- * ```html
- * <lc-funnel-chart [steps]="steps" [showPercentage]="true" />
- * ```
- */
 export class FunnelChartComponent {
-  private readonly _el = inject(ElementRef);
-  private readonly _destroyRef = inject(DestroyRef);
-  private readonly _containerWidth = signal<number>(0);
-
-  constructor() {
-    afterNextRender(() => {
-      const obs = new ResizeObserver(([entry]) => {
-        this._containerWidth.set(entry.contentRect.width);
-      });
-      obs.observe(this._el.nativeElement);
-      this._destroyRef.onDestroy(() => obs.disconnect());
-    });
-  }
-
   /**
-   * Steps of the funnel, from the first (widest) to the last.
+   * The steps, from the first (widest) to the last.
    */
   readonly steps = input.required<FunnelStep[]>();
+
   /**
-   * Intrinsic chart width in pixels. The chart fills its container (the SVG is
-   * `width="100%"` and its viewBox follows the measured container width);
-   * `width` is the viewBox width until the container has been measured and,
-   * when set, the host's `max-width`, so the chart never grows past it. Leave
-   * unset for a fully fluid chart.
-   * @default undefined
-   */
-  readonly width = input<number | undefined>(undefined);
-  /**
-   * Height of the chart in pixels.
-   * @default 300
-   */
-  readonly height = input(300);
-  /**
-   * Show the step labels.
-   * @default true
-   */
-  readonly showLabels = input(true);
-  /**
-   * Show the value of each step.
+   * Show the number of each step.
    * @default true
    */
   readonly showValues = input(true);
+
   /**
-   * Show each step's share of the first step.
+   * Show each step's share of the first step, in percent.
    * @default true
    */
   readonly showPercentage = input(true);
+
   /**
-   * `vertical` (steps stacked top to bottom) or `horizontal` (steps left to right).
-   * @default 'vertical'
+   * Show the rate from one step to the next between two rows.
+   * @default true
    */
-  readonly orientation = input<'vertical' | 'horizontal'>('vertical');
+  readonly showRates = input(true);
+
   /**
-   * Formats step values. Defaults to a float-safe `String(value)`.
+   * The text of a rate. `{rate}` is replaced by the rounded percentage. Set it in
+   * the language of the page.
+   * @default '{rate}% continue'
+   */
+  readonly rateLabel = input('{rate}% continue');
+
+  /**
+   * Formats the numbers. Defaults to a float-safe `String(value)`.
    * @default formatChartValue
    */
   readonly formatValue = input<ChartValueFormatter>(formatChartValue);
+
   /**
-   * Accessible name of the chart. Defaults to a generated summary listing
-   * every step's label, value and share of the first step.
+   * Accessible name of the list of steps. Defaults to a generated summary of every
+   * step's name, number and share.
    * @default ''
    */
   readonly ariaLabel = input<string>('');
 
-  protected readonly effectiveWidth = computed(
-    () => this._containerWidth() || this.width() || DEFAULT_WIDTH
-  );
-
-  protected readonly viewBox = computed(() => `0 0 ${this.effectiveWidth()} ${this.height()}`);
-
-  protected readonly renderedSteps = computed(() => {
-    const steps = this.steps();
-    if (!steps?.length) return [];
-
-    const values = steps.map((s) => Math.max(0, toFinite(s.value)));
-    const maxVal = Math.max(...values);
-    const w = this.effectiveWidth();
-    const h = this.height();
-    const isV = this.orientation() === 'vertical';
-    const count = steps.length;
-    const fmt = this.formatValue();
-    const padding = 20;
+  protected readonly rows = computed<readonly FunnelRow[]>(() => {
+    const steps = this.steps() ?? [];
+    const values = steps.map((step) => Math.max(0, toFinite(step.value)));
+    const max = Math.max(0, ...values);
+    const first = values[0] ?? 0;
+    const format = this.formatValue();
+    const rate = this.rateLabel();
 
     return steps.map((step, i) => {
-      const ratio = maxVal > 0 ? values[i] / maxVal : 0;
-      // The last step tapers to 60% of its own width; every other step tapers to the next step.
-      const nextRatio = i < count - 1 && maxVal > 0 ? values[i + 1] / maxVal : ratio * 0.6;
-      const pct = i === 0 ? 100 : maxVal > 0 ? Math.round((values[i] / maxVal) * 100) : 0;
-      const color = step.color || DEFAULT_COLORS[i % DEFAULT_COLORS.length];
-      // A literal fill gets ink picked from its luminance; a token fill can't be
-      // resolved here, so the label falls back to primary text with a surface halo.
-      const ink = readableInk(color);
-
-      let path: string;
-      let labelX: number;
-      let labelY: number;
-      if (isV) {
-        const stepH = h / count;
-        const maxWidth = w - padding * 2;
-        const topW = ratio * maxWidth;
-        const bottomW = nextRatio * maxWidth;
-        const y = i * stepH;
-        const cx = w / 2;
-        path = [
-          `M ${cx - topW / 2} ${y}`,
-          `L ${cx + topW / 2} ${y}`,
-          `L ${cx + bottomW / 2} ${y + stepH}`,
-          `L ${cx - bottomW / 2} ${y + stepH}`,
-          'Z',
-        ].join(' ');
-        labelX = cx;
-        labelY = y + stepH / 2;
-      } else {
-        const stepW = w / count;
-        const maxHeight = h - padding * 2;
-        const leftH = ratio * maxHeight;
-        const rightH = nextRatio * maxHeight;
-        const x = i * stepW;
-        const cy = h / 2;
-        path = [
-          `M ${x} ${cy - leftH / 2}`,
-          `L ${x + stepW} ${cy - rightH / 2}`,
-          `L ${x + stepW} ${cy + rightH / 2}`,
-          `L ${x} ${cy + leftH / 2}`,
-          'Z',
-        ].join(' ');
-        labelX = x + stepW / 2;
-        labelY = cy;
-      }
-
+      const value = values[i];
+      const next = values[i + 1];
+      const share = first > 0 ? Math.round((value / first) * 100) : 0;
+      const ratio = next !== undefined && value > 0 ? Math.round((next / value) * 100) : null;
       return {
-        path,
-        color,
-        ink: ink ?? 'var(--lc-ink)',
-        halo: ink === null,
         label: step.label,
-        value: values[i],
-        valueText: fmt(values[i]),
-        pct,
-        labelX,
-        labelY,
+        valueText: format(value),
+        shareText: `${share}%`,
+        width: max > 0 && value > 0 ? `max(2px, ${((value / max) * 100).toFixed(2)}%)` : null,
+        color: step.color || 'var(--lc-area-1)',
+        rateText: this.showRates() && ratio !== null ? rate.replace('{rate}', String(ratio)) : null,
       };
     });
   });
 
-  protected readonly effectiveAriaLabel = computed(() => {
+  protected readonly summary = computed(() => {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
-    const steps = this.renderedSteps();
-    if (!steps.length) return 'Funnel chart: no data';
-    return `Funnel chart: ${steps
-      .map((s, i) => `${s.label || `Step ${i + 1}`} ${s.valueText} (${s.pct}%)`)
-      .join(', ')}`;
+    const rows = this.rows();
+    if (!rows.length) return 'Funnel chart: no data';
+    return `Funnel chart: ${rows.map((row) => `${row.label} ${row.valueText} (${row.shareText})`).join(', ')}`;
   });
 }

@@ -1,44 +1,137 @@
-:host { display: block; }
-.lc-funnel-chart {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
+// lc-funnel-chart (4.0): one row per step. Narrow: name and figures above the bar.
+// From 28rem of the chart's own width: name, bar and figures on one line, the rate
+// below the bar.
+
+:host {
+  display: block;
+  min-inline-size: 0;
+  // The layout follows the card's width, not the window's.
+  container-type: inline-size;
 }
 
-.lc-funnel-chart__svg {
-  overflow: visible;
+.lc-funnel-chart__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .lc-funnel-chart__step {
-  opacity: 0.85;
-  transition: opacity 0.15s;
-
-  &:hover {
-    opacity: 1;
-  }
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
+  min-inline-size: 0;
 }
 
-// Ink comes from the template (`fill` attribute): picked from a literal step
-// colour's luminance, or `--lc-ink` for token fills.
-.lc-funnel-chart__label {
-  font-size: var(--lc-font-size-xs);
-  font-weight: 600;
-  pointer-events: none;
+.lc-funnel-chart__head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.lc-funnel-chart__name {
+  min-inline-size: 0;
+  color: var(--lc-ink);
+  font-size: var(--lc-text);
+  overflow-wrap: break-word;
+}
+
+.lc-funnel-chart__figures {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .lc-funnel-chart__value {
-  font-size: var(--lc-font-size-2xs);
-  pointer-events: none;
+  color: var(--lc-ink);
+  font-size: var(--lc-text);
+  font-weight: 640;
 }
 
-// A token fill resolves differently per theme, so no single ink is guaranteed
-// to contrast with it. `paint-order: stroke` draws this stroke behind the
-// glyphs — a halo in the page surface that keeps primary text readable on any
-// step colour in both themes.
-.lc-funnel-chart__text--halo {
-  paint-order: stroke;
-  stroke: var(--lc-surface);
-  stroke-width: 3px;
-  stroke-linejoin: round;
+.lc-funnel-chart__share {
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text-sm);
+}
+
+.lc-funnel-chart__track {
+  block-size: 24px;
+  border-radius: var(--lc-radius-badge);
+  background-color: var(--lc-track);
+}
+
+.lc-funnel-chart__bar {
+  display: block;
+  block-size: 100%;
+  border-start-end-radius: var(--lc-radius-mark);
+  border-end-end-radius: var(--lc-radius-mark);
+  background-color: var(--_lc-funnel-color);
+  print-color-adjust: exact;
+}
+
+.lc-funnel-chart__rate {
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+// One grid for all steps, so the names, bars and figures share their columns.
+@container (min-width: 28rem) {
+  .lc-funnel-chart__steps {
+    display: grid;
+    grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr) 7.5rem;
+    column-gap: 16px;
+    row-gap: 12px;
+  }
+
+  .lc-funnel-chart__step {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    row-gap: 4px;
+  }
+
+  // Name, bar and figures share the first line; the rate goes under the bar.
+  .lc-funnel-chart__head {
+    display: contents;
+  }
+
+  .lc-funnel-chart__name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .lc-funnel-chart__track {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .lc-funnel-chart__figures {
+    grid-column: 3;
+    grid-row: 1;
+    justify-content: flex-end;
+    margin-inline-start: 0;
+  }
+
+  .lc-funnel-chart__rate {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-funnel-chart__track {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .lc-funnel-chart__bar {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
 }
