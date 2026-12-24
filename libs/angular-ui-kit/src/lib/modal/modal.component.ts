@@ -16,8 +16,11 @@ import {
   ElementRef,
   Injector,
   viewChild,
+  afterEveryRender,
+  Renderer2,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
+import { needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { OverlayStackService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
@@ -225,12 +228,20 @@ export class ModalComponent implements OnDestroy {
   private shown = false;
   /** The dialog box (`role="dialog"`), while open. */
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
+
+  /** The scroll body: a tab stop of its own while it scrolls and holds nothing focusable (since 4.0). */
+  private readonly bodyEl = viewChild<ElementRef<HTMLElement>>('body');
+  private readonly renderer = inject(Renderer2);
+  private bodyObserved: HTMLElement | undefined;
+  private bodyObserver: ResizeObserver | undefined;
   /** Node injector: the initial focus is dropped when the modal goes before it renders. */
   private readonly injector = inject(Injector);
   /** The element that carries `cdkFocusInitial` for this opening (since 3.53). */
   private initialFocusTarget: HTMLElement | null = null;
 
   constructor() {
+    // After every render: the body can change without the modal's inputs changing.
+    afterEveryRender(() => this.updateBodyStop());
     // Watch for open state changes
     effect(() => {
       if (this._open()) {
@@ -242,7 +253,34 @@ export class ModalComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.bodyObserver?.disconnect();
     this.hideModal();
+  }
+
+  /**
+   * Gives the body a tab stop while it scrolls and holds nothing focusable, named
+   * by the title (or the aria-label) of the modal (WCAG 2.1.1, since 4.0).
+   */
+  private updateBodyStop(): void {
+    const el = this.bodyEl()?.nativeElement;
+    if (!el) return;
+    if (el !== this.bodyObserved) {
+      this.bodyObserver?.disconnect();
+      this.bodyObserver = new ResizeObserver(() => this.updateBodyStop());
+      this.bodyObserver.observe(el);
+      this.bodyObserved = el;
+    }
+    if (needsScrollStop(el)) {
+      this.renderer.setAttribute(el, 'tabindex', '0');
+      this.renderer.setAttribute(el, 'role', 'region');
+      if (this.ariaLabelledBy()) {
+        this.renderer.setAttribute(el, 'aria-labelledby', this.ariaLabelledBy()!);
+      } else if (this.ariaLabel()) {
+        this.renderer.setAttribute(el, 'aria-label', this.ariaLabel()!);
+      }
+    } else if (el.hasAttribute('tabindex')) {
+      for (const name of ['tabindex', 'role', 'aria-labelledby', 'aria-label']) this.renderer.removeAttribute(el, name);
+    }
   }
 
   /**

@@ -83,8 +83,8 @@
   }
 }
 
-// 44 px touch target: the 24 px icon in a 44 × 44 px button; the
-// negative margin keeps the header's rhythm.
+// 44 px touch target: the 24 px icon in a 44 × 44 px button. Since 4.0 it sits
+// inside the header's padding (no negative margin), so its focus ring has room.
 .lc-modal__close {
   flex-shrink: 0;
   min-width: 2.75rem;
@@ -93,7 +93,7 @@
   border: none;
   cursor: pointer;
   padding: var(--lc-space-2);
-  margin: calc(var(--lc-space-2) * -1);
+  margin: 0;
   border-radius: var(--lc-radius-badge);
   transition: background-color 0.15s ease-in-out;
   display: flex;
@@ -286,6 +286,22 @@
   .lc-modal__close {
     --lc-space-2: #{mix.capped(0.5rem)};
   }
+
+  // Footer actions stack, the first (primary) one at the bottom, each full width.
+  .lc-modal__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+
+    > * {
+      inline-size: 100%;
+    }
+  }
+}
+
+// The scroll body as a tab stop: a focus ring inside the dialog.
+.lc-modal__body:focus-visible {
+  outline: 2px solid var(--lc-focus);
+  outline-offset: -2px;
 }
 
 // ── bodyPadding="none" ──────────────────────────────────────────────────
