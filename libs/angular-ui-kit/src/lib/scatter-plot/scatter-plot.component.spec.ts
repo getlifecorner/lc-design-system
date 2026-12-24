@@ -246,7 +246,7 @@ describe('ScatterPlotComponent', () => {
     });
   });
 
-  // 3.65 (request 090): a chart wider than its container shrinks to fit; its text keeps 90 %.
+  // 4.0: the chart draws at the width it gets, at a fixed height; its text keeps its size.
   describe('narrow container', () => {
     const chart = (width: number) => {
       const direct = TestBed.createComponent(ScatterPlotComponent);
@@ -272,6 +272,114 @@ describe('ScatterPlotComponent', () => {
       for (const text of Array.from(svg.querySelectorAll('.lc-scatter-plot__label'))) {
         expect(Number(text.getAttribute('y'))).toBeLessThanOrEqual(300);
       }
+    });
+
+    it('fills its container unless `width` caps it', () => {
+      const direct = TestBed.createComponent(ScatterPlotComponent);
+      direct.componentRef.setInput('series', [{ label: 'A', data: [{ x: 1, y: 2 }] }]);
+      direct.detectChanges();
+      expect(direct.nativeElement.style.maxWidth).toBe('');
+      direct.componentRef.setInput('width', 320);
+      direct.detectChanges();
+      expect(direct.nativeElement.style.maxWidth).toBe('320px');
+    });
+  });
+
+  describe('pointer area and names beside the dots (4.0)', () => {
+    const PROJECTS: ScatterSeries[] = [
+      {
+        label: 'Projects',
+        data: [
+          { x: 420, y: 380, label: 'Morgenbucht' },
+          { x: 260, y: 120, label: 'Ostkai', size: 16 },
+          { x: 180, y: 210, label: 'Talbrück' },
+        ],
+      },
+    ];
+    const render = (inputs: Record<string, unknown>) => {
+      const direct = TestBed.createComponent(ScatterPlotComponent);
+      for (const [name, value] of Object.entries({ series: PROJECTS, ...inputs })) direct.componentRef.setInput(name, value);
+      direct.detectChanges();
+      const root: HTMLElement = direct.nativeElement;
+      const hover = (selector: string, index: number) => {
+        root.querySelectorAll(selector)[index].dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+        direct.detectChanges();
+        return root.querySelector('.lc-scatter-plot__tooltip-text')?.textContent ?? null;
+      };
+      return { root, hover, names: () => Array.from(root.querySelectorAll('.lc-scatter-plot__name')) };
+    };
+
+    it('takes the pointer in 24 px around each dot, and in the whole of a larger one', () => {
+      const { root, hover } = render({});
+      const areas = Array.from(root.querySelectorAll('.lc-scatter-plot__hit'));
+      expect(areas.map((area) => area.getAttribute('r'))).toEqual(['12', '16', '12']);
+      expect(hover('.lc-scatter-plot__hit', 1)).toBe('Ostkai (260, 120)');
+    });
+
+    it('a click beside the dot counts as one on it', () => {
+      const direct = TestBed.createComponent(ScatterPlotComponent);
+      direct.componentRef.setInput('series', PROJECTS);
+      direct.detectChanges();
+      const clicks: unknown[] = [];
+      direct.componentInstance.pointClick.subscribe((event) => clicks.push(event));
+      const area: Element = direct.nativeElement.querySelector('.lc-scatter-plot__hit');
+      area.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(clicks).toEqual([{ series: 'Projects', point: PROJECTS[0].data[0] }]);
+      direct.componentRef.setInput('interactive', false);
+      direct.detectChanges();
+      area.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(clicks).toHaveLength(1);
+    });
+
+    it('has no pointer area without a tooltip and a click', () => {
+      const { root } = render({ interactive: false, showTooltip: false });
+      expect(root.querySelector('.lc-scatter-plot__hit')).toBeNull();
+    });
+
+    it('gives each dot its radius, so a bubble grows on hover', () => {
+      const { root } = render({});
+      const radii = Array.from(root.querySelectorAll<SVGElement>('.lc-scatter-plot__dot')).map((dot) => dot.style.getPropertyValue('--_r'));
+      expect(radii).toEqual(['5px', '16px', '5px']);
+    });
+
+    it('writes no names by default', () => {
+      expect(render({}).names()).toHaveLength(0);
+    });
+
+    it('writes each name beside its dot, hidden from assistive technology', () => {
+      const { names, root } = render({ showPointLabels: true });
+      expect(names().map((name) => name.textContent)).toEqual(['Morgenbucht', 'Ostkai', 'Talbrück']);
+      expect(names()[0].closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(names().map((name) => name.getAttribute('text-anchor'))).toEqual(['start', 'start', 'start']);
+      const dots = root.querySelectorAll('.lc-scatter-plot__dot');
+      expect(Number(names()[1].getAttribute('x')) - Number(dots[1].getAttribute('cx'))).toBe(20);
+    });
+
+    it('writes the name on the left of a dot at the right edge', () => {
+      // The axis ends at 600: 50 px to the edge of the chart, too few for the second name.
+      const data = [{ x: 0, y: 100, label: 'Rotkessel' }, { x: 540, y: 100, label: 'Halmgrund' }];
+      const { names } = render({ series: [{ label: 'Projects', data }], showPointLabels: true });
+      expect(names().map((name) => name.getAttribute('text-anchor'))).toEqual(['start', 'end']);
+    });
+
+    it('leaves a name out that has no free place; the tooltip has it', () => {
+      const crowd = Array.from({ length: 9 }, (_, i) => ({ x: 10 + (i % 3), y: 10 + Math.floor(i / 3), label: `Raised bed number ${i + 1}` }));
+      const { names, hover } = render({ series: [{ label: 'Beds', data: crowd }], showPointLabels: true, width: 200, height: 120 });
+      const written = names().map((name) => name.textContent);
+      expect(written.length).toBeLessThan(9);
+      const missing = crowd.findIndex((point) => !written.includes(point.label));
+      expect(hover('.lc-scatter-plot__dot', missing)).toContain('Raised');
+    });
+
+    it('shows the values alone when the name stands beside the dot', () => {
+      const { hover } = render({ showPointLabels: true });
+      expect(hover('.lc-scatter-plot__dot', 0)).toBe('(420, 380)');
+    });
+
+    it('tells two points with the same name apart', () => {
+      const same = [{ x: 1, y: 1, label: 'Bed' }, { x: 9, y: 9, label: 'Bed' }];
+      const { names } = render({ series: [{ label: 'Beds', data: same }], showPointLabels: true });
+      expect(names()).toHaveLength(2);
     });
   });
 });

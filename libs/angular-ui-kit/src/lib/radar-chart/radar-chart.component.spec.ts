@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { estimateTextWidth } from '@lifecorner/angular-ui-kit/internal/chart';
 import { RadarChartComponent } from './radar-chart.component';
 
 describe('RadarChartComponent', () => {
@@ -42,6 +43,95 @@ describe('RadarChartComponent', () => {
     fixture.detectChanges();
     const labels = fixture.nativeElement.querySelectorAll('.lc-radar-chart__label');
     expect(labels.length).toBe(3);
+  });
+
+  it('shares its light wash between series over each other (4.0)', () => {
+    const washes = () => [...fixture.nativeElement.querySelectorAll('.lc-radar-chart__polygon')].map((el) => (el as Element).getAttribute('fill-opacity'));
+    const series = [
+      { label: 'A', data: [1, 2, 3] },
+      { label: 'B', data: [3, 2, 1] },
+    ];
+    fixture.componentRef.setInput('axes', ['X', 'Y', 'Z']);
+    fixture.componentRef.setInput('series', series.slice(0, 1));
+    fixture.detectChanges();
+    expect(washes()).toEqual(['0.14']);
+    fixture.componentRef.setInput('series', series);
+    fixture.detectChanges();
+    expect(washes()).toEqual(['0.07', '0.07']);
+    fixture.componentRef.setInput('fillOpacity', 0.3);
+    fixture.detectChanges();
+    expect(washes()).toEqual(['0.3', '0.3']);
+  });
+
+  describe('names inside the chart (4.0)', () => {
+    const NAMES = ['Planung', 'Dachbegrünung', 'Innenhöfe', 'Bewässerung', 'Beleuchtung', 'Gartenpflege'];
+    const render = (inputs: Record<string, unknown> = {}, measured = 0) => {
+      for (const [name, value] of Object.entries({ series: [{ label: 'A', data: [85, 60, 70, 55, 30, 75] }], axes: NAMES, ...inputs })) {
+        fixture.componentRef.setInput(name, value);
+      }
+      fixture.detectChanges();
+      if (measured) {
+        (fixture.componentInstance as unknown as { _svgWidth: { set(width: number): void } })._svgWidth.set(measured);
+        fixture.detectChanges();
+      }
+      const svg: SVGElement = fixture.nativeElement.querySelector('svg');
+      const [x, y, width, height] = svg.getAttribute('viewBox')!.split(' ').map(Number);
+      const names = Array.from(svg.querySelectorAll('.lc-radar-chart__label')).map((label) => {
+        const at = Number(label.getAttribute('x'));
+        const text = label.textContent!;
+        const wide = estimateTextWidth(text, 11);
+        const anchor = label.getAttribute('text-anchor');
+        const start = anchor === 'start' ? at : anchor === 'end' ? at - wide : at - wide / 2;
+        return { text, anchor, start, end: start + wide };
+      });
+      return { svg, x, y, width, height, names };
+    };
+
+    it('is as wide as its names need and keeps `size` as its height', () => {
+      const { svg, x, width, height, names } = render();
+      expect(height).toBe(280);
+      expect(width).toBeGreaterThan(280);
+      expect(svg.getAttribute('width')).toBe(String(width));
+      expect(svg.getAttribute('height')).toBeNull();
+      expect(names.map((name) => name.text)).toEqual(NAMES);
+      for (const name of names) {
+        expect(name.start).toBeGreaterThanOrEqual(x);
+        expect(name.end).toBeLessThanOrEqual(x + width);
+      }
+    });
+
+    it('is a square without names', () => {
+      expect(render({ showLabels: false }).svg.getAttribute('viewBox')).toBe('0 0 280 280');
+    });
+
+    it('makes the web smaller in a narrow container, and all names stay whole', () => {
+      const wide = render();
+      const narrow = render({}, 300);
+      expect(narrow.width).toBe(300);
+      expect(narrow.height).toBeLessThan(wide.height);
+      // The width it asks for stays the same, so measuring it can't go round in circles.
+      expect(narrow.svg.getAttribute('width')).toBe(String(wide.width));
+      expect(narrow.names.map((name) => name.text)).toEqual(NAMES);
+      for (const name of narrow.names) {
+        expect(name.start).toBeGreaterThanOrEqual(narrow.x);
+        expect(name.end).toBeLessThanOrEqual(narrow.x + narrow.width);
+      }
+    });
+
+    it('shortens a name once the web has its least size; the summary has it whole', () => {
+      const { names, svg, x, width } = render({ axes: ['Oben', 'Dachbegrünung und Bewässerung', 'C', 'D', 'E', 'F'] }, 220);
+      const cut = names[1];
+      expect(cut.text).toMatch(/^Dach.*…$/);
+      expect(cut.end).toBeLessThanOrEqual(x + width + 1);
+      expect(svg.getAttribute('aria-label')).toContain('Dachbegrünung und Bewässerung 60');
+    });
+
+    it('starts the legend where the text of a card starts, when asked to', () => {
+      render({ showLegend: true });
+      expect(fixture.nativeElement.querySelector('.lc-radar-chart__legend--start')).toBeNull();
+      render({ showLegend: true, legendAlign: 'start' });
+      expect(fixture.nativeElement.querySelector('.lc-radar-chart__legend--start')).not.toBeNull();
+    });
   });
 
   describe('accessibility and edge cases', () => {

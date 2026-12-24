@@ -184,6 +184,15 @@ describe('StateStripComponent (3.36)', () => {
   describe('AC-4, AC-5: styles', () => {
     const css = compile(resolve(__dirname, 'state-strip.component.scss')).css;
 
+    it('the dates are as wide as the bars, so the last one stands under the last bar (4.0)', () => {
+      render({ segments: RUNS, ariaLabel: 'Last 10 load runs', startLabel: '01.10.', endLabel: '10.10.' });
+      const ends = host().querySelector<HTMLElement>('.lc-state-strip__ends');
+      expect(ends?.style.getPropertyValue('--_count')).toBe('10');
+      const body = css.match(/\n\.lc-state-strip__ends \{([^}]*)\}/)?.[1] ?? '';
+      expect(body).toContain('inline-size: fit-content;');
+      expect(body).toContain('min-inline-size: min(100%, var(--_count, 1) * (var(--lc-state-strip-segment-max-width, 1.5rem) + 2px) - 2px);');
+    });
+
     it('hooks with their defaults; cells share the width up to the cap and never overflow', () => {
       expect(css).toMatch(/\n\.lc-state-strip__row \{\s*position: relative;\s*display: flex;\s*gap: 2px;\s*block-size: var\(--lc-state-strip-height, 2rem\);\s*\}/);
       expect(css).toMatch(

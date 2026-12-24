@@ -169,9 +169,9 @@ export class StatTrendComponent {
   /**
    * Whether the tile takes the full width of its container (since 3.52): the
    * host becomes `display: block; inline-size: 100%`, so the header reaches the
-   * container's end edge. The value row, the change and the 120 px sparkline
-   * keep their size and start position; since 3.64 the change wraps under the
-   * value when both don't fit on one row.
+   * container's end edge. The value and the change keep their size and start
+   * position; the change wraps under the value when both don't fit on one row
+   * (since 3.64). The sparkline is as wide as the tile (since 4.0; 120 px before).
    * @default false
    */
   fullWidth = input(false, { transform: booleanAttribute });

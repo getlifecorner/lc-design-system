@@ -14,11 +14,12 @@ import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
   CHART_TICK_FONT_PX,
   ChartValueFormatter,
-  chartTextScale,
+  estimateTextWidth,
   formatChartValue,
   niceScale,
   observeSvgWidth,
   readSvgTextFontPx,
+  shortenToWidth,
   tickBandEnd,
   tickBandStart,
   toFinite,
@@ -37,10 +38,33 @@ export interface ScatterSeries {
   color?: string;
 }
 
-/** Approximate glyph width of the 10px tooltip font, used to size its backplate. */
-const TOOLTIP_CHAR_W = 6;
+/** Where the legend stands: in the middle, or at the edge where the text of a card starts. */
+export type ScatterPlotLegendAlign = 'center' | 'start';
+
+/** viewBox width used until the container has been measured. */
+const DEFAULT_WIDTH = 400;
+
+/** The tooltip's inline padding and its height at 10 px text. */
 const TOOLTIP_PAD_X = 8;
 const TOOLTIP_H = 18;
+
+/** A name beside its dot (11 px) against the tick labels (10 px), and its distance to the dot. */
+const NAME_SCALE = 1.1;
+const NAME_GAP = 4;
+
+/** The least radius of the area that takes the pointer: 24 px across. */
+const HIT_RADIUS = 12;
+
+/** A rectangle in the drawing. */
+interface Box {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+const overlap = (a: Box, b: Box) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+const within = (a: Box, b: Box) => a.x1 >= b.x1 && a.x2 <= b.x2 && a.y1 >= b.y1 && a.y2 <= b.y2;
 
 @Component({
   selector: 'lc-scatter-plot',
@@ -48,15 +72,20 @@ const TOOLTIP_H = 18;
   templateUrl: './scatter-plot.component.html',
   styleUrls: ['./scatter-plot.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.max-width.px]': 'width()',
+  },
 })
 /**
- * Scatter plot for visualizing correlations between two variables.
+ * Scatter plot for visualizing correlations between two variables. It fills its
+ * container (since 4.0) at a fixed `height`.
  *
  * Features:
  * - Multiple data series with automatic color assignment
  * - Variable dot sizes for bubble-chart style (`size` on data points)
  * - Configurable axis labels (X / Y) and grid on a nice tick scale
  * - Interactive dots: hover/focus tooltip, click and Enter/Space emit `pointClick`
+ * - Names beside the dots for a few named points (`showPointLabels`)
  * - Optional legend for multi-series data
  *
  * @example
@@ -86,18 +115,17 @@ export class ScatterPlotComponent {
    */
   readonly series = input.required<ScatterSeries[]>();
   /**
-   * Chart width in pixels. It never grows past it; in a narrower container the
-   * chart shrinks to fit (since 3.65), and its text keeps at least 90 % of its size
-   * down to about 56 % of the width. The left band follows
-   * the widest formatted y tick (since 3.63): a tick label never leaves the
-   * chart box; the plot shrinks instead (the first and last x tick stay inside
-   * at both ends).
-   * @default 400
+   * Largest chart width in pixels. The chart fills its container and draws at the
+   * width it gets, so its text keeps its size (since 4.0; it was a fixed 400 px
+   * before); `width` is the host's `max-width` and the width until the container
+   * has been measured. The left band follows the widest formatted y tick
+   * (since 3.63): a tick label never leaves the chart box; the plot shrinks
+   * instead (the first and last x tick stay inside at both ends).
+   * @default undefined (fills its container)
    */
-  readonly width = input(400);
+  readonly width = input<number | undefined>(undefined);
   /**
-   * Chart height in pixels. A chart that shrinks to a narrower container keeps
-   * its proportions (since 3.65).
+   * Chart height in pixels, at every width (since 4.0).
    * @default 300
    */
   readonly height = input(300);
@@ -122,10 +150,26 @@ export class ScatterPlotComponent {
    */
   readonly showLegend = input(false);
   /**
-   * Show the point's values when it is hovered or focused.
+   * Alignment of the legend (since 4.0): `center` below the chart, or `start` at the edge
+   * where the text of a card starts.
+   * @default 'center'
+   */
+  readonly legendAlign = input<ScatterPlotLegendAlign>('center');
+  /**
+   * Show the point's name and values when it is hovered or focused; the values
+   * alone when its name stands beside it (`showPointLabels`).
    * @default true
    */
   readonly showTooltip = input(true);
+  /**
+   * Write each point's `label` beside its dot (since 4.0): for a few named points,
+   * such as projects. The name goes to the right of the dot, else to its left, above
+   * or below it: to the first place inside the chart that covers no dot and no other
+   * name. A name without such a place is left out; the tooltip and the dot's
+   * accessible name still have it.
+   * @default false
+   */
+  readonly showPointLabels = input(false);
   /**
    * Radius of each dot in pixels (4.0: 5, a 10 px point with a surface ring).
    * @default 5
@@ -176,12 +220,9 @@ export class ScatterPlotComponent {
   private readonly PB = 36;
 
   /** The width the plot is drawn in: the measured container (4.0: the chart fills it), else `width`. */
-  private readonly effectiveWidth = computed(() => this._svgWidth() || this.width());
+  private readonly effectiveWidth = computed(() => this._svgWidth() || this.width() || DEFAULT_WIDTH);
 
   protected readonly viewBox = computed(() => `0 0 ${this.effectiveWidth()} ${this.height()}`);
-
-  /** Once measured the plot is drawn at the container's size, so the text is never scaled (4.0). */
-  protected readonly textScale = computed(() => chartTextScale(this.effectiveWidth(), this.effectiveWidth()));
 
   private readonly cleanSeries = computed(() =>
     (this.series() ?? []).map((ser) => ({
@@ -226,10 +267,9 @@ export class ScatterPlotComponent {
    */
   private readonly bands = computed(() => {
     const { x, y } = this.tickLabels();
-    const ts = this.textScale();
-    const px = this._tickFontPx() * ts;
+    const px = this._tickFontPx();
     const yBand = tickBandStart(y, 0, px);
-    const title = yBand && this.yAxisLabel() ? this.TITLE_COLUMN * ts : 0;
+    const title = yBand && this.yAxisLabel() ? this.TITLE_COLUMN : 0;
     return {
       left: Math.max(this.PL, title + yBand, tickBandEnd(x[0], this.PL, px)),
       right: tickBandEnd(x[x.length - 1], this.PR, px),
@@ -241,8 +281,8 @@ export class ScatterPlotComponent {
     return {
       x: left,
       y: this.PT,
-      w: this.width() - left - right,
-      h: this.height() - this.PT - this.PB * this.textScale(),
+      w: this.effectiveWidth() - left - right,
+      h: this.height() - this.PT - this.PB,
     };
   });
 
@@ -278,18 +318,53 @@ export class ScatterPlotComponent {
       const color = ser.color || chartColor(si);
       const points = ser.data.map(p => {
         const coords = `(${fmt(p.x)}, ${fmt(p.y)})`;
-        const label = p.label || coords;
+        const r = Math.max(0, toFinite(p.size, dr));
         return {
           cx: this.toSx(p.x),
           cy: this.toSy(p.y),
-          r: Math.max(0, toFinite(p.size, dr)),
-          label,
+          r,
+          hit: Math.max(r, HIT_RADIUS),
+          name: p.label ?? '',
+          coords,
           ariaLabel: `${ser.label}: ${p.label ? `${p.label} ${coords}` : coords}`,
           orig: p,
         };
       });
       return { label: ser.label, color, points };
     });
+  });
+
+  /**
+   * The names beside the dots (since 4.0), each at its first free side: right, left,
+   * above, below. Free is a place inside the plot, or in the padding around it,
+   * that covers no dot and no name placed before.
+   */
+  protected readonly pointNames = computed(() => {
+    if (!this.showPointLabels()) return [];
+    const px = this._tickFontPx() * NAME_SCALE;
+    const half = px * 0.7;
+    const { x, y, h } = this.plotArea();
+    const room: Box = { x1: x, y1: 0, x2: this.effectiveWidth(), y2: y + h };
+    const points = this.renderedSeries().flatMap((ser) => ser.points);
+    const taken: Box[] = points.map((p) => ({ x1: p.cx - p.r, y1: p.cy - p.r, x2: p.cx + p.r, y2: p.cy + p.r }));
+    const names: { point: ScatterPoint; text: string; x: number; y: number; anchor: 'start' | 'end' | 'middle' }[] = [];
+    for (const { name, cx, cy, r, orig } of points) {
+      if (!name) continue;
+      const width = Math.ceil(1.04 * estimateTextWidth(name, px));
+      const gap = r + NAME_GAP;
+      const box = (x1: number, middle: number): Box => ({ x1, y1: middle - half, x2: x1 + width, y2: middle + half });
+      const sides = [
+        { anchor: 'start', x: cx + gap, y: cy, box: box(cx + gap, cy) },
+        { anchor: 'end', x: cx - gap, y: cy, box: box(cx - gap - width, cy) },
+        { anchor: 'middle', x: cx, y: cy - gap - half, box: box(cx - width / 2, cy - gap - half) },
+        { anchor: 'middle', x: cx, y: cy + gap + half, box: box(cx - width / 2, cy + gap + half) },
+      ] as const;
+      const free = sides.find((side) => within(side.box, room) && !taken.some((other) => overlap(other, side.box)));
+      if (!free) continue;
+      taken.push(free.box);
+      names.push({ point: orig, text: name, x: free.x, y: free.y, anchor: free.anchor });
+    }
+    return names;
   });
 
   protected readonly legendItems = computed(() => {
@@ -320,15 +395,21 @@ export class ScatterPlotComponent {
     return `Scatter plot${axes}: ${parts.join(', ')}`;
   });
 
-  protected onDotEnter(cx: number, cy: number, label: string): void {
+  protected onDotEnter(dot: { cx: number; cy: number; r: number; name: string; coords: string; orig: ScatterPoint }): void {
     if (!this.showTooltip()) return;
+    const { cx, cy, r, name, coords, orig } = dot;
+    const beside = this.pointNames().some((placed) => placed.point === orig);
+    const px = this._tickFontPx();
+    const chart = this.effectiveWidth();
     // Size the backplate from the label and keep it inside the SVG: clamped
     // horizontally, flipped below the dot when there is no room above it.
-    const w = label.length * TOOLTIP_CHAR_W * this.textScale() + TOOLTIP_PAD_X * 2;
+    const label = shortenToWidth(name && !beside ? `${name} ${coords}` : coords, chart - 2 * TOOLTIP_PAD_X, px);
+    const w = Math.ceil(1.04 * estimateTextWidth(label, px)) + 2 * TOOLTIP_PAD_X;
     const half = w / 2;
-    const sx = Math.min(Math.max(cx, half), this.width() - half);
-    const above = cy - 12 - this.tooltipH();
-    this.hoveredPoint.set({ label, sx, ty: above < 0 ? cy + 12 : above, w });
+    const sx = Math.max(half, Math.min(cx, chart - half));
+    const gap = Math.max(HIT_RADIUS, r + 6);
+    const above = cy - gap - this.tooltipH();
+    this.hoveredPoint.set({ label, sx, ty: above < 0 ? cy + gap : above, w });
   }
 
   protected onDotLeave(): void {
@@ -339,5 +420,5 @@ export class ScatterPlotComponent {
     this.pointClick.emit({ series: seriesLabel, point });
   }
 
-  protected readonly tooltipH = computed(() => TOOLTIP_H * this.textScale());
+  protected readonly tooltipH = computed(() => (TOOLTIP_H * this._tickFontPx()) / CHART_TICK_FONT_PX);
 }

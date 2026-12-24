@@ -1,10 +1,11 @@
 <div class="lc-scatter-plot">
   <svg
+    width="100%"
+    [attr.height]="height()"
     [attr.viewBox]="viewBox()"
     [attr.role]="interactive() ? 'group' : 'img'"
     [attr.aria-label]="effectiveAriaLabel()"
     class="lc-scatter-plot__svg"
-    [style.--_text-scale]="textScale() === 1 ? null : textScale()"
   >
     <title>{{ effectiveAriaLabel() }}</title>
 
@@ -37,7 +38,7 @@
                the bottom padding, so the two never overlap. -->
           <text
             [attr.x]="line.x"
-            [attr.y]="plotArea().y + plotArea().h + 14 * textScale()"
+            [attr.y]="plotArea().y + plotArea().h + 14"
             text-anchor="middle"
             class="lc-scatter-plot__label"
           >{{ line.label }}</text>
@@ -52,9 +53,30 @@
         <text [attr.x]="plotArea().x + plotArea().w / 2" [attr.y]="height() - 3" text-anchor="middle" class="lc-scatter-plot__axis-label">{{ xAxisLabel() }}</text>
       }
       @if (yAxisLabel()) {
-        <text [attr.x]="12 * textScale()" [attr.y]="plotArea().y + plotArea().h / 2" text-anchor="middle" [attr.transform]="'rotate(-90, ' + 12 * textScale() + ', ' + (plotArea().y + plotArea().h / 2) + ')'" class="lc-scatter-plot__axis-label">{{ yAxisLabel() }}</text>
+        <text x="12" [attr.y]="plotArea().y + plotArea().h / 2" text-anchor="middle" [attr.transform]="'rotate(-90, 12, ' + (plotArea().y + plotArea().h / 2) + ')'" class="lc-scatter-plot__axis-label">{{ yAxisLabel() }}</text>
       }
     </g>
+
+    <!-- Since 4.0: the pointer's area around each dot, 24 px across at least. All of them
+         below all dots, so a dot never loses its pointer to its neighbour's area. -->
+    @if (interactive() || showTooltip()) {
+      <g aria-hidden="true">
+        @for (ser of renderedSeries(); track $index) {
+          @for (pt of ser.points; track $index) {
+            <circle
+              [attr.cx]="pt.cx"
+              [attr.cy]="pt.cy"
+              [attr.r]="pt.hit"
+              class="lc-scatter-plot__hit"
+              [class.lc-scatter-plot__hit--interactive]="interactive()"
+              (mouseenter)="onDotEnter(pt)"
+              (mouseleave)="onDotLeave()"
+              (click)="interactive() && onDotClick(ser.label, pt.orig)"
+            />
+          }
+        }
+      </g>
+    }
 
     <!-- Series dots -->
     @for (ser of renderedSeries(); track $index) {
@@ -64,20 +86,36 @@
           [attr.cy]="pt.cy"
           [attr.r]="pt.r"
           [attr.fill]="ser.color"
+          [style.--_r.px]="pt.r"
           class="lc-scatter-plot__dot"
           [class.lc-scatter-plot__dot--interactive]="interactive()"
           [attr.tabindex]="interactive() ? 0 : null"
           [attr.role]="interactive() ? 'button' : null"
           [attr.aria-label]="interactive() ? pt.ariaLabel : null"
-          (mouseenter)="onDotEnter(pt.cx, pt.cy, pt.label)"
+          (mouseenter)="onDotEnter(pt)"
           (mouseleave)="onDotLeave()"
-          (focus)="onDotEnter(pt.cx, pt.cy, pt.label)"
+          (focus)="onDotEnter(pt)"
           (blur)="onDotLeave()"
           (click)="onDotClick(ser.label, pt.orig)"
           (keydown.enter)="onDotClick(ser.label, pt.orig)"
           (keydown.space)="$event.preventDefault(); onDotClick(ser.label, pt.orig)"
         />
       }
+    }
+
+    <!-- Since 4.0: the names beside the dots; the dots carry them for AT. -->
+    @if (pointNames().length) {
+      <g aria-hidden="true">
+        @for (name of pointNames(); track $index) {
+          <text
+            [attr.x]="name.x"
+            [attr.y]="name.y"
+            [attr.text-anchor]="name.anchor"
+            dominant-baseline="central"
+            class="lc-scatter-plot__name"
+          >{{ name.text }}</text>
+        }
+      </g>
     }
 
     <!-- Tooltip -->
@@ -103,7 +141,7 @@
   </svg>
 
   @if (legendItems().length) {
-    <div class="lc-scatter-plot__legend">
+    <div class="lc-scatter-plot__legend" [class.lc-scatter-plot__legend--start]="legendAlign() === 'start'">
       @for (item of legendItems(); track $index) {
         <div class="lc-scatter-plot__legend-item">
           <span class="lc-scatter-plot__legend-dot" [style.background-color]="item.color"></span>

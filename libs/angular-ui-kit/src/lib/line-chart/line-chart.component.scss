@@ -6,6 +6,7 @@
 
 .lc-line-chart__svg {
   overflow: visible;
+  direction: ltr;
 }
 
 .lc-line-chart__axis {
@@ -23,10 +24,6 @@
 .lc-line-chart__x-label {
   font-size: var(--lc-font-size-3xs);
   fill: var(--lc-ink-3);
-}
-
-.lc-line-chart__area {
-  opacity: 0.12;
 }
 
 .lc-line-chart__dot {

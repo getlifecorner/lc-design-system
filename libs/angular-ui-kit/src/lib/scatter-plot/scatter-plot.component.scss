@@ -1,25 +1,22 @@
-// Since 3.65 a chart wider than its container shrinks to fit (the viewBox keeps the
-// proportions). The template sets `--_text-scale` once the chart is narrower than
-// 90 % of its width, so its text stays readable.
+// Since 4.0 the chart fills its container and draws at the width it gets; its height
+// is fixed, so the prerendered page doesn't move once the width is measured.
 :host {
-  max-inline-size: 100%;
+  display: block;
+  min-inline-size: 0;
 }
 
 .lc-scatter-plot {
-  max-inline-size: 100%;
-  min-inline-size: 0;
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 0.5rem;
 }
 
 .lc-scatter-plot__svg {
   display: block;
-  inline-size: 100%;
-  max-inline-size: 100%;
-  block-size: auto;
   overflow: visible;
+  // The drawing isn't mirrored in a right-to-left page, and `text-anchor` follows the
+  // direction: without this the names and ticks would run into the plot.
+  direction: ltr;
 }
 
 .lc-scatter-plot__axis {
@@ -34,14 +31,30 @@
 }
 
 .lc-scatter-plot__label {
-  font-size: calc(var(--lc-font-size-3xs) * var(--_text-scale, 1));
+  font-size: var(--lc-font-size-3xs);
   fill: var(--lc-ink-2);
 }
 
 .lc-scatter-plot__axis-label {
-  font-size: calc(var(--lc-font-size-2xs) * var(--_text-scale, 1));
+  font-size: var(--lc-font-size-2xs);
   fill: var(--lc-ink-2);
   font-weight: 500;
+}
+
+// The names beside the dots (4.0): the pointer passes through to the dots.
+.lc-scatter-plot__name {
+  font-size: var(--lc-font-size-2xs);
+  fill: var(--lc-ink);
+  pointer-events: none;
+}
+
+// The area around a dot that takes the pointer (4.0): nothing to see.
+.lc-scatter-plot__hit {
+  fill: transparent;
+
+  &--interactive {
+    cursor: pointer;
+  }
 }
 
 .lc-scatter-plot__dot {
@@ -55,9 +68,10 @@
     cursor: pointer;
   }
 
+  // One pixel larger than the dot, whatever its size (a bubble used to shrink to 6 px).
   &:hover {
     opacity: 1;
-    r: 6;
+    r: calc(var(--_r) + 1px);
   }
 
   // SVG shapes take no box-shadow/outline reliably; a ring in the primary ink
@@ -91,7 +105,7 @@
 }
 
 .lc-scatter-plot__tooltip-text {
-  font-size: calc(var(--lc-font-size-3xs) * var(--_text-scale, 1));
+  font-size: var(--lc-font-size-3xs);
   fill: var(--lc-ink);
 }
 
@@ -100,6 +114,10 @@
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   justify-content: center;
+}
+
+.lc-scatter-plot__legend--start {
+  justify-content: flex-start;
 }
 
 .lc-scatter-plot__legend-item {

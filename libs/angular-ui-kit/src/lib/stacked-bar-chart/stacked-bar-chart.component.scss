@@ -8,7 +8,7 @@
   width: 100%;
 }
 
-.lc-stacked-bar-chart__svg { overflow: visible; }
+.lc-stacked-bar-chart__svg { overflow: visible; direction: ltr; }
 
 .lc-stacked-bar-chart__axis {
   stroke: var(--lc-hairline);

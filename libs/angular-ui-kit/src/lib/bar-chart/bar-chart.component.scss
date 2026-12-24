@@ -10,6 +10,12 @@
   overflow: visible;
 }
 
+// The drawing keeps its direction, and so do the names under its columns. The rows of
+// labelLayout="wrap" are text and follow the page.
+svg.lc-bar-chart {
+  direction: ltr;
+}
+
 .lc-bar-chart__axis {
   stroke: var(--lc-hairline);
   stroke-width: 1;
@@ -104,6 +110,11 @@
   width: 100%;
   height: var(--lc-bar-chart-bar-size, 0.75rem);
   overflow: visible;
+
+  // The rows are text and follow the page, so their bars grow from the right in RTL.
+  &:dir(rtl) {
+    transform: scaleX(-1);
+  }
 }
 
 // The bar starts or ends at zero and covers the line inside the track, so the
@@ -120,6 +131,7 @@
 // under its column.
 .lc-bar-chart__category-labels {
   display: flex;
+  direction: ltr;
   padding: var(--lc-space-1) 10px 0 40px;
 }
 

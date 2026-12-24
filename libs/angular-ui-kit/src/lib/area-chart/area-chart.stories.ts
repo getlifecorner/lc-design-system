@@ -10,57 +10,107 @@ const meta: Meta<AreaChartComponent> = {
     docs: {
       description: {
         component: `
-Area chart component for visualizing trends over time.
+Shows how an amount changes over time, or how it is made up when the areas are stacked.
 
 **Key Features:**
-- Multiple data series with stacking support
-- Smooth or linear curve interpolation
-- Configurable fill opacity for area shading
-- Optional grid, axis labels, dots, and legend
-- Responsive SVG rendering with configurable dimensions
+- One or several series, over each other or stacked
+- Smooth or straight lines, with dots when you want them
+- Fills its container at a fixed height; the band at the left is as wide as the widest tick label
+- A legend below the chart, in the middle or at its start
+- The generated summary names every series with its range for screen readers
+
+To compare lines without their areas, take \`lc-line-chart\`.
 `,
       },
     },
+  },
+  argTypes: {
+    series: { control: 'object', description: '`AreaChartSeries[]`: `{ label, data, color? }`, one number per point.', table: { defaultValue: { summary: 'required' } } },
+    labels: { control: 'object', description: 'Labels of the x-axis, one per point.', table: { defaultValue: { summary: '[]' } } },
+    stacked: { control: 'boolean', description: 'Stack the areas, so the upper edge is the total.', table: { defaultValue: { summary: 'false' } } },
+    showLegend: { control: 'boolean', description: 'Show a legend below the chart.', table: { defaultValue: { summary: 'false' } } },
+    legendAlign: {
+      control: 'inline-radio',
+      options: ['center', 'start'],
+      description: 'Alignment of the legend: below the middle of the chart, or at the edge where the text of a card starts (since 4.0).',
+      table: { defaultValue: { summary: 'center' } },
+    },
+    showDots: { control: 'boolean', description: 'Draw a dot on each point.', table: { defaultValue: { summary: 'false' } } },
+    showGrid: { control: 'boolean', description: 'Show the lines of the grid.', table: { defaultValue: { summary: 'true' } } },
+    showXLabels: { control: 'boolean', description: 'Show the labels of the x-axis.', table: { defaultValue: { summary: 'true' } } },
+    showYLabels: { control: 'boolean', description: 'Show the labels of the y-axis.', table: { defaultValue: { summary: 'true' } } },
+    smooth: { control: 'boolean', description: 'Curves instead of straight lines.', table: { defaultValue: { summary: 'true' } } },
+    strokeWidth: { control: 'number', description: 'Width of the lines in px.', table: { defaultValue: { summary: '2' } } },
+    fillOpacity: { control: { type: 'range', min: 0, max: 1, step: 0.02 }, description: 'Opacity of the areas. Without it: a light wash that areas over each other share, and a clear tint for stacked ones, stronger in dark mode.', table: { defaultValue: { summary: 'chosen by the chart' } } },
+    width: { control: 'number', description: 'Largest width in px; without it the chart fills its container.', table: { defaultValue: { summary: 'undefined' } } },
+    height: { control: 'number', description: 'Height in px.', table: { defaultValue: { summary: '200' } } },
+    formatValue: { control: false, description: 'Formats the tick labels and the values in the summary.', table: { defaultValue: { summary: 'String(value)' } } },
+    ariaLabel: { control: 'text', description: 'Accessible name; empty: a generated summary of all series.', table: { defaultValue: { summary: "''" } } },
   },
 };
 export default meta;
 type Story = StoryObj<AreaChartComponent>;
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+
+/** Hours of the team per month, and how they spread over its services. */
+const WORKED = [318, 326, 372, 398, 421, 410, 455, 498, 520, 486, 462];
+const PLANNED = [330, 340, 370, 400, 420, 420, 440, 480, 500, 480, 460];
+const share = (part: number) => WORKED.map((hours) => Math.round(hours * part));
+const PLANNING = share(0.3);
+const GREEN_ROOFS = share(0.26);
+const GARDEN_CARE = share(0.22);
+const OTHERS = WORKED.map((hours, i) => hours - PLANNING[i] - GREEN_ROOFS[i] - GARDEN_CARE[i]);
+const BY_SERVICE = [
+  { label: 'Planning', data: PLANNING, color: 'var(--lc-area-4)' },
+  { label: 'Green roofs', data: GREEN_ROOFS, color: 'var(--lc-area-3)' },
+  { label: 'Garden care', data: GARDEN_CARE, color: 'var(--lc-area-2)' },
+  { label: 'Others', data: OTHERS, color: 'var(--lc-area-0)' },
+];
+
 export const Default: Story = {
-  args: {
-    series: [{ label: 'Revenue', data: [20, 35, 28, 42, 55, 48, 62, 70, 58, 75, 68, 80] }],
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    width: 500, height: 250,
-  },
+  parameters: { docs: { description: { story: 'Hours worked per month. One series needs no legend: the heading above the chart names it.' } } },
+  args: { series: [{ label: 'Hours worked', data: WORKED }], labels: MONTHS, width: 500, height: 250 },
 };
 
 export const Stacked: Story = {
-  args: {
-    series: [
-      { label: 'Desktop', data: [40, 45, 50, 55, 60, 58, 62, 65] },
-      { label: 'Mobile', data: [20, 25, 28, 30, 35, 38, 40, 42] },
-      { label: 'Tablet', data: [5, 8, 7, 10, 12, 10, 14, 15] },
-    ],
-    labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'],
-    stacked: true, showLegend: true, fillOpacity: 0.4, width: 500, height: 250,
-  },
+  parameters: { docs: { description: { story: 'The same hours by service. The upper edge is the total, and the lowest area is the easiest to compare, so put the most important one there.' } } },
+  args: { series: BY_SERVICE, labels: MONTHS, stacked: true, showLegend: true, width: 500, height: 250 },
 };
 
 export const MultipleSeries: Story = {
+  parameters: { docs: { description: { story: 'Two series over each other, with a dot on each month. Both share one light wash, so their colours stay clear.' } } },
   args: {
     series: [
-      { label: 'Revenue', data: [20, 35, 28, 42, 55, 48, 62, 70] },
-      { label: 'Costs', data: [15, 20, 22, 25, 28, 30, 35, 32] },
+      { label: 'Worked', data: WORKED },
+      { label: 'Planned', data: PLANNED },
     ],
-    showLegend: true, showDots: true, width: 500, height: 250,
+    labels: MONTHS,
+    showLegend: true,
+    showDots: true,
+    width: 500,
+    height: 250,
   },
 };
 
 export const HighOpacity: Story = {
-  args: {
-    series: [{ label: 'Traffic', data: [100, 150, 130, 180, 220, 200, 260, 300] }],
-    fillOpacity: 0.5, width: 500, height: 200,
+  parameters: { docs: { description: { story: '`fillOpacity` 0.5 for one series that should stand out. With several series the areas would hide each other.' } } },
+  args: { series: [{ label: 'Hours worked', data: WORKED }], labels: MONTHS, fillOpacity: 0.5, width: 500, height: 200 },
+};
+
+export const LegendAtTheStart: Story = {
+  parameters: {
+    docs: { description: { story: '`legendAlign="start"` (since 4.0) lines the legend up with the heading of a card. In a narrow card it wraps from there.' } },
   },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [AreaChartComponent, CardComponent] },
+    template: `
+      <lc-card title="Hours by service" subtitle="January to November" style="max-width: 30rem">
+        <lc-area-chart [series]="series" [labels]="labels" [stacked]="stacked" [showLegend]="showLegend" [legendAlign]="legendAlign" />
+      </lc-card>`,
+  }),
+  args: { series: BY_SERVICE, labels: MONTHS, stacked: true, showLegend: true, legendAlign: 'start' },
 };
 
 // ---------------------------------------------------------------------------

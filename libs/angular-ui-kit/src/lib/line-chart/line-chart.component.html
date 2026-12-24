@@ -70,6 +70,7 @@
         <path
           [attr.d]="ser.areaD"
           [attr.fill]="ser.color"
+          [attr.opacity]="areaOpacity()"
           [attr.clip-path]="'url(#' + clipId() + ')'"
           class="lc-line-chart__area"
         />

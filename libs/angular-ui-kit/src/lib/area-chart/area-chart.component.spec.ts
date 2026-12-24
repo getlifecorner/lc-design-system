@@ -36,6 +36,17 @@ describe('AreaChartComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.lc-area-chart__line').length).toBe(2);
   });
 
+  it('puts the legend at the start edge with `legendAlign`', () => {
+    fixture.componentRef.setInput('series', [{ label: 'A', data: [1, 2] }]);
+    fixture.componentRef.setInput('showLegend', true);
+    fixture.detectChanges();
+    const legend: Element = fixture.nativeElement.querySelector('.lc-area-chart__legend');
+    expect(legend.classList).not.toContain('lc-area-chart__legend--start');
+    fixture.componentRef.setInput('legendAlign', 'start');
+    fixture.detectChanges();
+    expect(legend.classList).toContain('lc-area-chart__legend--start');
+  });
+
   it('should show legend when enabled', () => {
     fixture.componentRef.setInput('series', [{ label: 'Rev', data: [1, 2] }]);
     fixture.componentRef.setInput('showLegend', true);
@@ -105,6 +116,49 @@ describe('AreaChartComponent', () => {
       fixture.detectChanges();
       expect(texts('.lc-area-chart__axis-label').pop()).toBe('100%');
       expect(fixture.nativeElement.querySelector('.lc-area-chart__dot').getAttribute('stroke')).toBe('var(--lc-surface)');
+    });
+  });
+
+  describe('the opacity of the areas (4.0)', () => {
+    const areas = () => [...fixture.nativeElement.querySelectorAll('.lc-area-chart__area')] as SVGPathElement[];
+    const two = [
+      { label: 'A', data: [1, 2, 4] },
+      { label: 'B', data: [2, 3, 1] },
+    ];
+
+    it('is a light wash that areas over each other share', () => {
+      fixture.componentRef.setInput('series', two.slice(0, 1));
+      fixture.detectChanges();
+      expect(areas().map((area) => area.getAttribute('opacity'))).toEqual(['0.14']);
+      fixture.componentRef.setInput('series', two);
+      fixture.detectChanges();
+      expect(areas().map((area) => area.getAttribute('opacity'))).toEqual(['0.07', '0.07']);
+    });
+
+    it('leaves the tint of stacked areas to the stylesheet, which knows the theme', () => {
+      fixture.componentRef.setInput('series', two);
+      fixture.componentRef.setInput('stacked', true);
+      fixture.detectChanges();
+      expect(areas().every((area) => !area.hasAttribute('opacity') && area.classList.contains('lc-area-chart__area--tinted'))).toBe(true);
+      expect(areas()[0].style.getPropertyValue('--_lc-area-color')).toBe(areas()[0].getAttribute('fill'));
+    });
+
+    it('takes `fillOpacity` for every area', () => {
+      fixture.componentRef.setInput('series', two);
+      fixture.componentRef.setInput('stacked', true);
+      fixture.componentRef.setInput('fillOpacity', 0.3);
+      fixture.detectChanges();
+      expect(areas().map((area) => area.getAttribute('opacity'))).toEqual(['0.3', '0.3']);
+      expect(areas().some((area) => area.classList.contains('lc-area-chart__area--tinted'))).toBe(false);
+    });
+
+    it('draws the lower edge of a stacked area along the line of the one below', () => {
+      fixture.componentRef.setInput('series', two);
+      fixture.componentRef.setInput('stacked', true);
+      fixture.detectChanges();
+      const curves = (d: string) => d.match(/-?[\d.]+,-?[\d.]+/g)!;
+      const below = curves(fixture.nativeElement.querySelector('.lc-area-chart__line').getAttribute('d'));
+      expect(curves(areas()[1].getAttribute('d')!).slice(-below.length)).toEqual([...below].reverse());
     });
   });
 

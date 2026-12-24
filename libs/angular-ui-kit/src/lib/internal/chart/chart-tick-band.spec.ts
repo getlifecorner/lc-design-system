@@ -121,6 +121,10 @@ function startTicks(host: HTMLElement): { texts: string[]; x: number[] } {
 // markup (paths, grid, legend, dots). This pins the 4.0 geometry of the short cases.
 // "bar negative horizontal" once more: the value label of a negative bar got room of
 // its own beside the category labels, as it had with targets only.
+// Both scatter plots once more: the pointer area around each dot, the dot's radius for
+// its hover, and the drawing at the width of its container.
+// Both area charts once more: the chart chooses the opacity of its areas, and a stacked
+// area ends on the line of the one below.
 const BASELINE: Record<string, string> = {
   'bar vertical': '3e59ae2203b66c53',
   'bar horizontal': 'a5e6db91fa0d7a8d',
@@ -139,13 +143,13 @@ const BASELINE: Record<string, string> = {
   'line': '9131a842ebcc4894',
   'line yMin': '65480badee24b718',
   'line no y labels': '2b942aae45623211',
-  'area': '4c7cbe9f7c2b5d9a',
-  'area stacked': 'd0fc6d1f231494f4',
+  'area': '83e5ce1972cb5eab',
+  'area stacked': '62a45fa494561cf4',
   'waterfall': 'ff095bfd68ea2ae0',
   'waterfall 60000': '7a7ebd37e1dba45a',
   'waterfall wrap': 'd7d909434b4bb5ac',
-  'scatter': '25729258a322a46f',
-  'scatter titles': '574150f8483f4316',
+  'scatter': '6281e64cfc5ad769',
+  'scatter titles': 'f2081b4a9e03102b',
 };
 
 describe('chart tick bands (3.63, AC-5…AC-10)', () => {

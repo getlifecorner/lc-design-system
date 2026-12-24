@@ -27,6 +27,12 @@ export interface AreaChartSeries {
   color?: string;
 }
 
+/** Where the legend stands: in the middle, or at the edge where the text of a card starts. */
+export type AreaChartLegendAlign = 'center' | 'start';
+
+/** Opacity of the area under a line; several areas over each other share it. */
+const WASH = 0.14;
+
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 400;
 
@@ -46,7 +52,7 @@ const DEFAULT_WIDTH = 400;
  * Features:
  * - Multiple data series with stacking support
  * - Smooth or linear curve interpolation
- * - Configurable fill opacity for area shading
+ * - Areas that suit the chart: a light wash, and clear colours when they are stacked
  * - Optional grid on a nice tick scale, axis labels, dots, and legend
  * - Responsive SVG rendering with configurable dimensions
  *
@@ -130,15 +136,23 @@ export class AreaChartComponent {
    */
   showLegend = input<boolean>(false);
   /**
+   * Alignment of the legend (since 4.0): `center` below the chart, or `start` at the edge
+   * where the text of a card starts.
+   * @default 'center'
+   */
+  readonly legendAlign = input<AreaChartLegendAlign>('center');
+  /**
    * Draw the lines as smooth curves instead of straight segments.
    * @default true
    */
   smooth = input<boolean>(true);
   /**
-   * Opacity for the filled area (0–1); a light wash, so overlapping areas stay clear (4.0).
-   * @default 0.14
+   * Opacity of the areas (0–1). Without it the chart chooses (since 4.0): a light wash of 0.14,
+   * which areas over each other share, so they don't mix to grey; stacked areas get a clear
+   * tint, 0.4 on a light ground and 0.85 on a dark one, where a thin tint turns brown.
+   * @default chosen by the chart
    */
-  fillOpacity = input<number>(0.14);
+  fillOpacity = input<number | undefined>(undefined);
   /**
    * Stack areas on top of each other.
    * @default false
@@ -226,6 +240,11 @@ export class AreaChartComponent {
     }));
   });
 
+  /** Opacity of the areas; null: a stacked chart's tint, which the stylesheet sets by theme. */
+  protected readonly areaOpacity = computed(
+    () => this.fillOpacity() ?? (this.stacked() ? null : WASH / Math.max(1, this.cleanSeries().length))
+  );
+
   protected readonly minValue = computed(() => {
     if (this.stacked()) return 0;
     const all = this.cleanSeries().flatMap(s => s.data);
@@ -276,19 +295,19 @@ export class AreaChartComponent {
     const cs = this.computedSeries();
     const pa = this.plotArea();
     const bottomY = pa.y + pa.h;
-    const smooth = this.smooth();
+    const path = this.smooth() ? smoothPath : linearPath;
 
     return cs.map((ser, si) => {
       const color = ser.color || chartColor(si);
       const points = this.toPoints(ser.computedData);
-      const lineD = smooth ? smoothPath(points) : linearPath(points);
+      const lineD = path(points);
 
       let areaD = '';
       if (lineD) {
-        if (ser.prevData) {
-          const prevPoints = this.toPoints(ser.prevData).reverse();
-          const prevPath = prevPoints.map((p) => `L${p.x},${p.y}`).join(' ');
-          areaD = `${lineD} ${prevPath} Z`;
+        // The lower edge is the line of the area below, so the two neither overlap nor gape.
+        const lowerD = ser.prevData ? path(this.toPoints(ser.prevData).reverse()) : '';
+        if (lowerD) {
+          areaD = `${lineD} L${lowerD.slice(1)} Z`;
         } else {
           const lastX = points[points.length - 1].x;
           const firstX = points[0].x;

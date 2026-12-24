@@ -1,10 +1,23 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  input,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
   computed,
+  inject,
+  input,
+  signal,
 } from '@angular/core';
-import { ChartValueFormatter, formatChartValue, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
+import {
+  ChartValueFormatter,
+  estimateTextWidth,
+  formatChartValue,
+  observeSvgWidth,
+  readSvgTextFontPx,
+  shortenToWidth,
+  toFinite,
+} from '@lifecorner/angular-ui-kit/internal/chart';
 
 export interface RadarChartSeries {
   label: string;
@@ -12,6 +25,20 @@ export interface RadarChartSeries {
   data: number[];
   color?: string;
 }
+
+/** Where the legend stands: in the middle, or at the edge where the text of a card starts. */
+export type RadarChartLegendAlign = 'center' | 'start';
+
+/** The room around the web, for the names above and below it. */
+const MARGIN = 30;
+/** Distance of a name to the web. */
+const LABEL_GAP = 14;
+/** The web gives up no more than this for the names beside it: then the names are shortened. */
+const MIN_RADIUS = 48;
+/** Opacity of the area of a series; several over each other share it. */
+const WASH = 0.14;
+/** Font size of the names in px (`--lc-font-size-2xs`) until it is read in the browser. */
+const LABEL_FONT_PX = 11;
 
 @Component({
   selector: 'lc-radar-chart',
@@ -24,12 +51,13 @@ export interface RadarChartSeries {
  * Radar chart component for multi-axis data comparison.
  *
  * Features:
- * - Multiple data series overlay
- * - Configurable concentric grid rings
- * - Axis labels with configurable max values
- * - Adjustable fill opacity per series
- * - Optional legend display
- * - Responsive SVG rendering
+ * - Several series over each other
+ * - As many rings as you give it
+ * - A name at each axis, with one maximum for all of them
+ * - A light wash, which several series share
+ * - A legend for several series
+ * - The names stay inside the chart (since 4.0): in a narrow container the web gets
+ *   smaller first, then a name is shortened; the text keeps its size
  *
  * @example
  * ```html
@@ -37,61 +65,131 @@ export interface RadarChartSeries {
  * ```
  */
 export class RadarChartComponent {
+  private readonly _el = inject(ElementRef);
+
+  /** Font size of the names in px: read once in the browser. */
+  private readonly _labelFontPx = signal(LABEL_FONT_PX);
+
+  /** Rendered width of the SVG in px; 0 before it is measured. */
+  private readonly _svgWidth = signal(0);
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      this._labelFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-radar-chart__label', LABEL_FONT_PX));
+      destroyRef.onDestroy(observeSvgWidth(this._el.nativeElement, (width) => this._svgWidth.set(width)));
+    });
+  }
+
   /**
    * The series to draw: each one a polygon over the axes, with its own colour.
    */
-  series = input.required<RadarChartSeries[]>();
+  readonly series = input.required<RadarChartSeries[]>();
   /**
-   * Axis labels.
+   * The names of the axes, clockwise from the top. An axis without one is "Axis 1",
+   * "Axis 2" and so on.
    * @default []
    */
-  axes = input<string[]>([]);
+  readonly axes = input<string[]>([]);
   /**
-   * Max value for each axis.
+   * The value at the outer ring, for every axis.
    * @default 100
    */
-  max = input<number>(100);
+  readonly max = input<number>(100);
   /**
-   * SVG size in pixels; the chart is drawn at this size and shrinks with a narrow
-   * container.
+   * Height of the drawing in pixels: the web with 30 px above and below it. The names at
+   * the sides stand beside the web, so the drawing is as wide as they need (since 4.0).
+   * A narrower container makes the web smaller and leaves the text its size.
    * @default 280
    */
-  size = input<number>(280);
+  readonly size = input<number>(280);
   /**
-   * Number of concentric grid rings.
+   * Number of rings.
    * @default 4
    */
-  rings = input<number>(4);
+  readonly rings = input<number>(4);
   /**
-   * Show axis labels.
+   * Show the names of the axes.
    * @default true
    */
-  showLabels = input<boolean>(true);
+  readonly showLabels = input<boolean>(true);
   /**
-   * Fill opacity for series polygons: a light wash, so overlapping series stay clear (4.0).
-   * @default 0.1
+   * Opacity of the areas (0–1). Without it the chart chooses (since 4.0): a light wash of 0.14,
+   * which series over each other share, so they don't mix to grey.
+   * @default chosen by the chart
    */
-  fillOpacity = input<number>(0.1);
+  readonly fillOpacity = input<number | undefined>(undefined);
   /**
-   * Show legend.
+   * Show a legend below the chart.
    * @default false
    */
-  showLegend = input<boolean>(false);
+  readonly showLegend = input<boolean>(false);
+  /**
+   * Alignment of the legend (since 4.0): `center` below the chart, or `start` at the edge
+   * where the text of a card starts.
+   * @default 'center'
+   */
+  readonly legendAlign = input<RadarChartLegendAlign>('center');
   /**
    * Formats values in the generated accessible summary. Defaults to a float-safe `String(value)`.
    * @default formatChartValue
    */
-  formatValue = input<ChartValueFormatter>(formatChartValue);
+  readonly formatValue = input<ChartValueFormatter>(formatChartValue);
   /**
    * Accessible name of the chart. Defaults to a generated summary listing each
    * series with its per-axis values.
    * @default ''
    */
-  ariaLabel = input<string>('');
+  readonly ariaLabel = input<string>('');
 
-  protected readonly viewBox = computed(() => `0 0 ${this.size()} ${this.size()}`);
   protected readonly center = computed(() => this.size() / 2);
-  protected readonly radius = computed(() => this.size() / 2 - 30);
+
+  /** The names with the direction of their axis and their width; 0 wide when they aren't shown. */
+  private readonly axisNames = computed(() => {
+    const count = this.axisCount();
+    const names = this.axes() ?? [];
+    const px = this._labelFontPx();
+    return Array.from({ length: count }, (_, i) => {
+      const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+      const cos = Math.cos(angle);
+      const label = names[i] || `Axis ${i + 1}`;
+      const width = this.showLabels() ? Math.ceil(1.04 * estimateTextWidth(label, px)) : 0;
+      return { label, cos, sin: Math.sin(angle), middle: Math.abs(cos) < 0.01, width };
+    });
+  });
+
+  private readonly fullRadius = computed(() => Math.max(0, this.size() / 2 - MARGIN));
+
+  /** The width that the full web and all names need. It doesn't depend on the measured width. */
+  protected readonly wantedWidth = computed(() => {
+    const reach = this.fullRadius() + LABEL_GAP;
+    const sides = this.axisNames().map(({ cos, middle, width }) => {
+      if (!width) return 0;
+      return middle ? width / 2 : reach * Math.abs(cos) + width;
+    });
+    return 2 * Math.ceil(Math.max(this.size() / 2, ...sides));
+  });
+
+  private readonly drawnWidth = computed(() => Math.min(this.wantedWidth(), this._svgWidth() || this.wantedWidth()));
+
+  /** The radius of the web: the full one, or what the names beside it leave. */
+  protected readonly radius = computed(() => {
+    const full = this.fullRadius();
+    const half = this.drawnWidth() / 2;
+    let radius = Math.min(full, half - MARGIN);
+    for (const { cos, middle, width } of this.axisNames()) {
+      if (width && !middle) radius = Math.min(radius, (half - width) / Math.abs(cos) - LABEL_GAP);
+    }
+    return Math.max(Math.min(MIN_RADIUS, full), radius);
+  });
+
+  /** The box of the drawing around the centre of the web. */
+  protected readonly viewBox = computed(() => {
+    const center = this.center();
+    const width = this.drawnWidth();
+    const height = 2 * (this.radius() + MARGIN);
+    return `${center - width / 2} ${center - height / 2} ${width} ${height}`;
+  });
 
   private readonly cleanSeries = computed(() =>
     (this.series() ?? []).map((ser) => ({
@@ -141,22 +239,21 @@ export class RadarChartComponent {
 
   protected readonly labelItems = computed(() => {
     if (!this.showLabels()) return [];
-    const ax = this.axes();
-    const ac = this.axisCount();
-    const cx = this.center();
-    const cy = this.center();
-    const r = this.radius() + 14;
-    if (!ac) return [];
+    const center = this.center();
+    const reach = this.radius() + LABEL_GAP;
+    const half = this.drawnWidth() / 2;
+    const px = this._labelFontPx();
 
-    return Array.from({ length: ac }, (_, i) => {
-      const angle = (i / ac) * Math.PI * 2 - Math.PI / 2;
-      const x = cx + r * Math.cos(angle);
-      const y = cy + r * Math.sin(angle);
-      const anchor = Math.abs(Math.cos(angle)) < 0.01 ? 'middle' :
-        Math.cos(angle) > 0 ? 'start' : 'end';
-      return { x, y, label: ax[i] || `Axis ${i + 1}`, anchor };
-    });
+    return this.axisNames().map(({ label, cos, sin, middle }) => ({
+      x: center + reach * cos,
+      y: center + reach * sin,
+      // One pixel over: the widths above are rounded up.
+      label: shortenToWidth(label, (middle ? 2 * half : half - reach * Math.abs(cos)) + 1, px),
+      anchor: middle ? 'middle' : cos > 0 ? 'start' : 'end',
+    }));
   });
+
+  protected readonly areaOpacity = computed(() => this.fillOpacity() ?? WASH / Math.max(1, this.cleanSeries().length));
 
   protected readonly seriesPolygons = computed(() => {
     const allSeries = this.cleanSeries();

@@ -80,6 +80,19 @@ describe('StatTrendComponent', () => {
     expect(sparkline).toBeTruthy();
   });
 
+  it('fills a full-width tile with the sparkline (4.0)', () => {
+    fixture.componentRef.setInput('value', '498');
+    fixture.componentRef.setInput('sparklineData', [1, 2, 3, 4, 5]);
+    fixture.detectChanges();
+    const sparkline: HTMLElement = fixture.nativeElement.querySelector('lc-sparkline');
+    expect(sparkline.classList).not.toContain('lc-sparkline--fluid');
+    expect(sparkline.style.width).toBe('120px');
+    fixture.componentRef.setInput('fullWidth', true);
+    fixture.detectChanges();
+    expect(sparkline.classList).toContain('lc-sparkline--fluid');
+    expect(sparkline.style.width).toBe('');
+  });
+
   it('should not render sparkline when data has less than 2 points', () => {
     fixture.componentRef.setInput('value', '100');
     fixture.componentRef.setInput('sparklineData', [5]);

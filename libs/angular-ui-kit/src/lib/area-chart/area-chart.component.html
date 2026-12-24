@@ -17,7 +17,7 @@
 
     @for (ser of renderedSeries(); track $index) {
       @if (ser.areaD) {
-        <path [attr.d]="ser.areaD" [attr.fill]="ser.color" [attr.opacity]="fillOpacity()" class="lc-area-chart__area" />
+        <path [attr.d]="ser.areaD" [attr.fill]="ser.color" [attr.opacity]="areaOpacity()" [style.--_lc-area-color]="ser.color" class="lc-area-chart__area" [class.lc-area-chart__area--tinted]="areaOpacity() === null" />
       }
       @if (ser.lineD) {
         <path [attr.d]="ser.lineD" [attr.stroke]="ser.color" [attr.stroke-width]="strokeWidth()" fill="none" stroke-linecap="round" stroke-linejoin="round" class="lc-area-chart__line" />
@@ -29,7 +29,7 @@
   </svg>
 
   @if (legendItems().length) {
-    <div class="lc-area-chart__legend">
+    <div class="lc-area-chart__legend" [class.lc-area-chart__legend--start]="legendAlign() === 'start'">
       @for (item of legendItems(); track $index) {
         <div class="lc-area-chart__legend-item">
           <span class="lc-area-chart__legend-swatch" [style.background-color]="item.color"></span>

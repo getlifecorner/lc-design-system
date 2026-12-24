@@ -10,17 +10,15 @@ const meta: Meta<ScatterPlotComponent> = {
     docs: {
       description: {
         component: `
-Scatter plot for visualizing correlations between two variables.
+Shows how two measures of the same things relate, one dot per thing.
 
 **Key Features:**
-- Multiple data series with automatic color assignment
-- Variable dot sizes for bubble-chart style (size property on data points)
-- Configurable axis labels (X / Y)
-- Interactive dots: tooltip on hover/focus, \`pointClick\` on click or Enter/Space (keyboard reachable)
-- Optional legend for multi-series data
-- Grid lines and axis labels toggles
-- Adjustable dot radius
-- Responsive SVG rendering
+- Several series, each in its own colour, with a legend
+- Dots of different sizes for a third measure (\`size\` on a point)
+- A title at each axis, and lines at round values
+- Interactive dots: a tooltip on hover and focus, \`pointClick\` on click or Enter/Space. The pointer takes a dot from 12 px around it
+- Names beside the dots for a few named points (\`showPointLabels\`, since 4.0)
+- Fills its container at a fixed height, and its text keeps its size (since 4.0)
         `,
       },
     },
@@ -28,36 +26,59 @@ Scatter plot for visualizing correlations between two variables.
   argTypes: {
     xAxisLabel: { control: 'text', description: 'Label for the horizontal axis' },
     yAxisLabel: { control: 'text', description: 'Label for the vertical axis' },
+    showPointLabels: {
+      control: 'boolean',
+      description: "Write each point's `label` beside its dot, at the first side that is free. A name without room is left out; the tooltip has it (since 4.0).",
+      table: { defaultValue: { summary: 'false' } },
+    },
+    showTooltip: { control: 'boolean', description: 'Show name and values of the dot that is hovered or focused', table: { defaultValue: { summary: 'true' } } },
     showLegend: { control: 'boolean', description: 'Show legend for multiple series', table: { defaultValue: { summary: 'false' } } },
+    legendAlign: {
+      control: 'inline-radio',
+      options: ['center', 'start'],
+      description: 'Alignment of the legend: below the middle of the chart, or at the edge where the text of a card starts (since 4.0)',
+      table: { defaultValue: { summary: 'center' } },
+    },
     showGrid: { control: 'boolean', description: 'Show background grid lines', table: { defaultValue: { summary: 'true' } } },
     showXLabels: { control: 'boolean', description: 'Show X axis labels', table: { defaultValue: { summary: 'true' } } },
     showYLabels: { control: 'boolean', description: 'Show Y axis labels', table: { defaultValue: { summary: 'true' } } },
-    dotRadius: { control: 'number', description: 'Default dot radius in pixels', table: { defaultValue: { summary: '4' } } },
+    dotRadius: { control: 'number', description: 'Default dot radius in pixels', table: { defaultValue: { summary: '5' } } },
     interactive: { control: 'boolean', description: 'Dots are focusable buttons that emit pointClick', table: { defaultValue: { summary: 'true' } } },
-    width: { control: 'number', description: 'Chart width in px; in a narrower container the chart shrinks to fit (since 3.65)', table: { defaultValue: { summary: '400' } } },
-    height: { control: 'number', description: 'Chart height in px; a chart that shrinks keeps its proportions (since 3.65)', table: { defaultValue: { summary: '300' } } },
+    width: { control: 'number', description: 'Largest width in px; without it the chart fills its container (since 4.0)', table: { defaultValue: { summary: 'undefined' } } },
+    height: { control: 'number', description: 'Height in px, at every width (since 4.0)', table: { defaultValue: { summary: '300' } } },
+    formatValue: { control: false, description: 'Formats the ticks and the values of a dot', table: { defaultValue: { summary: 'String(value)' } } },
+    ariaLabel: { control: 'text', description: 'Accessible name; empty: a generated summary', table: { defaultValue: { summary: "''" } } },
   },
 };
 export default meta;
 type Story = StoryObj<ScatterPlotComponent>;
 
+/** The five projects of the sample company: area in m², hours booked, budget in euros. */
+const PROJECTS = [
+  { label: 'Morgenbucht', x: 420, y: 380, budget: 84000 },
+  { label: 'Ostkai', x: 260, y: 120, budget: 46500 },
+  { label: 'Talbrück', x: 180, y: 210, budget: 31200 },
+  { label: 'Halmgrund', x: 640, y: 450, budget: 128000 },
+  { label: 'Rotkessel', x: 90, y: 20, budget: 18900 },
+];
+
 export const Basic: Story = {
   parameters: {
-    docs: { description: { story: 'Basic scatter plot showing the relationship between study hours and test scores.' } },
+    docs: { description: { story: 'The area of a garden and the hours that its care takes in a month.' } },
   },
   args: {
     series: [
       {
-        label: 'Students',
+        label: 'Gardens',
         data: [
-          { x: 2, y: 65 }, { x: 3, y: 72 }, { x: 4, y: 78 },
-          { x: 5, y: 82 }, { x: 6, y: 88 }, { x: 7, y: 91 },
-          { x: 1, y: 55 }, { x: 3.5, y: 70 }, { x: 5.5, y: 85 },
+          { x: 120, y: 6 }, { x: 180, y: 9 }, { x: 240, y: 10 },
+          { x: 310, y: 14 }, { x: 380, y: 15 }, { x: 450, y: 21 },
+          { x: 90, y: 5 }, { x: 260, y: 13 }, { x: 420, y: 18 },
         ],
       },
     ],
-    xAxisLabel: 'Study Hours',
-    yAxisLabel: 'Score',
+    xAxisLabel: 'Area in m²',
+    yAxisLabel: 'Hours a month',
     width: 500,
     height: 300,
   },
@@ -65,25 +86,27 @@ export const Basic: Story = {
 
 export const MultipleSeries: Story = {
   parameters: {
-    docs: { description: { story: 'Multiple data series with automatic color differentiation and a legend.' } },
+    docs: { description: { story: 'Two kinds of gardens, each in its own colour, with a legend.' } },
   },
   args: {
     series: [
       {
-        label: 'Group A',
+        label: 'Green roofs',
         data: [
-          { x: 10, y: 20 }, { x: 15, y: 25 }, { x: 20, y: 35 },
-          { x: 25, y: 30 }, { x: 30, y: 45 },
+          { x: 100, y: 4 }, { x: 150, y: 5 }, { x: 200, y: 7 },
+          { x: 250, y: 6 }, { x: 300, y: 9 },
         ],
       },
       {
-        label: 'Group B',
+        label: 'Courtyards',
         data: [
-          { x: 12, y: 30 }, { x: 18, y: 40 }, { x: 22, y: 28 },
-          { x: 28, y: 50 }, { x: 35, y: 55 },
+          { x: 120, y: 9 }, { x: 180, y: 12 }, { x: 220, y: 10 },
+          { x: 280, y: 15 }, { x: 350, y: 17 },
         ],
       },
     ],
+    xAxisLabel: 'Area in m²',
+    yAxisLabel: 'Hours a month',
     showLegend: true,
     width: 500,
     height: 300,
@@ -92,23 +115,37 @@ export const MultipleSeries: Story = {
 
 export const BubbleStyle: Story = {
   parameters: {
-    docs: { description: { story: 'Bubble chart variant using the size property on data points to control dot radius.' } },
+    docs: { description: { story: 'The size of a dot shows a third measure, here the budget of each project. The tooltip names the project.' } },
   },
   args: {
     series: [
       {
-        label: 'Revenue',
-        data: [
-          { x: 10, y: 20, size: 5 }, { x: 20, y: 35, size: 10 },
-          { x: 30, y: 25, size: 8 }, { x: 40, y: 50, size: 15 },
-          { x: 50, y: 40, size: 12 }, { x: 60, y: 60, size: 20 },
-        ],
+        label: 'Projects',
+        data: PROJECTS.map(({ x, y, label, budget }) => ({ x, y, label, size: Math.sqrt(budget) / 18 })),
       },
     ],
     width: 500,
     height: 300,
-    xAxisLabel: 'Employees',
-    yAxisLabel: 'Revenue (M$)',
+    xAxisLabel: 'Area in m²',
+    yAxisLabel: 'Hours booked',
+  },
+};
+
+export const NamedPoints: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A few named points (since 4.0): `showPointLabels` writes the name beside the dot, to its right, else to its left, above or below it, where it covers no other dot and no other name. A name without room is left out; the tooltip and the name for screen readers still have it.',
+      },
+    },
+  },
+  args: {
+    series: PROJECTS.map(({ x, y, label }) => ({ label, data: [{ x, y, label }] })),
+    showPointLabels: true,
+    height: 280,
+    xAxisLabel: 'Area in m²',
+    yAxisLabel: 'Hours booked',
   },
 };
 
@@ -119,11 +156,8 @@ export const Compact: Story = {
   args: {
     series: [
       {
-        label: 'Data',
-        data: Array.from({ length: 30 }, () => ({
-          x: Math.random() * 100,
-          y: Math.random() * 100,
-        })),
+        label: 'Gardens',
+        data: Array.from({ length: 30 }, (_, i) => ({ x: (i * 37) % 100, y: ((i * 37) % 100) * 0.6 + ((i * 53) % 40) })),
       },
     ],
     width: 300,
@@ -184,8 +218,7 @@ export const WideAxisLabelsDe: Story = {
     docs: {
       description: {
         story:
-          WIDE_DOCS.replace('40 px while every tick fits; 47, 76 and 98 px here', '48 px while every tick fits; with the y axis title its 20 px column comes first') +
-          ' `width` is 294 here, so the chart keeps its full size in a 328 px card at 360 px.',
+          WIDE_DOCS.replace('40 px while every tick fits; 47, 76 and 98 px here', '48 px while every tick fits; with the y axis title its 20 px column comes first'),
       },
     },
   },
@@ -195,7 +228,7 @@ export const WideAxisLabelsDe: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         @for (t of ticks; track t.axis) {
-          ${wideCard("'Tokens nach Tag'", "'Achse ' + t.axis", `<lc-scatter-plot [series]="series" [width]="294" [height]="220" xAxisLabel="Tag" yAxisLabel="Tokens" [formatValue]="t.format" [interactive]="false" [ariaLabel]="'Tokens nach Tag, Achse ' + t.axis" />`)}
+          ${wideCard("'Tokens nach Tag'", "'Achse ' + t.axis", `<lc-scatter-plot [series]="series" [height]="220" xAxisLabel="Tag" yAxisLabel="Tokens" [formatValue]="t.format" [interactive]="false" [ariaLabel]="'Tokens nach Tag, Achse ' + t.axis" />`)}
         }
       </div>`,
   }),
@@ -206,7 +239,7 @@ export const NarrowContainer: Story = {
     docs: {
       description: {
         story:
-          'A 500 px chart in a 288 px box (since 3.65): it shrinks to the box and keeps its proportions, and its text grows in the drawing, so the smallest label renders at 9 px. The hit areas of the dots follow the drawing.',
+          'The chart in a box of 288 px (since 4.0): it draws at the width it gets. The height, the dots and the text keep their size; `width` is only the largest width.',
       },
     },
   },
@@ -215,7 +248,7 @@ export const NarrowContainer: Story = {
     props: args,
     template: `
       <div style="inline-size: 288px; max-inline-size: 100%;">
-        <lc-scatter-plot [series]="series" [xAxisLabel]="xAxisLabel" [yAxisLabel]="yAxisLabel" [width]="width" [height]="height" ariaLabel="Study hours and test scores" />
+        <lc-scatter-plot [series]="series" [xAxisLabel]="xAxisLabel" [yAxisLabel]="yAxisLabel" [width]="width" [height]="height" ariaLabel="Area and hours of the gardens" />
       </div>`,
   }),
 };

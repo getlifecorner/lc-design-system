@@ -165,7 +165,7 @@ export class LineChartComponent {
   showYLabels = input<boolean>(true);
 
   /**
-   * Show area fill under lines.
+   * Show area fill under lines: a light wash, which several series share.
    * @default false
    */
   filled = input<boolean>(false);
@@ -298,6 +298,9 @@ export class LineChartComponent {
       label,
     }));
   });
+
+  /** Opacity of the areas under the lines; shared, so several over each other don't mix to grey. */
+  protected readonly areaOpacity = computed(() => 0.14 / Math.max(1, this.cleanSeries().length));
 
   protected readonly renderedSeries = computed(() => {
     const pa = this.plotArea();

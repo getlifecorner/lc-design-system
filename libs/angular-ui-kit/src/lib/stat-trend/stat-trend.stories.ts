@@ -50,7 +50,7 @@ const meta: Meta<StatTrendComponent> = {
     fullWidth: {
       control: 'boolean',
       description:
-        'Since 3.52: the tile takes the full width of its container (`display: block; inline-size: 100%`), so the header reaches the container\'s end edge. The value row, the change and the 120 px sparkline keep their size and start position.',
+        'Since 3.52: the tile takes the full width of its container (`display: block; inline-size: 100%`), so the header reaches the container\'s end edge. The value and the change keep their size and start position, and the sparkline is as wide as the tile (since 4.0).',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -560,7 +560,7 @@ Since 3.52: six cards in a 400 px column, top to bottom.
 5. \`fullWidth\` + \`after-label\` + slot: the icon after the label, the badge at the end edge.
 6. Slot without \`fullWidth\`: label, icon and badge as wide as their content; free space only when the value row or the sparkline is wider.
 
-The order is always label, icon, slot. The value row, the change and the 120 px sparkline keep their size and start position.
+The order is always label, icon, slot. The value and the change keep their size and start position. The sparkline is 120 px wide, or as wide as a \`fullWidth\` tile (since 4.0).
 `,
       },
     },

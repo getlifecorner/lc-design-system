@@ -140,6 +140,7 @@
   }
 
   &__svg {
+    direction: ltr;
     transform-origin: 0 0;
     transition: transform 0.1s ease-out;
     // The svg's own box is the node layout's extent; bowed edges and their labels

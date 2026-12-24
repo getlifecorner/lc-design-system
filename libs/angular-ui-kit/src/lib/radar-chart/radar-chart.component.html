@@ -1,5 +1,5 @@
 <div class="lc-radar-chart">
-  <svg [attr.width]="size()" [attr.height]="size()" [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="effectiveAriaLabel()" class="lc-radar-chart__svg">
+  <svg [attr.width]="wantedWidth()" [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="effectiveAriaLabel()" class="lc-radar-chart__svg">
     <title>{{ effectiveAriaLabel() }}</title>
 
     @for (ring of gridRings(); track $index) {
@@ -11,7 +11,7 @@
     }
 
     @for (ser of seriesPolygons(); track $index) {
-      <polygon [attr.points]="ser.points" [class]="'lc-radar-chart__polygon lc-radar-chart__polygon--' + ser.colorIndex" [attr.fill]="ser.customColor" [attr.stroke]="ser.customColor" [attr.fill-opacity]="fillOpacity()" />
+      <polygon [attr.points]="ser.points" [class]="'lc-radar-chart__polygon lc-radar-chart__polygon--' + ser.colorIndex" [attr.fill]="ser.customColor" [attr.stroke]="ser.customColor" [attr.fill-opacity]="areaOpacity()" />
       @for (v of ser.vertices; track $index) {
         <circle [attr.cx]="v.x" [attr.cy]="v.y" r="3.5" [attr.fill]="ser.customColor" [class]="'lc-radar-chart__point lc-radar-chart__point--' + ser.colorIndex" />
       }
@@ -23,7 +23,7 @@
   </svg>
 
   @if (legendItems().length) {
-    <div class="lc-radar-chart__legend">
+    <div class="lc-radar-chart__legend" [class.lc-radar-chart__legend--start]="legendAlign() === 'start'">
       @for (item of legendItems(); track $index) {
         <div class="lc-radar-chart__legend-item">
           <span [class]="'lc-radar-chart__legend-dot lc-radar-chart__legend-dot--' + item.colorIndex" [style.background-color]="item.customColor"></span>

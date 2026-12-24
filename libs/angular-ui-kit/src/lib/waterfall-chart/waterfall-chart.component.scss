@@ -1,5 +1,5 @@
 :host { display: block; width: 100%; }
-.lc-waterfall-chart { overflow: visible; }
+.lc-waterfall-chart { overflow: visible; direction: ltr; }
 .lc-waterfall-chart__axis { stroke: var(--lc-hairline); stroke-width: 1; }
 // 4.0: horizontal grid lines in the divider colour, no vertical axis line; hairline
 // connectors between the bars.

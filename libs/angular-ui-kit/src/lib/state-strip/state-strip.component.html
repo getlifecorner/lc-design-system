@@ -33,7 +33,7 @@
   </div>
   @if (startLabel() || endLabel()) {
     <!-- Since 4.0: the first and the last run's date, under the first and last bar. Their names are read by the cells. -->
-    <div class="lc-state-strip__ends" aria-hidden="true">
+    <div class="lc-state-strip__ends" [style.--_count]="cells().length" aria-hidden="true">
       <span>{{ startLabel() }}</span>
       <span>{{ endLabel() }}</span>
     </div>
