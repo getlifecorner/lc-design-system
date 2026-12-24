@@ -118,6 +118,12 @@
     .footer__bottom {
       justify-content: center;
     }
+
+    // No second hairline: the compact footer has no link block above the print line.
+    .footer__bottom:not(:empty) {
+      padding-block-start: 0;
+      border-top: 0;
+    }
   }
 
   // Row layout: the links of all sections in one wrapping row, and the copyright at the
