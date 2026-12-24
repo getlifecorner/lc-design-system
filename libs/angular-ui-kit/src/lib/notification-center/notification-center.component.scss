@@ -1,21 +1,17 @@
-@use '../../styles/mixins' as mix;
 @use '../../styles/tones';
-@use '../../styles/parts';
 
-:host {
-  display: block;
-}
-
+// Since 4.0 the centre is a card with rows. A row has an icon tile in its tone,
+// the title in semibold (an unread one with a brand dot and a bold weight, a read
+// one in normal weight), the time at the right, and quiet actions below. Urgent
+// rows take the danger tile and a badge. Groups are named in semibold ink-2.
 .lc-nc {
-  border: 1px solid var(--lc-divider);
+  border: 1px solid var(--lc-hairline);
   border-radius: var(--lc-radius-card);
   background-color: var(--lc-surface);
+  color: var(--lc-ink);
   overflow: hidden;
 }
 
-// Header
-// Long (German) actions move to a second line, end-aligned, instead of being
-// clipped. No column gap: a header that fits today stays on one line.
 .lc-nc__header {
   display: flex;
   flex-wrap: wrap;
@@ -30,425 +26,325 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .lc-nc__title {
   margin: 0;
-  font-size: var(--lc-font-size-base);
-  font-weight: 600;
+  font-size: var(--lc-text);
+  font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink);
 }
 
+// The count of unread rows: a small pill in the attention colour.
 .lc-nc__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
+  min-inline-size: 1.5rem;
   padding: 0 6px;
-  border-radius: var(--lc-radius-full);
-  // Fill/on-colour pair: 8.39:1 in both themes (white on
-  // --lc-tone-danger was 1.99:1 in dark).
-  background: var(--lc-fill-danger);
-  color: var(--lc-on-fill);
-  font-size: var(--lc-font-size-2xs);
-  font-weight: 600;
+  border-radius: var(--lc-radius-badge);
+  background: var(--lc-attention);
+  color: var(--lc-on-attention);
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5rem;
+  text-align: center;
 }
 
 .lc-nc__header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-inline-start: auto;
 }
 
+// Quiet actions: text buttons in the brand ink, the clear-all one in danger ink.
 .lc-nc__action-btn {
-  position: relative;
+  min-block-size: var(--lc-control-height-sm);
+  padding: 0 8px;
   border: none;
-  background: none;
-  padding: 4px 8px;
-  border-radius: var(--lc-radius-badge);
-  font-size: var(--lc-font-size-xs);
-  font-weight: 500;
-  cursor: pointer;
+  border-radius: var(--lc-radius-control);
+  background: transparent;
   color: var(--lc-mark);
-  transition: background 0.15s;
-
-  // Hit area: 44 px high (and at least 44 wide)
-  // around the 26 px button, without paint; the header padding (12) holds it.
-  &::before {
-    content: '';
-    position: absolute;
-    inset-inline: min(0px, calc((100% - var(--lc-touch)) / 2));
-    top: calc(50% - var(--lc-touch) / 2);
-    bottom: calc(50% - var(--lc-touch) / 2);
-  }
+  font: inherit;
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-medium);
+  cursor: pointer;
 
   &:hover {
-    background: var(--lc-selected);
+    background-color: var(--lc-hover);
   }
 
   &--danger {
     color: var(--lc-tone-danger);
-    &:hover { background: var(--lc-tone-danger-soft); }
   }
 
-  // Request 042 (F-18): it had no focus style.
-  @include mix.focus-ring;
+  &:focus-visible {
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 2px;
+  }
 }
 
-// Search
 .lc-nc__search {
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--lc-divider);
+  padding: 12px 16px 0;
 }
 
-.lc-nc__search-field {
-  width: 100%;
-  display: block;
-}
-
-// Filters
-// 9 px rows: the chips' 44 px hit areas fit inside the
-// scroll box, which clips them.
 .lc-nc__filters {
   display: flex;
-  gap: 4px;
-  padding: 9px 16px;
-  border-bottom: 1px solid var(--lc-divider);
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 16px;
 }
 
+// Filters: outline buttons; the chosen one is selected.
 .lc-nc__filter {
-  position: relative;
-  border: 1px solid var(--lc-divider);
-  background: transparent;
-  padding: 4px 10px;
-  border-radius: var(--lc-radius-full);
-  font-size: var(--lc-font-size-2xs);
-  font-weight: 500;
+  min-block-size: var(--lc-control-height-sm);
+  padding: 0 10px;
+  border: 1px solid var(--lc-field-line);
+  border-radius: var(--lc-radius-control);
+  background: var(--lc-surface);
+  color: var(--lc-ink);
+  font: inherit;
+  font-size: var(--lc-text-sm);
   cursor: pointer;
-  white-space: nowrap;
-  color: var(--lc-ink-2);
-  transition-property: color, background-color, border-color, box-shadow;
-  transition-duration: 0.15s;
 
-  // Hit area: 44 px high around the 26.5 px
-  // chip, at least 44 wide (DE "Alle" is 42.2), without paint; a `min-*-size`
-  // would drop the chip's automatic minimum and squeeze its label.
-  &::before {
-    content: '';
-    position: absolute;
-    inset-inline: min(0px, calc((100% - var(--lc-touch)) / 2));
-    top: calc(50% - var(--lc-touch) / 2);
-    bottom: calc(50% - var(--lc-touch) / 2);
+  &:hover {
+    background-color: var(--lc-hover);
   }
 
-  &:hover:not(.lc-nc__filter--active) { background: var(--lc-field); }
-
-  // The pressed chip, as in lc-toggle-group: white on
-  // --lc-fill is 6.21:1 in both themes, and the rim keeps 3:1
-  // against the panel. Every level (error, warning, …) uses it. White on the
-  // old fills passed only for Error (8.39:1) and Info (6.17:1) in light; it
-  // was 4.37 (All), 2.72 (Success) and 2.26 (Warning) in light and 1.44 to
-  // 1.99:1 in dark.
   &--active {
-    background: var(--lc-fill);
-    color: var(--lc-on-fill);
-    border-color: var(--lc-mark);
+    border-color: transparent;
+    background: var(--lc-selected);
+    color: var(--lc-on-selected);
+    font-weight: var(--lc-font-weight-semibold);
   }
 
-  // Request 042 (F-18): it had no focus style.
-  @include mix.focus-ring;
-}
-
-// Forced colours drop the fill. 3.33: the pressed
-// chip is underlined in Highlight, the rich-text-editor's mode mark: a shape
-// other than the focus ring (it was a 2 px outline, hidden on focus), shown
-// together with the ring when the pressed chip has focus.
-@media (forced-colors: active) {
-  .lc-nc__filter[aria-pressed='true'] {
-    text-decoration-line: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-    text-decoration-color: Highlight;
+  &:focus-visible {
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 2px;
   }
 }
 
-// List
 .lc-nc__list {
   overflow-y: auto;
 }
 
-// Group
+// Group names as written, semibold, in ink-2.
 .lc-nc__group-header {
-  padding: 10px 16px 6px;
-  @include parts.group-label;
-  border-bottom: 1px solid var(--lc-divider);
+  padding: 12px 16px 4px;
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  color: var(--lc-ink-2);
 }
 
-// Item
 .lc-nc__item {
+  position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--lc-divider);
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--lc-divider);
   cursor: pointer;
-  transition: background 0.15s;
 
   &:hover {
-    background: var(--lc-field);
+    background-color: var(--lc-hover);
   }
 
-  &:last-child {
-    border-bottom: none;
-  }
-
-  &--unread {
-    background: var(--lc-selected);
-    &:hover { background: var(--lc-selected); }
-  }
-
-  &--urgent {
-    border-left: 3px solid var(--lc-tone-danger);
-  }
 }
+
+// The icon tile: 36 px, the tone as ground, the on-tone icon.
+.lc-nc__item-tile {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--lc-radius-control);
+  background-color: var(--_tone);
+  color: var(--lc-on-tone);
+}
+
+@include tones.each('.lc-nc__item-tile', info success warning danger);
 
 .lc-nc__item-icon {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--_tone);
+  color: inherit;
 }
-
-@include tones.each('.lc-nc__item-icon', info success warning danger);
 
 .lc-nc__item-body {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .lc-nc__item-header {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
 }
 
-// The title is a <button> (keyboard entry point of the row) styled as plain text
+// Unread: a small brand dot before a semibold title; read: normal weight.
 .lc-nc__item-title {
-  display: block;
-  min-width: 0;
-  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 24px;
   padding: 0;
   border: none;
   background: none;
   font: inherit;
-  font-size: var(--lc-font-size-sm);
-  font-weight: 500;
-  text-align: left;
+  font-size: var(--lc-text);
+  font-weight: 400;
   color: var(--lc-ink);
+  text-align: start;
   cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  // 2 px ring outside the title (F-15): the 20 % halo measured 1.28:1 light
-  // and 1.50:1 dark. The outline is outside the box, so `overflow` keeps it.
-  @include mix.focus-ring;
 
   &:focus-visible {
-    border-radius: var(--lc-radius-badge);
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 2px;
   }
+}
 
-  .lc-nc__item--unread & {
-    font-weight: 600;
+.lc-nc__item--unread .lc-nc__item-title {
+  font-weight: var(--lc-font-weight-semibold);
+
+  &::before {
+    content: '';
+    flex-shrink: 0;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background-color: var(--lc-mark);
   }
 }
 
 .lc-nc__item-priority {
-  font-size: var(--lc-font-size-2xs);
-  font-weight: 600;
-  padding: 1px 5px;
+  padding: 0 8px;
   border-radius: var(--lc-radius-badge);
-  flex-shrink: 0;
-
-  // Ink on the subtle tint: the badge pair, 4.5:1 in both themes.
-  &--high {
-    background: var(--lc-tone-warning-soft);
-    color: var(--lc-tone-warning);
-  }
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-semibold);
+  line-height: 1.5rem;
+  background: var(--lc-tone-neutral-soft);
+  color: var(--lc-ink);
 
   &--urgent {
     background: var(--lc-tone-danger-soft);
-    color: var(--lc-tone-danger);
+    box-shadow: inset 0 0 0 1px var(--lc-tone-danger-line);
   }
 
-  &--low {
-    background: var(--lc-hover);
-    color: var(--lc-ink-3);
+  &--high {
+    background: var(--lc-tone-warning-soft);
+    box-shadow: inset 0 0 0 1px var(--lc-tone-warning-line);
   }
 }
 
 .lc-nc__item-message {
-  margin: 2px 0 0;
-  font-size: var(--lc-font-size-xs);
-  color: var(--lc-ink-3);
-  line-height: 1.4;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  margin: 0;
+  font-size: var(--lc-text-sm);
+  line-height: var(--lc-line-height-normal);
+  color: var(--lc-ink-2);
 }
 
 .lc-nc__item-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.lc-nc__item-time {
-  font-size: var(--lc-font-size-2xs);
-  color: var(--lc-ink-3);
-}
-
-// An unread row is marked: the quiet ink is too weak on that ground.
-.lc-nc__item--unread .lc-nc__item-message,
-.lc-nc__item--unread .lc-nc__item-time {
+  gap: 4px 12px;
+  font-size: var(--lc-text-sm);
   color: var(--lc-ink-2);
 }
 
+// The time: at the right of the row, small and quiet, tabular.
+.lc-nc__item-time {
+  margin-inline-start: auto;
+  padding-block-start: 2px;
+  font-size: var(--lc-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--lc-ink-2);
+  white-space: nowrap;
+}
+
 .lc-nc__item-category {
-  font-size: var(--lc-font-size-2xs);
-  padding: 1px 5px;
-  border-radius: var(--lc-radius-badge);
-  background: var(--lc-hover);
-  color: var(--lc-ink-3);
+  color: var(--lc-ink-2);
 }
 
-// Unread rows are a translucent teal: a translucent chip tint over them drops
-// the ink below 4.5:1 in dark (high 3.67). The chips paint their tint over an
-// opaque surface instead, so the pair reads as on a plain row (5.55 dark).
-.lc-nc__item--unread .lc-nc__item-priority,
-.lc-nc__item--unread .lc-nc__item-category {
-  background-color: var(--lc-surface);
-}
-
-.lc-nc__item--unread .lc-nc__item-priority--high {
-  background-image: linear-gradient(var(--lc-tone-warning-soft), var(--lc-tone-warning-soft));
-}
-
-.lc-nc__item--unread .lc-nc__item-priority--urgent {
-  background-image: linear-gradient(var(--lc-tone-danger-soft), var(--lc-tone-danger-soft));
-}
-
-.lc-nc__item--unread .lc-nc__item-priority--low,
-.lc-nc__item--unread .lc-nc__item-category {
-  background-image: linear-gradient(var(--lc-hover), var(--lc-hover));
-}
-
+// A quiet action on the row: a text button in the brand ink.
 .lc-nc__item-action {
+  min-block-size: var(--lc-control-height-sm);
+  padding: 0 4px;
   border: none;
   background: none;
-  padding: 0;
-  font-size: var(--lc-font-size-2xs);
-  font-weight: 600;
+  font: inherit;
+  font-size: var(--lc-text-sm);
+  font-weight: var(--lc-font-weight-medium);
   color: var(--lc-mark);
   cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  // It had no focus style (the global `button:focus { outline: none }` won).
-  @include mix.focus-ring;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 
   &:focus-visible {
-    border-radius: var(--lc-radius-badge);
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 2px;
   }
 }
 
+// Dismiss ✕: quiet, 44 px to touch, at the end of the row.
 .lc-nc__item-dismiss {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin-block: -0.75rem -0.75rem;
+  margin-inline-end: -0.75rem;
+  padding: 0;
   border: none;
-  border-radius: var(--lc-radius-badge);
-  background: transparent;
+  border-radius: var(--lc-radius-control);
+  background: none;
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text);
+  line-height: 1;
   cursor: pointer;
-  font-size: var(--lc-font-size-base);
-  color: var(--lc-ink-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.1s, color 0.1s;
-  opacity: 0;
-
-  // Revealed on hover and whenever keyboard focus is inside the row
-  .lc-nc__item:hover &,
-  .lc-nc__item:focus-within & {
-    opacity: 1;
-  }
 
   &:hover {
-    background: var(--lc-hover);
-    color: var(--lc-ink-2);
+    background-color: var(--lc-hover);
+    color: var(--lc-ink);
   }
 
-  // 2 px ring (F-15), not the 20 % halo.
-  @include mix.focus-ring;
-}
-
-// Forced colours keep the rings and draw them in the system focus colour.
-@media (forced-colors: active) {
-  .lc-nc__item-title:focus-visible,
-  .lc-nc__item-action:focus-visible,
-  .lc-nc__item-dismiss:focus-visible,
-  .lc-nc__action-btn:focus-visible,
-  .lc-nc__filter:focus-visible {
-    outline-color: Highlight;
+  &:focus-visible {
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 2px;
   }
 }
 
-// Empty
+// Empty: a quiet tile, the words, centred.
 .lc-nc__empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   padding: 40px 16px;
-  color: var(--lc-ink-3);
+  text-align: center;
 }
 
 .lc-nc__empty-icon {
-  font-size: var(--lc-font-size-3xl);
-  opacity: 0.5;
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: var(--lc-radius-control);
+  background-color: var(--lc-sunken);
+  color: var(--lc-ink-2);
 }
 
 .lc-nc__empty-text {
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
+  color: var(--lc-ink-2);
 }
 
-// Since 3.64: below 1024 px the row's dismiss (24 × 24) and action (17 high)
-// take taps on 44 × 44 px through an unpainted, centred layer; the row itself is
-// the title's target.
-@media (max-width: 1023.98px) {
-  .lc-nc__item-dismiss,
-  .lc-nc__item-action {
-    position: relative;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset-block: min(0px, calc((100% - 44px) / 2));
-      inset-inline: min(0px, calc((100% - 44px) / 2));
-    }
-  }
-}
-
-// Since 3.64: where nothing hovers, the dismiss button shows at rest (it was
-// invisible but could be tapped).
-@media (hover: none), (max-width: 1023.98px) {
-  .lc-nc__item-dismiss {
-    opacity: 1;
+@media (forced-colors: active) {
+  .lc-nc__item--unread .lc-nc__item-title::before {
+    background-color: Highlight;
   }
 }

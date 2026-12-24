@@ -101,7 +101,9 @@
               [class.lc-nc__item--urgent]="n.priority === 'urgent'"
               (click)="onClick(n)"
             >
-              <lc-icon [name]="toneIcon(n.tone)" size="sm" [class]="'lc-nc__item-icon lc-nc__item-icon--' + (n.tone || 'info')" [decorative]="true"></lc-icon>
+              <span [class]="'lc-nc__item-tile lc-nc__item-tile--' + (n.priority === 'urgent' ? 'danger' : n.tone || 'info')">
+                <lc-icon [name]="toneIcon(n.tone)" size="sm" [class]="'lc-nc__item-icon lc-nc__item-icon--' + (n.tone || 'info')" [decorative]="true"></lc-icon>
+              </span>
               <div class="lc-nc__item-body">
                 <div class="lc-nc__item-header">
                   <button type="button" class="lc-nc__item-title">{{ n.title }}</button>
@@ -110,14 +112,14 @@
                       {{ getPriorityLabel(n.priority) }}
                     </span>
                   }
+                  @if (showTimestamp()) {
+                    <span class="lc-nc__item-time">{{ formatTime(n.timestamp) }}</span>
+                  }
                 </div>
                 @if (n.message) {
                   <p class="lc-nc__item-message">{{ n.message }}</p>
                 }
                 <div class="lc-nc__item-footer">
-                  @if (showTimestamp()) {
-                    <span class="lc-nc__item-time">{{ formatTime(n.timestamp) }}</span>
-                  }
                   @if (n.category) {
                     <span class="lc-nc__item-category">{{ n.category }}</span>
                   }
