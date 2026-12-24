@@ -192,7 +192,8 @@ describe('TableComponent alignment styles (3.17)', () => {
     );
     expect(rule('.lc-table--lg thead tr th.sortable.lc-table__cell--end')).toMatch(/padding-inline-end: var\(--lc-space-5\);/);
     // The same end padding as the td of each size.
-    expect(rule('.lc-table tbody tr td')).toMatch(/padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);/);
+    // 4.0: a body row is `--lc-row-height` (42 px) with `--lc-space-2` above and below.
+    expect(rule('.lc-table tbody tr td')).toMatch(/padding: var\(--lc-space-2\) var\(--lc-card-padding\);/);
     expect(rule('.lc-table--sm thead tr th,\n.lc-table--sm tbody tr td')).toMatch(/var\(--lc-card-padding-sm\);/);
     expect(rule('.lc-table--lg thead tr th,\n.lc-table--lg tbody tr td')).toMatch(/var\(--lc-space-5\);/);
   });

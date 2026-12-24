@@ -209,8 +209,9 @@ describe('TableComponent 3.19 styles', () => {
       expect(btn).toMatch(/width: var\(--_lc-table-pagination-btn\);/);
       expect(btn).toMatch(/height: var\(--_lc-table-pagination-btn\);/);
       expect(btn).toMatch(/position: relative;/);
-      expect(btn).toMatch(/border: 1px solid var\(--lc-field-line\);/);
-      expect(btn).toMatch(/background-color: var\(--lc-field\);/);
+      // 4.0: ghost buttons, no box; the arrows carry the ink.
+      expect(btn).toMatch(/border: none;/);
+      expect(btn).toMatch(/background-color: transparent;/);
       expect(btn).toMatch(/border-radius: var\(--lc-radius-control\);/);
       expect(btn).toMatch(/font-size: var\(--lc-font-size-xl\);/);
     });
@@ -224,7 +225,7 @@ describe('TableComponent 3.19 styles', () => {
       const ring = rule('.lc-table-pagination__btn:focus-visible');
       expect(ring).toMatch(/outline: 2px solid var\(--lc-focus\);/);
       expect(ring).toMatch(/outline-offset: 2px;/);
-      expect(rule('.lc-table-pagination__btn:hover:not(:disabled)')).toMatch(/border-color: var\(--lc-ink-2\);/);
+      expect(rule('.lc-table-pagination__btn:hover:not(:disabled)')).toMatch(/background-color: var\(--lc-hover\);/);
       expect(rule('.lc-table-pagination__btn:disabled')).toMatch(/opacity: 0\.4;/);
     });
   });

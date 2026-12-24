@@ -228,9 +228,11 @@ describe('TableComponent styles (3.16)', () => {
     expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-table tbody tr:focus-visible \{\s*outline: 2px solid Highlight;/);
   });
 
-  it('gives clickable rows the pointer and hover of hoverable ones', () => {
-    expect(css).toMatch(/\.lc-table--hoverable tbody tr, \.lc-table--clickable tbody tr \{[^}]*cursor: pointer;/);
-    expect(css).toMatch(/\.lc-table--hoverable tbody tr:hover, \.lc-table--clickable tbody tr:hover \{\s*background-color: var\(--lc-hover\);/);
+  it('gives clickable rows the pointer and hover of hoverable ones, and only those that take a click (4.0)', () => {
+    expect(css).toMatch(/\.lc-table--hoverable tbody tr, \.lc-table--clickable tbody tr\.lc-table__row--pointer \{[^}]*cursor: pointer;/);
+    expect(css).toMatch(
+      /\.lc-table--hoverable tbody tr:hover, \.lc-table--clickable tbody tr\.lc-table__row--pointer:hover \{\s*background-color: var\(--lc-hover\);/,
+    );
   });
 
   it('sets the caption 16/600/24, 12 px above the table, and hides it with the clip pattern', () => {

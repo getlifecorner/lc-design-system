@@ -122,6 +122,7 @@
             #dataRow
             [class.lc-table__row--selected]="selectable() && isRowSelected(dr.row)"
             [class.lc-table__row--group]="dr.hasChildren"
+            [class.lc-table__row--pointer]="isRowClickable(dr.row)"
             [attr.role]="treeMode() || phoneList() ? 'row' : null"
             [attr.tabindex]="rowTabindex(dr)"
             [attr.aria-rowindex]="ariaRowCount() !== null ? headRows() + index + 1 : null"
@@ -238,6 +239,7 @@
     @if (footerRow(); as footer) {
       <!-- Since 3.36: one footer row below every data row; never sorted, filtered,
            paged, selected or counted. Its first cell is the row header. -->
+
       <tfoot class="lc-table__footer">
         <tr [attr.role]="treeMode() ? 'row' : null" [attr.aria-rowindex]="ariaRowCount()">
           @if (selectable()) {
@@ -307,9 +309,25 @@
 <ng-template #footerContent let-row="row" let-column="column">
   @if (hasCustomTemplate(column.key)) {
     <ng-container *ngTemplateOutlet="getCellTemplate(column.key)!.template; context: { $implicit: row, footer: true }"></ng-container>
+  } @else if (footerBar(row, column); as bar) {
+    <!-- Since 4.0: `TableColumnBar.footer`, on the rows' scale; a total beyond it runs on. -->
+    <ng-container *ngTemplateOutlet="barMarkup; context: { $implicit: bar }"></ng-container>
   } @else {
     {{ getFooterText(row, column) }}
   }
+</ng-template>
+
+<!-- Since 4.0: the drawing and the amount of a bar cell or a footer bar. -->
+<ng-template #barMarkup let-bar>
+  <span class="lc-table__bar-cell" [class.lc-table__bar-cell--over]="bar.over" [style.--_lc-bar-text]="bar.units">
+    <svg class="lc-table__bar" width="80" height="12" aria-hidden="true" focusable="false">
+      <rect [attr.class]="'lc-table__bar-fill lc-table__bar-fill--' + bar.tone" [attr.x]="bar.x" y="2" [attr.width]="bar.width" height="8" rx="4" />
+      @if (bar.zero !== null) {
+        <rect class="lc-table__bar-zero" [attr.x]="bar.zero" y="0" width="1" height="12" />
+      }
+    </svg>
+    <span class="lc-table__bar-text">{{ bar.text }}</span>
+  </span>
 </ng-template>
 
 <!-- Shared cell content (edit input / custom template / formatted value) -->
@@ -328,15 +346,7 @@
     <ng-container *ngTemplateOutlet="getCellTemplate(column.key)!.template; context: { $implicit: row }"></ng-container>
   } @else if (cellBar(row, column, absIndex); as bar) {
     <!-- Since 3.65: `TableColumn.bar`. The amount is what is read; the drawing takes the rest of the cell. -->
-    <span class="lc-table__bar-cell" [style.--_lc-bar-text]="bar.units">
-      <svg class="lc-table__bar" width="80" height="12" aria-hidden="true" focusable="false">
-        <rect [attr.class]="'lc-table__bar-fill lc-table__bar-fill--' + bar.tone" [attr.x]="bar.x" y="2" [attr.width]="bar.width" height="8" rx="1" />
-        @if (bar.zero !== null) {
-          <rect class="lc-table__bar-zero" [attr.x]="bar.zero" y="0" width="1" height="12" />
-        }
-      </svg>
-      <span class="lc-table__bar-text">{{ bar.text }}</span>
-    </span>
+    <ng-container *ngTemplateOutlet="barMarkup; context: { $implicit: bar }"></ng-container>
   } @else {
     {{ getFormattedCellValue(row, column, absIndex) }}
   }

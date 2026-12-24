@@ -165,7 +165,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
 
     it('styles: field-border rules, body-cell padding per size, semibold tabular, no hover', () => {
       const css = compile(resolve(__dirname, 'table.component.scss')).css;
-      expect(css).toMatch(/\n\.lc-table tfoot tr \{\s*border-top: 1px solid var\(--lc-field-line\);\s*border-bottom: 3px double var\(--lc-field-line\);\s*\}/);
+      expect(css).toMatch(/\n\.lc-table tfoot tr \{\s*border-top: 1px solid var\(--lc-field-line\);\s*background-color: var\(--lc-sunken\);\s*\}/);
       expect(css).toMatch(
         /\n\.lc-table tfoot tr th,\s*\.lc-table tfoot tr td \{\s*padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);\s*text-align: start;\s*font-weight: var\(--lc-font-weight-semibold\);\s*font-variant-numeric: tabular-nums;\s*\}/,
       );
@@ -174,13 +174,12 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
       expect(css).not.toMatch(/tfoot[^{]*:hover/);
     });
 
-    it('a ledger rule above and a double rule below, the cells of the body rows, no tree chevron', () => {
+    it('a ledger rule above on the sunken ground (4.0, no double rule), the cells of the body rows, no tree chevron', () => {
       const css = compile(resolve(__dirname, 'table.component.scss')).css;
-      expect(css).toMatch(
-        /\.lc-table tfoot tr \{\s*border-top: 1px solid var\(--lc-field-line\);\s*border-bottom: 3px double var\(--lc-field-line\);\s*\}/,
-      );
+      expect(css).toMatch(/\.lc-table tfoot tr \{\s*border-top: 1px solid var\(--lc-field-line\);\s*background-color: var\(--lc-sunken\);\s*\}/);
+      expect(css).not.toMatch(/border-bottom: 3px double/);
       expect(css).toMatch(/\.lc-table tfoot tr th,\s*\.lc-table tfoot tr td \{\s*padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);/);
-      expect(css).toMatch(/\.lc-table tbody tr td \{\s*padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);/);
+      expect(css).toMatch(/\.lc-table tbody tr td \{\s*padding: var\(--lc-space-2\) var\(--lc-card-padding\);/);
     });
   });
 

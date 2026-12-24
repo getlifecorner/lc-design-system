@@ -31,8 +31,9 @@
   font-family: var(--lc-font-sans);
 
   // Header styles
+  // 4.0: the head sits on the table's ground; its line below is the one stronger line.
   thead {
-    background-color: var(--lc-field);
+    background-color: transparent;
 
     // 3.45: the cell look lives in `_sortable-head.scss`, shared with
     // `th[lcSortableHead]`; the compiled rules are unchanged.
@@ -80,19 +81,23 @@
         border-bottom: none;
       }
       
+      // 4.0: a row is `--lc-row-height` (42 px); two-line cells grow it.
+      height: var(--lc-row-height);
+
       // Font size and colour: the zero-specificity rules after this block.
       td {
-        padding: var(--lc-card-padding-sm) var(--lc-card-padding);
+        padding: var(--lc-space-2) var(--lc-card-padding);
+        vertical-align: middle;
       }
     }
   }
 
-  // Empty state. Its colour stays the cells' text-primary: the secondary
-  // colour it declared never applied under the old (0,5,3) cell rule (3.19).
+  // Empty state (4.0): a quiet line in the middle of the card, ink-2 and upright.
   &__empty {
     text-align: center;
     padding: var(--lc-space-8) var(--lc-space-4) !important;
-    font-style: italic;
+    color: var(--lc-ink-2);
+    font-style: normal;
   }
   
   // Variants
@@ -124,15 +129,14 @@
   }
   
   // `clickable` rows (3.16) look like `hoverable` ones: pointer and hover fill.
-  &--hoverable,
-  &--clickable {
-    tbody tr {
-      transition: background-color 0.15s ease;
-      cursor: pointer;
-      
-      &:hover {
-        background-color: var(--lc-hover);
-      }
+  // 4.0: with `rowClickable` only the rows that take a click have them.
+  &--hoverable tbody tr,
+  &--clickable tbody tr.lc-table__row--pointer {
+    transition: background-color 0.15s ease;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--lc-hover);
     }
   }
   
@@ -567,12 +571,13 @@
     min-width: 110px;
   }
 
+  // 4.0: ghost buttons, the arrows only; the hover tint says what can be pressed.
   &__btn {
     position: relative;
     appearance: none;
-    border: 1px solid var(--lc-field-line);
-    background-color: var(--lc-field);
-    color: var(--lc-ink);
+    border: none;
+    background-color: transparent;
+    color: var(--lc-ink-2);
     width: var(--_lc-table-pagination-btn);
     height: var(--_lc-table-pagination-btn);
     display: flex;
@@ -583,7 +588,7 @@
     font-size: var(--lc-font-size-xl);
     line-height: 1;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
 
     // A 44 px square hit area around the 32 / 40 px button (none needed at 44).
     &::before {
@@ -594,7 +599,7 @@
 
     &:hover:not(:disabled) {
       background-color: var(--lc-hover);
-      border-color: var(--lc-ink-2);
+      color: var(--lc-ink);
     }
 
     &:focus-visible {
@@ -667,9 +672,10 @@
 // (4.39 light, 5.56 dark); borders stay in forced colours. Its cells pad as
 // the body cells of each size, start-aligned (end with `align: 'end'`),
 // semibold with tabular figures. No hover, no ring: it is not a data row.
+// 4.0: the total row sits on the sunken ground under one stronger line.
 .lc-table tfoot tr {
   border-top: 1px solid var(--lc-field-line);
-  border-bottom: 3px double var(--lc-field-line);
+  background-color: var(--lc-sunken);
 
   th,
   td {
@@ -878,7 +884,13 @@
   // The head above the body; its own ground, also under the sorted and hover tint.
   thead tr th.lc-table__cell--sticky.lc-table__cell--sticky {
     z-index: 2;
-    background-color: var(--lc-field);
+    background-color: var(--lc-surface);
+  }
+
+  // 4.0: the figures and the text keep air from the hairline of the pinned column.
+  thead tr th.lc-table__cell--sticky,
+  tbody tr td.lc-table__cell--sticky {
+    padding-inline-end: calc(var(--lc-card-padding) + var(--lc-space-2));
   }
 
   thead tr th.sortable.lc-table__cell--sticky:hover,
@@ -893,7 +905,7 @@
   }
 
   &--hoverable tbody tr:hover,
-  &--clickable tbody tr:hover {
+  &--clickable tbody tr.lc-table__row--pointer:hover {
     --_lc-table-tint: var(--lc-hover);
   }
 
@@ -957,6 +969,23 @@
 }
 
 @include marks.tones('.lc-table__bar-fill');
+
+// 4.0: the bars stand behind the amounts. The default tone is a lighter mark
+// (still 3:1 on the row, its hover and its selected tint), so the figures read first.
+.lc-table__bar-fill--primary {
+  color: color-mix(in oklab, var(--lc-mark) 75%, var(--lc-surface));
+  fill: color-mix(in oklab, var(--lc-mark) 75%, var(--lc-surface));
+}
+
+// A total beyond the bar's scale runs to the end of the track: the edge fades.
+.lc-table__bar-cell--over .lc-table__bar {
+  mask-image: linear-gradient(to right, var(--lc-ink) calc(100% - 10px), transparent);
+  -webkit-mask-image: linear-gradient(to right, var(--lc-ink) calc(100% - 10px), transparent);
+
+  @media (forced-colors: active) {
+    mask-image: none;
+  }
+}
 
 .lc-table__bar-zero {
   transform: translateX(-0.5px);

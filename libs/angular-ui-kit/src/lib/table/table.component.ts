@@ -161,6 +161,13 @@ export interface TableColumnBar {
    * @default undefined
    */
   formatValue?: (value: number, row: Record<string, unknown>) => string;
+  /**
+   * Since 4.0: the `footerRow` draws the bar too, on the same scale and zero
+   * line as the rows. A total beyond the scale runs to the end of the track
+   * with a marked edge; the rows keep their lengths and the amount stays text.
+   * @default false
+   */
+  footer?: boolean;
 }
 
 /** Horizontal alignment of a table column (since 3.17). */
@@ -438,10 +445,11 @@ export class TableComponent {
 
   /**
    * The table as a card (since 4.0): hairline, card corners and the card's
-   * surface; caption, selection bar and pagination are inside.
-   * @default false
+   * surface; caption, selection bar and pagination are inside. Since 4.0 this is
+   * the default; a table that already sits in a card sets it to `false`.
+   * @default true
    */
-  readonly framed = input<boolean>(false);
+  readonly framed = input<boolean>(true);
 
   /**
    * Phone list (since 4.0, see `TableColumn.phone`): shows the row checkboxes of
@@ -483,6 +491,16 @@ export class TableComponent {
    * @default false
    */
   clickable = input<boolean>(false);
+
+  /**
+   * Which rows are clickable (since 4.0), with `clickable` on: a row for which
+   * this returns `false` has no pointer, no hover, no tab stop and emits no
+   * `rowClick`. Its neighbours stay clickable by mouse and keyboard, also in
+   * tree mode, where the roving tab stop moves to a clickable row. Unset: every
+   * row is clickable.
+   * @default undefined
+   */
+  readonly rowClickable = input<((row: Record<string, unknown>) => boolean) | undefined>(undefined);
 
   /**
    * Title of the table, rendered as its `<caption>` (since 3.16), so it also
@@ -1500,13 +1518,39 @@ export class TableComponent {
     };
   }
 
-  /** A footer cell's text: as the column's cells write it, never with a bar. */
+  /** A footer cell's text: as the column's cells write it, without a bar unless `bar.footer` (since 4.0). */
   protected getFooterText(row: Record<string, unknown>, column: TableColumn): unknown {
     const value = this.getCellValue(row, column.key);
     return column.bar && isBarNumber(value) ? this.barText(row, column, value, -1) : this.getFormattedCellValue(row, column, -1);
   }
 
+  /**
+   * Since 4.0: a footer's bar (`TableColumnBar.footer`) on the rows' scale and
+   * zero line. A total beyond the scale runs to the track's end (`over`), the
+   * rows keep their lengths. `null` without the flag: the footer is text.
+   */
+  protected footerBar(row: Record<string, unknown>, column: TableColumn) {
+    if (!column.bar || column.bar === true || !column.bar.footer) return null;
+    const value = this.getCellValue(row, column.key);
+    const scale = this.barScales().get(column.key);
+    if (!scale || !isBarNumber(value)) return null;
+    const { tone, diverging } = column.bar;
+    const { min, max, units } = scale;
+    const low = Math.min(value, 0);
+    return {
+      tone: (typeof tone === 'function' ? tone(row, value) : tone) ?? 'primary',
+      x: percentOf(low, min, max),
+      width: percentOf(Math.max(value, 0) - Math.max(low, min), 0, max - min),
+      zero: diverging ? percentOf(0, min, max) : null,
+      units,
+      text: this.barText(row, column, value, -1),
+      over: value > max || (!!diverging && value < min),
+    };
+  }
+
   onRowClick(row: Record<string, unknown>, event?: Event): void {
+    // Since 4.0: a row that `rowClickable` refuses emits nothing.
+    if (!this.rowAccepts(row)) return;
     // Clickable rows (since 3.16): a click on a control inside the row is the
     // control's own. Without `clickable` every click reaches `rowClick`
     // (since 3.15).
@@ -1630,12 +1674,26 @@ export class TableComponent {
   private readonly effectiveFocusedKey = computed(() => {
     const rows = this.displayRows();
     const key = this.focusedRowKey();
-    return rows.some((r) => r.key === key) ? key : rows[0]?.key;
+    // Since 4.0: the roving stop rests on a row that accepts it (`rowClickable`).
+    const accepts = (r: DisplayRow) => this.rowAccepts(r.row);
+    if (rows.some((r) => r.key === key && accepts(r))) return key;
+    return (rows.find(accepts) ?? rows[0])?.key;
   });
+
+  /** Since 4.0: `rowClickable` lets this row emit `rowClick` (unset: every row). */
+  protected rowAccepts(row: Record<string, unknown>): boolean {
+    return this.rowClickable()?.(row) ?? true;
+  }
+
+  /** Since 4.0: a clickable row: `clickable` and `rowClickable` agree. Its pointer, hover and tab stop. */
+  protected isRowClickable(row: Record<string, unknown>): boolean {
+    return this.clickable() && this.rowAccepts(row);
+  }
 
   protected rowTabindex(dr: DisplayRow): number | null {
     // Flat mode: a tab stop per data row only with `clickable` (since 3.16).
-    if (!this.treeMode()) return this.clickable() ? 0 : null;
+    if (!this.treeMode()) return this.isRowClickable(dr.row) ? 0 : null;
+    if (!this.rowAccepts(dr.row)) return -1;
     return dr.key === this.effectiveFocusedKey() ? 0 : -1;
   }
 
@@ -1648,7 +1706,7 @@ export class TableComponent {
       // Clickable flat rows (since 3.16): Enter and Space on the row itself.
       // Keys of a nested control (a button, a link, a switch) stay the
       // control's.
-      if (!this.clickable() || event.target !== event.currentTarget) return;
+      if (!this.isRowClickable(dr.row) || event.target !== event.currentTarget) return;
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault(); // Space would scroll the page
       this.rowClick.emit(dr.row);
@@ -1667,23 +1725,23 @@ export class TableComponent {
 
     switch (event.key) {
       case 'ArrowDown':
-        this.focusRow(index + 1);
+        this.moveRowFocus(index + 1);
         break;
       case 'ArrowUp':
-        this.focusRow(index - 1);
+        this.moveRowFocus(index - 1);
         break;
       case 'Home':
-        this.focusRow(0);
+        this.moveRowFocus(0);
         break;
       case 'End':
-        this.focusRow(rows.length - 1);
+        this.moveRowFocus(rows.length - 1);
         break;
       case 'ArrowRight':
         if (!dr.hasChildren) return;
         if (dr.expanded) {
           // First child; an open lazy row without children has none (since 3.43).
           if (!(rows[index + 1]?.depth > dr.depth)) return;
-          this.focusRow(index + 1);
+          this.moveRowFocus(index + 1);
         } else if (dr.id) this.toggleRow(dr);
         break;
       case 'ArrowLeft':
@@ -1693,7 +1751,7 @@ export class TableComponent {
           // Step out to the parent: the nearest row above with a smaller depth.
           for (let i = index - 1; i >= 0; i--) {
             if (rows[i].depth < dr.depth) {
-              this.focusRow(i);
+              this.moveRowFocus(i);
               break;
             }
           }
@@ -1702,7 +1760,7 @@ export class TableComponent {
         }
         break;
       case 'Enter':
-        this.rowClick.emit(dr.row);
+        if (this.rowAccepts(dr.row)) this.rowClick.emit(dr.row);
         break;
       case ' ':
         if (!this.selectable()) return;
@@ -1714,11 +1772,33 @@ export class TableComponent {
     event.preventDefault();
   }
 
-  private focusRow(index: number): void {
+  private moveRowFocus(index: number): void {
     const rows = this.displayRows();
     if (index < 0 || index >= rows.length) return;
     this.focusedRowKey.set(rows[index].key);
     this.rowEls()[index]?.nativeElement.focus();
+  }
+
+  /**
+   * Moves the focus to the row whose `idKey` value is `rowId` (since 4.0): onto
+   * its link where it has one (`lcTableRowLink`), else onto the row itself, and
+   * in tree mode the roving tab stop moves there too. A row that is not rendered
+   * now (another page, a filter, a collapsed group) or that is not focusable
+   * (no link, not clickable in flat mode) is left alone, and so is an unknown
+   * or empty `rowId`; nothing is thrown. Synchronous: call it after the render
+   * that shows the row, e.g. from `afterNextRender`.
+   * @param rowId The row's `idKey` value, compared as text.
+   */
+  focusRow(rowId: string): void {
+    if (!this.idKey() || !rowId) return;
+    const rows = this.displayRows();
+    const index = rows.findIndex((r) => r.key === String(rowId));
+    if (index < 0) return;
+    const element = this.rowEls()[index]?.nativeElement;
+    if (!element) return;
+    const link = element.querySelector<HTMLElement>('.lc-table__row-link');
+    if (this.treeMode()) this.focusedRowKey.set(rows[index].key);
+    (link ?? element).focus();
   }
 
   // -- Tree expand / collapse --------------------------------------------------

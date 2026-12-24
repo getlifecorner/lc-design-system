@@ -228,8 +228,8 @@ The Table component displays structured data in rows and columns with advanced d
     selectable: { control: 'boolean', description: 'Enable row selection checkboxes' },
     framed: {
       control: 'boolean',
-      description: 'Since 4.0: the table as a card, with caption, selection bar and pagination inside',
-      table: { defaultValue: { summary: 'false' } },
+      description: 'Since 4.0: the table as a card, with caption, selection bar and pagination inside; inside a card set it to false',
+      table: { defaultValue: { summary: 'true' } },
     },
     phoneSelect: {
       control: 'boolean',
@@ -253,6 +253,11 @@ The Table component displays structured data in rows and columns with advanced d
       description:
         'Rows are keyboard-operable (since 3.16): tabindex 0, Enter and Space emit rowClick; events from controls inside a row emit nothing',
       table: { defaultValue: { summary: 'false' } },
+    },
+    rowClickable: {
+      control: false,
+      description: 'Since 4.0: `(row) => boolean`, which rows take a click (with `clickable`); the others have no pointer, hover, tab stop or rowClick',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     caption: {
       control: 'text',
@@ -1226,6 +1231,69 @@ export const ClickableRows: Story = {
   render: (args) => ({
     props: { ...args, columns: transactionColumns, data: transactionData, actions: transactionActions },
     template: transactionTemplate('[clickable]="true"'),
+  }),
+};
+
+const taskColumns: TableColumn[] = [
+  { key: 'name', label: 'Task', sortable: true },
+  { key: 'owner', label: 'Owner' },
+  { key: 'status', label: 'Status', sortable: true },
+];
+
+const taskRows = [
+  { id: '1', name: 'Plan the planting', owner: 'Aylin Demir', status: 'Open', open: true },
+  { id: '2', name: 'Order the raised beds', owner: 'Ben Ito', status: 'Done', open: false },
+  { id: '3', name: 'Choose the lighting', owner: 'Ben Ito', status: 'Open', open: true },
+  { id: '4', name: 'Plan the irrigation', owner: 'Emil Sandoval', status: 'Archived', open: false },
+];
+
+/** Since 4.0: `rowClickable`, row by row. */
+export const RowClickable: Story = {
+  name: 'Row Clickable',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `clickable` with `rowClickable`. The archived and done tasks have no pointer, no hover and no tab stop, and emit no `rowClick`; the open ones take a click, Enter and Space. The rows beside them keep working, also with the arrow keys in tree mode.',
+      },
+    },
+  },
+  args: { rowClick: fn() },
+  render: (args) => ({
+    props: { ...args, columns: taskColumns, data: taskRows, isOpen: (row: Record<string, unknown>) => row['open'] === true },
+    template: `
+      <lc-table
+        caption="Tasks"
+        idKey="id"
+        [columns]="columns"
+        [data]="data"
+        [clickable]="true"
+        [rowClickable]="isOpen"
+        (rowClick)="rowClick($event)"
+      ></lc-table>`,
+  }),
+};
+
+/** Since 4.0: `focusRow()` moves the focus to a row, e.g. after a dialog closes. */
+export const FocusRow: Story = {
+  name: 'Focus Row',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `focusRow(rowId)` on the table moves the focus to the row whose `idKey` value is given, onto its link where it has one. The button stands for the step that brings the focus back, e.g. after a dialog closed. An unknown id does nothing.',
+      },
+    },
+  },
+  render: () => ({
+    props: { columns: taskColumns, data: taskRows },
+    template: `
+      <div style="display: grid; gap: var(--lc-gap); max-width: 46rem">
+        <lc-table #tasks caption="Tasks" idKey="id" [columns]="columns" [data]="data" [clickable]="true" />
+        <div>
+          <lc-button variant="outline" (clicked)="tasks.focusRow('3')">Go to task 3</lc-button>
+        </div>
+      </div>`,
   }),
 };
 
@@ -2443,6 +2511,38 @@ export const VarianceTableDe: Story = {
   name: 'Variance Table De',
   parameters: { controls: { disable: true } },
   render: () => varianceTable('de'),
+};
+
+/** Since 4.0: `bar.footer` draws the total on the rows' scale; the total of the variance runs past it. */
+export const BarFooter: Story = {
+  name: 'Bar Footer',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `TableColumnBar.footer` draws the total row\'s bar too, on the same scale and zero line as the rows, so the total reads against the rows. A total beyond the longest row runs to the end of the track and fades there; the rows keep their lengths, and the amount stays readable text.',
+      },
+    },
+  },
+  render: () => {
+    const rows = varianceRows('en');
+    const sum = (key: 'actual' | 'variance') => rows.reduce((total, row) => total + row[key], 0);
+    const columns: TableColumn[] = [
+      { key: 'name', label: 'Cost centre', sortable: true },
+      { key: 'actual', label: 'Actual', align: 'end', sortable: true, width: '200px', bar: { formatValue: wholeEuro('en-GB'), footer: true } },
+      { key: 'variance', label: 'Variance', align: 'end', sortable: true, width: '220px', bar: { diverging: true, tone: varianceTone, formatValue: wholeEuro('en-GB', true), footer: true } },
+    ];
+    return {
+      props: {
+        columns,
+        data: rows,
+        total: { name: 'Total', actual: sum('actual'), variance: sum('variance') },
+      },
+      template: `
+        <lc-table caption="Actual and variance by cost centre" idKey="name" [columns]="columns" [data]="data" [footerRow]="total" />`,
+    };
+  },
 };
 
 const barColumns = (extra: Partial<TableColumn> = {}): TableColumn[] => [
