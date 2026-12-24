@@ -170,7 +170,7 @@ Dokumente – und zeigen dir **Vermittlungsprämien**, Kündigungsfristen und di
 https://example.org/eine/sehr/lange/adresse/die/nicht/getrennt/werden/kann.`,
     },
     template: `
-      <div lang="de" style="max-width: 320px; border: 1px dashed var(--lc-hairline); padding: 12px;">
+      <div lang="de" style="max-width: 320px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); background: var(--lc-surface); padding: 16px;">
         <lc-markdown [content]="content" />
       </div>`,
   }),
@@ -242,14 +242,10 @@ export const ChangeHighlightingInteractive: Story = {
     },
     template: `
       <div style="display:flex; flex-direction:column; gap:12px; max-width:640px;">
-        <div style="display:flex; align-items:center; gap:12px;">
-          <button
-            type="button"
-            (click)="applyEdit()"
-            style="padding:6px 12px; border-radius:8px; border:1px solid var(--lc-hairline); background:var(--lc-surface); color:var(--lc-ink); cursor:pointer;"
-          >Apply edit</button>
-          <span style="font-family:monospace; color:var(--lc-ink-2);">
-            changed blocks: {{ lastCount }}
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <lc-button variant="outline" (click)="applyEdit()">Apply edit</lc-button>
+          <span style="color:var(--lc-ink-2); font-size:var(--lc-text-sm); font-variant-numeric:tabular-nums;">
+            Changed blocks: {{ lastCount }}
           </span>
         </div>
         <lc-markdown

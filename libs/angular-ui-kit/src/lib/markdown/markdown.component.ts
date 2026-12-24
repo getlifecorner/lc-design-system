@@ -14,6 +14,7 @@ import {
   SecurityContext,
   ViewEncapsulation,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
@@ -148,11 +149,16 @@ export class MarkdownComponent implements OnDestroy {
   private readonly instanceId = ++markdownInstances;
   private readonly http = inject(HttpClient);
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly doc = inject(DOCUMENT);
+  private themeWatch?: MutationObserver;
+  private systemScheme?: MediaQueryList;
+  private readonly onSystemScheme = (): void => {
+    void this.renderMermaidParts(this.renderParts());
+  };
   private httpSub?: Subscription;
   private fadeTimer?: ReturnType<typeof setTimeout>;
   private scrollTimer?: ReturnType<typeof setTimeout>;
   private mermaidApiPromise?: Promise<any>;
-  private mermaidInitialized = false;
   private mermaidRenderRun = 0;
 
   /**
@@ -405,6 +411,8 @@ export class MarkdownComponent implements OnDestroy {
     effect(() => {
       void this.renderMermaidParts(this.renderParts());
     });
+    // A theme change redraws the diagrams in the colours of the new theme.
+    this.watchTheme();
 
     // Since 3.61 (WCAG 2.1.1): a table wider than its wrapper scrolls;
     // while it does, the wrapper is a tab stop, so the keyboard can scroll it
@@ -423,6 +431,8 @@ export class MarkdownComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.themeWatch?.disconnect();
+    this.systemScheme?.removeEventListener?.('change', this.onSystemScheme);
     this.tableScroll?.disconnect();
     this.httpSub?.unsubscribe();
     clearTimeout(this.fadeTimer);
@@ -1056,6 +1066,15 @@ export class MarkdownComponent implements OnDestroy {
     try {
       const mermaidApi = await this.getMermaidApi();
       if (runId !== this.mermaidRenderRun) return;
+      // Initialised on every run: the colours come from the theme in force now.
+      mermaidApi.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'base',
+        htmlLabels: false,
+        flowchart: { htmlLabels: false },
+        themeVariables: this.mermaidThemeVariables(),
+      });
 
       const nextSvgs: Record<number, SafeHtml> = {};
       const nextErrors: Record<number, string> = {};
@@ -1066,8 +1085,9 @@ export class MarkdownComponent implements OnDestroy {
           // element already carrying the id it is given, so an id shared with
           // another <lc-markdown> on the page would delete that one's diagram.
           const renderId = `lc-md-mermaid-${this.instanceId}-${runId}-${part.index}`;
-          const { svg } = await mermaidApi.render(renderId, part.code!);
+          const { svg: rendered } = await mermaidApi.render(renderId, part.code!);
           if (runId !== this.mermaidRenderRun) return;
+          const svg = this.fitMermaidViewBox(rendered);
           // Mermaid emits self-contained SVG with internal <style> rules.
           // Angular HTML sanitization strips critical style declarations,
           // which leaves only labels visible (no edges/shapes). We trust
@@ -1091,18 +1111,102 @@ export class MarkdownComponent implements OnDestroy {
     }
   }
 
+  /** Redraws the diagrams when the page changes between light and dark. */
+  private watchTheme(): void {
+    const win = this.doc.defaultView;
+    if (!win || typeof MutationObserver === 'undefined') return;
+    this.themeWatch = new MutationObserver(() => this.onSystemScheme());
+    this.themeWatch.observe(this.doc.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    // A theme that follows the operating system switches without a class change.
+    this.systemScheme = win.matchMedia?.('(prefers-color-scheme: dark)');
+    this.systemScheme?.addEventListener?.('change', this.onSystemScheme);
+  }
+
+  /**
+   * Mermaid's own viewBox can be narrower than the drawing (it is measured before
+   * the labels are placed), so a node is cut at the edge. The drawing's real box is
+   * measured in a hidden copy and the viewBox set to it, plus an 8 px margin.
+   */
+  private fitMermaidViewBox(svg: string): string {
+    const holder = this.doc.createElement('div');
+    holder.style.cssText = 'position:absolute;visibility:hidden;width:0;height:0;overflow:hidden';
+    holder.innerHTML = svg;
+    this.doc.body.appendChild(holder);
+    try {
+      const root = holder.querySelector('svg');
+      const group = root?.querySelector<SVGGraphicsElement>(':scope > g');
+      if (!root || !group) return svg;
+      const box = group.getBBox();
+      root.setAttribute('viewBox', `${box.x - 8} ${box.y - 8} ${box.width + 16} ${box.height + 16}`);
+      return root.outerHTML;
+    } finally {
+      holder.remove();
+    }
+  }
+
+  /** The kit's roles as Mermaid colours, resolved in the theme now in force. */
+  private mermaidThemeVariables(): Record<string, string> {
+    const colour = (role: string): string => {
+      const probe = this.doc.createElement('span');
+      probe.style.color = `var(${role})`;
+      this.host.nativeElement.appendChild(probe);
+      const resolved = getComputedStyle(probe).color;
+      probe.remove();
+      // Mermaid reads only hex, rgb and hsl. A pixel of a canvas gives the rgb of any
+      // colour space (oklab(), color-mix()), where a canvas's own colour string may not.
+      const ctx = this.doc.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      if (!ctx) return resolved;
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = resolved;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+      return a < 255 ? `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(2)})` : `rgb(${r}, ${g}, ${b})`;
+    };
+    const surface = colour('--lc-surface');
+    const field = colour('--lc-field');
+    const sunken = colour('--lc-sunken');
+    const ink = colour('--lc-ink');
+    const ink2 = colour('--lc-ink-2');
+    const fieldLine = colour('--lc-field-line');
+    const hairline = colour('--lc-hairline');
+    const selected = colour('--lc-selected');
+    const mark = colour('--lc-mark');
+    return {
+      background: surface,
+      mainBkg: field,
+      primaryColor: field,
+      primaryBorderColor: fieldLine,
+      primaryTextColor: ink,
+      secondaryColor: selected,
+      tertiaryColor: sunken,
+      nodeBorder: fieldLine,
+      lineColor: ink2,
+      textColor: ink,
+      clusterBkg: sunken,
+      clusterBorder: hairline,
+      edgeLabelBackground: surface,
+      titleColor: ink,
+      noteBkgColor: sunken,
+      noteBorderColor: hairline,
+      noteTextColor: ink,
+      actorBkg: field,
+      actorBorder: fieldLine,
+      actorTextColor: ink,
+      signalColor: ink2,
+      signalTextColor: ink,
+      labelBoxBkgColor: field,
+      labelBoxBorderColor: fieldLine,
+      labelTextColor: ink,
+      loopTextColor: ink2,
+      activationBkgColor: selected,
+      activationBorderColor: mark,
+    };
+  }
+
   private async getMermaidApi(): Promise<any> {
     if (!this.mermaidApiPromise) {
       this.mermaidApiPromise = import('mermaid').then((module) => {
-        const api = module.default ?? module;
-        if (!this.mermaidInitialized) {
-          api.initialize({
-            startOnLoad: false,
-            securityLevel: 'strict',
-          });
-          this.mermaidInitialized = true;
-        }
-        return api;
+        return module.default ?? module;
       });
     }
     return this.mermaidApiPromise;
