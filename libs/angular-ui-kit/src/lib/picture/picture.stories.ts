@@ -56,6 +56,11 @@ the intrinsic size that reserves the box before the image loads.
     },
   },
   argTypes: {
+    unavailableLabel: {
+      control: 'text',
+      description: 'Name of the placeholder that replaces a picture which failed to load; the alt text shows under the icon when there is one',
+      table: { defaultValue: { summary: 'Image not available' } },
+    },
     src: {
       control: 'text',
       description: 'Required. Fallback image URL, used when no source matches',
@@ -246,7 +251,7 @@ export const LoadError: Story = {
     docs: {
       description: {
         story:
-          'The file is missing (`/assets/missing-shot.png`): the box stays as reserved (248 × 537.33 in a 248 px box, the size the loaded image has), and the browser draws the `alt` inside it, here a German text of about 120 characters, clipped to the box. Nothing shifts when an image fails.',
+          'The file is missing (`/assets/missing-shot.png`): the picture is replaced by a calm sunken box at the same ratio (248 × 537.33 in a 248 px box), with a photo icon and the `alt` text, here a German text clipped to three lines. Without `alt` the box shows `unavailableLabel`. Nothing shifts when an image fails.',
       },
     },
   },
@@ -257,6 +262,9 @@ export const LoadError: Story = {
     template: `
       <div lang="de" style="max-width: 248px;">
         <lc-picture src="/assets/missing-shot.png" [alt]="alt" width="360" height="780" />
+      </div>
+      <div style="max-width: 248px; margin-top: 16px;">
+        <lc-picture src="/assets/missing-shot.png" alt="" width="360" height="780" />
       </div>`,
   }),
 };

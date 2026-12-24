@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, isDevMode } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, isDevMode, signal } from '@angular/core';
+import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
+import { ICON_PHOTO } from '@lifecorner/angular-ui-kit/icons';
 
 /** The theme a `PictureSource` serves (since 3.39). */
 export type PictureTheme = 'light' | 'dark';
@@ -86,6 +88,8 @@ function toIntrinsicPx(value: number | string): number | undefined {
 @Component({
   selector: 'lc-picture',
   standalone: true,
+  imports: [IconComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_PHOTO])],
   templateUrl: './picture.component.html',
   styleUrls: ['./picture.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -171,6 +175,24 @@ export class PictureComponent {
    */
   readonly fetchpriority = input<PictureFetchPriority>('auto');
 
+  /**
+   * Shown in place of a picture that fails to load: a photo icon, the alternative
+   * text under it (when there is one) and this text as its name.
+   * @default 'Image not available'
+   */
+  readonly unavailableLabel = input('Image not available');
+
+  /** The picture that failed to load; a new `src` gives a new try. */
+  protected readonly failedSrc = signal<string | null>(null);
+  protected readonly failed = computed(() => this.failedSrc() !== null && this.failedSrc() === this.src());
+
+  /** The box of the placeholder: the ratio of `width` × `height`, as the picture's. */
+  protected readonly ratio = computed(() => {
+    const w = this.width();
+    const h = this.height();
+    return w && h ? `${w} / ${h}` : null;
+  });
+
   /** Whether a dark variant is set, so two pictures follow the app theme. */
   protected readonly themed = computed(
     () => !!this.darkSrc() || !!this.darkSrcset() || this.sources().some((s) => s.theme === 'dark'),
@@ -199,5 +221,10 @@ export class PictureComponent {
         console.warn("lc-picture: width and height must be positive numbers; the box can't be reserved.");
       }
     });
+  }
+
+  /** Called by the `<img>` when its source fails. */
+  protected onImageError(): void {
+    this.failedSrc.set(this.src());
   }
 }

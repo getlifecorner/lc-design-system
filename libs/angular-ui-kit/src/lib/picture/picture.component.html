@@ -1,4 +1,14 @@
 <!-- Since 3.39: one picture, or a light and a dark one that the root theme picks between (CSS, no JS). -->
+@if (failed()) {
+  <div class="lc-picture__fallback" role="img" [attr.aria-label]="alt() || unavailableLabel()" [style.aspect-ratio]="ratio()">
+    <lc-icon name="photo" size="lg" [decorative]="true" />
+    @if (alt()) {
+      <span class="lc-picture__fallback-text">{{ alt() }}</span>
+    } @else {
+      <span class="lc-picture__fallback-text">{{ unavailableLabel() }}</span>
+    }
+  </div>
+} @else {
 @for (picture of pictures(); track picture.modifier) {
   <picture
     class="lc-picture__picture"
@@ -26,7 +36,9 @@
         [attr.sizes]="sizes() || null"
         [attr.srcset]="img.srcset || null"
         [attr.src]="img.src"
+        (error)="onImageError()"
       />
     }
   </picture>
+}
 }

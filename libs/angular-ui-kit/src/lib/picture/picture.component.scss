@@ -20,6 +20,35 @@
   border-radius: var(--lc-picture-radius, 0px);
 }
 
+// Until the bytes arrive the box shows the sunken ground at the reserved ratio.
+.lc-picture__img {
+  background-color: var(--lc-sunken);
+}
+
+// A picture that failed: a calm sunken box at the same ratio, a photo icon and the
+// alternative text. The box stays where the picture was, so the page does not jump.
+.lc-picture__fallback {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-block-size: 7.5rem;
+  padding: 1rem;
+  border-radius: var(--lc-picture-radius, 0px);
+  background-color: var(--lc-sunken);
+  color: var(--lc-ink-2);
+  font-size: var(--lc-text-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.lc-picture__fallback-text {
+  max-inline-size: 100%;
+}
+
 // Light/dark pair: both pictures are rendered and the ROOT THEME picks one,
 // with exactly the root classes of the foundation (_foundation.scss):
 // - dark: `:root.dark`, a root without a theme class (dark-first default), and
