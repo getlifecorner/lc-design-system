@@ -94,6 +94,11 @@ const RADIO_IN_A_FORM = 'a single radio is no form field any more; put the bindi
 const COMBOBOX_IN_A_FORM = "the form's value is the option's `value` now (a string, with `multiple` a list of them), no longer the option object";
 const COMBOBOX_VALUE_CHANGE = "gives the option's `value` now (a string, with `multiple` a list of them); the option object comes with `(optionSelected)`";
 
+/** Three components that only repeated a bigger one. */
+const ERROR_DISPLAY = 'the message is an `lc-alert` with `tone="danger"`, `title` and `message` now; map error codes to texts in the app, and use `ToastService` for a message that leaves by itself';
+const FIELD_GROUP = 'a label with its value is an item of `lc-description-list`; content of your own stands in an `lc-card`';
+const STAGE_LIST = '`lc-bar-list layout="stacked"` shows stages: `stages` is `items`, `hint` is `description`, `clickable` with `(stageClick)` is `selectable` with `[(selected)]`';
+
 /**
  * Elements of the kit.
  *   element   the new selector
@@ -160,7 +165,8 @@ const COMPONENTS = {
   },
   'lc-disclosure-group': { element: 'lc-accordion-group', add: { variant: 'outlined', '[multi]': 'true' } },
   'lc-drawer': { inputs: { surface: { gone: '' } } },
-  'lc-error-display': { inputs: { severity: tone() } },
+  'lc-error-display': { gone: ERROR_DISPLAY },
+  'lc-field-group': { gone: FIELD_GROUP },
   'lc-gantt-chart': {
     inputs: { tasks: { objects: 'GanttTask' } },
     language: { unless: ['locale', 'labels', 'labelsHeader'], message: LOCALE },
@@ -190,6 +196,7 @@ const COMPONENTS = {
   'lc-sidenav': { inputs: { items: { objects: 'NavigationItem' }, railItems: { objects: 'NavigationItem' } } },
   'lc-sidenav-placeholder': { inputs: { items: { objects: 'NavigationItem' } } },
   'lc-sparkline': { inputs: { color: tone() } },
+  'lc-stage-list': { gone: STAGE_LIST },
   'lc-split-button': { inputs: { ...BUTTON, items: { objects: 'MenuItem' } } },
   'lc-stat-trend': { inputs: { sentiment: tone(TREND), sparklineColor: { to: 'sparklineTone', values: STATUS }, labels: TREND_LABELS } },
   'lc-state-strip': { inputs: { segments: { objects: 'StateStripSegment' }, stateLabels: STATE_LABELS } },
@@ -236,7 +243,6 @@ const EXPORTS = {
   DisclosureHeadingLevel: 'AccordionHeadingLevel',
   DisclosureSize: 'AccordionSize',
   DisclosureVariant: 'AccordionVariant',
-  ErrorSeverity: 'ErrorDisplayTone',
   GaugeColor: 'GaugeTone',
   NotificationType: 'NotificationTone',
   PieChartComponent: 'DonutChartComponent',
@@ -265,6 +271,12 @@ const CHARACTER_EXPORTS = [
 const EXPORTS_GONE = {
   ...Object.fromEntries(CHARACTER_EXPORTS.map((name) => [name, CHARACTER])),
   AppShellHorizonPlacement: 'the horizon left the kit',
+  ErrorDisplayComponent: ERROR_DISPLAY,
+  ErrorSeverity: ERROR_DISPLAY,
+  FieldGroupComponent: FIELD_GROUP,
+  StageItem: STAGE_LIST,
+  StageListComponent: STAGE_LIST,
+  StageListSize: STAGE_LIST,
   DrawerSurface: 'every panel is `--lc-surface` now',
   ModalSurface: 'every dialog is `--lc-surface` now',
   ProgressBarVariant: 'the round bar is `lc-progress-ring` now',
@@ -278,6 +290,9 @@ const ENTRIES = {
   '@lifecorner/angular-ui-kit/pie-chart': '@lifecorner/angular-ui-kit/donut-chart',
   '@lifecorner/angular-ui-kit/character': null,
   '@lifecorner/angular-ui-kit/character-svg': null,
+  '@lifecorner/angular-ui-kit/error-display': null,
+  '@lifecorner/angular-ui-kit/field-group': null,
+  '@lifecorner/angular-ui-kit/stage-list': null,
   '@lifecorner/angular-ui-kit/tokens': null,
 };
 

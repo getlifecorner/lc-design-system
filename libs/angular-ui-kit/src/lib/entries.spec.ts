@@ -64,8 +64,8 @@ describe('secondary entries', () => {
 
   // 4.0: + summary-band, icon-tile, action-bar, bar-list, tone, internal/forms;
   // - character, character-svg, tokens, callout (lc-alert), disclosure (lc-accordion), pie-chart.
-  it('has one entry per folder: 126 public and 8 internal', () => {
-    expect(publicEntries).toHaveLength(126);
+  it('has one entry per folder: 123 public and 8 internal', () => {
+    expect(publicEntries).toHaveLength(123);
     for (const gone of ['character', 'character-svg', 'tokens', 'callout', 'disclosure']) expect(publicEntries).not.toContain(gone);
     expect(entries.filter((e) => e.startsWith('internal/'))).toEqual([
       'internal/a11y',

@@ -34,7 +34,6 @@ import { RichTextEditorComponent, type ToolbarAction } from './rich-text-editor/
 import { PasswordInputComponent } from './password-input/password-input.component';
 import { EmailInputComponent } from './email-input/email-input.component';
 import { TagInputComponent } from './tag-input/tag-input.component';
-import { ErrorDisplayComponent } from './error-display/error-display.component';
 import { RatingComponent } from './rating/rating.component';
 import { TableComponent } from './table/table.component';
 import { VerificationCodeInputComponent } from './verification-code-input/verification-code-input.component';
@@ -672,16 +671,6 @@ describe('Translatable labels (i18n)', () => {
     set(f, { maxTagsReachedLabel: 'Höchstens {max} Schlagworte', removeTagAriaLabel: 'Entfernen:' });
     expect(input().placeholder).toBe('Höchstens 1 Schlagworte');
     expect(f.nativeElement.querySelector('[aria-label="Entfernen: Strom"]')).toBeTruthy();
-  });
-
-  it('lc-error-display: severity titles', () => {
-    const f = create(ErrorDisplayComponent, { error: { message: 'Etwas ging schief' }, tone: 'warning' });
-    const title = (f.componentInstance as unknown as { errorTitle: () => string }).errorTitle;
-    expect(title()).toBe('Warning');
-    set(f, { warningTitleLabel: 'Warnung', tone: 'warning' });
-    expect(title()).toBe('Warnung');
-    set(f, { tone: 'danger', errorTitleLabel: 'Fehler' });
-    expect(title()).toBe('Fehler');
   });
 
   it('lc-rating: ariaLabel without a visible label', () => {

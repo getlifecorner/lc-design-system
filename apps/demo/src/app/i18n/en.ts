@@ -110,7 +110,7 @@ export const en = {
     search: 'Search components', on: 'on', docs: 'Docs', install: 'Install the kit', none: 'No component matches', noneText: 'Try another name.',
     excluded: 'Not in the demo', count: '{n} components',
   },
-  notFound: { title: 'Page not found', message: 'This page does not exist in the demo.', back: 'Back to the start page', label: 'Error' },
+  notFound: { title: 'Page not found', message: 'This page does not exist in the demo.', back: 'Back to the start page' },
   pages: { start: 'Start page', overview: 'Overview', projects: 'Projects', reports: 'Reports', detail: 'Project page', settings: 'Settings', components: 'Components', notFound: 'Not found', shell: 'Every app page' },
   titleSuffix: 'Farnholm Workspace',
 };

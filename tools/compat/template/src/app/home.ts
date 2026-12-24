@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   AccordionComponent, AlertComponent, AreaChartComponent, AvatarComponent, AvatarGroupComponent,
-  BadgeComponent, BarChartComponent, BreadcrumbsComponent, ButtonComponent,
+  BadgeComponent, BarChartComponent, BarListComponent, BreadcrumbsComponent, ButtonComponent,
   CardComponent, CheckboxComponent, ChipComponent, ChoicePromptComponent, CodeBlockComponent,
   ContainerComponent, DescriptionListComponent, DiffViewerComponent, DividerComponent,
   DonutChartComponent, DrawerComponent, EmptyStateComponent, FooterComponent, FunnelChartComponent,
@@ -11,14 +11,14 @@ import {
   NotificationCenterComponent, NumberInputComponent, PageHeaderComponent, PaginationComponent, PipelineComponent, ProgressBarComponent, ProgressRingComponent,
   RadarChartComponent, RatingComponent, ScatterPlotComponent, SectionComponent, SelectComponent,
   SkeletonComponent, SliderComponent, SparklineComponent, SpinnerComponent, StackComponent,
-  StackedBarChartComponent, StageListComponent, StatTrendComponent, StatusDotComponent,
+  StackedBarChartComponent, StatTrendComponent, StatusDotComponent,
   StepperComponent, SwitchComponent, TabComponent, TabsComponent, TableComponent,
   TagInputComponent, TextareaComponent, TimelineComponent, ToggleGroupComponent,
   ToolbarComponent, TooltipDirective, TreeViewComponent, TypographyComponent,
   WaterfallChartComponent, ToastComponent,
-  type BreadcrumbItem, type Toast, type ChoicePromptOption, type DescriptionListItem, type FooterSection,
+  type BarListItem, type BreadcrumbItem, type Toast, type ChoicePromptOption, type DescriptionListItem, type FooterSection,
   type GanttTask, type KanbanColumn, type ListItem, type Notification, type PipelineStep,
-  type SelectOption, type StageItem, type StepperStep, type TableColumn, type TimelineItem,
+  type SelectOption, type StepperStep, type TableColumn, type TimelineItem,
   type ToggleOption, type TreeNode,
 } from '@lifecorner/angular-ui-kit';
 import { ButtonLinkComponent, type HeaderNavItem } from '@lifecorner/angular-ui-kit';
@@ -78,7 +78,7 @@ import { Probe365 } from './probe-365';
   selector: 'lc-compat-home',
   imports: [
     AccordionComponent, AlertComponent, AreaChartComponent, AvatarComponent, AvatarGroupComponent,
-    BadgeComponent, BarChartComponent, BreadcrumbsComponent, ButtonComponent,
+    BadgeComponent, BarChartComponent, BarListComponent, BreadcrumbsComponent, ButtonComponent,
     CardComponent, CheckboxComponent, ChipComponent, ChoicePromptComponent, CodeBlockComponent,
     ContainerComponent, DescriptionListComponent, DiffViewerComponent, DividerComponent,
     DonutChartComponent, DrawerComponent, EmptyStateComponent, FooterComponent, FunnelChartComponent,
@@ -88,7 +88,7 @@ import { Probe365 } from './probe-365';
     NotificationCenterComponent, NumberInputComponent, PageHeaderComponent, PaginationComponent, PipelineComponent, ProgressBarComponent, ProgressRingComponent,
     RadarChartComponent, RatingComponent, ScatterPlotComponent, SectionComponent, SelectComponent,
     SkeletonComponent, SliderComponent, SparklineComponent, SpinnerComponent, StackComponent,
-    StackedBarChartComponent, StageListComponent, StatTrendComponent, StatusDotComponent,
+    StackedBarChartComponent, StatTrendComponent, StatusDotComponent,
     StepperComponent, SwitchComponent, TabComponent, TabsComponent, TableComponent,
     TagInputComponent, TextareaComponent, TimelineComponent, ToggleGroupComponent,
     ToolbarComponent, TooltipDirective, TreeViewComponent, TypographyComponent,
@@ -222,7 +222,7 @@ export class HomePage {
     { label: 'Test', status: 'pending' },
   ];
   protected readonly steps: StepperStep[] = [{ label: 'Eins' }, { label: 'Zwei' }];
-  protected readonly stages: StageItem[] = [{ label: 'Offen', value: 3 }];
+  protected readonly stages: BarListItem[] = [{ label: 'Offen', value: 3 }];
   protected readonly kanban: KanbanColumn[] = [
     { id: 'todo', title: 'To do', cards: [{ id: 'c1', title: 'Karte', labels: [] }] },
   ];

@@ -150,7 +150,7 @@ export class Page {
 }
 `,
   );
-  put('src/other.html', '<lc-character pose="wave" />');
+  put('src/other.html', '<lc-character pose="wave" />\n<lc-stage-list [stages]="stages" />\n<lc-field-group label="A" />\n<lc-error-display [error]="error" />');
   put(
     'src/styles.scss',
     ':root { --color-primary-500: red; --color-primary-600: blue; }\n.a { color: var(--color-text-primary); --lc-note-shadow: none; }\n.lc-pie-chart__legend, .lc-table__bar-fill--error { opacity: 1; }\n',
@@ -183,10 +183,13 @@ export class Page {
     assert.match(text('styles.scss'), /var\(--lc-ink\)/);
     assert.equal(text('elsewhere/styles.css'), undefined);
     assert.match(text('styles.scss'), /\.lc-donut-chart__legend, \.lc-table__bar-fill--danger/);
-    assert.equal(open, 4, report);
+    assert.equal(open, 7, report);
     assert.match(report, /`--lc-note-shadow` is gone: a note has a hairline/);
     assert.match(report, /`variant` write `danger` instead of `error` \(src\/page\.ts:13\)\n {2}- src\/page\.ts:5/);
     assert.match(report, /`<lc-character>` the character left the kit/);
+    assert.match(report, /`<lc-stage-list>` [^\n]*lc-bar-list/);
+    assert.match(report, /`<lc-field-group>` [^\n]*lc-description-list/);
+    assert.match(report, /`<lc-error-display>` [^\n]*lc-alert/);
     assert.match(report, /`--color-primary-500`, `--color-primary-600` defines a palette of your own/);
     assert.match(readFileSync(join(root, 'src/page.ts'), 'utf8'), /DisclosureComponent/, 'the engine writes nothing itself');
   });

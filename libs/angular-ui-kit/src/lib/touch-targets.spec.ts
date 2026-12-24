@@ -69,7 +69,6 @@ describe('touch targets below 1024 px: behaviour', () => {
       ['select/select.component.scss', '.lc-select__option,\n  .lc-select__search-input'],
       ['combobox/combobox.component.scss', '.lc-combobox__option'],
       ['list/list.component.scss', '.lc-list--clickable .lc-list__item'],
-      ['stage-list/stage-list.component.scss', '.lc-stage-list__interactive'],
       ['chat/chat.component.scss', '.lc-chat__input'],
     ])('%s: %s', (file, selector) => {
       expect(rule(file, selector)).toMatch(TOUCH_SIZE);
@@ -77,14 +76,6 @@ describe('touch targets below 1024 px: behaviour', () => {
 
     it('the chat message field keeps its one centred line at any text size', () => {
       expect(rule('chat/chat.component.scss', '.lc-chat__input')).toMatch(/padding-block: max\(/);
-    });
-
-    it('clickable stages take the height from the gap between them', () => {
-      const file = 'stage-list/stage-list.component.scss';
-      const list = '.lc-stage-list:has(> .lc-stage-list__row > .lc-stage-list__interactive)';
-      expect(rule(file, list)).toMatch(/--lc-stage-gap: 4px;/);
-      expect(rule(file, `${list}.lc-stage-list--sm`)).toMatch(/--lc-stage-gap: 0px;/);
-      expect(rule(file, '.lc-stage-list__interactive')).toMatch(/justify-content: center;/);
     });
   });
 

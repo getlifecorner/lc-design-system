@@ -517,12 +517,12 @@ const EXPECT_IN_HTML = [
     (html.match(/<lc-hero\b/g) ?? []).length >= 2
       && !/<lc-hero\b[^>]*\stitle=/.test(html)
       && /<lc-hero\b(?![^>]*\stitle=)[^>]*>(?:(?!<\/lc-hero>)[^])*?<h1(?=[^>]*\sclass="hero__title")[^>]*>Weniger Papierkram\.<\/h1>/.test(html)],
-  // 3.55 (request 076, D-14, review F-1): neither do the 11 other components with a `title` input, on every page;
+  // 3.55 (request 076, D-14, review F-1): neither do the 9 other components with a `title` input, on every page;
   // home.html sets a static title on lc-header, lc-page-header, lc-card, lc-alert and lc-accordion hosts.
   ...['index.html', 'tt/index.html', 'tt/household/index.html', 'tt/icons/index.html', 'tt/fetched/index.html', 'tt/code/index.html'].map((name) => [
-    `title inputs: no title attribute on an lc-accordion/-alert/-button/-callout/-card/-chat/-confirm-dialog/-error-display/-header/-notification-center/-page-header host (D-14), ${name}`,
+    `title inputs: no title attribute on an lc-accordion/-alert/-button/-card/-chat/-confirm-dialog/-header/-notification-center/-page-header host (D-14), ${name}`,
     (html) => {
-      const host = /<lc-(?:accordion|alert|button|callout|card|chat|confirm-dialog|error-display|header|notification-center|page-header)(?=[\s/>])[^>]*>/g;
+      const host = /<lc-(?:accordion|alert|button|card|chat|confirm-dialog|header|notification-center|page-header)(?=[\s/>])[^>]*>/g;
       const hosts = html.match(host) ?? [];
       return hosts.length > 0 && hosts.every((tag) => !/\stitle=/.test(tag))
         && (name !== 'index.html' || (hosts.length >= 10

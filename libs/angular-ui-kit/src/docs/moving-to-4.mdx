@@ -101,6 +101,28 @@ everything on it follows:
 | `lc-disclosure`, `lc-disclosure-group` | `lc-accordion`, `lc-accordion-group` | A native `<details>`: it opens without JavaScript, and the page search finds closed text |
 | `lc-progress-bar variant="circular"` | `lc-progress-ring` | |
 | `lc-pie-chart` | `lc-donut-chart` | `[thickness]="1"` closes the hole, `PieSegment` is `DonutSegment` |
+| `lc-stage-list` | `lc-bar-list layout="stacked"` | By hand: `stages` is `items`, `hint` is `description`, `clickable` with `(stageClick)` is `selectable` with `[(selected)]` |
+| `lc-field-group` | `lc-description-list` | By hand: `label` and `value` are `term` and `value` of an item. Content of your own stands in an `lc-card` |
+| `lc-error-display` | `lc-alert` | By hand, see below |
+
+`lc-error-display` was an alert with a table of error codes from one login service. Keep such a table in the app, where
+its texts can be translated:
+
+```ts
+const TEXTS: Record<string, string> = {
+  NotAuthorizedException: 'Incorrect email or password.',
+  LimitExceededException: 'Too many attempts. Please try again later.',
+};
+readonly text = computed(() => TEXTS[this.error()?.code ?? ''] ?? 'Something went wrong. Please try again.');
+```
+
+```html
+@if (error()) {
+  <lc-alert tone="danger" title="Sign-in failed" [message]="text()" [dismissible]="true" (dismissed)="error.set(null)" />
+}
+```
+
+A message that leaves by itself is a toast (`ToastService`).
 
 ### Names of forms and grounds
 

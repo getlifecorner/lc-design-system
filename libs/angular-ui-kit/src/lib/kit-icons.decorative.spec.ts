@@ -6,15 +6,14 @@ import { NEVER } from 'rxjs';
 import { provideLcIcons, type LcIconDefinition } from '@lifecorner/angular-ui-kit/icon';
 import { ComboboxComponent, type ComboboxOption } from '@lifecorner/angular-ui-kit/combobox';
 import { DocumentViewerComponent } from '@lifecorner/angular-ui-kit/document-viewer';
-import { FieldGroupComponent } from '@lifecorner/angular-ui-kit/field-group';
 import { FileUploadComponent } from '@lifecorner/angular-ui-kit/file-upload';
 import { GalleryComponent } from '@lifecorner/angular-ui-kit/gallery';
 import { LogViewerComponent } from '@lifecorner/angular-ui-kit/log-viewer';
 
 /**
- * 3.19.1 (request 025, 024 review / build.md): the 29 lc-icon sites of
- * log-viewer, document-viewer, gallery, combobox, file-upload and field-group
- * are decorative. Each sits in a button named by `aria-label`, beside visible
+ * 3.19.1 (request 025, 024 review / build.md): the lc-icon sites of
+ * log-viewer, document-viewer, gallery, combobox and file-upload are
+ * decorative. Each sits in a button named by `aria-label`, beside visible
  * text or beside a labelled field, so no unnamed `role="img"` is left
  * (axe svg-img-alt). The static scan in kit-icons.spec.ts covers every tag.
  */
@@ -107,10 +106,5 @@ describe('decorative icons in six kit components (3.19.1, request 025)', () => {
     upload['selectedFiles'].set([{ file, name: file.name, size: file.size, type: file.type }]);
     fixture.detectChanges();
     expectDecorative([fixture.nativeElement], 3);
-  });
-
-  it('lc-field-group: the label icon (1)', () => {
-    const fixture = render(FieldGroupComponent, { label: 'Owner', value: 'Alice Johnson', icon: 'user' });
-    expectDecorative([fixture.nativeElement], 1);
   });
 });

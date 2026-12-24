@@ -119,7 +119,7 @@ Reactive forms (`[formControl]`) and `[(ngModel)]` work on the same components.
 | `lc-slider`, `lc-rating`, `lc-color-picker` | A value on a track, stars, a colour |
 | `lc-file-upload` | Files by dragging or choosing, with progress and errors |
 | `lc-rich-text-editor` | Formatted text |
-| `lc-field-group`, `lc-filter-bar` | Fields that belong together, the filters above a list |
+| `lc-filter-bar` | The filters above a list |
 | `lc-assignment` | Assigns items to slots, such as the columns of a file to the fields of a form, in groups that count what is done |
 | `lc-choice-prompt` | A question with a few prepared answers |
 
@@ -156,7 +156,7 @@ Reactive forms (`[formControl]`) and `[(ngModel)]` work on the same components.
 | `lc-badge`, `lc-chip`, `lc-status-dot`, `lc-state-strip`, `lc-stat-trend` | A state, a tag or filter, a state in one dot, the states of the last runs, a change |
 | `lc-avatar`, `lc-avatar-group` | A person, several people |
 | `lc-money` | An amount with its currency, spoken correctly |
-| `lc-timeline`, `lc-stage-list`, `lc-pipeline` | Events in time, the stages of a run, connected process steps |
+| `lc-timeline`, `lc-pipeline` | Events in time, connected process steps |
 | `lc-kanban-board`, `lc-calendar`, `lc-gantt-chart`, `lc-month-grid`, `lc-term-band`, `lc-term-scale` | Planning: cards in columns, appointments, tasks on a time axis, twelve months, a term with its axis |
 
 ### Charts
@@ -177,7 +177,7 @@ Reactive forms (`[formControl]`) and `[(ngModel)]` work on the same components.
 | `lc-toast`, `lc-toast-outlet` | A short message at the edge of the window, sent with `ToastService` |
 | `lc-modal`, `lc-drawer`, `lc-confirm-dialog` | A dialog (a sheet from below on phones), a panel from the side, a question before an action |
 | `lc-popover`, `[lcTooltip]` | More about one element, on a click or on hover and focus |
-| `lc-empty-state`, `lc-error-display`, `lc-skeleton`, `lc-spinner` | Nothing there yet, something went wrong, still loading |
+| `lc-empty-state`, `lc-skeleton`, `lc-spinner` | Nothing there yet, still loading |
 | `lc-notification-center` | The list of messages behind a bell |
 
 ### Documents, code and chat

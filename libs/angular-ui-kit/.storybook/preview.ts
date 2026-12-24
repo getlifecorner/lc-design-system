@@ -22,8 +22,6 @@ import { DatepickerComponent } from '../src/lib/datepicker/datepicker.component'
 import { DrawerComponent } from '../src/lib/drawer/drawer.component';
 import { EmailInputComponent } from '../src/lib/email-input/email-input.component';
 import { EmptyStateComponent } from '../src/lib/empty-state/empty-state.component';
-import { ErrorDisplayComponent } from '../src/lib/error-display/error-display.component';
-import { FieldGroupComponent } from '../src/lib/field-group/field-group.component';
 import { FilterBarComponent } from '../src/lib/filter-bar/filter-bar.component';
 import { HeaderComponent } from '../src/lib/header/header.component';
 import { IconComponent } from '../src/lib/icon/icon.component';
@@ -92,8 +90,6 @@ const preview: Preview = {
         DrawerComponent,
         EmailInputComponent,
         EmptyStateComponent,
-        ErrorDisplayComponent,
-        FieldGroupComponent,
         FilterBarComponent,
         HeaderComponent,
         IconComponent,

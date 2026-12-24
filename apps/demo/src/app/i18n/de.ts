@@ -112,7 +112,7 @@ export const de: Dict = {
     search: 'Komponenten suchen', on: 'auf', docs: 'Doku', install: 'Das Kit installieren', none: 'Keine Komponente passt', noneText: 'Versuch einen anderen Namen.',
     excluded: 'Nicht in der Demo', count: '{n} Komponenten',
   },
-  notFound: { title: 'Seite nicht gefunden', message: 'Diese Seite gibt es in der Demo nicht.', back: 'Zur Startseite', label: 'Fehler' },
+  notFound: { title: 'Seite nicht gefunden', message: 'Diese Seite gibt es in der Demo nicht.', back: 'Zur Startseite' },
   pages: { start: 'Startseite', overview: 'Übersicht', projects: 'Projekte', reports: 'Berichte', detail: 'Projektseite', settings: 'Einstellungen', components: 'Komponenten', notFound: 'Nicht gefunden', shell: 'Jede App-Seite' },
   titleSuffix: 'Farnholm Projektraum',
 };

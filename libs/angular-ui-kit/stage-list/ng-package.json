@@ -1,5 +1,0 @@
-{
-  "lib": {
-    "entryFile": "../src/lib/stage-list/index.ts"
-  }
-}

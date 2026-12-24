@@ -11,7 +11,7 @@ import { ComboboxComponent, type ComboboxOption } from '@lifecorner/angular-ui-k
 import { ConfirmDialogComponent } from '@lifecorner/angular-ui-kit/confirm-dialog';
 import { DatepickerComponent } from '@lifecorner/angular-ui-kit/datepicker';
 import { EmailInputComponent } from '@lifecorner/angular-ui-kit/email-input';
-import { FieldGroupComponent } from '@lifecorner/angular-ui-kit/field-group';
+import { DescriptionListComponent } from '@lifecorner/angular-ui-kit/description-list';
 import { InputComponent } from '@lifecorner/angular-ui-kit/input';
 import { ModalComponent } from '@lifecorner/angular-ui-kit/modal';
 import { NumberInputComponent } from '@lifecorner/angular-ui-kit/number-input';
@@ -71,7 +71,7 @@ interface ProfileModel {
     ConfirmDialogComponent,
     DatepickerComponent,
     EmailInputComponent,
-    FieldGroupComponent,
+    DescriptionListComponent,
     InputComponent,
     ModalComponent,
     NumberInputComponent,
@@ -93,7 +93,7 @@ interface ProfileModel {
     <form class="demo-settings" novalidate (submit)="$event.preventDefault(); save()">
       <lc-app-page columns="equal" contentMaxWidth="1120px">
         <lc-page-header [noPaddingX]="true" [title]="t().settings.title" [subtitle]="t().settings.lead" />
-        <lc-field-group [label]="t().settings.current" [value]="me.name + ' · ' + me.email" icon="users" />
+        <lc-description-list [items]="[{ term: t().settings.current, value: me.name + ' · ' + me.email, icon: 'users' }]" />
 
         <div page-column class="demo-block" aria-labelledby="look-title">
           <h2 id="look-title" class="demo-h2">{{ t().settings.look }}</h2>

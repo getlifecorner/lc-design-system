@@ -70,7 +70,7 @@ const EXPECT_IN_HTML = {
   'projects/halmgrund-green-roof/index.html': [/<lc-tabs\b/, /<lc-chat\b/, /<lc-pipeline\b/, /btn-hit-touch/],
   'settings/index.html': [/<lc-switch\b/, /<form\b/],
   'components/index.html': [/<lc-code-block\b/, /docs\/components-button--docs/],
-  'not-found/index.html': [/<lc-error-display\b/],
+  'not-found/index.html': [/<lc-empty-state\b/],
 };
 
 const has = (source, selector) =>

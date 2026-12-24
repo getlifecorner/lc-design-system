@@ -9,6 +9,7 @@ import { ChatComponent, type ChatMessage, type ChatSendEvent } from '@lifecorner
 import { ChoicePromptComponent, type ChoicePromptDecision, type ChoicePromptOption } from '@lifecorner/angular-ui-kit/choice-prompt';
 import { CopyFieldComponent } from '@lifecorner/angular-ui-kit/copy-field';
 import { DependencyViewerComponent, type DependencyNode } from '@lifecorner/angular-ui-kit/dependency-viewer';
+import { BarListComponent, type BarListItem } from '@lifecorner/angular-ui-kit/bar-list';
 import { DescriptionListComponent, type DescriptionListItem } from '@lifecorner/angular-ui-kit/description-list';
 import { DiffViewerComponent } from '@lifecorner/angular-ui-kit/diff-viewer';
 import { DocumentViewerComponent } from '@lifecorner/angular-ui-kit/document-viewer';
@@ -24,7 +25,6 @@ import { PageHeaderComponent } from '@lifecorner/angular-ui-kit/page-header';
 import { PageLayoutComponent } from '@lifecorner/angular-ui-kit/page-layout';
 import { PipelineComponent, type PipelineStatus, type PipelineStep } from '@lifecorner/angular-ui-kit/pipeline';
 import { SplitPaneComponent } from '@lifecorner/angular-ui-kit/split-pane';
-import { StageListComponent, type StageItem } from '@lifecorner/angular-ui-kit/stage-list';
 import { StepsComponent, type StepsItem } from '@lifecorner/angular-ui-kit/steps';
 import { TabComponent, TabsComponent } from '@lifecorner/angular-ui-kit/tabs';
 import { TimelineComponent, type TimelineItem } from '@lifecorner/angular-ui-kit/timeline';
@@ -85,7 +85,7 @@ const PHASES: Readonly<Record<ProjectStatus, readonly PipelineStatus[]>> = {
     PageLayoutComponent,
     PipelineComponent,
     SplitPaneComponent,
-    StageListComponent,
+    BarListComponent,
     StepsComponent,
     TabComponent,
     TabsComponent,
@@ -119,7 +119,7 @@ const PHASES: Readonly<Record<ProjectStatus, readonly PipelineStatus[]>> = {
               <lc-steps [steps]="howItRuns()" [headingLevel]="3" />
               <section aria-labelledby="stages-title">
                 <h2 id="stages-title" class="demo-h2">{{ t().detail.stages }}</h2>
-                <lc-stage-list [stages]="stages()" />
+                <lc-bar-list ariaLabelledby="stages-title" [items]="stages()" />
               </section>
             </div>
             <lc-note [title]="t().detail.noteTitle" [detail]="t().detail.noteDetail" />
@@ -385,7 +385,7 @@ export class ProjectDetailPage {
     { label: this.t().detail.step3 },
   ]);
 
-  protected readonly stages = computed<StageItem[]>(() => {
+  protected readonly stages = computed<BarListItem[]>(() => {
     const hours = [12, 40, 8, 120, 6];
     return this.t().detail.phases.map((label, i) => ({ label, value: hours[i], id: `s${i}` }));
   });
