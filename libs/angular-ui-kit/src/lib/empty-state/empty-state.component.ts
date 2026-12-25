@@ -69,7 +69,7 @@ export class EmptyStateComponent {
   readonly size = input<EmptyStateSize>('md');
 
   /**
-    * Tabler icon name to display above the heading
+   * Tabler icon name to display above the heading
    */
   readonly icon = input<string>();
 

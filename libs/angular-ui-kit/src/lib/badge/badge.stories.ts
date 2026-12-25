@@ -10,8 +10,8 @@ const meta: Meta<BadgeComponent> = {
     docs: {
       description: {
         component: `
-The Badge component displays short status labels, counts, or tags.
-Use it for statuses, categories, notifications, and metadata.
+The Badge component displays a short, fixed fact or state on something: a status, a count or a category. It is not interactive.
+Use it for statuses, counts, notifications, and metadata. For a value the user can remove, pick or filter by, use \`lc-chip\`.
 
 **Key Features:**
 - 7 tones: neutral, primary, success, warning, danger, info, pending

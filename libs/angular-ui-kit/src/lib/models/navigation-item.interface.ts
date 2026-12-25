@@ -72,7 +72,7 @@ export interface NavigationItem extends ItemRowState {
 
   /**
    * Optional action button displayed on the right side of the item.
-   * Emits `itemAction` when clicked (e.g. to open a modal or context menu).
+   * Emits `itemActionClick` when clicked (e.g. to open a modal or context menu).
    */
   action?: {
     /** Icon name from lc-icons library (e.g., 'plus', 'ellipsis-horizontal') */

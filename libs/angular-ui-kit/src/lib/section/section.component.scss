@@ -29,10 +29,6 @@
   }
 }
 
-:host(.section-no-padding-y) {
-  padding-block: 0;
-}
-
 // ── Backgrounds ───────────────────────────────────────────────────────────
 :host(.section-bg-none)     { background-color: transparent; }
 :host(.section-bg-sunken)   { background-color: var(--lc-sunken); }

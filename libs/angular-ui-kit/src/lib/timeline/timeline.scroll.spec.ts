@@ -56,12 +56,12 @@ describe('lc-timeline horizontal overflow (3.46)', () => {
     globalThis.ResizeObserver = original;
   });
 
-  function render(inputs: Partial<{ orientation: TimelineOrientation; selectable: boolean; scrollLabel: string; items: TimelineItem[] }> = {}) {
+  function render(inputs: Partial<{ orientation: TimelineOrientation; selectable: boolean; regionLabel: string; items: TimelineItem[] }> = {}) {
     fixture = TestBed.createComponent(TimelineComponent);
     fixture.componentRef.setInput('items', inputs.items ?? items);
     fixture.componentRef.setInput('orientation', inputs.orientation ?? 'horizontal');
     if (inputs.selectable !== undefined) fixture.componentRef.setInput('selectable', inputs.selectable);
-    if (inputs.scrollLabel !== undefined) fixture.componentRef.setInput('scrollLabel', inputs.scrollLabel);
+    if (inputs.regionLabel !== undefined) fixture.componentRef.setInput('regionLabel', inputs.regionLabel);
     fixture.detectChanges();
     const list = (fixture.nativeElement as HTMLElement).querySelector('ol') as HTMLOListElement;
     Object.defineProperty(list, 'scrollWidth', { configurable: true, get: () => size.scroll });
@@ -105,19 +105,19 @@ describe('lc-timeline horizontal overflow (3.46)', () => {
   });
 
   it('a German name, and an empty one omits the name but keeps the tab stop', () => {
-    const list = render({ scrollLabel: 'Zeitleiste' });
+    const list = render({ regionLabel: 'Zeitleiste' });
     resize(512, 328);
     expect(list.getAttribute('aria-label')).toBe('Zeitleiste');
-    fixture.componentRef.setInput('scrollLabel', '');
+    fixture.componentRef.setInput('regionLabel', '');
     fixture.detectChanges();
     expect(list.hasAttribute('aria-label')).toBe(false);
     expect(list.getAttribute('tabindex')).toBe('0');
   });
 
   it('the input is documented with its default', () => {
-    expect(TestBed.createComponent(TimelineComponent).componentInstance.scrollLabel()).toBe('Timeline');
+    expect(TestBed.createComponent(TimelineComponent).componentInstance.regionLabel()).toBe('Timeline');
     const source = readFileSync(resolve(__dirname, 'timeline.component.ts'), 'utf8');
-    const jsdoc = /\/\*\*((?:(?!\*\/)[^])*)\*\/\s*readonly scrollLabel = input<string>\('Timeline'\);/.exec(source)?.[1] ?? '';
+    const jsdoc = /\/\*\*((?:(?!\*\/)[^])*)\*\/\s*readonly regionLabel = input<string>\('Timeline'\);/.exec(source)?.[1] ?? '';
     expect(jsdoc).toMatch(/@default 'Timeline'\s*$/);
   });
 

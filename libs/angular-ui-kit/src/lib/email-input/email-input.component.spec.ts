@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EmailInputComponent } from './email-input.component';
 
 @Component({
@@ -98,6 +98,44 @@ describe('EmailInputComponent', () => {
     });
   });
 
+  describe('Address rules of Validators.email (since 4.0)', () => {
+    const angularRule = (value: string) => Validators.email(new FormControl(value)) === null;
+
+    // Accepted and refused by Angular's rule; the component must agree on each.
+    const cases: Array<[string, boolean]> = [
+      ['user@example.com', true],
+      ['first.last@example.co.uk', true],
+      ['o\'neil+tag@sub-domain.example.org', true],
+      ['a@b.co', true],
+      ['a' + '@' + 'b'.repeat(63) + '.de', true],
+      ['a..b@example.com', false],
+      ['.a@example.com', false],
+      ['a.@example.com', false],
+      ['a' + 'b'.repeat(64) + '@example.com', false],
+      ['a@' + 'b'.repeat(64) + '.de', false],
+      ['a@-example.com', false],
+      ['a@example', true],
+      ['a'.repeat(64) + '@example.com', true],
+      ['user @example.com', false],
+      ['user@@example.com', false],
+    ];
+
+    it.each(cases)('%s is %s, as in Validators.email', (address, accepted) => {
+      expect(angularRule(address)).toBe(accepted);
+      component.value.set(address);
+      component.validate();
+      fixture.detectChanges();
+      expect(component['isValid']()).toBe(accepted);
+    });
+
+    it('agrees with Validators.email on every case', () => {
+      for (const [address] of cases) {
+        component.value.set(address);
+        expect(component['isValid']()).toBe(angularRule(address));
+      }
+    });
+  });
+
   describe('Value model and touch (since 4.0: no value accessor)', () => {
     it('should show the value model', () => {
       component.value.set('test@example.com');
@@ -161,12 +199,8 @@ describe('EmailInputComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should emit blurred event', () => {
-      const spy = jest.fn();
-      component.blurred.subscribe(spy);
-
-      component['onBlur']();
-      expect(spy).toHaveBeenCalled();
+    it('has no blurred event: leaving the field emits touch only (since 4.0)', () => {
+      expect('blurred' in component).toBe(false);
     });
 
     it('should emit enterPress event', () => {

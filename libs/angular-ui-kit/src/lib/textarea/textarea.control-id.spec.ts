@@ -29,7 +29,7 @@ describe('TextareaComponent: controlId, asterisk, announceError', () => {
 
   describe('AC-1: controlId', () => {
     it('is the id of the textarea, the label for, the error and aria-describedby', () => {
-      fixture = render({ label: 'Nachricht', controlId: 'contact-message', error: true, errorMessage: 'Zu kurz' });
+      fixture = render({ label: 'Nachricht', controlId: 'contact-message', error: 'Zu kurz' });
       expect(textarea().id).toBe('contact-message');
       expect(label().htmlFor).toBe('contact-message');
       expect(error()?.id).toBe('contact-message-error');
@@ -85,13 +85,13 @@ describe('TextareaComponent: controlId, asterisk, announceError', () => {
 
   describe('AC-8: announceError', () => {
     it('keeps role="alert" by default', () => {
-      fixture = render({ label: 'Nachricht', error: true, errorMessage: 'Zu kurz' });
+      fixture = render({ label: 'Nachricht', error: 'Zu kurz' });
       expect(error()?.getAttribute('role')).toBe('alert');
       expect(root().querySelectorAll('[role="alert"]')).toHaveLength(1);
     });
 
     it('false drops only the role: id, aria-describedby and aria-invalid stay', () => {
-      fixture = render({ label: 'Nachricht', controlId: 'contact-message', error: true, errorMessage: 'Zu kurz', announceError: false });
+      fixture = render({ label: 'Nachricht', controlId: 'contact-message', error: 'Zu kurz', announceError: false });
       expect(error()?.hasAttribute('role')).toBe(false);
       expect(error()?.textContent).toBe('Zu kurz');
       expect(error()?.id).toBe('contact-message-error');

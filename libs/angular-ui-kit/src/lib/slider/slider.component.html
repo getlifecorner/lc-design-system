@@ -19,6 +19,7 @@
       [value]="shownValue()"
       [disabled]="disabled()"
       [style.--fill-percent]="fillPercentage() + '%'"
+      [attr.aria-label]="label() ? null : ariaLabel() || null"
       [attr.aria-invalid]="formError().shown ? true : null"
       [attr.aria-describedby]="formError().message ? errorId : null"
       (input)="onInput($event)"

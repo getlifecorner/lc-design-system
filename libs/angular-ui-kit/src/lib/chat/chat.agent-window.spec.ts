@@ -54,7 +54,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
   describe('defaults', () => {
     it('are false, the English stop name, sm and 0.8', () => {
       const chat = fixture.componentInstance;
-      expect([chat.stoppable(), chat.stopLabel(), chat.actionSize(), chat.characterCountFrom()]).toEqual([false, 'Stop response', 'sm', 0.8]);
+      expect([chat.stoppable(), chat.stopAriaLabel(), chat.actionSize(), chat.characterCountFrom()]).toEqual([false, 'Stop response', 'sm', 0.8]);
     });
 
     it('without stoppable, streaming keeps the send button: Enter still sends (as 3.60.1)', () => {
@@ -73,7 +73,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
   });
 
   describe('stoppable (AC-12)', () => {
-    beforeEach(() => set({ stoppable: true, stopLabel: 'Antwort stoppen' }));
+    beforeEach(() => set({ stoppable: true, stopAriaLabel: 'Antwort stoppen' }));
 
     it('replaces the send button in place while streaming: same element, stop name, enabled with an empty field', () => {
       const before = button();
@@ -238,7 +238,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
   });
 
   it('axe: no violations in stop mode with a counter', async () => {
-    set({ stoppable: true, streaming: true, stopLabel: 'Antwort stoppen', maxLength: 4000, characterCountFrom: 0 });
+    set({ stoppable: true, streaming: true, stopAriaLabel: 'Antwort stoppen', maxLength: 4000, characterCountFrom: 0 });
     expect(violations(await audit(el()))).toEqual([]);
   });
 });

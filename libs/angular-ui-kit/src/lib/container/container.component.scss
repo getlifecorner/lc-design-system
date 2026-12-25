@@ -57,6 +57,18 @@
   padding-inline: 0;
 }
 
-:host(.container--padding-y) {
+:host(.container-spacing-sm) {
+  padding-block: var(--lc-card-padding);
+}
+
+:host(.container-spacing-md) {
   padding-block: var(--lc-card-padding-lg);
+}
+
+:host(.container-spacing-lg) {
+  padding-block: var(--lc-card-padding-xl);
+}
+
+:host(.container-spacing-xl) {
+  padding-block: calc(var(--lc-card-padding-xl) * 1.5);
 }

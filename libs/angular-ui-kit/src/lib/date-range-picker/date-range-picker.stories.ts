@@ -36,6 +36,7 @@ Date range picker with a calendar dropdown for selecting start and end dates.
   },
   argTypes: {
     label: { control: 'text', description: 'Label displayed above the input' },
+    ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins. A screen reader reads the name and then the chosen range', table: { defaultValue: { summary: 'undefined' } } },
     placeholder: { control: 'text', description: 'Placeholder when no range is selected' },
     disabled: { control: 'boolean', description: 'Disable the picker' },
     minDate: { control: 'date', description: 'Earliest selectable date' },
@@ -166,10 +167,11 @@ export const LabelsDe: Story = {
 
 export const NoLabel: Story = {
   parameters: {
-    docs: { description: { story: 'Picker without a label, using only the placeholder for guidance.' } },
+    docs: { description: { story: 'Without a visible label, for example in a toolbar: the placeholder guides the eye, and `ariaLabel` names the field for a screen reader (since 4.0).' } },
   },
   args: {
     placeholder: 'Pick dates…',
+    ariaLabel: 'Travel period',
   },
 };
 

@@ -14,7 +14,8 @@ const meta: Meta<PasswordInputComponent> = {
   },
   argTypes: {
     strengthChange: { action: 'strengthChange', description: 'Emitted when the password strength level changes' },
-    label: { description: 'Label text above the input' },
+    label: { control: 'text', description: "Label above the input; `''` shows none (since 4.0), name the field with `ariaLabel` then", table: { defaultValue: { summary: 'Password' } } },
+    ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
     placeholder: { description: 'Placeholder text' },
     showStrengthMeter: { description: 'Shows a colored bar indicating password strength' },
     showRequirements: { description: 'Shows a checklist of password requirements' },

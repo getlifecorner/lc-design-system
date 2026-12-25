@@ -18,7 +18,13 @@ const meta: Meta<DependencyViewerComponent> = {
     },
     layout: { control: 'radio', options: ['tree', 'layered'] },
     direction: { control: 'radio', options: ['horizontal', 'vertical'] },
-    fitMode: { control: 'radio', options: [null, 'none', 'contain', 'fit-width'] },
+    fitMode: {
+      control: 'radio',
+      options: [null, 'none', 'contain', 'fit-width'],
+      description:
+        'How the graph is scaled into the frame: `none` keeps the natural size, `contain` fits all of it and re-fits on resize (a big graph shrinks, a small one keeps its size), `fit-width` fits the width and lets the page scroll.',
+      table: { defaultValue: { summary: 'null (none)' } },
+    },
     minNodeSize: { control: { type: 'number', min: 20, max: 240, step: 10 } },
     regionLabel: {
       control: 'text',
@@ -30,7 +36,6 @@ const meta: Meta<DependencyViewerComponent> = {
     showEdgeLabels: { control: 'boolean' },
     height: { control: 'text' },
     edgeWidth: { control: { type: 'number', min: 0.5, max: 4, step: 0.5 } },
-    autoFit: { control: 'boolean' },
     interactive: { control: 'boolean' },
   },
   parameters: {
@@ -40,7 +45,7 @@ const meta: Meta<DependencyViewerComponent> = {
           'Dependency viewer for visualizing hierarchical and cross-cutting relationships. ' +
           'Supports horizontal/vertical layout, bidirectional dependencies, relationship types ' +
           '(blocks, references, requires, extends, implements, uses), edge labels, pan & zoom, ' +
-          'collapsible sub-trees, and an interactive detail panel. Set `autoFit` to scale the ' +
+          'collapsible sub-trees, and an interactive detail panel. Set `fitMode="contain"` to scale the ' +
           'whole graph into the frame, and `interactive: false` to turn it into a static ' +
           'overview that is still click-through.\n\n' +
           'Two layouts: `tree` (default) places nodes by their depth in the `children` nesting, ' +
@@ -429,18 +434,18 @@ const broadTree: DependencyNode = {
   ],
 };
 
-export const AutoFit: Story = {
+export const FitContain: Story = {
   args: {
     root: broadTree,
     direction: 'horizontal',
-    autoFit: true,
+    fitMode: 'contain',
     height: '360px',
   },
   parameters: {
     docs: {
       description: {
         story:
-          '`autoFit` scales and centres the graph so all of it fits the frame, and re-fits on ' +
+          '`fitMode="contain"` scales and centres the graph so all of it fits the frame, and re-fits on ' +
           'container resize (drag the preview wider) and whenever the graph changes shape. It ' +
           'only ever shrinks — a small graph keeps its natural size rather than ballooning to ' +
           'fill the frame. Pan and zoom still work on top of the fit; add `interactive: false` ' +
@@ -474,7 +479,7 @@ export const NodeStatuses: Story = {
   args: {
     root: toneTree,
     direction: 'horizontal',
-    autoFit: true,
+    fitMode: 'contain',
     height: '360px',
   },
   parameters: {
@@ -495,11 +500,11 @@ export const NodeStatuses: Story = {
   },
 };
 
-export const AutoFitVertical: Story = {
+export const FitContainVertical: Story = {
   args: {
     root: broadTree,
     direction: 'vertical',
-    autoFit: true,
+    fitMode: 'contain',
     height: '400px',
   },
 };
@@ -508,7 +513,7 @@ export const StaticOverview: Story = {
   args: {
     root: broadTree,
     direction: 'horizontal',
-    autoFit: true,
+    fitMode: 'contain',
     interactive: false,
     height: '360px',
   },
@@ -516,7 +521,7 @@ export const StaticOverview: Story = {
     docs: {
       description: {
         story:
-          '`autoFit` plus `interactive: false` — the everything-at-a-glance configuration. ' +
+          '`fitMode="contain"` plus `interactive: false` — the everything-at-a-glance configuration. ' +
           'Drag-pan, wheel-zoom and the toolbar zoom buttons are gone, and the canvas no longer ' +
           'shows a grab cursor. Content interaction is untouched: nodes still select (watch ' +
           '`nodeSelect` in the Actions tab), collapse toggles still work, and the wheel is not ' +
@@ -526,7 +531,7 @@ export const StaticOverview: Story = {
   },
 };
 
-export const StaticWithoutAutoFit: Story = {
+export const StaticWithoutFit: Story = {
   args: {
     root: simpleTree,
     direction: 'horizontal',
@@ -781,7 +786,7 @@ export const PhoneWidth: Story = {
           'Since 3.27: the phone recipe, `fitMode="fit-width"` with `minNodeSize` 200 (and ' +
           '`direction="vertical"` for a process). At 360 px the frame can\'t hold the widest layer at ' +
           'that size, so the fit stops there (223 px nodes drawn 200 px wide, scale 0.90: labels 10.8 px, ' +
-          'borders 1.35 px; `autoFit` alone drew 5.7 px labels and 0.7 px borders), pins the graph to ' +
+          'borders 1.35 px; `fitMode="contain"` alone drew 5.7 px labels and 0.7 px borders), pins the graph to ' +
           'the start and lets the canvas scroll sideways: touch, Shift + wheel, or the arrow keys once ' +
           'it is focused. While it scrolls, the canvas is a tab stop after the toolbar, a ' +
           '`role="region"` named by `regionLabel`, with a 2 px inset ring. From 1024 px the same graph ' +

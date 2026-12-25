@@ -75,25 +75,25 @@ export class FilterBarComponent {
   /** Filter configurations */
   filters = input.required<readonly FilterConfig[]>();
 
-    /**
+  /**
    * Current filter values (two-way bindable).
    * @default {}
    */
   values = input<FilterValues>({});
 
-    /**
+  /**
    * Size variant of the controls.
    * @default 'md'
    */
   size = input<'sm' | 'md'>('md');
 
-    /**
+  /**
    * Placeholder of select filters without their own `placeholder`.
    * @default 'Select an option'
    */
   selectPlaceholder = input('Select an option');
 
-    /**
+  /**
    * Placeholder of search filters without their own `placeholder`.
    * @default 'Search...'
    */
@@ -103,13 +103,13 @@ export class FilterBarComponent {
    * Name of the button that empties a select filter (since 4.0).
    * @default 'Clear selection'
    */
-  selectClearLabel = input('Clear selection');
+  selectClearAriaLabel = input('Clear selection');
 
   /**
    * Name of the button that empties a search filter (since 4.0).
    * @default 'Clear search'
    */
-  searchClearLabel = input('Clear search');
+  searchClearAriaLabel = input('Clear search');
 
   /** Emitted when any filter value changes */
   valuesChange = output<FilterValues>();

@@ -101,16 +101,6 @@ const VALUE_PER_TICK_FONT = 1.38;
 /** The most room a horizontal chart gives its category labels, as a share of its width. */
 const MAX_LABEL_SHARE = 0.4;
 
-@Component({
-  selector: 'lc-bar-chart',
-  standalone: true,
-  templateUrl: './bar-chart.component.html',
-  styleUrls: ['./bar-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[style.max-width.px]': 'width()',
-  },
-})
 /**
  * Bar chart component for comparing categorical data.
  *
@@ -129,6 +119,16 @@ const MAX_LABEL_SHARE = 0.4;
  * <lc-bar-chart [data]="items" orientation="vertical" [showValues]="true" />
  * ```
  */
+@Component({
+  selector: 'lc-bar-chart',
+  standalone: true,
+  templateUrl: './bar-chart.component.html',
+  styleUrls: ['./bar-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.max-width.px]': 'width()',
+  },
+})
 export class BarChartComponent {
   private readonly _el = inject(ElementRef);
   private readonly _destroyRef = inject(DestroyRef);
@@ -257,11 +257,11 @@ export class BarChartComponent {
   chartLabel = input<string>('Bar chart');
 
   /**
-   * Words for a chart without data in the generated name ("Bar chart: no data"),
+   * Words for a chart without data in the generated name ("Bar chart: No data"),
    * since 3.65; German „keine Daten“.
-   * @default 'no data'
+   * @default 'No data'
    */
-  emptyMessage = input<string>('no data');
+  emptyMessage = input<string>('No data');
 
   /**
    * Name of a bar without a `label` in the generated name, since 3.65; `{n}` is
@@ -271,15 +271,16 @@ export class BarChartComponent {
   unnamedBarLabel = input<string>('Bar {n}');
 
   /**
-   * Word for an item's `target` in the generated name ("March 45, target 50"),
-   * since 3.65; German „Plan“ or „Ziel“.
-   * @default 'target'
+   * Word for the targets: the legend text of the ticks, and the word before a
+   * target in the generated name ("March 45, Target 50"). Since 4.0 one input
+   * for both; German „Plan“ or „Ziel“.
+   * @default 'Target'
    */
-  targetLabel = input<string>('target');
+  targetLabel = input<string>('Target');
 
   /**
    * Words for a bar with `noValue` in the generated name ("November no value,
-   * target 58"), since 3.65; German „kein Wert“.
+   * Target 58"), since 3.65; German „kein Wert“.
    * @default 'no value'
    */
   noValueLabel = input<string>('no value');
@@ -297,12 +298,6 @@ export class BarChartComponent {
    * @default 'Value'
    */
   valueLegend = input<string>('Value');
-
-  /**
-   * Legend text for the ticks (since 3.65); German „Plan“.
-   * @default 'Target'
-   */
-  targetLegend = input<string>('Target');
 
   // Layout constants
   private readonly PADDING_LEFT = 40;

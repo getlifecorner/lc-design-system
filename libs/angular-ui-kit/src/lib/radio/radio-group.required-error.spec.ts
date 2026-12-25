@@ -42,10 +42,10 @@ describe('lc-radio-group required marker and error placement', () => {
     expect(computedName(el, el.querySelector('fieldset') as Element).replace(/\s+/g, ' ').trim()).toBe('Sprache Pflichtfeld');
   });
 
-  it('puts the error after the options, the help text stays under the legend', () => {
+  it('puts the error after the options; it replaces the help text (since 4.0)', () => {
     const el = render((h) => h.error.set('Bitte eine Sprache wählen.'));
     const children = Array.from((el.querySelector('fieldset') as HTMLElement).children).map((c) => c.className.split(' ')[0]);
-    expect(children).toEqual(['lc-radio-group__legend', 'lc-radio-group__help', 'lc-radio-group__options', 'lc-radio-group__error']);
+    expect(children).toEqual(['lc-radio-group__legend', 'lc-radio-group__options', 'lc-radio-group__error']);
     expect(el.querySelector('.lc-radio-group__error')?.getAttribute('role')).toBe('alert');
   });
 

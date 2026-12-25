@@ -58,7 +58,7 @@ describe('SelectComponent', () => {
     });
 
     it('should not have error state by default', () => {
-      expect(component.error()).toBe(false);
+      expect(component.error()).toBeUndefined();
     });
 
     it('should not be required by default', () => {
@@ -161,7 +161,7 @@ describe('SelectComponent', () => {
     });
 
     it('should apply error state', () => {
-      setInput('error', true);
+      setInput('invalid', true);
       const select = fixture.nativeElement.querySelector('.lc-select');
       expect(select.classList.contains('lc-select--error')).toBe(true);
     });
@@ -293,11 +293,11 @@ describe('SelectComponent', () => {
     });
 
     it('should not select a disabled option', () => {
-      const selectionChange = jest.fn();
-      component.selectionChange.subscribe(selectionChange);
+      const valueChange = jest.fn();
+      component.value.subscribe(valueChange);
       component.selectOption({ value: '9', label: 'Nope', disabled: true });
       expect(component.value()).toBeNull();
-      expect(selectionChange).not.toHaveBeenCalled();
+      expect(valueChange).not.toHaveBeenCalled();
     });
 
     it('should check if option is selected', () => {
@@ -319,8 +319,8 @@ describe('SelectComponent', () => {
       // Regression: the checkbox stopped propagation, so the option's click
       // handler never ran — the box flipped visually but the value never changed.
       setInput('multiple', true);
-      const selectionChange = jest.fn();
-      component.selectionChange.subscribe(selectionChange);
+      const valueChange = jest.fn();
+      component.value.subscribe(valueChange);
 
       component.open();
       fixture.detectChanges();
@@ -331,15 +331,15 @@ describe('SelectComponent', () => {
       fixture.detectChanges();
 
       expect(component.value()).toEqual(['1']);
-      expect(selectionChange).toHaveBeenCalledTimes(1);
-      expect(selectionChange).toHaveBeenCalledWith(['1']);
+      expect(valueChange).toHaveBeenCalledTimes(1);
+      expect(valueChange).toHaveBeenCalledWith(['1']);
       expect(checkbox!.checked).toBe(true);
       expect(component.isOpen()).toBe(true);
     });
 
     it('should select on option click', () => {
-      const selectionChange = jest.fn();
-      component.selectionChange.subscribe(selectionChange);
+      const valueChange = jest.fn();
+      component.value.subscribe(valueChange);
 
       component.open();
       fixture.detectChanges();
@@ -349,7 +349,7 @@ describe('SelectComponent', () => {
       fixture.detectChanges();
 
       expect(component.value()).toBe('2');
-      expect(selectionChange).toHaveBeenCalledTimes(1);
+      expect(valueChange).toHaveBeenCalledTimes(1);
       expect(component.isOpen()).toBe(false);
     });
   });
@@ -424,7 +424,7 @@ describe('SelectComponent', () => {
     });
 
     it('should have aria-invalid when error', () => {
-      setInput('error', true);
+      setInput('error', 'Required');
       const select = fixture.nativeElement.querySelector('.lc-select');
       expect(select.getAttribute('aria-invalid')).toBe('true');
     });
@@ -438,8 +438,7 @@ describe('SelectComponent', () => {
       expect(helperId).toBeTruthy();
       expect(document.getElementById(helperId!)?.textContent).toContain('Pick one');
 
-      setInput('error', true);
-      setInput('errorMessage', 'Required');
+      setInput('error', 'Required');
       const errorId = select.getAttribute('aria-describedby');
       expect(errorId).not.toBe(helperId);
       expect(document.getElementById(errorId!)?.textContent).toContain('Required');
@@ -650,16 +649,14 @@ describe('SelectComponent', () => {
     });
 
     it('should display error message when in error state', () => {
-      setInput('error', true);
-      setInput('errorMessage', 'This is an error');
+      setInput('error', 'This is an error');
       const error = fixture.nativeElement.querySelector('.lc-select__error');
       expect(error?.textContent).toContain('This is an error');
     });
 
     it('should prioritize error message over helper text', () => {
       setInput('helperText', 'This is helpful');
-      setInput('error', true);
-      setInput('errorMessage', 'This is an error');
+      setInput('error', 'This is an error');
 
       const error = fixture.nativeElement.querySelector('.lc-select__error');
       const helper = fixture.nativeElement.querySelector('.lc-select__helper');

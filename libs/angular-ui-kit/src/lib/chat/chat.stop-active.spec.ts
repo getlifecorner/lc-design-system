@@ -53,7 +53,7 @@ describe('lc-chat stopActive (3.63)', () => {
   });
 
   it('with stoppable the send button is the stop button, without dots, cursor or badge (AC-26)', () => {
-    set({ stoppable: true, stopActive: true, stopLabel: 'Antwort stoppen' });
+    set({ stoppable: true, stopActive: true, stopAriaLabel: 'Antwort stoppen' });
     expect(button().classList.contains('lc-chat__send-btn--stop')).toBe(true);
     expect(button().getAttribute('aria-label')).toBe('Antwort stoppen');
     expect(button().disabled).toBe(false);
@@ -118,7 +118,7 @@ describe('lc-chat stopActive (3.63)', () => {
   });
 
   it('axe: no violations with stopActive and disabled', async () => {
-    set({ stoppable: true, stopActive: true, disabled: true, stopLabel: 'Antwort stoppen' });
+    set({ stoppable: true, stopActive: true, disabled: true, stopAriaLabel: 'Antwort stoppen' });
     expect(violations(await audit(el()))).toEqual([]);
   });
 });

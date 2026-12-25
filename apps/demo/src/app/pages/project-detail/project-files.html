@@ -1,6 +1,6 @@
 <div class="demo-grid">
   <lc-card class="demo-span-12" variant="outlined" padding="none">
-    <lc-split-pane class="files" [initialSize]="320" [minSize]="240" [maxSize]="480" [stackBelow]="640" [separatorLabel]="t().files">
+    <lc-split-pane class="files" [initialSize]="320" [minSize]="240" [maxSize]="480" [stackBelow]="640" [separatorAriaLabel]="t().files">
       <div slot="start" class="tree">
         <h2 class="demo-pane-title">{{ t().files }}</h2>
         <lc-tree-view
@@ -18,8 +18,7 @@
           [hint]="t().uploadHint"
           [locale]="lang.locale()"
           [removeFileAriaLabel]="kit().upload.remove"
-          [typeRejectedLabel]="kit().upload.typeRejected"
-          [sizeRejectedLabel]="kit().upload.sizeRejected"
+          [rejectionLabels]="{ type: kit().upload.typeRejected, size: kit().upload.sizeRejected }"
           (filesSelect)="add($event)"
         />
         <p class="demo-muted demo-small note">{{ t().uploadNote }}</p>

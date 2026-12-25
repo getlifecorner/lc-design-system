@@ -421,8 +421,8 @@ describe('SidenavComponent', () => {
   });
 
   describe('Item Actions', () => {
-    it('should emit itemAction when handleItemAction is called', () => {
-      const actionSpy = jest.spyOn(component.itemAction, 'emit');
+    it('should emit itemActionClick once when handleItemAction is called', () => {
+      const actionSpy = jest.spyOn(component.itemActionClick, 'emit');
       const item = { id: '1', icon: 'folder', label: 'Test', route: '/test', displayOrder: 1, action: { icon: 'plus' } };
       const event = new MouseEvent('click');
       jest.spyOn(event, 'stopPropagation');
@@ -430,7 +430,8 @@ describe('SidenavComponent', () => {
       component.handleItemAction(event, item);
 
       expect(event.stopPropagation).toHaveBeenCalled();
-      expect(actionSpy).toHaveBeenCalledWith(item);
+      expect(actionSpy).toHaveBeenCalledTimes(1);
+      expect(actionSpy.mock.calls[0][0]).toMatchObject({ item });
     });
   });
 

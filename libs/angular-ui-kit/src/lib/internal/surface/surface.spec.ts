@@ -118,7 +118,7 @@ describe('the padding of a body and what takes it back', () => {
     expect(rule(card, '.card-padding-xs')).toContain('--_lc-surface-rows: min(var(--lc-card-padding-xs), var(--lc-space-2));');
     // The corners pass on to the part that ends in them, and `clip` lets a sticky bar in it reach the page.
     expect(rule(card, '.card__body')).toContain('border-radius: inherit;');
-    expect(rule(card, '.card-elevated')).toContain('overflow: clip;');
+    expect(rule(card, '.card-padding-none')).toContain('overflow: clip;');
   });
 
   it('drawer, dialog and popover name the padding of their body too', () => {

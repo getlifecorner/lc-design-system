@@ -79,10 +79,10 @@ const meta: Meta<EmailInputComponent> = {
     docs: {
       description: {
         component: `
-Email input component with built-in RFC 5322 validation.
+An address field that checks itself and brings its messages. Use \`lc-input type="email"\` when your form validates.
 
 **Key Features:**
-- RFC 5322 regex email format validation
+- The address rules of Angular's \`Validators.email\` (since 4.0): length limits and dot rules, so \`a..b@example.com\` is refused
 - Real-time validation feedback on input
 - Valid/invalid visual indicators
 - Size presets (xs, sm, md, lg)

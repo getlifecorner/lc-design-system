@@ -19,7 +19,7 @@ import type { BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { provideSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 
 /** Visual variant of `lc-card`. */
-export type CardVariant = 'elevated' | 'outlined' | 'flat' | 'raised' | 'dashed';
+export type CardVariant = 'outlined' | 'flat' | 'muted';
 
 /** Heading level of `lc-card`'s built-in title. */
 export type CardHeadingLevel = 2 | 3 | 4 | 5 | 6;
@@ -53,7 +53,7 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  * Card component for content grouping and visual hierarchy.
  *
  * Features:
- * - Variant styles (elevated, outlined, flat, raised, dashed)
+ * - Variant styles (outlined, flat, muted)
  * - Configurable padding (none, xs, sm, md, lg)
  * - Border radius options (none, sm, md, lg, xl, full)
  * - Optional title display, with an optional leading icon tile
@@ -79,7 +79,7 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  *
  * @example
  * ```html
- * <lc-card title="Card Title" variant="elevated" padding="md">
+ * <lc-card title="Card Title" variant="outlined" padding="md">
  *   <p>Card body content</p>
  * </lc-card>
  *
@@ -142,7 +142,6 @@ export class CardComponent {
   /**
    * Optional leading icon (Tabler icon name) rendered as a teal brand tile to
    * the left of the title. Only shown when `title` is set.
-   
    * @default undefined
    */
   icon = input<string | undefined>(undefined);
@@ -167,7 +166,6 @@ export class CardComponent {
    * Optional badge text/count shown next to the title (e.g. item count).
    * For a richer status badge (e.g. a leading status dot), project an
    * `lc-badge` into the `card-badge` slot instead — the slot takes precedence.
-   
    * @default undefined
    */
   badge = input<string | undefined>(undefined);
@@ -180,18 +178,14 @@ export class CardComponent {
 
   /**
    * Visual variant of the card
-   * - elevated: a hairline border on the flat surface, no shadow (default)
-   * - outlined: Border only (the hairline `--lc-hairline`, no shadow) — a
-   * content card on a tinted page, with `borderRadius="xl"`
-   * - flat: No shadow or border
-   * - raised: plain surface and hairline border, no shadow and no accent
-   * line — the sign-in card
-   * - dashed: the muted "coming soon" tile — `--lc-sunken` fill, no border (4.0), secondary ink, icons in
-   * `--lc-ink-3`. Never clickable: `clickable` is ignored;
-   *   `href` and `route` are ignored too
-   * @default 'elevated'
+   * - outlined: the surface with a hairline border (`--lc-hairline`) (default)
+   * - flat: no border
+   * - muted: the quiet "coming soon" tile: `--lc-sunken` ground, no border,
+   *   secondary ink, icons in `--lc-ink-3`. Never clickable: `clickable` is
+   *   ignored; `href` and `route` are ignored too
+   * @default 'outlined'
    */
-  variant = input<CardVariant>('elevated');
+  variant = input<CardVariant>('outlined');
 
   /**
    * Padding inside the card. Below 481 px viewport width the padding doesn't
@@ -242,7 +236,7 @@ export class CardComponent {
    * built-in `title` is an `<a href>` inside its heading, and the link covers
    * the whole card (click, Enter, middle click, "open in new tab", "copy
    * link"). No router needed; works in prerendered HTML. Wins over `route`.
-   * Ignored by `dashed`. On a link card `clickable` has no effect and
+   * Ignored by `muted`. On a link card `clickable` has no effect and
    * `cardClick` is not emitted.
    * @default undefined
    */
@@ -294,7 +288,7 @@ export class CardComponent {
    * chevron at the end of the head shows the state. `[card-header-action]`
    * stays a separate control beside it. Needs the built-in `title` (otherwise
    * ignored); wins over `clickable`, `href` and `route`, which are then
-   * ignored; ignored on `dashed`. Bind `[(expanded)]`.
+   * ignored; ignored on `muted`. Bind `[(expanded)]`.
    * @default false
    */
   collapsible = input<boolean>(false);
@@ -369,31 +363,31 @@ export class CardComponent {
 
   /**
    * Whether the card collapses (since 3.36): `collapsible` with a built-in
-   * title, except for the dashed tile.
+   * title, except for the muted tile.
    */
   protected readonly isCollapsible = computed(
-    () => this.collapsible() && !!this.title() && this.variant() !== 'dashed',
+    () => this.collapsible() && !!this.title() && this.variant() !== 'muted',
   );
 
   /**
    * How the card links (since 3.24): `href` wins over `route`; `''`/`null`
-   * routes are no link, and the dashed "coming soon" tile never links. A
+   * routes are no link, and the muted "coming soon" tile never links. A
    * collapsible card (since 3.36) never links.
    */
   protected readonly linkMode = computed<'href' | 'route' | null>(() => {
-    if (this.variant() === 'dashed' || this.isCollapsible()) return null;
+    if (this.variant() === 'muted' || this.isCollapsible()) return null;
     if (this.href()) return 'href';
     return hasRoute(this.route()) ? 'route' : null;
   });
 
   /**
-   * Whether the card acts as a button: `clickable`, except for the dashed
+   * Whether the card acts as a button: `clickable`, except for the muted
    * "coming soon" tile, which is never interactive, a link card, whose anchor
    * is the only interactive element, and a collapsible card (since 3.36), whose
    * toggle is.
    */
   protected isClickable = computed(
-    () => this.clickable() && this.variant() !== 'dashed' && !this.linkMode() && !this.isCollapsible(),
+    () => this.clickable() && this.variant() !== 'muted' && !this.linkMode() && !this.isCollapsible(),
   );
 
   /**
@@ -457,7 +451,7 @@ export class CardComponent {
   constructor() {
     if (isDevMode()) {
       effect(() => {
-        if (!this.collapsible() || this.variant() === 'dashed') return;
+        if (!this.collapsible() || this.variant() === 'muted') return;
         if (!this.title()) {
           console.warn('[lc-card] collapsible needs the built-in title: ignored');
         } else if (this.clickable() || this.href() || hasRoute(this.route())) {
@@ -507,8 +501,8 @@ export class CardComponent {
       classes.push('card-header-sm');
     }
 
-    // The dashed tile is never interactive, so it is never selected either.
-    if (this.selected() && this.variant() !== 'dashed') {
+    // The muted tile is never interactive, so it is never selected either.
+    if (this.selected() && this.variant() !== 'muted') {
       classes.push('card-selected');
     }
 

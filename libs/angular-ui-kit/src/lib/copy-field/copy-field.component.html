@@ -13,6 +13,7 @@
       autocomplete="off"
       [id]="inputId"
       [value]="value()"
+      [attr.aria-label]="label() ? null : ariaLabel() || null"
       [attr.aria-describedby]="helperText() ? helperId : null"
     />
     <button

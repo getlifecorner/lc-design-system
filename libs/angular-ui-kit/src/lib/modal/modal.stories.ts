@@ -11,7 +11,7 @@ const meta: Meta<ModalComponent> = {
       description: {
         component: `
 The Modal component displays content in a focused overlay dialog.
-Use it for confirmations, forms, and important user interactions that require attention.
+Use it for forms and other interactions that need the user's full attention. For a yes-or-no confirmation use \`lc-confirm-dialog\`, which is built for it.
 
 **Key Features:**
 - 5 sizes (sm, md, lg, xl, full)

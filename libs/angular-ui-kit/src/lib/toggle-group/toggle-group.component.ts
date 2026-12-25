@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   ElementRef,
   input,
-  output,
   computed,
   model,
   booleanAttribute,
@@ -60,13 +59,15 @@ export class ToggleGroupComponent {
   /** Available toggle options */
   options = input.required<readonly ToggleOption[]>();
 
-    /**
-   * Value of the selected option (two-way bindable); empty selects nothing.
+  /**
+   * Value of the selected option (two-way bindable; `[(value)]`). Empty selects
+   * nothing. `valueChange` is the only event for the selection (since 4.0): it
+   * fires when the selection changes, not on a click on the active option.
    * @default ''
    */
   value = model<string>('');
 
-    /**
+  /**
    * Height and text size of the options.
    * @default 'md'
    */
@@ -79,20 +80,17 @@ export class ToggleGroupComponent {
    */
   readonly fullWidth = input(false, { transform: booleanAttribute });
 
-    /**
+  /**
    * Accessible name of the radiogroup.
    * @default undefined
    */
   readonly ariaLabel = input<string>();
 
-    /**
+  /**
    * Id(s) of external element(s) that label the group (wins over `ariaLabel`).
    * @default undefined
    */
   readonly ariaLabelledBy = input<string>();
-
-  /** Emitted when selection changes */
-  selectionChange = output<string>();
 
   /** Computed size class */
   sizeClass = computed(() => `lc-toggle-group--${this.size()}`);
@@ -113,7 +111,6 @@ export class ToggleGroupComponent {
   select(option: ToggleOption): void {
     if (option.disabled) return;
     this.value.set(option.value);
-    this.selectionChange.emit(option.value);
   }
 
   /** Check if an option is active */

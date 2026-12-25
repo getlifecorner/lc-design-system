@@ -30,7 +30,6 @@ class SignalCheckboxHost {
       [disabled]="disabled()"
       helperText="Some help"
       [error]="error()"
-      errorMessage="Some error"
       (checkedChange)="onCheckedChange($event)"
     />
     <lc-checkbox label="Form" [formControl]="control" />
@@ -40,7 +39,7 @@ class HostComponent {
   readonly checked = signal(false);
   readonly indeterminate = signal(false);
   readonly disabled = signal(false);
-  readonly error = signal(false);
+  readonly error = signal<string | undefined>(undefined);
   readonly control = new FormControl(false);
   readonly changes: boolean[] = [];
 
@@ -206,24 +205,23 @@ describe('CheckboxComponent', () => {
 
   describe('Error State', () => {
     it('should not have error by default', () => {
-      expect(component.error()).toBe(false);
+      expect(component.error()).toBeUndefined();
     });
 
     it('should apply error state', () => {
-      fixture.componentRef.setInput('error', true);
+      fixture.componentRef.setInput('error', 'This field is required');
       fixture.detectChanges();
-      expect(component.error()).toBe(true);
+      expect(component.error()).toBe('This field is required');
     });
 
     it('should have error CSS class', () => {
-      fixture.componentRef.setInput('error', true);
+      fixture.componentRef.setInput('invalid', true);
       fixture.detectChanges();
       expect(labelElement.classList).toContain('checkbox-error');
     });
 
     it('should display error message', () => {
-      fixture.componentRef.setInput('error', true);
-      fixture.componentRef.setInput('errorMessage', 'This field is required');
+      fixture.componentRef.setInput('error', 'This field is required');
       fixture.detectChanges();
 
       const errorElement = fixture.debugElement.query(By.css('.checkbox-error-message'));
@@ -232,8 +230,7 @@ describe('CheckboxComponent', () => {
     });
 
     it('should not display error message when no error', () => {
-      fixture.componentRef.setInput('error', false);
-      fixture.componentRef.setInput('errorMessage', 'Error text');
+      fixture.componentRef.setInput('error', undefined);
       fixture.detectChanges();
 
       const errorElement = fixture.debugElement.query(By.css('.checkbox-error-message'));
@@ -326,7 +323,7 @@ describe('CheckboxComponent', () => {
     });
 
     it('should set aria-invalid when error', () => {
-      fixture.componentRef.setInput('error', true);
+      fixture.componentRef.setInput('invalid', true);
       fixture.detectChanges();
       expect(inputElement.getAttribute('aria-invalid')).toBe('true');
     });
@@ -507,8 +504,7 @@ describe('CheckboxComponent', () => {
 
     it('should link error message via aria-describedby and set aria-invalid', () => {
       fixture.componentRef.setInput('helperText', 'Some help');
-      fixture.componentRef.setInput('error', true);
-      fixture.componentRef.setInput('errorMessage', 'Nope');
+      fixture.componentRef.setInput('error', 'Nope');
       fixture.detectChanges();
       const err = fixture.nativeElement.querySelector('.checkbox-error-message');
       expect(err.id).toBe(`${component.controlId()}-error`);

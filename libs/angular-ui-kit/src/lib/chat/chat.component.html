@@ -233,7 +233,7 @@
           [class.lc-chat__send-btn--stop]="stopMode()"
           [disabled]="actionDisabled()"
           (click)="onActionClick()"
-          [attr.aria-label]="stopMode() ? stopLabel() : sendAriaLabel()"
+          [attr.aria-label]="stopMode() ? stopAriaLabel() : sendAriaLabel()"
           [attr.aria-describedby]="sendDisabled() && !stopMode() ? reasonId : null"
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">

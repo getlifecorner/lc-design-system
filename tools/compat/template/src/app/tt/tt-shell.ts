@@ -31,7 +31,7 @@ const pathOf = (url: string) => url.split(/[?#]/)[0] || '/';
                  subtitle="Unser Haushalt" brandAriaLabel="Produkt – Startseite" brandHref="/tt"
                  userMenuTrigger="avatar" userAvatarColor="member-1" userName="Johanna Apfelbaum"
                  userEmail="johanna@example.org" userMenuAriaLabel="Menü für Johanna Apfelbaum"
-                 profileLabel="Einstellungen" logoutLabel="Abmelden" menuSize="md"
+                 profileLabel="Einstellungen" logoutLabel="Abmelden"
                  [showThemeButton]="true" themeToDarkAriaLabel="Dunkel" themeToLightAriaLabel="Hell" />
       <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                   variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" [activeRoute]="activeRoute()" />

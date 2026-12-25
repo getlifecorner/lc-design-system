@@ -118,6 +118,26 @@ function splitAt(a: readonly string[], b: readonly string[], x: number, y: numbe
   return [...diffLines(a.slice(0, x), b.slice(0, y)), ...diffLines(a.slice(x), b.slice(y))];
 }
 
+/**
+ * Compares two texts line by line: added and removed lines are marked by a sign
+ * and a tint, side by side or in one column.
+ *
+ * For one text that is only read, take `lc-code-block`; for lines that stream,
+ * `lc-log-viewer`.
+ *
+ * Features:
+ * - Two columns with synchronized scrolling, or `mode="inline"`
+ * - Line numbers and a count of added and removed lines
+ * - `contextLines` folds the unchanged parts
+ * - Above `maxLines` per side a notice stands in place of the diff
+ * - Every scrolling part is a named region the keyboard can scroll
+ *
+ * @example
+ * ```html
+ * <lc-diff-viewer [oldText]="before()" [newText]="after()" oldLabel="Version 3" newLabel="Version 4" />
+ * <lc-diff-viewer mode="inline" [contextLines]="3" [oldText]="before()" [newText]="after()" />
+ * ```
+ */
 @Component({
   selector: 'lc-diff-viewer',
   standalone: true,

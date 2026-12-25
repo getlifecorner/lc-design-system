@@ -109,8 +109,19 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
    */
   readonly value = model<string>('');
 
-  /** Label text (displayed above the input) */
+  /**
+   * Label above the field; it also names the field. `''` shows none (since 4.0):
+   * name the field with `ariaLabel` then.
+   * @default 'Password'
+   */
   readonly label = input<string>('Password');
+
+  /**
+   * Accessible name of the field when no visible `label` names it (since 4.0);
+   * a `label` wins.
+   * @default undefined
+   */
+  readonly ariaLabel = input<string>();
 
   /** Placeholder text */
   readonly placeholder = input<string>('Enter password');
@@ -135,7 +146,7 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
   readonly requiredIndicator = input<boolean>(true);
 
   /** Error message to display (also sets aria-invalid) */
-  readonly error = input<string | undefined>(undefined);
+  readonly error = input<string>();
 
   /**
    * Marks the field invalid without a message (since 3.42): error border and

@@ -86,7 +86,7 @@ export class SummaryBandComponent {
    * technology, because `note` already says the share.
    * @default undefined
    */
-  readonly progressLabel = input<string>();
+  readonly progressAriaLabel = input<string>();
 
   /**
    * Up to four figures with a name each, as a description list.

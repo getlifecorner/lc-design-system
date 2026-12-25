@@ -94,6 +94,13 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
   readonly label = input('');
 
   /**
+   * Accessible name of the field when no visible `label` names it (since 4.0);
+   * a `label` wins. A screen reader reads the name and then the chosen range.
+   * @default undefined
+   */
+  readonly ariaLabel = input<string>();
+
+  /**
    * Text of the field while no range is chosen.
    * @default 'Select date range'
    */

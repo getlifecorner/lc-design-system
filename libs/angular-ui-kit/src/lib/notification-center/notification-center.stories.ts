@@ -15,15 +15,15 @@ const sampleNotifications: Notification[] = [
   },
   {
     id: '3', title: 'Emil Sandoval asks for a review', message: 'Plan the irrigation · Ostkai courtyard',
-    tone: 'info', priority: 'normal', timestamp: ago(45), read: false, category: 'Tasks', actionLabel: 'Review',
+    tone: 'info', priority: 'medium', timestamp: ago(45), read: false, category: 'Tasks', actionLabel: 'Review',
   },
   {
     id: '4', title: 'Talbrück reading garden completed', message: 'All tasks are done and the last invoice is paid.',
-    tone: 'success', priority: 'normal', timestamp: ago(240), read: true, category: 'Projects',
+    tone: 'success', priority: 'medium', timestamp: ago(240), read: true, category: 'Projects',
   },
   {
     id: '5', title: 'Maintenance contract ends soon', message: 'Give notice by 31 December, or it runs for another year.',
-    tone: 'warning', priority: 'normal', timestamp: ago(1440), read: true, category: 'Contracts',
+    tone: 'warning', priority: 'medium', timestamp: ago(1440), read: true, category: 'Contracts',
   },
   {
     id: '6', title: 'New request: Outdoor light flickers', message: 'Tannlicht Cinema · #2046',
@@ -42,11 +42,11 @@ const sampleNotificationsDe: Notification[] = [
   },
   {
     id: 'd3', title: 'Emil Sandoval bittet um Prüfung', message: 'Bewässerung planen · Innenhof Ostkai',
-    tone: 'info', priority: 'normal', timestamp: ago(45), read: false, category: 'Aufgaben', actionLabel: 'Prüfen',
+    tone: 'info', priority: 'medium', timestamp: ago(45), read: false, category: 'Aufgaben', actionLabel: 'Prüfen',
   },
   {
     id: 'd4', title: 'Lesegarten Talbrück abgeschlossen', message: 'Alle Aufgaben sind erledigt, die letzte Rechnung ist bezahlt.',
-    tone: 'success', priority: 'normal', timestamp: ago(240), read: true, category: 'Projekte',
+    tone: 'success', priority: 'medium', timestamp: ago(240), read: true, category: 'Projekte',
   },
   {
     id: 'd5', title: 'Neue Anfrage: Außenleuchte flackert', message: 'Tannlicht Lichtspiele · #2046',
@@ -57,9 +57,7 @@ const sampleNotificationsDe: Notification[] = [
 /** Every built-in text in German. */
 const de = {
   title: 'Benachrichtigungen',
-  highPriorityLabel: 'Hoch',
-  urgentPriorityLabel: 'Dringend',
-  lowPriorityLabel: 'Niedrig',
+  priorityLabels: { low: 'Niedrig', high: 'Hoch', urgent: 'Dringend' },
   markAllReadLabel: 'Alle als gelesen markieren',
   clearAllLabel: 'Alle löschen',
   searchPlaceholder: 'Benachrichtigungen durchsuchen…',
@@ -91,7 +89,7 @@ A list of notifications: as a card of its own, or inside a drawer or a popover.
 
 - The tile's colour says what a notification means (\`tone\`), its icon what it is about (\`icon\`, else the icon of the tone).
 - Unread rows have a dot on the tile and a semibold title; the count stands beside the heading.
-- Sorted by priority (urgent, high, normal, low), then by time. \`groupByCategory\` puts them under their categories.
+- Sorted by priority (urgent, high, medium, low), then by time. \`groupByCategory\` puts them under their categories.
 - Search over title, message and category, and a switch that filters by tone and shows how many there are.
 - Every row can be opened, can have an action of its own and can be removed; "Mark all read" and "Clear all" stand in the head.
 - The component keeps no state: your page answers the outputs with a new list.
@@ -113,9 +111,14 @@ A list of notifications: as a card of its own, or inside a drawer or a popover.
     showSearch: { control: 'boolean', description: 'The search field above the list (since 4.0)', table: { defaultValue: { summary: 'true' } } },
     showFilter: { control: 'boolean', description: 'The switch that filters by tone, with a count for each', table: { defaultValue: { summary: 'true' } } },
     showTimestamps: { control: 'boolean', description: 'How long ago, in the last line of a row', table: { defaultValue: { summary: 'true' } } },
-    showPriority: { control: 'boolean', description: 'A badge beside the title for every priority but `normal`', table: { defaultValue: { summary: 'false' } } },
+    showPriority: { control: 'boolean', description: 'A badge beside the title for every priority but `medium`', table: { defaultValue: { summary: 'false' } } },
     groupByCategory: { control: 'boolean', description: 'Rows under the names of their categories', table: { defaultValue: { summary: 'false' } } },
     emptyMessage: { control: 'text', description: 'Text of the empty list', table: { defaultValue: { summary: 'No notifications' } } },
+    priorityLabels: {
+      control: 'object',
+      description: 'The word on the badge of each priority (`showPriority`, since 4.0); `medium` has no badge. Translate it with the locale of the page',
+      table: { defaultValue: { summary: "{ low: 'Low', high: 'High', urgent: 'Urgent' }" } },
+    },
     searchAriaLabel: { control: 'text', description: 'Accessible name of the search field (since 3.64)', table: { defaultValue: { summary: 'Search' } } },
     unreadLabel: { control: 'text', description: 'What a screen reader says after the title of an unread row (since 4.0)', table: { defaultValue: { summary: 'Unread' } } },
     maxHeight: { control: 'text', description: 'Height from which the list scrolls (CSS value, `none` for no limit)', table: { defaultValue: { summary: '480px' } } },
@@ -162,7 +165,7 @@ export const InDrawer: Story = {
 
 export const WithPriority: Story = {
   parameters: {
-    docs: { description: { story: 'A badge beside the title names every priority but `normal`.' } },
+    docs: { description: { story: 'A badge beside the title names every priority but `medium`.' } },
   },
   args: {
     notifications: sampleNotifications,

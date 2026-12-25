@@ -62,7 +62,7 @@ describe('DatepickerComponent', () => {
     });
 
     it('should not have error state by default', () => {
-      expect(component.error()).toBe(false);
+      expect(component.error()).toBeUndefined();
     });
 
     it('should not be required by default', () => {
@@ -116,8 +116,8 @@ describe('DatepickerComponent', () => {
     });
 
     it('should select a date by clicking a day button in the overlay', () => {
-      const dateChange = jest.fn();
-      component.dateChange.subscribe(dateChange);
+      const valueChange = jest.fn();
+      component.value.subscribe(valueChange);
       component.currentMonth.set(0);
       component.currentYear.set(2024);
       component.open();
@@ -130,7 +130,7 @@ describe('DatepickerComponent', () => {
       fixture.detectChanges();
 
       expect(component.selectedDate()).toEqual(new Date(2024, 0, 15));
-      expect(dateChange).toHaveBeenCalledTimes(1);
+      expect(valueChange).toHaveBeenCalledTimes(1);
       expect(component.isOpen()).toBe(false);
       expect(inputEl().value).toBe('2024-01-15');
     });
@@ -252,7 +252,7 @@ describe('DatepickerComponent', () => {
     });
 
     it('should apply error state', () => {
-      setInput('error', true);
+      setInput('invalid', true);
       expect(inputEl().classList.contains('lc-datepicker--error')).toBe(true);
     });
 
@@ -361,7 +361,7 @@ describe('DatepickerComponent', () => {
 
     it('should register onChange callback', () => {
       const onChange = jest.fn();
-      component.dateChange.subscribe(onChange);
+      component.value.subscribe(onChange);
 
       const date = new Date(2024, 0, 15);
       component.selectDate(date);
@@ -395,7 +395,7 @@ describe('DatepickerComponent', () => {
       const control = new FormControl<Date | null>(null);
       let capturedValue: Date | null = null;
 
-      component.dateChange.subscribe((value) => {
+      component.value.subscribe((value) => {
         capturedValue = value;
         control.setValue(value);
       });
@@ -453,7 +453,7 @@ describe('DatepickerComponent', () => {
     });
 
     it('should have aria-invalid when error', () => {
-      setInput('error', true);
+      setInput('invalid', true);
       expect(inputEl().getAttribute('aria-invalid')).toBe('true');
     });
 
@@ -464,8 +464,7 @@ describe('DatepickerComponent', () => {
       const helperId = inputEl().getAttribute('aria-describedby')!;
       expect(document.getElementById(helperId)?.textContent).toContain('Pick a day');
 
-      setInput('error', true);
-      setInput('errorMessage', 'Required');
+      setInput('error', 'Required');
       const errorId = inputEl().getAttribute('aria-describedby')!;
       expect(errorId).not.toBe(helperId);
       expect(document.getElementById(errorId)?.textContent).toContain('Required');
@@ -555,7 +554,7 @@ describe('DatepickerComponent', () => {
 
     it('should select date on Enter', () => {
       const onChange = jest.fn();
-      component.dateChange.subscribe(onChange);
+      component.value.subscribe(onChange);
 
       const event = new KeyboardEvent('keydown', { key: 'Enter' });
       component.onKeyDown(event);
@@ -588,16 +587,14 @@ describe('DatepickerComponent', () => {
     });
 
     it('should display error message when in error state', () => {
-      setInput('error', true);
-      setInput('errorMessage', 'Invalid date');
+      setInput('error', 'Invalid date');
       const error = fixture.nativeElement.querySelector('.lc-datepicker__error');
       expect(error?.textContent).toContain('Invalid date');
     });
 
     it('should prioritize error message over helper text', () => {
       setInput('helperText', 'Select a date');
-      setInput('error', true);
-      setInput('errorMessage', 'Invalid date');
+      setInput('error', 'Invalid date');
 
       const error = fixture.nativeElement.querySelector('.lc-datepicker__error');
       const helper = fixture.nativeElement.querySelector('.lc-datepicker__helper');
@@ -639,16 +636,14 @@ describe('DatepickerComponent', () => {
 
   describe('Manual entry', () => {
     it('should commit a fully typed date and emit once', () => {
-      const dateChange = jest.fn();
-      const onChange = jest.fn();
-      component.dateChange.subscribe(dateChange);
-      component.dateChange.subscribe(onChange);
+      const valueChange = jest.fn();
+      component.value.subscribe(valueChange);
 
       type('2024-01-15');
 
       expect(component.selectedDate()).toEqual(new Date(2024, 0, 15));
-      expect(dateChange).toHaveBeenCalledTimes(1);
-      expect(onChange).toHaveBeenCalledWith(new Date(2024, 0, 15));
+      expect(valueChange).toHaveBeenCalledTimes(1);
+      expect(valueChange).toHaveBeenCalledWith(new Date(2024, 0, 15));
       expect(inputEl().value).toBe('2024-01-15');
       expect(component.currentMonth()).toBe(0);
       expect(component.currentYear()).toBe(2024);
@@ -657,13 +652,13 @@ describe('DatepickerComponent', () => {
     it('should keep partial input as text without committing a date', () => {
       // Regression: '2024-01-0' was parsed as new Date(2024, 0, 0) = 31 Dec 2023
       // and committed, and the [value] binding then overwrote the text mid-typing.
-      const dateChange = jest.fn();
-      component.dateChange.subscribe(dateChange);
+      const valueChange = jest.fn();
+      component.value.subscribe(valueChange);
 
       type('2024-01-0');
 
       expect(component.selectedDate()).toBeNull();
-      expect(dateChange).not.toHaveBeenCalled();
+      expect(valueChange).not.toHaveBeenCalled();
       expect(inputEl().value).toBe('2024-01-0');
       expect(component.inputValue()).toBe('2024-01-0');
     });
@@ -702,24 +697,24 @@ describe('DatepickerComponent', () => {
     });
 
     it('should clear the model when the text is emptied', () => {
-      const dateChange = jest.fn();
-      component.dateChange.subscribe(dateChange);
       component.value.set(new Date(2024, 0, 15));
+      const valueChange = jest.fn();
+      component.value.subscribe(valueChange);
 
       type('');
 
       expect(component.selectedDate()).toBeNull();
-      expect(dateChange).toHaveBeenCalledWith(null);
+      expect(valueChange.mock.calls).toEqual([[null]]);
     });
 
     it('should not re-emit when the typed text equals the current selection', () => {
-      const dateChange = jest.fn();
-      component.dateChange.subscribe(dateChange);
       component.value.set(new Date(2024, 0, 15));
+      const valueChange = jest.fn();
+      component.value.subscribe(valueChange);
 
       type('2024-01-15');
 
-      expect(dateChange).not.toHaveBeenCalled();
+      expect(valueChange).not.toHaveBeenCalled();
     });
   });
 

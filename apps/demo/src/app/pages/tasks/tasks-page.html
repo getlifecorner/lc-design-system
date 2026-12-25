@@ -9,8 +9,8 @@
       <lc-filter-bar
         [filters]="filters()"
         [values]="values()"
-        [selectClearLabel]="kit().select.clear"
-        [searchClearLabel]="kit().search.clear"
+        [selectClearAriaLabel]="kit().select.clear"
+        [searchClearAriaLabel]="kit().search.clear"
         (valuesChange)="values.set($event)"
       />
       <p slot="end" class="demo-muted demo-small" role="status">{{ shown() }}</p>
@@ -64,7 +64,7 @@
 </lc-app-page>
 
 <lc-drawer [open]="open()" [title]="lang.text(task().title)" [closeAriaLabel]="t().close" (closed)="open.set(false)">
-  <lc-toggle-group size="sm" [options]="states()" [ariaLabel]="t().status" [value]="task().status" (selectionChange)="setStatus($event)" />
+  <lc-toggle-group size="sm" [options]="states()" [ariaLabel]="t().status" [value]="task().status" (valueChange)="setStatus($event)" />
   <lc-list [items]="about()" [showDividers]="true" />
   <a class="to-project" lcButton variant="outline" [routerLink]="['/projects', task().project]">{{ t().toProject }}</a>
   @if (siblings().length) {

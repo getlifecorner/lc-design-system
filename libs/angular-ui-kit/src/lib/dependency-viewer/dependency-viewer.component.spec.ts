@@ -25,7 +25,6 @@ import {
     [hiddenRelations]="hiddenRelations()"
     [hiddenTypes]="hiddenTypes()"
     [anchorNodeId]="anchorNodeId()"
-    [autoFit]="autoFit()"
     [interactive]="interactive()"
   />`,
 })
@@ -53,7 +52,6 @@ class TestHost {
   hiddenRelations = signal<DependencyRelation[]>([]);
   hiddenTypes = signal<string[]>([]);
   anchorNodeId = signal<string | null>(null);
-  autoFit = signal(false);
   interactive = signal(true);
 }
 
@@ -1167,7 +1165,7 @@ describe('DependencyViewerComponent', () => {
 
   const enableAutoFit = (w = 800, h = 400) => {
     sizeCanvas(w, h);
-    host.autoFit.set(true);
+    host.fitMode.set('contain');
     fixture.detectChanges();
   };
 
@@ -1237,7 +1235,7 @@ describe('DependencyViewerComponent', () => {
     expect(top).toBeCloseTo(400 - bottom, 5);
   });
 
-  it('should leave the viewport untouched when autoFit is off', () => {
+  it('should leave the viewport untouched when fitMode is off', () => {
     // The no-regression guard: the fit machinery must not run unasked.
     sizeCanvas(800, 400);
     host.root.set(wideTree(50));
@@ -1249,7 +1247,7 @@ describe('DependencyViewerComponent', () => {
     expect(viewer.panY()).toBe(40);
   });
 
-  it('should re-fit rather than reset to 100% when resetView is called under autoFit', () => {
+  it('should re-fit rather than reset to 100% when resetView is called under fitMode contain', () => {
     host.root.set(wideTree(50));
     fixture.detectChanges();
     enableAutoFit(800, 400);
@@ -1347,7 +1345,7 @@ describe('DependencyViewerComponent', () => {
     viewer.nodeSelect.subscribe((n: DependencyNode) => emitted.push(n));
 
     host.interactive.set(false);
-    host.autoFit.set(true);
+    host.fitMode.set('contain');
     fixture.detectChanges();
 
     const node = el.querySelector('.dep-viewer__node') as SVGGElement;
@@ -1643,7 +1641,7 @@ describe('DependencyViewerComponent', () => {
 
   // ── Fit modes ──────────────────────────────────────────────────
 
-  it('should treat fitMode="contain" as autoFit', () => {
+  it('should fit the graph into the canvas with fitMode="contain"', () => {
     host.root.set(wideTree(30));
     fixture.detectChanges();
     sizeCanvas(800, 400);
@@ -1653,9 +1651,8 @@ describe('DependencyViewerComponent', () => {
     expectAllInside(800, 400);
   });
 
-  it('should let fitMode override autoFit', () => {
+  it('should not fit when fitMode is none', () => {
     host.root.set(wideTree(30));
-    host.autoFit.set(true);
     host.fitMode.set('none');
     fixture.detectChanges();
     sizeCanvas(800, 400);

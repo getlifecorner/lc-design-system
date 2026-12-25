@@ -52,8 +52,8 @@ export type NextStepCardActionsStyle = 'default' | 'equal';
  */
 export type NextStepCardLayout = 'default' | 'row';
 
-/** Element that renders the title (semantics only, the look stays the same). */
-export type NextStepCardTitleTag = 'div' | 'h2' | 'h3';
+/** Heading level of the title (`lc-next-step-card`'s `headingLevel`). */
+export type NextStepCardHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /** Size of the built-in action buttons (`sm`, `md`, `lg`; `lg` meets the 44 px touch target). */
 export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
@@ -82,7 +82,7 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  *   the actions take their own row with every action stretched. A projected
  *   `fullWidth` button gets its own row at every width.
  * - `variant="soft"`: the tinted card of the content look; `actionsLayout`
- *   `stacked` for several equal-width actions; `titleTag` for a heading
+ *   `stacked` for several equal-width actions; `headingLevel` for a heading
  * - `actionsStyle="equal"` (since 3.16): a question with two answers of the
  *   same weight, both outline buttons in the primary tone, primary first
  * - `layout="row"` (since 3.65): the soft card as one row, from a card width of
@@ -151,12 +151,12 @@ export class NextStepCardComponent implements AfterViewChecked {
   title = input.required<string>();
 
   /**
-   * Element that renders the title: `div` (default), `h2` or `h3`. Use a
-   * heading when the page has sections, so heading navigation reaches the
-   * most important item. Semantics only, the look stays the same.
-   * @default 'div'
+   * Renders the title as `h2`–`h6` (since 4.0). Use a heading when the page has
+   * sections, so heading navigation reaches the most important item. Semantics
+   * only, the look stays the same. Unset, the title is a `div`.
+   * @default undefined
    */
-  titleTag = input<NextStepCardTitleTag>('div');
+  headingLevel = input<NextStepCardHeadingLevel | undefined>(undefined);
 
   /**
    * Layout of several actions. `inline`: side by side at the end of the card
@@ -222,7 +222,6 @@ export class NextStepCardComponent implements AfterViewChecked {
   /**
    * Disables the primary action. A disabled primary REQUIRES
    * `primaryDisabledReason`; disabled without a reason logs a dev warning.
-   
    * @default false
    */
   primaryDisabled = input<boolean>(false);
@@ -310,7 +309,7 @@ export class NextStepCardComponent implements AfterViewChecked {
 
   private actionsSlot = viewChild<ElementRef<HTMLElement>>('actionsSlot');
 
-  /** The title element of whichever `titleTag` branch is rendered. */
+  /** The title element of whichever `headingLevel` branch is rendered. */
   private titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
 
   /**

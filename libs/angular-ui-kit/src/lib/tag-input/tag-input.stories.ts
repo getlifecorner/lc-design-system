@@ -22,6 +22,7 @@ const meta: Meta<TagInputComponent> = {
     disabled: { control: 'boolean', description: 'Disable the entire input' },
     placeholder: { control: 'text', description: 'Placeholder text for the input field' },
     label: { control: 'text', description: 'Label shown above the input' },
+    ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins, and without either the placeholder names it', table: { defaultValue: { summary: 'undefined' } } },
   },
   parameters: {
     docs: {

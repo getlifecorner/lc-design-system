@@ -63,17 +63,19 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
   readonly legendHidden = input<boolean>(false);
 
   /**
-   * Help for the whole group, below the legend; describes the group.
-   * @default ''
+   * Help for the whole group, below the legend; describes the group. An error text
+   * replaces it.
+   * @default undefined
    */
-  readonly helperText = input<string>('');
+  readonly helperText = input<string>();
 
   /**
    * One error for the whole group, below the checkboxes: shown and announced
-   * once, describes the group and marks every checkbox invalid.
-   * @default ''
+   * once, describes the group and marks every checkbox invalid. It replaces the
+   * helper text (since 4.0).
+   * @default undefined
    */
-  readonly error = input<string>('');
+  readonly error = input<string>();
 
   /**
    * The group needs an answer: `*` after the legend, and the group's name ends
@@ -173,6 +175,9 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
   /** The one message of the group: the own `error`, else the one of the form. */
   protected readonly shownError = computed(() => this.error() || this.formError().message);
 
+  /** The help text, unless an error text replaces it (since 4.0). */
+  protected readonly showsHelper = computed(() => !!this.helperText() && !this.shownError());
+
   readonly groupSize = computed(() => this.size());
   readonly groupDisabled = computed(() => this.disabled());
   readonly groupInvalid = computed(() => !!this.error() || this.formError().shown);
@@ -181,7 +186,7 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
 
   protected readonly describedBy = computed(() => {
     const ids: string[] = [];
-    if (this.helperText()) ids.push(this.helpId);
+    if (this.showsHelper()) ids.push(this.helpId);
     if (this.shownError()) ids.push(this.errorId);
     return ids.length ? ids.join(' ') : null;
   });

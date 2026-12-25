@@ -46,20 +46,20 @@ describe('lc-card headerActionWrap (3.50)', () => {
   const classes = (el: HTMLElement) => [...el.classList].sort();
 
   it('default: the card keeps its old class list', () => {
-    expect(classes(render(false))).toEqual(['card', 'card-elevated', 'card-padding-md', 'card-radius-md']);
+    expect(classes(render(false))).toEqual(['card', 'card-outlined', 'card-padding-md', 'card-radius-md']);
   });
 
   it('on: adds card-header-wrap; the head DOM is unchanged', () => {
     const plain = render(false).querySelector('.card__header')?.outerHTML;
     const card = render(true);
-    expect(classes(card)).toEqual(['card', 'card-elevated', 'card-header-wrap', 'card-padding-md', 'card-radius-md']);
+    expect(classes(card)).toEqual(['card', 'card-header-wrap', 'card-outlined', 'card-padding-md', 'card-radius-md']);
     expect(card.querySelector('.card__header')?.outerHTML).toBe(plain);
     expect(card.querySelector('.card__header-action > input[type="search"]')).not.toBeNull();
   });
 
   it('on a collapsible card: both classes; the chevron stays after the action', () => {
     const card = render(true, true);
-    expect(classes(card)).toEqual(['card', 'card-collapsible', 'card-elevated', 'card-header-wrap', 'card-padding-md', 'card-radius-md']);
+    expect(classes(card)).toEqual(['card', 'card-collapsible', 'card-header-wrap', 'card-outlined', 'card-padding-md', 'card-radius-md']);
     const head = card.querySelector('.card__header') as HTMLElement;
     const kids = Array.from(head.children).map((c) => c.classList[0]);
     expect(kids.slice(-2)).toEqual(['card__header-action', 'card__chevron']);

@@ -2,7 +2,7 @@ import { Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { resolve } from 'path';
 import { compile } from 'sass';
-import { NextStepCardComponent, type NextStepCardTitleTag, type NextStepCardTone } from './next-step-card.component';
+import { NextStepCardComponent, type NextStepCardHeadingLevel, type NextStepCardTone } from './next-step-card.component';
 
 /**
  * 3.33: `focusTitle()` moves
@@ -15,7 +15,7 @@ import { NextStepCardComponent, type NextStepCardTitleTag, type NextStepCardTone
     <button type="button" id="before">Vorher</button>
     <lc-next-step-card
       [title]="title()"
-      [titleTag]="tag()"
+      [headingLevel]="level()"
       [tone]="tone()"
       [announce]="announce()"
       message="September 2026 · Fassung 1 ist eingefroren."
@@ -31,7 +31,7 @@ import { NextStepCardComponent, type NextStepCardTitleTag, type NextStepCardTone
 class Host {
   readonly card = viewChild.required(NextStepCardComponent);
   readonly title = signal('Projektstand eingefroren');
-  readonly tag = signal<NextStepCardTitleTag>('div');
+  readonly level = signal<NextStepCardHeadingLevel | undefined>(undefined);
   readonly tone = signal<NextStepCardTone>('neutral');
   readonly announce = signal(false);
   readonly extras = signal(false);
@@ -42,11 +42,11 @@ describe('NextStepCardComponent — focusTitle() (3.33)', () => {
   let host: Host;
   const title = () => (fixture.nativeElement as HTMLElement).querySelector('.lc-next-step-card__title') as HTMLElement;
 
-  function create(patch: Partial<{ tag: NextStepCardTitleTag; tone: NextStepCardTone; announce: boolean; extras: boolean }> = {}) {
+  function create(patch: Partial<{ level: NextStepCardHeadingLevel; tone: NextStepCardTone; announce: boolean; extras: boolean }> = {}) {
     TestBed.configureTestingModule({ imports: [Host] });
     fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
-    if (patch.tag) host.tag.set(patch.tag);
+    if (patch.level) host.level.set(patch.level);
     if (patch.tone) host.tone.set(patch.tone);
     if (patch.announce) host.announce.set(true);
     if (patch.extras) host.extras.set(true);
@@ -59,8 +59,12 @@ describe('NextStepCardComponent — focusTitle() (3.33)', () => {
     fixture?.destroy();
   });
 
-  it.each(['div', 'h2', 'h3'] as const)('AC-1: titleTag %s — focuses the title and gives it tabindex="-1"', (tag) => {
-    create({ tag });
+  it.each<[NextStepCardHeadingLevel | undefined, string]>([
+    [undefined, 'div'],
+    [2, 'h2'],
+    [3, 'h3'],
+  ])('AC-1: heading level %s (%s) — focuses the title and gives it tabindex="-1"', (level, tag) => {
+    create({ level });
     expect(title().tagName.toLowerCase()).toBe(tag);
     expect(title().hasAttribute('tabindex')).toBe(false);
     host.card().focusTitle();
@@ -76,18 +80,18 @@ describe('NextStepCardComponent — focusTitle() (3.33)', () => {
   });
 
   it('AC-2: with announce and an h2 the title keeps exactly class and aria-live', () => {
-    create({ tag: 'h2', announce: true });
+    create({ level: 2, announce: true });
     expect(title().getAttributeNames().filter((n) => !n.startsWith('_ng')).sort()).toEqual(['aria-live', 'class']);
   });
 
   it('AC-2: after the call the title stays out of the Tab order (tabindex -1, not 0)', () => {
-    create({ tag: 'h2' });
+    create({ level: 2 });
     host.card().focusTitle();
     expect(title().tabIndex).toBe(-1);
   });
 
   it.each(['neutral', 'primary', 'success', 'warning', 'info'] as const)('AC-3: tone %s, with announce, blockers and meta', (tone) => {
-    create({ tone, announce: true, extras: true, tag: 'h2' });
+    create({ tone, announce: true, extras: true, level: 2 });
     host.card().focusTitle();
     expect(document.activeElement).toBe(title());
     expect(title().getAttribute('aria-live')).toBe('polite');
@@ -97,9 +101,9 @@ describe('NextStepCardComponent — focusTitle() (3.33)', () => {
   });
 
   it('AC-1: after a state change, focuses the new title (the call after render)', () => {
-    create({ tag: 'h2' });
+    create({ level: 2 });
     host.title.set('Projektstand freigegeben');
-    host.tag.set('h3');
+    host.level.set(3);
     fixture.detectChanges();
     host.card().focusTitle();
     expect(document.activeElement?.tagName).toBe('H3');

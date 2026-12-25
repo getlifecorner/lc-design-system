@@ -167,6 +167,42 @@
   color: var(--_tone);
 }
 
+// Running (since 4.0): a ring in the tone expands behind the marker and fades.
+.timeline__marker--running {
+  position: relative;
+  isolation: isolate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: currentColor;
+    pointer-events: none;
+    animation: lc-timeline-pulse 1.6s ease-out infinite;
+  }
+}
+
+@keyframes lc-timeline-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+// Reduced motion: the marker stays, the ring never animates.
+@media (prefers-reduced-motion: reduce) {
+  .timeline__marker--running::after {
+    animation: none;
+    display: none;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Content typography
 // ---------------------------------------------------------------------------

@@ -495,7 +495,7 @@ describe('Translatable labels (i18n)', () => {
       filterInfoLabel: 'Hinweise',
       minutesAgoLabel: 'vor {n} Min.',
       hoursAgoLabel: 'vor {n} Std.',
-      urgentPriorityLabel: 'Dringend',
+      priorityLabels: { low: 'Niedrig', high: 'Hoch', urgent: 'Dringend' },
       dismissAriaLabel: 'Ausblenden:',
     });
     expect(text(f.nativeElement, '.lc-nc__action-btn')).toBe('Alle gelesen');
@@ -574,7 +574,7 @@ describe('Translatable labels (i18n)', () => {
   it('lc-dependency-viewer: zoom and detail labels', () => {
     const f = create(DependencyViewerComponent, { root: { id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] } });
     const zoom = () => [...f.nativeElement.querySelectorAll('.dep-viewer__btn')].map((b) => (b as HTMLElement).getAttribute('aria-label'));
-    expect(zoom()).toEqual(['Zoom in', 'Zoom out', 'Reset']);
+    expect(zoom()).toEqual(['Zoom in', 'Zoom out', 'Reset zoom']);
     set(f, { zoomInAriaLabel: 'Vergrößern', zoomOutAriaLabel: 'Verkleinern', resetZoomAriaLabel: 'Zurücksetzen' });
     expect(zoom()).toEqual(['Vergrößern', 'Verkleinern', 'Zurücksetzen']);
     (f.componentInstance as unknown as { selectedNodeId: { set(id: string): void } }).selectedNodeId.set('a');
@@ -852,7 +852,7 @@ describe('Translatable labels (i18n)', () => {
   it('lc-target-bar: valueLabel, forecastLabel, targetLabel, emptyMessage', () => {
     const f = create(TargetBarComponent, { value: 60, forecast: 104, target: 100 });
     const name = () => attr(f.nativeElement, '[role="img"]');
-    expect(name()).toBe('Actual 60, forecast 104, target 100');
+    expect(name()).toBe('Actual 60, Forecast 104, Target 100');
     expect(f.componentInstance.emptyMessage()).toBe('No data');
     set(f, { valueLabel: 'Ist', forecastLabel: 'Prognose', targetLabel: 'Ziel', emptyMessage: 'Keine Daten' });
     expect(name()).toBe('Ist 60, Prognose 104, Ziel 100');
@@ -860,7 +860,7 @@ describe('Translatable labels (i18n)', () => {
     expect(name()).toBe('Keine Daten');
   });
 
-  it('lc-bar-chart: chartLabel, emptyMessage, unnamedBarLabel, targetLabel, noValueLabel, valueLegend, targetLegend (3.65)', () => {
+  it('lc-bar-chart: chartLabel, emptyMessage, unnamedBarLabel, targetLabel, noValueLabel, valueLegend (3.65)', () => {
     const f = create(BarChartComponent, {
       data: [
         { label: 'Okt', value: 12, target: 10 },
@@ -871,10 +871,10 @@ describe('Translatable labels (i18n)', () => {
     });
     const name = () => attr(f.nativeElement, 'svg[role="img"]') ?? '';
     const legend = () => (f.nativeElement as HTMLElement).textContent ?? '';
-    expect(name()).toBe('Bar chart: Okt 12, target 10, Nov no value, target 11, Bar 3 7');
+    expect(name()).toBe('Bar chart: Okt 12, Target 10, Nov no value, Target 11, Bar 3 7');
     expect(legend()).toContain('Value');
     expect(legend()).toContain('Target');
-    set(f, { chartLabel: 'Balkendiagramm', emptyMessage: 'keine Daten', unnamedBarLabel: 'Balken {n}', targetLabel: 'Plan', noValueLabel: 'kein Wert', valueLegend: 'Ist', targetLegend: 'Plan' });
+    set(f, { chartLabel: 'Balkendiagramm', emptyMessage: 'keine Daten', unnamedBarLabel: 'Balken {n}', targetLabel: 'Plan', noValueLabel: 'kein Wert', valueLegend: 'Ist' });
     expect(name()).toBe('Balkendiagramm: Okt 12, Plan 10, Nov kein Wert, Plan 11, Balken 3 7');
     expect(legend()).not.toMatch(/Value|Target/);
     set(f, { data: [] });

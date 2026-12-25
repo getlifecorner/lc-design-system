@@ -235,8 +235,8 @@ export const Vertical: Story = {
           <div style="padding: 16px; max-width: 400px;">
             <h3 style="margin: 0 0 16px; font-size: 16px; font-weight: 600;">Security</h3>
             <div style="display: flex; flex-direction: column; gap: 12px;">
-              <lc-input label="Current Password" type="password" placeholder="••••••••"></lc-input>
-              <lc-input label="New Password" type="password" placeholder="••••••••"></lc-input>
+              <lc-password-input label="Current Password" placeholder="••••••••"></lc-password-input>
+              <lc-password-input label="New Password" placeholder="••••••••"></lc-password-input>
             </div>
           </div>
         </lc-tab>

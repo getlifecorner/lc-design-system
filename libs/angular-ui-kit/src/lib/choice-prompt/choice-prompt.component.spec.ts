@@ -21,7 +21,7 @@ import {
       [disabledReason]="disabledReason"
       [secondaryActions]="secondaryActions"
       [size]="size"
-      promptLabel="Wie soll es weitergehen?"
+      ariaLabel="Wie soll es weitergehen?"
       (decided)="decisions.push($event)"
       (secondaryAction)="secondaryIds.push($event)"
     />
@@ -83,10 +83,10 @@ describe('ChoicePromptComponent', () => {
     expect(buttons[1].querySelector('.lc-choice-prompt__badge')).toBeNull();
   });
 
-  it('emits decided with the optionId on click', () => {
+  it('emits decided with the value on click', () => {
     fixture.detectChanges();
     optionButtons()[1].click();
-    expect(host.decisions).toEqual([{ optionId: 'a' }]);
+    expect(host.decisions).toEqual([{ value: 'a' }]);
   });
 
   it('busy: clicked option shows the spinner, all others are disabled', () => {

@@ -303,6 +303,18 @@ describe('ComboboxComponent', () => {
       expect(options[0].getAttribute('aria-selected')).toBe('false');
     });
 
+    it('names the open list like its field: label, else ariaLabel, else the placeholder (4.0)', () => {
+      keydown('ArrowDown');
+      expect(dropdown()?.getAttribute('aria-label')).toBe('Fruit');
+      fixture.componentRef.setInput('label', undefined);
+      fixture.componentRef.setInput('ariaLabel', 'Kind of fruit');
+      fixture.detectChanges();
+      expect(dropdown()?.getAttribute('aria-label')).toBe('Kind of fruit');
+      fixture.componentRef.setInput('ariaLabel', undefined);
+      fixture.detectChanges();
+      expect(dropdown()?.getAttribute('aria-label')).toBe('Search…');
+    });
+
     it('should not close when clicking inside the dropdown but close on outside click', () => {
       keydown('ArrowDown');
       const list = dropdown()!;

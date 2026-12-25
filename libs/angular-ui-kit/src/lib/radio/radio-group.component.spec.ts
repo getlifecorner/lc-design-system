@@ -102,15 +102,15 @@ describe('RadioGroupComponent (lc-radio-group, AC-6)', () => {
       expect(radios().map((r) => r.checked)).toEqual([false, true, false]);
     });
 
-    it('links help text and error to the fieldset; the error marks every radio invalid', () => {
+    it('links the error to the fieldset and drops the help text it replaces; the error marks every radio invalid', () => {
       host.helperText.set('Applies to this device only.');
       host.error.set('Choose a language.');
       fixture.detectChanges();
       fixture.detectChanges();
       const ids = (fieldset().getAttribute('aria-describedby') ?? '').split(' ');
       const texts = ids.map((id) => el().querySelector(`#${id}`)?.textContent?.trim());
-      expect(texts).toEqual(['Applies to this device only.', 'Choose a language.']);
-      expect(el().querySelector(`#${ids[1]}`)?.getAttribute('role')).toBe('alert');
+      expect(texts).toEqual(['Choose a language.']);
+      expect(el().querySelector(`#${ids[0]}`)?.getAttribute('role')).toBe('alert');
       expect(radios().every((r) => r.getAttribute('aria-invalid') === 'true')).toBe(true);
     });
 

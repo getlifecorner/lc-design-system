@@ -12,13 +12,6 @@ import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 export type GaugeTone = Exclude<Tone, 'pending'>;
 export type GaugeSize = 'sm' | 'md' | 'lg';
 
-@Component({
-  selector: 'lc-gauge',
-  standalone: true,
-  templateUrl: './gauge.component.html',
-  styleUrls: ['./gauge.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Gauge component for displaying a value on a semicircular scale.
  *
@@ -35,6 +28,13 @@ export type GaugeSize = 'sm' | 'md' | 'lg';
  * <lc-gauge [value]="75" [max]="100" tone="primary" label="CPU" suffix="%" />
  * ```
  */
+@Component({
+  selector: 'lc-gauge',
+  standalone: true,
+  templateUrl: './gauge.component.html',
+  styleUrls: ['./gauge.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class GaugeComponent {
   /**
    * Value between 0 and max.

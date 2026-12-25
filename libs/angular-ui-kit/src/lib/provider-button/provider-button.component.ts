@@ -74,67 +74,67 @@ const LOGOS: Record<ProviderButtonProvider, string> = {
   },
 })
 export class ProviderButtonComponent {
-    /**
+  /**
    * The sign-in provider. `google` only in this release.
    * @default 'google'
    */
   readonly provider = input<ProviderButtonProvider>('google');
 
-    /**
+  /**
    * Which of the provider's titles to show when `label` is empty.
    * @default 'sign-in'
    */
   readonly text = input<ProviderButtonText>('sign-in');
 
-    /**
+  /**
    * Own text; replaces the provider title. Empty shows `text`.
    * @default ''
    */
   readonly label = input<string>('');
 
-    /**
+  /**
    * Colours: `auto` follows the page theme, `light` and `dark` force one, `neutral` is the grey variant.
    * @default 'auto'
    */
   readonly theme = input<ProviderButtonTheme>('auto');
 
-    /**
+  /**
    * Height and text size: `md` or `lg`.
    * @default 'md'
    */
   readonly size = input<ProviderButtonSize>('md');
 
-    /**
+  /**
    * `pill` is fully round, `rectangular` has the card radius.
    * @default 'pill'
    */
   readonly shape = input<ProviderButtonShape>('pill');
 
-    /**
+  /**
    * Takes the full width of its container.
    * @default false
    */
   readonly fullWidth = input<boolean>(false);
 
-    /**
+  /**
    * Shows the provider mark only; set `label` for its accessible name.
    * @default false
    */
   readonly iconOnly = input<boolean>(false);
 
-    /**
+  /**
    * Busy: a spinner, `aria-busy`, and the button ignores activation but keeps focus.
    * @default false
    */
   readonly loading = input<boolean>(false);
 
-    /**
+  /**
    * Natively disabled.
    * @default false
    */
   readonly disabled = input<boolean>(false);
 
-    /**
+  /**
    * `type` of the button; `submit` submits its form.
    * @default 'button'
    */

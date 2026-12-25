@@ -1420,7 +1420,7 @@ const TONE_COLORS: Record<DependencyNodeTone, { bg: string; border: string; text
  * - Color-coded edges per relationship type
  * - A tone per node (`tone`)
  * - Pan and zoom controls with mouse wheel support
- * - Fitting (`fitMode` / `autoFit`, `minNodeSize`) and a static, non-navigable
+ * - Fitting (`fitMode`, `minNodeSize`) and a static, non-navigable
  *   mode (`interactive: false`)
  * - Collapsible sub-trees
  * - Interactive node selection with detail panel
@@ -1474,7 +1474,7 @@ const TONE_COLORS: Record<DependencyNodeTone, { bg: string; border: string; text
  * ```html
  * <lc-dependency-viewer
  *   [root]="graph()"
- *   [autoFit]="true"
+ *   fitMode="contain"
  *   [interactive]="false"
  *   height="360px"
  *   (nodeSelect)="openDetail($event)"
@@ -1567,29 +1567,20 @@ export class DependencyViewerComponent {
   readonly edgeWidth = input(1.5);
 
   /**
-   * Scales and centres the graph so that all of it fits the canvas, and re-fits
-   * whenever the container or the graph changes size. Turns the viewer into an
-   * overview: nothing to pan or zoom to, everything visible at once.
+   * How the graph is scaled into the frame. `null` and `none` keep the natural
+   * size, and pan and zoom move the view.
    *
-   * Shrinks only — the fit never enlarges past 100%, so a two-node graph keeps its
-   * natural size instead of ballooning to fill the frame.
+   * `contain` scales and centres the graph so all of it fits the canvas, and
+   * re-fits whenever the container or the graph changes size. Everything is
+   * visible at once, so it turns the viewer into an overview with nothing to pan
+   * or zoom to; a big graph shrinks to get there. It never enlarges past 100%, so
+   * a two-node graph keeps its natural size. Pair it with `interactive: false`
+   * for a purely static display.
    *
-   * Pair with `interactive: false` for a purely static display.
-   *
-   * Shorthand for `fitMode="contain"`, which supersedes it.
-   * @default false
-   */
-  readonly autoFit = input(false);
-
-  /**
-   * How the graph is scaled into the frame. Defaults to `autoFit`'s setting —
-   * `contain` when it is on, `none` when it isn't — and overrides it when set.
-   *
-   * `contain` fits both axes, so everything is visible at once but a big graph
-   * shrinks to get there. `fit-width` fits the width only and lets the viewer grow
-   * as tall as the graph needs, so the nodes keep a readable size and the *page*
-   * scrolls; past `minNodeSize`, a graph wider than the frame scrolls sideways
-   * inside it. Past roughly 20 nodes a process view generally wants `fit-width`.
+   * `fit-width` fits the width only and lets the viewer grow as tall as the graph
+   * needs, so the nodes keep a readable size and the *page* scrolls; past
+   * `minNodeSize`, a graph wider than the frame scrolls sideways inside it. Past
+   * roughly 20 nodes a process view generally wants `fit-width`.
    * @default null
    */
   readonly fitMode = input<DependencyFitMode | null>(null);
@@ -1665,9 +1656,9 @@ export class DependencyViewerComponent {
 
   /**
    * Tooltip and accessible name of the reset-zoom button.
-   * @default 'Reset'
+   * @default 'Reset zoom'
    */
-  readonly resetZoomAriaLabel = input('Reset');
+  readonly resetZoomAriaLabel = input('Reset zoom');
 
   /**
    * Prefix of the depth in the detail panel.
@@ -1856,9 +1847,7 @@ export class DependencyViewerComponent {
    */
   protected contentHeight = signal<number | null>(null);
 
-  protected effectiveFitMode = computed<DependencyFitMode>(() =>
-    this.fitMode() ?? (this.autoFit() ? 'contain' : 'none'),
-  );
+  protected effectiveFitMode = computed<DependencyFitMode>(() => this.fitMode() ?? 'none');
 
   /** The host only gives up its configured height when the fit made it grow. */
   protected hostHeight = computed(() => (this.contentHeight() === null ? this.height() : 'auto'));
@@ -2150,7 +2139,7 @@ export class DependencyViewerComponent {
   }
 
   /**
-   * Restores the initial view — the fitted one under `autoFit`, otherwise the
+   * Restores the initial view — the fitted one when `fitMode` fits, otherwise the
    * default zoom and pan.
    */
   resetView(): void {

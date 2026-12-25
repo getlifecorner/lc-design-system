@@ -28,7 +28,7 @@ const QUESTION_TEXTS = {
 };
 
 /**
- * A blocking question: the opener shows an `role="alertdialog"` alert, which
+ * A message that must be answered: the opener shows an `role="alertdialog"` alert, which
  * takes the focus; either answer hides it and the focus returns to the opener.
  */
 @Component({
@@ -124,7 +124,7 @@ Use it to inform users about important state changes, errors, warnings, or confi
       control: 'select',
       options: [undefined, 'alert', 'status', 'alertdialog'],
       description:
-        'Since 3.43: `AlertRole`. Unset = `alert` for error / warning, `status` otherwise (as before). `alertdialog` is a blocking question: named by the title, described by the message, no live region, `tabindex="-1"`; focus moves to it when it shows and returns to the element that had it when it hides or is destroyed. Put the answers in `slot="action"`.',
+        'Since 3.43: `AlertRole`. Unset = `alert` for error / warning, `status` otherwise. `alertdialog` is a message that must be answered: named by the title, described by the message, no live region, `tabindex="-1"`; focus moves to it when it shows and returns to the element that had it when it hides or is destroyed. Put the answers in `slot="action"`.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     surface: {
@@ -241,7 +241,7 @@ export const FormValidation: Story = {
           </ul>
         </lc-alert>
         <lc-input label="Email" placeholder="you@example.com" error="Email is required"></lc-input>
-        <lc-input label="Password" type="password" placeholder="••••••••" error="Minimum 8 characters"></lc-input>
+        <lc-password-input label="Password" placeholder="••••••••" error="Minimum 8 characters"></lc-password-input>
       </div>`,
   }),
 };
@@ -557,7 +557,7 @@ const askQuestion: Story['play'] = async ({ canvasElement, viewMode }) => {
 };
 
 const BLOCKING_DOCS =
-  'Since 3.43: `role="alertdialog"` makes the alert a blocking question. The opener shows it; the alert is named by its title (`aria-labelledby`) and described by its message (`aria-describedby`), it is no live region, and the focus moves to it (`tabindex="-1"`, the 2 px ring), so a screen reader reads the question and Tab reaches the answers. Either answer hides it and the focus returns to the opener; the page announces the outcome in its own `role="status"`. Not modal: no focus trap and no Escape (the answers decide); for a modal question use `lc-modal`. `actionsLayout="stacked"`: below 576 px of alert width one answer per line at full width. In the story view the opener is clicked on load.';
+  'Since 3.43: `role="alertdialog"` makes the alert a message that must be answered. The opener shows it; the alert is named by its title (`aria-labelledby`) and described by its message (`aria-describedby`), it is no live region, and the focus moves to it (`tabindex="-1"`, the 2 px ring), so a screen reader reads the question and Tab reaches the answers. Either answer hides it and the focus returns to the opener; the page announces the outcome in its own `role="status"`. Not modal: no focus trap and no Escape (the answers decide); for a modal question use `lc-modal`, for a question in the flow of a page `lc-choice-prompt`. `actionsLayout="stacked"`: below 576 px of alert width one answer per line at full width. In the story view the opener is clicked on load.';
 
 export const BlockingQuestion: Story = {
   name: 'Blocking Question',

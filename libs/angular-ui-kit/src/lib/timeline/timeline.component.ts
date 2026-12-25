@@ -25,13 +25,6 @@ import {
   TimelineMetaDirective,
 } from './timeline-templates.directive';
 
-/**
- * Semantic state of a timeline entry (e.g. one step of a run transcript).
- * Drives the marker color via the semantic tokens; `running` additionally
- * pulses (respecting `prefers-reduced-motion`).
- */
-export type TimelineItemState = 'success' | 'running' | 'failed' | 'pending';
-
 /** Heading level of the item titles (since 3.3). */
 export type TimelineHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -71,13 +64,17 @@ export interface TimelineItem {
   datetime?: string;
   /** Optional icon name (heroicon) */
   icon?: string;
-  /** Tone of the dot or icon. @default 'primary' */
+  /**
+   * Tone of the dot or icon: `success` for a finished step, `danger` for a
+   * failed one, `neutral` for a pending one. @default 'primary'
+   */
   tone?: Tone;
   /**
-   * Semantic entry state — colors the marker from the semantic tokens and
-   * takes precedence over `tone`. `running` pulses the marker.
+   * Whether the entry is still running: the marker pulses (not with
+   * `prefers-reduced-motion`). Combine it with `tone: 'primary'`. (since 4.0)
+   * @default false
    */
-  state?: TimelineItemState;
+  running?: boolean;
 }
 
 export type TimelineOrientation = 'vertical' | 'horizontal';
@@ -90,21 +87,12 @@ export interface TimelineItemClickEvent {
 
 let nextTimelineId = 0;
 
-/** Marker tone per entry state. */
-const STATE_TONES: Record<TimelineItemState, Tone> = {
-  success: 'success',
-  running: 'primary',
-  failed: 'danger',
-  pending: 'neutral',
-};
-
 /**
  * Timeline component for chronological event display.
  *
  * Features:
  * - Vertical timeline with connecting line
- * - A tone per event (`tone`)
- * - Entry states (`success | running | failed | pending`); `running` pulses
+ * - A tone per event (`tone`); `running` (since 4.0) pulses the marker
  * - Composable header line: title + monospace suffix (`titleMono`) + badge
  *   (`badge`/`badgeTone`) + right-aligned meta (`meta` or the
  *   `lcTimelineMeta` template for live values)
@@ -114,7 +102,7 @@ const STATE_TONES: Record<TimelineItemState, Tone> = {
  * - Icon support for timeline markers
  * - Dark mode support
  * - Since 3.46: a horizontal timeline that overflows becomes a named tab stop
- *   (`scrollLabel`) that the arrow keys scroll; titles centre over their markers
+ *   (`regionLabel`) that the arrow keys scroll; titles centre over their markers
  * - `focusItem(idOrIndex)` (since 3.60): moves the focus to an item's title (or
  *   its button in a `selectable` timeline) after the next render
  *
@@ -183,7 +171,7 @@ export class TimelineComponent {
    * page („Zeitleiste“). `''` omits the name. Not used otherwise.
    * @default 'Timeline'
    */
-  readonly scrollLabel = input<string>('Timeline');
+  readonly regionLabel = input<string>('Timeline');
 
   /** An item of a `selectable` timeline was activated (click, Enter, Space). */
   readonly itemClick = output<TimelineItemClickEvent>();
@@ -371,11 +359,10 @@ export class TimelineComponent {
   }
 
   protected markerClasses(item: TimelineItem): string {
-    const tone = item.state ? STATE_TONES[item.state] : item.tone || 'primary';
     return [
       'timeline__marker',
-      `timeline__marker--${tone}`,
-      item.state === 'running' ? 'timeline__marker--running' : '',
+      `timeline__marker--${item.tone || 'primary'}`,
+      item.running ? 'timeline__marker--running' : '',
     ]
       .filter(Boolean)
       .join(' ');

@@ -6,14 +6,6 @@ export type PageLayoutFill = 'screen' | 'parent';
 /** How wide the layout lets its content grow. */
 export type PageLayoutContentWidth = 'capped' | 'full';
 
-@Component({
-  selector: 'lc-page-layout',
-  standalone: true,
-  imports: [],
-  templateUrl: './page-layout.component.html',
-  styleUrls: ['./page-layout.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Full-height page shell that pins a header (and optional footer) while the
  * body fills the remaining space and scrolls *internally* — the page itself
@@ -54,6 +46,14 @@ export type PageLayoutContentWidth = 'capped' | 'full';
  * <lc-page-layout fill="parent"> … </lc-page-layout>
  * ```
  */
+@Component({
+  selector: 'lc-page-layout',
+  standalone: true,
+  imports: [],
+  templateUrl: './page-layout.component.html',
+  styleUrls: ['./page-layout.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class PageLayoutComponent {
   /**
    * Source of the layout's height.
@@ -81,8 +81,6 @@ export class PageLayoutComponent {
    * Name of the scrolling body for assistive technology (since 3.65), for
    * example "Project details". With a name the body is a region; it is a
    * keyboard stop in either case, so that arrow keys scroll it.
-   * @default undefined
-   *
    * @default undefined
    */
   regionLabel = input<string | undefined>(undefined);

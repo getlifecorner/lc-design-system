@@ -36,7 +36,7 @@ The Hero component creates a prominent page header with a gradient background.
 Use it at the top of pages to introduce content, highlight key information, or set visual context.
 
 **Key Features:**
-- 10 band colours (aurora, primary, secondary, neutral, success, info, warning, accent-orange, accent-purple, accent-violet)
+- 6 band colours (aurora, primary, neutral, success, info, warning) and 6 project accents (\`accent\` 1–6, since 4.0) on the primary band
 - 3 visual variants: default (dark gradient), slim (compact banner), light (soft pastel with dark text)
 - 3 size variants (sm, md, lg) with mobile-first responsive padding and typography
 - Content projection for body text and a footer slot for metadata / stats
@@ -64,18 +64,20 @@ Use it at the top of pages to introduce content, highlight key information, or s
       control: 'select',
       options: [
         'primary',
-        'secondary',
         'neutral',
         'success',
         'info',
         'warning',
-        'accent-orange',
-        'accent-purple',
-        'accent-violet',
         'aurora',
       ],
-      description: 'Gradient color theme. Since 3.55: `aurora`, radial glows over the band colour, dark in both themes',
+      description: 'Gradient color theme. Since 3.55: `aurora`, radial glows over the band colour, dark in both themes. A set `accent` wins over it.',
       table: { defaultValue: { summary: 'primary' } },
+    },
+    accent: {
+      control: 'select',
+      options: [0, 1, 2, 3, 4, 5, 6],
+      description: 'Since 4.0: the project\'s area colour of the band, 1 to 6, as on `lc-icon-tile`; 0 is none. A set accent wins over `color`. In a dark band the orange and amber accents (2 and 4) turn into an anthracite; with `variant="light"` they keep their colour.',
+      table: { defaultValue: { summary: '0' } },
     },
     size: {
       control: 'select',
@@ -198,7 +200,7 @@ export const WithLabel: Story = {
   args: {
     label: 'Overview',
     title: 'Projects',
-    color: 'secondary',
+    color: 'neutral',
     size: 'md',
     borderRadius: 'lg',
   },
@@ -215,7 +217,8 @@ export const Large: Story = {
   args: {
     label: 'Roof gardens and green courtyards',
     title: 'More green for the roof.',
-    color: 'accent-violet',
+    color: 'primary',
+    accent: 3,
     size: 'lg',
     borderRadius: 'lg',
   },
@@ -267,9 +270,6 @@ export const AllColors: Story = {
         <lc-hero title="Primary" color="primary" size="sm" borderRadius="md">
           <p style="margin: 0;">Gradient preview</p>
         </lc-hero>
-        <lc-hero title="Secondary" color="secondary" size="sm" borderRadius="md">
-          <p style="margin: 0;">Gradient preview</p>
-        </lc-hero>
         <lc-hero title="Neutral" color="neutral" size="sm" borderRadius="md">
           <p style="margin: 0;">Gradient preview</p>
         </lc-hero>
@@ -282,15 +282,9 @@ export const AllColors: Story = {
         <lc-hero title="Warning" color="warning" size="sm" borderRadius="md">
           <p style="margin: 0;">Gradient preview</p>
         </lc-hero>
-        <lc-hero title="Accent Orange" color="accent-orange" size="sm" borderRadius="md">
+        ${[1, 2, 3, 4, 5, 6].map((n) => `<lc-hero title="Accent ${n}" color="primary" [accent]="${n}" size="sm" borderRadius="md">
           <p style="margin: 0;">Gradient preview</p>
-        </lc-hero>
-        <lc-hero title="Accent Purple" color="accent-purple" size="sm" borderRadius="md">
-          <p style="margin: 0;">Gradient preview</p>
-        </lc-hero>
-        <lc-hero title="Accent Violet" color="accent-violet" size="sm" borderRadius="md">
-          <p style="margin: 0;">Gradient preview</p>
-        </lc-hero>
+        </lc-hero>`).join('')}
       </div>`,
   }),
 };
@@ -364,20 +358,17 @@ export const LightSlim: Story = {
 
 export const AllLightColors: Story = {
   parameters: {
-    docs: { description: { story: 'All light variant color themes side by side.' } },
+    docs: { description: { story: 'All light variant color themes side by side, and the six accents. With `variant="light"` the orange and amber accents keep their colour (in a dark band they turn into an anthracite).' } },
   },
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <lc-hero title="Primary Light" color="primary" size="sm" borderRadius="md" variant="light"></lc-hero>
-        <lc-hero title="Secondary Light" color="secondary" size="sm" borderRadius="md" variant="light"></lc-hero>
         <lc-hero title="Neutral Light" color="neutral" size="sm" borderRadius="md" variant="light"></lc-hero>
         <lc-hero title="Success Light" color="success" size="sm" borderRadius="md" variant="light"></lc-hero>
         <lc-hero title="Info Light" color="info" size="sm" borderRadius="md" variant="light"></lc-hero>
         <lc-hero title="Warning Light" color="warning" size="sm" borderRadius="md" variant="light"></lc-hero>
-        <lc-hero title="Accent Orange Light" color="accent-orange" size="sm" borderRadius="md" variant="light"></lc-hero>
-        <lc-hero title="Accent Purple Light" color="accent-purple" size="sm" borderRadius="md" variant="light"></lc-hero>
-        <lc-hero title="Accent Violet Light" color="accent-violet" size="sm" borderRadius="md" variant="light"></lc-hero>
+        ${[1, 2, 3, 4, 5, 6].map((n) => `<lc-hero title="Accent ${n} light" color="primary" [accent]="${n}" size="sm" borderRadius="md" variant="light"></lc-hero>`).join('')}
       </div>`,
   }),
 };
@@ -447,7 +438,7 @@ export const PageBand: Story = {
           <div style="${mediaRowStyle} width: 80%;"></div>
         </div>
       </lc-hero>
-      <lc-container size="lg" [paddingY]="true">
+      <lc-container size="lg" spacing="md">
         <p style="margin: 0;">Page content on the same column.</p>
       </lc-container>`,
   }),
@@ -627,8 +618,22 @@ export const FocusTitle: StoryObj<HeroComponent> = {
   },
 };
 
-const STAGE_COLORS: HeroColor[] = [
-  'primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'accent-orange', 'accent-purple', 'accent-violet',
+/** A band of the stories: a colour, or a project accent (`accent`, since 4.0) on the primary band. */
+interface StoryBand {
+  key: string;
+  color: HeroColor;
+  accent: number;
+}
+
+const bandOf = (key: string, color: HeroColor, accent = 0): StoryBand => ({ key, color, accent });
+const ACCENT_BANDS: StoryBand[] = [1, 2, 3, 4, 5, 6].map((n) => bandOf(`accent-${n}`, 'primary', n));
+const STAGE_BANDS: StoryBand[] = [
+  bandOf('primary', 'primary'),
+  bandOf('neutral', 'neutral'),
+  bandOf('success', 'success'),
+  bandOf('info', 'info'),
+  bandOf('warning', 'warning'),
+  ...ACCENT_BANDS,
 ];
 
 /** Since 3.36: the main and the quieter action on every band. */
@@ -639,17 +644,17 @@ export const StageActions: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: the main action „Freigeben“ (`variant="primary"`) and the quieter „Herkunft“ (`variant="outline"`) side by side on all nine bands, `size="lg"`: both in one row at the same height, the outline one quieter. On a band the primary is the band’s white button; the text keeps its contrast on every band (checked centrally).',
+          'Since 3.36: the main action „Freigeben“ (`variant="primary"`) and the quieter „Herkunft“ (`variant="outline"`) side by side on all eleven bands (the five colours and the six accents, on the primary band), `size="lg"`: both in one row at the same height, the outline one quieter. On a band the primary is the band’s white button; the text keeps its contrast on every band (checked centrally).',
       },
     },
   },
   render: () => ({
-    props: { colors: STAGE_COLORS },
+    props: { bands: STAGE_BANDS },
     moduleMetadata: { imports: [ButtonComponent, IconComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        @for (color of colors; track color) {
-          <lc-hero [label]="'Projektstand · ' + color" title="522.530,00 €" [color]="color" size="sm" [headingLevel]="2">
+        @for (band of bands; track band.key) {
+          <lc-hero [label]="'Projektstand · ' + band.key" title="522.530,00 €" [color]="band.color" [accent]="band.accent" size="sm" [headingLevel]="2">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
               <lc-button variant="primary" size="lg">Freigeben</lc-button>
               <lc-button variant="outline" size="lg">
@@ -687,20 +692,20 @@ export const TextLinkOnEveryBand: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: the main action „Frühzugang anfragen“ (`variant="primary"`) and the text link „So funktioniert’s →“ (`variant="link"`, `size="lg"`) on the nine bands and the aurora, `variant="slim"`. The text link has no fill and no border and reads the band’s ink; hover and active add a tint and an underline. The same in both themes.',
+          'Since 3.56: the main action „Frühzugang anfragen“ (`variant="primary"`) and the text link „So funktioniert’s →“ (`variant="link"`, `size="lg"`) on the eleven bands and the aurora, `variant="slim"`. The text link has no fill and no border and reads the band’s ink; hover and active add a tint and an underline. The same in both themes.',
       },
     },
   },
   render: () => ({
-    props: { colors: [...STAGE_COLORS, 'aurora'] as HeroColor[], names: { ...BAND_NAMES_DE, aurora: 'Aurora' } },
+    props: { bands: [...STAGE_BANDS, bandOf('aurora', 'aurora')], names: BAND_NAMES_DE },
     moduleMetadata: { imports: [ButtonLinkComponent, IconComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        @for (color of colors; track color) {
-          <lc-hero [label]="names[color]" title="Mehr Grün fürs Dach." [color]="color" variant="slim" size="sm" [headingLevel]="2">
+        @for (band of bands; track band.key) {
+          <lc-hero [label]="names[band.key]" title="Mehr Grün fürs Dach." [color]="band.color" [accent]="band.accent" variant="slim" size="sm" [headingLevel]="2">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-              <a lcButton variant="primary" size="lg" [href]="'#fruehzugang-' + color">Frühzugang anfragen</a>
-              <a lcButton variant="ghost" size="lg" [href]="'#so-gehts-' + color">
+              <a lcButton variant="primary" size="lg" [href]="'#fruehzugang-' + band.key">Frühzugang anfragen</a>
+              <a lcButton variant="ghost" size="lg" [href]="'#so-gehts-' + band.key">
                 So funktioniert's
                 <lc-icon slot="icon-after" name="arrow-right" size="sm" [decorative]="true" />
               </a>
@@ -714,14 +719,17 @@ export const TextLinkOnEveryBand: Story = {
 /** German names of the bands for story labels (since 3.45, no token names). */
 const BAND_NAMES_DE: Record<string, string> = {
   primary: 'Petrol',
-  secondary: 'Blaugrau',
   neutral: 'Neutral',
   success: 'Erfolg',
   info: 'Info',
   warning: 'Warnung',
-  'accent-orange': 'Orange',
-  'accent-purple': 'Purpur',
-  'accent-violet': 'Violett',
+  aurora: 'Aurora',
+  'accent-1': 'Akzent 1',
+  'accent-2': 'Akzent 2',
+  'accent-3': 'Akzent 3',
+  'accent-4': 'Akzent 4',
+  'accent-5': 'Akzent 5',
+  'accent-6': 'Akzent 6',
 };
 
 const BADGE_TONES: [BadgeTone, string][] = [
@@ -741,17 +749,17 @@ export const BadgesInTheBody: Story = {
     docs: {
       description: {
         story:
-          'Since 3.37 (WCAG 1.4.3): the seal of the month, `lc-badge` `size="sm"` `rounded` „Entwurf“ (`warning`) and „Freigegeben“ (`success`), in the default slot of all nine bands and one light variant, with the six variants at `xs` below. The slot has no `opacity` (before 3.37 it was 0.85 on the whole slot), so the badges keep their opaque fills; its text is white at full strength on the dark bands (since 3.38, 4.58:1 or more) and 75 % neutral-800 in the light variant. In a hero they take the light palette in both themes (the bands don\'t follow the theme): at least default 6.87, primary 8.49, success 4.85, warning 5.52, error 10.98 and info 9.08:1 on every band (before 3.37: success 3.83–4.16, warning 4.23–4.67 on the dark bands; down to 1.00 in dark).',
+          'Since 3.37 (WCAG 1.4.3): the seal of the month, `lc-badge` `size="sm"` `rounded` „Entwurf“ (`warning`) and „Freigegeben“ (`success`), in the default slot of all eleven bands and one light variant, with the six variants at `xs` below. The slot has no `opacity` (before 3.37 it was 0.85 on the whole slot), so the badges keep their opaque fills; its text is white at full strength on the dark bands (since 3.38, 4.58:1 or more) and 75 % neutral-800 in the light variant. In a hero they take the light palette in both themes (the bands don\'t follow the theme): at least default 6.87, primary 8.49, success 4.85, warning 5.52, error 10.98 and info 9.08:1 on every band (before 3.37: success 3.83–4.16, warning 4.23–4.67 on the dark bands; down to 1.00 in dark).',
       },
     },
   },
   render: () => ({
-    props: { colors: STAGE_COLORS, variants: BADGE_TONES, names: BAND_NAMES_DE },
+    props: { bands: STAGE_BANDS, variants: BADGE_TONES, names: BAND_NAMES_DE },
     moduleMetadata: { imports: [BadgeComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        @for (color of colors; track color) {
-          <lc-hero [label]="'Projektstand · ' + names[color]" title="522.530,00 €" [color]="color" size="sm" [headingLevel]="2">
+        @for (band of bands; track band.key) {
+          <lc-hero [label]="'Projektstand · ' + names[band.key]" title="522.530,00 €" [color]="band.color" [accent]="band.accent" size="sm" [headingLevel]="2">
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
               <span>September 2026</span>
               <lc-badge size="sm" tone="warning" [rounded]="true">Entwurf</lc-badge>
@@ -1020,9 +1028,7 @@ export const CurvedEdge: Story = {
   }),
 };
 
-const EDGE_COLORS: HeroColor[] = [
-  'primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'accent-orange', 'accent-purple', 'accent-violet', 'aurora',
-];
+const EDGE_BANDS: StoryBand[] = [...STAGE_BANDS, bandOf('aurora', 'aurora')];
 
 /** Since 3.55: the curve on every colour, slim and light, and the hook before a grey section. */
 export const CurvedEdgeColors: Story = {
@@ -1033,17 +1039,17 @@ export const CurvedEdgeColors: Story = {
     docs: {
       description: {
         story:
-          'Since 3.55: `edge="curve"` on all ten colours (`size="sm"`: 16 / 24 / 32 px deep), on a slim and on a light band. The arc is the page colour in both themes. The last hero sits on an `lc-section background="sunken"` and sets `--lc-hero-edge-color: var(--lc-sunken)`, the section\'s fill, so the arc matches the surface it rises from.',
+          'Since 3.55: `edge="curve"` on all twelve bands (`size="sm"`: 16 / 24 / 32 px deep), on a slim and on a light band. The arc is the page colour in both themes. The last hero sits on an `lc-section background="sunken"` and sets `--lc-hero-edge-color: var(--lc-sunken)`, the section\'s fill, so the arc matches the surface it rises from.',
       },
     },
   },
   render: () => ({
-    props: { colors: EDGE_COLORS },
+    props: { bands: EDGE_BANDS },
     moduleMetadata: { imports: [SectionComponent] },
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px;">
-        @for (color of colors; track color) {
-          <lc-hero [title]="color" [color]="color" size="sm" borderRadius="none" edge="curve" [headingLevel]="2">
+        @for (band of bands; track band.key) {
+          <lc-hero [title]="band.key" [color]="band.color" [accent]="band.accent" size="sm" borderRadius="none" edge="curve" [headingLevel]="2">
             <p style="margin: 0;">Curved edge</p>
           </lc-hero>
         }
@@ -1176,7 +1182,7 @@ export const FocusRingOnSurfaces: Story = {
     moduleMetadata: { imports: [ButtonComponent, ButtonLinkComponent, CardComponent, NextStepCardComponent] },
     template: `
       <div lang="de">
-        <lc-hero title="Ringe folgen der Fläche" label="Farnholm" color="accent-purple" size="md" borderRadius="none">
+        <lc-hero title="Ringe folgen der Fläche" label="Farnholm" color="primary" [accent]="3" size="md" borderRadius="none">
           <div class="lc-surface" style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; margin-bottom: 16px; border-radius: 12px; background: var(--lc-surface); color: var(--lc-ink); --lc-btn-overflow-wrap: anywhere;">
             <lc-button variant="primary">Übernehmen</lc-button>
             <lc-button variant="ghost">Später</lc-button>
@@ -1305,7 +1311,7 @@ const FIELDS_ON_THE_BAND = `
       <lc-radio value="email" label="E-Mail" />
       <lc-radio value="telefon" label="Telefon" />
     </lc-radio-group>
-    <lc-checkbox label="Ich stimme der Datenschutzerklärung zu" [required]="true" [error]="true" errorMessage="Bitte stimme zu, um fortzufahren." />
+    <lc-checkbox label="Ich stimme der Datenschutzerklärung zu" [required]="true" error="Bitte stimme zu, um fortzufahren." />
   </div>
   <div hero-footer>
     <lc-card title="Auf einer Karte">

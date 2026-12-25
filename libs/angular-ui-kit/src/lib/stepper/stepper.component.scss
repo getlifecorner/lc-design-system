@@ -95,11 +95,11 @@
     @include parts.marker-next;
   }
 
-  &__step--active &__indicator {
+  &__step--current &__indicator {
     @include parts.marker-current;
   }
 
-  &__step--completed &__indicator {
+  &__step--complete &__indicator {
     @include parts.marker-done;
   }
 
@@ -130,7 +130,7 @@
     color: var(--lc-ink);
   }
 
-  &__step--active &__title {
+  &__step--current &__title {
     font-weight: var(--lc-font-weight-semibold);
   }
 
@@ -161,7 +161,7 @@
     transition: background-color 0.15s ease;
   }
 
-  &__connector--completed {
+  &__connector--complete {
     background-color: var(--lc-mark);
   }
 
@@ -273,8 +273,8 @@
     background-color: var(--lc-track);
   }
 
-  .lc-stepper--horizontal .lc-stepper__step--completed::after,
-  .lc-stepper--horizontal .lc-stepper__step--active::after {
+  .lc-stepper--horizontal .lc-stepper__step--complete::after,
+  .lc-stepper--horizontal .lc-stepper__step--current::after {
     background-color: var(--lc-mark);
   }
 

@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { HeroComponent, HeroColor, HeroContentWidth, HeroSize, HeroVariant } from './hero.component';
+import type { IconTileAccent } from '@lifecorner/angular-ui-kit/icon-tile';
 
 @Component({
   standalone: true,
@@ -14,6 +15,7 @@ import { HeroComponent, HeroColor, HeroContentWidth, HeroSize, HeroVariant } fro
       [title]="title"
       [label]="label"
       [color]="color"
+      [accent]="accent"
       [size]="size"
       [borderRadius]="borderRadius"
       [variant]="variant"
@@ -31,6 +33,7 @@ class TestHostComponent {
   title = 'Test Title';
   label: string | undefined = undefined;
   color: HeroColor = 'primary';
+  accent: IconTileAccent = 0;
   size: HeroSize = 'md';
   borderRadius: 'none' | 'sm' | 'md' | 'lg' = 'lg';
   variant: HeroVariant = 'default';
@@ -115,17 +118,7 @@ describe('HeroComponent', () => {
       expect(heroEl.classList).toContain('hero--primary');
     });
 
-    const colors: HeroColor[] = [
-      'primary',
-      'secondary',
-      'neutral',
-      'success',
-      'info',
-      'warning',
-      'accent-orange',
-      'accent-purple',
-      'accent-violet',
-    ];
+    const colors: HeroColor[] = ['primary', 'aurora', 'neutral', 'success', 'info', 'warning'];
 
     colors.forEach((color) => {
       it(`should apply ${color} color class`, () => {
@@ -134,6 +127,20 @@ describe('HeroComponent', () => {
         heroEl = getHeroDiv();
         expect(heroEl.classList).toContain(`hero--${color}`);
       });
+    });
+
+    it('marks the host with its accent, and keeps the colour class', () => {
+      hostComponent.accent = 3;
+      fixture.detectChanges();
+      const host = fixture.debugElement.query(By.css('lc-hero')).nativeElement as HTMLElement;
+      expect(host.classList).toContain('lc-hero--accent-3');
+      expect(host.classList).toContain('lc-hero--primary');
+    });
+
+    it('has no accent class by default', () => {
+      fixture.detectChanges();
+      const host = fixture.debugElement.query(By.css('lc-hero')).nativeElement as HTMLElement;
+      expect(host.className).not.toMatch(/lc-hero--accent-/);
     });
   });
 
@@ -235,6 +242,13 @@ describe('HeroComponent', () => {
       const lightBlock = scss.slice(start, scss.indexOf('&--light.hero--aurora', start));
       expect(lightBlock).toContain('--_tint: var(--lc-band-color, var(--lc-brand));');
       expect(lightBlock).not.toMatch(/#[0-9a-f]{3,6}\b/i);
+    });
+
+    it('takes the band colour from the project area colour of the accent, and gives the inside its band roles back', () => {
+      expect(scss).toMatch(/@for \$n from 1 through 6 \{/);
+      expect(scss).toMatch(/:host\(\.lc-hero--accent-#\{\$n\}\) \{\s*--lc-band-color: var\(--lc-area-#\{\$n\}\);/);
+      expect(scss).toMatch(/:host\(\.lc-hero--accent-#\{\$n\}\.lc-band\) \{\s*--lc-area-#\{\$n\}: inherit;/);
+      expect(scss).toMatch(/:host\(\.lc-hero--accent-#\{\$n\}\.lc-band\) \.hero \{\s*--lc-area-#\{\$n\}: var\(--lc-frame-area-#\{\$n\}\);/);
     });
 
     it('does not ship a bare (unscoped)::ng-deep rule', () => {

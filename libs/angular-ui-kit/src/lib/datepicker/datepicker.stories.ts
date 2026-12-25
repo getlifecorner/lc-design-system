@@ -18,13 +18,12 @@ const meta: Meta<AnyDatepicker> = {
   title: 'Form/Datepicker',
   component: DatepickerComponent,
   args: {
-    dateChange: fn(),
+    valueChange: fn(),
     opened: fn(),
     closed: fn(),
-    stringValueChange: fn(),
   },
   argTypes: {
-    dateChange: { action: 'dateChange', description: 'Emitted when a date is selected (Date | null)' },
+    valueChange: { action: 'valueChange', description: 'The new value on every change: a `Date`, or ISO text with `valueType="string"` and `mode="time"`; `null` when the field is emptied. Since 4.0 the only event for the value' },
     opened: { action: 'opened', description: 'Emitted when the calendar dropdown opens' },
     closed: { action: 'closed', description: 'Emitted when the calendar dropdown closes' },
     variant: {
@@ -42,9 +41,12 @@ const meta: Meta<AnyDatepicker> = {
       description: 'How the field writes and reads a date, with `YYYY`, `MM` and `DD`, e.g. `YYYY-MM-DD`. Empty follows the language of the field (since 4.0, see *Written like the language*)',
       table: { defaultValue: { summary: "''" } },
     },
-    helperText: { description: 'Help text displayed below the input' },
-    error: { description: 'Shows error styling' },
-    errorMessage: { description: 'Error message displayed below the input' },
+    helperText: { description: 'Help text displayed below the input; since 4.0 an error text replaces it', table: { defaultValue: { summary: 'undefined' } } },
+    error: {
+      description:
+        'Since 4.0: error text below the input, in place of the helper text. It marks the field invalid (error border, `aria-invalid="true"`); for the state without a text use `invalid`. A set `error` wins over the message of a bound form',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     disabled: { description: 'Prevents interaction' },
     readonly: { description: 'Shows value but prevents editing' },
     required: { description: 'Marks the field as required' },
@@ -64,7 +66,7 @@ const meta: Meta<AnyDatepicker> = {
       control: 'inline-radio',
       options: ['day', 'month'],
       description:
-        "Since 3.29: pick a day or a month. `month`: a 12-month grid with year navigation; `dateChange` and the forms value are the 1st of the month (local midnight); use a month `format` (`'YYYY-MM'`). `minDate`/`maxDate` keep a month selectable when any of its days is in range, a `disabledDates` entry disables its whole month, `disableWeekends` is ignored.",
+        "Since 3.29: pick a day or a month. `month`: a 12-month grid with year navigation; the value is the 1st of the month (local midnight); use a month `format` (`'YYYY-MM'`). `minDate`/`maxDate` keep a month selectable when any of its days is in range, a `disabledDates` entry disables its whole month, `disableWeekends` is ignored.",
       table: { defaultValue: { summary: 'day' } },
     },
     previousYearAriaLabel: {
@@ -104,7 +106,7 @@ const meta: Meta<AnyDatepicker> = {
       control: 'inline-radio',
       options: ['date', 'string'],
       description:
-        'Since 3.48: `string`: the forms value and `stringValueChange` are ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), no `Date`, no zone; `dateChange` is silent; validators `lcDatepickerParse` (invalid text, kept in the field), `lcDatepickerMin` / `lcDatepickerMax`, `lcDatepickerIncomplete`. `mode="time"` always uses strings',
+        'Since 3.48: `string`: the value is ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), no `Date`, no zone; validators `lcDatepickerParse` (invalid text, kept in the field), `lcDatepickerMin` / `lcDatepickerMax`, `lcDatepickerIncomplete`. `mode="time"` always uses strings',
       table: { defaultValue: { summary: "'date'" } },
     },
     timeStep: { control: 'number', description: 'Since 3.48: minutes between the time list\'s options', table: { defaultValue: { summary: '15' } } },
@@ -115,7 +117,6 @@ const meta: Meta<AnyDatepicker> = {
     timeAriaLabel: { control: 'text', description: 'Since 3.48: the time part\'s name after the label (German „Uhrzeit“)', table: { defaultValue: { summary: 'Time' } } },
     timeListAriaLabel: { control: 'text', description: 'Since 3.48: name of the time list (German „Uhrzeit wählen“)', table: { defaultValue: { summary: 'Choose time' } } },
     clearTimeAriaLabel: { control: 'text', description: 'Since 3.48: name of the time field\'s clear button (German „Uhrzeit löschen“)', table: { defaultValue: { summary: 'Clear time' } } },
-    stringValueChange: { action: 'stringValueChange', description: 'Since 3.48: every model change in the string value mode (ISO text or null)' },
   },
   parameters: {
     docs: {
@@ -184,7 +185,7 @@ export const WithHelperText: Story = {
 
 export const WithError: Story = {
   name: 'Error State',
-  args: { variant: 'outline', size: 'md', placeholder: 'Select a date', error: true, errorMessage: 'Start date must be in the future' },
+  args: { variant: 'outline', size: 'md', placeholder: 'Select a date', error: 'Start date must be in the future' },
 };
 
 export const Required: Story = {
@@ -232,7 +233,7 @@ export const FilledStates: Story = {
         @for (size of sizes; track size) {
           <lc-datepicker variant="filled" [size]="size" placeholder="Datum wählen" [ariaLabel]="'Datum (' + size + ')'"></lc-datepicker>
         }
-        <lc-datepicker variant="filled" placeholder="Datum wählen" ariaLabel="Datum (Fehler)" [error]="true" errorMessage="Bitte ein gültiges Datum wählen"></lc-datepicker>
+        <lc-datepicker variant="filled" placeholder="Datum wählen" ariaLabel="Datum (Fehler)" error="Bitte ein gültiges Datum wählen"></lc-datepicker>
         <lc-datepicker variant="filled" placeholder="Datum wählen" ariaLabel="Datum (deaktiviert)" [disabled]="true"></lc-datepicker>
         <lc-datepicker variant="filled" placeholder="Datum wählen" ariaLabel="Datum (schreibgeschützt)" [readonly]="true"></lc-datepicker>
       </div>`,
@@ -252,7 +253,7 @@ export const Month: Story = {
     docs: {
       description: {
         story:
-          'Since 3.29 ("Gilt ab"): `granularity="month" format="YYYY-MM"` picks a month, so the day does not seem to matter. The panel (opened here) has the same 310 px width as the day calendar: the year with previous/next-year buttons, a "This month" quick action that shows the current year, and twelve months in a 3 × 4 grid, every target at least 44 px high. Choosing July 2026 emits `dateChange` with 1 July 2026 (local midnight); the field shows "2026-07"; typing "2026-07" commits too. Keyboard: ArrowDown, Enter or Space on the closed field open the panel with focus in the grid (ArrowDown also from the open field); arrows move by month and row, PageUp/PageDown by year, Home/End to the first/last month, Enter/Space select, Escape closes, focus returns to the field. Each month is named with its year ("July 2026"); the selected one is `aria-selected` and has an inset ring (its fill alone is 2.78:1 on the dark surface), the current month is `aria-current="date"`.',
+          'Since 3.29 ("Gilt ab"): `granularity="month" format="YYYY-MM"` picks a month, so the day does not seem to matter. The panel (opened here) has the same 310 px width as the day calendar: the year with previous/next-year buttons, a "This month" quick action that shows the current year, and twelve months in a 3 × 4 grid, every target at least 44 px high. Choosing July 2026 emits `valueChange` with 1 July 2026 (local midnight); the field shows "2026-07"; typing "2026-07" commits too. Keyboard: ArrowDown, Enter or Space on the closed field open the panel with focus in the grid (ArrowDown also from the open field); arrows move by month and row, PageUp/PageDown by year, Home/End to the first/last month, Enter/Space select, Escape closes, focus returns to the field. Each month is named with its year ("July 2026"); the selected one is `aria-selected` and has an inset ring (its fill alone is 2.78:1 on the dark surface), the current month is `aria-current="date"`.',
       },
     },
   },
@@ -613,7 +614,7 @@ export const StringValue: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: `valueType="string"` keeps the text the backend validates: the model under each field is ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`), no `Date` and no zone; the shown date still follows `format`. Type an invalid date and leave the field: the text stays, the model is `null`, and the control reports `lcDatepickerParse` (the visible error is the app\'s, `error` / `errorMessage`).',
+          'Since 3.48: `valueType="string"` keeps the text the backend validates: the model under each field is ISO 8601 local text (`YYYY-MM-DD`, `HH:mm`), no `Date` and no zone; the shown date still follows `format`. Type an invalid date and leave the field: the text stays, the model is `null`, and the control reports `lcDatepickerParse` (the visible error is the app\'s, `error`).',
       },
     },
   },

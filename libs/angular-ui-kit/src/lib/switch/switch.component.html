@@ -1,10 +1,10 @@
 <div
   class="lc-switch-wrapper"
-  [class.lc-switch-wrapper--label-left]="labelPosition() === 'left'"
-  [class.lc-switch-wrapper--label-right]="labelPosition() === 'right'"
+  [class.lc-switch-wrapper--label-start]="labelPosition() === 'start'"
+  [class.lc-switch-wrapper--label-end]="labelPosition() === 'end'"
   [class.lc-switch-wrapper--help]="!!helpTextId()"
 >
-  @if (labelPosition() === 'left') {
+  @if (labelPosition() === 'start') {
     @if (helpTextId(); as helpId) {
       <!-- Label and help text in one column; the label's ::after covers it, so a tap on the help toggles too. -->
       <div class="lc-switch-text lc-switch-text--{{ size() }}">
@@ -45,7 +45,7 @@
     </span>
   </button>
 
-  @if (labelPosition() === 'right') {
+  @if (labelPosition() === 'end') {
     @if (helpTextId(); as helpId) {
       <div class="lc-switch-text lc-switch-text--{{ size() }}">
         @if (label()) {

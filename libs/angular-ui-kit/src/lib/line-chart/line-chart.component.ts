@@ -62,16 +62,6 @@ const DEFAULT_WIDTH = 400;
 
 let nextClipId = 0;
 
-@Component({
-  selector: 'lc-line-chart',
-  standalone: true,
-  templateUrl: './line-chart.component.html',
-  styleUrls: ['./line-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[style.max-width.px]': 'width()',
-  },
-})
 /**
  * Line chart component for visualizing data trends.
  *
@@ -87,6 +77,16 @@ let nextClipId = 0;
  * <lc-line-chart [series]="data" [labels]="months" [smooth]="true" />
  * ```
  */
+@Component({
+  selector: 'lc-line-chart',
+  standalone: true,
+  templateUrl: './line-chart.component.html',
+  styleUrls: ['./line-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.max-width.px]': 'width()',
+  },
+})
 export class LineChartComponent {
   private readonly _el = inject(ElementRef);
   private readonly _destroyRef = inject(DestroyRef);

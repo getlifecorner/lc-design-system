@@ -13,7 +13,8 @@ export type ChipVariant = 'soft' | 'emphasis' | 'quiet';
 export type ChipSize = 'sm' | 'md' | 'lg';
 
 /**
- * Chip component for displaying tags, filters, or selections.
+ * Chip component for a value the user can remove, pick or filter by: a filter,
+ * a selection or a chosen option.
  *
  * Features:
  * - `tone` says what it means, `variant` is its form (soft, emphasis, quiet)

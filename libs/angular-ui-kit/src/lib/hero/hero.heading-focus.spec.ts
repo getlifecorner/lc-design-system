@@ -157,9 +157,9 @@ describe('HeroComponent — headingLevel and focusTitle() (3.36)', () => {
     });
 
     it.each([
-      ['secondary', 'default', 'sm', 1],
+      ['aurora', 'default', 'sm', 1],
       ['warning', 'slim', 'md', 3],
-      ['accent-orange', 'light', 'lg', 6],
+      ['info', 'light', 'lg', 6],
       ['neutral', 'default', 'lg', 2],
     ] as const)('works on %s / %s / %s / h%i', (color, variant, size, level) => {
       create({ color, variant, size, level });

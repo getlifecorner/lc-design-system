@@ -15,7 +15,7 @@ export interface TimelineTemplateContext {
  * ```html
  * <lc-timeline [items]="steps">
  *   <ng-template lcTimelineContent let-item>
- *     @if (item.state === 'failed') {
+ *     @if (item.tone === 'danger') {
  *       <lc-code-block [code]="item.command" language="bash" />
  *     }
  *   </ng-template>
@@ -39,7 +39,7 @@ export class TimelineContentDirective {
  * ```html
  * <lc-timeline [items]="steps">
  *   <ng-template lcTimelineMeta let-item>
- *     @if (item.state === 'running') { {{ elapsed() }} }
+ *     @if (item.running) { {{ elapsed() }} }
  *     @else { {{ item.meta }} }
  *   </ng-template>
  * </lc-timeline>

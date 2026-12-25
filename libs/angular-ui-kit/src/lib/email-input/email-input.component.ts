@@ -17,10 +17,12 @@ import { ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_MAIL } from '@lifecorner/angular-ui-kit/icons';
 
 /**
- * Email input component with built-in RFC 5322 validation.
+ * An address field that checks itself and brings its messages. Use `lc-input
+ * type="email"` when your form validates.
  *
  * Features:
- * - RFC 5322 regex email format validation
+ * - Address check with the rules of Angular's `Validators.email` (since 4.0: the
+ *   length limits and the dot rules, so `a..b@example.com` is refused)
  * - Real-time validation feedback on input
  * - Valid/invalid visual indicators
  * - Size presets (xs, sm, md, lg)
@@ -206,11 +208,6 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
   readonly focused = output<void>();
 
   /**
-   * Emitted when input loses focus
-   */
-  readonly blurred = output<void>();
-
-  /**
    * Emitted when Enter key is pressed
    */
   readonly enterPress = output<void>();
@@ -235,13 +232,12 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
   /**
-   * RFC 5322 compliant email regex (simplified but robust)
-   * Validates: local-part@domain
-   * - Local part: alphanumeric, dots, hyphens, underscores, plus signs
-   * - Domain: alphanumeric, dots, hyphens with valid TLD
+   * The rules of Angular's `Validators.email` (since 4.0, the same expression):
+   * local part up to 64 characters, whole address up to 254, no leading, trailing
+   * or doubled dot in the local part, a domain of labels of up to 63 characters.
    */
   private readonly EMAIL_REGEX =
-    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+    /^(?=.{1,254}$)(?=.{1,64}@)[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
   /**
    * Computed validation state
@@ -330,7 +326,6 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
   protected onBlur(): void {
     this.visited.set(true);
     this.touch.emit();
-    this.blurred.emit();
   }
 
   /**

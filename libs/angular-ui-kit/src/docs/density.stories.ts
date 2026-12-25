@@ -53,7 +53,7 @@ const props = {
   columns: [
     { key: 'project', label: 'Project' },
     { key: 'due', label: 'Due' },
-    { key: 'budget', label: 'Budget', align: 'right' },
+    { key: 'budget', label: 'Budget', align: 'end' },
   ],
   rows: [
     { project: 'Library roof', due: '15 October', budget: '€48,000' },

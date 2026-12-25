@@ -1,0 +1,204 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Choosing a component" />
+
+# Choosing a component
+
+Several components look alike or solve neighbouring problems. Find the need in the first column, take the
+component in the second, and read the third when two candidates seem right. Each row is one decision.
+
+## Fields
+
+| You have … | Take | Not |
+|---|---|---|
+| a value typed in one line | [lc-input](?path=/docs/form-input--docs) | [lc-search-input](?path=/docs/form-search-input--docs): only a search that filters while typing |
+| a search that filters while the reader types | [lc-search-input](?path=/docs/form-search-input--docs) | [lc-input](?path=/docs/form-input--docs): no debounce, clear button or Escape |
+| a value the reader copies: a link, a token, a command | [lc-copy-field](?path=/docs/form-copy-field--docs) | [lc-input](?path=/docs/form-input--docs) `readonly`: it only displays the value |
+| a one-time code of fixed length | [lc-verification-code-input](?path=/docs/form-verification-code-input--docs) | [lc-input](?path=/docs/form-input--docs): no box per digit |
+| several lines of plain text | [lc-textarea](?path=/docs/form-textarea--docs) | [lc-rich-text-editor](?path=/docs/editors-rich-text-editor--docs): text the reader sees formatted |
+| text the reader formats: Markdown with a toolbar or a preview | [lc-rich-text-editor](?path=/docs/editors-rich-text-editor--docs) | [lc-textarea](?path=/docs/form-textarea--docs): plain text only |
+| one value from a list the reader can see | [lc-select](?path=/docs/form-select--docs) | [lc-combobox](?path=/docs/form-combobox--docs): a value the reader types, or options that come from a server |
+| one value the reader types, or options loaded from a server | [lc-combobox](?path=/docs/form-combobox--docs) | [lc-select](?path=/docs/form-select--docs): a fixed list |
+| several values from a list the reader searches in a panel | [lc-select](?path=/docs/form-select--docs) with `multiple` | [lc-combobox](?path=/docs/form-combobox--docs) `multiple`: options loaded from a server or new values |
+| several free words typed with Enter or a comma | [lc-tag-input](?path=/docs/form-tag-input--docs) | [lc-combobox](?path=/docs/form-combobox--docs) `multiple` with `allowCreate`: tags from a list of known values |
+| one date | [lc-datepicker](?path=/docs/form-datepicker--docs) | [lc-calendar](?path=/docs/data-display-calendar--docs): a visible calendar with events on its days |
+| a month, with no day | [lc-datepicker](?path=/docs/form-datepicker--docs) `granularity="month"` | [lc-month-grid](?path=/docs/data-display-month-grid--docs): a view of the months of a year, not a field |
+| a start date and an end date | [lc-date-range-picker](?path=/docs/form-date-range-picker--docs) | [lc-datepicker](?path=/docs/form-datepicker--docs) twice: two calendars for one range |
+| an approximate value in a range where the position matters | [lc-slider](?path=/docs/form-slider--docs) | [lc-number-input](?path=/docs/form-number-input--docs): an exact number the reader types |
+| an exact number | [lc-number-input](?path=/docs/form-number-input--docs) | [lc-input](?path=/docs/form-input--docs): it has no number type |
+| a score of stars, with half steps if needed | [lc-rating](?path=/docs/form-rating--docs) | [lc-slider](?path=/docs/form-slider--docs): a position on a scale, not a judgement |
+| an e-mail address that checks itself, without a form | [lc-email-input](?path=/docs/form-email-input--docs) | [lc-input](?path=/docs/form-input--docs) `type="email"`: the form's own email rule checks it |
+| an e-mail address in a form that checks the value | [lc-input](?path=/docs/form-input--docs) `type="email"` | [lc-email-input](?path=/docs/form-email-input--docs): it checks by itself |
+| a password | [lc-password-input](?path=/docs/form-password-input--docs) | [lc-input](?path=/docs/form-input--docs): no password type; the password field has show and hide and a strength meter |
+| any colour, by hand or as a hex value | [lc-color-picker](?path=/docs/form-color-picker--docs) | [lc-select](?path=/docs/form-select--docs): a few colours that have names |
+| files the reader brings: chosen or dropped | [lc-file-upload](?path=/docs/form-file-upload--docs) | [lc-document-viewer](?path=/docs/data-display-document-viewer--docs): a file that is already there |
+
+## Choices
+
+| You have … | Take | Not |
+|---|---|---|
+| one answer in a form, with a question, help text and an error | [lc-radio-group](?path=/docs/form-radio-group--docs) | [lc-toggle-group](?path=/docs/form-toggle-group--docs): a row of segments that switches a view without a form |
+| a row of segments that switches a view or a range | [lc-toggle-group](?path=/docs/form-toggle-group--docs) | [lc-radio-group](?path=/docs/form-radio-group--docs): a form question |
+| several views, each with its own panel | [lc-tabs](?path=/docs/navigation-tabs--docs) | [lc-toggle-group](?path=/docs/form-toggle-group--docs): options without panels |
+| a decision inside the flow, with a recommended answer and an optional free answer | [lc-choice-prompt](?path=/docs/feedback-choice-prompt--docs) | [lc-radio-group](?path=/docs/form-radio-group--docs): a form question |
+| several options, each on or off, all visible at once | [lc-checkbox-group](?path=/docs/form-checkbox-group--docs) | [lc-select](?path=/docs/form-select--docs) `multiple`: a long list searched in a panel |
+| one setting that takes effect at once | [lc-switch](?path=/docs/form-switch--docs) | [lc-checkbox](?path=/docs/form-checkbox--docs): a choice applied on submit |
+| consent or terms, applied on submit | [lc-checkbox](?path=/docs/form-checkbox--docs) | [lc-switch](?path=/docs/form-switch--docs): applies at once |
+| a filter of tags the reader selects | [lc-toggle-group](?path=/docs/form-toggle-group--docs) or [lc-checkbox-group](?path=/docs/form-checkbox-group--docs) | [lc-chip](?path=/docs/data-display-chip--docs): a chip has no selected state |
+
+## Buttons and actions
+
+| You have … | Take | Not |
+|---|---|---|
+| an action | [lc-button](?path=/docs/components-button--docs) | [`a[lcButton]`](?path=/docs/components-button-link--docs): a link, with no disabled or busy state |
+| navigation that looks like a button | [`a[lcButton]`](?path=/docs/components-button-link--docs) | [lc-button](?path=/docs/components-button--docs): an action |
+| one main action with a caret that opens the other actions | [lc-split-button](?path=/docs/components-split-button--docs) | [lc-button](?path=/docs/components-button--docs): one action only |
+| a Google sign-in button | [lc-provider-button](?path=/docs/form-provider-button--docs) | [lc-button](?path=/docs/components-button--docs): any other button |
+| the buttons of a long form or detail page, always in view | [lc-action-bar](?path=/docs/layout-action-bar--docs) | [lc-toolbar](?path=/docs/layout-toolbar--docs): a row above content |
+| a row of controls above a table or in a card | [lc-toolbar](?path=/docs/layout-toolbar--docs) | [lc-stack](?path=/docs/layout-stack--docs): a layout without toolbar keys |
+| a button whose action is running | [lc-button](?path=/docs/components-button--docs) `loading` on that button | [lc-spinner](?path=/docs/feedback-spinner--docs): a region with no control |
+
+## Lists and rows
+
+| You have … | Take | Not |
+|---|---|---|
+| items with one name each and an optional line or action | [lc-list](?path=/docs/data-display-list--docs) | [lc-table](?path=/docs/data-display-table--docs): columns to compare, sort, filter or select |
+| rows with columns to compare, sort, filter or select | [lc-table](?path=/docs/data-display-table--docs) | [lc-list](?path=/docs/data-display-list--docs): one name per item |
+| the fields of one record, as term and value | [lc-description-list](?path=/docs/components-description-list--docs) | [lc-list](?path=/docs/data-display-list--docs): a collection of items |
+| a few names with one number each, some of them filters | [lc-bar-list](?path=/docs/charts-bar-list--docs) | [lc-table](?path=/docs/data-display-table--docs) with a bar column: rows that carry further columns |
+| a bar beside a number in a table row | [lc-table](?path=/docs/data-display-table--docs) with a bar column | [lc-bar-list](?path=/docs/charts-bar-list--docs): a list without further columns |
+| a tree of nodes with one name each, with icons, selection or a drop target | [lc-tree-view](?path=/docs/components-tree-view--docs) | [lc-table](?path=/docs/data-display-table--docs) in tree mode: nodes that carry values in columns |
+| a tree whose nodes carry values in columns | [lc-table](?path=/docs/data-display-table--docs) in tree mode | [lc-tree-view](?path=/docs/components-tree-view--docs): one name per node |
+| appointments on their days, in a day, week or month | [lc-calendar](?path=/docs/data-display-calendar--docs) | [lc-datepicker](?path=/docs/form-datepicker--docs): a field for one date |
+| content that folds away under its heading | [lc-accordion](?path=/docs/components-accordion--docs) | [lc-tabs](?path=/docs/navigation-tabs--docs): one panel of several is always open |
+| several foldable parts that belong together, such as questions and answers | [lc-accordion-group](?path=/docs/components-accordion-group--docs) | [lc-accordion](?path=/docs/components-accordion--docs) alone: one part, on its own |
+| cards that move between columns by drag and drop or keyboard | [lc-kanban-board](?path=/docs/data-display-kanban-board--docs) | [lc-table](?path=/docs/data-display-table--docs): a column state that is only read |
+| a pool of items, each filling one slot (columns to fields, people to roles) | [lc-assignment](?path=/docs/form-assignment--docs) | [lc-kanban-board](?path=/docs/data-display-kanban-board--docs): cards moving between status columns |
+
+## States and small marks
+
+| You have … | Take | Not |
+|---|---|---|
+| a read-only status word or count | [lc-badge](?path=/docs/data-display-badge--docs) | [lc-chip](?path=/docs/data-display-chip--docs): a tag the reader removes, clicks or filters by |
+| a tag the reader removes, clicks or filters by | [lc-chip](?path=/docs/data-display-chip--docs) | [lc-badge](?path=/docs/data-display-badge--docs): a read-only label |
+| tags the reader types into a form | [lc-tag-input](?path=/docs/form-tag-input--docs) | [lc-chip](?path=/docs/data-display-chip--docs): tags that are shown, not typed |
+| a state with no words, where the row carries the meaning | [lc-status-dot](?path=/docs/data-display-status-dot--docs) | [lc-badge](?path=/docs/data-display-badge--docs) with `dot`: a badge with a word |
+| a person, as a photo or initials | [lc-avatar](?path=/docs/data-display-avatar--docs) | [lc-icon-tile](?path=/docs/components-icon-tile--docs): a category, an area or a list group |
+| several people overlapping, with a maximum and a count of the rest | [lc-avatar-group](?path=/docs/data-display-avatar-group--docs) | [lc-avatar](?path=/docs/data-display-avatar--docs): one person |
+| a category, an area or a list group with its name beside it | [lc-icon-tile](?path=/docs/components-icon-tile--docs) | [lc-avatar](?path=/docs/data-display-avatar--docs): a person |
+| a symbol beside a word or in a button | [lc-icon](?path=/docs/components-icon--docs) | [lc-icon-tile](?path=/docs/components-icon-tile--docs): a coloured tile that stands for a category |
+| the brand of the app | [lc-logo](?path=/docs/components-logo--docs) with your own `src` and `emblemSrc` | [lc-picture](?path=/docs/data-display-picture--docs): a photo or a drawing in the content |
+| the last runs of one process, one bar each, counted and not dated | [lc-state-strip](?path=/docs/data-display-state-strip--docs) | [lc-month-grid](?path=/docs/data-display-month-grid--docs): the months of one year |
+| one state per month of a year, each month a button | [lc-month-grid](?path=/docs/data-display-month-grid--docs) | [lc-state-strip](?path=/docs/data-display-state-strip--docs): runs without dates; [lc-calendar](?path=/docs/data-display-calendar--docs): events on days |
+| a term with its dates, shown inside a table row | [lc-term-band](?path=/docs/charts-term-band--docs) | [lc-gantt-chart](?path=/docs/charts-gantt-chart--docs): many tasks with dependencies |
+
+## Steps and progress
+
+| You have … | Take | Not |
+|---|---|---|
+| a static numbered order with nothing to click | [lc-steps](?path=/docs/data-display-steps--docs) | [lc-stepper](?path=/docs/navigation-stepper--docs): the reader moves between steps |
+| steps the reader moves between, with an active step | [lc-stepper](?path=/docs/navigation-stepper--docs) | [lc-steps](?path=/docs/data-display-steps--docs): static; [lc-pipeline](?path=/docs/components-pipeline--docs): each node has its own status |
+| stages of one flow, each done, current, pending, warning or error | [lc-pipeline](?path=/docs/components-pipeline--docs) | [lc-timeline](?path=/docs/data-display-timeline--docs): dated entries of a history |
+| dated entries of a history | [lc-timeline](?path=/docs/data-display-timeline--docs) | [lc-pipeline](?path=/docs/components-pipeline--docs): stages of one flow |
+| a bar that fills to a percentage | [lc-progress-bar](?path=/docs/feedback-progress-bar--docs) | [lc-progress-ring](?path=/docs/charts-progress-ring--docs): a square cell with the percentage in its middle |
+| a percentage in a square cell | [lc-progress-ring](?path=/docs/charts-progress-ring--docs) | [lc-progress-bar](?path=/docs/feedback-progress-bar--docs): a line in a row or under a title |
+| a share of work done | [lc-progress-ring](?path=/docs/charts-progress-ring--docs) or [lc-progress-bar](?path=/docs/feedback-progress-bar--docs) | [lc-gauge](?path=/docs/charts-gauge--docs): a reading on a scale with its ends shown |
+| a reading on a scale from zero to a maximum, such as a load | [lc-gauge](?path=/docs/charts-gauge--docs) | [lc-progress-ring](?path=/docs/charts-progress-ring--docs): completion |
+| a value, a forecast and a target on one scale | [lc-target-bar](?path=/docs/charts-target-bar--docs) | [lc-progress-bar](?path=/docs/feedback-progress-bar--docs): completion from zero to a hundred percent |
+| a wait where the shape of the coming content is known | [lc-skeleton](?path=/docs/feedback-skeleton--docs) | [lc-spinner](?path=/docs/feedback-spinner--docs): a wait without a known shape |
+| a wait with no bar to fill | [lc-spinner](?path=/docs/feedback-spinner--docs) | [lc-progress-bar](?path=/docs/feedback-progress-bar--docs) `indeterminate`: a percentage follows in the same place |
+| a percentage that will follow in the same place | [lc-progress-bar](?path=/docs/feedback-progress-bar--docs) or [lc-progress-ring](?path=/docs/charts-progress-ring--docs) `indeterminate` | [lc-spinner](?path=/docs/feedback-spinner--docs): no percentage follows |
+
+## Figures and charts
+
+| You have … | Take | Not |
+|---|---|---|
+| the most important number or sentence of a page | [lc-summary-band](?path=/docs/data-display-summary-band--docs), once, below the title | [lc-stat-trend](?path=/docs/charts-stat-trend--docs): a grid of figures |
+| a grid of figures, each with a change | [lc-stat-trend](?path=/docs/charts-stat-trend--docs) in cards | [lc-summary-band](?path=/docs/data-display-summary-band--docs): one band per page, up to four more figures |
+| an amount of money in a line of text or a cell | [lc-money](?path=/docs/data-display-money--docs) | [lc-stat-trend](?path=/docs/charts-stat-trend--docs): a figure that stands alone, with its change |
+| names that are the reading: rows that link or filter | [lc-bar-list](?path=/docs/charts-bar-list--docs) | [lc-bar-chart](?path=/docs/charts-bar-chart--docs): the scale, the grid or a target is the point |
+| a scale, a grid or a target, one value per category | [lc-bar-chart](?path=/docs/charts-bar-chart--docs) | [lc-bar-list](?path=/docs/charts-bar-list--docs): names that are the reading |
+| categories made of parts that add up to their total | [lc-stacked-bar-chart](?path=/docs/charts-stacked-bar-chart--docs) | [lc-bar-chart](?path=/docs/charts-bar-chart--docs): one value per category |
+| a total built up from a start through up and down steps to an end | [lc-waterfall-chart](?path=/docs/charts-waterfall-chart--docs) | [lc-bar-chart](?path=/docs/charts-bar-chart--docs): each value stands on its own |
+| steps of one process, each part of the step before, where the rate between steps matters | [lc-funnel-chart](?path=/docs/charts-funnel-chart--docs) | [lc-bar-list](?path=/docs/charts-bar-list--docs): names with no order |
+| a trend the reader reads from axes | [lc-line-chart](?path=/docs/charts-line-chart--docs) | [lc-sparkline](?path=/docs/charts-sparkline--docs): no axes |
+| a trend in a sentence, a card header or a table cell | [lc-sparkline](?path=/docs/charts-sparkline--docs) | [lc-line-chart](?path=/docs/charts-line-chart--docs): values read from axes |
+| how an amount changes over time, stacked or not | [lc-area-chart](?path=/docs/charts-area-chart--docs) | [lc-stacked-bar-chart](?path=/docs/charts-stacked-bar-chart--docs): how categories make up a total |
+| one total with a figure in its centre | [lc-donut-chart](?path=/docs/charts-donut-chart--docs) | [lc-stacked-bar-chart](?path=/docs/charts-stacked-bar-chart--docs): a row of parts with no centre |
+| one row of parts across the width of the page | [lc-stacked-bar-chart](?path=/docs/charts-stacked-bar-chart--docs) `variant="band"` | [lc-donut-chart](?path=/docs/charts-donut-chart--docs): a total with a centre figure |
+| several things compared over the same axes | [lc-radar-chart](?path=/docs/charts-radar-chart--docs) | [lc-scatter-plot](?path=/docs/charts-scatter-plot--docs): two measures of the same things |
+| two measures of the same things, one dot each | [lc-scatter-plot](?path=/docs/charts-scatter-plot--docs) | [lc-radar-chart](?path=/docs/charts-radar-chart--docs): several axes of one thing |
+| a count over two categories, shown as a grid | [lc-heatmap](?path=/docs/charts-heatmap--docs) | [lc-scatter-plot](?path=/docs/charts-scatter-plot--docs): one dot per item |
+| many tasks with their own rows, dependencies and a line for today | [lc-gantt-chart](?path=/docs/charts-gantt-chart--docs) | [lc-term-band](?path=/docs/charts-term-band--docs): one term inside a table row |
+| areas grouped by status, with one summary layer | [lc-area-map](?path=/docs/data-display-area-map--docs) | [lc-dependency-viewer](?path=/docs/data-display-dependency-viewer--docs): nodes that link to other nodes |
+| nodes that depend on or link to several others | [lc-dependency-viewer](?path=/docs/data-display-dependency-viewer--docs) | [lc-pipeline](?path=/docs/components-pipeline--docs): nodes in one line, in order |
+
+## Messages
+
+| You have … | Take | Not |
+|---|---|---|
+| a message about one event or result, which stays until the reader acts | [lc-alert](?path=/docs/feedback-alert--docs) | [lc-toast](?path=/docs/feedback-toast--docs): it leaves by itself, after three seconds by default |
+| a confirmation of an action that has already happened | [lc-toast](?path=/docs/feedback-toast--docs) | [lc-alert](?path=/docs/feedback-alert--docs): a result the reader must still see after a reload |
+| a result the reader must still see after a reload | [lc-alert](?path=/docs/feedback-alert--docs) | [lc-toast](?path=/docs/feedback-toast--docs): it leaves by itself |
+| a list the reader comes back to | [lc-notification-center](?path=/docs/feedback-notification-center--docs) | [lc-toast](?path=/docs/feedback-toast--docs): one message |
+| the status of a page and its one next step | [lc-next-step-card](?path=/docs/feedback-next-step-card--docs) | [lc-alert](?path=/docs/feedback-alert--docs): a message that reports one event |
+| a list, table or area with no data yet | [lc-empty-state](?path=/docs/feedback-empty-state--docs) | [lc-next-step-card](?path=/docs/feedback-next-step-card--docs): the status of a whole page |
+| a short note with a title, a detail line and an example | [lc-note](?path=/docs/components-note--docs) | [lc-card](?path=/docs/components-card--docs): a group of content with a header and actions |
+| a question the reader must answer before going on, which takes the focus | [lc-alert](?path=/docs/feedback-alert--docs) with `role="alertdialog"` | [lc-choice-prompt](?path=/docs/feedback-choice-prompt--docs): inline, the focus does not move |
+
+## Overlays
+
+| You have … | Take | Not |
+|---|---|---|
+| a focused decision that interrupts: a form in the centre, or a sheet on a phone | [lc-modal](?path=/docs/feedback-modal--docs) | [lc-drawer](?path=/docs/feedback-drawer--docs): a panel beside the page that keeps it visible |
+| a panel at the edge of the page for navigation, a detail or filters | [lc-drawer](?path=/docs/feedback-drawer--docs) | [lc-modal](?path=/docs/feedback-modal--docs): interrupts the page |
+| one yes or no about a consequence, with a danger tone | [lc-confirm-dialog](?path=/docs/feedback-confirm-dialog--docs) | [lc-modal](?path=/docs/feedback-modal--docs): a decision with a form |
+| free content in a panel from a trigger: a form, text, a preview | [lc-popover](?path=/docs/feedback-popover--docs) | [lc-menu](?path=/docs/navigation-menu--docs): a list of actions |
+| a fixed list of actions or toggles from a trigger | [lc-menu](?path=/docs/navigation-menu--docs) | [lc-popover](?path=/docs/feedback-popover--docs): content with fields or prose |
+| a search over many commands and results | [lc-command-palette](?path=/docs/navigation-command-palette--docs) | [lc-menu](?path=/docs/navigation-menu--docs): a short fixed list |
+| a short text that names a control, shown on hover or focus | [lcTooltip](?path=/docs/feedback-tooltip--docs) | [lc-popover](?path=/docs/feedback-popover--docs): content with fields or links |
+
+## Page frame and navigation
+
+| You have … | Take | Not |
+|---|---|---|
+| the frame of an app, where the document scrolls | [lc-app-shell](?path=/docs/layout-app-shell--docs) | [lc-page-layout](?path=/docs/layout-page-layout--docs): a page that must not scroll as a document |
+| a full-height page with a scrolling body under a pinned header: a chat, a long list | [lc-page-layout](?path=/docs/layout-page-layout--docs) | [lc-app-shell](?path=/docs/layout-app-shell--docs): the document scrolls |
+| the main column of a page inside an app shell, with an optional right column | [lc-app-page](?path=/docs/layout-app-shell--docs) (on the app shell page) | [lc-container](?path=/docs/layout-container--docs): a width wrapper anywhere else |
+| a width for content outside an app shell | [lc-container](?path=/docs/layout-container--docs) | [lc-app-page](?path=/docs/layout-app-shell--docs): the main landmark of an app page |
+| the vertical rhythm and a tint for a block of a page | [lc-section](?path=/docs/layout-section--docs) | [lc-container](?path=/docs/layout-container--docs): the width only |
+| two parts whose shares the reader sets by dragging | [lc-split-pane](?path=/docs/layout-split-pane--docs) | [lc-stack](?path=/docs/layout-stack--docs): shares that stay as they are |
+| a row or a column of items | [lc-stack](?path=/docs/layout-stack--docs) | [lc-toolbar](?path=/docs/layout-toolbar--docs): a row of controls with toolbar keys |
+| one fixed gap between two items in a row | [lc-stack](?path=/docs/layout-stack--docs) with `gap` | [lc-spacer](?path=/docs/layout-spacer--docs): a single gap in a flow |
+| a line between two groups, with or without a word on it | [lc-divider](?path=/docs/layout-divider--docs) | [lc-spacer](?path=/docs/layout-spacer--docs): a gap without a line |
+| a row of filters above a table, with two-way values | [lc-filter-bar](?path=/docs/data-display-filter-bar--docs) | [lc-toolbar](?path=/docs/layout-toolbar--docs): a row of controls without a filter definition |
+| a bar of controls above content | [lc-toolbar](?path=/docs/layout-toolbar--docs) | [lc-filter-bar](?path=/docs/data-display-filter-bar--docs): filters from a list of definitions |
+| the title of an app page | [lc-page-header](?path=/docs/layout-page-header--docs) | [lc-hero](?path=/docs/layout-hero--docs): the start band of a website |
+| the start band of a website or a section | [lc-hero](?path=/docs/layout-hero--docs) | [lc-summary-band](?path=/docs/data-display-summary-band--docs): the figure band of an app page |
+| a card with a header, actions and a link for the whole card | [lc-card](?path=/docs/components-card--docs) | [lc-note](?path=/docs/components-note--docs): a note with a title and an example |
+| the links at the end of a website | [lc-footer](?path=/docs/layout-footer--docs) | [lc-bottom-nav](?path=/docs/navigation-bottom-nav--docs): the main destinations of an app |
+| the main destinations of an app on a phone | [lc-bottom-nav](?path=/docs/navigation-bottom-nav--docs) | [lc-footer](?path=/docs/layout-footer--docs): links at the end of a document |
+| the sidebar navigation of an app, from 1024 px | [lc-sidenav](?path=/docs/navigation-sidenav--docs) | [lc-header](?path=/docs/navigation-header--docs) `navItems`: the navigation of a public site |
+| the navigation of a public site, rendered without JavaScript | [lc-header](?path=/docs/navigation-header--docs) with `navItems` | [lc-sidenav](?path=/docs/navigation-sidenav--docs): an app |
+| the sidenav code, loaded only when it is needed | [lc-sidenav-placeholder](?path=/docs/navigation-sidenav-placeholder--docs) as the `@placeholder` of a `@defer` block | [lc-sidenav](?path=/docs/navigation-sidenav--docs): loaded with the page |
+| sections of one area whose content is shown elsewhere | [lc-tabs](?path=/docs/navigation-tabs--docs) `mode="links"` | [lc-tabs](?path=/docs/navigation-tabs--docs) with panels: each tab shows its own content |
+| the place in a hierarchy | [lc-breadcrumbs](?path=/docs/navigation-breadcrumbs--docs) | [lc-pagination](?path=/docs/navigation-pagination--docs): paging through a list |
+| paging through a long list with page numbers and a total | [lc-pagination](?path=/docs/navigation-pagination--docs) | [lc-table](?path=/docs/data-display-table--docs) `loadOnScroll`: the next rows as the reader scrolls |
+| a long table the reader reads from top to bottom | [lc-table](?path=/docs/data-display-table--docs) `loadOnScroll` | [lc-pagination](?path=/docs/navigation-pagination--docs): the reader jumps to pages |
+
+## Documents and media
+
+| You have … | Take | Not |
+|---|---|---|
+| a heading or a text in one of the sizes of the kit | [lc-typography](?path=/docs/components-typography--docs) | [lc-markdown](?path=/docs/components-markdown--docs): a text that carries its own marks |
+| source text the reader reads and copies | [lc-code-block](?path=/docs/data-display-code-block--docs) | [lc-log-viewer](?path=/docs/data-display-log-viewer--docs): lines that stream or are filtered by level |
+| two versions of a text, compared line by line | [lc-diff-viewer](?path=/docs/data-display-diff-viewer--docs) | [lc-code-block](?path=/docs/data-display-code-block--docs): one version |
+| lines that stream, filtered by level and searched | [lc-log-viewer](?path=/docs/data-display-log-viewer--docs) | [lc-code-block](?path=/docs/data-display-code-block--docs): source shown once |
+| a file the reader opens or downloads | [lc-document-viewer](?path=/docs/data-display-document-viewer--docs) | [lc-code-block](?path=/docs/data-display-code-block--docs): source shown in the page |
+| Markdown that is read | [lc-markdown](?path=/docs/components-markdown--docs) | [lc-rich-text-editor](?path=/docs/editors-rich-text-editor--docs): Markdown the reader writes |
+| Markdown the reader writes | [lc-rich-text-editor](?path=/docs/editors-rich-text-editor--docs) | [lc-markdown](?path=/docs/components-markdown--docs): read only |
+| one responsive image | [lc-picture](?path=/docs/data-display-picture--docs) | [lc-gallery](?path=/docs/data-display-gallery--docs): a set of images |
+| a set of images with a lightbox and filters | [lc-gallery](?path=/docs/data-display-gallery--docs) | [lc-picture](?path=/docs/data-display-picture--docs): one image |
+| a screenshot in a device frame | [lc-device-frame](?path=/docs/data-display-device-frame--docs) | [lc-device-frame-notes](?path=/docs/data-display-device-frame-notes--docs): notes beside the frame |
+| a screenshot in a device frame, with notes beside it | [lc-device-frame-notes](?path=/docs/data-display-device-frame-notes--docs) | [lc-device-frame](?path=/docs/data-display-device-frame--docs): no notes |
+| a conversation with a composer | [lc-chat](?path=/docs/components-chat--docs) | [lc-markdown](?path=/docs/components-markdown--docs): the body of one message only |

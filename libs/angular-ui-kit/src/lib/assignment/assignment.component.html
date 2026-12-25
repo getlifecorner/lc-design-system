@@ -154,13 +154,13 @@
                     [placeholder]="row.slot.disabled ? texts().blocked : texts().placeholder"
                     [ariaLabel]="row.slot.label"
                     [ariaDescribedBy]="row.describedBy"
-                    [error]="!!row.error"
+                    [invalid]="!!row.error"
                     [clearAriaLabel]="row.remove"
                     [searchPlaceholder]="texts().search"
                     [searchAriaLabel]="texts().search"
                     [emptyMessage]="items().length ? texts().searchEmpty : texts().poolEmpty"
                     [attr.inert]="active() ? '' : null"
-                    (selectionChange)="onSelect(row.slot, $event)"
+                    (valueChange)="onSelect(row.slot, $event)"
                   />
                   <!-- What the place shows. The select under it holds the same text for assistive technology. -->
                   @if (row.item; as item) {

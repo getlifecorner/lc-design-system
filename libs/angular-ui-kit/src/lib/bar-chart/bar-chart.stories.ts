@@ -34,13 +34,13 @@ const meta: Meta<BarChartComponent> = {
     },
     chartLabel: {
       control: 'text',
-      description: 'The words the generated name starts with („Bar chart: March 45“), since 3.65; the chart\'s title works too, and an empty string leaves them out',
+      description: 'The words the generated name starts with ("Bar chart: March 45"), since 3.65; the chart\'s title works too, and an empty string leaves them out',
       table: { defaultValue: { summary: "'Bar chart'" } },
     },
     emptyMessage: {
       control: 'text',
       description: 'Words for a chart without data in the generated name, since 3.65',
-      table: { defaultValue: { summary: "'no data'" } },
+      table: { defaultValue: { summary: "'No data'" } },
     },
     unnamedBarLabel: {
       control: 'text',
@@ -49,12 +49,12 @@ const meta: Meta<BarChartComponent> = {
     },
     targetLabel: {
       control: 'text',
-      description: 'Word for an item\'s `target` in the generated name („March 45, target 50“), since 3.65',
-      table: { defaultValue: { summary: "'target'" } },
+      description: 'Word for the targets: the legend text of the ticks, and the word before a target in the generated name ("March 45, Target 50"). Since 4.0 one input for both',
+      table: { defaultValue: { summary: "'Target'" } },
     },
     noValueLabel: {
       control: 'text',
-      description: 'Words for a bar with `noValue` in the generated name („November no value, target 58“), since 3.65',
+      description: 'Words for a bar with `noValue` in the generated name ("November no value, Target 58"), since 3.65',
       table: { defaultValue: { summary: "'no value'" } },
     },
     showLegend: {
@@ -66,11 +66,6 @@ const meta: Meta<BarChartComponent> = {
       control: 'text',
       description: 'Legend text for the bars (since 3.65)',
       table: { defaultValue: { summary: "'Value'" } },
-    },
-    targetLegend: {
-      control: 'text',
-      description: 'Legend text for the ticks (since 3.65)',
-      table: { defaultValue: { summary: "'Target'" } },
     },
   },
 
@@ -385,7 +380,7 @@ export const WrappedColumnLabels: Story = {
     docs: {
       description: {
         story:
-          'A vertical chart with `labelLayout="wrap"`: the plot stays SVG, and each category label wraps within its column under the chart, so neighbouring labels never overlap at 360 px. With `\'axis\'` (the default) short labels such as "Q1" render as before.',
+          'A vertical chart with `labelLayout="wrap"`: the plot stays SVG, and each category label wraps within its column under the chart, so neighbouring labels never overlap at 360 px. With `\'axis\'` (the default) short labels such as "Q1" render unchanged.',
       },
     },
   },
@@ -513,7 +508,7 @@ export const ActualsAndPlan: Story = {
     docs: {
       description: {
         story:
-          'Twelve months with their costs (bar) and the plan (`target`, tick). The tick is 2 px thick, reaches 2 to 3 px past the bar on both sides and has a halo in the surface colour, so it differs from the bar edge and the grid by its shape. The scale includes every target, and a value label that would touch its tick moves past it. The generated name reads both: „Mar 51, target 50“. `labelLayout="thin"` keeps the months apart: a month has 23 px in a 328 px wide chart, so every second one is labelled there, and the name still has all twelve.',
+          'Twelve months with their costs (bar) and the plan (`target`, tick). The tick is 2 px thick, reaches 2 to 3 px past the bar on both sides and has a halo in the surface colour, so it differs from the bar edge and the grid by its shape. The scale includes every target, and a value label that would touch its tick moves past it. The generated name reads both: „Mar 51, Target 50“. `labelLayout="thin"` keeps the months apart: a month has 23 px in a 328 px wide chart, so every second one is labelled there, and the name still has all twelve.',
       },
     },
   },
@@ -527,7 +522,7 @@ export const ActualsForecastAndPlan: Story = {
     data: YEAR_2025.map((item, i) => ({ ...item, group: i < 9 ? 'Actual' : 'Forecast', value: i < 9 ? item.value : item.value + 2 })),
     showLegend: true,
     valueLegend: 'Costs',
-    targetLegend: 'Plan',
+    targetLabel: 'Plan',
     labelLayout: 'thin',
   },
   render: (args) => ({
@@ -535,7 +530,7 @@ export const ActualsForecastAndPlan: Story = {
     template: `
       <div style="max-width: 640px">
         <lc-card variant="outlined" title="Costs in thousand euros, 2025" [headingLevel]="3">
-          <lc-bar-chart [data]="data" [showLegend]="showLegend" [valueLegend]="valueLegend" [targetLegend]="targetLegend" [labelLayout]="labelLayout" ariaLabel="Costs by month, with forecast and plan" />
+          <lc-bar-chart [data]="data" [showLegend]="showLegend" [valueLegend]="valueLegend" [targetLabel]="targetLabel" [labelLayout]="labelLayout" ariaLabel="Costs by month, with forecast and plan" />
         </lc-card>
       </div>`,
   }),
@@ -556,7 +551,7 @@ export const ActualsAndPlanDe: Story = {
     ariaLabel: LAST_TWELVE_NAME_DE,
     showLegend: true,
     valueLegend: 'Ist',
-    targetLegend: 'Plan',
+    targetLabel: 'Plan',
   },
   render: (args) => ({
     props: args,
@@ -565,7 +560,7 @@ export const ActualsAndPlanDe: Story = {
       'de',
       'Kosten je Monat',
       'Dezember 2025 bis November 2026 in Tsd. €',
-      `<lc-bar-chart [data]="data" [color]="color" [ariaLabel]="ariaLabel" [showLegend]="showLegend" [valueLegend]="valueLegend" [targetLegend]="targetLegend" />`
+      `<lc-bar-chart [data]="data" [color]="color" [ariaLabel]="ariaLabel" [showLegend]="showLegend" [valueLegend]="valueLegend" [targetLabel]="targetLabel" />`
     ),
   }),
 };
@@ -622,8 +617,7 @@ export const HorizontalLongNames: Story = {
     height: 220,
     showLegend: true,
     valueLegend: 'Costs',
-    targetLegend: 'Budget',
-    targetLabel: 'budget',
+    targetLabel: 'Budget',
   },
 };
 
@@ -665,7 +659,6 @@ export const ActualsAndPlanRowsDe: Story = {
         noValueLabel="kein Wert"
         [showLegend]="true"
         valueLegend="Prognose"
-        targetLegend="Budget"
       />`
     ),
   }),

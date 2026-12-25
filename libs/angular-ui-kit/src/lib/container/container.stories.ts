@@ -17,7 +17,12 @@ const meta: Meta<ContainerComponent> = {
         'Maximum width — sm (640px), md (768px), lg (1024px), xl (1280px), xxl (1536px), full (100%)',
     },
     noPaddingX: { description: 'Removes horizontal padding' },
-    paddingY: { description: 'Adds vertical padding' },
+    spacing: {
+      control: 'select',
+      options: ['none', 'sm', 'md', 'lg', 'xl'],
+      description: 'Vertical padding, the scale of `lc-section` `spacing` (`md` = `--lc-card-padding-lg`)',
+      table: { defaultValue: { summary: "'none'" } },
+    },
   },
 
   parameters: {
@@ -29,7 +34,7 @@ Container component for responsive max-width content layout.
 **Key Features:**
 - Max-width presets (sm, md, lg, xl, xxl, full)
 - Optional horizontal padding removal
-- Optional vertical padding
+- Vertical padding in the scale of \`lc-section\` (\`spacing\`)
 - Centered content alignment
 
 **Choosing between \`xxl\` and \`full\`:** \`xxl\` caps content at the
@@ -97,6 +102,27 @@ export const NoPadding: Story = {
         </div>
       </lc-container>
     </div>`,
+  }),
+};
+
+export const Spacing: Story = {
+  name: 'Vertical Spacing',
+  parameters: {
+    docs: {
+      description: {
+        story: 'The `spacing` scale is the one of `lc-section`. The bands are the same width; only their vertical padding differs.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="${sheet} display: flex; flex-direction: column; gap: 8px;">
+        <lc-container spacing="none"><div style="${block}">spacing none (default)</div></lc-container>
+        <lc-container spacing="sm"><div style="${block}">spacing sm</div></lc-container>
+        <lc-container spacing="md"><div style="${block}">spacing md</div></lc-container>
+        <lc-container spacing="lg"><div style="${block}">spacing lg</div></lc-container>
+        <lc-container spacing="xl"><div style="${block}">spacing xl</div></lc-container>
+      </div>`,
   }),
 };
 

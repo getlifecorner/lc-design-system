@@ -139,8 +139,8 @@ describe('lc-card link mode (3.24)', () => {
       expect(fixture.nativeElement.querySelector('h3.card__title')?.textContent).toBe('SAP-Ist');
     });
 
-    it('never links the dashed tile ', () => {
-      host.variant.set('dashed');
+    it('never links the muted tile ', () => {
+      host.variant.set('muted');
       host.href.set('/x');
       host.route.set('/y');
       fixture.detectChanges();

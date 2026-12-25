@@ -23,7 +23,7 @@ export interface KanbanCard {
   assignee?: string;
   /** Colour of the person's avatar, for example `member-3` (since 4.0). @default 'default' */
   assigneeColor?: AvatarColor;
-  priority?: 'low' | 'medium' | 'high' | 'critical';
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
 }
 
 export interface KanbanLabel {
@@ -98,13 +98,13 @@ export class KanbanBoardComponent {
   /**
    * The word of each priority, shown beside its icon (since 4.0). Translate it
    * with the locale of the page.
-   * @default { low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' }
+   * @default { low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent' }
    */
-  readonly priorityLabels = input<Record<'low' | 'medium' | 'high' | 'critical', string>>({
+  readonly priorityLabels = input<Record<'low' | 'medium' | 'high' | 'urgent', string>>({
     low: 'Low',
     medium: 'Medium',
     high: 'High',
-    critical: 'Critical',
+    urgent: 'Urgent',
   });
 
   readonly cardMove = output<KanbanMoveEvent>();
@@ -131,7 +131,7 @@ export class KanbanBoardComponent {
 
   protected getPriorityIcon(priority?: string): string {
     switch (priority) {
-      case 'critical': return 'exclamation-circle';
+      case 'urgent': return 'exclamation-circle';
       case 'high': return 'arrow-up';
       case 'medium': return 'minus';
       case 'low': return 'arrow-down';
@@ -142,7 +142,7 @@ export class KanbanBoardComponent {
   protected getPriorityColor(priority?: string): string {
     switch (priority) {
       // The icon beside the word: 3:1 on the card in both themes.
-      case 'critical': return 'var(--lc-signal-danger)';
+      case 'urgent': return 'var(--lc-signal-danger)';
       case 'high': return 'var(--lc-signal-warning)';
       case 'medium': return 'var(--lc-signal-info)';
       case 'low': return 'var(--lc-signal-success)';

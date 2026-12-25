@@ -32,15 +32,15 @@ const meta: Meta<SwitchComponent> = {
     },
     labelPosition: {
       control: 'select',
-      options: ['left', 'right'],
+      options: ['start', 'end'],
       description:
-        "Side of the label: `'left'` before the track (inline start), `'right'` after it (inline end). Since 3.60: `'right'` really draws the label on the right (3.59 drew it on the left); RTL mirrors both",
-      table: { defaultValue: { summary: "'right'" } },
+        "Side of the label: `'start'` before the track (inline start), `'end'` after it (inline end); RTL mirrors both",
+      table: { defaultValue: { summary: "'end'" } },
     },
     fullWidth: {
       control: 'boolean',
       description:
-        "The row takes the width of its box and the text what the switch leaves (since 4.0). With `labelPosition=\"left\"` the switches of a settings list stand below each other at the end of their rows",
+        "The row takes the width of its box and the text what the switch leaves (since 4.0). With `labelPosition=\"start\"` the switches of a settings list stand below each other at the end of their rows",
       table: { defaultValue: { summary: 'false' } },
     },
     checked: { description: 'Whether the switch is currently on', table: { defaultValue: { summary: 'false' } } },
@@ -51,7 +51,7 @@ const meta: Meta<SwitchComponent> = {
       control: 'text',
       description:
         'Description below the label, linked to the switch by `aria-describedby` (read after name and state). Wraps; 14 px secondary text; a tap on it toggles too. Empty renders no element.',
-      table: { defaultValue: { summary: "''" } },
+      table: { defaultValue: { summary: 'undefined' } },
     },
     ariaDescribedBy: {
       control: 'text',
@@ -70,7 +70,7 @@ Switch component for boolean toggle functionality.
 - Tones (primary, neutral, success, warning, danger, info)
 - Size options (sm, md, lg)
 - Loading state with spinner
-- Configurable label positioning (left/right)
+- Configurable label side (start/end, mirrored in RTL)
 - Rows of a settings list: text at the start, switch at the end (\`fullWidth\`, since 4.0)
 - Help text below the label (\`helperText\`), linked by \`aria-describedby\`
 - Rows with a label or help text are at least 44 px high. The CSS hook
@@ -111,9 +111,9 @@ export const Disabled: Story = {
   args: { label: 'Admin-only feature', tone: 'primary', size: 'md', disabled: true, checked: false },
 };
 
-export const LabelLeft: Story = {
-  name: 'Label on Left',
-  args: { label: 'Weekly report by e-mail', tone: 'primary', size: 'md', labelPosition: 'left' },
+export const LabelStart: Story = {
+  name: 'Label at the Start',
+  args: { label: 'Weekly report by e-mail', tone: 'primary', size: 'md', labelPosition: 'start' },
 };
 
 export const AllVariants: Story = {
@@ -144,7 +144,7 @@ export const Sizes: Story = {
 };
 
 /**
- * `fullWidth` with the label on the left: the texts start on one edge, the switches
+ * `fullWidth` with the label at the start: the texts start on one edge, the switches
  * end on the other. A tap anywhere on a row toggles it.
  */
 export const NotificationSettings: Story = {
@@ -153,11 +153,11 @@ export const NotificationSettings: Story = {
     moduleMetadata: { imports: [CardComponent, DividerComponent] },
     template: `
       <lc-card title="Notifications" subtitle="By e-mail and in the workspace" style="display: block; max-width: 34rem;">
-        <lc-switch fullWidth labelPosition="left" label="New tasks" helperText="When someone assigns you a task" [checked]="true" />
+        <lc-switch fullWidth labelPosition="start" label="New tasks" helperText="When someone assigns you a task" [checked]="true" />
         <lc-divider spacing="sm" />
-        <lc-switch fullWidth labelPosition="left" label="Overdue invoices" helperText="On the first day after the due date" [checked]="true" />
+        <lc-switch fullWidth labelPosition="start" label="Overdue invoices" helperText="On the first day after the due date" [checked]="true" />
         <lc-divider spacing="sm" />
-        <lc-switch fullWidth labelPosition="left" label="Tickets from customers" helperText="Every new ticket and every answer, also from customers of projects that are finished" />
+        <lc-switch fullWidth labelPosition="start" label="Tickets from customers" helperText="Every new ticket and every answer, also from customers of projects that are finished" />
       </lc-card>`,
   }),
 };
@@ -169,11 +169,11 @@ export const WorkingDays: Story = {
     moduleMetadata: { imports: [CardComponent] },
     template: `
       <lc-card title="Days on site" subtitle="Morgenbucht roof garden" style="display: block; max-width: 20rem;">
-        <lc-switch fullWidth labelPosition="left" size="sm" label="Monday" [checked]="true" />
-        <lc-switch fullWidth labelPosition="left" size="sm" label="Tuesday" [checked]="true" />
-        <lc-switch fullWidth labelPosition="left" size="sm" label="Wednesday" [checked]="true" />
-        <lc-switch fullWidth labelPosition="left" size="sm" label="Thursday" [checked]="true" />
-        <lc-switch fullWidth labelPosition="left" size="sm" label="Friday" />
+        <lc-switch fullWidth labelPosition="start" size="sm" label="Monday" [checked]="true" />
+        <lc-switch fullWidth labelPosition="start" size="sm" label="Tuesday" [checked]="true" />
+        <lc-switch fullWidth labelPosition="start" size="sm" label="Wednesday" [checked]="true" />
+        <lc-switch fullWidth labelPosition="start" size="sm" label="Thursday" [checked]="true" />
+        <lc-switch fullWidth labelPosition="start" size="sm" label="Friday" />
       </lc-card>`,
   }),
 };
@@ -207,12 +207,12 @@ export const HelpTextSizesAndPositions: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div lang="de" style="display: flex; flex-direction: column; gap: 8px;">
-          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'left', `${PLAN_LABEL_DE} (${s}, links)`, PLAN_HELP_DE)).join('')}
-          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'right', `${PLAN_LABEL_DE} (${s}, rechts)`, PLAN_HELP_DE)).join('')}
+          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'start', `${PLAN_LABEL_DE} (${s}, links)`, PLAN_HELP_DE)).join('')}
+          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'end', `${PLAN_LABEL_DE} (${s}, rechts)`, PLAN_HELP_DE)).join('')}
         </div>
         <div lang="en" style="display: flex; flex-direction: column; gap: 8px;">
-          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'right', `${PLAN_LABEL} (${s})`, PLAN_HELP)).join('')}
-          ${sizeRow('sm', 'right', 'Without help text (sm)', '')}
+          ${['sm', 'md', 'lg'].map((s) => sizeRow(s, 'end', `${PLAN_LABEL} (${s})`, PLAN_HELP)).join('')}
+          ${sizeRow('sm', 'end', 'Without help text (sm)', '')}
         </div>
       </div>`,
   }),
@@ -251,11 +251,11 @@ export const HelpTextAt200Text: LargeTextStory = {
 
 const SIDE_LABEL = 'Benachrichtigungen per E-Mail';
 const SIDE_HELP = 'Höchstens eine E-Mail pro Tag.';
-const sideRows = (prefix: string) => (['right', 'left'] as const)
+const sideRows = (prefix: string) => (['end', 'start'] as const)
   .map((position) => `
-    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'})" />
-    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'}, an)" [checked]="true" />
-    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'}, Hilfe)" helperText="${SIDE_HELP}" [checked]="true" />`)
+    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'end' ? 'rechts' : 'links'})" />
+    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'end' ? 'rechts' : 'links'}, an)" [checked]="true" />
+    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'end' ? 'rechts' : 'links'}, Hilfe)" helperText="${SIDE_HELP}" [checked]="true" />`)
   .join('');
 
 /**
@@ -269,7 +269,7 @@ export const LabelSide: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: `labelPosition=\"right\"` (the default) draws the label after the track, at its inline end; `\"left\"` before it. The DOM order is the side (right: button, then label; left: label, then button), so a screen reader reads them in the order shown. Before 3.60, `right` drew the label on the left (`row-reverse`); to keep that look set `labelPosition=\"left\"`. The label still toggles, rows with a label stay at least 44 px high, and help text follows its label. In `dir=\"rtl\"` (lower block) everything mirrors and the checked thumb sits at the track's inline end (since 3.59: 22 px outside the track). In forced colours the track has a `CanvasText` border and a `CanvasText` thumb, checked `Highlight` / `HighlightText` (since 3.59: invisible).",
+          "Since 3.60: `labelPosition=\"end\"` (the default) draws the label after the track, at its inline end; `\"start\"` before it. The DOM order is the side (end: button, then label; start: label, then button), so a screen reader reads them in the order shown. Before 3.60, `right` drew the label on the left (`row-reverse`); to keep that look set `labelPosition=\"start\"`. The label still toggles, rows with a label stay at least 44 px high, and help text follows its label. In `dir=\"rtl\"` (lower block) everything mirrors and the checked thumb sits at the track's inline end (since 3.59: 22 px outside the track). In forced colours the track has a `CanvasText` border and a `CanvasText` thumb, checked `Highlight` / `HighlightText` (since 3.59: invisible).",
       },
     },
   },

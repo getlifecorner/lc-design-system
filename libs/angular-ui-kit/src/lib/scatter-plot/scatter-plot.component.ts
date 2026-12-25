@@ -67,16 +67,6 @@ interface Box {
 const overlap = (a: Box, b: Box) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
 const within = (a: Box, b: Box) => a.x1 >= b.x1 && a.x2 <= b.x2 && a.y1 >= b.y1 && a.y2 <= b.y2;
 
-@Component({
-  selector: 'lc-scatter-plot',
-  standalone: true,
-  templateUrl: './scatter-plot.component.html',
-  styleUrls: ['./scatter-plot.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[style.max-width.px]': 'width()',
-  },
-})
 /**
  * Scatter plot for visualizing correlations between two variables. It fills its
  * container (since 4.0) at a fixed `height`.
@@ -94,6 +84,16 @@ const within = (a: Box, b: Box) => a.x1 >= b.x1 && a.x2 <= b.x2 && a.y1 >= b.y1 
  * <lc-scatter-plot [series]="data" xAxisLabel="Weight" yAxisLabel="Height" (pointClick)="select($event)" />
  * ```
  */
+@Component({
+  selector: 'lc-scatter-plot',
+  standalone: true,
+  templateUrl: './scatter-plot.component.html',
+  styleUrls: ['./scatter-plot.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.max-width.px]': 'width()',
+  },
+})
 export class ScatterPlotComponent {
   private readonly _el = inject(ElementRef);
 

@@ -31,13 +31,13 @@ export const kitEn = {
   },
   viewer: { markdown: 'Markdown', loading: 'Loading document…', fullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen' },
   graph: {
-    region: 'Dependency graph', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset', depth: 'Depth:', children: 'Children:', dependsOn: 'Depends on:', dependencies: 'Dependencies:',
+    region: 'Dependency graph', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset zoom', depth: 'Depth:', children: 'Children:', dependsOn: 'Depends on:', dependencies: 'Dependencies:',
   },
   areaMap: { name: 'Areas and their status' },
   states: { success: 'succeeded', warning: 'with warnings', danger: 'failed', neutral: 'pending' },
   gauge: { name: '{label}: {value} of {max}' },
   trend: { name: 'Last {n} months: min {min}, max {max}, last {last}' },
-  copy: { copy: 'Copy', copied: 'Copied', announcement: 'Copied to the clipboard', command: 'Copy code' },
+  copy: { copy: 'Copy', copied: 'Copied', announcement: 'Copied to clipboard', command: 'Copy code' },
   tags: { remove: 'Remove', suggestions: 'Suggestions', max: 'Maximum of {max} tags reached' },
   editor: {
     placeholder: 'Start typing…', rich: 'Rich', richTitle: 'Rich Text', markdown: 'MD', markdownTitle: 'Markdown', split: 'Split', splitTitle: 'Split View',
@@ -51,10 +51,10 @@ export const kitEn = {
   },
   table: { ascending: 'sorted ascending', descending: 'sorted descending', selectAll: 'Select all rows', selectRow: 'Select', selected: (n: number) => `${n} selected`, toActions: 'Go to the actions' },
   assignment: {} as Partial<AssignmentLabels>,
-  targetBar: { value: 'Actual', forecast: 'forecast', target: 'budget' },
+  targetBar: { value: 'Actual', forecast: 'Forecast', target: 'Budget' },
   termBand: {} as Partial<TermBandLabels>,
   barChart: { noValue: 'no costs yet' },
-  board: { empty: 'Drop here', priority: 'Priority:', priorities: { low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' } },
+  board: { empty: 'Drop here', priority: 'Priority:', priorities: { low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent' } },
   calendar: {
     today: 'Today', day: 'Day', week: 'Week', month: 'Month', previous: 'Previous', next: 'Next', view: 'View', allDay: 'All day', noEvents: 'No visits', more: '+{count} more',
   },
@@ -98,7 +98,7 @@ export const kitDe: KitLabels = {
   },
   viewer: { markdown: 'Markdown', loading: 'Dokument wird geladen …', fullscreen: 'Vollbild', exitFullscreen: 'Vollbild beenden' },
   graph: {
-    region: 'Abhängigkeiten der Aufgaben', zoomIn: 'Vergrößern', zoomOut: 'Verkleinern', reset: 'Zurücksetzen', depth: 'Ebene:', children: 'Untergeordnet:', dependsOn: 'Hängt ab von:', dependencies: 'Abhängigkeiten:',
+    region: 'Abhängigkeiten der Aufgaben', zoomIn: 'Vergrößern', zoomOut: 'Verkleinern', reset: 'Zoom zurücksetzen', depth: 'Ebene:', children: 'Untergeordnet:', dependsOn: 'Hängt ab von:', dependencies: 'Abhängigkeiten:',
   },
   areaMap: { name: 'Flächen und ihr Stand' },
   states: { success: 'gelaufen', warning: 'mit Warnungen', danger: 'fehlgeschlagen', neutral: 'ausstehend' },
@@ -138,7 +138,7 @@ export const kitDe: KitLabels = {
     todayBefore: 'vor Beginn der Laufzeit', todayWithin: 'innerhalb der Laufzeit', todayAfter: 'nach Ende der Laufzeit', noTerm: 'Keine Laufzeit',
   },
   barChart: { noValue: 'noch keine Kosten' },
-  board: { empty: 'Hier ablegen', priority: 'Priorität:', priorities: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', critical: 'Kritisch' } },
+  board: { empty: 'Hier ablegen', priority: 'Priorität:', priorities: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', urgent: 'Dringend' } },
   calendar: {
     today: 'Heute', day: 'Tag', week: 'Woche', month: 'Monat', previous: 'Zurück', next: 'Weiter', view: 'Ansicht', allDay: 'Ganztägig', noEvents: 'Keine Termine', more: '+{count} weitere',
   },

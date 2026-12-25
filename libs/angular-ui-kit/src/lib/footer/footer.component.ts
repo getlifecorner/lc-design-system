@@ -48,17 +48,9 @@ export type FooterContentWidth = 'full' | 'lg' | 'xl';
 /** Heading level of the section titles (`headingLevel`). */
 export type FooterHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
-@Component({
-  selector: 'lc-footer',
-  standalone: true,
-  imports: [IconComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_EXTERNAL_LINK])],
-  templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
- * Footer component for application-wide bottom navigation.
+ * Footer component for the foot of a page: link groups in sections, a copyright
+ * line, or one row of links as a legal footer.
  *
  * Features:
  * - Multi-section navigation with link groups, inside a labelled `<nav>`
@@ -78,6 +70,15 @@ export type FooterHeadingLevel = 2 | 3 | 4 | 5 | 6;
  * <lc-footer [sections]="navSections" copyright="© 2026 Company" />
  * ```
  */
+@Component({
+  selector: 'lc-footer',
+  standalone: true,
+  imports: [IconComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_EXTERNAL_LINK])],
+  templateUrl: './footer.component.html',
+  styleUrls: ['./footer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class FooterComponent {
   /**
    * Footer navigation sections

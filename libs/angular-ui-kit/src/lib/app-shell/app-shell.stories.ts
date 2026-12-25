@@ -435,14 +435,14 @@ const workspaceNav = [
 /** German words of lc-stat-trend's sentiment text. */
 const statTrendDe = { up: 'gestiegen', down: 'gesunken', unchanged: 'unverändert', positive: 'günstig', negative: 'ungünstig', neutral: 'neutral' };
 
-/** A white elevated card on the tint. */
-const elevatedCard = (body: string) => `<lc-card variant="elevated" padding="md" borderRadius="md">${body}</lc-card>`;
+/** A white outlined card on the tint. */
+const outlinedCard = (body: string) => `<lc-card variant="outlined" padding="md" borderRadius="md">${body}</lc-card>`;
 
 /**
  * Sidebar-first (since 3.14): `navPlacement="full-height"` with a petrol
  * `lc-sidenav theme="dark"` (the sidenav hooks, set by the app on `.story-petrol-shell
  * lc-sidenav`), the text brand at the top, a tint on the shell and white
- * elevated cards.
+ * outlined cards.
  */
 const fullHeightTemplate = `
   <div class="story-petrol-shell" lang="de">
@@ -461,11 +461,11 @@ const fullHeightTemplate = `
           <h1 style="margin: 0; font-size: 32px; line-height: 1.1; color: var(--lc-ink);">Oktober 2026</h1>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
-          ${elevatedCard('<lc-stat-trend label="Kosten (Monat)" value="48,2 Mio. €" change="+3,1 %" tone="danger" [labels]="statTrendDe" [sparklineData]="costs" />')}
-          ${elevatedCard('<lc-stat-trend label="Budgetabweichung" value="0,2 Mio. €" change="+0,4 %" [labels]="statTrendDe" [sparklineData]="variance" />')}
+          ${outlinedCard('<lc-stat-trend label="Kosten (Monat)" value="48,2 Mio. €" change="+3,1 %" tone="danger" [labels]="statTrendDe" [sparklineData]="costs" />')}
+          ${outlinedCard('<lc-stat-trend label="Budgetabweichung" value="0,2 Mio. €" change="+0,4 %" [labels]="statTrendDe" [sparklineData]="variance" />')}
         </div>
-        ${elevatedCard(placeholder('‹Kostenstellen›', 240))}
-        ${elevatedCard(placeholder('‹Projekte mit Fristen›', 320))}
+        ${outlinedCard(placeholder('‹Kostenstellen›', 240))}
+        ${outlinedCard(placeholder('‹Projekte mit Fristen›', 320))}
       </lc-app-page>
       <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="workspaceBar" activeRoute="/" />
     </lc-app-shell>
@@ -1198,7 +1198,7 @@ export const AsideFillWithChatDe: AsideFillStory = {
             <h2 page-aside id="story-chat" style="margin: 0 0 16px; font-size: 22px; color: var(--lc-ink);">Support</h2>
             <lc-chat page-aside title="Support" [showHeader]="false" [messages]="messages" placeholder="Frage eingeben …"
                      inputLabel="Frage" sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
-                     attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" stopLabel="Antwort stoppen" streamingLabel="Antwort wird geschrieben …" sendDisabledLabel="Senden ist gerade nicht möglich" />
+                     attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" stopAriaLabel="Antwort stoppen" streamingLabel="Antwort wird geschrieben …" sendDisabledLabel="Senden ist gerade nicht möglich" />
           </lc-app-page>
           <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
         </lc-app-shell>
@@ -1257,7 +1257,7 @@ export const DockedAgentWindowDe: DockedWindowStory = {
             </div>
             <lc-chat page-aside title="Support" [showHeader]="false" [framed]="false" [messages]="messages" placeholder="Frage eingeben …"
                      inputLabel="Frage" sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
-                     attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" stopLabel="Antwort stoppen" streamingLabel="Antwort wird geschrieben …" sendDisabledLabel="Senden ist gerade nicht möglich"
+                     attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" stopAriaLabel="Antwort stoppen" streamingLabel="Antwort wird geschrieben …" sendDisabledLabel="Senden ist gerade nicht möglich"
                      style="--lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;" />
           </lc-app-page>
           <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
@@ -1320,7 +1320,7 @@ export const AsidePaddingDe: AsidePaddingStory = {
             <div page-aside style="margin: 0 0 16px;"><lc-button variant="primary" [fullWidth]="true" class="story-aside-edge-button">Neue Frage stellen</lc-button></div>
             <lc-chat page-aside title="Support" [showHeader]="false" [messages]="messages" placeholder="Frage eingeben …"
                      inputLabel="Frage" sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
-                     attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" stopLabel="Antwort stoppen" streamingLabel="Antwort wird geschrieben …" sendDisabledLabel="Senden ist gerade nicht möglich" />
+                     attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" stopAriaLabel="Antwort stoppen" streamingLabel="Antwort wird geschrieben …" sendDisabledLabel="Senden ist gerade nicht möglich" />
           </lc-app-page>
           <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
         </lc-app-shell>
@@ -1603,7 +1603,7 @@ export const ColumnsMainSideDe: ColumnsStory = {
     template: columnsPage(
       'Übersicht',
       'Dienstag, 17. November',
-      `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" titleTag="h2" actionSize="lg"
+      `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" [headingLevel]="2" actionSize="lg"
                            title="3 Lieferscheine prüfen" message="Sie sind gestern von zwei Lieferanten gekommen." primaryLabel="Jetzt prüfen" />
         <div page-column>
           ${titledCard('Laufende Projekte', '<lc-list [items]="projectRows" [showDividers]="true" />' + placeholder('‹Eine hohe Karte›', 280))}

@@ -19,9 +19,21 @@ const meta: Meta<RadioComponent> = {
       options: ['xs', 'sm', 'md', 'lg'],
       description: 'Controls radio button and label size',
     },
-    helperText: { description: 'Additional context displayed below the label' },
-    error: { description: 'Shows error styling when true' },
-    errorMessage: { description: 'Error message displayed below the radio' },
+    helperText: {
+      description: 'Additional context displayed below the label. Since 4.0 an error text replaces it',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    error: {
+      description:
+        'Since 4.0: error text below the radio, in place of the helper text. It marks the radio invalid (`aria-invalid="true"`); for the state without a text use `invalid`. Inside a group the group\'s error marks it too',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    invalid: {
+      control: 'boolean',
+      description:
+        'Since 4.0: marks the radio invalid without a text (`aria-invalid="true"`), the helper text stays. Inside a group the group\'s `invalid` marks it too',
+      table: { defaultValue: { summary: 'false' } },
+    },
     required: { description: 'Marks the field as required' },
     disabled: { control: 'boolean', description: 'Prevents interaction' },
     checked: { control: 'boolean', description: 'Checked state (two-way bindable via [(checked)])' },
@@ -77,7 +89,17 @@ export const WithError: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 8px;">
-        <lc-radio name="terms" value="agree" label="I agree to the terms" [error]="true" errorMessage="You must accept the terms to continue"></lc-radio>
+        <lc-radio name="terms" value="agree" label="I agree to the terms" error="You must accept the terms to continue"></lc-radio>
+      </div>`,
+  }),
+};
+
+export const InvalidWithoutText: Story = {
+  name: 'Invalid State',
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <lc-radio name="terms-bare" value="agree" label="I agree to the terms" helperText="Required to create an account." [invalid]="true"></lc-radio>
       </div>`,
   }),
 };

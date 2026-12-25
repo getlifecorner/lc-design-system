@@ -26,14 +26,6 @@ export interface AvatarGroupItem {
   fg?: string;
 }
 
-@Component({
-  selector: 'lc-avatar-group',
-  standalone: true,
-  imports: [AvatarComponent],
-  templateUrl: './avatar-group.component.html',
-  styleUrls: ['./avatar-group.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Avatar group component for displaying multiple user avatars.
  *
@@ -56,6 +48,14 @@ export interface AvatarGroupItem {
  * />
  * ```
  */
+@Component({
+  selector: 'lc-avatar-group',
+  standalone: true,
+  imports: [AvatarComponent],
+  templateUrl: './avatar-group.component.html',
+  styleUrls: ['./avatar-group.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class AvatarGroupComponent {
   /** List of avatars to show */
   avatars = input.required<AvatarGroupItem[]>();

@@ -10,9 +10,10 @@ const meta: Meta<SparklineComponent> = {
       control: 'select',
       options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'],
     },
-    curve: {
-      control: 'select',
-      options: ['linear', 'smooth'],
+    smooth: {
+      control: 'boolean',
+      description: 'Draw the line as a smooth curve instead of straight segments.',
+      table: { defaultValue: { summary: 'true' } },
     },
   },
 
@@ -54,10 +55,10 @@ export const Filled: Story = {
   },
 };
 
-export const LinearCurve: Story = {
+export const LinearSegments: Story = {
   args: {
     data: sampleData,
-    curve: 'linear',
+    smooth: false,
   },
 };
 

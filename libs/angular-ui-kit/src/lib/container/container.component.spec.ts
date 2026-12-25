@@ -3,14 +3,14 @@ import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { ContainerComponent, ContainerSize } from './container.component';
+import { ContainerComponent, ContainerSize, ContainerSpacing } from './container.component';
 
 @Component({
   standalone: true,
   imports: [ContainerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-container [size]="size()" [noPaddingX]="noPaddingX()" [paddingY]="paddingY()">
+    <lc-container [size]="size()" [noPaddingX]="noPaddingX()" [spacing]="spacing()">
       <div>Container Content</div>
     </lc-container>
   `,
@@ -18,7 +18,7 @@ import { ContainerComponent, ContainerSize } from './container.component';
 class TestHostComponent {
   readonly size = signal<ContainerSize>('lg');
   readonly noPaddingX = signal(false);
-  readonly paddingY = signal(false);
+  readonly spacing = signal<ContainerSpacing>('none');
 }
 
 const TAILWIND_UTILITIES = ['mx-auto', 'px-4', 'sm:px-6', 'lg:px-8', 'py-6'];
@@ -90,10 +90,11 @@ describe('ContainerComponent', () => {
       containerElement = hostFixture.debugElement.query(By.css('lc-container')).nativeElement;
     });
 
-    it('should have horizontal padding by default (no modifier class)', () => {
+    it('should have horizontal padding and no vertical padding by default (no modifier class)', () => {
       hostFixture.detectChanges();
       expect(containerElement.classList).not.toContain('container--no-padding');
-      expect(containerElement.classList).not.toContain('container--padding-y');
+      expect(containerElement.classList).not.toContain('container-spacing-none');
+      expect(containerElement.classList).not.toContain('container-spacing-md');
     });
 
     it('should mark the host when noPaddingX is true', () => {
@@ -102,22 +103,22 @@ describe('ContainerComponent', () => {
       expect(containerElement.classList).toContain('container--no-padding');
     });
 
-    it('should mark the host when paddingY is true', () => {
-      hostFixture.componentInstance.paddingY.set(true);
+    it('should mark the host with its vertical spacing', () => {
+      hostFixture.componentInstance.spacing.set('md');
       hostFixture.detectChanges();
-      expect(containerElement.classList).toContain('container--padding-y');
+      expect(containerElement.classList).toContain('container-spacing-md');
     });
 
-    it('should not add vertical padding when noPaddingX is true even with paddingY', () => {
+    it('keeps the vertical spacing when noPaddingX is true', () => {
       hostFixture.componentInstance.noPaddingX.set(true);
-      hostFixture.componentInstance.paddingY.set(true);
+      hostFixture.componentInstance.spacing.set('md');
       hostFixture.detectChanges();
       expect(containerElement.classList).toContain('container--no-padding');
-      expect(containerElement.classList).not.toContain('container--padding-y');
+      expect(containerElement.classList).toContain('container-spacing-md');
     });
 
     it('should not emit Tailwind padding utilities', () => {
-      hostFixture.componentInstance.paddingY.set(true);
+      hostFixture.componentInstance.spacing.set('md');
       hostFixture.detectChanges();
       for (const utility of TAILWIND_UTILITIES) {
         expect(containerElement.classList).not.toContain(utility);
@@ -155,7 +156,8 @@ describe('ContainerComponent', () => {
       expect(scss).toMatch(/@media \(min-width: 640px\)[^}]*\{[^}]*padding-inline:\s*var\(--lc-card-padding-lg/);
       expect(scss).toMatch(/@media \(min-width: 1024px\)[^}]*\{[^}]*padding-inline:\s*var\(--lc-card-padding-xl/);
       expect(scss).toMatch(/:host\(\.container--no-padding\)\s*\{[^}]*padding-inline:\s*0/);
-      expect(scss).toMatch(/:host\(\.container--padding-y\)\s*\{[^}]*padding-block:\s*var\(--lc-card-padding-lg/);
+      expect(scss).toMatch(/:host\(\.container-spacing-md\)\s*\{[^}]*padding-block:\s*var\(--lc-card-padding-lg/);
+      expect(scss).toMatch(/:host\(\.container-spacing-xl\)\s*\{[^}]*padding-block:\s*calc\(var\(--lc-card-padding-xl\) \* 1\.5\)/);
     });
   });
 
@@ -197,12 +199,12 @@ describe('ContainerComponent', () => {
       hostFixture = TestBed.createComponent(TestHostComponent);
       hostFixture.componentInstance.size.set('xl');
       hostFixture.componentInstance.noPaddingX.set(false);
-      hostFixture.componentInstance.paddingY.set(true);
+      hostFixture.componentInstance.spacing.set('md');
       hostFixture.detectChanges();
 
       containerElement = hostFixture.debugElement.query(By.css('lc-container')).nativeElement;
 
-      expect(hostClasses().sort()).toEqual(['container--padding-y', 'container-xl']);
+      expect(hostClasses().sort()).toEqual(['container-spacing-md', 'container-xl']);
     });
   });
 });

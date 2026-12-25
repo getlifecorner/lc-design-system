@@ -92,6 +92,8 @@ selection, create-new entries, grouped options, and keyboard navigation.
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
     },
+    label: { control: 'text', description: 'Label above the field; it also names the field and its list', table: { defaultValue: { summary: 'undefined' } } },
+    ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
     multiple: { control: 'boolean' },
     allowCreate: { control: 'boolean' },
     disabled: { control: 'boolean' },

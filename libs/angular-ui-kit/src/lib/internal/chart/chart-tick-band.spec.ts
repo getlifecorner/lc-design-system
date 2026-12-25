@@ -69,7 +69,7 @@ const SHORT: [string, Type<unknown>, Inputs][] = [
   ['bar percent', BarChartComponent, { data: [{ value: 100, label: 'A' }, { value: 64, label: 'B' }], formatValue: pct }],
   ['bar thousands', BarChartComponent, { data: [{ value: 1000, label: 'A' }, { value: 640, label: 'B' }], formatValue: de }],
   ['bar no grid', BarChartComponent, { data: TOKENS, showGrid: false, showValues: false, formatValue: tokens }],
-  ['bar empty', BarChartComponent, { data: [] }],
+  ['bar empty', BarChartComponent, { data: [], emptyMessage: 'no data' }],
   ['bar width 600', BarChartComponent, { data: BAR, width: 600 }],
   ['bar wrap', BarChartComponent, { data: BAR, labelLayout: 'wrap' }],
   ['stacked vertical', StackedBarChartComponent, { categories: STACKED }],

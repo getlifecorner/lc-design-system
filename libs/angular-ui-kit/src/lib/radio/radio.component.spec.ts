@@ -200,24 +200,23 @@ describe('RadioComponent', () => {
 
   describe('Error State', () => {
     it('should not have error by default', () => {
-      expect(component.error()).toBe(false);
+      expect(component.error()).toBeUndefined();
     });
 
     it('should apply error state', () => {
-      fixture.componentRef.setInput('error', true);
+      fixture.componentRef.setInput('error', 'Please select an option');
       fixture.detectChanges();
-      expect(component.error()).toBe(true);
+      expect(component.error()).toBe('Please select an option');
     });
 
     it('should have error CSS class', () => {
-      fixture.componentRef.setInput('error', true);
+      fixture.componentRef.setInput('invalid', true);
       fixture.detectChanges();
       expect(labelElement.classList).toContain('radio-error');
     });
 
     it('should display error message', () => {
-      fixture.componentRef.setInput('error', true);
-      fixture.componentRef.setInput('errorMessage', 'Please select an option');
+      fixture.componentRef.setInput('error', 'Please select an option');
       fixture.detectChanges();
 
       const errorElement = fixture.debugElement.query(By.css('.radio-error-message'));
@@ -226,8 +225,7 @@ describe('RadioComponent', () => {
     });
 
     it('should not display error message when no error', () => {
-      fixture.componentRef.setInput('error', false);
-      fixture.componentRef.setInput('errorMessage', 'Error text');
+      fixture.componentRef.setInput('error', undefined);
       fixture.detectChanges();
 
       const errorElement = fixture.debugElement.query(By.css('.radio-error-message'));
@@ -320,7 +318,7 @@ describe('RadioComponent', () => {
     });
 
     it('should set aria-invalid when error', () => {
-      fixture.componentRef.setInput('error', true);
+      fixture.componentRef.setInput('invalid', true);
       fixture.detectChanges();
       expect(inputElement.getAttribute('aria-invalid')).toBe('true');
     });
@@ -503,8 +501,7 @@ describe('RadioComponent', () => {
     });
 
     it('should link error message via aria-describedby and set aria-invalid', () => {
-      fixture.componentRef.setInput('error', true);
-      fixture.componentRef.setInput('errorMessage', 'Nope');
+      fixture.componentRef.setInput('error', 'Nope');
       fixture.detectChanges();
       const err = fixture.nativeElement.querySelector('.radio-error-message');
       expect(err.id).toBe(`${component.controlId()}-error`);

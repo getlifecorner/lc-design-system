@@ -160,7 +160,7 @@ const meta: Meta<HeaderComponent> = {
       control: 'select',
       options: ['sm', 'md', 'lg'],
       description: 'Size of the profile dropdown menu',
-      table: { defaultValue: { summary: 'sm' } },
+      table: { defaultValue: { summary: 'md' } },
     },
     showUserMenu: {
       control: 'boolean',
@@ -631,7 +631,7 @@ export const OnThePageColumn: Story = {
       <lc-hero title="More green for the roof." color="aurora" [grid]="true" size="md" borderRadius="none" contentWidth="xl">
         <p style="margin: 0;">Farnholm plans, builds and looks after roof gardens and green courtyards.</p>
       </lc-hero>
-      <lc-container size="xl" [paddingY]="true">
+      <lc-container size="xl" spacing="md">
         <h2 style="margin: 0 0 8px; font-size: var(--lc-font-size-xl);">Services</h2>
         <p style="margin: 0; color: var(--lc-ink-2);">Planning, green roofs, courtyards, irrigation, lighting and garden care.</p>
       </lc-container>
@@ -1152,7 +1152,7 @@ export const SignedInLargeTextGerman: LargeTextStory = {
                  subtitle="Kanzlei Lindenthal-Sonnenberger-Abendroth" brandAriaLabel="Farnholm – Startseite"
                  userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
                  userEmail="marlene.lindqvist@example.com" userMenuAriaLabel="Menü für Marlene Lindqvist"
-                 menuSize="md" profileLabel="Einstellungen" logoutLabel="Abmelden" />`,
+                 profileLabel="Einstellungen" logoutLabel="Abmelden" />`,
       'de',
     ),
   }),
@@ -1344,7 +1344,7 @@ export const MiddleSlotAndMenuEntries: Story = {
       <div lang="de" style="display: grid; gap: 340px; height: 520px; align-content: start;">
         <lc-header ${SAMPLE_MARK}
           [title]="title" titleTag="span" [sticky]="false" [userName]="userName" [userEmail]="userEmail" brandAriaLabel="Zur Startseite"
-          userMenuTrigger="avatar" userMenuAriaLabel="Menü für Marlene Lindqvist" menuSize="md"
+          userMenuTrigger="avatar" userMenuAriaLabel="Menü für Marlene Lindqvist"
           profileLabel="Profil" logoutLabel="Abmelden" [brandLink]="brandLink" [userMenuItems]="userMenuItems"
           (userMenuItemClick)="userMenuItemClick($event)">
           <lc-button slot="middle" variant="outline">Suchen <kbd style="margin-inline-start: 4px; font: inherit; font-size: 12px; font-weight: 400; color: var(--lc-ink-3);">⌘K</kbd></lc-button>

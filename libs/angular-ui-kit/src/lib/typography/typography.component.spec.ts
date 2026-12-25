@@ -17,7 +17,7 @@ type Variant =
   | 'subtitle2'
   | 'caption'
   | 'overline';
-type Align = 'left' | 'center' | 'right' | 'justify';
+type Align = 'start' | 'center' | 'end' | 'justify';
 type Color = 'primary' | 'secondary' | 'disabled' | 'error' | 'success' | 'warning' | 'info';
 type Weight = 'regular' | 'medium' | 'semibold' | 'bold' | undefined;
 type Transform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
@@ -44,7 +44,7 @@ type Transform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
 })
 class TestWrapperComponent {
   readonly variant = signal<Variant>('body1');
-  readonly align = signal<Align>('left');
+  readonly align = signal<Align>('start');
   readonly color = signal<Color>('primary');
   readonly weight = signal<Weight>(undefined);
   readonly transform = signal<Transform>('none');
@@ -114,7 +114,7 @@ describe('TypographyComponent', () => {
   });
 
   describe('Text Alignment', () => {
-    it.each<Align>(['left', 'center', 'right', 'justify'])('should apply %s alignment', (align) => {
+    it.each<Align>(['start', 'center', 'end', 'justify'])('should apply %s alignment', (align) => {
       component.align.set(align);
       fixture.detectChanges();
       const element = getTypographyElement();

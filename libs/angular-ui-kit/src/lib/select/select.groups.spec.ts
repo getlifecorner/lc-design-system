@@ -48,7 +48,7 @@ const FLAT: SelectOption[] = [
         [searchable]="searchable()"
         [multiple]="multiple()"
         [options]="options()"
-        (selectionChange)="values.push($event)"
+        (valueChange)="values.push($event)"
       />
     </div>
   `,

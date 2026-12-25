@@ -40,13 +40,6 @@ const WASH = 0.14;
 /** Font size of the names in px (`--lc-font-size-2xs`) until it is read in the browser. */
 const LABEL_FONT_PX = 11;
 
-@Component({
-  selector: 'lc-radar-chart',
-  standalone: true,
-  templateUrl: './radar-chart.component.html',
-  styleUrls: ['./radar-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Radar chart component for multi-axis data comparison.
  *
@@ -64,6 +57,13 @@ const LABEL_FONT_PX = 11;
  * <lc-radar-chart [series]="data" [axes]="categories" [showLegend]="true" />
  * ```
  */
+@Component({
+  selector: 'lc-radar-chart',
+  standalone: true,
+  templateUrl: './radar-chart.component.html',
+  styleUrls: ['./radar-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class RadarChartComponent {
   private readonly _el = inject(ElementRef);
 

@@ -41,9 +41,9 @@ describe('TextareaComponent footer alignment', () => {
 
   it.each([
     ['a helper text beside the counter', { helperText: 'Höchstens 200 Zeichen.', showCharacterCount: true, maxLength: 200 }, '.lc-textarea-helper-text'],
-    ['an error beside the counter', { error: true, errorMessage: 'Bitte eine Nachricht eingeben.', showCharacterCount: true, maxLength: 200 }, '.lc-textarea-error-message'],
+    ['an error beside the counter', { error: 'Bitte eine Nachricht eingeben.', showCharacterCount: true, maxLength: 200 }, '.lc-textarea-error-message'],
     ['a helper text without a counter', { helperText: 'Höchstens 200 Zeichen.' }, '.lc-textarea-helper-text'],
-    ['an error without a counter', { error: true, errorMessage: 'Bitte eine Nachricht eingeben.' }, '.lc-textarea-error-message'],
+    ['an error without a counter', { error: 'Bitte eine Nachricht eingeben.' }, '.lc-textarea-error-message'],
   ])('the message column of %s takes the counter font size; the footer has no modifier class', (_name, inputs, text) => {
     render(inputs);
     expect(footer().className).toBe('lc-textarea-footer');
@@ -73,7 +73,7 @@ describe('TextareaComponent footer alignment', () => {
 
     it.each([
       ['a helper text', { helperText: 'Höchstens 200 Zeichen.' }],
-      ['an error', { error: true, errorMessage: 'Bitte eine Nachricht eingeben.' }],
+      ['an error', { error: 'Bitte eine Nachricht eingeben.' }],
       ['the counter', { showCharacterCount: true, maxLength: 200 }],
       ['a helper text beside the counter', { helperText: 'Höchstens 200 Zeichen.', showCharacterCount: true, maxLength: 200 }],
     ])('with %s the footer starts 4 px below the field; the wrapper has no gap', (_name, inputs) => {

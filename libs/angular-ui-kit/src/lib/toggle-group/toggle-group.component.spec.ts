@@ -13,7 +13,7 @@ import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
       [ariaLabel]="ariaLabel()"
       [ariaLabelledBy]="ariaLabelledBy()"
       [fullWidth]="fullWidth()"
-      (selectionChange)="onSelectionChange($event)"
+      (valueChange)="onValueChange($event)"
     ></lc-toggle-group>
   `,
 })
@@ -25,13 +25,13 @@ class TestHostComponent {
     { value: 'disabled', label: 'Off', disabled: true },
   ]);
   selected = signal('1D');
-  lastChanged = '';
+  valueChanges: string[] = [];
   ariaLabel = signal<string | undefined>('Interval');
   ariaLabelledBy = signal<string | undefined>(undefined);
   fullWidth = signal(false);
 
-  onSelectionChange(value: string): void {
-    this.lastChanged = value;
+  onValueChange(value: string): void {
+    this.valueChanges.push(value);
   }
 }
 
@@ -90,9 +90,23 @@ describe('ToggleGroupComponent', () => {
     fixture.detectChanges();
 
     expect(host.selected()).toBe('1h');
-    expect(host.lastChanged).toBe('1h');
+    expect(host.valueChanges).toEqual(['1h']);
     expect(buttons[1].classList).toContain('lc-toggle-group__btn--active');
     expect(buttons[0].classList).not.toContain('lc-toggle-group__btn--active');
+  });
+
+  it('emits valueChange only when the selection changes, not on a click on the active option (since 4.0)', () => {
+    const buttons = fixture.nativeElement.querySelectorAll('.lc-toggle-group__btn');
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(host.valueChanges).toEqual([]);
+
+    buttons[2].click();
+    fixture.detectChanges();
+    buttons[2].click();
+    fixture.detectChanges();
+    expect(host.valueChanges).toEqual(['15m']);
+    expect(host.selected()).toBe('15m');
   });
 
   it('should not change selection for disabled option', () => {

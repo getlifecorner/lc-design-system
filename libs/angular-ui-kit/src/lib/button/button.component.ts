@@ -34,19 +34,6 @@ export type ButtonShape = 'pill' | 'row';
 /** Area that takes taps: the button itself (`visual`) or at least 44 × 44 px below 1024 px (`touch`). */
 export type ButtonHitArea = 'visual' | 'touch';
 
-@Component({
-  selector: 'lc-button',
-  standalone: true,
-  imports: [NgTemplateOutlet],
-  templateUrl: './button.component.html',
-  styleUrl: './button.component.scss',
-  encapsulation: ViewEncapsulation.None, // Required for dynamic variant class styling
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    // `title` is an input: as an attribute of the host it would be a second tooltip.
-    '[attr.title]': 'null',
-  },
-})
 /**
  * Button for an action. `variant` is its form, `tone` its meaning.
  *
@@ -67,6 +54,19 @@ export type ButtonHitArea = 'visual' | 'touch';
  * <lc-button tone="danger">Delete the project</lc-button>
  * ```
  */
+@Component({
+  selector: 'lc-button',
+  standalone: true,
+  imports: [NgTemplateOutlet],
+  templateUrl: './button.component.html',
+  styleUrl: './button.component.scss',
+  encapsulation: ViewEncapsulation.None, // Required for dynamic variant class styling
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // `title` is an input: as an attribute of the host it would be a second tooltip.
+    '[attr.title]': 'null',
+  },
+})
 export class ButtonComponent {
   /**
    * The form: `primary` is filled in the brand colour, `secondary` is a tint of it,

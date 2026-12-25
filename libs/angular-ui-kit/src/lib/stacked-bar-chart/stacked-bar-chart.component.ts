@@ -64,16 +64,6 @@ const MIN_SEGMENT_LABEL_PX = 14;
 /** An area colour token, such as `var(--lc-area-1)`. */
 const AREA_TOKEN = /^var\(--lc-area-\d\)$/;
 
-@Component({
-  selector: 'lc-stacked-bar-chart',
-  standalone: true,
-  templateUrl: './stacked-bar-chart.component.html',
-  styleUrls: ['./stacked-bar-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[style.max-width.px]': 'width()',
-  },
-})
 /**
  * Stacked bar chart component for comparing category compositions.
  *
@@ -94,6 +84,16 @@ const AREA_TOKEN = /^var\(--lc-area-\d\)$/;
  * <lc-stacked-bar-chart [categories]="data" [legends]="legends" [showLegend]="true" />
  * ```
  */
+@Component({
+  selector: 'lc-stacked-bar-chart',
+  standalone: true,
+  templateUrl: './stacked-bar-chart.component.html',
+  styleUrls: ['./stacked-bar-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.max-width.px]': 'width()',
+  },
+})
 export class StackedBarChartComponent {
   private readonly _el = inject(ElementRef);
   private readonly _destroyRef = inject(DestroyRef);

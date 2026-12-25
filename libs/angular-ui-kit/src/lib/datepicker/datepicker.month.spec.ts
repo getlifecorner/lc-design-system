@@ -23,7 +23,7 @@ import type { DatepickerGranularity as PublicGranularity } from './index';
       [maxDate]="maxDate()"
       [disabledDates]="disabledDates()"
       [formControl]="control"
-      (dateChange)="changes.push($event)"
+      (valueChange)="changes.push($event)"
     />
   `,
 })

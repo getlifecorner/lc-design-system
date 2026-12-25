@@ -19,15 +19,15 @@
           type="button"
           [class]="getStepClasses(i)"
           [disabled]="!isStepNavigable(i)"
-          [attr.aria-current]="getStepState(i) === 'active' ? 'step' : null"
+          [attr.aria-current]="getStepState(i) === 'current' ? 'step' : null"
           [attr.aria-label]="getStepAriaLabel(i)"
           (click)="goToStep(i)"
         >
           <!-- The number is generated content (data-step), not text: as text,
                the visible label would read "2Profile" (WCAG 2.5.3). -->
           <span class="lc-stepper__indicator" aria-hidden="true">
-            @if (getStepState(i) === 'completed') {
-              <!-- Checkmark for completed -->
+            @if (getStepState(i) === 'complete') {
+              <!-- Checkmark for complete steps -->
               <svg class="lc-stepper__check" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"

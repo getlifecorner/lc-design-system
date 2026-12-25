@@ -30,8 +30,8 @@ plus an optional free-text answer, without a modal, directly in the flow.
 - \`loading\` after a choice: the clicked option shows a loading state, everything else is disabled (also Enter in the free text), which prevents a double submit; focus stays on the triggering element after busy ends
 - \`disabled\` needs a \`disabledReason\` (shown as a tooltip); without one a development warning is logged
 - Secondary exits through \`secondaryActions\` → \`(secondaryAction)\`
-- \`(decided)\` emits \`{ optionId?: string; customText?: string }\`
-- \`role="group"\` with \`promptLabel\` as its label; the question itself sits in the surrounding content
+- \`(decided)\` emits \`{ value?: string; customText?: string }\`
+- \`role="group"\` with \`ariaLabel\` as its label; the question itself sits in the surrounding content
 
 The German stories set the built-in texts themselves (\`lang="de"\`, \`recommendedLabel="Empfehlung"\`, …).
 `,
@@ -52,7 +52,7 @@ export const Default: Story = {
   name: 'Ruhe',
   args: {
     options: sampleOptions,
-    promptLabel: 'Welche Variante soll gelten?',
+    ariaLabel: 'Welche Variante soll gelten?',
     allowCustom: true,
     loading: false,
     disabled: false,
@@ -68,7 +68,7 @@ export const Default: Story = {
         </p>
         <lc-choice-prompt
           ${deTexts}
-          [options]="options" [promptLabel]="promptLabel"
+          [options]="options" [ariaLabel]="ariaLabel"
           [loading]="loading" [disabled]="disabled" [disabledReason]="disabledReason"
           [allowCustom]="allowCustom" [size]="size"
         />
@@ -86,7 +86,7 @@ export const FreitextOffen: Story = {
         <lc-choice-prompt
           ${deTexts}
           [options]="options"
-          promptLabel="Welche Variante soll gelten?"
+          ariaLabel="Welche Variante soll gelten?"
         />
         <p style="margin-top: 0.75rem; font-size: 0.8125rem; color: var(--lc-ink-3);">
           „Eigene Antwort …" öffnet die Freitext-Strecke; Enter oder „Übernehmen" sendet.
@@ -115,7 +115,7 @@ export const Busy: Story = {
         <lc-choice-prompt
           ${deTexts}
           [options]="options" [loading]="loading"
-          promptLabel="Welche Variante soll gelten?"
+          ariaLabel="Welche Variante soll gelten?"
           (decided)="onDecided()"
         />
         <p style="margin-top: 0.75rem; font-size: 0.8125rem; color: var(--lc-ink-3);">
@@ -135,7 +135,7 @@ export const DisabledMitBegruendung: Story = {
     options: sampleOptions,
     disabled: true,
     disabledReason: 'Bereits entschieden — die Antwort wird gerade übernommen',
-    promptLabel: 'Welche Variante soll gelten?',
+    ariaLabel: 'Welche Variante soll gelten?',
   },
   render: (args) => ({
     props: args,
@@ -143,7 +143,7 @@ export const DisabledMitBegruendung: Story = {
       <lc-choice-prompt
         ${deTexts}
         [options]="options" [disabled]="disabled" [disabledReason]="disabledReason"
-        [promptLabel]="promptLabel"
+        [ariaLabel]="ariaLabel"
       />
     `,
   }),
@@ -157,14 +157,14 @@ export const MitSekundaerAusgaengen: Story = {
       { id: 'solved', label: 'Selbst gelöst', tooltip: 'Ohne Auswahl schließen' },
       { id: 'ignore', label: 'Ignorieren' },
     ],
-    promptLabel: 'Welche Variante soll gelten?',
+    ariaLabel: 'Welche Variante soll gelten?',
   },
   render: (args) => ({
     props: args,
     template: `
       <lc-choice-prompt
         ${deTexts}
-        [options]="options" [secondaryActions]="secondaryActions" [promptLabel]="promptLabel"
+        [options]="options" [secondaryActions]="secondaryActions" [ariaLabel]="ariaLabel"
       />
     `,
   }),
@@ -196,7 +196,7 @@ export const DichteListe: Story = {
         @for (row of rows; track row.question) {
           <div style="border: 1px solid var(--lc-hairline); border-radius: 0.75rem; padding: 0.75rem 1rem;">
             <p style="margin: 0 0 0.5rem; font-weight: 600; font-size: 0.8125rem;">{{ row.question }}</p>
-            <lc-choice-prompt ${deTexts} [options]="row.options" size="sm" [promptLabel]="row.question" />
+            <lc-choice-prompt ${deTexts} [options]="row.options" size="sm" [ariaLabel]="row.question" />
           </div>
         }
       </div>

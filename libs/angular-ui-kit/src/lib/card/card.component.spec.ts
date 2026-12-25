@@ -25,7 +25,7 @@ import { LABEL_IN_NAME, axe, installFakeCanvas, outcome } from '../../testing/ax
   `,
 })
 class TestWrapperComponent {
-  variant: CardVariant = 'elevated';
+  variant: CardVariant = 'outlined';
   padding: 'none' | 'xs' | 'sm' | 'md' | 'lg' = 'md';
   borderRadius: 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full' = 'md';
   clickable = false;
@@ -66,18 +66,10 @@ describe('CardComponent', () => {
   });
 
   describe('Variants', () => {
-    it('should apply elevated variant by default', () => {
-      fixture.detectChanges();
-      const cardElement = getCardElement();
-      expect(cardElement.classList.contains('card-elevated')).toBe(true);
-    });
-
-    it('should apply outlined variant when specified', () => {
-      component.variant = 'outlined';
+    it('should apply outlined variant by default', () => {
       fixture.detectChanges();
       const cardElement = getCardElement();
       expect(cardElement.classList.contains('card-outlined')).toBe(true);
-      expect(cardElement.classList.contains('card-elevated')).toBe(false);
     });
 
     it('should apply flat variant when specified', () => {
@@ -85,7 +77,15 @@ describe('CardComponent', () => {
       fixture.detectChanges();
       const cardElement = getCardElement();
       expect(cardElement.classList.contains('card-flat')).toBe(true);
-      expect(cardElement.classList.contains('card-elevated')).toBe(false);
+      expect(cardElement.classList.contains('card-outlined')).toBe(false);
+    });
+
+    it('should apply muted variant when specified', () => {
+      component.variant = 'muted';
+      fixture.detectChanges();
+      const cardElement = getCardElement();
+      expect(cardElement.classList.contains('card-muted')).toBe(true);
+      expect(cardElement.classList.contains('card-outlined')).toBe(false);
     });
   });
 
@@ -351,7 +351,7 @@ describe('CardComponent', () => {
     it('should have default values on initialization', () => {
       fixture.detectChanges();
       const cardElement = getCardElement();
-      expect(cardElement.classList.contains('card-elevated')).toBe(true);
+      expect(cardElement.classList.contains('card-outlined')).toBe(true);
       expect(cardElement.classList.contains('card-padding-md')).toBe(true);
       expect(cardElement.classList.contains('card-radius-md')).toBe(true);
       expect(cardElement.classList.contains('card-clickable')).toBe(false);
@@ -468,14 +468,14 @@ describe('CardComponent', () => {
       expect(getCardElement().classList).toContain('card-radius-xl');
     });
 
-    it.each<CardVariant>(['raised', 'dashed'])('applies the %s variant', (variant) => {
+    it.each<CardVariant>(['flat', 'muted'])('applies the %s variant', (variant) => {
       component.variant = variant;
       fixture.detectChanges();
       expect(getCardElement().classList).toContain(`card-${variant}`);
     });
 
-    it('never makes the dashed tile interactive, even when clickable is set', () => {
-      component.variant = 'dashed';
+    it('never makes the muted tile interactive, even when clickable is set', () => {
+      component.variant = 'muted';
       component.clickable = true;
       component.selected = true;
       fixture.detectChanges();
@@ -534,19 +534,18 @@ describe('CardComponent', () => {
         expect(outlined).not.toMatch(/box-shadow/);
       });
 
-      it('draws the raised card flat: the hairline and no shadow', () => {
-        const raised = rule('.card-raised');
-        expect(raised).toMatch(/border:\s*1px solid var\(--lc-hairline\)/);
-        expect(raised).not.toMatch(/box-shadow/);
+      it('draws the muted tile on the sunken ground, without a border, in secondary ink', () => {
+        const muted = rule('.card-muted');
+        expect(muted).toMatch(/background-color:\s*var\(--lc-sunken\)/);
+        expect(muted).toMatch(/border:\s*0/);
+        expect(muted).not.toMatch(/border:\s*1px dashed/);
+        expect(muted).toMatch(/color:\s*var\(--lc-ink-2\)/);
+        expect(css).toMatch(/\.card-muted lc-icon\s*{[^}]*--lc-ink-3/);
       });
 
-      it('draws the muted tile on the sunken ground, without a border (4.0), in secondary ink', () => {
-        const dashed = rule('.card-dashed');
-        expect(dashed).toMatch(/background-color:\s*var\(--lc-sunken\)/);
-        expect(dashed).toMatch(/border:\s*0/);
-        expect(dashed).not.toMatch(/border:\s*1px dashed/);
-        expect(dashed).toMatch(/color:\s*var\(--lc-ink-2\)/);
-        expect(css).toMatch(/\.card-dashed lc-icon\s*{[^}]*--lc-ink-3/);
+      it('clips the corners only without padding, so that content with padding keeps its own edge', () => {
+        expect(rule('.card-padding-none')).toMatch(/overflow:\s*clip/);
+        expect(css).not.toMatch(/\.card-outlined\s*{[^}]*overflow/);
       });
     });
   });

@@ -65,9 +65,9 @@ describe('SparklineComponent', () => {
     expect(dot).toBeTruthy();
   });
 
-  it('should use linear curve when specified', () => {
+  it('should use straight segments when smooth is false', () => {
     fixture.componentRef.setInput('data', [0, 10, 5]);
-    fixture.componentRef.setInput('curve', 'linear');
+    fixture.componentRef.setInput('smooth', false);
     fixture.detectChanges();
     const path = fixture.nativeElement.querySelector('.lc-sparkline__line');
     const d = path.getAttribute('d');

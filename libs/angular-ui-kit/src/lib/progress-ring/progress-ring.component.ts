@@ -24,8 +24,7 @@ const SIZES: Record<ProgressRingSize, { edge: number; stroke: number }> = {
  * - `tone` says what the value means, `accent` gives it the colour of an area
  * - Four sizes (32, 48, 64 and 96 px)
  * - The percentage in the middle, or none (`showValue`)
- * - `indeterminate` for progress of unknown length (up to 3.65
- *   `<lc-progress-bar variant="circular">`)
+ * - `indeterminate` for progress of unknown length
  * - `role="progressbar"` with `aria-valuenow` and a name of its own
  *
  * The ring is a visual aid; the text next to it carries the meaning. Screen readers

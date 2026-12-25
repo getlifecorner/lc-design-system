@@ -68,7 +68,7 @@ class FormHostComponent {
   template: `
     <lc-checkbox-group legend="Benachrichtigungen" size="lg" error="Bitte prüfen.">
       <lc-checkbox label="E-Mail" size="md" helperText="Updates per E-Mail" />
-      <lc-checkbox label="SMS" [error]="true" errorMessage="Nummer fehlt." />
+      <lc-checkbox label="SMS" error="Nummer fehlt." />
       <lc-checkbox label="AGB akzeptieren" [required]="true" />
     </lc-checkbox-group>
     <lc-checkbox label="Allein" helperText="Hilfe" />
@@ -148,12 +148,14 @@ describe('CheckboxGroupComponent (lc-checkbox-group)', () => {
       expect(errors[0].getAttribute('role')).toBe('alert');
       expect(errors[0].previousElementSibling?.classList).toContain('lc-checkbox-group__options');
       expect(el().querySelectorAll('.checkbox-error-message')).toHaveLength(0);
-      expect(describedTexts()).toEqual(['Mehrere Rollen sind möglich.', 'Wählen Sie mindestens eine Rolle.']);
+      // Stated reason (4.0): the error takes the place of the help text, as in every field.
+      expect(describedTexts()).toEqual(['Wählen Sie mindestens eine Rolle.']);
       expect(inputs().map((i) => i.getAttribute('aria-invalid'))).toEqual(['true', 'true', 'true']);
       expect(labels().every((l) => l.classList.contains('checkbox-error'))).toBe(true);
       host.error.set('');
       render();
       expect(el().querySelector('.lc-checkbox-group__error')).toBeNull();
+      expect(describedTexts()).toEqual(['Mehrere Rollen sind möglich.']);
       expect(inputs().some((i) => i.hasAttribute('aria-invalid'))).toBe(false);
     });
 

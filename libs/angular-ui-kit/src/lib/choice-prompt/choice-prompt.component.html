@@ -1,7 +1,7 @@
 <div
   [class]="groupClasses()"
   role="group"
-  [attr.aria-label]="promptLabel() || null"
+  [attr.aria-label]="ariaLabel() || null"
   [attr.aria-busy]="loading() ? 'true' : null"
 >
   <div class="lc-choice-prompt__options">

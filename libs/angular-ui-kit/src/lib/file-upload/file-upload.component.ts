@@ -152,17 +152,6 @@ function matchesToken(file: File, token: string): boolean {
  * ></lc-file-upload>
  * ```
  */
-@Component({
-  selector: 'lc-file-upload',
-  standalone: true,
-  // Since 3.63: a class on the host, so the picker takes no room also in prerendered HTML.
-  host: { '[class.lc-file-upload--picker]': "variant() === 'picker'" },
-  imports: [ButtonComponent, IconComponent, ProgressBarComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_FILE, ICON_X_MARK, ICON_CIRCLE_CHECK, ICON_ALERT_CIRCLE, ICON_ARROW_PATH, ICON_CLOUD_UPLOAD])],
-  templateUrl: './file-upload.component.html',
-  styleUrls: ['./file-upload.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * File upload component with drag-and-drop support.
  *
@@ -202,6 +191,17 @@ function matchesToken(file: File, token: string): boolean {
  * <lc-file-upload accept=".pdf,.jpg" [multiple]="true" [maxSizeBytes]="5242880" />
  * ```
  */
+@Component({
+  selector: 'lc-file-upload',
+  standalone: true,
+  // Since 3.63: a class on the host, so the picker takes no room also in prerendered HTML.
+  host: { '[class.lc-file-upload--picker]': "variant() === 'picker'" },
+  imports: [ButtonComponent, IconComponent, ProgressBarComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_FILE, ICON_X_MARK, ICON_CIRCLE_CHECK, ICON_ALERT_CIRCLE, ICON_ARROW_PATH, ICON_CLOUD_UPLOAD])],
+  templateUrl: './file-upload.component.html',
+  styleUrls: ['./file-upload.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class FileUploadComponent {
   /**
    * Accepted types, comma-separated, case-insensitive: extensions (`.csv`), MIME
@@ -233,8 +233,8 @@ export class FileUploadComponent {
    * button („Replace image“ once there is an image) and a remove button (only
    * with an image). A dropped or picked file is checked as in the drop zone and
    * emitted with `filesSelect` (`[file]`); the app shows it by setting
-   * `imageSrc`. A rejected file is shown under the field and announced
-   * (`typeRejectedLabel`, `sizeRejectedLabel`).
+   * `imageSrc`. A rejected file is shown under the field and announced, with the
+   * words of `rejectionLabels` (since 4.0, as in the drop zone).
    *
    * `'picker'` (since 3.63): draws nothing but the hidden native input (no
    * zone, hint, list, count or rejection list; no role, no tab stop; the host
@@ -308,21 +308,6 @@ export class FileUploadComponent {
    * @default 'No image'
    */
   readonly emptyImageLabel = input<string>('No image');
-
-  /**
-   * Shown under the image field and announced when a file of another type is
-   * rejected (since 3.49). German: „Dieser Dateityp wird nicht akzeptiert.“
-   * @default 'This file type is not accepted.'
-   */
-  readonly typeRejectedLabel = input<string>('This file type is not accepted.');
-
-  /**
-   * Shown under the image field and announced when a file is too large
-   * (since 3.49), followed by `maxSizeLabel` and the size („This file is too
-   * large. Max: 85.0 KB“). German: „Diese Datei ist zu groß.“
-   * @default 'This file is too large.'
-   */
-  readonly sizeRejectedLabel = input<string>('This file is too large.');
 
   /**
    * Maximum file size in bytes. 0 for unlimited.
@@ -420,6 +405,8 @@ export class FileUploadComponent {
   /**
    * Messages of the rejections (since 3.61), merged over the English defaults
    * (`DEFAULT_FILE_UPLOAD_REJECTION_LABELS`); `{max}` in `count` is `maxFiles`.
+   * Both variants use them (since 4.0): the drop zone and `variant="image"`, whose
+   * too-large text adds `maxSizeLabel` and the limit after the sentence.
    * German: „Dieser Dateityp wird nicht akzeptiert.“, „Diese Datei ist zu
    * groß.“, „Diese Datei ist leer.“, „Zu viele Dateien (höchstens {max}).“
    * @default {}
@@ -611,12 +598,11 @@ export class FileUploadComponent {
   protected readonly imageError = signal<FileUploadRejectionCode | null>(null);
   private errorTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** Since 3.49: its text: the type text, or the size text with the max line. */
+  /** Since 3.49: its text: the rejection label (since 4.0), the size one with the max line. */
   protected readonly imageErrorText = computed(() => {
     const code = this.imageError();
-    if (code === 'type') return this.typeRejectedLabel();
-    if (code === 'size') return `${this.sizeRejectedLabel()} ${this.maxSizeLabel()} ${this.formatSize(this.maxSizeBytes())}`;
-    if (code === 'empty') return { ...DEFAULT_FILE_UPLOAD_REJECTION_LABELS, ...this.rejectionLabels() }.empty;
+    if (code === 'size') return `${this.rejectionMessage('size')} ${this.maxSizeLabel()} ${this.formatSize(this.maxSizeBytes())}`;
+    if (code === 'type' || code === 'empty') return this.rejectionMessage(code);
     return '';
   });
 

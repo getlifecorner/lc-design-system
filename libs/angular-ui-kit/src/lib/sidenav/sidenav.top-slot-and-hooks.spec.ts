@@ -96,7 +96,6 @@ function deepTree(archiveChildren?: NavigationItem[], archiveLoading = false): N
       [highlight]="highlight()"
       [(expandedGroups)]="groups"
       (closed)="closedCount = closedCount + 1"
-      (itemAction)="log.push('action:' + $event.id)"
       (itemActionClick)="onActionClick($event)"
       (expandRequest)="requested.push($event.id)"
     >
@@ -365,13 +364,13 @@ describe('lc-sidenav top slot and hooks', () => {
     it.each([
       ['level 3 (a group)', 'Prüfung: Aktionen', 'pr'],
       ['level 5 (a link)', 'Rechnungsfreigabe: Aktionen', 'rf'],
-    ])('%s: one button with its own name; itemAction then itemActionClick, once each', (_level, name, id) => {
+    ])('%s: one button with its own name; one itemActionClick, once', (_level, name, id) => {
       const button = el().querySelector(`button[aria-label="${name}"]`) as HTMLButtonElement;
       expect(button.classList).toContain('lc-sidenav__action-btn');
       expect(button.parentElement?.classList).toContain('lc-sidenav__nav-item-row');
       button.click();
       update();
-      expect(host.log).toEqual([`action:${id}`, `click:${id}`]);
+      expect(host.log).toEqual([`click:${id}`]);
       expect(host.clicks).toHaveLength(1);
       expect(host.clicks[0].item.id).toBe(id);
       expect(host.clicks[0].element).toBe(button);

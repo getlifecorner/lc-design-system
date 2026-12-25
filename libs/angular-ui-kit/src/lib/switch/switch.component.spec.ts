@@ -24,7 +24,7 @@ import { SwitchComponent } from './switch.component';
 class FormHostComponent {
   readonly control = new FormControl<boolean>(false, { nonNullable: true });
   readonly label = signal('Enable notifications');
-  readonly labelPosition = signal<'left' | 'right'>('right');
+  readonly labelPosition = signal<'start' | 'end'>('end');
   readonly variant = signal<'primary' | 'secondary' | 'success' | 'warning' | 'danger'>('primary');
   readonly size = signal<'sm' | 'md' | 'lg'>('md');
   readonly required = signal(false);
@@ -81,11 +81,11 @@ describe('SwitchComponent', () => {
       expect(button().hasAttribute('aria-label')).toBe(false);
     });
 
-    it('renders the label before the switch when labelPosition is left', () => {
-      host.labelPosition.set('left');
+    it('renders the label before the switch when labelPosition is start', () => {
+      host.labelPosition.set('start');
       fixture.detectChanges();
       const wrapper: HTMLElement = fixture.nativeElement.querySelector('.lc-switch-wrapper');
-      expect(wrapper.classList).toContain('lc-switch-wrapper--label-left');
+      expect(wrapper.classList).toContain('lc-switch-wrapper--label-start');
       expect(wrapper.firstElementChild?.tagName).toBe('LABEL');
       expect(label()?.getAttribute('for')).toBe(button().id);
     });

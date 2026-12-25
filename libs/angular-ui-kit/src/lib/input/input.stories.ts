@@ -58,7 +58,7 @@ The Input component handles text-based form data entry with comprehensive
 validation, accessibility, and customization features.
 
 **Key Features:**
-- Multiple input types (text, email, password, number, tel, url)
+- Input types (text, email, tel, url); passwords and numbers: \`lc-password-input\` and \`lc-number-input\`
 - 4 sizes (xs, sm, md, lg)
 - Validation with error messages
 - Helper text for guidance
@@ -92,8 +92,8 @@ form \`username webauthn\` lets the browser offer passkeys in the email field.
     },
     type: {
       control: 'select',
-      options: ['text', 'email', 'password', 'number', 'tel', 'url'],
-      description: 'Input type',
+      options: ['text', 'email', 'tel', 'url'],
+      description: 'Input type (native `type`). For a password use `lc-password-input`, for a number `lc-number-input`',
       table: { defaultValue: { summary: 'text' } },
     },
     size: {
@@ -267,7 +267,7 @@ export const LoginForm: Story = {
         <p style="margin: 0 0 20px; font-size: 14px; color: var(--lc-ink-2);">Sign in to your account</p>
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <lc-input label="Email" type="email" placeholder="you@company.com" iconBefore="envelope" [required]="true"></lc-input>
-          <lc-input label="Password" type="password" placeholder="••••••••" [required]="true"></lc-input>
+          <lc-password-input label="Password" placeholder="••••••••" [required]="true"></lc-password-input>
           <lc-button variant="primary" [fullWidth]="true">Sign In</lc-button>
           <lc-button variant="link" size="sm">Forgot your password?</lc-button>
         </div>
@@ -381,7 +381,7 @@ export const ErrorSummary: Story = {
         <lc-input label="E-Mail-Adresse" controlId="contact-email" type="email" name="email" autocomplete="email" [required]="true"
                   value="jonas.weber@" error="Geben Sie eine E-Mail-Adresse wie name@beispiel.de ein" [announceError]="false"></lc-input>
         <lc-textarea label="Nachricht" controlId="contact-message" name="message" [required]="true" value="Hallo!"
-                     [error]="true" errorMessage="Schreiben Sie uns mindestens 20 Zeichen" [announceError]="false"></lc-textarea>
+                     error="Schreiben Sie uns mindestens 20 Zeichen" [announceError]="false"></lc-textarea>
       </div>`,
   }),
 };
@@ -435,9 +435,9 @@ export const ErrorStateOnHover: Story = {
     template: `
       <div style="max-width: 400px; display: flex; flex-direction: column; gap: 16px;">
         <lc-input label="Email" type="email" value="jonas.weber@" error="Enter a valid email address"></lc-input>
-        <lc-select ariaLabel="Country" placeholder="Select a country" [options]="options" [error]="true" errorMessage="Select a country to continue"></lc-select>
-        <lc-textarea label="Message" [rows]="3" [error]="true" errorMessage="Enter a message"></lc-textarea>
-        <lc-datepicker ariaLabel="Start date" placeholder="Select a date" [error]="true" errorMessage="Select a start date"></lc-datepicker>
+        <lc-select ariaLabel="Country" placeholder="Select a country" [options]="options" error="Select a country to continue"></lc-select>
+        <lc-textarea label="Message" [rows]="3" error="Enter a message"></lc-textarea>
+        <lc-datepicker ariaLabel="Start date" placeholder="Select a date" error="Select a start date"></lc-datepicker>
       </div>`,
     props: {
       options: [

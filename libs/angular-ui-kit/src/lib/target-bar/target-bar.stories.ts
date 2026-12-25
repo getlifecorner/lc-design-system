@@ -25,7 +25,7 @@ Target bar (bullet chart): a value, a forecast and a target on one scale. Since 
 - Pure SVG with percentages: final in prerendered HTML, no measuring, no inline style, no motion
 - Grows from the right in RTL, system colours under \`forced-colors: active\`
 
-It is one image whose name lists every number („Actual 60, forecast 104, target 100“); it is not a tab stop. Never make it the only carrier of a number that matters: put that number as text beside it. Bars that are compared need the same \`max\`. For progress from 0 to 100 % use \`lc-progress-bar\`.
+It is one image whose name lists every number („Actual 60, Forecast 104, Target 100“); it is not a tab stop. Never make it the only carrier of a number that matters: put that number as text beside it. Bars that are compared need the same \`max\`. For progress from 0 to 100 % use \`lc-progress-bar\`.
         `,
       },
     },
@@ -58,8 +58,8 @@ It is one image whose name lists every number („Actual 60, forecast 104, targe
     },
     formatValue: { control: false, description: 'Formats the numbers in the accessible name', table: { defaultValue: { summary: 'String(value), float-safe' } } },
     valueLabel: { control: 'text', description: 'Name of `value` in the text alternative', table: { defaultValue: { summary: 'Actual' } } },
-    forecastLabel: { control: 'text', description: 'Name of `forecast` in the text alternative', table: { defaultValue: { summary: 'forecast' } } },
-    targetLabel: { control: 'text', description: 'Name of `target` in the text alternative', table: { defaultValue: { summary: 'target' } } },
+    forecastLabel: { control: 'text', description: 'Name of `forecast` in the text alternative', table: { defaultValue: { summary: 'Forecast' } } },
+    targetLabel: { control: 'text', description: 'Name of `target` in the text alternative', table: { defaultValue: { summary: 'Target' } } },
     emptyMessage: { control: 'text', description: 'Text alternative without any number', table: { defaultValue: { summary: 'No data' } } },
     ariaLabel: { control: 'text', description: 'Replaces the generated name', table: { defaultValue: { summary: "''" } } },
   },

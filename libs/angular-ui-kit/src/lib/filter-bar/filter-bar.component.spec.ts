@@ -94,8 +94,8 @@ describe('FilterBarComponent', () => {
 
   // 4.0: the names of the two clear buttons can be translated.
   it('names the clear buttons of the select and the search field', () => {
-    fixture.componentRef.setInput('selectClearLabel', 'Auswahl löschen');
-    fixture.componentRef.setInput('searchClearLabel', 'Suche löschen');
+    fixture.componentRef.setInput('selectClearAriaLabel', 'Auswahl löschen');
+    fixture.componentRef.setInput('searchClearAriaLabel', 'Suche löschen');
     fixture.componentRef.setInput('values', { category: 'forex', search: 'x' });
     fixture.detectChanges();
     return fixture.whenStable().then(() => {

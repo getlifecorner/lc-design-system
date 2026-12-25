@@ -33,7 +33,7 @@ import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
       />
     </div>
     <div id="compat-hero-359" lang="de">
-      <lc-hero title="Ringe folgen der Fläche" color="accent-purple" [headingLevel]="2">
+      <lc-hero title="Ringe folgen der Fläche" color="primary" [accent]="3" [headingLevel]="2">
         <div class="lc-surface" style="background: var(--lc-surface); padding: 16px;">
           <lc-button variant="primary">Übernehmen</lc-button>
         </div>

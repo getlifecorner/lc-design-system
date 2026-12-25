@@ -15,7 +15,8 @@ const meta: Meta<VerificationCodeInputComponent> = {
   },
   argTypes: {
     completed: { action: 'completed', description: 'Emitted with the full code string when all digits are entered' },
-    label: { description: 'Label text above the input fields' },
+    label: { control: 'text', description: "Label above the boxes; it names the group. `''` shows none: name the group with `ariaLabel` then", table: { defaultValue: { summary: 'Verification Code' } } },
+    ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the group (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
     length: { description: 'Number of digit fields (4 for PIN, 6 for typical OTP)' },
     helperText: { description: 'Hint text below the fields (defaults to "Enter the N-digit code"; empty string hides it)' },
     autofocus: { description: 'Focus the first digit field once rendered' },

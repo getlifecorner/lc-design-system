@@ -61,14 +61,14 @@ a checkbox wins over the group's.
     },
     helperText: {
       control: 'text',
-      description: 'Help for the whole group, below the legend; describes the group',
-      table: { defaultValue: { summary: "''" } },
+      description: 'Help for the whole group, below the legend; describes the group. Since 4.0 an error text replaces it',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     error: {
       control: 'text',
       description:
-        'One error for the whole group, below the checkboxes: shown and announced once, describes the group and marks every checkbox invalid',
-      table: { defaultValue: { summary: "''" } },
+        'One error for the whole group, below the checkboxes: shown and announced once, describes the group and marks every checkbox invalid. Since 4.0 it replaces the helper text',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     required: {
       control: 'boolean',

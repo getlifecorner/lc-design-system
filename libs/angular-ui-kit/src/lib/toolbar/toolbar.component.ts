@@ -90,13 +90,13 @@ const OWNS_ARROW_KEYS_SELECTOR = [
 export class ToolbarComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    /**
+  /**
    * Ground of the bar: `transparent`, `surface` or `muted`.
    * @default 'transparent'
    */
   readonly background = input<'transparent' | 'surface' | 'muted'>('transparent');
 
-    /**
+  /**
    * Hairline on one or both sides of the bar.
    * @default 'none'
    */

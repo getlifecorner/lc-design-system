@@ -34,7 +34,28 @@ function template(text) {
 
 /** @param {[string, string, string][]} cases name, 3.x, 4.0 */
 function each(cases, run) {
-  for (const [name, before, now] of cases) it(name, () => assert.equal(run(before), now));
+  for (const [name, before, now] of cases)
+    it(name, () => {
+      assert.equal(run(before), now);
+      assert.equal(run(now), now, 'a second run changes nothing');
+    });
+}
+
+/** A project that has the kit installed, with these files. */
+function workspace(prefix, files) {
+  const root = mkdtempSync(join(tmpdir(), prefix));
+  after(() => rmSync(root, { recursive: true, force: true }));
+  const all = {
+    'package.json': '{ "name": "sample" }',
+    'tsconfig.json': '{ "compilerOptions": { "module": "preserve", "moduleResolution": "bundler", "target": "es2022", "strict": true } }',
+    'node_modules/@lifecorner/angular-ui-kit/package.json': '{ "name": "@lifecorner/angular-ui-kit", "types": "index.d.ts" }',
+    ...files,
+  };
+  for (const [path, text] of Object.entries(all)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  return root;
 }
 
 describe('templates', () => {
@@ -62,7 +83,7 @@ describe('templates', () => {
       ['a two-way binding', '<lc-tabs [selectedIndexInput]="i()" />', '<lc-tabs [selectedIndex]="i()" />'],
       ['a surface on a band', '<div class="box" hero-surface></div>', '<div class="box lc-surface"></div>'],
       ['an input without effect goes', '<lc-modal\n  surface="plain"\n  title="T" />', '<lc-modal\n  title="T" />'],
-      ['a drawer keeps the padding of its content', '<lc-drawer surface="plain" heading="H"><p></p></lc-drawer>', '<lc-drawer bodyPadding="none" heading="H"><p></p></lc-drawer>'],
+      ['a drawer keeps the padding of its content', '<lc-drawer surface="plain" heading="H"><p></p></lc-drawer>', '<lc-drawer bodyPadding="none" title="H"><p></p></lc-drawer>'],
       ['density', '<html data-density="comfortable"></html>', '<html data-lc-density="roomy"></html>'],
       ['structural directives', '<lc-alert *ngIf="a" variant="error" />', '<lc-alert *ngIf="a" tone="danger" />'],
       ['blocks', '@if (a) {<lc-alert variant="error" />} @else {<lc-badge variant="default" />}', '@if (a) {<lc-alert tone="danger" />} @else {<lc-badge tone="neutral" />}'],
@@ -88,7 +109,7 @@ describe('templates', () => {
     assert.match(notes('<lc-checkbox [required]="true" [formControl]="terms" />')[0], /Validators\.requiredTrue`/);
     assert.deepEqual(notes('<lc-input required [(ngModel)]="name" />'), []);
     assert.deepEqual(notes('<input required formControlName="name" />'), []);
-    assert.match(notes('<lc-combobox (valueChange)="pick($event)" />')[0], /^\(valueChange\) .*optionSelected/);
+    assert.match(notes('<lc-combobox (valueChange)="pick($event)" />')[0], /^\(valueChange\) .*optionSelect\b/);
   });
 
   it('names the German texts a page has to set itself', () => {
@@ -97,9 +118,76 @@ describe('templates', () => {
     assert.deepEqual(template('<lc-markdown [content]="c" />').notes, []);
   });
 
-  it('changes nothing the second time', () => {
-    const once = template('<lc-alert variant="error" /><lc-button variant="danger" /><lc-status-dot tone="done" />').text;
-    assert.equal(template(once).text, once);
+});
+
+describe('templates: one name for each thing', () => {
+  each(
+    [
+      ['open', '<lc-menu [isOpen]="a" /><lc-sidenav [(isOpen)]="b" [hasOverlay]="true" />', '<lc-menu [open]="a" /><lc-sidenav [(open)]="b" [hasBackdrop]="true" />'],
+      ['events', '<lc-modal (modalClosed)="close()" (backdropClicked)="x()" />', '<lc-modal (closed)="close()" (backdropClick)="x()" />'],
+      ['one event for a value', '<lc-datepicker (dateChange)="a($event)" /><lc-toggle-group [(selected)]="v" />', '<lc-datepicker (valueChange)="a($event)" /><lc-toggle-group [(value)]="v" />'],
+      ['an event that gives more', '<lc-sidenav (itemAction)="act($event.id, x)" />', '<lc-sidenav (itemActionClick)="act($event.item.id, x)" />'],
+      ['a column head', '<th lcSortableHead [busy]="b">x</th>', '<th lcSortableHead [loading]="b">x</th>'],
+      ['sides', '<lc-switch labelPosition="left" /><lc-typography align="center" />', '<lc-switch labelPosition="start" /><lc-typography align="center" />'],
+      ['the names on a reference', '<lc-menu #m [items]="i" /><button (click)="m.isOpen.set(true)">{{ m.isOpen() }}</button>', '<lc-menu #m [items]="i" /><button (click)="m.open.set(true)">{{ m.open() }}</button>'],
+      ['a class, a style and an attribute are no inputs', '<lc-funnel-chart [style.width]="w" [class.error]="e" [width]="3" /><lc-select [attr.error]="x" />', '<lc-funnel-chart [style.width]="w" [class.error]="e" /><lc-select [attr.error]="x" />'],
+
+      ['the text of an error', '<lc-textarea [error]="wrong()" errorMessage="Fill it in" />', `<lc-textarea [error]="wrong() ? 'Fill it in' : ''" />`],
+      ['a text that is its own condition', `<lc-select [error]="!!text()" [errorMessage]="text()" /><lc-select [error]="t() !== null" [errorMessage]="t() ?? ''" />`, `<lc-select [error]="text()" /><lc-select [error]="t() ?? ''" />`],
+      ['an error that always shows', '<lc-textarea error errorMessage="Fill it in" /><lc-textarea [error]="true" errorMessage="Fill it in" />', '<lc-textarea error="Fill it in" /><lc-textarea error="Fill it in" />'],
+      ['a translated text', `<lc-textarea [error]="a || b" [errorMessage]="'form.empty' | translate" /><lc-textarea [error]="a" errorMessage="{{ text }}" />`, `<lc-textarea [error]="a || b ? ('form.empty' | translate) : ''" /><lc-textarea [error]="a ? text : ''" />`],
+      ['the flag alone', '<lc-datepicker [error]="wrong()" /><lc-textarea error />', '<lc-datepicker [invalid]="wrong()" /><lc-textarea [invalid]="true" />'],
+      ['a field that always took a text', '<lc-input [error]="message()" />', '<lc-input [error]="message()" />'],
+
+      ['a flag that became a value', '<lc-container paddingY>x</lc-container><lc-container [paddingY]="a">x</lc-container>', `<lc-container spacing="md">x</lc-container><lc-container [spacing]="a ? 'md' : 'none'">x</lc-container>`],
+      ['a flag that another one switched off', '<lc-container noPadding paddingY /><lc-container [noPadding]="a" paddingY /><lc-container [noPadding]="a || b" [paddingY]="c" />', `<lc-container noPaddingX /><lc-container [noPaddingX]="a" [spacing]="!a ? 'md' : 'none'" /><lc-container [noPaddingX]="a || b" [spacing]="c && (!(a || b)) ? 'md' : 'none'" />`],
+      ['a flag that won over the value', '<lc-section spacing="lg" noPaddingY /><lc-section [noPaddingY]="a" spacing="lg" />', `<lc-section spacing="none" /><lc-section [spacing]="a ? 'none' : 'lg'" />`],
+      ['a flag that was off', '<lc-dependency-viewer [autoFit]="true" /><lc-dependency-viewer [autoFit]="false" />', '<lc-dependency-viewer fitMode="contain" /><lc-dependency-viewer />'],
+      ['a colour of two inputs', `<lc-hero color="accent-orange" /><lc-hero [color]="a ? 'accent-purple' : 'secondary'" />`, `<lc-hero color="primary" [accent]="2" /><lc-hero [color]="a ? 'primary' : 'neutral'" [accent]="a ? 3 : 0" />`],
+      ['a word that became a number or a flag', '<lc-next-step-card titleTag="h2" cardTitle="A" /><lc-next-step-card titleTag="div" /><lc-sparkline curve="linear" />', '<lc-next-step-card [headingLevel]="2" title="A" /><lc-next-step-card /><lc-sparkline [smooth]="false" />'],
+      ['texts that became one object', '<lc-file-upload typeRejectedLabel="No" [sizeRejectedLabel]="t.big" />', `<lc-file-upload [rejectionLabels]="{ type: 'No', size: t.big }" />`],
+      ['the entry of a timeline', `<lc-timeline [items]="[{ title: 'A', state: 'failed', color: 'success' }, { color: 'info', state: 'running' }]" />`, `<lc-timeline [items]="[{ title: 'A', tone: 'danger' }, { tone: 'primary', running: true }]" />`],
+    ],
+    (before) => template(before).text,
+  );
+
+  it('fills the words of an object that nobody set', () => {
+    const { text } = template('<lc-notification-center locale="de" urgentPriorityLabel="Dringend" />');
+    assert.equal(text, `<lc-notification-center locale="de" [priorityLabels]="{ low: 'Low', high: 'High', urgent: 'Dringend' }" />`);
+  });
+
+  it('keeps the element and says what a person has to write', () => {
+    for (const [text, name, message] of [
+      ['<lc-textarea [error]="message()" />', 'error', /^takes the text now/],
+      [`<lc-textarea [error]="a" errorMessage="It can't stay empty" />`, 'error', /^and `errorMessage` are one input now/],
+      ['<lc-textarea [error]="a" errorMessage="Up to {{ n }} characters" />', 'error', /^and `errorMessage` are one input now/],
+      ['<lc-section [noPaddingY]="a" [spacing]="b" />', 'noPaddingY', /write the condition into `\[spacing\]`$/],
+      ['<lc-file-upload [rejectionLabels]="r" typeRejectedLabel="No" />', 'typeRejectedLabel', /^is the key `type` of `rejectionLabels` now$/],
+      ['<lc-datepicker (dateChange)="a($event)" (valueChange)="b($event)" />', '(dateChange)', /^is `\(valueChange\)` now, which this element has already/],
+      ['<lc-input type="number" />', 'type="number"', /lc-number-input/],
+    ]) {
+      const { text: after, notes } = template(text);
+      assert.equal(after, text);
+      assert.deepEqual(notes.map((note) => note.name), [name]);
+      assert.match(notes[0].message, message);
+    }
+    const events = template('<lc-datepicker (dateChange)="a($event)" (stringValueChange)="b($event)" />');
+    assert.equal(events.text, '<lc-datepicker (dateChange)="a($event)" (stringValueChange)="b($event)" />');
+    assert.equal(events.notes.length, 2);
+  });
+
+  it('takes out what has no place any more, and says so', () => {
+    for (const [text, now, message] of [
+      ['<lc-textarea errorMessage="Fill it in" />', '<lc-textarea />', /never showed without `\[error\]`/],
+      ['<lc-textarea [error]="wrong()" formControlName="a" />', '<lc-textarea formControlName="a" />', /the look comes from the form/],
+      ['<lc-bar-chart targetLabel="Plan" targetLegend="Planned" />', '<lc-bar-chart targetLabel="Plan" />', /^and `targetLabel` are one text now/],
+      ['<lc-menu busyLabel="Wait" loadingLabel="Loading" />', '<lc-menu loadingLabel="Loading" />', /^and `loadingLabel` are one text now/],
+    ]) {
+      const { text: after, notes } = template(text);
+      assert.equal(after, now);
+      assert.equal(notes.length, 1);
+      assert.match(notes[0].message, message);
+    }
   });
 });
 
@@ -116,18 +204,8 @@ describe('custom properties', () => {
 });
 
 describe('a workspace', () => {
-  const root = mkdtempSync(join(tmpdir(), 'move-to-4-'));
-  after(() => rmSync(root, { recursive: true, force: true }));
-  const put = (path, text) => {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), text);
-  };
-  put('package.json', '{ "name": "sample" }');
-  put('tsconfig.json', '{ "compilerOptions": { "module": "preserve", "moduleResolution": "bundler", "target": "es2022", "strict": true } }');
-  put('node_modules/@lifecorner/angular-ui-kit/package.json', '{ "name": "@lifecorner/angular-ui-kit", "types": "index.d.ts" }');
-  put(
-    'node_modules/@lifecorner/angular-ui-kit/index.d.ts',
-    `export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'pending';
+  const root = workspace('move-to-4-', {
+    'node_modules/@lifecorner/angular-ui-kit/index.d.ts': `export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'pending';
 export type BadgeTone = Tone;
 export interface ListItem { label: string; badgeTone?: BadgeTone }
 export interface TableAction { label: string; variant?: 'primary' | 'ghost'; tone?: Tone }
@@ -136,10 +214,7 @@ export declare class AccordionComponent {}
 export declare class AlertComponent {}
 export declare class ListComponent {}
 `,
-  );
-  put(
-    'src/page.ts',
-    `import { AccordionComponent, DisclosureComponent, ListComponent, type BadgeVariant, type ListItem, type TableAction } from '@lifecorner/angular-ui-kit';
+    'src/page.ts': `import { AccordionComponent, DisclosureComponent, ListComponent, type BadgeVariant, type ListItem, type TableAction } from '@lifecorner/angular-ui-kit';
 import { Component } from '@angular/core';
 @Component({
   imports: [AccordionComponent, DisclosureComponent, ListComponent],
@@ -155,22 +230,16 @@ export class Page {
   first(item: ListItem) { return item.badgeVariant === 'error'; }
 }
 `,
-  );
-  // The compiler lets an unknown property pass in what such a function returns.
-  put(
-    'src/notes.ts',
-    `import type { Notification } from '@lifecorner/angular-ui-kit';
+    // The compiler lets an unknown property pass in what such a function returns.
+    'src/notes.ts': `import type { Notification } from '@lifecorner/angular-ui-kit';
 declare function computed<T>(run: () => T): () => T;
 export const notes = computed<Notification[]>(() => { return [{ title: 'Invoice overdue', type: 'error' }]; });
 `,
-  );
-  put('src/other.html', '<lc-character pose="wave" />\n<lc-stage-list [stages]="stages" />\n<lc-field-group label="A" />\n<lc-error-display [error]="error" />');
-  put(
-    'src/styles.scss',
-    ':root { --color-primary-500: red; --color-primary-600: blue; }\n.a { color: var(--color-text-primary); --lc-note-shadow: none; }\n.lc-pie-chart__legend, .lc-table__bar-fill--error { opacity: 1; }\n',
-  );
-  put('elsewhere/package.json', '{ "name": "elsewhere" }');
-  put('elsewhere/styles.css', '.a { gap: var(--spacing-4); }');
+    'src/other.html': '<lc-character pose="wave" />\n<lc-stage-list [stages]="stages" />\n<lc-field-group label="A" />\n<lc-error-display [error]="error" />',
+    'src/styles.scss': ':root { --color-primary-500: red; --color-primary-600: blue; }\n.a { color: var(--color-text-primary); --lc-note-shadow: none; }\n.lc-pie-chart__legend, .lc-table__bar-fill--error { opacity: 1; }\n',
+    'elsewhere/package.json': '{ "name": "elsewhere" }',
+    'elsewhere/styles.css': '.a { gap: var(--spacing-4); }',
+  });
 
   it('moves code, templates and styles, and lists the rest', async () => {
     const { files, report, open } = await migrate({ root, tools: REPO });
@@ -207,6 +276,153 @@ export class Page {
     assert.match(report, /`<lc-error-display>` [^\n]*lc-alert/);
     assert.match(report, /`--color-primary-500`, `--color-primary-600` defines a palette of your own/);
     assert.match(readFileSync(join(root, 'src/page.ts'), 'utf8'), /DisclosureComponent/, 'the engine writes nothing itself');
+  });
+});
+
+describe('the code of components, tests and stories', () => {
+  const root = workspace('move-to-4-code-', {
+    'node_modules/@lifecorner/angular-ui-kit/index.d.ts': `import type { ModelSignal } from '../../../src/angular';
+export interface TimelineItem { title: string; tone?: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info'; running?: boolean }
+export interface KanbanCard { title: string; priority?: 'low' | 'medium' | 'high' | 'urgent' }
+export interface ChoicePromptDecision { value?: string; customText?: string }
+export declare class ContainerComponent { spacing(): string; noPaddingX(): boolean }
+export declare class FileUploadComponent { rejectionLabels(): object }
+export declare class FunnelChartComponent {}
+export declare class HeroComponent { color(): string; accent(): number }
+export declare class SparklineComponent { smooth(): boolean }
+export declare class TextareaComponent { error(): string | undefined; invalid(): boolean; value: ModelSignal<string> }
+export declare class ToggleGroupComponent { value: ModelSignal<string> }
+`,
+    'src/angular.ts': `export interface ModelSignal<T> { (): T; set(value: T): void; subscribe(run: (value: T) => void): void }
+export interface ComponentRef<T> { instance: T; setInput(name: string, value: unknown): void }
+export declare function render<T>(type: new () => T): ComponentRef<T>;
+export declare function spyOn(target: object, method: string): void;
+`,
+    'src/inputs.spec.ts': `import { ContainerComponent, FileUploadComponent, HeroComponent, SparklineComponent, TextareaComponent, ToggleGroupComponent } from '@lifecorner/angular-ui-kit';
+import { render, spyOn } from './angular';
+export function run(wide: boolean) {
+  render(TextareaComponent).setInput('error', true);
+  render(ContainerComponent).setInput('paddingY', true);
+  render(ContainerComponent).setInput('paddingY', wide);
+  render(HeroComponent).setInput('color', 'secondary');
+  render(HeroComponent).setInput('color', 'accent-orange');
+  render(SparklineComponent).setInput('curve', 'linear');
+  render(FileUploadComponent).setInput('typeRejectedLabel', 'No');
+  const group = render(ToggleGroupComponent).instance;
+  spyOn(group.selectionChange, 'emit');
+  group.selectionChange.subscribe(() => undefined);
+  group.selectionChange.emit('a');
+}
+`,
+    'src/pair.spec.ts': `import { TextareaComponent } from '@lifecorner/angular-ui-kit';
+import { render } from './angular';
+const field = render(TextareaComponent);
+field.setInput('error', true);
+field.setInput('errorMessage', 'Fill it in');
+export const text = field.instance.errorMessage();
+`,
+    'src/objects.ts': `import { ColorPrimary500, type ChoicePromptDecision, type KanbanCard, type TimelineItem } from '@lifecorner/angular-ui-kit';
+export const steps: TimelineItem[] = [{ title: 'A', state: 'failed', color: 'success' }, { title: 'B', state: 'running' }];
+export const card: KanbanCard = { title: 'A', priority: 'critical' };
+export const urgent = (one: KanbanCard) => one.priority === 'critical';
+export const answer = ({ optionId, customText }: ChoicePromptDecision) => optionId ?? customText;
+export const brand = ColorPrimary500;
+`,
+    'src/chart.stories.ts': `import { FunnelChartComponent } from '@lifecorner/angular-ui-kit';
+export default { component: FunnelChartComponent };
+export const Wide = {
+  args: {
+    width: 400,
+    height: 300,
+    steps: [],
+  },
+};
+export const Fixed = {
+  args: {
+    width: 400,
+    height: 300,
+  },
+};
+`,
+    'src/field.stories.ts': `import { TextareaComponent } from '@lifecorner/angular-ui-kit';
+export default { component: TextareaComponent };
+export const Wrong = { args: { label: 'Note', error: true, errorMessage: 'Fill it in' } };
+export const Marked = { args: { label: 'Note', error: true } };
+export const Later = { args: { label: 'Note', error: false, errorMessage: 'Fill it in' } };
+`,
+  });
+
+  it('changes what is clear, and lists the rest', async () => {
+    const { files, notes } = await migrate({ root, tools: REPO });
+    const text = (name) => files.find(({ path }) => path.endsWith(name))?.text;
+    const about = (name) => notes.filter(({ path }) => path.endsWith(name)).map((note) => `${note.line} ${note.name} ${note.message}`);
+
+    const inputs = text('inputs.spec.ts');
+    for (const line of [
+      "render(TextareaComponent).setInput('invalid', true);",
+      "render(ContainerComponent).setInput('spacing', 'md');",
+      "render(ContainerComponent).setInput('spacing', wide ? 'md' : 'none');",
+      "render(HeroComponent).setInput('color', 'neutral');",
+      "render(HeroComponent).setInput('color', 'accent-orange');",
+      "render(SparklineComponent).setInput('smooth', false);",
+      "spyOn(group.value, 'set');",
+      'group.value.subscribe(() => undefined);',
+      "group.value.set('a');",
+    ])
+      assert.ok(inputs.includes(line), `${line}\n${inputs}`);
+    assert.equal(about('inputs.spec.ts').length, 2);
+    assert.match(about('inputs.spec.ts')[0], /^8 color is `color` and `accent` now$/);
+    assert.match(about('inputs.spec.ts')[1], /^10 typeRejectedLabel is the key `type` of `rejectionLabels` now$/);
+
+    // With a text somewhere in the file, a person decides where it belongs.
+    assert.match(text('pair.spec.ts'), /setInput\('error', true\);\n.*setInput\('errorMessage', 'Fill it in'\);\n.*field\.instance\.error\(\);/);
+    assert.equal(about('pair.spec.ts').length, 2);
+
+    assert.equal(
+      text('objects.ts'),
+      `import { ColorPrimary500, type ChoicePromptDecision, type KanbanCard, type TimelineItem } from '@lifecorner/angular-ui-kit';
+export const steps: TimelineItem[] = [{ title: 'A', tone: 'danger' }, { title: 'B', tone: 'primary', running: true }];
+export const card: KanbanCard = { title: 'A', priority: 'urgent' };
+export const urgent = (one: KanbanCard) => one.priority === 'urgent';
+export const answer = ({ value: optionId, customText }: ChoicePromptDecision) => optionId ?? customText;
+export const brand = ColorPrimary500;
+`,
+    );
+    assert.equal(about('objects.ts').length, 1);
+    assert.match(about('objects.ts')[0], /^1 ColorPrimary500 the token constants left the kit/);
+
+    assert.equal(
+      text('chart.stories.ts'),
+      `import { FunnelChartComponent } from '@lifecorner/angular-ui-kit';
+export default { component: FunnelChartComponent };
+export const Wide = {
+  args: {
+    steps: [],
+  },
+};
+export const Fixed = {
+  args: {
+    
+  },
+};
+`,
+    );
+    assert.equal(
+      text('field.stories.ts'),
+      `import { TextareaComponent } from '@lifecorner/angular-ui-kit';
+export default { component: TextareaComponent };
+export const Wrong = { args: { label: 'Note', error: 'Fill it in' } };
+export const Marked = { args: { label: 'Note', invalid: true } };
+export const Later = { args: { label: 'Note', error: false, errorMessage: 'Fill it in' } };
+`,
+    );
+    assert.match(about('field.stories.ts')[0], /^5 errorMessage is `error` now, set only while there is an error$/);
+  });
+
+  it('changes nothing the second time', async () => {
+    for (const { path, text } of (await migrate({ root, tools: REPO })).files) writeFileSync(path, text);
+    const { files } = await migrate({ root, tools: REPO });
+    assert.deepEqual(files.map(({ path }) => path), []);
   });
 });
 

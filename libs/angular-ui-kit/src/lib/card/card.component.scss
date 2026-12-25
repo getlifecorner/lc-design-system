@@ -26,27 +26,15 @@
   }
 
   // Variants
-  // Elevated and outlined are the same surface: a hairline, no shadow.
-  &-elevated,
+  // Outlined: the surface with a hairline, no shadow.
   &-outlined {
     border: 1px solid var(--lc-hairline);
   }
 
-  // `clip`, not `hidden`: a scroll container would keep a sticky part, such as the
-  // selection bar of a table, from sticking to the page.
-  &-elevated {
-    overflow: clip;
-  }
-
-  // Raised: the flat card of the sign-in look, a hairline and no shadow (4.0).
-  &-raised {
-    border: 1px solid var(--lc-hairline);
-  }
-
   // The muted "coming soon" tile: never interactive, so no hover, focus or
-  // press state is defined for it (`clickable` is ignored). 4.0: a quiet ground
+  // press state is defined for it (`clickable` is ignored). A quiet ground
   // without a border (dashed outlines are for drop places only).
-  &-dashed {
+  &-muted {
     background-color: var(--lc-sunken);
     border: 0;
     color: var(--lc-ink-2);
@@ -54,9 +42,13 @@
 
   // Padding sizes: the measures of the density.
   &-padding {
+    // `clip`, not `hidden`: a scroll container would keep a sticky part, such as
+    // the selection bar of a table, from sticking to the page. Only without
+    // padding does content reach the corners, so only then it is clipped.
     &-none {
       @include parts.surface-flush;
       padding: 0;
+      overflow: clip;
     }
 
     &-xs {
@@ -439,8 +431,8 @@
   z-index: 2;
 }
 
-// Icons in the dashed tile are decorative and quieter than its text.
-:host ::ng-deep .card-dashed lc-icon {
+// Icons in the muted tile are decorative and quieter than its text.
+:host ::ng-deep .card-muted lc-icon {
   color: var(--lc-ink-3);
 }
 

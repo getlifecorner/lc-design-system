@@ -20,7 +20,7 @@ import { SwitchComponent } from './switch.component';
 class HelpHostComponent {
   readonly label = signal('Andere Erwachsene dürfen verwalten');
   readonly help = signal('Andere Erwachsene dürfen Verbindungen und Konten verwalten');
-  readonly position = signal<'left' | 'right'>('right');
+  readonly position = signal<'start' | 'end'>('end');
   readonly size = signal<'sm' | 'md' | 'lg'>('md');
   readonly disabled = signal(false);
 }
@@ -61,13 +61,13 @@ describe('SwitchComponent helperText (3.16)', () => {
     for (const id of ids) expect(document.getElementById(id as string)).not.toBeNull();
   });
 
-  it.each(['left', 'right'] as const)('renders the text column before the switch for labelPosition="%s"', (position) => {
+  it.each(['start', 'end'] as const)('renders the text column before the switch for labelPosition="%s"', (position) => {
     const { fixture, host, wrappers } = setup();
     host.position.set(position);
     fixture.detectChanges();
     const wrapper = wrappers()[0];
     expect([...wrapper.children].map((c) => c.tagName.toLowerCase() + '.' + c.classList[0])).toEqual(
-      position === 'left' ? ['div.lc-switch-text', 'button.lc-switch'] : ['button.lc-switch', 'div.lc-switch-text'],
+      position === 'start' ? ['div.lc-switch-text', 'button.lc-switch'] : ['button.lc-switch', 'div.lc-switch-text'],
     );
     expect(wrapper.classList.contains('lc-switch-wrapper--help')).toBe(true);
   });
@@ -102,17 +102,17 @@ describe('SwitchComponent helperText (3.16)', () => {
     const wrapper = wrappers()[0];
     expect(switches()[0].hasAttribute('aria-describedby')).toBe(false);
     expect(wrapper.querySelector('.lc-switch-help, .lc-switch-text')).toBeNull();
-    expect(wrapper.className).toBe('lc-switch-wrapper lc-switch-wrapper--label-right');
+    expect(wrapper.className).toBe('lc-switch-wrapper lc-switch-wrapper--label-end');
   });
 
-  // The 3.15 DOM of a default switch: [button][label] (right) or [label][button] (left), nothing else.
-  it.each(['left', 'right'] as const)('keeps the 3.15 DOM of a switch without helperText (labelPosition="%s")', (position) => {
+  // The 3.15 DOM of a default switch: [button][label] (end) or [label][button] (start), nothing else.
+  it.each(['start', 'end'] as const)('keeps the 3.15 DOM of a switch without helperText (labelPosition="%s")', (position) => {
     const { fixture, host, wrappers } = setup();
     host.help.set('');
     host.position.set(position);
     fixture.detectChanges();
     const wrapper = wrappers()[0];
-    expect([...wrapper.children].map((c) => c.tagName.toLowerCase())).toEqual(position === 'left' ? ['label', 'button'] : ['button', 'label']);
+    expect([...wrapper.children].map((c) => c.tagName.toLowerCase())).toEqual(position === 'start' ? ['label', 'button'] : ['button', 'label']);
     expect(wrapper.className).toBe(`lc-switch-wrapper lc-switch-wrapper--label-${position}`);
     const button = wrapper.querySelector('button') as HTMLButtonElement;
     expect(button.getAttributeNames().sort()).toEqual(['aria-checked', 'class', 'id', 'role', 'type']);
@@ -124,7 +124,7 @@ describe('SwitchComponent helperText (3.16)', () => {
     fixture.detectChanges();
     const wrapper = (fixture.nativeElement as HTMLElement).querySelector('.lc-switch-wrapper') as HTMLElement;
     expect([...wrapper.children].map((c) => c.tagName.toLowerCase())).toEqual(['button']);
-    expect(wrapper.className).toBe('lc-switch-wrapper lc-switch-wrapper--label-right');
+    expect(wrapper.className).toBe('lc-switch-wrapper lc-switch-wrapper--label-end');
   });
 });
 

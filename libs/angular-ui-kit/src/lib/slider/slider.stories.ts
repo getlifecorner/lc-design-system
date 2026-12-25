@@ -5,6 +5,8 @@ const meta: Meta<SliderComponent> = {
   title: 'Form/Slider',
   component: SliderComponent,
   argTypes: {
+    label: { control: 'text', description: 'Label above the track; it also names the slider', table: { defaultValue: { summary: 'undefined' } } },
+    ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the slider (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
     min: { control: 'number' },
     max: { control: 'number' },
     step: { control: 'number' },
@@ -53,10 +55,11 @@ export const Disabled: Story = {
   args: { value: 55, min: 0, max: 100, step: 1, label: 'Locked', showValue: true, disabled: true },
 };
 
-// The label names the range input; the slider has no other name for it.
 export const NoLabel: Story = {
-  name: 'Up To 50',
-  args: { value: 20, min: 0, max: 50, step: 1, label: 'Seats', showValue: true },
+  parameters: {
+    docs: { description: { story: 'Without a visible label the value stands on its own, and `ariaLabel` names the slider for a screen reader (since 4.0).' } },
+  },
+  args: { value: 20, min: 0, max: 50, step: 1, ariaLabel: 'Seats', showValue: true },
 };
 
 export const NoValue: Story = {

@@ -21,6 +21,7 @@ import { SwitchComponent } from '@lifecorner/angular-ui-kit/switch';
 import { TagInputComponent } from '@lifecorner/angular-ui-kit/tag-input';
 import { TextareaComponent } from '@lifecorner/angular-ui-kit/textarea';
 import { VerificationCodeInputComponent } from '@lifecorner/angular-ui-kit/verification-code-input';
+import { computeAccessibleName } from 'dom-accessibility-api';
 
 /**
  * The contract every form field of the kit keeps (since 4.0): the same field works
@@ -161,9 +162,9 @@ class ModelHost {
   readonly control = viewChild.required(NgModel);
 }
 
-function create<T>(host: Type<T>, name: string, binding: string): ComponentFixture<T> {
+function create<T>(host: Type<T>, name: string, binding: string, label = labelOf(FIELDS[name].tag)): ComponentFixture<T> {
   const { tag, attrs = '', content = '' } = FIELDS[name];
-  TestBed.overrideComponent(host, { set: { template: `<${tag} ${labelOf(tag)} ${attrs} ${binding}>${content}</${tag}>` } });
+  TestBed.overrideComponent(host, { set: { template: `<${tag} ${label} ${attrs} ${binding}>${content}</${tag}>` } });
   return TestBed.createComponent(host);
 }
 /** What names the field: a group has a legend, a search and an editor name themselves. */
@@ -319,4 +320,68 @@ describe.each(NAMES)('%s in template-driven forms', (name) => {
     expect(fixture.componentInstance.control().errors).toBeNull();
     expect(host.firstElementChild?.classList).toContain('ng-valid');
   });
+});
+
+/**
+ * The error contract (since 4.0): `error` is the text and shows it, `invalid` marks the
+ * field without a text, and the helper text gives way to an error text but stays in the
+ * bare state. Only the fields with an `error` input; not covered: `radio` (it needs a
+ * group, see radio.component.spec.ts), and the fields without `error` (switch, rating,
+ * slider, color-picker, tag-input, rich-text-editor, date-range-picker, search-input).
+ */
+describe.each(['input', 'textarea', 'select', 'checkbox', 'checkbox-group', 'radio-group', 'number-input', 'password-input', 'email-input', 'verification-code-input', 'combobox', 'datepicker'])(
+  '%s error and helper text',
+  (name) => {
+    const open = async (binding: string) => settle(create(SignalHost, name, binding));
+
+    it('shows an error text and marks the field invalid, the text linked', async () => {
+      const host = await open(`error="${MESSAGE}"`);
+      expect(invalid(host)).not.toBeNull();
+      expect(described(host)).toContain(MESSAGE);
+    });
+
+    it('marks invalid without a text, and shows no alert', async () => {
+      const host = await open('[invalid]="true"');
+      expect(invalid(host)).not.toBeNull();
+      expect(host.querySelector('[role=alert]')).toBeNull();
+    });
+
+    it('keeps the helper text in the bare state', async () => {
+      const host = await open('[invalid]="true" helperText="Helpful"');
+      expect(described(host)).toContain('Helpful');
+    });
+
+    it('gives the helper text way to an error text', async () => {
+      const host = await open(`helperText="Helpful" error="${MESSAGE}"`);
+      expect(described(host)).toContain(MESSAGE);
+      expect(described(host)).not.toContain('Helpful');
+    });
+  },
+);
+
+/**
+ * The name (since 4.0): where no visible label shows, `ariaLabel` names the field. Not
+ * covered: the two groups, whose name is their `legend`, and `radio` (it needs a group).
+ */
+describe.each(NAMES.filter((name) => !name.endsWith('group')))('%s without a visible label', (name) => {
+  const names = (host: HTMLElement) => all(host, 'input, textarea, button, [role]').map((e) => computeAccessibleName(e));
+
+  it('takes its name from ariaLabel', async () => {
+    const host = await settle(create(SignalHost, name, 'ariaLabel="Shown nowhere"', 'label=""'));
+    document.body.appendChild(host);
+    expect(names(host).filter((text) => text.startsWith('Shown nowhere'))).toHaveLength(1);
+    host.remove();
+  });
+});
+
+it('a date range is named by ariaLabel and the range it shows', async () => {
+  const host = await settle(create(SignalHost, 'date-range-picker', 'ariaLabel="Period of the report"', 'label=""'));
+  document.body.appendChild(host);
+  expect(computeAccessibleName(one(host, '.lc-drp__trigger'))).toBe('Period of the report Period');
+  host.remove();
+});
+
+it.each(['combobox', 'slider', 'tag-input', 'password-input', 'verification-code-input', 'date-range-picker'])('%s keeps its visible label as its name', async (name) => {
+  const host = await settle(create(SignalHost, name, 'ariaLabel="Another name"'));
+  expect(host.querySelector('[aria-label="Another name"]')).toBeNull();
 });

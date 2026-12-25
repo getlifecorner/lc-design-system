@@ -6,7 +6,12 @@ const meta: Meta<TypographyComponent> = {
   component: TypographyComponent,
   argTypes: {
     variant: { control: 'select', options: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'body1', 'body2', 'subtitle1', 'subtitle2', 'caption', 'overline'] },
-    align: { control: 'select', options: ['left', 'center', 'right', 'justify'] },
+    align: {
+      control: 'select',
+      options: ['start', 'center', 'end', 'justify'],
+      description: 'Text alignment: `start` and `end` follow the reading direction (`start` is the left edge in LTR)',
+      table: { defaultValue: { summary: "'start'" } },
+    },
     color: { control: 'select', options: ['primary', 'secondary', 'disabled', 'danger', 'success', 'warning', 'info'] },
     weight: { control: 'select', options: ['regular', 'medium', 'semibold', 'bold'] },
     transform: { control: 'select', options: ['none', 'uppercase', 'lowercase', 'capitalize'] },
@@ -21,8 +26,8 @@ Typography component for consistent text styling.
 **Key Features:**
 - Semantic variants (h1–h6, body1, body2, caption, overline)
 - Automatic HTML element mapping per variant
-- Text alignment options (left, center, right, justify)
-- Color variants (primary, secondary, success, warning, error, info)
+- Text alignment options (start, center, end, justify), following the reading direction
+- Color variants (primary, secondary, disabled, success, warning, danger, info)
 - Font weight overrides (regular, medium, semibold, bold)
 - Text transform (uppercase, lowercase, capitalize)
 - Line clamping for text truncation

@@ -78,16 +78,6 @@ interface WaterfallLabelView {
   title: string;
 }
 
-@Component({
-  selector: 'lc-waterfall-chart',
-  standalone: true,
-  templateUrl: './waterfall-chart.component.html',
-  styleUrls: ['./waterfall-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[style.max-width.px]': 'width()',
-  },
-})
 /**
  * Waterfall chart component for visualizing cumulative value changes.
  *
@@ -109,6 +99,16 @@ interface WaterfallLabelView {
  * <lc-waterfall-chart [data]="items" [showConnectors]="true" />
  * ```
  */
+@Component({
+  selector: 'lc-waterfall-chart',
+  standalone: true,
+  templateUrl: './waterfall-chart.component.html',
+  styleUrls: ['./waterfall-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.max-width.px]': 'width()',
+  },
+})
 export class WaterfallChartComponent {
   private readonly _el = inject(ElementRef);
   private readonly _destroyRef = inject(DestroyRef);

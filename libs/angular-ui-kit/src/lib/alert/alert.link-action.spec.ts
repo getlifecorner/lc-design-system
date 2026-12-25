@@ -38,7 +38,7 @@ describe('AlertComponent 3.12: a text link in the action slot (G-CF8)', () => {
     }).compileComponents();
   });
 
-  function render(variant: AlertTone = 'error', layout: AlertActionsLayout = 'inline'): HTMLElement {
+  function render(variant: AlertTone = 'danger', layout: AlertActionsLayout = 'inline'): HTMLElement {
     const fixture = TestBed.createComponent(LinkHostComponent);
     fixture.componentInstance.variant.set(variant);
     fixture.componentInstance.layout.set(layout);
@@ -74,7 +74,7 @@ describe('AlertComponent 3.12: a text link in the action slot (G-CF8)', () => {
     });
 
     it('stacked: the link stays in the action row', () => {
-      const alert = render('error', 'stacked');
+      const alert = render('danger', 'stacked');
       expect(alert.classList).toContain('lc-alert--actions-stacked');
       expect(alert.querySelector('.lc-alert__action > a')).toBeTruthy();
     });

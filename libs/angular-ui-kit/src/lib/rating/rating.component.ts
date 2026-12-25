@@ -17,16 +17,6 @@ import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, 
 
 export type RatingSize = 'sm' | 'md' | 'lg';
 
-@Component({
-  selector: 'lc-rating',
-  standalone: true,
-  imports: [IconComponent, FieldErrorComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_STAR, ICON_STAR_SOLID])],
-  templateUrl: './rating.component.html',
-  styleUrls: ['./rating.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [FieldValidatorsDirective],
-})
 /**
  * Rating component for star-based value selection.
  *
@@ -45,6 +35,16 @@ export type RatingSize = 'sm' | 'md' | 'lg';
  * <lc-rating [max]="5" [allowHalf]="true" label="Rate this" [(value)]="stars" />
  * ```
  */
+@Component({
+  selector: 'lc-rating',
+  standalone: true,
+  imports: [IconComponent, FieldErrorComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_STAR, ICON_STAR_SOLID])],
+  templateUrl: './rating.component.html',
+  styleUrls: ['./rating.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
+})
 export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
   private static nextId = 0;
 

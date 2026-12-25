@@ -263,6 +263,18 @@ describe('AssignmentComponent', () => {
       expect(shown('task')).toBe('Drop or choose an item');
     });
 
+    it('keeps the key of an item the page removes, and shows the item again when it is back', async () => {
+      create((h) => h.value.set({ task: 'title' }));
+      host.items.set(ITEMS.slice(1));
+      await settle();
+      expect(host.emitted).toEqual([]);
+      expect(host.value()).toEqual({ task: 'title' });
+      host.items.set(ITEMS);
+      await settle();
+      expect(host.emitted).toEqual([]);
+      expect(face('task')).toBe('Title Order the raised beds');
+    });
+
     it('emits a new object for every change and leaves the old one alone', async () => {
       const before: AssignmentValue = { task: 'title' };
       create((h) => h.value.set(before));

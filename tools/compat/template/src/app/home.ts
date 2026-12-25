@@ -215,7 +215,7 @@ export class HomePage {
   protected readonly listItems: ListItem[] = [{ id: '1', label: 'Vertrag', subtitle: 'läuft' }];
   protected readonly dlItems: DescriptionListItem[] = [{ term: 'Status', value: 'aktiv' }];
   protected readonly tree: TreeNode[] = [{ name: 'src', children: [{ name: 'main.ts' }] }];
-  protected readonly timeline: TimelineItem[] = [{ title: 'Erstellt', state: 'success' }];
+  protected readonly timeline: TimelineItem[] = [{ title: 'Erstellt', tone: 'success' }];
   protected readonly pipeline: PipelineStep[] = [
     { label: 'Plan', status: 'complete' },
     { label: 'Bau', status: 'current' },

@@ -186,7 +186,7 @@ The Card component groups related content with visual hierarchy.
 Use it for content sections, dashboard widgets, and list items.
 
 **Key Features:**
-- 5 variants (elevated, outlined, flat; since 3.3: raised — the sign-in card, flat with a hairline — and dashed — the muted "coming soon" tile, never clickable)
+- 3 variants: outlined (the hairline surface), flat (no border) and muted (the "coming soon" tile on the sunken ground, never clickable)
 - Since 3.3: \`borderRadius="xl"\` — with \`outlined\` the content card on a tinted page
 - Since 3.3: \`headingLevel\` (2–6) for the built-in title
 - Configurable padding and border radius
@@ -200,7 +200,7 @@ Use it for content sections, dashboard widgets, and list items.
   heading (\`headingLevel\`), so screen readers list the heading and the link.
   Look, hover, press, focus ring and \`selected\` are those of \`clickable\`;
   \`cardClick\` is not emitted (the link navigates once, by itself). Controls
-  projected into a link card stay clickable above the link. \`dashed\` never links.
+  projected into a link card stay clickable above the link. \`muted\` never links.
 - Since 3.54: \`focusTitle()\` moves focus to the title's heading (\`tabindex="-1"\`, no Tab stop)
   after an action replaced the card's content (WCAG 2.4.3); see *Focus Title After Action*
 
@@ -217,10 +217,10 @@ Use it for content sections, dashboard widgets, and list items.
   argTypes: {
     variant: {
       control: 'select',
-      options: ['elevated', 'outlined', 'flat', 'raised', 'dashed'],
+      options: ['outlined', 'flat', 'muted'],
       description:
-        'Visual style of the card. Since 3.3: `raised` — plain surface, hairline, no shadow, no accent line (the sign-in card); `dashed` — the muted "coming soon" tile (`--lc-sunken`, dashed `--lc-hairline`, secondary ink), never clickable: `clickable` and `selected` are ignored.',
-      table: { defaultValue: { summary: 'elevated' } },
+        'Visual style of the card: `outlined` has a hairline border, `flat` has no border, `muted` is the "coming soon" tile (`--lc-sunken` ground, no border, secondary ink), never clickable: `clickable` and `selected` are ignored.',
+      table: { defaultValue: { summary: 'outlined' } },
     },
     padding: {
       control: 'select',
@@ -242,7 +242,7 @@ Use it for content sections, dashboard widgets, and list items.
     },
     clickable: {
       control: 'boolean',
-      description: 'Adds hover effects and pointer cursor (ignored by `dashed`; no effect on a link card, `href`/`route`)',
+      description: 'Adds hover effects and pointer cursor (ignored by `muted`; no effect on a link card, `href`/`route`)',
       table: { defaultValue: { summary: 'false' } },
     },
     selected: { control: 'boolean', description: 'Highlight as selected (when clickable)' },
@@ -268,7 +268,7 @@ Use it for content sections, dashboard widgets, and list items.
     href: {
       control: 'text',
       description:
-        'Since 3.24: URL the card links to. The card becomes a real link: the built-in `title` is an `<a href>` inside its heading, and the link covers the whole card. No router needed; works in prerendered HTML. Wins over `route`; ignored by `dashed`. `clickable` has no effect and `cardClick` is not emitted.',
+        'Since 3.24: URL the card links to. The card becomes a real link: the built-in `title` is an `<a href>` inside its heading, and the link covers the whole card. No router needed; works in prerendered HTML. Wins over `route`; ignored by `muted`. `clickable` has no effect and `cardClick` is not emitted.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     route: {
@@ -292,7 +292,7 @@ Use it for content sections, dashboard widgets, and list items.
     collapsible: {
       control: 'boolean',
       description:
-        'Since 3.36: the head (icon, title, subtitle) becomes one toggle, a button inside the heading with `aria-expanded` and `aria-controls`, its hit area the whole head (at least 44 px); body and footer hide when closed. `[card-header-action]` stays its own control. Needs `title`; wins over `clickable`, `href` and `route`; ignored on `dashed`',
+        'Since 3.36: the head (icon, title, subtitle) becomes one toggle, a button inside the heading with `aria-expanded` and `aria-controls`, its hit area the whole head (at least 44 px); body and footer hide when closed. `[card-header-action]` stays its own control. Needs `title`; wins over `clickable`, `href` and `route`; ignored on `muted`',
       table: { defaultValue: { summary: 'false' } },
     },
     expanded: {
@@ -332,7 +332,7 @@ export default meta;
 type Story = StoryObj<CardComponent>;
 
 export const Default: Story = {
-  args: { title: 'Project Overview', subtitle: 'Last updated 2 hours ago', variant: 'elevated', padding: 'md' },
+  args: { title: 'Project Overview', subtitle: 'Last updated 2 hours ago', variant: 'outlined', padding: 'md' },
   render: (args) => ({
     props: args,
     template: `
@@ -351,7 +351,7 @@ export const WithIcon: Story = {
     subtitle: 'Supporting description text',
     icon: 'settings',
     iconVariant: 'brand',
-    variant: 'elevated',
+    variant: 'outlined',
     padding: 'md',
   },
   render: (args) => ({
@@ -489,7 +489,7 @@ export const PrimaryBadgeStates: Story = {
     docs: {
       description: {
         story:
-          '`badgeTone="primary"` on an outlined, a selected and an elevated card. Since 3.22.4 the chip is the lc-badge primary pair (`--lc-selected` / `--lc-on-selected`) with a `--lc-mark` border: the text reads at least 5.41:1 in both themes, also on a selected card, and the border 3:1 against every card fill.',
+          '`badgeTone="primary"` on three outlined cards, one of them selected. Since 3.22.4 the chip is the lc-badge primary pair (`--lc-selected` / `--lc-on-selected`) with a `--lc-mark` border: the text reads at least 5.41:1 in both themes, also on a selected card, and the border 3:1 against every card fill.',
       },
     },
   },
@@ -498,7 +498,7 @@ export const PrimaryBadgeStates: Story = {
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
         <lc-card variant="outlined" title="Members" badge="1" badgeTone="primary" padding="md"></lc-card>
         <lc-card variant="outlined" [clickable]="true" [selected]="true" title="Projects" badge="2" badgeTone="primary" padding="md"></lc-card>
-        <lc-card variant="elevated" title="Teams" badge="3" badgeTone="primary" padding="md"></lc-card>
+        <lc-card variant="outlined" title="Teams" badge="3" badgeTone="primary" padding="md"></lc-card>
       </div>`,
   }),
 };
@@ -509,7 +509,7 @@ export const WithFooter: Story = {
   },
   render: () => ({
     template: `
-      <lc-card variant="elevated" padding="md" style="max-width: 400px;">
+      <lc-card variant="outlined" padding="md" style="max-width: 400px;">
         <div style="margin-bottom: 12px;">
           <h3 style="margin: 0 0 4px; font-size: 16px; font-weight: 600;">Subscription Renewal</h3>
           <p style="margin: 0; font-size: 13px; color: var(--lc-ink-2);">Your current plan expires on June 1, 2026</p>
@@ -532,7 +532,7 @@ export const FooterSlot: Story = {
   },
   render: () => ({
     template: `
-      <lc-card variant="elevated" title="Component" subtitle="Overview" icon="package" iconVariant="subtle" iconSize="sm" padding="md" style="max-width: 400px;">
+      <lc-card variant="outlined" title="Component" subtitle="Overview" icon="package" iconVariant="subtle" iconSize="sm" padding="md" style="max-width: 400px;">
         <lc-badge card-badge tone="primary" [rounded]="true" [dot]="true">Ready</lc-badge>
         <lc-description-list
           [items]="[
@@ -555,14 +555,14 @@ export const Variants: Story = {
   render: () => ({
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 16px;">
-        <lc-card variant="elevated" title="Elevated" padding="md">
-          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Hairline border, the same flat surface</p>
-        </lc-card>
         <lc-card variant="outlined" title="Outlined" padding="md">
-          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Border only, no shadow</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Hairline border, no shadow</p>
         </lc-card>
         <lc-card variant="flat" title="Flat" padding="md">
-          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">No shadow or border</p>
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">No border</p>
+        </lc-card>
+        <lc-card variant="muted" title="Muted" padding="md">
+          <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Sunken ground, never clickable</p>
         </lc-card>
       </div>`,
   }),
@@ -674,29 +674,15 @@ export const ContentCard: Story = {
   }),
 };
 
-/** The sign-in card: plain surface and hairline, no shadow. */
-export const RaisedAuthCard: Story = {
-  name: 'Raised – sign-in card (since 3.3)',
-  render: () => ({
-    template: `
-      <div style="max-width: 440px; padding: 2rem 0 4rem;">
-        <lc-card variant="raised" borderRadius="xl" padding="lg">
-          <p style="margin: 0;">Formular</p>
-        </lc-card>
-      </div>
-    `,
-  }),
-};
-
 /** Muted "coming soon" tiles: never clickable, no focus, icons decorative. */
-export const DashedComingSoon: Story = {
+export const MutedComingSoon: Story = {
   parameters: { lang: 'de' },
-  name: 'Dashed – coming soon tiles (since 3.3)',
+  name: 'Muted – coming soon tiles (since 3.3)',
   render: () => ({
     template: `
       <ul style="list-style: none; margin: 0; padding: 0; display: flex; gap: 0.5rem; max-width: 360px;">
         <li style="flex: 1; min-width: 0;">
-          <lc-card variant="dashed" padding="sm" borderRadius="lg">
+          <lc-card variant="muted" padding="sm" borderRadius="lg">
             <span style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem;">
               <lc-icon name="building-library" size="sm" [decorative]="true" />
               <lc-badge size="sm" [rounded]="true">Bald</lc-badge>
@@ -705,7 +691,7 @@ export const DashedComingSoon: Story = {
           </lc-card>
         </li>
         <li style="flex: 1; min-width: 0;">
-          <lc-card variant="dashed" padding="sm" borderRadius="lg" [clickable]="true">
+          <lc-card variant="muted" padding="sm" borderRadius="lg" [clickable]="true">
             <span style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem;">
               <lc-icon name="document-text" size="sm" [decorative]="true" />
               <lc-badge size="sm" [rounded]="true">Bald</lc-badge>
@@ -793,7 +779,7 @@ export const LinkAndClickable: Story = {
     docs: {
       description: {
         story:
-          'Since 3.24: left `[clickable]="true"` (a button card), right `href` (a link card). Rest, hover, press, focus ring (2 px `--lc-mark`, offset 2, drawn on the card when its link has focus) and `selected` are the same; only the semantics differ. First row outlined, second row elevated and selected.',
+          'Since 3.24: left `[clickable]="true"` (a button card), right `href` (a link card). Rest, hover, press, focus ring (2 px `--lc-mark`, offset 2, drawn on the card when its link has focus) and `selected` are the same; only the semantics differ. Both rows are outlined; the second row is selected.',
       },
     },
   },
@@ -806,10 +792,10 @@ export const LinkAndClickable: Story = {
         <lc-card variant="outlined" href="#/parity" title="Link">
           <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Opens the details.</p>
         </lc-card>
-        <lc-card variant="elevated" [clickable]="true" [selected]="true" title="Clickable">
+        <lc-card variant="outlined" [clickable]="true" [selected]="true" title="Clickable">
           <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Opens the details.</p>
         </lc-card>
-        <lc-card variant="elevated" [selected]="true" href="#/parity" title="Link">
+        <lc-card variant="outlined" [selected]="true" href="#/parity" title="Link">
           <p style="margin: 0; font-size: 14px; color: var(--lc-ink-2);">Opens the details.</p>
         </lc-card>
       </div>`,

@@ -17,7 +17,6 @@ import { TextareaComponent } from './textarea.component';
       [variant]="variant()"
       [size]="size()"
       [error]="error()"
-      [errorMessage]="errorMessage()"
       [helperText]="helperText()"
       [required]="required()"
       [readonly]="readonly()"
@@ -36,8 +35,7 @@ class FormHostComponent {
   readonly placeholder = signal('Enter text');
   readonly variant = signal<'outline' | 'filled'>('outline');
   readonly size = signal<'xs' | 'sm' | 'md' | 'lg'>('md');
-  readonly error = signal(false);
-  readonly errorMessage = signal('');
+  readonly error = signal<string | undefined>(undefined);
   readonly helperText = signal('');
   readonly required = signal(false);
   readonly readonly = signal(false);
@@ -173,8 +171,7 @@ describe('TextareaComponent', () => {
       expect(textarea().hasAttribute('aria-invalid')).toBe(false);
       expect(textarea().hasAttribute('aria-describedby')).toBe(false);
 
-      host.error.set(true);
-      host.errorMessage.set('Too short');
+      host.error.set('Too short');
       fixture.detectChanges();
 
       expect(textarea().getAttribute('aria-invalid')).toBe('true');
@@ -192,8 +189,7 @@ describe('TextareaComponent', () => {
       expect(helperEl()?.id).toBe(`${textarea().id}-helper`);
       expect(textarea().getAttribute('aria-describedby')).toBe(helperEl()?.id);
 
-      host.error.set(true);
-      host.errorMessage.set('Nope');
+      host.error.set('Nope');
       fixture.detectChanges();
       expect(helperEl()).toBeNull();
       expect(textarea().getAttribute('aria-describedby')).toBe(errorEl()?.id);

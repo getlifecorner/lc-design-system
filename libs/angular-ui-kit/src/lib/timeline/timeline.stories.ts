@@ -27,8 +27,8 @@ Chronological event display for activity feeds, changelogs, and process tracking
 **Key Features:**
 - Vertical and horizontal orientations
 - Color-coded dots or icons per event
-- Entry states (\`success | running | failed | pending\`) — marker colors from the
-  semantic tokens; \`running\` pulses (respects \`prefers-reduced-motion\`)
+- Marker tone per entry (\`tone\`: success, danger for a failed step, neutral for a pending one);
+  \`running\` (since 4.0) pulses the marker (respects \`prefers-reduced-motion\`)
 - Composable header line: title + mono suffix (\`titleMono\`) + badge
   (\`badge\`/\`badgeTone\`) + right-aligned meta (\`meta\`, or the \`lcTimelineMeta\`
   template for live values the app ticks itself)
@@ -37,7 +37,7 @@ Chronological event display for activity feeds, changelogs, and process tracking
 - Optional description and timestamp
 - Compact mode for dense layouts
 - Since 3.46: a horizontal timeline that is wider than its box (and not \`selectable\`) becomes a tab stop
-  named \`scrollLabel\` that the arrow keys scroll, with the kit's focus ring; titles centre over their
+  named \`regionLabel\` that the arrow keys scroll, with the kit's focus ring; titles centre over their
   markers (see *Horizontal, German*)
 - Since 3.60: \`focusItem(idOrIndex)\` moves the focus to an item's title (\`tabindex="-1"\`) or, in a
   \`selectable\` timeline, its button after the next render, e.g. after „Mehr anzeigen“ (see
@@ -71,7 +71,7 @@ Chronological event display for activity feeds, changelogs, and process tracking
       description: 'Since 3.45: `{ item, index }` when an item of a `selectable` timeline is activated.',
       table: { defaultValue: { summary: '—' } },
     },
-    scrollLabel: {
+    regionLabel: {
       control: 'text',
       description:
         'Since 3.46 (WCAG 2.1.1): accessible name of the list while a horizontal timeline without `selectable` is wider than its box. The list then becomes a tab stop with this name, the arrow keys scroll it, and it shows the kit\'s focus ring. Set a short, localised name that is unique on the page („Zeitleiste“). `\'\'` omits the name. Not used otherwise.',
@@ -121,16 +121,16 @@ export const MinimalItems: Story = {
   },
 };
 
-export const EntryStates: Story = {
+export const EntryTones: Story = {
   parameters: { lang: 'de' },
-  name: 'Entry States',
+  name: 'Entry Tones',
   args: {
     items: [
-      { title: 'Vorbereitung', state: 'success' as const, icon: 'check', meta: '1,2 s' },
-      { title: 'Verarbeitung', state: 'success' as const, icon: 'check', meta: '8 s' },
-      { title: 'Prüfung', state: 'running' as const, meta: 'läuft' },
-      { title: 'Zusammenfassung', state: 'pending' as const },
-      { title: 'Veröffentlichung', state: 'failed' as const, icon: 'x-mark', badge: 'Fehlgeschlagen', badgeTone: 'danger' as const },
+      { title: 'Vorbereitung', tone: 'success' as const, icon: 'check', meta: '1,2 s' },
+      { title: 'Verarbeitung', tone: 'success' as const, icon: 'check', meta: '8 s' },
+      { title: 'Prüfung', tone: 'primary' as const, running: true, meta: 'läuft' },
+      { title: 'Zusammenfassung', tone: 'neutral' as const },
+      { title: 'Veröffentlichung', tone: 'danger' as const, icon: 'x-mark', badge: 'Fehlgeschlagen', badgeTone: 'danger' as const },
     ],
   },
 };
@@ -149,7 +149,7 @@ export const Transcript: Story = {
           id: 'step-1',
           title: 'Abhängigkeiten installieren',
           titleMono: 'setup_env',
-          state: 'success' as const,
+          tone: 'success' as const,
           icon: 'check',
           meta: '14 s',
           description: 'Alle Pakete aus dem Lockfile aufgelöst.',
@@ -158,7 +158,7 @@ export const Transcript: Story = {
           id: 'step-2',
           title: 'Tests ausführen',
           titleMono: 'gate_test',
-          state: 'failed' as const,
+          tone: 'danger' as const,
           icon: 'x-mark',
           badge: 'Fehlgeschlagen',
           badgeTone: 'danger' as const,
@@ -170,20 +170,21 @@ export const Transcript: Story = {
           id: 'step-3',
           title: 'Bericht erstellen',
           titleMono: 'build_report',
-          state: 'running' as const,
+          tone: 'primary' as const,
+          running: true,
         },
         {
           id: 'step-4',
           title: 'Ergebnis veröffentlichen',
           titleMono: 'publish',
-          state: 'pending' as const,
+          tone: 'neutral' as const,
         },
       ],
     },
     template: `
       <lc-timeline [items]="items" [compact]="true">
         <ng-template lcTimelineMeta let-item>
-          @if (item.state === 'running') {
+          @if (item.running) {
             läuft seit 42 s
           } @else if (item.meta) {
             {{ item.meta }}
@@ -260,7 +261,7 @@ export const HorizontalGerman: Story = {
   name: 'Horizontal, German',
   args: {
     orientation: 'horizontal',
-    scrollLabel: 'Zeitleiste',
+    regionLabel: 'Zeitleiste',
     items: [
       { title: 'Antrag', description: 'Eingereicht', tone: 'success' as const },
       { title: 'Prüfung', description: 'Fachbereich', tone: 'success' as const },
@@ -270,11 +271,11 @@ export const HorizontalGerman: Story = {
   },
   parameters: {
     // Only what the render binds.
-    controls: { include: ['items', 'orientation', 'scrollLabel'] },
+    controls: { include: ['items', 'orientation', 'regionLabel'] },
     docs: {
       description: {
         story:
-          'Since 3.46 (WCAG 2.1.1): four items of at least 128 px need 512 px. At 360 px the list is 328 px wide, so it scrolls: it becomes a tab stop named „Zeitleiste“ (`scrollLabel`), keeps its list role („Zeitleiste, Liste, 4 Einträge“), the arrow keys scroll it, and it shows a 2 px focus ring 2 px outside (Highlight in forced colours). The story focuses it. From 1024 px the items fit: no tab stop, no name, no ring. A ResizeObserver keeps this live when the box or the items change size; prerendered HTML has neither. Titles centre over their markers.',
+          'Since 3.46 (WCAG 2.1.1): four items of at least 128 px need 512 px. At 360 px the list is 328 px wide, so it scrolls: it becomes a tab stop named „Zeitleiste“ (`regionLabel`), keeps its list role („Zeitleiste, Liste, 4 Einträge“), the arrow keys scroll it, and it shows a 2 px focus ring 2 px outside (Highlight in forced colours). The story focuses it. From 1024 px the items fit: no tab stop, no name, no ring. A ResizeObserver keeps this live when the box or the items change size; prerendered HTML has neither. Titles centre over their markers.',
       },
     },
   },
@@ -282,7 +283,7 @@ export const HorizontalGerman: Story = {
     props: args,
     template: `
       <div lang="de">
-        <lc-timeline [items]="items" [orientation]="orientation" [scrollLabel]="scrollLabel" />
+        <lc-timeline [items]="items" [orientation]="orientation" [regionLabel]="regionLabel" />
       </div>
     `,
   }),

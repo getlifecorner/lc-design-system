@@ -24,13 +24,6 @@ export interface HeatmapCell {
   value: number;
 }
 
-@Component({
-  selector: 'lc-heatmap',
-  standalone: true,
-  templateUrl: './heatmap.component.html',
-  styleUrls: ['./heatmap.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Heatmap component for visualizing 2D data density.
  *
@@ -47,6 +40,13 @@ export interface HeatmapCell {
  * <lc-heatmap [data]="matrix" [rowLabels]="days" [colLabels]="hours" />
  * ```
  */
+@Component({
+  selector: 'lc-heatmap',
+  standalone: true,
+  templateUrl: './heatmap.component.html',
+  styleUrls: ['./heatmap.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class HeatmapComponent {
   /** Rendered width of the SVG in px; 0 before it is measured. */
   private readonly _svgWidth = signal(0);

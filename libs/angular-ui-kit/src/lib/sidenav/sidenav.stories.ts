@@ -35,12 +35,11 @@ const meta: Meta<SidenavComponent> = {
   args: {
     closed: fn(),
     itemClick: fn(),
-    itemAction: fn(),
+    itemActionClick: fn(),
   },
   argTypes: {
     closed: { action: 'closed', description: 'Emitted when the sidenav is closed (drawer mode)' },
     itemClick: { action: 'itemClick', description: 'Emitted with the NavigationItem when an item is clicked' },
-    itemAction: { action: 'itemAction', description: 'Emitted with the NavigationItem when an action button is clicked' },
     mode: {
       control: 'select',
       options: ['drawer', 'docked'],
@@ -115,7 +114,7 @@ const meta: Meta<SidenavComponent> = {
     items: {
       control: 'object',
       description:
-        'Navigation items (`NavigationItem[]`): `id`, `icon`, `label`, `route`, `displayOrder`; optional `children` (collapsible group), `isSection` (section headline), `collapsible` (since 3.45, on a section: a disclosure heading, see `collapsedSections`), `badge { value, variant?, ariaLabel?, tooltip? }` (since 3.45: on the rail a value longer than 2 characters shows as a dot), `action { icon, ariaLabel? }` (emits `itemAction`), `requiredRole` (for the app\'s own filtering). Since 3.44: `kind` (`link` | `action`), `current`, `hasChildren`, `childrenLoading`, `hint`, `matchRoutes`, `iconUrl`, `muted`, and the row states `loading`, `disabled`, `disabledReason`, `tooltip`',
+        'Navigation items (`NavigationItem[]`): `id`, `icon`, `label`, `route`, `displayOrder`; optional `children` (collapsible group), `isSection` (section headline), `collapsible` (since 3.45, on a section: a disclosure heading, see `collapsedSections`), `badge { value, variant?, ariaLabel?, tooltip? }` (since 3.45: on the rail a value longer than 2 characters shows as a dot), `action { icon, ariaLabel? }` (emits `itemActionClick`), `requiredRole` (for the app\'s own filtering). Since 3.44: `kind` (`link` | `action`), `current`, `hasChildren`, `childrenLoading`, `hint`, `matchRoutes`, `iconUrl`, `muted`, and the row states `loading`, `disabled`, `disabledReason`, `tooltip`',
       table: { defaultValue: { summary: '[]' } },
     },
     collapsedSections: {
@@ -262,7 +261,7 @@ const meta: Meta<SidenavComponent> = {
     itemActionClick: {
       action: 'itemActionClick',
       description:
-        'Since 3.47: `{ item, event, element }` for every action button press (rows at any level, section headings), after `itemAction`; `element` is the button, to anchor a menu and to return the focus to. While the menu is open set `aria-haspopup="menu"` and `aria-expanded="true"` on `element` (`"false"` on close): a row action shows on hover, keyboard focus and `aria-expanded="true"`. In the drawer render the menu inside the panel (default slot)',
+        'Since 3.47: `{ item, event, element }` for every action button press (rows at any level, section headings); `element` is the button, to anchor a menu and to return the focus to. While the menu is open set `aria-haspopup="menu"` and `aria-expanded="true"` on `element` (`"false"` on close): a row action shows on hover, keyboard focus and `aria-expanded="true"`. In the drawer render the menu inside the panel (default slot)',
     },
     expandRequest: { action: 'expandRequest', description: 'Since 3.44: a `hasChildren` group was opened while it has no children: load them' },
     itemContextMenu: { action: 'itemContextMenu', description: 'Since 3.44: `{ item, event }` for a `contextmenu` event on an item (not prevented; not for disabled items)' },
@@ -287,7 +286,7 @@ Sidenav component for application navigation sidebar.
 - **Integrated logo** area (\`showLogo\`) with full logo / emblem toggle and a dedicated collapse chevron in the brand row (docked + expanded). Click the logo or chevron to collapse/expand in sidebar-first layouts. Use \`logoSize\` (\`xs | sm | md | lg | xl\`) to scale the brand block — the area grows automatically to fit the logo.
 - **Hierarchical navigation** with collapsible groups (since 3.47: nested to any depth, 12 px more indent per level; see *Deep Tree*)
 - **Section headlines** for item grouping with optional action buttons (\`item.action\`)
-- **Action buttons** on any item — hover-reveal icon buttons that emit \`itemAction\`
+- **Action buttons** on any item — hover-reveal icon buttons that emit \`itemActionClick\`
 - **Badges** on items (\`item.badge\`) for counts or status indicators with color variants, read after the label with \`badgeAriaLabel\` (on the collapsed rail the label and the badge text name the item)
 - **One current item** — the link for \`activeRoute\` (or, without it, the one the router's URL matches) gets \`aria-current="page"\` and the current look, every other link neither; the current item keeps its color on hover
 - **Keyboard navigation** — Escape closes drawer mode
@@ -336,8 +335,7 @@ Sidenav component for application navigation sidebar.
 |---|---|---|
 | \`closed\` | \`void\` | Sidenav close requested (overlay click, Escape). Since 3.47: Escape only while the drawer is the top-most layer (no modal, command palette, menu, popover or tooltip above it) and not \`defaultPrevented\` |
 | \`itemClick\` | \`NavigationItem\` | Item navigated |
-| \`itemAction\` | \`NavigationItem\` | Item action button clicked |
-| \`itemActionClick\` | \`NavigationItemActionEvent\` | 3.47: \`{ item, event, element }\` of the same press, to anchor a menu; set \`aria-haspopup="menu"\` and \`aria-expanded\` on \`element\` while it is open |
+| \`itemActionClick\` | \`NavigationItemActionEvent\` | Action button clicked. 3.47: \`{ item, event, element }\` of the press, to anchor a menu; set \`aria-haspopup="menu"\` and \`aria-expanded\` on \`element\` while it is open |
 
 **NavigationItem shape:**
 \`\`\`ts
@@ -603,7 +601,7 @@ export const WithGroupsAndActions: Story = {
     props: args,
     template: `
       <div style="display: flex; height: 500px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
-        <lc-sidenav [open]="open" [mode]="mode" [theme]="theme" [items]="items" [activeRoute]="activeRoute" (itemAction)="itemAction($event)"></lc-sidenav>
+        <lc-sidenav [open]="open" [mode]="mode" [theme]="theme" [items]="items" [activeRoute]="activeRoute" (itemActionClick)="itemActionClick($event)"></lc-sidenav>
         <div style="flex: 1; padding: 24px; background: var(--lc-field);">
           <h3 style="margin: 0 0 8px; font-weight: 600;">Plans &amp; Tasks</h3>
           <p style="color: var(--lc-ink-2); font-size: 14px;">Hover over section headers or items to see action buttons.</p>
@@ -682,7 +680,7 @@ export const CollapsedWithGroups: Story = {
     props: args,
     template: `
       <div style="display: flex; height: 400px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
-        <lc-sidenav [open]="open" [mode]="mode" [collapsed]="collapsed" [theme]="theme" [items]="items" [activeRoute]="activeRoute" (itemAction)="itemAction($event)"></lc-sidenav>
+        <lc-sidenav [open]="open" [mode]="mode" [collapsed]="collapsed" [theme]="theme" [items]="items" [activeRoute]="activeRoute" (itemActionClick)="itemActionClick($event)"></lc-sidenav>
         <div style="flex: 1; padding: 24px; background: var(--lc-field);">
           <h3 style="margin: 0 0 8px; font-weight: 600;">Project Alpha</h3>
           <p style="color: var(--lc-ink-2); font-size: 14px;">Collapsed sidenav with section groups. Hover icons for labels.</p>

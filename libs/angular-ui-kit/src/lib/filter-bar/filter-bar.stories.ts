@@ -16,12 +16,12 @@ const meta: Meta<FilterBarComponent> = {
       description: 'Controls height of filter inputs',
       table: { defaultValue: { summary: "'md'" } },
     },
-    selectClearLabel: {
+    selectClearAriaLabel: {
       control: 'text',
       description: 'Name of the button that empties a select filter (since 4.0).',
       table: { defaultValue: { summary: "'Clear selection'" } },
     },
-    searchClearLabel: {
+    searchClearAriaLabel: {
       control: 'text',
       description: 'Name of the button that empties a search filter (since 4.0).',
       table: { defaultValue: { summary: "'Clear search'" } },

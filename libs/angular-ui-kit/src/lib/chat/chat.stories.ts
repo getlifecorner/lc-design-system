@@ -97,7 +97,7 @@ default "Message history") and a tab stop before the composer, so arrow keys, Pa
 Home/End and Space scroll it (WCAG 2.1.1). Keyboard focus shows a 2 px ring inside its edge
 (\`Highlight\` in forced colours); a mouse click shows none.
 
-**Texts:** every built-in text (\`placeholder\`, \`inputLabel\`, \`sendAriaLabel\`, \`stopLabel\`, the status
+**Texts:** every built-in text (\`placeholder\`, \`inputLabel\`, \`sendAriaLabel\`, \`stopAriaLabel\`, the status
 labels, …) is English by default. The German stories set them and \`locale="de-DE"\` themselves; the
 English stories need no labels.
 `,
@@ -141,7 +141,7 @@ English stories need no labels.
     stoppable: {
       control: 'boolean',
       description:
-        'Since 3.61: while `streaming`, the send button becomes a stop button in its place and size, named `stopLabel`, enabled also with an empty field or `sendDisabled`; it emits `stopRequest`. Enter in the field sends nothing and keeps the text. The send button returns when streaming ends.',
+        'Since 3.61: while `streaming`, the send button becomes a stop button in its place and size, named `stopAriaLabel`, enabled also with an empty field or `sendDisabled`; it emits `stopRequest`. Enter in the field sends nothing and keeps the text. The send button returns when streaming ends.',
       table: { defaultValue: { summary: 'false' } },
     },
     stopActive: {
@@ -150,7 +150,7 @@ English stories need no labels.
         'Since 3.63: with `stoppable`, the send button is the stop button while this is true, without the typing dots, the cursor or the streaming badge (they follow `streaming` only), for a run that shows its own working message. It stays enabled while `disabled` locks the field and attach; click, Enter and Space emit `stopRequest`. When stop mode ends with the focus on it, the focus goes to the field, or to the history region while `disabled`. Without `stoppable` it does nothing.',
       table: { defaultValue: { summary: 'false' } },
     },
-    stopLabel: {
+    stopAriaLabel: {
       control: 'text',
       description: 'Since 3.61: accessible name of the stop button (`stoppable`). German: „Antwort stoppen“.',
       table: { defaultValue: { summary: "'Stop response'" } },
@@ -695,7 +695,7 @@ const questionMessages: ChatMessage[] = [
  * follow `locale` (de-DE).
  */
 const chatDe =
-  'locale="de-DE" title="Support" placeholder="Frage eingeben …" inputLabel="Frage" sendAriaLabel="Senden" attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" streamingLabel="Antwort wird geschrieben …" stopLabel="Antwort stoppen" statusInfoLabel="Info:" statusSuccessLabel="Erfolgreich:" statusWarningLabel="Warnung:" statusErrorLabel="Fehler:" characterCountLabel="{n} von {max} Zeichen" sendDisabledLabel="Senden ist gerade nicht möglich" regionLabel="Nachrichtenverlauf"';
+  'locale="de-DE" title="Support" placeholder="Frage eingeben …" inputLabel="Frage" sendAriaLabel="Senden" attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" streamingLabel="Antwort wird geschrieben …" stopAriaLabel="Antwort stoppen" statusInfoLabel="Info:" statusSuccessLabel="Erfolgreich:" statusWarningLabel="Warnung:" statusErrorLabel="Fehler:" characterCountLabel="{n} von {max} Zeichen" sendDisabledLabel="Senden ist gerade nicht möglich" regionLabel="Nachrichtenverlauf"';
 
 /** Types `text` into the story's composer the way the browser reports it (one input event). */
 const typeIntoComposer = async (canvasElement: HTMLElement, text: string) => {
@@ -909,7 +909,7 @@ export const StopStreamingDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.61: `[stoppable]="true"` while `streaming`: the send button becomes „Antwort stoppen“ (`stopLabel`) in its place and size, a 12 px square in `currentColor`, enabled also with an empty field. Click, Enter or Space emit `stopRequest`; the page ends the stream and the send button returns. Focus stays on the same button; if it would be disabled (empty field), focus moves to the field first. Enter in the field sends nothing while streaming and keeps the text.',
+          'Since 3.61: `[stoppable]="true"` while `streaming`: the send button becomes „Antwort stoppen“ (`stopAriaLabel`) in its place and size, a 12 px square in `currentColor`, enabled also with an empty field. Click, Enter or Space emit `stopRequest`; the page ends the stream and the send button returns. Focus stays on the same button; if it would be disabled (empty field), focus moves to the field first. Enter in the field sends nothing while streaming and keeps the text.',
       },
     },
   },

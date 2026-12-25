@@ -22,7 +22,7 @@ import { TextareaComponent } from '@lifecorner/angular-ui-kit/textarea';
         <a slot="action" href="mailto:kontakt@beispiel.example">Schreiben Sie uns an kontakt@beispiel.example</a>
       </lc-alert>
       <lc-input controlId="contact-email" name="email" type="email" label="E-Mail-Adresse" [required]="true" error="Geben Sie eine E-Mail-Adresse ein" [announceError]="false" />
-      <lc-textarea controlId="contact-message" name="message" label="Nachricht" [required]="true" [error]="true" errorMessage="Schreiben Sie uns mindestens 20 Zeichen" [announceError]="false" />
+      <lc-textarea controlId="contact-message" name="message" label="Nachricht" [required]="true" error="Schreiben Sie uns mindestens 20 Zeichen" [announceError]="false" />
       <button type="submit">Senden</button>
     </form>
   `,

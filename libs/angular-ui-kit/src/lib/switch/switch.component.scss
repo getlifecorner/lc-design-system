@@ -2,19 +2,9 @@
 
 .lc-switch-wrapper {
   display: flex;
+  flex-direction: row; // the DOM order is the side (`start`: label first, `end`: button first); RTL mirrors
   align-items: center;
   gap: var(--lc-space-3);
-  
-  &.lc-switch-wrapper--label-left {
-    flex-direction: row;
-  }
-  
-  // 3.60: the DOM order
-  // is the side (label after the button), so the row needs no reversal; the
-  // 3.59 `row-reverse` drew the label on the left. RTL mirrors by itself.
-  &.lc-switch-wrapper--label-right {
-    flex-direction: row;
-  }
 
   // A row with a label: at least 44 px high (3.16). The label carries
   // the minimum and centres its text, so it is the 44 px target and the text

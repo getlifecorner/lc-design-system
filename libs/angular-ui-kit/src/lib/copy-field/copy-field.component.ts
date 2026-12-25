@@ -42,6 +42,13 @@ export class CopyFieldComponent {
   /** Label of the value (its accessible name). */
   readonly label = input<string>('');
 
+  /**
+   * Accessible name of the field when no visible `label` names it (since 4.0);
+   * a `label` wins.
+   * @default undefined
+   */
+  readonly ariaLabel = input<string>();
+
   /** The value to copy. */
   readonly value = input<string>('');
 
@@ -62,7 +69,7 @@ export class CopyFieldComponent {
   readonly copiedLabel = input('Copied');
 
   /** Spoken once after copying (polite live region). */
-  readonly copiedAnnouncement = input('Copied to the clipboard');
+  readonly copiedAnnouncement = input('Copied to clipboard');
 
   /** Emitted with the value after it was copied. */
   readonly copied = output<string>();

@@ -21,15 +21,6 @@ export type CheckboxSize = 'xs' | 'sm' | 'md' | 'lg';
 
 let nextUniqueId = 0;
 
-@Component({
-  selector: 'lc-checkbox',
-  standalone: true,
-  imports: [],
-  templateUrl: './checkbox.component.html',
-  styleUrl: './checkbox.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [FieldValidatorsDirective],
-})
 /**
  * Checkbox component for boolean or indeterminate selections.
  *
@@ -51,6 +42,15 @@ let nextUniqueId = 0;
  * <lc-checkbox label="Select all" [(checked)]="allSelected" [indeterminate]="someSelected" />
  * ```
  */
+@Component({
+  selector: 'lc-checkbox',
+  standalone: true,
+  imports: [],
+  templateUrl: './checkbox.component.html',
+  styleUrl: './checkbox.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
+})
 export class CheckboxComponent implements OnChanges {
   // Inputs
   /**
@@ -66,23 +66,20 @@ export class CheckboxComponent implements OnChanges {
   readonly label = input<string>('');
 
   /**
-   * Error state: error border and `aria-invalid`. Inside an `lc-checkbox-group`
-   * the group's `error` sets it as well (without a message per checkbox).
-   * @default false
+   * Error text below the checkbox, in place of the helper text (since 4.0). It marks
+   * the box invalid (error border, `aria-invalid="true"`). For the state without a
+   * text use `invalid`. Inside an `lc-checkbox-group` the group's error or `invalid`
+   * marks it as well (without a message per checkbox). A set `error` wins over the
+   * message of a bound form.
+   * @default undefined
    */
-  readonly error = input<boolean>(false);
+  readonly error = input<string>();
 
   /**
-   * Message below the checkbox while `error` is set.
-   * @default ''
+   * Help text below the checkbox; an error text replaces it.
+   * @default undefined
    */
-  readonly errorMessage = input<string>('');
-
-  /**
-   * Help text below the checkbox (hidden while `error` is set).
-   * @default ''
-   */
-  readonly helperText = input<string>('');
+  readonly helperText = input<string>();
 
   /**
    * Size of the box and label. Inside an `lc-checkbox-group` the group's `size`
@@ -95,7 +92,7 @@ export class CheckboxComponent implements OnChanges {
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it.
-   * A set `errorMessage` wins.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -203,11 +200,11 @@ export class CheckboxComponent implements OnChanges {
   /** The error the bound form reports, once the user has been in the field (since 4.0). */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
-  /** Error state of this checkbox: the own `error`, or an error of the bound form. */
-  protected readonly hasError = computed(() => this.error() || this.formError().shown);
+  /** Error state of this checkbox: the own `error` or `invalid`, or an error of the bound form. */
+  protected readonly hasError = computed(() => !!this.error() || this.formError().shown);
 
-  /** The message below the checkbox: the own `errorMessage`, else the one of the form. */
-  protected readonly shownError = computed(() => (this.hasError() ? this.errorMessage() || this.formError().message : ''));
+  /** The message below the checkbox: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
 
   /** Error state here or on the group. */
   readonly isInvalid = computed(() => this.hasError() || !!this.group?.groupInvalid());
@@ -251,9 +248,9 @@ export class CheckboxComponent implements OnChanges {
     return classes.join(' ');
   });
 
-  /** id of the rendered help text (only while it is shown). */
+  /** id of the rendered help text (only while it is shown: an error text replaces it). */
   readonly helpTextId = computed(() =>
-    this.helperText() && !this.hasError() ? `${this.controlId()}-help` : null,
+    this.helperText() && !this.shownError() ? `${this.controlId()}-help` : null,
   );
 
   /** id of the rendered error message (only while it is shown). */

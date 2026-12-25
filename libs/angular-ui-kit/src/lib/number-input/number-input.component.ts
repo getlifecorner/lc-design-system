@@ -176,16 +176,6 @@ function compareDecimal(a: Decimal, b: Decimal): number {
   return diff > BigInt(0) ? 1 : diff < BigInt(0) ? -1 : 0;
 }
 
-@Component({
-  selector: 'lc-number-input',
-  standalone: true,
-  imports: [IconComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_PLUS, ICON_MINUS])],
-  templateUrl: './number-input.component.html',
-  styleUrls: ['./number-input.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [FieldValidatorsDirective],
-})
 /**
  * Number input component with increment/decrement controls.
  *
@@ -220,6 +210,16 @@ function compareDecimal(a: Decimal, b: Decimal): number {
  *                  size="lg" [step]="0.5" [(ngModel)]="share" />
  * ```
  */
+@Component({
+  selector: 'lc-number-input',
+  standalone: true,
+  imports: [IconComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_PLUS, ICON_MINUS])],
+  templateUrl: './number-input.component.html',
+  styleUrls: ['./number-input.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
+})
 // `min` and `max` also take text; Angular's type wants plain number inputs.
 export class NumberInputComponent<M extends NumberInputValueType = 'number'>
   implements Omit<FormValueControl<NumberInputValue<M> | null>, 'min' | 'max'>
@@ -374,9 +374,9 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
   size = input<NumberInputSize>('md');
 
   /**
-   * `'string'` keeps the typed decimal as text (since 3.43). `value` (forms,
-   * `valueChange`) and `stringValueChange` carry a string with `.` as the
-   * separator (`"1.50"`, a 20-digit id), and `null` when the field has no digit.
+   * `'string'` keeps the typed decimal as text (since 3.43). The value is a
+   * string with `.` as the separator (`"1.50"`, a 20-digit id), and `null` when
+   * the field has no digit.
    * Set it as an attribute, so templates type `value` as `string`. No value passes
    * through a double. The steppers add `step` in decimal and keep the larger
    * scale (`"1.50"` + 0.5 → `"2.00"`). Blur clamps an out-of-range value to
@@ -395,9 +395,6 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
    * @default true
    */
   showSteppers = input<boolean>(true);
-
-  /** The value in `valueType="string"` mode, on every change (since 3.43), like `valueChange`. */
-  stringValueChange = output<string | null>();
 
   /** Per-instance id wiring the label, hint and error to the field. */
   readonly inputId = `lc-number-input-${++NumberInputComponent.nextId}`;
@@ -649,7 +646,6 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
     if (val === this.current()) return;
     // The mode decides the type: `current()` and `read()` return a number or a string by `valueType`.
     this.value.set(val as NumberInputValue<M> | null);
-    if (this.isStringMode()) this.stringValueChange.emit(val as string | null);
   }
 
   // -- String mode (since 3.43) -----------------------------------------------------

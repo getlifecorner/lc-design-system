@@ -68,7 +68,7 @@ describe('lc-card 3.44', () => {
       expect(lc.headerSize()).toBe('md');
       expect(card().getAttribute('role')).toBe('button');
       expect(card().getAttribute('tabindex')).toBe('0');
-      expect(sorted(card())).toBe('card card-clickable card-elevated card-padding-md card-radius-md');
+      expect(sorted(card())).toBe('card card-clickable card-outlined card-padding-md card-radius-md');
       expect(el().querySelector('.card__title')?.hasAttribute('title')).toBe(false);
       expect(el().querySelector('.card__link')).toBeNull();
     });
@@ -82,7 +82,7 @@ describe('lc-card 3.44', () => {
       expect(button.textContent).toBe('Rechnungsübersicht Januar bis Dezember');
       expect(card().getAttribute('role')).toBe('article');
       expect(card().hasAttribute('tabindex')).toBe(false);
-      expect(sorted(card())).toBe('card card-elevated card-linked card-padding-md card-radius-md');
+      expect(sorted(card())).toBe('card card-linked card-outlined card-padding-md card-radius-md');
       const tabStops = [...el().querySelectorAll<HTMLElement>('button, [tabindex]')].filter((n) => n.tabIndex >= 0 && !n.classList.contains('action'));
       expect(tabStops).toEqual([button]);
     });

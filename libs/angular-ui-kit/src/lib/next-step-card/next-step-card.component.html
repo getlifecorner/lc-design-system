@@ -4,16 +4,31 @@
   </div>
 
   <div class="lc-next-step-card__body">
-    @switch (titleTag()) {
-      @case ('h2') {
+    @switch (headingLevel()) {
+      @case (2) {
         <h2 #titleEl class="lc-next-step-card__title" [attr.aria-live]="announce() ? 'polite' : null">
           {{ title() }}
         </h2>
       }
-      @case ('h3') {
+      @case (3) {
         <h3 #titleEl class="lc-next-step-card__title" [attr.aria-live]="announce() ? 'polite' : null">
           {{ title() }}
         </h3>
+      }
+      @case (4) {
+        <h4 #titleEl class="lc-next-step-card__title" [attr.aria-live]="announce() ? 'polite' : null">
+          {{ title() }}
+        </h4>
+      }
+      @case (5) {
+        <h5 #titleEl class="lc-next-step-card__title" [attr.aria-live]="announce() ? 'polite' : null">
+          {{ title() }}
+        </h5>
+      }
+      @case (6) {
+        <h6 #titleEl class="lc-next-step-card__title" [attr.aria-live]="announce() ? 'polite' : null">
+          {{ title() }}
+        </h6>
       }
       @default {
         <div #titleEl class="lc-next-step-card__title" [attr.aria-live]="announce() ? 'polite' : null">

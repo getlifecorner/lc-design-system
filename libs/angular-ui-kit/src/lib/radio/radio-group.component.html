@@ -4,7 +4,7 @@
     {{ legend() }}@if (required() && requiredIndicator()) {<span class="lc-radio-group__required" aria-hidden="true">*</span>&ngsp;<span class="lc-radio-group__required-text">{{ requiredAriaLabel() }}</span>}
   </legend>
 
-  @if (helperText()) {
+  @if (showsHelper()) {
     <p [id]="helpId" class="lc-radio-group__help">{{ helperText() }}</p>
   }
 

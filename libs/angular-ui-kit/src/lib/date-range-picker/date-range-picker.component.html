@@ -21,7 +21,8 @@
     aria-haspopup="dialog"
     [attr.aria-expanded]="isOpen()"
     [attr.aria-controls]="isOpen() ? panelId : null"
-    [attr.aria-labelledby]="label() ? labelId + ' ' + valueId : null"
+    [attr.aria-label]="label() ? null : ariaLabel() || null"
+    [attr.aria-labelledby]="label() ? labelId + ' ' + valueId : ariaLabel() ? triggerId + ' ' + valueId : null"
     [attr.aria-invalid]="formError().shown ? true : null"
     [attr.aria-describedby]="formError().message ? errorId : null"
     (click)="toggle()"
@@ -63,7 +64,7 @@
     tabindex="-1"
     cdkTrapFocus
     [id]="panelId"
-    [attr.aria-label]="label() || placeholder()"
+    [attr.aria-label]="label() || ariaLabel() || placeholder()"
     [attr.lang]="panelLang()"
     (keydown)="onKeydown($event)"
   >

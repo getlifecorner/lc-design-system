@@ -272,7 +272,7 @@ export class IconComponent {
   /** Whether the container was written once; until then a pending icon leaves a prerendered `<svg>` alone. */
   private rendered = false;
 
-    /**
+  /**
    * Name of the glyph in the icon registry (register it with `provideLcIcons`).
    * @default ''
    */
@@ -319,7 +319,7 @@ export class IconComponent {
    */
   readonly color = input<string>('currentColor');
 
-    /**
+  /**
    * Accessible name when the icon carries meaning; without it the icon is not announced.
    * @default undefined
    */

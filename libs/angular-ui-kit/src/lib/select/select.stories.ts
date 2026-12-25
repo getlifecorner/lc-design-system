@@ -16,7 +16,7 @@ const meta: Meta<SelectComponent> = {
   title: 'Form/Select',
   component: SelectComponent,
   args: {
-    selectionChange: fn(),
+    valueChange: fn(),
     opened: fn(),
   },
   argTypes: {
@@ -40,7 +40,20 @@ const meta: Meta<SelectComponent> = {
         'The choices: `SelectOption` objects `{ value, label, description?, disabled? }`, or groups. Since 4.0 `description` is a second line in the list, smaller and in the secondary ink (as `lc-combobox` shows it); the search finds an option by it too.',
       table: { defaultValue: { summary: '[]' } },
     },
-    selectionChange: { action: 'selectionChange', description: 'Emitted with the selected value(s) when selection changes' },
+    valueChange: {
+      action: 'valueChange',
+      description: 'Since 4.0: emitted with the new value(s) when the choice changes, also on a clear; picking the chosen single option again emits nothing',
+    },
+    error: {
+      control: 'text',
+      description: 'Since 4.0: error text below the field, in place of the helper text. It marks the field invalid (error border, `aria-invalid="true"`); for the state without a text use `invalid`. A set `error` wins over the message of a bound form',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    helperText: {
+      control: 'text',
+      description: 'Helper text below the field; an error text replaces it',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     opened: { action: 'opened', description: 'Emitted when the dropdown is opened' },
     variant: {
       control: 'select',
@@ -198,7 +211,7 @@ export const WithError: Story = {
   name: 'Error State',
   render: () => ({
     props: { options: countryOptions },
-    template: `<lc-select label="Project" placeholder="Select a project" [options]="options" [error]="true" errorMessage="Please select a project to continue"></lc-select>`,
+    template: `<lc-select label="Project" placeholder="Select a project" [options]="options" error="Please select a project to continue"></lc-select>`,
   }),
 };
 
@@ -534,7 +547,7 @@ export const FilledStates: Story = {
         @for (size of sizes; track size) {
           <lc-select variant="filled" [size]="size" placeholder="Land wählen" [ariaLabel]="'Land (' + size + ')'" [options]="options"></lc-select>
         }
-        <lc-select variant="filled" placeholder="Land wählen" ariaLabel="Land (Fehler)" [options]="options" [error]="true" errorMessage="Bitte ein Land wählen"></lc-select>
+        <lc-select variant="filled" placeholder="Land wählen" ariaLabel="Land (Fehler)" [options]="options" error="Bitte ein Land wählen"></lc-select>
         <lc-select variant="filled" placeholder="Land wählen" ariaLabel="Land (deaktiviert)" [options]="options" [disabled]="true"></lc-select>
       </div>
     `,
@@ -700,7 +713,7 @@ export const LabelStatesDe: Story = {
           <lc-select [size]="size" [label]="'Szenario (' + size + ')'" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" [options]="scenarioOptions"></lc-select>
         }
         <lc-select label="Art der Änderung" [required]="true" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" [options]="changeKindOptions"></lc-select>
-        <lc-select label="Simulationsszenario auswählen" [required]="true" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" [options]="scenarioOptions" [error]="true" errorMessage="Bitte ein Szenario wählen"></lc-select>
+        <lc-select label="Simulationsszenario auswählen" [required]="true" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" [options]="scenarioOptions" error="Bitte ein Szenario wählen"></lc-select>
         <lc-select label="Ab (Monat)" placeholder="Bitte wählen" clearAriaLabel="Auswahl löschen" helperText="Gilt für alle Verträge" [options]="monthOptions"></lc-select>
         <lc-select label="Simulationsszenario auswählen" placeholder="Bitte wählen" [options]="scenarioOptions" [ngModel]="'base'" [disabled]="true"></lc-select>
         <lc-select
@@ -822,7 +835,7 @@ export const DescribedBy: Story = {
             <strong id="described-label" style="display: block;">Project</strong>
             <span id="described-text" style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Decides who sees the task.</span>
           </span>
-          <lc-select ariaLabel="Project" ariaDescribedBy="described-text" placeholder="Choose a project" [options]="projectOptions" [error]="true" errorMessage="Choose a project"></lc-select>
+          <lc-select ariaLabel="Project" ariaDescribedBy="described-text" placeholder="Choose a project" [options]="projectOptions" error="Choose a project"></lc-select>
         </div>
       </div>
     `,

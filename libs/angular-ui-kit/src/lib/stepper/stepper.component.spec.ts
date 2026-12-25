@@ -15,7 +15,7 @@ import { StepperComponent, StepperStep } from './stepper.component';
       [(activeStep)]="activeStep"
       [linear]="linear()"
       [optionalLabel]="optionalLabel()"
-      (stepChange)="changes.push($event)"
+      (activeStepChange)="changes.push($event)"
     >
       <p>Body</p>
     </lc-stepper>
@@ -102,8 +102,8 @@ describe('StepperComponent', () => {
 
   it('should return correct step state', () => {
     component.next();
-    expect(component.getStepState(0)).toBe('completed');
-    expect(component.getStepState(1)).toBe('active');
+    expect(component.getStepState(0)).toBe('complete');
+    expect(component.getStepState(1)).toBe('current');
     expect(component.getStepState(2)).toBe('pending');
   });
 
@@ -126,22 +126,6 @@ describe('StepperComponent', () => {
     expect(component.activeStep()).toBe(3);
   });
 
-  it('should emit stepChange on navigation', () => {
-    const emitted: number[] = [];
-    component.stepChange.subscribe((step) => emitted.push(step));
-    component.next();
-    component.next();
-    component.previous();
-    expect(emitted).toEqual([1, 2, 1]);
-  });
-
-  it('should not emit stepChange when the active step is re-selected', () => {
-    const emitted: number[] = [];
-    component.stepChange.subscribe((step) => emitted.push(step));
-    component.goToStep(0);
-    expect(emitted).toEqual([]);
-  });
-
   describe('Markup & accessibility', () => {
     const stepButtons = () =>
       fixture.debugElement.queryAll(By.css('ol.lc-stepper__header > li > button'));
@@ -160,9 +144,9 @@ describe('StepperComponent', () => {
       component.next();
       fixture.detectChanges();
       const buttons = stepButtons();
-      expect(buttons[0]?.nativeElement.classList).toContain('lc-stepper__step--completed');
+      expect(buttons[0]?.nativeElement.classList).toContain('lc-stepper__step--complete');
       expect(buttons[0]?.nativeElement.classList).toContain('lc-stepper__step--clickable');
-      expect(buttons[1]?.nativeElement.classList).toContain('lc-stepper__step--active');
+      expect(buttons[1]?.nativeElement.classList).toContain('lc-stepper__step--current');
       expect(buttons[2]?.nativeElement.classList).toContain('lc-stepper__step--pending');
     });
 
@@ -179,8 +163,8 @@ describe('StepperComponent', () => {
       component.next();
       fixture.detectChanges();
       let buttons = stepButtons();
-      expect(buttons[0]?.nativeElement.disabled).toBe(false); // completed
-      expect(buttons[1]?.nativeElement.disabled).toBe(false); // active
+      expect(buttons[0]?.nativeElement.disabled).toBe(false); // complete
+      expect(buttons[1]?.nativeElement.disabled).toBe(false); // current
       expect(buttons[2]?.nativeElement.disabled).toBe(true); // pending
       expect(buttons[3]?.nativeElement.disabled).toBe(true);
 
@@ -264,7 +248,7 @@ describe('StepperComponent (host)', () => {
     expect(buttons[2]?.nativeElement.getAttribute('aria-label')).toContain('Optionaler Schritt');
   });
 
-  it('should update the two-way binding and emit stepChange on click', () => {
+  it('should update the two-way binding and emit activeStepChange on click', () => {
     const buttons = fixture.debugElement.queryAll(By.css('button.lc-stepper__step'));
     (buttons[0]?.nativeElement as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -272,12 +256,31 @@ describe('StepperComponent (host)', () => {
     expect(fixture.componentInstance.changes).toEqual([0]);
   });
 
+  it('should emit activeStepChange once per real change, not for a re-selected step', () => {
+    const { componentInstance: host } = fixture;
+    const buttons = () => fixture.debugElement.queryAll(By.css('button.lc-stepper__step'));
+    (buttons()[0]?.nativeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (buttons()[0]?.nativeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(host.changes).toEqual([0]);
+  });
+
+  it('should emit activeStepChange on next() and previous()', () => {
+    const stepper = fixture.debugElement.query(By.directive(StepperComponent)).componentInstance as StepperComponent;
+    stepper.next();
+    stepper.next();
+    stepper.previous();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.changes).toEqual([2, 3, 2]);
+  });
+
   it('should reflect an outside change of activeStep', () => {
     fixture.componentInstance.activeStep.set(3);
     fixture.detectChanges();
     const buttons = fixture.debugElement.queryAll(By.css('button.lc-stepper__step'));
     expect(buttons[3]?.nativeElement.getAttribute('aria-current')).toBe('step');
-    expect(buttons[0]?.nativeElement.classList).toContain('lc-stepper__step--completed');
+    expect(buttons[0]?.nativeElement.classList).toContain('lc-stepper__step--complete');
   });
 
   it('should project content', () => {

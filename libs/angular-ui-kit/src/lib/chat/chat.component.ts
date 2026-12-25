@@ -110,24 +110,6 @@ export interface ChatFileAttachEvent {
   rejected: { file: File; reason: 'type' | 'size' }[];
 }
 
-@Component({
-  selector: 'lc-chat',
-  standalone: true,
-  imports: [NgTemplateOutlet, MarkdownComponent, IconComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_CHECK_CIRCLE, ICON_EXCLAMATION_TRIANGLE, ICON_CIRCLE_X])],
-  templateUrl: './chat.component.html',
-  styleUrls: ['./chat.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
-    // as a browser tooltip over the whole component.
-    '[attr.title]': 'null',
-    // Since 3.64: a tap on the composer's frame focuses the message field.
-    '(click)': 'onComposerClick($event)',
-    '[class.lc-frameless]': '!frame.on()',
-    '[class.lc-on-card]': 'frame.onCard()',
-  },
-})
 /**
  * Chat component for conversational user interfaces.
  *
@@ -159,7 +141,7 @@ export interface ChatFileAttachEvent {
  *   chat (`viewChild(ChatComponent)` then `chat.focusInput()`; no effect while
  *   `disabled`).
  * - Since 3.61: `stoppable` turns the send button into a stop button while
- *   `streaming` (`stopLabel`, `stopRequest`); `#messageFooter` renders below
+ *   `streaming` (`stopAriaLabel`, `stopRequest`); `#messageFooter` renders below
  *   each completed message (e.g. link buttons); `actionSize` gives send, attach
  *   and stop 44 px targets; `characterCountFrom` sets where the counter starts,
  *   and the counter groups digits by `locale` („3.612 von 4.000“). Markdown
@@ -201,6 +183,24 @@ export interface ChatFileAttachEvent {
  *   (fileAttach)="onAttach($event)" />
  * ```
  */
+@Component({
+  selector: 'lc-chat',
+  standalone: true,
+  imports: [NgTemplateOutlet, MarkdownComponent, IconComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_INFORMATION_CIRCLE, ICON_CHECK_CIRCLE, ICON_EXCLAMATION_TRIANGLE, ICON_CIRCLE_X])],
+  templateUrl: './chat.component.html',
+  styleUrls: ['./chat.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
+    // as a browser tooltip over the whole component.
+    '[attr.title]': 'null',
+    // Since 3.64: a tap on the composer's frame focuses the message field.
+    '(click)': 'onComposerClick($event)',
+    '[class.lc-frameless]': '!frame.on()',
+    '[class.lc-on-card]': 'frame.onCard()',
+  },
+})
 export class ChatComponent {
   private static nextId = 0;
   /** Id of the composer textarea (links the visually-hidden label). */
@@ -424,7 +424,7 @@ export class ChatComponent {
 
   /**
    * While `streaming`, the send button becomes a stop button in its place and
-   * size (since 3.61): named `stopLabel`, enabled also with an empty field or
+   * size (since 3.61): named `stopAriaLabel`, enabled also with an empty field or
    * `sendDisabled`, it emits `stopRequest` on click, Enter and Space. Enter in
    * the field then sends nothing and keeps the text. The send button returns
    * when streaming ends.
@@ -446,7 +446,7 @@ export class ChatComponent {
    * Accessible name of the stop button (`stoppable`). German: „Antwort stoppen“.
    * @default 'Stop response'
    */
-  readonly stopLabel = input('Stop response');
+  readonly stopAriaLabel = input('Stop response');
   /**
    * Size of send, attach and stop (since 3.61): `'sm'` 32 px at every width,
    * `'touch'` 44 px below 1024 px (phones and tablets) and 32 px from 1024 px,

@@ -131,7 +131,7 @@ Status groups stacked top to bottom, each a badge and its areas as wrapping, cen
 - Data in, markup out: \`groups\` (\`status\`, \`statusTone\`, \`areas\`, \`placement: 'above' | 'below'\`, \`cardTone\`), \`layerTitle\`, \`layerText\`; a figure goes into \`[area-map-figure]\`, anything else after the line
 - No JavaScript for the layout: the lines are CSS anchor positioning and every class is in the prerendered HTML; no inline \`style\` (works under a CSP without \`unsafe-inline\`). Without anchor positioning, with \`lines\` off and in forced colours the lines are hidden and nothing else moves
 - Several maps on one page: each host scopes its anchors (\`anchor-scope: all\`)
-- In \`lc-hero\`: the cards keep the band's roles (surface and ink of the band), the status badges its palette, the layer a light veil on the band (white text 6.52:1 or more on all nine bands); on a light hero the page's light palette
+- In \`lc-hero\`: the cards keep the band's roles (surface and ink of the band), the status badges its palette, the layer a light veil on the band (white text 6.52:1 or more on all eleven bands); on a light hero the page's light palette
 - Semantics: one \`<ul role="list">\` named by \`ariaLabel\`, each group a list item with its badge text and a list of its areas, then the layer as a named group; the lines are \`aria-hidden\`; nothing is focusable
 - Limits: 11 groups and 8 lines; further cards of upper groups render without a line
 - CSS hooks: \`--lc-area-map-line-color\` (\`currentColor\` 50 %), \`--lc-area-map-layer-bg\` (\`--lc-sunken\`, on a hero the band's), \`--lc-area-map-layer-border\` (\`currentColor\` 32 %), \`--lc-area-map-divider-color\` (\`currentColor\` 20 %)
@@ -259,7 +259,10 @@ export const TwoInstances: Story = {
   }),
 };
 
-const BANDS = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'accent-orange', 'accent-purple', 'accent-violet'];
+const BANDS = [
+  ...['primary', 'neutral', 'success', 'info', 'warning'].map((color) => ({ name: color, color, accent: 0 })),
+  ...[1, 2, 3, 4, 5, 6].map((accent) => ({ name: `accent-${accent}`, color: 'primary', accent })),
+];
 
 export const AllBands: Story = {
   name: 'All Bands',
@@ -268,7 +271,7 @@ export const AllBands: Story = {
     docs: {
       description: {
         story:
-          'A compact map (two and one lined cards, one group below) on all nine bands, the same in both themes. The layer is `--lc-sunken` of the band, a light veil: white text reads 6.52:1 or more on it. Lines (white 50 %) and divider (white 20 %) are decorative.',
+          'A compact map (two and one lined cards, one group below) on all eleven bands, the same in both themes. The layer is `--lc-sunken` of the band, a light veil: white text reads 6.52:1 or more on it. Lines (white 50 %) and divider (white 20 %) are decorative.',
       },
     },
   },
@@ -276,8 +279,8 @@ export const AllBands: Story = {
     props: { groups: COMPACT, bands: BANDS, text: TEXT.de },
     template: `${FIGURE_STYLE}
       <div lang="de" style="display: flex; flex-direction: column; gap: 12px;">
-        @for (band of bands; track band) {
-          <lc-hero [color]="band" size="sm" [title]="band" [headingLevel]="2" style="--lc-hero-media-width: 24rem;">
+        @for (band of bands; track band.name) {
+          <lc-hero [color]="band.color" [accent]="band.accent" size="sm" [title]="band.name" [headingLevel]="2" style="--lc-hero-media-width: 24rem;">
             <lc-area-map hero-media [groups]="groups" [layerTitle]="text.title" [layerText]="text.line" [ariaLabel]="text.ariaLabel">
               <img area-map-figure class="am-figure" src="/sample/figure-on-dark.svg" alt="" width="48" height="48" />
             </lc-area-map>

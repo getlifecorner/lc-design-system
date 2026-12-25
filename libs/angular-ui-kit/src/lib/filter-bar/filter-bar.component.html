@@ -19,7 +19,7 @@
             [placeholder]="filter.placeholder ?? selectPlaceholder()"
             [options]="selectOptions(filter.key)"
             [ariaLabel]="filter.label || filter.placeholder || filter.key"
-            [clearAriaLabel]="selectClearLabel()"
+            [clearAriaLabel]="selectClearAriaLabel()"
             [ngModel]="getValue(filter.key)"
             (ngModelChange)="onFilterChange(filter.key, normalizeSelectValue($event))"
           />
@@ -34,7 +34,7 @@
             [ariaLabelledBy]="filter.label ? labelId(filter.key) : undefined"
             [ariaLabel]="filter.label ? undefined : filter.key"
             [value]="getValue(filter.key)"
-            (selectionChange)="onFilterChange(filter.key, $event)"
+            (valueChange)="onFilterChange(filter.key, $event)"
           />
         }
 
@@ -45,7 +45,7 @@
             [ariaLabelledBy]="filter.label ? labelId(filter.key) : undefined"
             [ariaLabel]="filter.label ? undefined : filter.placeholder || filter.key"
             [placeholder]="filter.placeholder ?? searchPlaceholder()"
-            [clearAriaLabel]="searchClearLabel()"
+            [clearAriaLabel]="searchClearAriaLabel()"
             [size]="size() === 'sm' ? 'sm' : 'md'"
             [debounceMs]="0"
             [value]="getValue(filter.key)"

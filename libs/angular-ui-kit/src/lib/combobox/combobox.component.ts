@@ -114,8 +114,15 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   /** Placeholder text */
   readonly placeholder = input<string>('Search…');
 
-  /** Label */
+  /** Label above the field; it also names the field and its list. */
   readonly label = input<string>();
+
+  /**
+   * Accessible name of the field when no visible `label` names it (since 4.0);
+   * a `label` wins.
+   * @default undefined
+   */
+  readonly ariaLabel = input<string>();
 
   /**
    * Whether a value is required (since 3.53): sets `aria-required="true"` on

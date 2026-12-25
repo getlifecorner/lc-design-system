@@ -7,13 +7,38 @@ import { Foundation } from '../testing/foundation-tokens';
  * A band (`.lc-band`) is a coloured area that is dark in both themes: `lc-hero`,
  * `lc-summary-band`, a dark footer. It is a scope of roles, not a list of rules per
  * component: whatever stands on it reads the same roles with the band's values. So
- * the pairs are rated once here, for the brand colours of `role-contrast.spec.ts` and
- * for every colour a hero can have.
+ * the pairs are rated once here, for the brand colours of `role-contrast.spec.ts`, for
+ * strong greens and cyans, and for every colour a hero can have.
  */
-const BRANDS = { default: '#1a6a79', green: '#0b5d4b', red: '#c8102e', yellow: '#ffcc00', blue: '#0b2e6f', magenta: '#e6007e', violet: '#7b2ff7', white: '#f4f4f4', black: '#111111' };
+const BRANDS = {
+  default: '#1a6a79',
+  green: '#0b5d4b',
+  red: '#c8102e',
+  yellow: '#ffcc00',
+  blue: '#0b2e6f',
+  magenta: '#e6007e',
+  violet: '#7b2ff7',
+  white: '#f4f4f4',
+  black: '#111111',
+  // A strong green or cyan is the brightest hue of its lightness: the hard case for text on the glow.
+  'strong green': '#00b140',
+  teal: '#00a99d',
+  cyan: '#00aeef',
+};
 
 const heroScss = readFileSync(resolve(__dirname, '../lib/hero/hero.component.scss'), 'utf8');
-const HERO_COLORS = Object.fromEntries([...heroScss.matchAll(/:host\(\.lc-hero--([\w-]+)\) \{\s*--lc-band-color: (#[0-9a-f]{6});/g)].map((m) => [`hero ${m[1]}`, m[2]]));
+const rolesScss = readFileSync(resolve(__dirname, '_roles.scss'), 'utf8');
+// The fixed hues of the hero, and the six project accents (4.0): the area colours of both themes,
+// because a band is dark in both and an unregistered property is resolved where it is used.
+const HERO_COLORS = {
+  ...Object.fromEntries([...heroScss.matchAll(/:host\(\.lc-hero--([\w-]+)\) \{\s*--lc-band-color: (#[0-9a-f]{6});/g)].map((m) => [`hero ${m[1]}`, m[2]])),
+  ...Object.fromEntries(
+    [...rolesScss.matchAll(/--lc-area-([1-6]): light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/g)].flatMap((m) => [
+      [`hero accent ${m[1]}, light`, m[2]],
+      [`hero accent ${m[1]}, dark`, m[3]],
+    ]),
+  ),
+};
 
 type Pair = [name: string, ratio: number];
 
@@ -34,8 +59,8 @@ const onBand = (band: Foundation, colors: string[]): Pair[] =>
   );
 
 describe('contrast on a band', () => {
-  it('reads the eight hero colours besides the brand colour', () => {
-    expect(Object.keys(HERO_COLORS)).toHaveLength(8);
+  it('reads the four hero colours and both values of the six accents besides the brand colour', () => {
+    expect(Object.keys(HERO_COLORS)).toHaveLength(16);
   });
 
   const cases = [

@@ -15,19 +15,7 @@ import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** Tone of the line. */
 export type SparklineTone = Exclude<Tone, 'pending'>;
-export type SparklineCurve = 'linear' | 'smooth';
 
-@Component({
-  selector: 'lc-sparkline',
-  standalone: true,
-  templateUrl: './sparkline.component.html',
-  styleUrls: ['./sparkline.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[class.lc-sparkline--fluid]': 'fluid()',
-    '[style.width.px]': 'fluid() ? null : width()',
-  },
-})
 /**
  * Sparkline component for compact inline trend visualization.
  *
@@ -44,6 +32,17 @@ export type SparklineCurve = 'linear' | 'smooth';
  * <lc-sparkline [data]="[10, 25, 15, 30, 20]" tone="primary" [filled]="true" />
  * ```
  */
+@Component({
+  selector: 'lc-sparkline',
+  standalone: true,
+  templateUrl: './sparkline.component.html',
+  styleUrls: ['./sparkline.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.lc-sparkline--fluid]': 'fluid()',
+    '[style.width.px]': 'fluid() ? null : width()',
+  },
+})
 export class SparklineComponent {
   private readonly _el = inject(ElementRef);
   private readonly _destroyRef = inject(DestroyRef);
@@ -96,10 +95,10 @@ export class SparklineComponent {
   filled = input<boolean>(false);
 
   /**
-   * Curve interpolation mode.
-   * @default 'smooth'
+   * Draw the line as a smooth curve instead of straight segments.
+   * @default true
    */
-  curve = input<SparklineCurve>('smooth');
+  smooth = input<boolean>(true);
 
   /**
    * Show a dot on the last data point.
@@ -161,7 +160,7 @@ export class SparklineComponent {
   protected readonly pathD = computed(() => {
     const l = this.layout();
     if (!l) return '';
-    return this.curve() === 'linear' ? linearPath(l.points) : smoothPath(l.points);
+    return this.smooth() ? smoothPath(l.points) : linearPath(l.points);
   });
 
   protected readonly areaD = computed(() => {

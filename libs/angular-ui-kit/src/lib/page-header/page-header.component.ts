@@ -155,8 +155,6 @@ export class PageHeaderComponent {
   /**
    * Size of the leading icon tile.
    * @default 'md'
-   *
-   * @default 'md'
    */
   iconSize = input<'sm' | 'md'>('md');
 
@@ -191,7 +189,7 @@ export class PageHeaderComponent {
    *                   (`--lc-title`), with its line height and tracking
    * - `comfortable` — landing-page hero feel (30 px)
    * - `title-compact` — the title at 32 px at every window width (since 3.65),
-   *                   (since 3.65), for dense app pages
+   *                   for dense app pages
    * - `display`     — the display greeting, 40–72 px, weight 700
    * - `auth`        — the sign-in and registration `<h1>`, 30 / 34 px
    * @default 'default'
@@ -200,8 +198,6 @@ export class PageHeaderComponent {
 
   /**
    * Whether to render a divider line below the header.
-   * @default false
-   *
    * @default false
    */
   showDivider = input<boolean>(false);

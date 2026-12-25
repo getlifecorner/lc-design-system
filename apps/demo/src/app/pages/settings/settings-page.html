@@ -13,15 +13,15 @@
       <lc-card class="rows" variant="outlined">
         <div class="row">
           <p id="look-theme" class="demo-lines"><b>{{ t().theme }}</b></p>
-          <lc-toggle-group [fullWidth]="true" [options]="themes()" [value]="themeValue()" ariaLabelledBy="look-theme" (selectionChange)="setTheme($event)" />
+          <lc-toggle-group [fullWidth]="true" [options]="themes()" [value]="themeValue()" ariaLabelledBy="look-theme" (valueChange)="setTheme($event)" />
         </div>
         <div class="row">
           <p class="demo-lines"><b id="look-frame">{{ t().frame }}</b><span>{{ t().frameHint }}</span></p>
-          <lc-toggle-group [fullWidth]="true" [options]="frames()" [value]="profile.frame()" ariaLabelledBy="look-frame" (selectionChange)="profile.setFrame($any($event))" />
+          <lc-toggle-group [fullWidth]="true" [options]="frames()" [value]="profile.frame()" ariaLabelledBy="look-frame" (valueChange)="profile.setFrame($any($event))" />
         </div>
         <div class="row">
           <p class="demo-lines"><b id="look-density">{{ t().density }}</b><span>{{ t().densityHint }}</span></p>
-          <lc-toggle-group [fullWidth]="true" [options]="densities()" [value]="profile.density()" ariaLabelledBy="look-density" (selectionChange)="profile.setDensity($any($event))" />
+          <lc-toggle-group [fullWidth]="true" [options]="densities()" [value]="profile.density()" ariaLabelledBy="look-density" (valueChange)="profile.setDensity($any($event))" />
         </div>
         <div class="row">
           <p class="demo-lines"><b>{{ t().brand }}</b><span>{{ t().brandHint }}</span></p>
@@ -188,9 +188,9 @@
         </div>
       </div>
         <lc-card class="rows" variant="outlined">
-          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().tasks" [helperText]="t().tasksHint" [formField]="fields.tasks" />
-          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().invoices" [helperText]="t().invoicesHint" [formField]="fields.invoices" />
-          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().tickets" [helperText]="t().ticketsHint" [formField]="fields.tickets" />
+          <lc-switch class="line" labelPosition="start" [fullWidth]="true" [label]="t().tasks" [helperText]="t().tasksHint" [formField]="fields.tasks" />
+          <lc-switch class="line" labelPosition="start" [fullWidth]="true" [label]="t().invoices" [helperText]="t().invoicesHint" [formField]="fields.invoices" />
+          <lc-switch class="line" labelPosition="start" [fullWidth]="true" [label]="t().tickets" [helperText]="t().ticketsHint" [formField]="fields.tickets" />
           <lc-checkbox-group class="line" [legend]="t().channels" orientation="horizontal" [formField]="fields.channels">
             <lc-checkbox value="email" [label]="t().byEmail" />
             <lc-checkbox value="app" [label]="t().inApp" />

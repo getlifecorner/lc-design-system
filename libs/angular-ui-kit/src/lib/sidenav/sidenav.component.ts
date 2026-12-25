@@ -261,7 +261,7 @@ interface LabelPart {
  *   theme="dark"
  *   (closed)="open = false"
  *   (itemClick)="navigate($event)"
- *   (itemAction)="onAction($event)" />
+ *   (itemActionClick)="onAction($event.item)" />
  * ```
  */
 @Component({
@@ -620,7 +620,7 @@ export class SidenavComponent implements OnDestroy {
    * `collapsedSections`), `badge` (`{ value: string | number; tone?:
    * Tone; ariaLabel?: string; tooltip?: string }`; on the rail a value longer than 2
    * characters shows as a dot), `action` (`{ icon: string; ariaLabel?: string
-   * }`, a button that emits `itemAction`), `requiredRole` (for the app's own
+   * }`, a button that emits `itemActionClick`), `requiredRole` (for the app's own
    * filtering; not evaluated here). Since 3.44: `kind` (`'link'` or
    * `'action'`), `current`, `hasChildren`, `childrenLoading`, `hint`,
    * `matchRoutes`, `iconUrl`, `muted`, and the row states `loading`, `disabled`,
@@ -670,8 +670,8 @@ export class SidenavComponent implements OnDestroy {
   /**
    * Since 3.48: id of the item whose action popup is open. Its action button
    * gets `aria-expanded="true"` (and stays visible); the other buttons with
-   * `action.hasPopup` get `"false"`, also in prerendered HTML. The `itemAction`
-   * event and its `button` (to anchor an `lc-menu`) are unchanged. `null`: none
+   * `action.hasPopup` get `"false"`, also in prerendered HTML. The `itemActionClick`
+   * event and its `element` (to anchor an `lc-menu`) are unchanged. `null`: none
    * open. Since 3.50: also the `kind: 'action'` item (in `items` or
    * `railItems`) with `hasPopup` whose popup is open.
    * @default null
@@ -888,15 +888,10 @@ export class SidenavComponent implements OnDestroy {
   readonly itemClick = output<NavigationItem>();
 
   /**
-   * Event emitted when an item's action button is clicked
-   */
-  readonly itemAction = output<NavigationItem>();
-
-  /**
    * An action button was pressed (since 3.47): `{ item, event, element }`, for
-   * rows at any level and section headings, right after `itemAction` and in the
-   * same cases. `element` is the button, to anchor a menu to it and to return
-   * the focus to after the menu closes. While the menu is open, set
+   * rows at any level and section headings. `element` is the button, to anchor
+   * a menu to it and to return the focus to after the menu closes. While the
+   * menu is open, set
    * `aria-haspopup="menu"` and `aria-expanded="true"` on `element` (`"false"`
    * when it closes): a row's action button shows on hover, on keyboard focus
    * and while `aria-expanded="true"`. In the drawer, render the menu inside the
@@ -1759,8 +1754,7 @@ export class SidenavComponent implements OnDestroy {
    */
   handleItemAction(event: Event, item: NavigationItem): void {
     event.stopPropagation();
-    this.itemAction.emit(item);
-    // Since 3.47: the same press with its event and button.
+    // Since 3.47: the press with its event and button.
     this.itemActionClick.emit({ item, event: event as MouseEvent, element: event.currentTarget as HTMLButtonElement });
   }
 

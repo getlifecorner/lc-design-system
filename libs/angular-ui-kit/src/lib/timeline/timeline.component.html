@@ -4,7 +4,7 @@
   #list
   [class]="timelineClasses()"
   [attr.tabindex]="scrollable() ? 0 : null"
-  [attr.aria-label]="scrollable() ? (scrollLabel() || null) : null"
+  [attr.aria-label]="scrollable() ? (regionLabel() || null) : null"
 >
   @for (item of items(); track item.id ?? $index; let last = $last; let i = $index) {
     <li class="timeline__item" [class.timeline__item--last]="last" [class.timeline__item--selected]="isSelected(item)">

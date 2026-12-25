@@ -92,13 +92,13 @@ describe('CardComponent — collapsible (3.36)', () => {
     // card's parts are new (word breaks in the card's text; they render
     // nothing); elements and attributes are as in 3.35.
     expect(html).toBe(
-      '<div class="card card-elevated card-padding-md card-radius-md" role="article"><div class="card__header">' +
+      '<div class="card card-outlined card-padding-md card-radius-md" role="article"><div class="card__header">' +
         '<div class="card__header-left"><div class="card__title-row"><h3 class="card__title">Direkte Zuordnung</h3> ' +
         '<span class="card__badge-slot"></span> </div><p class="card__subtitle">4 Regeln</p></div> ' +
         '<div class="card__header-action"></div></div>  <div class="card__body"></div> </div>',
     );
     expect(html.replace(/> +</g, '><')).toBe(
-      '<div class="card card-elevated card-padding-md card-radius-md" role="article"><div class="card__header">' +
+      '<div class="card card-outlined card-padding-md card-radius-md" role="article"><div class="card__header">' +
         '<div class="card__header-left"><div class="card__title-row"><h3 class="card__title">Direkte Zuordnung</h3>' +
         '<span class="card__badge-slot"></span></div><p class="card__subtitle">4 Regeln</p></div>' +
         '<div class="card__header-action"></div></div><div class="card__body"></div></div>',
@@ -211,8 +211,8 @@ describe('CardComponent — collapsible (3.36)', () => {
       expect(warn).toHaveBeenCalledWith('[lc-card] collapsible needs the built-in title: ignored');
     });
 
-    it('a dashed tile ignores it', () => {
-      create({ variant: 'dashed', open: false });
+    it('a muted tile ignores it', () => {
+      create({ variant: 'muted', open: false });
       expect(toggle()).toBeNull();
       expect(body().hasAttribute('hidden')).toBe(false);
       expect(card().classList).not.toContain('card-collapsible');

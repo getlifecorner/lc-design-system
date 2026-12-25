@@ -37,7 +37,7 @@
       [attr.aria-controls]="showSuggestions() ? listboxId : null"
       [attr.aria-activedescendant]="showSuggestions() && activeIndex() >= 0 ? optionId(activeIndex()) : null"
       [placeholder]="inputPlaceholder()"
-      [attr.aria-label]="label() ? null : placeholder() || null"
+      [attr.aria-label]="label() ? null : ariaLabel() || placeholder() || null"
       [value]="inputValue()"
       [disabled]="disabled()"
       [readonly]="!canAdd()"
@@ -53,7 +53,7 @@
   </div>
 
   @if (showSuggestions()) {
-    <ul class="lc-tag-input__suggestions" role="listbox" [id]="listboxId" [attr.aria-label]="label() || suggestionsAriaLabel()">
+    <ul class="lc-tag-input__suggestions" role="listbox" [id]="listboxId" [attr.aria-label]="label() || ariaLabel() || suggestionsAriaLabel()">
       @for (sug of filteredSuggestions(); track sug; let i = $index) {
         <li
           class="lc-tag-input__suggestion"

@@ -28,6 +28,7 @@ a long value scrolls in the field. All texts are inputs (since 4.0).
   },
   argTypes: {
     label: { control: 'text', description: 'Label of the value (its accessible name)' },
+    ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
     value: { control: 'text', description: 'The value to copy' },
     helperText: { control: 'text', description: 'Help below the value' },
     showIcon: {
@@ -44,7 +45,7 @@ a long value scrolls in the field. All texts are inputs (since 4.0).
     copiedAnnouncement: {
       control: 'text',
       description: 'Spoken once after copying (polite live region)',
-      table: { defaultValue: { summary: 'Copied to the clipboard' } },
+      table: { defaultValue: { summary: 'Copied to clipboard' } },
     },
     copied: { description: 'Emitted with the value after it was copied', action: 'copied' },
     copyFailed: { description: 'Emitted when the clipboard refused (the value is then selected)', action: 'copyFailed' },
@@ -55,7 +56,7 @@ a long value scrolls in the field. All texts are inputs (since 4.0).
     showIcon: true,
     copyLabel: 'Copy',
     copiedLabel: 'Copied',
-    copiedAnnouncement: 'Copied to the clipboard',
+    copiedAnnouncement: 'Copied to clipboard',
   },
 };
 

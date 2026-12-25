@@ -36,16 +36,6 @@ const WASH = 0.14;
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 400;
 
-@Component({
-  selector: 'lc-area-chart',
-  standalone: true,
-  templateUrl: './area-chart.component.html',
-  styleUrls: ['./area-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[style.max-width.px]': 'width()',
-  },
-})
 /**
  * Area chart component for visualizing trends over time.
  *
@@ -61,6 +51,16 @@ const DEFAULT_WIDTH = 400;
  * <lc-area-chart [series]="data" [labels]="months" [showLegend]="true" />
  * ```
  */
+@Component({
+  selector: 'lc-area-chart',
+  standalone: true,
+  templateUrl: './area-chart.component.html',
+  styleUrls: ['./area-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.max-width.px]': 'width()',
+  },
+})
 export class AreaChartComponent {
   private readonly _el = inject(ElementRef);
   private readonly _destroyRef = inject(DestroyRef);

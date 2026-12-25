@@ -514,10 +514,10 @@ export class HeaderComponent {
    */
   readonly contextBadge = input<HeaderContextBadge | undefined>(undefined);
   /**
-   * Size of the account menu.
-   * @default 'sm'
+   * Size of the account menu: `sm`, `md` or `lg`, as on `lc-menu`.
+   * @default 'md'
    */
-  readonly menuSize = input<'sm' | 'md' | 'lg'>('sm');
+  readonly menuSize = input<'sm' | 'md' | 'lg'>('md');
   /**
    * Shows the profile entry in the account menu.
    * @default true

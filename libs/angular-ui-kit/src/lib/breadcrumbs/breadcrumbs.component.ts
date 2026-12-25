@@ -11,13 +11,6 @@ export interface BreadcrumbItem {
 
 export type BreadcrumbSize = 'sm' | 'md' | 'lg';
 
-@Component({
-  selector: 'lc-breadcrumbs',
-  imports: [NgClass, RouterModule],
-  templateUrl: './breadcrumbs.component.html',
-  styleUrls: ['./breadcrumbs.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Breadcrumbs component for hierarchical navigation.
  *
@@ -41,6 +34,13 @@ export type BreadcrumbSize = 'sm' | 'md' | 'lg';
  * />
  * ```
  */
+@Component({
+  selector: 'lc-breadcrumbs',
+  imports: [NgClass, RouterModule],
+  templateUrl: './breadcrumbs.component.html',
+  styleUrls: ['./breadcrumbs.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class BreadcrumbsComponent {
   /**
    * The crumbs, from the root to the current page (the last one is not a link).

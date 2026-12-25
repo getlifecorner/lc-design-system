@@ -25,7 +25,7 @@ import { computedName } from '../../testing/axe-jsdom';
       [granularity]="granularity()"
       [format]="format()"
       [formControl]="control"
-      (dateChange)="changes.push($event)"
+      (valueChange)="changes.push($event)"
     />
   `,
 })

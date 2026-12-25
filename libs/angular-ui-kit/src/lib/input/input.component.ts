@@ -12,6 +12,9 @@ import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 import { FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
+/** Values of `lc-input` `type` (the native `type` attribute). Passwords and numbers have their own components. */
+export type InputType = 'text' | 'email' | 'tel' | 'url';
+
 /** Values of the native `autocapitalize` attribute. */
 export type InputAutocapitalize = 'off' | 'none' | 'on' | 'sentences' | 'words' | 'characters';
 
@@ -28,7 +31,7 @@ let nextUniqueId = 0;
  * Input component for single-line text form data entry.
  *
  * Features:
- * - Type variants (text, email, password, number, tel, url)
+ * - Type variants (text, email, tel, url); passwords and numbers: `lc-password-input`, `lc-number-input`
  * - Size presets (xs, sm, md, lg)
  * - Leading and trailing icon support
  * - Character count display with maxLength (announced only near the limit)
@@ -71,10 +74,13 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   readonly placeholder = input<string>('');
 
   /**
-   * Input type
+   * Input type (native `type`): `text`, `email`, `tel` or `url`. For a password use
+   * `lc-password-input` (strength, requirements, show and hide); for a number use
+   * `lc-number-input` (steppers, locale formatting). `lc-email-input` checks the
+   * address itself; `type="email"` here is for a form that validates it.
    * @default 'text'
    */
-  readonly type = input<'text' | 'email' | 'password' | 'number' | 'tel' | 'url'>('text');
+  readonly type = input<InputType>('text');
 
   /**
    * Size of the input
@@ -167,13 +173,13 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   readonly helperText = input<string>();
 
   /**
-    * Icon to display before input text (Tabler icon name)
+   * Icon to display before input text (Tabler icon name)
    * @example 'envelope'
    */
   readonly iconBefore = input<string>();
 
   /**
-    * Icon to display after input text (Tabler icon name)
+   * Icon to display after input text (Tabler icon name)
    * @example 'eye'
    */
   readonly iconAfter = input<string>();
@@ -274,11 +280,6 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    * Emitted when input receives focus
    */
   readonly focused = output<void>();
-
-  /**
-   * Emitted when input loses focus
-   */
-  readonly blurred = output<void>();
 
   /**
    * Emitted when Enter key is pressed
@@ -410,7 +411,6 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    */
   protected onBlur(): void {
     this.touch.emit();
-    this.blurred.emit();
   }
 
   /**

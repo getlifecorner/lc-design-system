@@ -32,7 +32,7 @@ describe('TargetBarComponent (3.65)', () => {
 
   it('is one image with a name, no tab stop and no inline style', () => {
     const { host, name } = render({ value: 60, forecast: 104, target: 100 });
-    expect(name()).toBe('Actual 60, forecast 104, target 100');
+    expect(name()).toBe('Actual 60, Forecast 104, Target 100');
     expect(host.querySelector('[tabindex], [style]')).toBeNull();
     expect(host.querySelector('[role="progressbar"]')).toBeNull();
     for (const drawing of Array.from(host.querySelectorAll('.lc-target-bar__track, .lc-target-bar__marks'))) {
@@ -50,7 +50,7 @@ describe('TargetBarComponent (3.65)', () => {
   it('a target alone draws only the tick; no target draws neither tick nor line', () => {
     const target = render({ target: 100 });
     expect(target.one('tick')).not.toBeNull();
-    expect(target.name()).toBe('target 100');
+    expect(target.name()).toBe('Target 100');
     const none = render({ value: 60, forecast: 104 });
     expect(none.one('tick')).toBeNull();
     expect(none.one('foot')).toBeNull();
@@ -59,7 +59,7 @@ describe('TargetBarComponent (3.65)', () => {
   it('forecast not above the value: the solid part only, both numbers in the name', () => {
     const { one, name } = render({ value: 60, forecast: 50, target: 80 });
     expect(one('forecast')).toBeNull();
-    expect(name()).toBe('Actual 60, forecast 50, target 80');
+    expect(name()).toBe('Actual 60, Forecast 50, Target 80');
   });
 
   it('a value past the target gets the line without a forecast too', () => {
@@ -92,17 +92,17 @@ describe('TargetBarComponent (3.65)', () => {
     const { at, name } = render({ value: 0, forecast: 0, target: 0 });
     expect(at('value', 'width')).toEqual(['0%']);
     expect(at('tick', 'x')).toEqual(['0%']);
-    expect(name()).toBe('Actual 0, forecast 0, target 0');
+    expect(name()).toBe('Actual 0, Forecast 0, Target 0');
   });
 
   it('a negative value is drawn as 0 and stays in the name', () => {
     const { at, name } = render({ value: -5, target: 10 });
     expect(at('value', 'width')).toEqual(['0%']);
-    expect(name()).toBe('Actual -5, target 10');
+    expect(name()).toBe('Actual -5, Target 10');
   });
 
   it('NaN and Infinity count as missing; without any number the name is emptyMessage', () => {
-    expect(render({ value: NaN, forecast: Infinity, target: 10 }).name()).toBe('target 10');
+    expect(render({ value: NaN, forecast: Infinity, target: 10 }).name()).toBe('Target 10');
     const empty = render({ value: NaN });
     expect(empty.name()).toBe('No data');
     expect(empty.at('value', 'width')).toEqual(['0%']);

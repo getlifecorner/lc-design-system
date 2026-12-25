@@ -55,7 +55,7 @@ const SNAPSHOT_STEPS: readonly { tone: NextStepCardTone; icon: string; title: st
   template: `
     <div lang="de">
       <lc-next-step-card
-        titleTag="h2"
+        [headingLevel]="2"
         [announce]="true"
         [tone]="current().tone"
         [icon]="current().icon"
@@ -89,7 +89,7 @@ import { NextStepCardComponent } from '@lifecorner/angular-ui-kit/next-step-card
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: \`
     <lc-next-step-card
-      titleTag="h2"
+      [headingLevel]="2"
       [announce]="true"
       [tone]="frozen() ? 'success' : 'warning'"
       [title]="frozen() ? 'Projektstand eingefroren' : 'Projektstand einfrieren'"
@@ -130,12 +130,12 @@ const meta: Meta<NextStepCardComponent> = {
         'Since 3.3: `default` (a white card with a hairline and a filled icon tile in the tone) or `soft` (a tint of the tone, no line around it, a white icon tile).',
       table: { defaultValue: { summary: 'default' } },
     },
-    titleTag: {
+    headingLevel: {
       control: 'select',
-      options: ['div', 'h2', 'h3'],
+      options: [undefined, 2, 3, 4, 5, 6],
       description:
-        'Since 3.3: element of the title: `div`, `h2` or `h3`. Use a heading when the page has sections, so heading navigation reaches the most important item. Semantics only, the look stays the same.',
-      table: { defaultValue: { summary: 'div' } },
+        'Renders the title as `h2`–`h6` (since 4.0). Use a heading when the page has sections, so heading navigation reaches the most important item. Semantics only, the look stays the same. Unset, the title is a `div`.',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     actionsLayout: {
       control: 'select',
@@ -219,7 +219,7 @@ The one place of a page that says where something stands and what comes next.
   text and line up with it. The card follows its own width, not the window's, so it works in a side column and in a
   dialog. It takes the full width of its parent.
 - **\`variant="soft"\` (since 3.3):** the same card on a tint of its tone, without a line around it;
-  \`actionsLayout="stacked"\` for several actions of equal width; \`titleTag\` for a heading; \`actionSize\` and
+  \`actionsLayout="stacked"\` for several actions of equal width; \`headingLevel\` for a heading; \`actionSize\` and
   \`linkTarget\` for the built-in actions
 - **\`actionsStyle="equal"\` (since 3.16):** a question with two answers of the same weight:
   both built-in buttons \`outline\` in the primary tone at \`actionSize\` (use \`lg\`), the primary first.
@@ -383,14 +383,14 @@ export const Soft: Story = {
     icon: 'plus',
     title: 'Invite someone from your team',
     message: 'One person can use the link for 7 days.',
-    titleTag: 'h2',
+    headingLevel: 2,
   },
   render: (args) => ({
     props: args,
     template: `
       <lc-next-step-card
         [variant]="variant" [tone]="tone" [icon]="icon" [title]="title"
-        [message]="message" [titleTag]="titleTag" [announce]="true"
+        [message]="message" [headingLevel]="headingLevel" [announce]="true"
       >
         <lc-button slot="actions" variant="primary" size="lg" [fullWidth]="true">Invite</lc-button>
       </lc-next-step-card>
@@ -496,7 +496,7 @@ const textSizeArgType = {
 /** One language block: a soft card for an overview page and a default card with two actions. */
 const largeTextCards = (lang = 'en', soft = '', softMessage = '', title = '', message = '', primary = '', secondary = '') => `
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
-    <lc-next-step-card variant="soft" tone="neutral" icon="check" titleTag="h2" actionSize="lg"
+    <lc-next-step-card variant="soft" tone="neutral" icon="check" [headingLevel]="2" actionSize="lg"
       title="${soft}" message="${softMessage}" />
     <lc-next-step-card tone="warning" icon="clock" title="${title}" message="${message}"
       primaryLabel="${primary}" secondaryLabel="${secondary}" />
@@ -517,7 +517,7 @@ export const LargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          'Since 3.11: a soft card for an overview page (`variant="soft"`, `titleTag="h2"`, no actions) and a default card with two actions, each as wide as the viewport minus 48 px, with the root text at 200 %. Below 30rem of card width the card is a wrapping row: the title shares the first line with the icon while its longest word fits there, and otherwise moves below the icon and takes the full width, so "Nichts zu tun" never breaks inside "Nichts". Where the title fits, the card looks exactly as before. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.11: a soft card for an overview page (`variant="soft"`, `[headingLevel]="2"`, no actions) and a default card with two actions, each as wide as the viewport minus 48 px, with the root text at 200 %. Below 30rem of card width the card is a wrapping row: the title shares the first line with the icon while its longest word fits there, and otherwise moves below the icon and takes the full width, so "Nichts zu tun" never breaks inside "Nichts". Where the title fits, the card looks exactly as before. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -577,11 +577,11 @@ export const EqualAnswersStacked: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <lc-next-step-card lang="de" variant="soft" tone="primary" icon="shield-lock" titleTag="h2"
+        <lc-next-step-card lang="de" variant="soft" tone="primary" icon="shield-lock" [headingLevel]="2"
           title="Projektbuchungen freigeben?" message="Andere Mitglieder im Projektraum sehen sie dann in der Übersicht."
           actionsStyle="equal" actionsLayout="stacked" actionSize="lg"
           primaryLabel="Ja, freigeben" secondaryLabel="Nein, nicht freigeben" />
-        <lc-next-step-card lang="en" variant="soft" tone="primary" icon="shield-lock" titleTag="h2"
+        <lc-next-step-card lang="en" variant="soft" tone="primary" icon="shield-lock" [headingLevel]="2"
           title="Share project bookings?" message="Other members of your workspace then see them in the overview."
           actionsStyle="equal" actionsLayout="stacked" actionSize="lg"
           primaryLabel="Yes, share" secondaryLabel="No, don't share" />
@@ -647,7 +647,7 @@ export const FocusAfterAction: Story = {
 /** One language of an early-access sign-up: a card with a field and its action, in the page container. */
 const joinCard = (lang: 'de' | 'en', title: string, message: string, label: string, action: string) => `
   <lc-container lang="${lang}" size="sm">
-    <lc-next-step-card variant="default" tone="primary" icon="mail" titleTag="h2" [announce]="false"
+    <lc-next-step-card variant="default" tone="primary" icon="mail" [headingLevel]="2" [announce]="false"
       title="${title}" message="${message}">
       <lc-input slot="body" type="email" size="lg" label="${label}" autocomplete="email" />
       <lc-button slot="actions" size="lg">${action}</lc-button>
@@ -761,7 +761,7 @@ export const RowLayout: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         ${rowBoxes(
-          `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" titleTag="h2"
+          `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" [headingLevel]="2"
             title="Check 3 delivery notes" message="They arrived yesterday from two suppliers."
             primaryLabel="Check now" actionSize="lg" />`,
           [992, 720, 560],
@@ -791,7 +791,7 @@ export const RowLayoutTonesDe: Story = {
         )
           .map(
             ([tone, icon, title, message, label]) =>
-              `<lc-next-step-card layout="row" variant="soft" tone="${tone}" icon="${icon}" titleTag="h2"
+              `<lc-next-step-card layout="row" variant="soft" tone="${tone}" icon="${icon}" [headingLevel]="2"
                 title="${title}" message="${message}" primaryLabel="${label}" actionSize="lg" />`,
           )
           .join('\n')}
@@ -810,7 +810,7 @@ export const RowLayoutEqualDe: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 1rem;">
         ${rowBoxes(
-          `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="shield-lock" titleTag="h2"
+          `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="shield-lock" [headingLevel]="2"
             title="Projektbuchungen freigeben?" message="Andere Mitglieder im Projektraum sehen sie dann in der Übersicht."
             actionsStyle="equal" actionSize="lg" primaryLabel="Ja, freigeben" secondaryLabel="Nein, nicht freigeben" />`,
           [992, 720, 560],
@@ -830,13 +830,13 @@ export const RowLayoutLongMessageDe: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 1rem;">
         ${rowBoxes(
-          `<lc-next-step-card layout="row" variant="soft" tone="warning" icon="exclamation-triangle" titleTag="h2"
+          `<lc-next-step-card layout="row" variant="soft" tone="warning" icon="exclamation-triangle" [headingLevel]="2"
             title="Freigabe der Schlussrechnung"
             message="Die Schlussrechnung liegt seit zehn Tagen zur Freigabe bereit. Prüfe zuerst die Stundenzettel der letzten beiden Wochen, danach kannst du sie freigeben."
             primaryLabel="Stundenzettel prüfen" actionSize="lg" />`,
         )}
         <div style="max-width: 992px;">
-          <lc-next-step-card layout="row" variant="soft" tone="primary" icon="arrow-up-tray" titleTag="h2"
+          <lc-next-step-card layout="row" variant="soft" tone="primary" icon="arrow-up-tray" [headingLevel]="2"
             title="Lieferscheine importieren" message="3 von 5 Lieferscheinen sind fertig gelesen."
             primaryLabel="Import abschließen" actionSize="lg">
             <div slot="blockers"><span>Zwei Lieferscheine sind nicht lesbar.</span></div>
@@ -845,5 +845,28 @@ export const RowLayoutLongMessageDe: Story = {
         </div>
       </div>
     `,
+  }),
+};
+
+/** The title at heading levels 2 to 6: the same look at each level, only the outline differs. */
+export const HeadingLevels: Story = {
+  name: 'Heading levels (since 4.0)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Each card titles itself at another level (`[headingLevel]="2"` to `"6"`). The look is the same at every level; only the heading in the outline changes. Unset, the title is a `div`.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: 12px; max-width: 480px;">
+        <lc-next-step-card variant="soft" tone="neutral" icon="check" title="Level 2" message="Sections of the page" [headingLevel]="2" />
+        <lc-next-step-card variant="soft" tone="neutral" icon="check" title="Level 3" message="Sections of the page" [headingLevel]="3" />
+        <lc-next-step-card variant="soft" tone="neutral" icon="check" title="Level 4" message="Sections of the page" [headingLevel]="4" />
+        <lc-next-step-card variant="soft" tone="neutral" icon="check" title="Level 5" message="Sections of the page" [headingLevel]="5" />
+        <lc-next-step-card variant="soft" tone="neutral" icon="check" title="Level 6" message="Sections of the page" [headingLevel]="6" />
+      </div>`,
   }),
 };

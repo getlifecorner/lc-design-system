@@ -248,15 +248,18 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   readonly disabled = input<boolean>(false);
 
   /**
-   * Whether the datepicker is in error state
+   * Error text below the field, in place of the helper text (since 4.0). It marks the
+   * field invalid (error border, `aria-invalid="true"`). For the state without a text
+   * use `invalid`. A set `error` wins over the message of a bound form.
+   * @default undefined
    */
-  readonly error = input<boolean>(false);
+  readonly error = input<string>();
 
   /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it. A
-   * set `errorMessage` wins.
+   * set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -292,16 +295,10 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   readonly placeholder = input<string>('Select a date');
 
   /**
-   * Helper text displayed below the datepicker
+   * Helper text displayed below the datepicker; an error text replaces it.
+   * @default undefined
    */
-  readonly helperText = input<string>('');
-
-  /**
-   * Error message displayed when `error` is true or, since 4.0, when the bound
-   * form reports an error (then in place of the form's own message)
-   * @default ''
-   */
-  readonly errorMessage = input<string>('');
+  readonly helperText = input<string>();
 
   /**
    * ARIA label for accessibility. Ignored while `label` is set.
@@ -383,8 +380,8 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
 
   /**
    * Pick a day (`'day'`) or a month (`'month'`, since 3.29). Month: a 12-month
-   * grid with year navigation; `dateChange` and the forms value are the 1st of
-   * the month (local midnight, as day mode); `format` should be a month format
+   * grid with year navigation; the value is the 1st of the month (local
+   * midnight, as day mode); `format` should be a month format
    * (`'YYYY-MM'`; a `DD` token shows `01`), and typing „2026-07“ commits like a
    * day. `minDate`/`maxDate` keep a month selectable when any of its days is in
    * range; a `disabledDates` entry disables its whole month; `disableWeekends`
@@ -422,12 +419,6 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   readonly currentMonthLabel = input('This month');
 
   /**
-   * Emitted when the user changes the date, like `valueChange`. Silent in the
-   * string value mode (`valueType="string"`, `mode="time"`).
-   */
-  readonly dateChange = output<Date | null>();
-
-  /**
    * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
    * the control as touched.
    */
@@ -455,9 +446,9 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   readonly mode = input<M>('date' as M);
 
   /**
-   * Since 3.48: `'string'`: `value` and `stringValueChange` are ISO 8601
-   * local text without a zone (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), no
-   * `Date`; `dateChange` does not emit, and the field validates:
+   * Since 3.48: `'string'`: the value is ISO 8601 local text without a zone
+   * (`YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`), no `Date`, and the field
+   * validates:
    * `lcDatepickerParse` (text that is not a complete valid value, kept in the
    * field), `lcDatepickerMin` / `lcDatepickerMax` (out of `minDate` / `maxDate`
    * / `minTime` / `maxTime`), `lcDatepickerIncomplete` (datetime with one
@@ -520,21 +511,14 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
    */
   readonly clearTimeAriaLabel = input('Clear time');
 
-  /**
-   * Since 3.48: every model change in the string value mode
-   * (`valueType="string"` or `mode="time"`), like `valueChange`: the ISO text,
-   * or `null`.
-   */
-  readonly stringValueChange = output<string | null>();
-
   /** The error the bound form reports, once the user has been in the field. */
   private readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
-  /** `error`, or an error of the form: the error border and `aria-invalid`. */
-  protected readonly hasError = computed(() => this.error() || this.formError().shown);
+  /** `error` or `invalid`, or an error of the form: the error border and `aria-invalid`. */
+  protected readonly hasError = computed(() => !!this.error() || this.formError().shown);
 
-  /** The message below the field: `errorMessage`, else the one of the form. */
-  protected readonly shownError = computed(() => (this.hasError() ? this.errorMessage() || this.formError().message : ''));
+  /** The message below the field: `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
 
   // Internal state
   private readonly validator = inject(DatepickerValidator, { self: true });
@@ -1256,21 +1240,16 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   // -- Value, entry and errors
 
   /**
-   * Takes over what the user entered: the fields show it, `value` gets what they
-   * make, and a change is reported once.
+   * Takes over what the user entered: the fields show it, and `value` gets what
+   * they make and reports a change once.
    */
   private enter(change: Partial<DatepickerEntry>): void {
     const { badDate, badTime } = this.entry();
     const entry: DatepickerEntry = { date: this.selectedDate(), time: this.selectedTime(), badDate, badTime, ...change };
-    const before = this.value();
     this.entering = entry;
     this.entry.set(entry);
     this.entering = null;
     this.revalidate();
-    if (this.value() === before) return;
-    const value = this.valueOf(entry);
-    if (this.stringMode()) this.stringValueChange.emit(value as string | null);
-    else this.dateChange.emit(value as Date | null);
   }
 
   /** The value an entry makes: `null` while a part is missing. */

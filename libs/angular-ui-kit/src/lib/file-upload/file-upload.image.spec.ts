@@ -9,6 +9,7 @@ import {
   type FileUploadFile,
   type FileUploadImageBackground,
   type FileUploadRejection,
+  type FileUploadRejectionLabels,
   type FileUploadVariant,
 } from './file-upload.component';
 import { audit, computedName, installFakeCanvas, violations } from '../../testing/axe-jsdom';
@@ -38,7 +39,7 @@ const LOGO = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewB
       [disabled]="disabled()"
       [locale]="locale()"
       [maxSizeLabel]="maxSizeLabel()"
-      [sizeRejectedLabel]="sizeRejectedLabel()"
+      [rejectionLabels]="rejectionLabels()"
       (filesSelect)="selected.push($event)"
       (fileReject)="rejected.push($event)"
       (imageRemove)="onRemoved()"
@@ -57,7 +58,7 @@ class HostComponent {
   readonly disabled = signal(false);
   readonly locale = signal('');
   readonly maxSizeLabel = signal('Max:');
-  readonly sizeRejectedLabel = signal('This file is too large.');
+  readonly rejectionLabels = signal<Partial<FileUploadRejectionLabels>>({});
   readonly selected: FileUploadFile[][] = [];
   readonly rejected: FileUploadRejection[] = [];
   removed = 0;
@@ -180,8 +181,6 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
         ['replaceImageLabel', "'Replace image'"],
         ['removeImageLabel', "'Remove image'"],
         ['emptyImageLabel', "'No image'"],
-        ['typeRejectedLabel', "'This file type is not accepted.'"],
-        ['sizeRejectedLabel', "'This file is too large.'"],
       ]) {
         expect([name, new RegExp(`@default ${value.replace(/[.*()]/g, '\\$&')}\\s*\\n\\s*\\*/\\s*\\n\\s*readonly ${name} = input`).test(source)]).toEqual([name, true]);
       }
@@ -253,7 +252,7 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
       expect(alert().textContent).toBe('This file type is not accepted.');
       host.locale.set('de-DE');
       host.maxSizeLabel.set('Höchstens:');
-      host.sizeRejectedLabel.set('Diese Datei ist zu groß.');
+      host.rejectionLabels.set({ size: 'Diese Datei ist zu groß.' });
       update();
       drop(fileOf('gross.png', 204800, 'image/png'));
       expect(alert().textContent).toBe('Diese Datei ist zu groß. Höchstens: 85,0 KB');
@@ -358,7 +357,7 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
         replaceImageLabel: 'Bild ersetzen',
         removeImageLabel: 'Bild entfernen',
         emptyImageLabel: 'Kein Bild',
-        typeRejectedLabel: 'Dieser Dateityp wird nicht akzeptiert.',
+        rejectionLabels: { type: 'Dieser Dateityp wird nicht akzeptiert.' },
       })) {
         component.componentRef.setInput(k, v);
       }

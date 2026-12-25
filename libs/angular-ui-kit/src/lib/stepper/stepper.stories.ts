@@ -16,7 +16,7 @@ Use it for onboarding flows, checkout, wizards, and form sequences.
 - Step labels with optional descriptions
 - Active step highlighting
 - Optional steps indicator
-- Completed/active/upcoming states
+- Complete/current/pending states
         `,
       },
     },
@@ -37,6 +37,12 @@ Use it for onboarding flows, checkout, wizards, and form sequences.
       control: 'number',
       description: 'Zero-based index of the current step',
       table: { defaultValue: { summary: '0' } },
+    },
+    linear: {
+      control: 'boolean',
+      description:
+        'Whether the user can reach only the complete steps and the current one. With `false`, every step can be clicked, including later ones.',
+      table: { defaultValue: { summary: 'true' } },
     },
     progressLabel: {
       control: 'text',

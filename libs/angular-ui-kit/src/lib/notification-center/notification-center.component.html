@@ -80,9 +80,9 @@
               <div class="lc-nc__item-body">
                 <div class="lc-nc__item-header">
                   <button type="button" class="lc-nc__item-title" [attr.aria-describedby]="n.read ? null : unreadId">{{ n.title }}</button>
-                  @if (showPriority() && n.priority && n.priority !== 'normal') {
+                  @if (showPriority() && n.priority && n.priority !== 'medium') {
                     <span [class]="'lc-nc__item-priority lc-nc__item-priority--' + n.priority">
-                      {{ getPriorityLabel(n.priority) }}
+                      {{ priorityLabels()[n.priority] }}
                     </span>
                   }
                 </div>

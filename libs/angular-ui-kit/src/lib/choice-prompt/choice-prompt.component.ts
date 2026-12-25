@@ -32,7 +32,8 @@ export interface ChoicePromptSecondaryAction {
 
 /** Payload of the `(decided)` output — exactly one of the two fields is set. */
 export interface ChoicePromptDecision {
-  optionId?: string;
+  /** The `value` of the chosen option (since 4.0). */
+  value?: string;
   customText?: string;
 }
 
@@ -53,13 +54,13 @@ export type ChoicePromptSize = 'sm' | 'md';
  * - `disabled` requires a `disabledReason` (tooltip); missing reason logs a
  *   dev warning
  * - Subordinate exits via `secondaryActions`
- * - `role="group"` labelled via `promptLabel` (the question itself lives in
+ * - `role="group"` labelled via `ariaLabel` (the question itself lives in
  *   the surrounding layout)
  *
  * @example
  * ```html
  * <lc-choice-prompt
- *   promptLabel="How should the conflict be resolved?"
+ *   ariaLabel="How should the conflict be resolved?"
  *   [options]="[
  *     { value: 'a', label: 'Keep version A', recommended: true },
  *     { value: 'b', label: 'Keep both' },
@@ -141,7 +142,7 @@ export class ChoicePromptComponent {
    * Accessible name of the group — the question shown in the surroundings.
    * @default ''
    */
-  promptLabel = input<string>('');
+  ariaLabel = input<string>('');
 
   /**
    * Label of the recommendation badge.
@@ -224,7 +225,7 @@ export class ChoicePromptComponent {
     if (this.locked()) return;
     this.pendingOptionId.set(option.value);
     this.pendingCustom.set(false);
-    this.decided.emit({ optionId: option.value });
+    this.decided.emit({ value: option.value });
   }
 
   protected openCustom(): void {

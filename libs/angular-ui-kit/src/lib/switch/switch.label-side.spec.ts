@@ -8,7 +8,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 
 /**
  * 3.60 (AC-6, D-4 … D-4c):
- * `labelPosition="right"` draws the label at the track's inline end (the
+ * `labelPosition="end"` draws the label at the track's inline end (the
  * 3.59 `row-reverse` put it on the left), the checked thumb travels toward the
  * inline end in RTL, and forced colours draw the track and thumb in system
  * colours (before: both Canvas, 1.00:1).
@@ -20,7 +20,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
   template: `<lc-switch label="Benachrichtigungen per E-Mail" [helperText]="help()" [labelPosition]="position()" />`,
 })
 class Host {
-  readonly position = signal<'left' | 'right'>('right');
+  readonly position = signal<'start' | 'end'>('end');
   readonly help = signal('');
 }
 
@@ -36,15 +36,14 @@ describe('lc-switch label side (3.60)', () => {
   it('documents the side and its default for the MCP (review r1 F-2)', () => {
     const src = readFileSync(resolve(__dirname, 'switch.component.ts'), 'utf8');
     const doc = src.slice(src.lastIndexOf('/**', src.indexOf('readonly labelPosition')), src.indexOf('readonly labelPosition'));
-    expect(doc).toContain("@default 'right'");
-    expect(doc.replace(/\s*\*\s*/g, ' ')).toContain("'right'` after the track (inline end), `'left'` before it (inline start); RTL mirrors.");
+    expect(doc).toContain("@default 'end'");
+    expect(doc.replace(/\s*\*\s*/g, ' ')).toContain("`'end'` after the track (inline end), `'start'` before it (inline start); RTL mirrors both.");
   });
 
   it('no rule reverses the row or packs it at the end (D-4)', () => {
     expect(flat).not.toContain('row-reverse');
     expect(flat).not.toContain('flex-end');
-    expect(rule('.lc-switch-wrapper.lc-switch-wrapper--label-right')).toBe('flex-direction: row;');
-    expect(rule('.lc-switch-wrapper.lc-switch-wrapper--label-left')).toBe('flex-direction: row;');
+    expect(rule('.lc-switch-wrapper')).toContain('flex-direction: row;');
   });
 
   it('in a full-width row the text takes what the switch leaves (4.0)', () => {
@@ -57,7 +56,7 @@ describe('lc-switch label side (3.60)', () => {
   it.each([
     ['with help text', 'Nur wichtige Hinweise'],
     ['without help text', ''],
-  ])('DOM order is the side, %s: right = button then text, left = text then button', (_k, help) => {
+  ])('DOM order is the side, %s: end = button then text, start = text then button', (_k, help) => {
     TestBed.configureTestingModule({ imports: [Host] });
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.help.set(help);
@@ -67,7 +66,7 @@ describe('lc-switch label side (3.60)', () => {
       );
     fixture.detectChanges();
     expect(order()).toEqual(['button', 'text']);
-    fixture.componentInstance.position.set('left');
+    fixture.componentInstance.position.set('start');
     fixture.detectChanges();
     expect(order()).toEqual(['text', 'button']);
   });
@@ -77,7 +76,7 @@ describe('lc-switch label side (3.60)', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     document.body.appendChild(fixture.nativeElement);
-    for (const position of ['right', 'left'] as const) {
+    for (const position of ['end', 'start'] as const) {
       fixture.componentInstance.position.set(position);
       fixture.detectChanges();
       const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;

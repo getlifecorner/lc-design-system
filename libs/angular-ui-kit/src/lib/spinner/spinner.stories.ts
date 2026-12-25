@@ -9,7 +9,7 @@ const meta: Meta<SpinnerComponent> = {
       description: {
         component: `
 The Spinner component indicates loading or processing states.
-Use it for async operations, page loads, and data fetching.
+Use it for a wait without a known shape or length: an async action or a request whose result is not yet known. For a page or block whose shape is known, use \`lc-skeleton\`.
 
 **Key Features:**
 - 4 sizes (sm, md, lg, and since 3.42 the inline \`xs\` for rows, tabs and button-sized slots)

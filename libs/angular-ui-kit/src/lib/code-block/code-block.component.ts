@@ -202,15 +202,6 @@ function highlightLines(code: string, language: string): CodeLine[] {
   return lines.map(line => (line.length ? line : EMPTY_LINE));
 }
 
-@Component({
-  selector: 'lc-code-block',
-  standalone: true,
-  imports: [IconComponent],
-  viewProviders: [ɵprovideKitIcons([ICON_CHECK, ICON_CLIPBOARD])],
-  templateUrl: './code-block.component.html',
-  styleUrls: ['./code-block.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Code block component for displaying syntax-highlighted source code.
  *
@@ -228,6 +219,15 @@ function highlightLines(code: string, language: string): CodeLine[] {
  * <lc-code-block [code]="source" language="typescript" [showLineNumbers]="true" />
  * ```
  */
+@Component({
+  selector: 'lc-code-block',
+  standalone: true,
+  imports: [IconComponent],
+  viewProviders: [ɵprovideKitIcons([ICON_CHECK, ICON_CLIPBOARD])],
+  templateUrl: './code-block.component.html',
+  styleUrls: ['./code-block.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class CodeBlockComponent {
   /** Code content to display */
   code = input.required<string>();

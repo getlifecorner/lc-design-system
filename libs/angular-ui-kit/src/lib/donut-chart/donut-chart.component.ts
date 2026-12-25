@@ -18,13 +18,6 @@ export type DonutChartSize = 'sm' | 'md' | 'lg';
 /** Where the legend sits (since 3.53): `center` (default) or `start`. */
 export type DonutChartLegendAlign = 'center' | 'start';
 
-@Component({
-  selector: 'lc-donut-chart',
-  standalone: true,
-  templateUrl: './donut-chart.component.html',
-  styleUrls: ['./donut-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Donut chart component for proportional data with center content.
  *
@@ -41,6 +34,13 @@ export type DonutChartLegendAlign = 'center' | 'start';
  * <lc-donut-chart [segments]="data" centerLabel="Total" centerValue="100" />
  * ```
  */
+@Component({
+  selector: 'lc-donut-chart',
+  standalone: true,
+  templateUrl: './donut-chart.component.html',
+  styleUrls: ['./donut-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class DonutChartComponent {
   /** Segments to render. */
   segments = input.required<DonutSegment[]>();

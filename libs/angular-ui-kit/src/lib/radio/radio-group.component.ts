@@ -41,16 +41,19 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
   /** The `name` of every radio in the group. Unset = a generated one. */
   readonly name = input<string>('');
 
-  /** Help for the whole group, below the legend. */
-  readonly helperText = input<string>('');
+  /**
+   * Help for the whole group, below the legend. An error text replaces it (since 4.0).
+   * @default undefined
+   */
+  readonly helperText = input<string>();
 
   /**
    * One error for the whole group, below the options (since 3.45, as
    * `lc-checkbox-group`; before, below the help text); marks every radio
-   * invalid.
-   * @default ''
+   * invalid. It replaces the helper text (since 4.0).
+   * @default undefined
    */
-  readonly error = input<string>('');
+  readonly error = input<string>();
 
   /** Every radio is `required`. */
   readonly required = input<boolean>(false);
@@ -121,6 +124,9 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
   /** The one message of the group: the own `error`, else the one of the form. */
   protected readonly shownError = computed(() => this.error() || this.formError().message);
 
+  /** The help text, unless an error text replaces it (since 4.0). */
+  protected readonly showsHelper = computed(() => !!this.helperText() && !this.shownError());
+
   readonly groupName = computed(() => this.name() || this.groupId);
   readonly selectedValue = computed(() => this.value() ?? '');
   readonly groupDisabled = computed(() => this.disabled());
@@ -129,7 +135,7 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
 
   protected readonly describedBy = computed(() => {
     const ids: string[] = [];
-    if (this.helperText()) ids.push(this.helpId);
+    if (this.showsHelper()) ids.push(this.helpId);
     if (this.shownError()) ids.push(this.errorId);
     return ids.length ? ids.join(' ') : null;
   });

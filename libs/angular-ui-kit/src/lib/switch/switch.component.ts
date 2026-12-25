@@ -127,16 +127,15 @@ export class SwitchComponent implements FormCheckboxControl {
   readonly label = input<string>('');
 
   /**
-   * Side of the label: `'right'` after the track (inline end), `'left'` before
-   * it (inline start); RTL mirrors. Since 3.60: `'right'` draws the label on
-   * the right (3.59 drew it on the left; `'left'` keeps that look).
-   * @default 'right'
+   * Side of the label: `'end'` after the track (inline end), `'start'` before it
+   * (inline start); RTL mirrors both.
+   * @default 'end'
    */
-  readonly labelPosition = input<'left' | 'right'>('right');
+  readonly labelPosition = input<'start' | 'end'>('end');
 
   /**
    * The row takes the width of its box, and the text takes what the switch leaves
-   * (since 4.0). With `labelPosition="left"` the switches of a settings list stand
+   * (since 4.0). With `labelPosition="start"` the switches of a settings list stand
    * below each other at the end of their rows. A tap anywhere on the row toggles.
    * @default false
    */
@@ -153,9 +152,9 @@ export class SwitchComponent implements FormCheckboxControl {
    * (read after the name and state). Wraps; 14 px secondary text. A tap on it
    * toggles the switch like the label. Empty renders no element and no
    * `aria-describedby` (since 3.15).
-   * @default ''
+   * @default undefined
    */
-  readonly helperText = input<string>('');
+  readonly helperText = input<string>();
 
   /**
    * Ids of elements outside the switch that describe it (space-separated), for

@@ -79,7 +79,7 @@ function look(field: Field, variant: Variant, state: State, css = compiled(field
   const { component, element } = FIELDS[field];
   const fixture = TestBed.createComponent(component);
   fixture.componentRef.setInput('variant', variant);
-  fixture.componentRef.setInput('error', state.startsWith('error'));
+  fixture.componentRef.setInput('error', state.startsWith('error') ? 'Required' : undefined);
   fixture.componentRef.setInput('disabled', state.startsWith('disabled'));
   if (FIELDS[field].readonly) fixture.componentRef.setInput('readonly', state.startsWith('readonly'));
   fixture.detectChanges();

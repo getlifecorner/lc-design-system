@@ -28,7 +28,7 @@ Supports validation, help text, and indeterminate state.
   argTypes: {
     errors: {
       control: false,
-      description: 'Since 4.0: the errors of the bound form field, set by `[formField]`. The first message renders below the field; `errorMessage` wins over it',
+      description: 'Since 4.0: the errors of the bound form field, set by `[formField]`. The first message renders below the field; `error` wins over it',
       table: { type: { summary: 'readonly ValidationError[]' }, defaultValue: { summary: '[]' } },
     },
     touched: {
@@ -48,7 +48,17 @@ Supports validation, help text, and indeterminate state.
       table: { defaultValue: { summary: 'md' } },
     },
     label: { control: 'text', description: 'Checkbox label' },
-    helperText: { control: 'text', description: 'Helper text shown below the label' },
+    helperText: {
+      control: 'text',
+      description: 'Helper text shown below the label. Since 4.0 an error text replaces it',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    error: {
+      control: 'text',
+      description:
+        'Since 4.0: error text below the checkbox, in place of the helper text. It marks the box invalid (error border, `aria-invalid="true"`); for the state without a text use `invalid`. A set `error` wins over the message of a bound form',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     checked: { control: 'boolean', description: 'Checked state (two-way bindable via [(checked)])' },
     indeterminate: { control: 'boolean', description: 'Partially-checked state, cleared on the next toggle' },
     disabled: { control: 'boolean', description: 'Disables the checkbox' },
@@ -82,7 +92,7 @@ export const WithError: Story = {
   parameters: {
     docs: { description: { story: 'Error state when the checkbox is required but not checked.' } },
   },
-  args: { label: 'I agree to the privacy policy', error: true, errorMessage: 'You must accept the privacy policy to continue.' },
+  args: { label: 'I agree to the privacy policy', error: 'You must accept the privacy policy to continue.' },
 };
 
 export const Required: Story = {
@@ -166,7 +176,7 @@ export const SizesWithHelpText: Story = {
         <lc-checkbox size="sm" label="Small" helperText="Help text under the label"></lc-checkbox>
         <lc-checkbox size="md" label="Medium" helperText="Help text under the label"></lc-checkbox>
         <lc-checkbox size="lg" label="Large" helperText="Help text under the label"></lc-checkbox>
-        <lc-checkbox size="md" label="Medium with error" [error]="true" errorMessage="This box must be checked."></lc-checkbox>
+        <lc-checkbox size="md" label="Medium with error" error="This box must be checked."></lc-checkbox>
       </div>`,
   }),
 };
@@ -209,7 +219,7 @@ export const ConsentForm: Story = {
       <lc-card title="Create your account" style="max-width: 400px;">
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <lc-input label="Email" type="email" placeholder="you@example.com" [required]="true"></lc-input>
-          <lc-input label="Password" type="password" placeholder="••••••••" [required]="true"></lc-input>
+          <lc-password-input label="Password" placeholder="••••••••" [required]="true"></lc-password-input>
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <lc-checkbox label="I agree to the terms of service" [required]="true"></lc-checkbox>
             <lc-checkbox label="I want to receive product updates" helperText="Optional. You can unsubscribe anytime."></lc-checkbox>

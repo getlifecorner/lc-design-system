@@ -13,7 +13,7 @@ import { NgTemplateOutlet } from '@angular/common';
  * Features:
  * - Semantic variants (h1–h6, body1, body2, caption, overline)
  * - Automatic HTML element mapping per variant
- * - Text alignment options (left, center, right, justify)
+ * - Text alignment options (start, center, end, justify); they follow the reading direction
  * - Color variants (primary, secondary, success, warning, danger, info)
  * - Font weight overrides (regular, medium, semibold, bold)
  * - Text transform (uppercase, lowercase, capitalize)
@@ -63,10 +63,11 @@ export class TypographyComponent {
   >('body1');
 
   /**
-   * Text alignment
-   * @default 'left'
+   * Text alignment: `start` and `end` follow the reading direction (`start` is
+   * the left edge in LTR), `center` and `justify` do not change.
+   * @default 'start'
    */
-  align = input<'left' | 'center' | 'right' | 'justify'>('left');
+  align = input<'start' | 'center' | 'end' | 'justify'>('start');
 
   /**
    * Text color using semantic color tokens

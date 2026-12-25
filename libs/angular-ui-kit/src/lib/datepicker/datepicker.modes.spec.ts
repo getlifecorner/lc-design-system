@@ -32,8 +32,7 @@ import {
         timeAriaLabel="Uhrzeit"
         timeListAriaLabel="Uhrzeit wählen"
         [formControl]="control"
-        (stringValueChange)="strings.push($event)"
-        (dateChange)="dates.push($event)"
+        (valueChange)="values.push($event)"
       />
     </div>
   `,
@@ -46,8 +45,7 @@ class Host {
   readonly minTime = signal('');
   readonly maxTime = signal('');
   readonly control = new FormControl<Date | string | null>(null);
-  readonly strings: (string | null)[] = [];
-  readonly dates: (Date | null)[] = [];
+  readonly values: (Date | string | null)[] = [];
 }
 
 describe('parseDatepickerTime (3.48)', () => {
@@ -123,8 +121,7 @@ describe('lc-datepicker modes (3.48)', () => {
       blur(timeField());
       expect(host.control.value).toBe('09:30');
       expect(timeField().value).toBe('09:30');
-      expect(host.strings).toEqual(['09:30']);
-      expect(host.dates).toEqual([]);
+      expect(host.values).toEqual(['09:30']);
       expect(host.control.valid).toBe(true);
     });
 
@@ -245,8 +242,7 @@ describe('lc-datepicker modes (3.48)', () => {
       expect(host.control.value).toBe('2026-11-18T09:30');
       type(dateField() as HTMLInputElement, '19.11.2026');
       expect(host.control.value).toBe('2026-11-19T09:30');
-      expect(host.strings).toEqual(['2026-11-18T09:30', '2026-11-19T09:30']);
-      expect(host.dates).toEqual([]);
+      expect(host.values).toEqual(['2026-11-18T09:30', '2026-11-19T09:30']);
     });
 
     it('one part only: null and lcDatepickerIncomplete', () => {
@@ -275,8 +271,7 @@ describe('lc-datepicker modes (3.48)', () => {
       type(timeField(), '16');
       blur(timeField());
       expect(host.control.value).toEqual(new Date(2026, 10, 18, 16, 0));
-      expect(host.dates).toEqual([new Date(2026, 10, 18, 16, 0)]);
-      expect(host.strings).toEqual([]);
+      expect(host.values).toEqual([new Date(2026, 10, 18, 16, 0)]);
       expect(host.control.errors).toBeNull();
     });
 
@@ -292,14 +287,13 @@ describe('lc-datepicker modes (3.48)', () => {
       fixture.detectChanges();
     });
 
-    it('reads and emits YYYY-MM-DD, no Date; dateChange is silent', () => {
+    it('reads and emits YYYY-MM-DD, no Date', () => {
       host.control.setValue('2026-11-18');
       fixture.detectChanges();
       expect(dateField()?.value).toBe('18.11.2026');
       type(dateField() as HTMLInputElement, '20.11.2026');
       expect(host.control.value).toBe('2026-11-20');
-      expect(host.strings).toEqual(['2026-11-20']);
-      expect(host.dates).toEqual([]);
+      expect(host.values).toEqual(['2026-11-20']);
     });
 
     it('invalid text on blur: kept, null, lcDatepickerParse', () => {
@@ -319,8 +313,7 @@ describe('lc-datepicker modes (3.48)', () => {
       fixture.detectChanges();
       type(dateField() as HTMLInputElement, '20.11.2026');
       expect(host.control.value).toEqual(new Date(2026, 10, 20));
-      expect(host.dates).toEqual([new Date(2026, 10, 20)]);
-      expect(host.strings).toEqual([]);
+      expect(host.values).toEqual([new Date(2026, 10, 20)]);
       type(dateField() as HTMLInputElement, 'kaputt');
       blur(dateField() as HTMLInputElement);
       expect(host.control.errors).toBeNull();

@@ -23,7 +23,7 @@ import { SelectComponent, type SelectOption, type SelectValue } from './select.c
       [searchable]="searchable()"
       [clearAriaLabel]="clearLabel()"
       [options]="options"
-      (selectionChange)="onChange($event)"
+      (valueChange)="onChange($event)"
       (closed)="events.push('closed')"
     />
     <button type="button" id="elsewhere">Elsewhere</button>
@@ -85,7 +85,7 @@ describe('lc-select — lg clear tap area and focus return (3.37, request 057)',
       expect(document.activeElement).toBe(trigger());
     });
 
-    it('never takes the focus from an element a selectionChange handler focused', () => {
+    it('never takes the focus from an element a valueChange handler focused', () => {
       const elsewhere = el().querySelector<HTMLElement>('#elsewhere') as HTMLElement;
       fixture.componentInstance.focusOnChange = elsewhere;
       open();
@@ -179,7 +179,7 @@ describe('lc-select — lg clear tap area and focus return (3.37, request 057)',
   });
 
   describe('AC-8: events and the press', () => {
-    it('selectionChange, then closed, once each', () => {
+    it('valueChange, then closed, once each', () => {
       open();
       tap(options()[2]);
       expect(fixture.componentInstance.events).toEqual(['change:"usm"', 'closed']);

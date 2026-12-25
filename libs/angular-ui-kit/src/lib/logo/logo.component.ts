@@ -90,7 +90,7 @@ const LOCKUP_SIZE = { width: 485, height: 100 } as const;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LogoComponent {
-    /**
+  /**
    * `full`: the lockup; `emblem`: the emblem alone.
    * @default 'full'
    */
@@ -111,43 +111,43 @@ export class LogoComponent {
    */
   readonly size = input<'xs' | 'sm' | 'md' | 'lg' | 'xl'>('md');
 
-    /**
+  /**
    * Alt text. Set your brand name when you pass your own sources.
    * @default 'LifeCorner'
    */
   readonly alt = input('LifeCorner');
 
-    /**
+  /**
    * Renders the logo as a link-like target for navigation (the host handles the click).
    * @default false
    */
   readonly clickable = input(false);
 
-    /**
+  /**
    * `auto` follows the page theme; `light` and `dark` force one.
    * @default 'auto'
    */
   readonly theme = input<'auto' | 'light' | 'dark'>('auto');
 
-    /**
+  /**
    * Own lockup URL, replaces the built-in lockup; empty uses the built-in one.
    * @default ''
    */
   readonly src = input<string>('');
 
-    /**
+  /**
    * Own emblem URL; empty uses the built-in emblem.
    * @default ''
    */
   readonly emblemSrc = input<string>('');
 
-    /**
+  /**
    * Own lockup URL for the dark theme.
    * @default ''
    */
   readonly darkSrc = input<string>('');
 
-    /**
+  /**
    * Own emblem URL for the dark theme.
    * @default ''
    */

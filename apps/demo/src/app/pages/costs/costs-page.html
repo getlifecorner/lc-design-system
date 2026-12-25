@@ -108,7 +108,7 @@
 
     <section class="invoices" [attr.aria-label]="t().invoices">
       <lc-toolbar [inset]="false" [attr.aria-label]="t().filters">
-        <lc-filter-bar [filters]="filters()" [values]="values()" [selectClearLabel]="kit().select.clear" [searchClearLabel]="kit().search.clear" (valuesChange)="values.set($event)" />
+        <lc-filter-bar [filters]="filters()" [values]="values()" [selectClearAriaLabel]="kit().select.clear" [searchClearAriaLabel]="kit().search.clear" (valuesChange)="values.set($event)" />
         @if (month()) {
           <lc-chip [removable]="true" [removeAriaLabel]="t().clearMonth" (removed)="month.set(0)">{{ monthName() }}</lc-chip>
         }

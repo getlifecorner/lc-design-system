@@ -12,6 +12,11 @@ $tones: success warning danger info pending;
 // Towards red it starts at once: half the chroma of an orange-red is a brown too.
 $calm: 'clamp(0.03, max((h - 98) / 30, (38 - h) / 2), 1)';
 
+// How strong a green or a cyan is, from 0 to 0.07. At the same lightness it is brighter to
+// the eye than any other hue, so between the hues 115 and 255 the lightest part of a band
+// gets darker with it. That keeps text on a band at 4.5:1 for every brand colour.
+$bright: 'clamp(0, c - 0.07, 0.07) * clamp(0, min((h - 115) / 15, (255 - h) / 15), 1)';
+
 // The soft ground and the line of each tone, mixed from the surface below them.
 // Included again wherever the surface or the ink changes (frame, band).
 @mixin tone-grounds($ground: var(--lc-surface)) {
@@ -209,8 +214,8 @@ $calm: 'clamp(0.03, max((h - 98) / 30, (38 - h) / 2), 1)';
 // in it. Its colour is the brand colour or `--lc-band-color`.
 @mixin band {
   --lc-band-1: oklch(from var(--lc-band-color, var(--lc-brand)) 0.32 calc(c * 0.85 * #{$calm}) h);
-  --lc-band-2: oklch(from var(--lc-band-color, var(--lc-brand)) 0.43 calc(c * 1.05 * #{$calm}) h);
-  --lc-band-glow: oklch(from var(--lc-band-color, var(--lc-brand)) 0.465 calc(c * 1.25 * #{$calm}) h);
+  --lc-band-2: oklch(from var(--lc-band-color, var(--lc-brand)) 0.43 calc(min(c * 1.05, 0.25) * #{$calm}) h);
+  --lc-band-glow: oklch(from var(--lc-band-color, var(--lc-brand)) calc(0.465 - 0.7 * #{$bright}) calc(min(c * 1.25, 0.3) * #{$calm}) h);
   --lc-band-tile: rgba(255, 255, 255, 0.09);
 
   // Lighter than on the frame: they also stand on a figure over the glow.

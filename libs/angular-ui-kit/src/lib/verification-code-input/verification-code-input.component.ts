@@ -64,8 +64,19 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
    */
   readonly value = model<string>('');
 
-  /** Group label rendered above the digit inputs */
+  /**
+   * Label above the boxes; it names the group. `''` shows none: name the group
+   * with `ariaLabel` then.
+   * @default 'Verification Code'
+   */
   readonly label = input<string>('Verification Code');
+
+  /**
+   * Accessible name of the group when no visible `label` names it (since 4.0);
+   * a `label` wins.
+   * @default undefined
+   */
+  readonly ariaLabel = input<string>();
 
   /** Number of digits */
   readonly length = input<number>(6);
@@ -87,7 +98,7 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
   readonly gap = input<VerificationCodeInputGap>('default');
 
   /** Error message displayed below the inputs (also sets aria-invalid) */
-  readonly error = input<string | undefined>(undefined);
+  readonly error = input<string>();
 
   /**
    * Marks the code invalid without a message (since 3.42): error borders and
@@ -135,7 +146,7 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
    * Hint text below the inputs. Defaults to "Enter the N-digit code";
    * pass an empty string to hide the hint.
    */
-  readonly helperText = input<string | undefined>(undefined);
+  readonly helperText = input<string>();
 
   /** Focus the first digit input once rendered (opt-in) */
   readonly autofocus = input<boolean>(false);
@@ -185,10 +196,13 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
     return hint === undefined ? `Enter the ${this.length()}-digit code` : hint;
   });
 
+  /** The hint, unless an error text replaces it (since 4.0). */
+  readonly showsHint = computed(() => !!this.hintText() && !this.shownError());
+
   readonly describedBy = computed(() => {
     const ids: string[] = [];
     if (this.shownError()) ids.push(this.errorId);
-    if (this.hintText()) ids.push(this.hintId);
+    if (this.showsHint()) ids.push(this.hintId);
     return ids.length ? ids.join(' ') : null;
   });
 

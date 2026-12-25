@@ -7,22 +7,13 @@ import {
   computed,
   viewChild,
 } from '@angular/core';
+import type { IconTileAccent } from '@lifecorner/angular-ui-kit/icon-tile';
 
 /**
  * Band colour of `lc-hero`. `primary` and `aurora` are computed from the brand colour;
- * `aurora` adds two soft glows. The others are fixed hues.
+ * `aurora` adds two soft glows. The others are fixed hues. A set `accent` wins over it.
  */
-export type HeroColor =
-  | 'primary'
-  | 'secondary'
-  | 'neutral'
-  | 'success'
-  | 'info'
-  | 'warning'
-  | 'accent-orange'
-  | 'accent-purple'
-  | 'accent-violet'
-  | 'aurora';
+export type HeroColor = 'primary' | 'neutral' | 'success' | 'info' | 'warning' | 'aurora';
 
 export type HeroSize = 'sm' | 'md' | 'lg';
 export type HeroVariant = 'default' | 'slim' | 'light';
@@ -77,7 +68,7 @@ let nextHeroId = 0;
  *
  * <lc-hero title="Everything in view" borderRadius="none" contentWidth="lg">
  * <p>Description text</p>
- *   <lc-card hero-media variant="elevated">…</lc-card>
+ *   <lc-card hero-media variant="outlined">…</lc-card>
  * </lc-hero>
  * ```
  */
@@ -88,7 +79,7 @@ let nextHeroId = 0;
   styleUrls: ['./hero.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class]': "'lc-hero--' + color()",
+    '[class]': "'lc-hero--' + color() + (accent() ? ' lc-hero--accent-' + accent() : '')",
     '[class.lc-band]': "variant() !== 'light'",
     '[class.lc-theme-light]': "variant() === 'light'",
     '[class.lc-hero--fill]': 'fill()',
@@ -100,7 +91,6 @@ let nextHeroId = 0;
 export class HeroComponent {
   /**
    * Small label above the title.
-   
    * @default undefined
    */
   label = input<string | undefined>(undefined);
@@ -117,6 +107,17 @@ export class HeroComponent {
    * @default 'primary'
    */
   color = input<HeroColor>('primary');
+
+  /**
+   * The project's area colour of the band, 1 to 6 (since 4.0), as on
+   * `lc-icon-tile`, `lc-tabs` and `lc-bar-list`; 0 is none. The band takes the
+   * area colour and the icons inside it keep their contrast. A set accent wins
+   * over `color`. In a dark band the orange and amber accents (2 and 4) turn into
+   * an anthracite, because a dark orange is a brown; with `variant="light"` they
+   * keep their colour.
+   * @default 0
+   */
+  accent = input<IconTileAccent>(0);
 
   /**
    * Size variant controlling padding and font sizes.

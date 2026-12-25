@@ -1,9 +1,10 @@
-const { COMPONENTS, ENTRIES, EXPORTS, EXPORTS_GONE, OBJECTS, TYPE_VALUES } = require('./api.js');
-const { templateEdits, leavesOf } = require('./templates.js');
+const { COMPONENTS, ENTRIES, EXPORTS, EXPORTS_GONE, OBJECTS, TOKENS, TYPE_VALUES } = require('./api.js');
+const { templateEdits, leavesOf, written } = require('./templates.js');
 
 const KIT = '@lifecorner/angular-ui-kit';
 /** Markup of the kit in a string: the only strings besides `template:` that are read as a template. */
-const MARKUP = /<lc-[a-z]|\blcButton\b|\bhero-surface\b/;
+const MARKUP = /<lc-[a-z]|\blc(?:Button|SortableHead)\b|\bhero-surface\b/;
+const FIELD_ERROR = "`error` is the text of the error now, and `invalid` the flag without one: `errorMessage` is gone";
 
 /**
  * What a TypeScript file says without its types: imports, entry points, inline templates.
@@ -33,9 +34,11 @@ function syntaxEdits(text, { ts, compiler, path, report, follow, templateUrl }) 
     const list = ts.isImportDeclaration(statement) ? statement.importClause?.namedBindings : statement.exportClause;
     const names = list?.elements;
     if (entry === null || !names) {
-      if (entry === null) report({ index: from.getStart(), name: from.text, message: 'this entry point left the kit' });
+      if (entry === null) report({ index: from.getStart(), name: from.text, message: from.text.endsWith('/tokens') ? TOKENS.message : 'this entry point left the kit' });
       continue;
     }
+    const tokens = names.map((specifier) => (specifier.propertyName ?? specifier.name).text).filter((name) => TOKENS.names.test(name));
+    if (tokens.length) report({ index: statement.getStart(), name: tokens.slice(0, 3).join(', ') + (tokens.length > 3 ? ` and ${tokens.length - 3} more` : ''), message: TOKENS.message });
     const drop = [];
     names.forEach((specifier) => {
       const imported = (specifier.propertyName ?? specifier.name).text;
@@ -124,7 +127,7 @@ function isReference(ts, node) {
 function without(text, item, list) {
   const at = list.indexOf(item);
   if (at > 0) return [list[at - 1].end, item.end, ''];
-  return [item.getStart(), list[1] ? list[1].getStart() : item.end, ''];
+  return [item.getStart(), list[1] ? list[1].getStart() : item.end + text.slice(item.end).match(/^(?:\s*,)?/)[0].length, ''];
 }
 
 function skipLine(text, end) {
@@ -150,8 +153,11 @@ function typeEditor(file, { ts, checker, report }) {
     done.add(start);
   };
   const drop = (property, list) => {
-    if (!done.has(property)) edits.push(without(file.text, property, list));
+    if (done.has(property)) return;
     done.add(property);
+    // Behind the last one that went, this one is the first of the list.
+    const index = list.indexOf(property);
+    edits.push(without(file.text, property, list.slice(0, index).every((item) => done.has(item)) ? list.slice(index) : list));
   };
   const story = /\.stories\.[mc]?ts$/.test(file.fileName) ? storyComponent(ts, file) : null;
 
@@ -159,6 +165,7 @@ function typeEditor(file, { ts, checker, report }) {
     if (ts.isObjectLiteralExpression(node)) object(node);
     else if (ts.isStringLiteralLike(node)) text(node);
     else if (ts.isPropertyAccessExpression(node)) read(node);
+    else if (ts.isObjectBindingPattern(node)) destructured(node);
     else if (ts.isCallExpression(node)) setInput(node);
     ts.forEachChild(node, visit);
   };
@@ -166,9 +173,13 @@ function typeEditor(file, { ts, checker, report }) {
   function object(node) {
     const { parent } = node;
     const name = ts.isPropertyAssignment(parent) ? parent.name.getText() : null;
-    const inputs = story && COMPONENTS[story]?.inputs;
-    if (inputs && name === 'args') return void properties(node, inputs, true);
-    if (inputs && name === 'argTypes') return void argTypes(node, inputs);
+    const component = story && COMPONENTS[story];
+    if (component && name === 'args') {
+      properties(node, component.inputs ?? {}, true);
+      if (component.pair) fieldArgs(node);
+      return;
+    }
+    if (component?.inputs && name === 'argTypes') return void argTypes(node, component.inputs);
     for (const part of parts(checker.getContextualType(node) ?? null).concat(mapped(node))) {
       const rules = rulesOf(part);
       if (rules) return void properties(node, rules);
@@ -186,23 +197,45 @@ function typeEditor(file, { ts, checker, report }) {
 
   /** `args: { variant: 'error' }` and the objects of the kit's interfaces. */
   function properties(node, rules, inputs = false) {
-    for (const property of node.properties) {
-      const key = property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) ? property.name.text : null;
-      const rule = key && Object.hasOwn(rules, key) ? rules[key] : null;
+    const list = node.properties.map((property) => {
+      const key = keyOf(property);
+      const value = ts.isPropertyAssignment(property) ? unwrap(ts, property.initializer) : null;
+      return { property, key, rule: key && Object.hasOwn(rules, key) ? rules[key] : null, value, known: value && ts.isStringLiteralLike(value) ? value.text : undefined };
+    });
+    const has = (name, but) => list.find(({ key, rule }) => key !== but && (rule?.to ?? key) === name);
+    // What 3.x ignored beside this one: `color` beside `state`.
+    const beaten = new Set();
+    for (const { key, rule, known } of list) {
+      if (!rule?.wins || !rule.split) continue;
+      for (const name of Object.keys(rule.split[known] ?? {})) beaten.add(has(name, key)?.property);
+    }
+    for (const { property, key, rule, value, known } of list) {
+      if (beaten.has(property)) {
+        drop(property, node.properties);
+        continue;
+      }
       if (!rule) continue;
       const at = { index: property.getStart(), name: key };
-      const value = ts.isPropertyAssignment(property) ? unwrap(ts, property.initializer) : null;
-      const known = value && ts.isStringLiteralLike(value) ? value.text : undefined;
 
       if (rule.gone !== undefined && !(known in (rule.values ?? {}))) {
         drop(property, node.properties);
         if (rule.gone) report({ ...at, message: rule.gone });
+      } else if (rule.once && has(rule.to, key)) {
+        drop(property, node.properties);
+        report({ ...at, message: `and \`${rule.to}\` are one text now` });
+      } else if (rule.tell) {
+        if (known in rule.tell) report({ ...at, message: rule.tell[known] });
+      } else if (rule.flag || rule.into) {
+        const on = value?.kind === ts.SyntaxKind.TrueKeyword;
+        if (rule.flag && on && !has(rule.flag.to, key)) edit(property.getStart(), property.end, `${rule.flag.to}: '${rule.flag.on}'`);
+        else if (rule.flag && value?.kind === ts.SyntaxKind.FalseKeyword) drop(property, node.properties);
+        else report({ ...at, message: `is ${nextNames(rule)} now` });
       } else if (rule.split) {
         if (known === undefined) {
           for (const old of oldValues(value ? leaves(ts, value).map((leaf) => checker.getTypeAtLocation(leaf)) : [], rule.split)) report({ ...at, message: `can be \`${old}\`, which is ${words(rule.split[old])} now` });
         } else if (known in rule.split) {
           const next = Object.entries(rule.split[known]);
-          if (next.length) edit(property.getStart(), property.end, next.map(([name, text]) => `${name}: '${text}'`).join(', '));
+          if (next.length) edit(property.getStart(), property.end, next.map(([name, to]) => `${name}: ${written(to)}`).join(', '));
           else drop(property, node.properties);
         }
       } else {
@@ -223,14 +256,29 @@ function typeEditor(file, { ts, checker, report }) {
     }
   }
 
+  /** `args: { error: true, errorMessage: 'Fill it in' }`: the flag and its text are the text `error` now. */
+  function fieldArgs(node) {
+    const [flag, message] = ['error', 'errorMessage'].map((name) => node.properties.find((property) => keyOf(property) === name));
+    const kind = flag && ts.isPropertyAssignment(flag) ? flag.initializer.kind : null;
+    if (message && kind === ts.SyntaxKind.TrueKeyword) {
+      drop(flag, node.properties);
+      edit(message.name.getStart(), message.name.end, ts.isShorthandPropertyAssignment(message) ? 'error: errorMessage' : 'error');
+    } else if (message) report({ index: message.getStart(), name: 'errorMessage', message: 'is `error` now, set only while there is an error' });
+    else if (kind === ts.SyntaxKind.TrueKeyword || kind === ts.SyntaxKind.FalseKeyword) edit(flag.name.getStart(), flag.name.end, 'invalid');
+  }
+
+  function keyOf(property) {
+    return property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) ? property.name.text : null;
+  }
+
   function argTypes(node, inputs) {
     for (const property of node.properties) {
-      const key = property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) ? property.name.text : null;
+      const key = keyOf(property);
       const rule = key && Object.hasOwn(inputs, key) ? inputs[key] : null;
       if (!rule) continue;
       if (rule.gone !== undefined) drop(property, node.properties);
       else if (rule.to) edit(property.name.getStart(), property.name.end, rule.to);
-      if (rule.split) report({ index: property.getStart(), name: key, message: 'is `tone` and `variant` now; adapt the options' });
+      if (rule.split || rule.flag || rule.into) report({ index: property.getStart(), name: key, message: `is ${nextNames(rule)} now; adapt the options` });
       else if (rule.values) strings(property, (leaf) => { if (leaf.text in rule.values) quote(leaf, rule.values[leaf.text]); });
     }
   }
@@ -272,18 +320,52 @@ function typeEditor(file, { ts, checker, report }) {
     if (next && values.includes(next)) quote(node, next);
   }
 
-  /** `task.color`, `fixture.componentInstance.variant()`. */
+  /** `task.color`, `fixture.componentInstance.variant()`, `dialog.modalClosed.subscribe(…)`. */
   function read(node) {
     const type = checker.getTypeAtLocation(node.expression);
+    const name = node.name.text;
     for (const part of parts(type)) {
-      const rules = rulesOf(part) ?? inputsOf(part);
-      const rule = rules && Object.hasOwn(rules, node.name.text) && !part.getProperty(node.name.text) ? rules[node.name.text] : null;
-      if (rule?.to) {
-        edit(node.name.getStart(), node.name.end, rule.to);
+      const rules = rulesOf(part) ?? membersOf(part);
+      const rule = rules && Object.hasOwn(rules, name) && !part.getProperty(name) ? rules[name] : null;
+      if (!rule) continue;
+      const at = { index: node.name.getStart(), name };
+      if (rule.to && !rule.part) {
+        // The event of a two-way value is no property of its own: the value itself tells its changes.
+        const value = rule.to.replace(/Change$/, '');
+        const model = !part.getProperty(rule.to) && part.getProperty(value) ? value : null;
+        edit(node.name.getStart(), node.name.end, model ?? rule.to);
+        if (model) emitted(node);
         if (rule.values) expected(node, rule.values);
         return;
       }
-      if (rule) report({ index: node.name.getStart(), name: node.name.text, message: rule.gone || (rule.gone === '' ? 'is gone and has no successor' : 'is `tone` and `variant` now') });
+      if (rule.gone !== undefined) report({ ...at, message: rule.gone || 'is gone and has no successor' });
+      else if (rule.part) report({ ...at, message: `is \`${rule.to}\` now, and what it gave is the \`${rule.part}\` of its event` });
+      else if (!rule.note) report({ ...at, message: `is ${nextNames(rule)} now` });
+    }
+  }
+
+  /** `field.value.emit(x)` and `spyOn(field.value, 'emit')`: a two-way value has `set` instead. */
+  function emitted(node) {
+    const { parent } = node;
+    if (ts.isPropertyAccessExpression(parent) && parent.name.text === 'emit') edit(parent.name.getStart(), parent.name.end, 'set');
+    if (!ts.isCallExpression(parent) || parent.arguments[0] !== node) return;
+    const [, method] = parent.arguments;
+    if (method && ts.isStringLiteralLike(method) && method.text === 'emit') quote(method, 'set');
+  }
+
+  /** `const { optionId } = decision` and `({ optionId }) => …`. */
+  function destructured(node) {
+    for (const part of parts(checker.getTypeAtLocation(node))) {
+      const rules = rulesOf(part);
+      if (!rules) continue;
+      for (const element of node.elements) {
+        const name = element.propertyName ?? element.name;
+        const rule = ts.isIdentifier(name) && Object.hasOwn(rules, name.text) && !part.getProperty(name.text) ? rules[name.text] : null;
+        if (!rule) continue;
+        if (rule.to) edit(name.getStart(), name.end, element.propertyName ? rule.to : `${rule.to}: ${name.text}`);
+        else report({ index: name.getStart(), name: name.text, message: rule.gone === undefined ? `is ${nextNames(rule)} now` : rule.gone || 'is gone and has no successor' });
+      }
+      return;
     }
   }
 
@@ -309,15 +391,30 @@ function typeEditor(file, { ts, checker, report }) {
     const [name, value] = node.arguments;
     if (!name || !ts.isStringLiteralLike(name)) return;
     const [component] = checker.getTypeArguments(checker.getTypeAtLocation(node.expression.expression)) ?? [];
-    const rule = component && inputsOf(component)?.[name.text];
-    if (!rule) return;
+    const rules = component && componentOf(component);
     const at = { index: node.getStart(), name: name.text };
+    if (rules?.pair && value && name.text === 'error' && parts(checker.getTypeAtLocation(value)).every((part) => part.flags & ts.TypeFlags.BooleanLike)) {
+      // Without a message the flag marked the field, and nothing else.
+      if (!/['"`]errorMessage['"`]/.test(file.text)) return quote(name, 'invalid');
+      return report({ ...at, message: FIELD_ERROR });
+    }
+    if (rules?.pair && name.text === 'errorMessage') return report({ ...at, message: FIELD_ERROR });
+    const rule = rules?.inputs?.[name.text];
+    if (!rule) return;
     if (rule.gone !== undefined) return report({ ...at, message: rule.gone || 'has no effect any more; remove the call' });
+    if (rule.into) return report({ ...at, message: `is ${nextNames(rule)} now` });
+    if (rule.tell) return value && ts.isStringLiteralLike(value) && value.text in rule.tell ? report({ ...at, message: rule.tell[value.text] }) : undefined;
+    if (rule.flag) {
+      const { to, on, off } = rule.flag;
+      const source = value?.getText();
+      quote(name, to);
+      return edit(value.getStart(), value.end, source === 'true' ? `'${on}'` : source === 'false' ? `'${off}'` : `${source} ? '${on}' : '${off}'`);
+    }
     if (rule.split) {
       const next = value && ts.isStringLiteralLike(value) && Object.entries(rule.split[value.text] ?? { [name.text]: value.text });
-      if (next?.length !== 1) return report({ ...at, message: 'is `tone` and `variant` now' });
+      if (next?.length !== 1) return report({ ...at, message: `is ${nextNames(rule)} now` });
       quote(name, next[0][0]);
-      return quote(value, next[0][1]);
+      return typeof next[0][1] === 'string' ? quote(value, next[0][1]) : edit(value.getStart(), value.end, String(next[0][1]));
     }
     if (rule.to) quote(name, rule.to);
     if (value && rule.values) assigned(value, rule.values, at);
@@ -351,12 +448,12 @@ function followed({ leaf, scope, rule, name }, owner, { ts, compiler, checker, r
     const rules = OBJECTS[rule.objects];
     for (const type of types.flatMap((type) => elements(type))) {
       if (isKit(type.symbol) && rulesOf(type)) continue;
-      const old = Object.keys(rules).filter((key) => type.getProperty(key));
+      const old = leftovers(type, rules);
       const literal = type.symbol?.declarations?.[0];
       if (literal && ts.isObjectLiteralExpression(literal) && editor(literal)) {
         const all = ts.isArrayLiteralExpression(literal.parent) ? literals(ts, literal.parent) : [literal];
         for (const one of all) editor(literal).properties(one, rules, true);
-      } else if (old.length) return `the objects still have ${old.map((key) => `\`${key}\`${rules[key].to ? ` (now \`${rules[key].to}\`)` : ''}`).join(', ')}${declared(type.symbol)}`;
+      } else if (old.length) return `the objects still have ${old.join(', ')}${declared(type.symbol)}`;
     }
     return null;
   }
@@ -374,6 +471,19 @@ function followed({ leaf, scope, rule, name }, owner, { ts, compiler, checker, r
   if (types.some((type) => type.flags & (ts.TypeFlags.Any | ts.TypeFlags.String))) return `is any text by its type; ${change(Object.keys(map), map)}${declared(origin.symbols[0])}`;
   const old = oldValues(types, map);
   return old.length ? `${change(old, map)}${declared(origin.symbols[0])}` : null;
+
+  /** What the project's own type for the objects still has from 3.x: names, and values of a name that stayed. */
+  function leftovers(type, rules, path = '') {
+    return Object.entries(rules).flatMap(([key, rule]) => {
+      const symbol = type.getProperty(key);
+      if (!symbol) return [];
+      if (rule.to) return type.getProperty(rule.to) ? [] : [`\`${path}${key}\` (now \`${rule.to}\`)`];
+      if (rule.split || rule.gone !== undefined) return [`\`${path}${key}\`${rule.split ? ` (now ${nextNames(rule)})` : ''}`];
+      const inner = checker.getTypeOfSymbol(symbol);
+      if (rule.values) return oldValues([inner], rule.values).map((value) => `\`${value}\` as \`${path}${key}\` (now ${words(rule.values[value])})`);
+      return elements(inner).flatMap((one) => (isKit(one.symbol) && rulesOf(one) ? [] : leftovers(one, OBJECTS[rule.objects], `${path}${key}.`)));
+    });
+  }
 
   function declared(symbol) {
     const node = symbol?.declarations?.[0];
@@ -475,15 +585,24 @@ function rulesOf(type) {
   return null;
 }
 
-function inputsOf(type) {
+function componentOf(type) {
   const symbol = type.symbol;
   if (!symbol || !/Component$/.test(symbol.name) || !isKit(symbol)) return null;
-  return COMPONENTS[selectorOf(symbol.name)]?.inputs ?? null;
+  return COMPONENTS[selectorOf(symbol.name)] ?? null;
+}
+
+/** The rules for the members of a component's instance: its inputs and its events. */
+function membersOf(type) {
+  const component = componentOf(type);
+  if (!component) return null;
+  const outputs = Object.entries(component.outputs ?? {}).map(([name, rule]) => [name, typeof rule === 'string' ? { to: rule } : rule]);
+  return { ...Object.fromEntries(outputs), ...component.inputs, ...(component.pair && { errorMessage: { to: 'error' } }) };
 }
 
 /** `ProgressBarComponent` is `lc-progress-bar`. */
 function selectorOf(name) {
   if (/^ButtonLink/.test(name)) return 'a[lcButton]';
+  if (name === 'SortableHeadComponent') return 'th[lcSortableHead]';
   return `lc-${name.replace(/Component$/, '').replace(/([a-z\d])([A-Z])/g, '$1-$2').toLowerCase()}`;
 }
 
@@ -540,8 +659,15 @@ function change(old, map) {
 function words(value) {
   if (value === undefined) return 'nothing';
   if (typeof value === 'string') return `\`${value}\``;
-  const list = Object.entries(value).map(([name, text]) => `${name}="${text}"`);
+  const list = Object.entries(value).map(([name, to]) => (typeof to === 'string' ? `${name}="${to}"` : `[${name}]="${to}"`));
   return list.length ? `\`${list.join(' ')}\`` : 'nothing';
+}
+
+/** The inputs or properties that took over: `tone` and `variant`. */
+function nextNames({ to, flag, into, key, split }) {
+  if (into) return `the key \`${key}\` of \`${into}\``;
+  const names = split ? [...new Set(Object.values(split).flatMap(Object.keys))] : [to ?? flag.to];
+  return names.map((name) => `\`${name}\``).join(' and ');
 }
 
 function place(ts, node, checker) {

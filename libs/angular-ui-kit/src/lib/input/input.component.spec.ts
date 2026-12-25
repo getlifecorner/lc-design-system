@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import { InputComponent } from './input.component';
+import { InputComponent, type InputType } from './input.component';
 
 @Component({
   standalone: true,
@@ -60,14 +60,7 @@ describe('InputComponent', () => {
     });
 
     it('should accept all type variants', () => {
-      const types: Array<'text' | 'email' | 'password' | 'number' | 'tel' | 'url'> = [
-        'text',
-        'email',
-        'password',
-        'number',
-        'tel',
-        'url',
-      ];
+      const types: InputType[] = ['text', 'email', 'tel', 'url'];
 
       types.forEach((type) => {
         fixture.componentRef.setInput('type', type);
@@ -158,14 +151,15 @@ describe('InputComponent', () => {
       input.dispatchEvent(new FocusEvent('focus'));
     });
 
-    it('should emit blurred when input loses focus', (done) => {
-      component.blurred.subscribe(() => {
-        expect(true).toBe(true);
-        done();
-      });
+    it('should emit touch, and no blurred event, when input loses focus (since 4.0)', () => {
+      const onTouch = jest.fn();
+      component.touch.subscribe(onTouch);
 
       const input = fixture.nativeElement.querySelector('input');
       input.dispatchEvent(new FocusEvent('blur'));
+
+      expect(onTouch).toHaveBeenCalledTimes(1);
+      expect('blurred' in component).toBe(false);
     });
 
     it('should emit enterPress when Enter key is pressed', (done) => {

@@ -202,7 +202,7 @@ export class AvatarComponent {
    * `sm`), so stacked or overlapping avatars stay apart. The ring colour is
    * `--lc-avatar-ring-color` (default `--lc-sheet`); set it to the
    * surface the avatar sits on.
-   
+   *
    * @default false
    */
   ring = input<boolean>(false);
@@ -211,7 +211,7 @@ export class AvatarComponent {
    * Hide the avatar from assistive technology (no `img` role, no label), for
    * avatars inside a control that has its own accessible name — e.g. a menu
    * button labelled "Menu for Ben Ito".
-   
+   *
    * @default false
    */
   decorative = input<boolean>(false);

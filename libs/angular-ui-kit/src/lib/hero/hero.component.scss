@@ -31,10 +31,6 @@
   --lc-band-color: #4a5b64;
 }
 
-:host(.lc-hero--secondary) {
-  --lc-band-color: #456a80;
-}
-
 :host(.lc-hero--success) {
   --lc-band-color: #3f7a39;
 }
@@ -47,16 +43,23 @@
   --lc-band-color: #a06b00;
 }
 
-:host(.lc-hero--accent-orange) {
-  --lc-band-color: #b8491a;
-}
+// An accent (since 4.0) is the project's area colour: the band is computed from it,
+// so a project's own area colours give matching bands. On the band the host takes
+// the area colour from its parent and `.hero` gives its contents the band's lighter
+// one back, so an icon tile in the band keeps its contrast. A light hero is no band:
+// its area colour is the page's and only tints the ground.
+@for $n from 1 through 6 {
+  :host(.lc-hero--accent-#{$n}) {
+    --lc-band-color: var(--lc-area-#{$n});
+  }
 
-:host(.lc-hero--accent-purple) {
-  --lc-band-color: #80519e;
-}
+  :host(.lc-hero--accent-#{$n}.lc-band) {
+    --lc-area-#{$n}: inherit;
+  }
 
-:host(.lc-hero--accent-violet) {
-  --lc-band-color: #6a4fd0;
+  :host(.lc-hero--accent-#{$n}.lc-band) .hero {
+    --lc-area-#{$n}: var(--lc-frame-area-#{$n});
+  }
 }
 
 .hero {

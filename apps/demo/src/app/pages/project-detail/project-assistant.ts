@@ -64,8 +64,8 @@ export class ProjectAssistant {
   }
   protected decide(decision: ChoicePromptDecision): void {
     this.decided.set(true);
-    if (decision.optionId === 'plan') this.showPlan.emit();
-    this.say(this.choices().find((choice) => choice.value === decision.optionId)?.label ?? decision.customText ?? '');
+    if (decision.value === 'plan') this.showPlan.emit();
+    this.say(this.choices().find((choice) => choice.value === decision.value)?.label ?? decision.customText ?? '');
   }
 
   /** The visitor's turn, and an answer after a short pause. */

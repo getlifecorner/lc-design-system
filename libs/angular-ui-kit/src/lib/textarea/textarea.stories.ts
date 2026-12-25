@@ -41,7 +41,6 @@ import { IconComponent } from '../icon/icon.component';
             [showCharacterCount]="true"
             [announceError]="false"
             [error]="error()"
-            errorMessage="Bitte schreiben Sie einen Vermerk."
             [(value)]="note"
           />
         </div>
@@ -59,12 +58,12 @@ class TextareaFocusOnOpenDemoComponent {
   protected readonly open = signal(false);
   protected readonly trigger = signal<HTMLElement | null>(null);
   protected readonly note = signal('');
-  protected readonly error = signal(false);
+  protected readonly error = signal<string | undefined>(undefined);
 
   protected openForm(trigger: HTMLElement): void {
     this.trigger.set(trigger);
     this.note.set('');
-    this.error.set(false);
+    this.error.set(undefined);
     this.open.set(true);
     this.focusField();
   }
@@ -74,7 +73,7 @@ class TextareaFocusOnOpenDemoComponent {
       this.open.set(false);
       return;
     }
-    this.error.set(true);
+    this.error.set('Bitte schreiben Sie einen Vermerk.');
     this.focusField();
   }
 
@@ -100,7 +99,7 @@ const meta: Meta<TextareaComponent> = {
   argTypes: {
     errors: {
       control: false,
-      description: 'Since 4.0: the errors of the bound form field, set by `[formField]`. The first message renders below the field; `errorMessage` wins over it',
+      description: 'Since 4.0: the errors of the bound form field, set by `[formField]`. The first message renders below the field; `error` wins over it',
       table: { type: { summary: 'readonly ValidationError[]' }, defaultValue: { summary: '[]' } },
     },
     touched: {
@@ -146,9 +145,15 @@ const meta: Meta<TextareaComponent> = {
       description: 'Maximum rows when auto-resize is enabled; since 3.43: a field at this height scrolls',
       table: { defaultValue: { summary: 'undefined' } },
     },
-    helperText: { description: 'Helpful hint shown below the textarea', table: { defaultValue: { summary: "''" } } },
-    error: { description: 'Shows error styling when true', table: { defaultValue: { summary: 'false' } } },
-    errorMessage: { description: 'Error message displayed below the textarea', table: { defaultValue: { summary: "''" } } },
+    helperText: {
+      description: 'Helpful hint shown below the textarea. Since 4.0 an error text replaces it',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    error: {
+      description:
+        'Since 4.0: error text below the textarea, in place of the helper text. It marks the field invalid (error border, `aria-invalid="true"`); for the state without a text use `invalid`. A set `error` wins over the message of a bound form',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     disabled: { description: 'Prevents editing', table: { defaultValue: { summary: 'false' } } },
     readonly: { description: 'Allows copying but not editing', table: { defaultValue: { summary: 'false' } } },
     name: {
@@ -234,7 +239,7 @@ export const AutoResize: Story = {
 
 export const WithError: Story = {
   name: 'Error State',
-  args: { label: 'Feedback', placeholder: 'Enter your feedback...', error: true, errorMessage: 'Feedback must be at least 20 characters', variant: 'outline', size: 'md', rows: 3 },
+  args: { label: 'Feedback', placeholder: 'Enter your feedback...', error: 'Feedback must be at least 20 characters', variant: 'outline', size: 'md', rows: 3 },
 };
 
 export const FilledVariant: Story = {
@@ -374,8 +379,7 @@ export const ErrorWithoutAlertRole: Story = {
     label: 'Nachricht',
     controlId: 'contact-message',
     required: true,
-    error: true,
-    errorMessage: 'Schreiben Sie uns mindestens 20 Zeichen',
+    error: 'Schreiben Sie uns mindestens 20 Zeichen',
     announceError: false,
     rows: 4,
   },
@@ -403,7 +407,7 @@ export const FilledStates: Story = {
         @for (size of sizes; track size) {
           <lc-textarea variant="filled" [size]="size" [rows]="2" [label]="'Kommentar (' + size + ')'" placeholder="Kommentar schreiben …"></lc-textarea>
         }
-        <lc-textarea variant="filled" [rows]="2" label="Kommentar (Fehler)" placeholder="Kommentar schreiben …" [error]="true" errorMessage="Bitte mindestens 20 Zeichen schreiben"></lc-textarea>
+        <lc-textarea variant="filled" [rows]="2" label="Kommentar (Fehler)" placeholder="Kommentar schreiben …" error="Bitte mindestens 20 Zeichen schreiben"></lc-textarea>
         <lc-textarea variant="filled" [rows]="2" label="Kommentar (deaktiviert)" placeholder="Kommentar schreiben …" [disabled]="true"></lc-textarea>
         <lc-textarea variant="filled" [rows]="2" label="Kommentar (schreibgeschützt)" [readonly]="true" [value]="readonlyText"></lc-textarea>
       </div>`,
@@ -526,7 +530,7 @@ export const HelperAndCounterDe: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 480px;">
         <lc-textarea label="Nachricht" [required]="true" helperText="Höchstens 200 Zeichen." [maxLength]="200" [showCharacterCount]="true" [rows]="3"></lc-textarea>
         <lc-textarea label="Begründung" helperText="Beschreiben Sie kurz, warum die Pflanzenschutzkategorie geändert werden soll." [maxLength]="500" [showCharacterCount]="true" [rows]="3"></lc-textarea>
-        <lc-textarea label="Kommentar" [error]="true" errorMessage="Bitte mindestens 20 Zeichen schreiben." [maxLength]="200" [showCharacterCount]="true" [rows]="3"></lc-textarea>
+        <lc-textarea label="Kommentar" error="Bitte mindestens 20 Zeichen schreiben." [maxLength]="200" [showCharacterCount]="true" [rows]="3"></lc-textarea>
         <lc-textarea label="Notiz" helperText="Nur für Sie sichtbar." [rows]="3"></lc-textarea>
       </div>`,
   }),

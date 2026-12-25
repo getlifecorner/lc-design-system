@@ -16,7 +16,7 @@ Kanban board with drag-and-drop card management across multiple columns.
 - Keyboard alternative: cards are focusable, Enter / Space activate, Alt+Arrow keys move a card between / within columns
 - Column headers with colour dot, card count, and WIP limit
 - WIP limit enforcement with over-limit highlighting
-- Card priorities (critical, high, medium, low) with \`lc-icon\` indicators
+- Card priorities (urgent, high, medium, low) with \`lc-icon\` indicators
 - Card labels in a colour of your choice, for example the area colour of a project
 - Descriptions, and the person who works on a card: an avatar with the initials beside the name (\`assignee\`, \`assigneeColor\`, since 4.0)
 - Readonly mode to disable all drag interactions
@@ -31,7 +31,7 @@ Kanban board with drag-and-drop card management across multiple columns.
     showCardCount: { control: 'boolean', description: 'Display the number of cards in each column header', table: { defaultValue: { summary: 'true' } } },
     showWipLimit: { control: 'boolean', description: 'Show WIP limit in column header and highlight over-limit columns', table: { defaultValue: { summary: 'true' } } },
     readonly: { control: 'boolean', description: 'Disable drag-and-drop and keyboard moves (cards stay activatable)', table: { defaultValue: { summary: 'false' } } },
-    priorityLabels: { control: 'object', description: 'Since 4.0: the word of each priority, shown beside its icon', table: { defaultValue: { summary: "{ low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' }" } } },
+    priorityLabels: { control: 'object', description: 'Since 4.0: the word of each priority, shown beside its icon', table: { defaultValue: { summary: "{ low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent' }" } } },
   },
 };
 export default meta;
@@ -59,7 +59,7 @@ export const Default: Story = {
         cards: [
           { id: 't10', title: 'Book the crane for Monday', priority: 'high', labels: green('Halmgrund'), assignee: 'Jonas Weber', assigneeColor: 'member-4' },
           { id: 't4', title: 'Choose the lighting', labels: roof('Morgenbucht'), assignee: 'Ben Ito', assigneeColor: 'member-2' },
-          { id: 't7', title: 'Send the interim invoice', labels: court('Ostkai'), assignee: 'Nora Castellan', assigneeColor: 'member-5' },
+          { id: 't7', title: 'Send the interim invoice', priority: 'urgent', labels: court('Ostkai'), assignee: 'Nora Castellan', assigneeColor: 'member-5' },
         ],
       },
       {
@@ -93,13 +93,13 @@ export const DefaultDe: Story = {
   args: {
     emptyColumnLabel: 'Hier ablegen',
     priorityAriaLabel: 'Priorität:',
-    priorityLabels: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', critical: 'Kritisch' },
+    priorityLabels: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', urgent: 'Dringend' },
     columns: [
       {
         id: 'open', title: 'Offen', color: 'var(--lc-signal-neutral)',
         cards: [
           { id: 't10', title: 'Kran für Montag buchen', priority: 'high', labels: green('Halmgrund'), assignee: 'Jonas Weber', assigneeColor: 'member-4' },
-          { id: 't7', title: 'Abschlagsrechnung senden', labels: court('Ostkai'), assignee: 'Nora Castellan', assigneeColor: 'member-5' },
+          { id: 't7', title: 'Abschlagsrechnung senden', priority: 'urgent', labels: court('Ostkai'), assignee: 'Nora Castellan', assigneeColor: 'member-5' },
           { id: 't12', title: 'Angebot für die Terrasse schreiben', labels: [{ text: 'Rotkessel', color: 'var(--lc-area-4)' }], assignee: 'Aylin Demir', assigneeColor: 'member-3' },
         ],
       },

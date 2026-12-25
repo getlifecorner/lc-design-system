@@ -52,21 +52,13 @@ export class RadioGroupRegistry {
   }
 }
 
-@Component({
-  selector: 'lc-radio',
-  standalone: true,
-  imports: [],
-  templateUrl: './radio.component.html',
-  styleUrl: './radio.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Radio button component for single-option selection within a group.
  *
  * Features:
  * - Single selection within a named radio group
  * - Multiple size variants (sm, md, lg)
- * - Validation error display with error message
+ * - Validation error display with error text, or the invalid state without one (since 4.0)
  * - Help text support
  * - Full accessibility with ARIA attributes
  * - In a form the control belongs on the `lc-radio-group`, not on a radio (since
@@ -83,20 +75,95 @@ export class RadioGroupRegistry {
  * </lc-radio-group>
  * ```
  */
+@Component({
+  selector: 'lc-radio',
+  standalone: true,
+  imports: [],
+  templateUrl: './radio.component.html',
+  styleUrl: './radio.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class RadioComponent {
   // Inputs
+  /**
+   * id of the native radio input. The help and error ids derive from it.
+   * @default `lc-radio-<n>`, generated in creation order
+   */
   readonly controlId = input<string>(`lc-radio-${nextUniqueId++}`);
+
+  /**
+   * Visible label text beside the circle.
+   * @default ''
+   */
   readonly label = input<string>('');
+
+  /**
+   * The value this radio stands for in its group.
+   * @default ''
+   */
   readonly value = input<string>('');
+
+  /**
+   * Native `name` of the radio. Inside an `lc-radio-group` the group's name applies.
+   * @default ''
+   */
   readonly name = input<string>('');
-  readonly error = input<boolean>(false);
-  readonly errorMessage = input<string>('');
-  readonly helperText = input<string>('');
+
+  /**
+   * Error text below the radio, in place of the helper text (since 4.0). It marks the
+   * radio invalid (`aria-invalid="true"`). For the state without a text use `invalid`.
+   * Inside an `lc-radio-group` the group's error or `invalid` marks it as well.
+   * @default undefined
+   */
+  readonly error = input<string>();
+
+  /**
+   * Marks the radio invalid without a text (since 4.0): `aria-invalid="true"`, with
+   * the helper text kept. Inside an `lc-radio-group` the group's `invalid` marks it as well.
+   * @default false
+   */
+  readonly invalid = input<boolean>(false);
+
+  /**
+   * Help text below the radio; an error text replaces it.
+   * @default undefined
+   */
+  readonly helperText = input<string>();
+
+  /**
+   * Size of the circle and label. `lg` rows are 44 px high (touch target).
+   * @default 'md'
+   */
   readonly size = input<RadioSize>('md');
+
+  /**
+   * Whether the radio is required. Inside an `lc-radio-group` the group's `required` applies.
+   * @default false
+   */
   readonly required = input<boolean>(false);
+
+  /**
+   * Whether the radio is disabled. Inside an `lc-radio-group` the group's `disabled` applies too.
+   * @default false
+   */
   readonly disabled = input<boolean>(false);
+
+  /**
+   * ARIA label for accessibility, instead of the visible label.
+   * @default ''
+   */
   readonly ariaLabel = input<string>('');
+
+  /**
+   * IDs of elements that name the radio, instead of its label.
+   * @default ''
+   */
   readonly ariaLabelledBy = input<string>('');
+
+  /**
+   * IDs of elements that describe the radio, read before its own help or error text.
+   * @default ''
+   */
   readonly ariaDescribedBy = input<string>('');
 
   /**
@@ -121,8 +188,8 @@ export class RadioComponent {
   /** `required` here or on the group. */
   readonly isRequired = computed(() => this.required() || !!this.group?.groupRequired());
 
-  /** Error state here or on the group. */
-  readonly isInvalid = computed(() => this.error() || !!this.group?.groupInvalid());
+  /** Error state here or on the group: an error text, `invalid`, or the group's state. */
+  readonly isInvalid = computed(() => !!this.error() || this.invalid() || !!this.group?.groupInvalid());
 
   readonly labelClasses = computed(() => {
     const classes = ['radio-label', `radio-${this.size()}`];
@@ -147,14 +214,14 @@ export class RadioComponent {
     return classes.join(' ');
   });
 
-  /** id of the rendered help text (only while it is shown). */
+  /** id of the rendered help text (only while it is shown: an error text replaces it). */
   readonly helpTextId = computed(() =>
     this.helperText() && !this.error() ? `${this.controlId()}-help` : null,
   );
 
-  /** id of the rendered error message (only while it is shown). */
+  /** id of the rendered error message (only while the error text is set). */
   readonly errorMessageId = computed(() =>
-    this.error() && this.errorMessage() ? `${this.controlId()}-error` : null,
+    this.error() ? `${this.controlId()}-error` : null,
   );
 
   /** aria-describedby: consumer-supplied ids plus the rendered help/error text. */

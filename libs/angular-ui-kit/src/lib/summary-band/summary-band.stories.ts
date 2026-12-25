@@ -32,7 +32,7 @@ Use it once per page, right below the title. Buttons on it are \`variant="outlin
     valueSize: { control: 'inline-radio', options: ['md', 'lg'], description: '`md` (28 px) for a sentence, `lg` (44 px, 36 px in a narrow band) for one number', table: { defaultValue: { summary: "'md'" } } },
     note: { control: 'text', description: 'One line below the value and the bar', table: { defaultValue: { summary: 'undefined' } } },
     progress: { control: { type: 'range', min: 0, max: 100 }, description: 'A share from 0 to 100 as a bar. Say the same in `note`', table: { defaultValue: { summary: 'undefined' } } },
-    progressLabel: { control: 'text', description: 'Accessible name of the bar; without it the bar is hidden from assistive technology', table: { defaultValue: { summary: 'undefined' } } },
+    progressAriaLabel: { control: 'text', description: 'Accessible name of the bar; without it the bar is hidden from assistive technology', table: { defaultValue: { summary: 'undefined' } } },
     figures: { control: 'object', description: 'Up to four figures (`{ label, value }`) as a description list', table: { defaultValue: { summary: '[]' } } },
     layout: { control: 'inline-radio', options: ['stacked', 'split'], description: '`stacked`: the figures below in one row; `split`: beside the value (from 640 px of its own width)', table: { defaultValue: { summary: "'stacked'" } } },
     headingLevel: { control: 'select', options: [undefined, 1, 2, 3, 4, 5, 6], description: 'Makes label and value one heading of this level; 1 when the band is the page\'s title', table: { defaultValue: { summary: 'undefined' } } },

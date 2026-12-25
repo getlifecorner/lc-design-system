@@ -101,15 +101,18 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   readonly disabled = input<boolean>(false);
 
   /**
-   * Whether the select is in error state
+   * Error text below the field, in place of the helper text (since 4.0). It marks the
+   * field invalid (error border, `aria-invalid="true"`). For the state without a text
+   * use `invalid`. A set `error` wins over the message of a bound form.
+   * @default undefined
    */
-  readonly error = input<boolean>(false);
+  readonly error = input<string>();
 
   /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it.
-   * A set `errorMessage` wins.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -163,14 +166,10 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   readonly placeholder = input<string>('Select an option');
 
   /**
-   * Helper text displayed below the select
+   * Helper text displayed below the select; an error text replaces it.
+   * @default undefined
    */
-  readonly helperText = input<string>('');
-
-  /**
-   * Error message displayed when error is true
-   */
-  readonly errorMessage = input<string>('');
+  readonly helperText = input<string>();
 
   /**
    * ARIA label for accessibility. Wins over `label` when both are set.
@@ -240,11 +239,6 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   readonly selectedCountLabel = input('{n} selected');
 
   /**
-   * Emitted when selection changes
-   */
-  readonly selectionChange = output<SelectValue>();
-
-  /**
    * Emitted when dropdown opens
    */
   readonly opened = output<void>();
@@ -258,7 +252,9 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   /**
    * The chosen value, two-way bindable since 4.0 (`[(value)]`): the option's
    * `value`, an array with `multiple`, `null` without a choice. A bound form
-   * control sets it; don't bind both.
+   * control sets it; don't bind both. `valueChange` is the event for a change of
+   * the choice (since 4.0), also for a clear; picking the chosen single option
+   * again emits nothing.
    * @default null
    */
   readonly value = model<SelectValue>(null);
@@ -380,11 +376,11 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   /** The error the bound form reports, once the user has been in the field (since 4.0). */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
-  /** Error state: the own `error`, or an error of the bound form. */
-  protected readonly hasError = computed(() => this.error() || this.formError().shown);
+  /** Error state: the own `error` or `invalid`, or an error of the bound form. */
+  protected readonly hasError = computed(() => !!this.error() || this.formError().shown);
 
-  /** The message below the field: the own `errorMessage`, else the one of the form. */
-  protected readonly shownError = computed(() => (this.hasError() ? this.errorMessage() || this.formError().message : ''));
+  /** The message below the field: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
 
   /** ids the trigger is described by (aria-describedby): `ariaDescribedBy` (since 3.65), then the helper or error text */
   readonly describedBy = computed(() => {
@@ -528,10 +524,8 @@ export class SelectComponent implements FormValueControl<SelectValue> {
           : [...currentArray, option.value] // Select
       ) as SelectValue;
       this.value.set(newValue);
-      this.selectionChange.emit(newValue);
     } else {
       this.value.set(option.value);
-      this.selectionChange.emit(option.value);
       this.close(true);
     }
   }
@@ -557,7 +551,7 @@ export class SelectComponent implements FormValueControl<SelectValue> {
     const button = event.currentTarget;
     this.clear();
     this.close();
-    // Never take the focus from an element a `selectionChange` handler focused.
+    // Never take the focus from an element a `valueChange` handler focused.
     const active = this.document.activeElement;
     if (active === button || !active || active === this.document.body) {
       this.selectTrigger()?.nativeElement.focus();
@@ -573,7 +567,6 @@ export class SelectComponent implements FormValueControl<SelectValue> {
     } else {
       this.value.set(null);
     }
-    this.selectionChange.emit(this.value());
   }
 
   /**
@@ -764,7 +757,7 @@ export class SelectComponent implements FormValueControl<SelectValue> {
     const panel = this.dropdownPanel()?.nativeElement;
     const active = this.document.activeElement;
     const inPanel = !!panel && !!active && panel.contains(active);
-    // Never take the focus from an element a `selectionChange` handler focused.
+    // Never take the focus from an element a `valueChange` handler focused.
     const lost = !active || active === this.document.body || active === this.document.documentElement;
     if (inPanel || (fromBody && lost)) {
       this.selectTrigger()?.nativeElement.focus();

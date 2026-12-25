@@ -49,7 +49,7 @@ export type AlertActionsLayout = 'inline' | 'stacked';
 
 /**
  * Role of the alert (since 3.43): `alert` (assertive), `status` (polite), or
- * `alertdialog` for a blocking question with focus handling.
+ * `alertdialog` for a message that must be answered, with focus handling.
  */
 export type AlertRole = 'alert' | 'status' | 'alertdialog';
 
@@ -90,7 +90,7 @@ let nextAlertId = 0;
  * - The icon is decorative unless `iconAriaLabel` names it (the
  *   title and the colour carry the tone; no built-in English word)
  * - Accessible: `role="alert"` for danger / warning, `role="status"` otherwise
- * - Since 3.43: `role="alertdialog"` for a blocking question (named by the
+ * - Since 3.43: `role="alertdialog"` for a message that must be answered (named by the
  *   title, described by the message, focused when it shows, focus returned when
  *   it hides), and the colour hooks `--lc-alert-bg`, `--lc-alert-border`,
  *   `--lc-alert-fg` and `--lc-alert-icon` (on the alert or any ancestor)
@@ -238,12 +238,13 @@ export class AlertComponent {
 
   /**
    * Role of the alert. Unset: `alert` for danger and warning,
-   * `status` otherwise (as before). `alertdialog` is a blocking question. It is
-   * named by the title (`aria-labelledby`; without a title by `ariaLabel`) and
-   * described by the message (`aria-describedby`), it is not a live region,
-   * focus moves to it when it shows, and focus returns to the element that had
-   * it when the alert hides or is destroyed. Put the decisions in
-   * `slot="action"`.
+   * `status` otherwise. `alertdialog` is for a message that takes the focus
+   * because it must be answered: it is named by the title (`aria-labelledby`;
+   * without a title by `ariaLabel`) and described by the message
+   * (`aria-describedby`), it is not a live region, focus moves to it when it
+   * shows, and focus returns to the element that had it when the alert hides or
+   * is destroyed. Put the answers in `slot="action"`. A question in the flow of
+   * a page is `lc-choice-prompt`, not an alert.
    * @default undefined
    */
   role = input<AlertRole | undefined>(undefined);
@@ -309,7 +310,7 @@ export class AlertComponent {
    */
   protected effectiveRole = computed(() => this.role() ?? (this.isUrgent() ? 'alert' : 'status'));
 
-  /** Whether the alert is a blocking question (`role="alertdialog"`, since 3.43). */
+  /** Whether the alert is a message that must be answered (`role="alertdialog"`, since 3.43). */
   protected readonly isDialog = computed(() => this.role() === 'alertdialog');
 
   /**

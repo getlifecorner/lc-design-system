@@ -2,7 +2,6 @@ import {
   Component,
   ChangeDetectionStrategy,
   input,
-  output,
   model,
   computed,
 } from '@angular/core';
@@ -13,7 +12,7 @@ export interface StepperStep {
   readonly optional?: boolean;
 }
 
-export type StepState = 'pending' | 'active' | 'completed';
+export type StepState = 'pending' | 'current' | 'complete';
 
 let nextStepperId = 0;
 
@@ -22,7 +21,7 @@ let nextStepperId = 0;
  *
  * Features:
  * - Horizontal and vertical orientations
- * - Active, completed, and pending step states
+ * - Current, complete, and pending step states
  * - Numbered step indicators with checkmark on completion
  * - Optional step descriptions and "optional" labels
  * - Linear mode restricting navigation to sequential steps
@@ -50,19 +49,21 @@ export class StepperComponent {
   /** Step definitions */
   readonly steps = input.required<readonly StepperStep[]>();
 
-    /**
-   * Index of the active step (two-way bindable).
+  /**
+   * Index of the active step (two-way bindable). `activeStepChange` fires once
+   * for each real change, from a click, `next()` or `previous()`.
    * @default 0
    */
   readonly activeStep = model<number>(0);
 
-    /**
-   * Whether completed steps can be clicked to navigate back.
+  /**
+   * Whether the user can reach only the completed steps and the current one.
+   * With `false`, every step can be clicked, including later ones.
    * @default true
    */
   readonly linear = input<boolean>(true);
 
-    /**
+  /**
    * Layout of the steps.
    * @default 'horizontal'
    */
@@ -92,9 +93,6 @@ export class StepperComponent {
    */
   readonly stepAriaLabel = input('Step {n} of {m}: {label}');
 
-  /** Emitted when active step changes */
-  readonly stepChange = output<number>();
-
   /** Per-instance id prefix so description ids stay unique across steppers */
   private readonly instanceId = `lc-stepper-${++nextStepperId}`;
 
@@ -117,14 +115,14 @@ export class StepperComponent {
   /** Get the state of a step */
   getStepState(index: number): StepState {
     const current = this.activeStep();
-    if (index < current) return 'completed';
-    if (index === current) return 'active';
+    if (index < current) return 'complete';
+    if (index === current) return 'current';
     return 'pending';
   }
 
   /**
    * Whether the step at `index` can be activated by the user. In linear mode
-   * only completed steps (and the active one) are reachable.
+   * only complete steps (and the current one) are reachable.
    */
   isStepNavigable(index: number): boolean {
     return !this.linear() || index <= this.activeStep();
@@ -161,7 +159,6 @@ export class StepperComponent {
       return;
     }
     this.activeStep.set(index);
-    this.stepChange.emit(index);
   }
 
   /** Go to next step */
@@ -169,7 +166,6 @@ export class StepperComponent {
     const current = this.activeStep();
     if (current < this.totalSteps() - 1) {
       this.activeStep.set(current + 1);
-      this.stepChange.emit(current + 1);
     }
   }
 
@@ -178,7 +174,6 @@ export class StepperComponent {
     const current = this.activeStep();
     if (current > 0) {
       this.activeStep.set(current - 1);
-      this.stepChange.emit(current - 1);
     }
   }
 
@@ -187,7 +182,7 @@ export class StepperComponent {
     const state = this.getStepState(index);
     const classes = ['lc-stepper__step'];
     classes.push(`lc-stepper__step--${state}`);
-    if (!this.linear() || state === 'completed') {
+    if (!this.linear() || state === 'complete') {
       classes.push('lc-stepper__step--clickable');
     }
     return classes.join(' ');
@@ -197,7 +192,7 @@ export class StepperComponent {
   getConnectorClasses(index: number): string {
     const classes = ['lc-stepper__connector'];
     if (index < this.activeStep()) {
-      classes.push('lc-stepper__connector--completed');
+      classes.push('lc-stepper__connector--complete');
     }
     return classes.join(' ');
   }

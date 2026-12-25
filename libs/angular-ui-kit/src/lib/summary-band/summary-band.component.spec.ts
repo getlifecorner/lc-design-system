@@ -49,7 +49,7 @@ describe('SummaryBandComponent', () => {
   it('hides the bar from assistive technology unless it has a name', () => {
     const hidden = render({ progress: 64 }).querySelector('.lc-summary-band__progress');
     expect(hidden?.getAttribute('aria-hidden')).toBe('true');
-    const named = render({ progress: 0, progressLabel: 'Budget spent' }).querySelector('.lc-summary-band__progress');
+    const named = render({ progress: 0, progressAriaLabel: 'Budget spent' }).querySelector('.lc-summary-band__progress');
     expect(named?.hasAttribute('aria-hidden')).toBe(false);
     const bar = named?.querySelector('[role=progressbar]');
     expect([bar?.getAttribute('aria-label'), bar?.getAttribute('aria-valuenow')]).toEqual(['Budget spent', '0']);

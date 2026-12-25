@@ -88,6 +88,13 @@ export class TagInputComponent implements FormValueControl<string[]> {
   readonly label = input('');
 
   /**
+   * Accessible name of the field when no visible `label` names it (since 4.0);
+   * a `label` wins. Without either the placeholder names the field.
+   * @default undefined
+   */
+  readonly ariaLabel = input<string>();
+
+  /**
    * Whether a value is required (since 4.0): sets `aria-required="true"` on the
    * input and, with `label` and `requiredIndicator`, a `*` after the label.
    * Under `[formField]` the schema's required rule sets it instead.
@@ -108,7 +115,7 @@ export class TagInputComponent implements FormValueControl<string[]> {
   /** Accessible name prefix of a tag's remove button, followed by the tag. */
   readonly removeAriaLabel = input('Remove');
 
-  /** Accessible name of the suggestion list when no `label` is set. */
+  /** Accessible name of the suggestion list when neither `label` nor `ariaLabel` is set. */
   readonly suggestionsAriaLabel = input('Suggestions');
 
   /**

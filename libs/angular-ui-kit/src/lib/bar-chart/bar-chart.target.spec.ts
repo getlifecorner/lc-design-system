@@ -126,23 +126,23 @@ describe('BarChartComponent target and noValue (3.65)', () => {
 
   it('name: both numbers through formatValue(value, item), with the label inputs', () => {
     const data: BarChartItem[] = [{ value: 45, label: 'March', target: 50 }, { value: 0, noValue: true, label: 'November', target: 58 }];
-    expect(render({ data }).name()).toBe('Bar chart: March 45, target 50, November no value, target 58');
+    expect(render({ data }).name()).toBe('Bar chart: March 45, Target 50, November no value, Target 58');
     expect(render({ data, targetLabel: 'Plan', noValueLabel: 'kein Wert', formatValue: (v: number) => `${v} €` }).name()).toBe(
       'Bar chart: March 45 €, Plan 50 €, November kein Wert, Plan 58 €'
     );
-    expect(render({ data: [{ value: 45, label: 'March', valueText: '45 of 60', target: 50 }] }).name()).toBe('Bar chart: March 45 of 60, target 50');
+    expect(render({ data: [{ value: 45, label: 'March', valueText: '45 of 60', target: 50 }] }).name()).toBe('Bar chart: March 45 of 60, Target 50');
     expect(render({ data, ariaLabel: 'Hours per month' }).name()).toBe('Hours per month');
   });
 
-  it('name: every built-in word is an input, and the defaults read as before', () => {
+  it('name: every built-in word is an input, and the defaults are English', () => {
     const data: BarChartItem[] = [{ value: 45, label: 'März', target: 50 }, { value: 3 }];
     const german = { chartLabel: 'Balkendiagramm', emptyMessage: 'keine Daten', unnamedBarLabel: 'Balken {n}', targetLabel: 'Plan' };
-    expect(render({ data }).name()).toBe('Bar chart: März 45, target 50, Bar 2 3');
+    expect(render({ data }).name()).toBe('Bar chart: März 45, Target 50, Bar 2 3');
     expect(render({ data, ...german }).name()).toBe('Balkendiagramm: März 45, Plan 50, Balken 2 3');
     expect(render({ data, ...german, orientation: 'horizontal', labelLayout: 'wrap' }).name()).toBe('Balkendiagramm: März 45, Plan 50, Balken 2 3');
-    expect(render({ data: [] }).name()).toBe('Bar chart: no data');
+    expect(render({ data: [] }).name()).toBe('Bar chart: No data');
     expect(render({ data: [], ...german }).name()).toBe('Balkendiagramm: keine Daten');
-    expect(render({ data, chartLabel: '' }).name()).toBe('März 45, target 50, Bar 2 3');
+    expect(render({ data, chartLabel: '' }).name()).toBe('März 45, Target 50, Bar 2 3');
     expect(render({ data, ...german, ariaLabel: 'Kosten' }).name()).toBe('Kosten');
   });
 
@@ -153,7 +153,7 @@ describe('BarChartComponent target and noValue (3.65)', () => {
     expect(host.innerHTML).not.toMatch(/NaN|Infinity/);
   });
 
-  it('without targets the scale, the plot and the DOM are as before', () => {
+  it('without targets the scale, the plot and the DOM hold no target parts', () => {
     const { bars, host } = render({ data: [{ value: 45 }] });
     expect(host.children).toHaveLength(1);
     expect(host.querySelector('.lc-bar-chart__target, .lc-bar-chart__no-value')).toBeNull();
@@ -164,7 +164,7 @@ describe('BarChartComponent target and noValue (3.65)', () => {
   describe('legend', () => {
     it('off by default; names value and target with a swatch and a tick', () => {
       expect(render({ data: YEAR }).all('.lc-bar-chart__legend')).toHaveLength(0);
-      const { texts, all } = render({ data: YEAR, showLegend: true, color: 'var(--lc-mark)', valueLegend: 'Ist', targetLegend: 'Plan' });
+      const { texts, all } = render({ data: YEAR, showLegend: true, color: 'var(--lc-mark)', valueLegend: 'Ist', targetLabel: 'Plan' });
       expect(texts('.lc-bar-chart__legend-item')).toEqual(['Ist', 'Plan']);
       expect(all('.lc-bar-chart__legend-swatch')[0].getAttribute('fill')).toBe('var(--lc-mark)');
       expect(all('.lc-bar-chart__legend-tick')).toHaveLength(1);
@@ -181,7 +181,7 @@ describe('BarChartComponent target and noValue (3.65)', () => {
       const { texts, all } = render({
         data: [{ value: 5, group: 'Actual', color: 'var(--lc-area-1)' }, { value: 7, group: 'Forecast', color: 'var(--lc-area-2)' }, { value: 6, group: 'Actual', color: 'var(--lc-area-1)', target: 8 }],
         showLegend: true,
-        targetLegend: 'Plan',
+        targetLabel: 'Plan',
       });
       expect(texts('.lc-bar-chart__legend-item')).toEqual(['Actual', 'Forecast', 'Plan']);
       expect(all('.lc-bar-chart__legend-swatch').map((s) => s.getAttribute('fill'))).toEqual(['var(--lc-area-1)', 'var(--lc-area-2)']);

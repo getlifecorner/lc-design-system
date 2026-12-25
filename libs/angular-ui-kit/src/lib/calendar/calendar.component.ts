@@ -138,15 +138,6 @@ const PADDING = 6;
 
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-@Component({
-  selector: 'lc-calendar',
-  standalone: true,
-  imports: [NgTemplateOutlet],
-  templateUrl: './calendar.component.html',
-  styleUrls: ['./calendar.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
-})
 /**
  * Calendar component for date-based event display and navigation.
  *
@@ -177,6 +168,15 @@ const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
  * <lc-calendar [events]="events" view="month" [firstDayOfWeek]="1" />
  * ```
  */
+@Component({
+  selector: 'lc-calendar',
+  standalone: true,
+  imports: [NgTemplateOutlet],
+  templateUrl: './calendar.component.html',
+  styleUrls: ['./calendar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
+})
 export class CalendarComponent {
   /**
    * The calendar as a card (since 4.0): hairline and card corners. Not set, it has the

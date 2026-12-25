@@ -3,9 +3,9 @@ import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
 import { ChipComponent, type ChipVariant } from './chip.component';
 
 /**
- * Chips are compact elements representing tags, filters, selections, or status labels.
- * They can be static labels or interactive (removable). Use them in filter bars,
- * tag inputs, and status indicators.
+ * Chips are compact elements for a value the user can remove, pick or filter by.
+ * They can be static labels or interactive (removable). Use them in filter bars and
+ * for selected values. To enter tags, use `lc-tag-input`.
  */
 const meta: Meta<ChipComponent> = {
   title: 'Data Display/Chip',
@@ -46,7 +46,7 @@ const meta: Meta<ChipComponent> = {
     docs: {
       description: {
         component: `
-Chip component for displaying tags, filters, or selections.
+Chip component for a value the user can remove, pick or filter by.
 
 **Key Features:**
 - Tones (neutral, primary, success, warning, danger, info, pending); \`variant\` is the form: soft, emphasis, quiet
@@ -353,15 +353,18 @@ const bandChips = `
     <lc-chip variant="quiet" size="sm" [clickable]="true">Quiet clickable</lc-chip>
   </div>`;
 
-const BANDS = ['primary', 'secondary', 'neutral', 'success', 'info', 'warning', 'accent-orange', 'accent-purple', 'accent-violet'];
+const BANDS = [
+  ...['primary', 'neutral', 'success', 'info', 'warning'].map((color) => ({ name: color, color, accent: 0 })),
+  ...[1, 2, 3, 4, 5, 6].map((accent) => ({ name: `accent-${accent}`, color: 'primary', accent })),
+];
 
 const bandHeroes = (variant: string) =>
   BANDS.map(
-    (color) => `<lc-hero color="${color}" variant="${variant}" size="sm" title="${color}" [headingLevel]="2">${bandChips}</lc-hero>`,
+    (band) => `<lc-hero color="${band.color}" [accent]="${band.accent}" variant="${variant}" size="sm" title="${band.name}" [headingLevel]="2">${bandChips}</lc-hero>`,
   ).join('');
 
 /**
- * Since 3.40: chips on all nine hero bands. The palette follows the band; it is
+ * Since 3.40: chips on all eleven hero bands. The palette follows the band; it is
  * the same in both themes.
  */
 export const OnHeroBands: Story = {

@@ -109,7 +109,9 @@ describe('VerificationCodeInputComponent', () => {
       fixture.detectChanges();
       expect(errorEl()?.textContent?.trim()).toBe('Invalid code');
       expect(errorEl()?.getAttribute('role')).toBe('alert');
-      expect(group().getAttribute('aria-describedby')).toBe(`${errorEl()?.id} ${hintEl()?.id}`);
+      // Stated reason (4.0): the error takes the place of the hint, as in every field.
+      expect(hintEl()).toBeNull();
+      expect(group().getAttribute('aria-describedby')).toBe(errorEl()?.id);
       expect(inputs()[0].getAttribute('aria-invalid')).toBe('true');
       expect(inputs()[0].getAttribute('aria-describedby')).toBe(errorEl()?.id);
       expect(inputs()[0].classList).toContain('lc-digit-input-error');

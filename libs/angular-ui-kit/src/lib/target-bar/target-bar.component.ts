@@ -28,7 +28,7 @@ const given = (value: number | null | undefined): number | undefined =>
  * - Grows from the right in RTL, system colours under `forced-colors: active`
  *
  * It is one image (`role="img"`) whose name lists every number: „Actual 60,
- * forecast 104, target 100“. It is not a progress bar: a forecast above its
+ * Forecast 104, Target 100“. It is not a progress bar: a forecast above its
  * target is no progress. It must never be the only carrier of a number that
  * matters: put that number as text beside it. Bars that are compared, for
  * example in a table column, need the same `max`.
@@ -114,15 +114,15 @@ export class TargetBarComponent {
 
   /**
    * Name of `forecast` in the text alternative; German „Prognose“.
-   * @default 'forecast'
+   * @default 'Forecast'
    */
-  forecastLabel = input<string>('forecast');
+  forecastLabel = input<string>('Forecast');
 
   /**
    * Name of `target` in the text alternative; German „Ziel“ or „Budget“.
-   * @default 'target'
+   * @default 'Target'
    */
-  targetLabel = input<string>('target');
+  targetLabel = input<string>('Target');
 
   /**
    * Text alternative without any number; German „Keine Daten“.

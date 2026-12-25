@@ -174,7 +174,8 @@ export class Foundation {
       let channels: Record<string, number> = {};
       if (parts[0] === 'from') {
         const [L, a, b] = toOklab(next(parts[1]).rgb);
-        channels = { l: L, c: Math.hypot(a, b), h: (Math.atan2(b, a) * 180) / Math.PI };
+        // CSS gives the hue as 0 to 360 degrees; `atan2` gives the blues and purples as negative angles.
+        channels = { l: L, c: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
         parts.splice(0, 2);
       }
       const [L, c, h] = parts.map((p) => number(p, channels));

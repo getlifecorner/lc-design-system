@@ -12,7 +12,6 @@ import { SectionComponent } from './section.component';
       [spacing]="spacing"
       [background]="background"
       [noPaddingX]="noPaddingX"
-      [noPaddingY]="noPaddingY"
     >
       <h2>Section Title</h2>
       <p>Section content</p>
@@ -23,7 +22,6 @@ class TestHostComponent {
   spacing: 'none' | 'sm' | 'md' | 'lg' | 'xl' = 'md';
   background: 'none' | 'sunken' | 'selected' = 'none';
   noPaddingX = false;
-  noPaddingY = false;
 }
 
 describe('SectionComponent', () => {
@@ -118,21 +116,10 @@ describe('SectionComponent', () => {
       expect(sectionElement.classList).not.toContain('section-no-padding-x');
     });
 
-    it('should have vertical padding by default (no opt-out class)', () => {
-      hostFixture.detectChanges();
-      expect(sectionElement.classList).not.toContain('section-no-padding-y');
-    });
-
     it('should mark horizontal padding as disabled when noPaddingX is true', () => {
       hostFixture.componentInstance.noPaddingX = true;
       hostFixture.detectChanges();
       expect(sectionElement.classList).toContain('section-no-padding-x');
-    });
-
-    it('should mark vertical padding as disabled when noPaddingY is true', () => {
-      hostFixture.componentInstance.noPaddingY = true;
-      hostFixture.detectChanges();
-      expect(sectionElement.classList).toContain('section-no-padding-y');
     });
 
     it('should expose density-driven responsive spacing via host element', () => {
@@ -172,7 +159,6 @@ describe('SectionComponent', () => {
     it('should apply all padding options correctly', () => {
       hostFixture = TestBed.createComponent(TestHostComponent);
       hostFixture.componentInstance.noPaddingX = false;
-      hostFixture.componentInstance.noPaddingY = false;
       hostFixture.componentInstance.spacing = 'xl';
       hostFixture.detectChanges();
 
@@ -180,7 +166,6 @@ describe('SectionComponent', () => {
 
       expect(sectionElement.classList).toContain('section-spacing-xl');
       expect(sectionElement.classList).not.toContain('section-no-padding-x');
-      expect(sectionElement.classList).not.toContain('section-no-padding-y');
     });
   });
 

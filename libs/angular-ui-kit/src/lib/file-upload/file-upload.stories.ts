@@ -113,16 +113,6 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
       description: 'Since 3.49: text of the empty tile. German: „Kein Bild“.',
       table: { defaultValue: { summary: "'No image'" } },
     },
-    typeRejectedLabel: {
-      control: 'text',
-      description: 'Since 3.49: shown and announced under the image field for a file of another type. German: „Dieser Dateityp wird nicht akzeptiert.“',
-      table: { defaultValue: { summary: "'This file type is not accepted.'" } },
-    },
-    sizeRejectedLabel: {
-      control: 'text',
-      description: 'Since 3.49: shown and announced for a file that is too large, followed by `maxSizeLabel` and the size. German: „Diese Datei ist zu groß.“',
-      table: { defaultValue: { summary: "'This file is too large.'" } },
-    },
     imageRemove: {
       action: 'imageRemove',
       description: 'Since 3.49: the remove button was pressed; the app clears `imageSrc`. The focus moves to the choose button.',
@@ -182,7 +172,7 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
     },
     rejectionLabels: {
       control: 'object',
-      description: 'Since 3.61: messages of the rejections over the English defaults; `{max}` in `count` is `maxFiles`',
+      description: 'Since 3.61: messages of the rejections over the English defaults; `{max}` in `count` is `maxFiles`. Both variants use them (since 4.0); the image field adds `maxSizeLabel` and the limit to the too-large text',
       table: { defaultValue: { summary: '{}' } },
     },
     maxFiles: {
@@ -457,8 +447,7 @@ export const Image: Story = {
     replaceImageLabel: 'Replace image',
     removeImageLabel: 'Remove image',
     emptyImageLabel: 'No image',
-    typeRejectedLabel: 'This file type is not accepted.',
-    sizeRejectedLabel: 'This file is too large.',
+    rejectionLabels: {},
     accept: '',
     maxSizeBytes: 87040,
     disabled: false,
@@ -486,8 +475,7 @@ export const Image: Story = {
           [replaceImageLabel]="replaceImageLabel"
           [removeImageLabel]="removeImageLabel"
           [emptyImageLabel]="emptyImageLabel"
-          [typeRejectedLabel]="typeRejectedLabel"
-          [sizeRejectedLabel]="sizeRejectedLabel"
+          [rejectionLabels]="rejectionLabels"
           [accept]="accept"
           [maxSizeBytes]="maxSizeBytes"
           [disabled]="disabled"
@@ -551,8 +539,7 @@ const IMAGE_DE = `
   replaceImageLabel="Bild ersetzen"
   removeImageLabel="Bild entfernen"
   emptyImageLabel="Kein Bild"
-  typeRejectedLabel="Dieser Dateityp wird nicht akzeptiert."
-  sizeRejectedLabel="Diese Datei ist zu groß."`;
+  [rejectionLabels]="{ type: 'Dieser Dateityp wird nicht akzeptiert.', size: 'Diese Datei ist zu groß.' }"`;
 
 /** Since 3.49: German labels, empty and filled. */
 export const ImageGerman: Story = {

@@ -98,7 +98,7 @@ export class SplitPaneComponent implements OnInit {
    * Accessible label for the separator.
    * @default 'Resize panel'
    */
-  readonly separatorLabel = input('Resize panel');
+  readonly separatorAriaLabel = input('Resize panel');
 
   /** Emitted whenever the start-pane width changes (drag, keyboard, reset). */
   readonly sizeChange = output<number>();

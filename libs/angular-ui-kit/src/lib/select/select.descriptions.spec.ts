@@ -16,7 +16,7 @@ const OPTIONS: SelectOption[] = [
 @Component({
   imports: [SelectComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  template: `<lc-select ariaLabel="Shipping" [options]="options()" (selectionChange)="values.push($event)" [searchable]="true" />`,
+  template: `<lc-select ariaLabel="Shipping" [options]="options()" (valueChange)="values.push($event)" [searchable]="true" />`,
 })
 class Host {
   readonly options = signal<SelectOption[]>(OPTIONS);

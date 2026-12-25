@@ -50,7 +50,7 @@
             <li>
               <span class="swatch" [style.background]="color(centre.accent)" aria-hidden="true"></span>
               <span>{{ centre.name }}</span>
-              <span class="demo-from-tablet"><lc-sparkline [data]="centre.data" [width]="96" [height]="28" curve="linear" [ariaLabel]="centre.trend" [formatValue]="euro" /></span>
+              <span class="demo-from-tablet"><lc-sparkline [data]="centre.data" [width]="96" [height]="28" [smooth]="false" [ariaLabel]="centre.trend" [formatValue]="euro" /></span>
               <b class="demo-num">{{ centre.total }}</b>
             </li>
           }
@@ -74,9 +74,7 @@
           [data]="budgets()"
           [formatValue]="euro"
           [showLegend]="true"
-          legendAlign="start"
           [valueLegend]="t().spent"
-          [targetLegend]="t().budget"
           [chartLabel]="t().perProject"
           [targetLabel]="kit().targetBar.target"
           [noValueLabel]="kit().barChart.noValue"

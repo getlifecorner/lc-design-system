@@ -41,8 +41,16 @@ rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing.
       table: { defaultValue: { summary: 'false' } },
     },
     name: { control: 'text', description: 'The `name` of every radio in the group. Unset = a generated one' },
-    helperText: { control: 'text', description: 'Help for the whole group, below the legend' },
-    error: { control: 'text', description: 'One error for the whole group; marks every radio invalid' },
+    helperText: {
+      control: 'text',
+      description: 'Help for the whole group, below the legend. Since 4.0 an error text replaces it',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    error: {
+      control: 'text',
+      description: 'One error for the whole group; marks every radio invalid. Since 4.0 it replaces the helper text',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     required: { control: 'boolean', description: 'Every radio is required', table: { defaultValue: { summary: 'false' } } },
     requiredIndicator: {
       control: 'boolean',

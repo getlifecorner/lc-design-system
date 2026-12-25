@@ -23,7 +23,6 @@ const meta: Meta<SectionComponent> = {
       table: { defaultValue: { summary: "'none'" } },
     },
     noPaddingX: { description: 'Removes horizontal padding', table: { defaultValue: { summary: 'false' } } },
-    noPaddingY: { description: 'Removes vertical padding', table: { defaultValue: { summary: 'false' } } },
   },
 
   parameters: {
@@ -35,7 +34,7 @@ Section component for page content grouping with spacing and background.
 **Key Features:**
 - Configurable vertical spacing (none, sm, md, lg, xl)
 - Background presets (none, sunken, selected)
-- Independent horizontal and vertical padding control
+- Horizontal padding control (\`noPaddingX\`); vertical padding is \`spacing\`
 - Content projection via ng-content
 `,
       },

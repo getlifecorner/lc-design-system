@@ -32,16 +32,6 @@ const DEFAULT_SWATCH_NAMES: readonly string[] = [
   'Petrol', 'Sky', 'Blue', 'Purple', 'Pink', 'Grey',
 ];
 
-@Component({
-  selector: 'lc-color-picker',
-  standalone: true,
-  imports: [FieldErrorComponent, IconComponent, NgTemplateOutlet],
-  viewProviders: [ɵprovideKitIcons([ICON_CHECK])],
-  templateUrl: './color-picker.component.html',
-  styleUrls: ['./color-picker.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [FieldValidatorsDirective],
-})
 /**
  * Color picker component for selecting colors from swatches or custom input.
  *
@@ -59,6 +49,16 @@ const DEFAULT_SWATCH_NAMES: readonly string[] = [
  * <lc-color-picker label="Brand Color" [showInput]="true" [(value)]="color" />
  * ```
  */
+@Component({
+  selector: 'lc-color-picker',
+  standalone: true,
+  imports: [FieldErrorComponent, IconComponent, NgTemplateOutlet],
+  viewProviders: [ɵprovideKitIcons([ICON_CHECK])],
+  templateUrl: './color-picker.component.html',
+  styleUrls: ['./color-picker.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
+})
 export class ColorPickerComponent implements FormValueControl<string> {
   private static nextId = 0;
 

@@ -46,18 +46,6 @@ const DEFAULT_LABELS: StatTrendLabels = {
   neutral: 'neutral',
 };
 
-@Component({
-  selector: 'lc-stat-trend',
-  standalone: true,
-  imports: [SparklineComponent, IconComponent, NgTemplateOutlet],
-  templateUrl: './stat-trend.component.html',
-  styleUrls: ['./stat-trend.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[class.lc-stat-trend--full-width]': 'fullWidth()',
-    '[class.lc-stat-trend--icon-after-label]': "iconPlacement() === 'after-label'",
-  },
-})
 /**
  * Stat trend component for displaying KPI values with change indicators.
  *
@@ -95,6 +83,18 @@ const DEFAULT_LABELS: StatTrendLabels = {
  * </lc-stat-trend>
  * ```
  */
+@Component({
+  selector: 'lc-stat-trend',
+  standalone: true,
+  imports: [SparklineComponent, IconComponent, NgTemplateOutlet],
+  templateUrl: './stat-trend.component.html',
+  styleUrls: ['./stat-trend.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.lc-stat-trend--full-width]': 'fullWidth()',
+    '[class.lc-stat-trend--icon-after-label]': "iconPlacement() === 'after-label'",
+  },
+})
 export class StatTrendComponent {
   /**
    * Main KPI label.

@@ -38,14 +38,14 @@ class TestHostComponent {
   template: `
     <lc-timeline [items]="items()">
       <ng-template lcTimelineMeta let-item>
-        @if (item.state === 'running') {
+        @if (item.running) {
           läuft seit {{ seconds() }} s
         } @else if (item.meta) {
           {{ item.meta }}
         }
       </ng-template>
       <ng-template lcTimelineContent let-item>
-        @if (item.state === 'failed') {
+        @if (item.tone === 'danger') {
           <pre class="test-command">{{ item.title }} fehlgeschlagen</pre>
         }
       </ng-template>
@@ -55,16 +55,16 @@ class TestHostComponent {
 class TranscriptHostComponent {
   seconds = signal(42);
   items = signal<TimelineItem[]>([
-    { title: 'Schritt eins', titleMono: 'step_one', state: 'success', meta: '3 s' },
+    { title: 'Schritt eins', titleMono: 'step_one', tone: 'success', meta: '3 s' },
     {
       title: 'Schritt zwei',
       titleMono: 'step_two',
-      state: 'failed',
+      tone: 'danger',
       badge: 'Fehlgeschlagen',
       badgeTone: 'danger',
     },
-    { title: 'Schritt drei', state: 'running' },
-    { title: 'Schritt vier', state: 'pending' },
+    { title: 'Schritt drei', tone: 'primary', running: true },
+    { title: 'Schritt vier', tone: 'neutral' },
   ]);
 }
 
@@ -184,7 +184,7 @@ describe('TimelineComponent transcript extensions', () => {
     fixture.detectChanges();
   });
 
-  it('maps entry states onto semantic marker colors', () => {
+  it('maps the tone of an entry onto its marker color', () => {
     const markers = fixture.debugElement.queryAll(By.css('.timeline__marker'));
     expect(markers[0].nativeElement.classList).toContain('timeline__marker--success');
     expect(markers[1].nativeElement.classList).toContain('timeline__marker--danger');

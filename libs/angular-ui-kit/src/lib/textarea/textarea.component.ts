@@ -80,16 +80,18 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
   readonly disabled = input<boolean>(false);
 
   /**
-   * Whether the textarea is in error state
-   * @default false
+   * Error text below the field, in place of the helper text (since 4.0). It marks the
+   * field invalid (error border, `aria-invalid="true"`). For the state without a text
+   * use `invalid`. A set `error` wins over the message of a bound form.
+   * @default undefined
    */
-  readonly error = input<boolean>(false);
+  readonly error = input<string>();
 
   /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it.
-   * A set `errorMessage` wins.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -173,16 +175,10 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
   readonly label = input<string>('');
 
   /**
-   * Helper text displayed below the textarea
-   * @default ''
+   * Helper text displayed below the textarea; an error text replaces it.
+   * @default undefined
    */
-  readonly helperText = input<string>('');
-
-  /**
-   * Error message displayed when error is true
-   * @default ''
-   */
-  readonly errorMessage = input<string>('');
+  readonly helperText = input<string>();
 
   /**
    * ARIA label for accessibility
@@ -280,11 +276,11 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
   /** The error the bound form reports, once the user has been in the field (since 4.0). */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
-  /** Error state: the own `error`, or an error of the bound form. */
-  protected readonly hasError = computed(() => this.error() || this.formError().shown);
+  /** Error state: the own `error` or `invalid`, or an error of the bound form. */
+  protected readonly hasError = computed(() => !!this.error() || this.formError().shown);
 
-  /** The message below the field: the own `errorMessage`, else the one of the form. */
-  protected readonly shownError = computed(() => (this.hasError() ? this.errorMessage() || this.formError().message : ''));
+  /** The message below the field: the own `error`, else the one of the form. */
+  protected readonly shownError = computed(() => this.error() || this.formError().message);
 
   /**
    * The native textarea's value. On the server a leading line break gets one

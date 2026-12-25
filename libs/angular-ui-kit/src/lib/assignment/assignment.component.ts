@@ -618,7 +618,9 @@ export class AssignmentComponent {
       this.assign(slot, item);
       return;
     }
-    this.empty(slot);
+    // The select is also emptied when the page takes the item out of `items`: the key stays
+    // in the value then, like every key without an item.
+    if (this.itemsByKey().has((this.value() ?? {})[slot.key] ?? '')) this.empty(slot);
   }
 
   /** A focused slot control never stays beneath the sticky pool: browsers don't scroll a covered element. */

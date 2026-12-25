@@ -11,15 +11,6 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
-@Component({
-  selector: 'lc-slider',
-  standalone: true,
-  imports: [FieldErrorComponent],
-  templateUrl: './slider.component.html',
-  styleUrls: ['./slider.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [FieldValidatorsDirective],
-})
 /**
  * Slider component for selecting a numeric value within a range.
  *
@@ -36,6 +27,15 @@ import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, shownFieldE
  * <lc-slider label="Volume" [min]="0" [max]="100" [showValue]="true" [(value)]="volume" />
  * ```
  */
+@Component({
+  selector: 'lc-slider',
+  standalone: true,
+  imports: [FieldErrorComponent],
+  templateUrl: './slider.component.html',
+  styleUrls: ['./slider.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [FieldValidatorsDirective],
+})
 export class SliderComponent implements Omit<FormValueControl<number>, 'min' | 'max'> {
   private static nextId = 0;
 
@@ -48,8 +48,15 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
   /** Step increment */
   step = input<number>(1);
 
-  /** Label text */
+  /** Label above the track, with the value at its end; it also names the slider. */
   label = input<string>();
+
+  /**
+   * Accessible name of the slider when no visible `label` names it (since 4.0);
+   * a `label` wins.
+   * @default undefined
+   */
+  ariaLabel = input<string>();
 
   /** Whether to show the current value */
   showValue = input<boolean>(true);

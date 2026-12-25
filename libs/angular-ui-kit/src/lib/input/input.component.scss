@@ -141,17 +141,6 @@
   &:read-only {
     cursor: default;
   }
-
-  // Remove number input spinners
-  &[type='number']::-webkit-inner-spin-button,
-  &[type='number']::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  &[type='number'] {
-    -moz-appearance: textfield;
-  }
 }
 
 .input-icon {

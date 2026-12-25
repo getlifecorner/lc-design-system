@@ -219,7 +219,7 @@ describe('BarChartComponent labelLayout, valueText and the item formatter', () =
     it('empty data: the named img with no rows', () => {
       set({ data: [], orientation: 'horizontal', labelLayout: 'wrap' });
       const img = one('[role="img"]');
-      expect(img.getAttribute('aria-label')).toBe('Bar chart: no data');
+      expect(img.getAttribute('aria-label')).toBe('Bar chart: No data');
       expect(img.children.length).toBe(0);
     });
 

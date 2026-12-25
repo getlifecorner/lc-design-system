@@ -1,9 +1,9 @@
-import type { ProgressBarFillColor } from '../../progress-bar/progress-bar.component';
+import type { ProgressBarTone } from '../../progress-bar/progress-bar.component';
 import { type ChartTone, dateOfDay, dayFormat, dayNumber, joinParts, percentOf } from './chart-marks';
 
 /** Compiles only while both unions have the same members (3.65, AC-87). */
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
-const sameTones: Same<ChartTone, ProgressBarFillColor> = true;
+const sameTones: Same<ChartTone, ProgressBarTone> = true;
 
 describe('chart marks (3.65)', () => {
   it('ChartTone is the fill set of lc-progress-bar', () => {

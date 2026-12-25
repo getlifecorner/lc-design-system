@@ -5,14 +5,6 @@ export type StackGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type StackAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
 export type StackJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
 
-@Component({
-  selector: 'lc-stack',
-  standalone: true,
-  imports: [],
-  templateUrl: './stack.component.html',
-  styleUrls: ['./stack.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
 /**
  * Stack component for flexbox-based layout composition.
  *
@@ -33,6 +25,14 @@ export type StackJustify = 'start' | 'center' | 'end' | 'between' | 'around' | '
  * </main>
  * ```
  */
+@Component({
+  selector: 'lc-stack',
+  standalone: true,
+  imports: [],
+  templateUrl: './stack.component.html',
+  styleUrls: ['./stack.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class StackComponent {
   /**
    * Main axis: `vertical` stacks the children in a column, `horizontal` in a row.

@@ -60,7 +60,7 @@ const meta: Meta<NumberInputComponent> = {
       control: 'inline-radio',
       options: ['number', 'string'],
       description:
-        "Since 3.43: `'string'` keeps the typed decimal as text: the model and `stringValueChange` carry a string with `.` as the separator (`\"1.50\"`, a 20-digit id), `null` without a digit; nothing passes through a double. The steppers add `step` in decimal at the larger scale (`\"1.50\"` + 0.5 → `\"2.00\"`); blur clamps only a value out of range, at its scale; `locale` changes only the shown separator; `valueChange` does not emit",
+        "Since 3.43: `'string'` keeps the typed decimal as text: the value is a string with `.` as the separator (`\"1.50\"`, a 20-digit id), `null` without a digit; nothing passes through a double. The steppers add `step` in decimal at the larger scale (`\"1.50\"` + 0.5 → `\"2.00\"`); blur clamps only a value out of range, at its scale; `locale` changes only the shown separator",
       table: { defaultValue: { summary: "'number'" } },
     },
     showSteppers: {
@@ -273,7 +273,7 @@ export const StringMode: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: `valueType="string"` keeps what was typed, for a backend that validates the text itself. The model (forms, `[(ngModel)]`) and `stringValueChange` carry a string with `.` as the separator: "Amount" stays `"1.50"` (not 1.5), and "Case number" holds a 20-digit id that a double would round (`12345678901234567890` is `12345678901234567000` as a number). Nothing passes through a double: the steppers add `step` in decimal and keep the larger scale (`"1.50"` + 0.5 → `"2.00"`, the id + 1 → `…891`), and blur only rewrites a value outside `min`/`max` (to the bound, at the value\'s scale). `valueChange` (number) does not emit in this mode. Below each field, the model. The case number sets `--lc-number-input-value-width: calc(20ch + 0.5rem)`, so all 20 digits show (the default box is 4 rem).',
+          'Since 3.43: `valueType="string"` keeps what was typed, for a backend that validates the text itself. The value (forms, `[(ngModel)]`, `valueChange`) is a string with `.` as the separator: "Amount" stays `"1.50"` (not 1.5), and "Case number" holds a 20-digit id that a double would round (`12345678901234567890` is `12345678901234567000` as a number). Nothing passes through a double: the steppers add `step` in decimal and keep the larger scale (`"1.50"` + 0.5 → `"2.00"`, the id + 1 → `…891`), and blur only rewrites a value outside `min`/`max` (to the bound, at the value\'s scale). Below each field, the model. The case number sets `--lc-number-input-value-width: calc(20ch + 0.5rem)`, so all 20 digits show (the default box is 4 rem).',
       },
     },
   },

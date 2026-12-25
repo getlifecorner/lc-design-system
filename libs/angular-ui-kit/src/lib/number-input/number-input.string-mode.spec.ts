@@ -25,8 +25,7 @@ import { NumberInputComponent, type NumberInputValueType } from './number-input.
       [min]="min()"
       [max]="max()"
       [formControl]="control"
-      (valueChange)="numbers.push($event)"
-      (stringValueChange)="strings.push($event)"
+      (valueChange)="values.push($event)"
     />
   `,
 })
@@ -37,8 +36,7 @@ class HostComponent {
   readonly min = signal<number | undefined>(undefined);
   readonly max = signal<number | undefined>(undefined);
   readonly control = new FormControl<string | number | null>(null);
-  readonly numbers: (number | string | null)[] = [];
-  readonly strings: (string | null)[] = [];
+  readonly values: (number | string | null)[] = [];
 }
 
 describe('lc-number-input string mode (3.43)', () => {
@@ -80,13 +78,12 @@ describe('lc-number-input string mode (3.43)', () => {
   });
 
   describe('AC-21: the typed text is the model', () => {
-    it('keeps "1.50" as "1.50"; valueChange and stringValueChange both carry the text', () => {
+    it('keeps "1.50" as "1.50"; valueChange carries the text', () => {
       type('1.50');
       blur();
       expect(host.control.value).toBe('1.50');
       expect(field().value).toBe('1.50');
-      expect(host.strings).toEqual(['1.50']);
-      expect(host.numbers).toEqual(['1.50']);
+      expect(host.values).toEqual(['1.50']);
     });
 
     it('a 20-digit id round-trips and steps without rounding', () => {
@@ -189,7 +186,7 @@ describe('lc-number-input string mode (3.43)', () => {
       expect(host.control.value).toBeNull();
       blur();
       expect(field().value).toBe('.');
-      expect(host.strings).toEqual([]);
+      expect(host.values).toEqual([]);
     });
 
     it('number mode is unchanged: numbers, valueChange, canonical text on blur', () => {
@@ -198,8 +195,7 @@ describe('lc-number-input string mode (3.43)', () => {
       type('1.50');
       blur();
       expect([host.control.value, field().value]).toEqual([1.5, '1.5']);
-      expect(host.numbers).toEqual([1.5]);
-      expect(host.strings).toEqual([]);
+      expect(host.values).toEqual([1.5]);
     });
   });
 

@@ -10,8 +10,8 @@
       <lc-filter-bar
         [filters]="filters()"
         [values]="values()"
-        [selectClearLabel]="kit().select.clear"
-        [searchClearLabel]="kit().search.clear"
+        [selectClearAriaLabel]="kit().select.clear"
+        [searchClearAriaLabel]="kit().search.clear"
         (valuesChange)="values.set($event)"
       />
       <p slot="end" class="demo-muted demo-small" role="status">{{ shown() }}</p>
@@ -103,7 +103,6 @@
         [showValues]="true"
         [showLegend]="true"
         [valueLegend]="t().costs"
-        [targetLegend]="t().budget"
         [targetLabel]="t().budget"
         [formatValue]="euros()"
         [ariaLabel]="t().budgets"

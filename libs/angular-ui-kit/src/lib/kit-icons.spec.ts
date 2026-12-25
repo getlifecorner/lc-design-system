@@ -65,7 +65,6 @@ const NOT_ICONS: Record<string, string> = {
   'file-upload/file-upload.component.html: done': 'file state',
   'file-upload/file-upload.component.ts: done': 'file state',
   'input/input.component.ts: done': 'enterkeyhint value',
-  'input/input.component.ts: password': 'input type',
   'input/input.component.ts: search': 'enterkeyhint value',
   'log-viewer/log-viewer.component.html: error': 'log level',
   'log-viewer/log-viewer.component.ts: error': 'log level',

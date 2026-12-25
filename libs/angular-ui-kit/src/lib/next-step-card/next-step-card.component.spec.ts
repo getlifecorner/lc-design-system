@@ -7,7 +7,7 @@ import {
   NextStepCardActionSize,
   NextStepCardActionsLayout,
   NextStepCardComponent,
-  NextStepCardTitleTag,
+  NextStepCardHeadingLevel,
   NextStepCardTone,
   NextStepCardVariant,
 } from './next-step-card.component';
@@ -20,7 +20,7 @@ import {
     <lc-next-step-card
       [tone]="tone"
       [variant]="variant"
-      [titleTag]="titleTag"
+      [headingLevel]="headingLevel"
       [actionsLayout]="actionsLayout"
       [actionSize]="actionSize"
       [linkTarget]="linkTarget"
@@ -61,7 +61,7 @@ import {
 class TestHostComponent {
   tone: NextStepCardTone = 'neutral';
   variant: NextStepCardVariant = 'default';
-  titleTag: NextStepCardTitleTag = 'div';
+  headingLevel: NextStepCardHeadingLevel | undefined = undefined;
   actionsLayout: NextStepCardActionsLayout = 'inline';
   actionSize: NextStepCardActionSize = 'sm';
   linkTarget: '_blank' | '_self' = '_blank';
@@ -245,12 +245,13 @@ describe('NextStepCardComponent', () => {
       expect(card().classList).toContain('lc-next-step-card--actions-stacked');
     });
 
-    it.each<[NextStepCardTitleTag, string]>([
-      ['div', 'DIV'],
-      ['h2', 'H2'],
-      ['h3', 'H3'],
-    ])('renders the title as %s and keeps the live region on it', (tag, nodeName) => {
-      host.titleTag = tag;
+    it.each<[NextStepCardHeadingLevel | undefined, string]>([
+      [undefined, 'DIV'],
+      [2, 'H2'],
+      [3, 'H3'],
+      [6, 'H6'],
+    ])('renders the title at heading level %s (%s) and keeps the live region on it', (level, nodeName) => {
+      host.headingLevel = level;
       host.announce = true;
       fixture.detectChanges();
       const title = fixture.nativeElement.querySelector('.lc-next-step-card__title') as HTMLElement;

@@ -26,7 +26,7 @@ import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** What a notification means. */
 export type NotificationTone = Extract<Tone, 'info' | 'success' | 'warning' | 'danger'>;
-export type NotificationPriority = 'low' | 'normal' | 'high' | 'urgent';
+export type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';
 
 export interface Notification {
   id: string;
@@ -34,7 +34,7 @@ export interface Notification {
   message?: string;
   /** What it means: picks the colour, the icon and the filter. @default 'info' */
   tone?: NotificationTone;
-  /** Sorts the list (urgent first); `urgent` also takes the danger tile. @default 'normal' */
+  /** Sorts the list (urgent first); `urgent` also takes the danger tile. @default 'medium' */
   priority?: NotificationPriority;
   timestamp: Date;
   /** Unread rows have a dot on the tile and a semibold title. @default false */
@@ -58,13 +58,28 @@ const TONE_ICONS: Record<NotificationTone, string> = {
 
 let nextId = 0;
 
-const PRIORITY_LABELS: Record<NotificationPriority, string> = {
-  low: 'Low',
-  normal: 'Normal',
-  high: 'High',
-  urgent: 'Urgent',
-};
-
+/**
+ * The list of messages a reader comes back to, with a search and a filter by tone.
+ *
+ * For one message that leaves by itself, take the toast service; for a message
+ * that stays on its page, `lc-alert`.
+ *
+ * Features:
+ * - A tile with an icon in the tone, title, message, time and category per row
+ * - Unread rows have a dot and a semibold title
+ * - The higher priority comes first; `showPriority` names it in a badge
+ * - `groupByCategory` puts the rows under their category
+ * - An action of its own per row, and dismissing one row or all of them
+ *
+ * @example
+ * ```html
+ * <lc-notification-center
+ *   [notifications]="notifications()"
+ *   (notificationClick)="open($event)"
+ *   (notificationDismiss)="dismiss($event)"
+ *   (markAllRead)="markAllRead()" />
+ * ```
+ */
 @Component({
   selector: 'lc-notification-center',
   standalone: true,
@@ -134,7 +149,7 @@ export class NotificationCenterComponent {
   readonly showTimestamps = input(true);
 
   /**
-   * A badge beside the title for every priority but `normal`.
+   * A badge beside the title for every priority but `medium`.
    * @default false
    */
   readonly showPriority = input(false);
@@ -206,14 +221,16 @@ export class NotificationCenterComponent {
   /** Group header for notifications without `category` (`groupByCategory`). */
   readonly otherCategoryLabel = input('Other');
 
-  /** Priority badge for `low` (`showPriority`). */
-  readonly lowPriorityLabel = input('Low');
-
-  /** Priority badge for `high` (`showPriority`). */
-  readonly highPriorityLabel = input('High');
-
-  /** Priority badge for `urgent` (`showPriority`). */
-  readonly urgentPriorityLabel = input('Urgent');
+  /**
+   * The word on the badge of each priority (`showPriority`, since 4.0); `medium` has
+   * no badge. Translate it with the locale of the page.
+   * @default { low: 'Low', high: 'High', urgent: 'Urgent' }
+   */
+  readonly priorityLabels = input<Record<'low' | 'high' | 'urgent', string>>({
+    low: 'Low',
+    high: 'High',
+    urgent: 'Urgent',
+  });
 
   /** Timestamp of notifications younger than a minute. */
   readonly justNowLabel = input('Just now');
@@ -309,19 +326,6 @@ export class NotificationCenterComponent {
     return tone ? TONE_ICONS[tone] : 'information-circle';
   }
 
-  protected getPriorityLabel(priority?: NotificationPriority): string {
-    switch (priority) {
-      case 'low':
-        return this.lowPriorityLabel();
-      case 'high':
-        return this.highPriorityLabel();
-      case 'urgent':
-        return this.urgentPriorityLabel();
-      default:
-        return priority ? PRIORITY_LABELS[priority] : '';
-    }
-  }
-
   protected formatTime(date: Date): string {
     const now = new Date();
     const diff = now.getTime() - date.getTime();
@@ -400,7 +404,7 @@ export class NotificationCenterComponent {
     switch (p) {
       case 'urgent': return 4;
       case 'high': return 3;
-      case 'normal': return 2;
+      case 'medium': return 2;
       case 'low': return 1;
       default: return 2;
     }

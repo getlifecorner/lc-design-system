@@ -26,12 +26,13 @@ export class ProjectActivity {
     const past = visits.filter((visit) => visit.project === slug && visit.start <= referenceDate);
     const running = tasks.filter((task) => task.project === slug && task.status !== 'todo' && task.plan.from <= referenceDate.getDate());
     return [
-      ...past.map((visit) => ({ date: visit.start, item: { id: visit.id, title: this.lang.text(visit.title), meta: visit.person, icon: 'calendar', state: 'success' as const } })),
+      ...past.map((visit) => ({ date: visit.start, item: { id: visit.id, title: this.lang.text(visit.title), meta: visit.person, icon: 'calendar', tone: 'success' as const } })),
       ...running.map((task) => ({
         date: new Date(2026, 10, task.status === 'done' ? task.plan.to : task.plan.from, 12),
         item: {
           id: task.id, title: this.lang.text(task.title), meta: task.assignee, badge: this.lang.text(taskStatus[task.status]), badgeTone: TASK_TONE[task.status],
-          state: task.status === 'done' ? ('success' as const) : ('running' as const),
+          tone: task.status === 'done' ? ('success' as const) : ('primary' as const),
+          running: task.status !== 'done',
         },
       })),
     ]

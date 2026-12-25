@@ -63,14 +63,6 @@ interface DepLine {
   y2: number;
 }
 
-@Component({
-  selector: 'lc-gantt-chart',
-  standalone: true,
-  templateUrl: './gantt-chart.component.html',
-  styleUrls: ['./gantt-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
-})
 /**
  * Gantt chart component for project timeline visualization.
  *
@@ -88,6 +80,14 @@ interface DepLine {
  * <lc-gantt-chart [tasks]="tasks" [dependencies]="deps" [showToday]="true" />
  * ```
  */
+@Component({
+  selector: 'lc-gantt-chart',
+  standalone: true,
+  templateUrl: './gantt-chart.component.html',
+  styleUrls: ['./gantt-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lc-frameless]': '!frame.on()', '[class.lc-on-card]': 'frame.onCard()' },
+})
 export class GanttChartComponent {
   private static nextId = 0;
 

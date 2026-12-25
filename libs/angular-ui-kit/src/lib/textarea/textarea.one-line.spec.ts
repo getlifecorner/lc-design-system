@@ -33,8 +33,8 @@ describe('TextareaComponent one-line mode and footer (3.43)', () => {
       expect(field().hasAttribute('aria-describedby')).toBe(false);
     });
 
-    it('error without a message shows no footer, but keeps aria-invalid', () => {
-      render({ error: true });
+    it('invalid without a message shows no footer, but keeps aria-invalid', () => {
+      render({ invalid: true });
       expect(footer()).toBeNull();
       expect(field().getAttribute('aria-invalid')).toBe('true');
     });
@@ -45,7 +45,7 @@ describe('TextareaComponent one-line mode and footer (3.43)', () => {
     });
 
     it('renders it for a visible error, announced as before', () => {
-      render({ helperText: 'Hilfe', error: true, errorMessage: 'Bitte eine Nachricht eingeben.' });
+      render({ helperText: 'Hilfe', error: 'Bitte eine Nachricht eingeben.' });
       const error = footer()?.querySelector('.lc-textarea-error-message') as HTMLElement;
       expect(error.getAttribute('role')).toBe('alert');
       expect(field().getAttribute('aria-describedby')).toBe(error.id);

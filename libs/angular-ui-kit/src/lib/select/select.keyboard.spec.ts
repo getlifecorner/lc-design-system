@@ -18,7 +18,7 @@ import { SelectComponent, type SelectOption, type SelectValue } from './select.c
       [searchable]="searchable()"
       [multiple]="multiple()"
       [options]="options"
-      (selectionChange)="onChange($event)"
+      (valueChange)="onChange($event)"
       (opened)="events.push('opened')"
       (closed)="events.push('closed')"
     />
@@ -69,6 +69,8 @@ describe('lc-select — clear and search by keyboard (3.65)', () => {
     fixture.detectChanges();
     select().value.set(value);
     fixture.detectChanges();
+    // Writing the model says `valueChange` too: the tests count what the keys do.
+    host.events.length = 0;
   };
 
   afterEach(() => fixture?.destroy());
@@ -117,7 +119,7 @@ describe('lc-select — clear and search by keyboard (3.65)', () => {
       expect(document.activeElement).toBe(trigger());
     });
 
-    it('never takes the focus from an element a selectionChange handler focused', () => {
+    it('never takes the focus from an element a valueChange handler focused', () => {
       render();
       const elsewhere = el().querySelector('#elsewhere') as HTMLElement;
       host.focusOnChange = elsewhere;
