@@ -1,0 +1,81 @@
+.parts { display: grid; gap: var(--lc-gap-xl); }
+.all { margin-block-start: var(--lc-gap); }
+
+/* What a part is about, and its fields in a card: under each other, from the laptop on side by side. */
+.part {
+  display: grid;
+  gap: var(--lc-gap);
+
+  > * { min-width: 0; }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
+    gap: var(--lc-gap-lg);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  align-self: start;
+  gap: var(--lc-space-3);
+
+  h2 { margin: 0; font-size: var(--lc-heading); font-weight: 670; letter-spacing: -0.01em; line-height: 1.35; }
+  p { margin: 0; color: var(--lc-ink-2); text-wrap: pretty; }
+}
+
+/* Two fields beside each other where both have room, and wide ones over the whole card. */
+.fields {
+  display: grid;
+  gap: var(--lc-space-5) var(--lc-gap-lg);
+
+  > * { min-width: 0; }
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > .wide { grid-column: 1 / -1; }
+  }
+}
+
+.me { display: flex; align-items: center; gap: var(--lc-space-3); margin-block-end: var(--lc-space-5); }
+
+/* A list of settings with a line between them. */
+.row,
+.line { padding-block: var(--lc-space-3); }
+.row:first-child,
+.line:first-child { padding-block-start: 0; }
+.row:last-child,
+.line:last-child { padding-block-end: 0; }
+.row + .row,
+.line + .line { border-block-start: 1px solid var(--lc-divider); }
+
+/* The words at the start, the control in one column for all rows. */
+.row {
+  display: grid;
+  gap: var(--lc-space-2) var(--lc-gap);
+  align-items: center;
+
+  p { margin: 0; }
+  b { font-weight: var(--lc-font-weight-medium); }
+
+  @media (min-width: 600px) { grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); }
+}
+
+.line { display: block; }
+
+.preview {
+  display: grid;
+  gap: var(--lc-space-2);
+  justify-items: start;
+}
+
+.leave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lc-space-3) var(--lc-gap);
+
+  p { flex: 1 1 16rem; margin: 0; }
+}

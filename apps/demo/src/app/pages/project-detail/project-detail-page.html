@@ -19,18 +19,18 @@
   </lc-tabs>
 
   @if (docked()) {
-    <div page-aside class="assistant">
-      <div class="assistant-head">
+    <lc-page-layout page-aside class="assistant" fill="parent" [scrollBody]="false">
+      <div layout-header class="assistant-head">
         <h2 id="assistant-title" class="demo-pane-title">{{ t().assistant }}</h2>
         <lc-button variant="ghost" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="t().close" (clicked)="docked.set(false)"><lc-icon name="x-mark" size="sm" [decorative]="true" /></lc-button>
       </div>
-      <demo-project-assistant [project]="project()" (showPlan)="showPlan()" (showTasks)="showTasks()" />
-    </div>
+      <demo-project-assistant class="assistant-fill" [project]="project()" (showPlan)="showPlan()" (showTasks)="showTasks()" />
+    </lc-page-layout>
   }
 </lc-app-page>
 
 <lc-drawer [open]="drawer()" size="md" bodyPadding="none" [heading]="t().assistant" [closeAriaLabel]="t().close" (closed)="drawer.set(false)">
   @if (drawer()) {
-    <demo-project-assistant class="assistant-drawer" [project]="project()" (showPlan)="showPlan()" (showTasks)="showTasks()" />
+    <demo-project-assistant class="assistant-fill" [project]="project()" (showPlan)="showPlan()" (showTasks)="showTasks()" />
   }
 </lc-drawer>

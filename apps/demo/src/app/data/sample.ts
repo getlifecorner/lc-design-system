@@ -34,6 +34,14 @@ export const company = {
   api: 'api.farnholm.example',
 } as const;
 
+/** What customers say (sample-data.mdx → Other content). */
+export const rating = {
+  value: 4.5,
+  count: 38,
+  quote: { en: '“Every morning we see what happened on the roof.”', de: '„Wir sehen jeden Morgen, was auf dem Dach passiert ist.“' } satisfies Text,
+  by: 'Ida Falk, Hotel Morgenbucht',
+} as const;
+
 export interface Service {
   readonly id: string;
   readonly icon: string;

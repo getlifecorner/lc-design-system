@@ -7,6 +7,7 @@ import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { DrawerComponent } from '@lifecorner/angular-ui-kit/drawer';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 import { PageHeaderComponent } from '@lifecorner/angular-ui-kit/page-header';
+import { PageLayoutComponent } from '@lifecorner/angular-ui-kit/page-layout';
 import { PipelineComponent, type PipelineStatus, type PipelineStep } from '@lifecorner/angular-ui-kit/pipeline';
 import { StatusDotComponent } from '@lifecorner/angular-ui-kit/status-dot';
 import { TabComponent, TabsComponent } from '@lifecorner/angular-ui-kit/tabs';
@@ -34,7 +35,7 @@ const PLAN = 1;
 @Component({
   selector: 'demo-project-detail-page',
   imports: [
-    RouterLink, AppPageComponent, BreadcrumbsComponent, ButtonComponent, ButtonLinkComponent, CardComponent, DrawerComponent, IconComponent, PageHeaderComponent, PipelineComponent,
+    RouterLink, AppPageComponent, BreadcrumbsComponent, ButtonComponent, ButtonLinkComponent, CardComponent, DrawerComponent, IconComponent, PageHeaderComponent, PageLayoutComponent, PipelineComponent,
     ProjectActivity, ProjectAssistant, ProjectFiles, ProjectOverview, ProjectPlan, StatusDotComponent, TabComponent, TabsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

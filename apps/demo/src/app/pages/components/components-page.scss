@@ -1,0 +1,95 @@
+h2 { margin: 0; font-size: var(--lc-heading); font-weight: 670; letter-spacing: -0.01em; line-height: 1.35; }
+
+.search { display: block; width: 100%; }
+
+@media (min-width: 768px) {
+  .search { width: 17rem; }
+}
+
+.found { display: grid; gap: var(--lc-gap-xl); margin-block-start: var(--lc-gap-sm); }
+
+/* Small cards: as many beside each other as have room, two on a phone. */
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--lc-gap-sm);
+  margin: var(--lc-gap) 0 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
+    gap: var(--lc-gap);
+  }
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--lc-space-3) var(--lc-space-4);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-control);
+  background: var(--lc-surface);
+
+  &:hover { border-color: var(--lc-mark); }
+
+  code {
+    overflow: hidden;
+    padding: 0;
+    background: none;
+    color: var(--lc-ink-2);
+    font-size: var(--lc-font-size-2xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The pages stand at the bottom, so they are on one height in a row. */
+  p {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lc-space-3);
+    margin: auto 0 0;
+    padding-block-start: var(--lc-space-1);
+    font-size: var(--lc-text-sm);
+  }
+
+  p a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    color: var(--lc-ink-2);
+    text-underline-offset: 0.2em;
+
+    &:hover { color: var(--lc-ink); }
+
+    @media (pointer: coarse) { min-height: var(--lc-touch); }
+
+    /* A phone shows the first page only, so all cards have one height. */
+    @media (max-width: 599.98px) {
+      &:not(:first-child) { display: none; }
+    }
+  }
+}
+
+/* The card is the link to the docs; the pages above it keep their own. */
+.name {
+  color: var(--lc-mark);
+  font-weight: 640;
+  text-decoration: none;
+
+  &::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  &:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
+.end { margin-block-start: var(--lc-gap); }
+
+.use {
+  display: grid;
+  gap: var(--lc-gap);
+  justify-items: start;
+
+  > :not(a) { width: 100%; min-width: 0; }
+}

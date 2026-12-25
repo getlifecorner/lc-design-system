@@ -39,42 +39,56 @@ function walk(dir, pattern) {
 
 /** The template files of each place. */
 const PLACE_FILES = {
-  start: ['pages/start/start-page.ts'],
-  overview: ['pages/overview/overview-page.ts'],
-  projects: ['pages/projects/projects-page.ts'],
-  reports: ['pages/reports/reports-page.ts'],
-  detail: ['pages/project-detail/project-detail-page.ts'],
-  settings: ['pages/settings/settings-page.ts'],
-  components: ['pages/components/components-page.ts'],
+  start: ['pages/start/start-page.html', 'pages/start/workspace-preview.ts'],
+  overview: ['pages/overview/overview-page.html'],
+  projects: ['pages/projects/projects-page.html'],
+  detail: ['pages/project-detail/project-detail-page.html', 'pages/project-detail/project-activity.html', 'pages/project-detail/project-assistant.html', 'pages/project-detail/project-files.html', 'pages/project-detail/project-overview.html', 'pages/project-detail/project-plan.html'],
+  tasks: ['pages/tasks/tasks-page.html'],
+  import: ['pages/import/import-page.html'],
+  visits: ['pages/visits/visits-page.html'],
+  costs: ['pages/costs/costs-page.html'],
+  reports: ['pages/reports/reports-page.html'],
+  settings: ['pages/settings/settings-page.html'],
+  components: ['pages/components/components-page.html'],
   notFound: ['pages/not-found/not-found-page.ts'],
-  shell: ['shell/app-layout.ts', 'shell/public-shell.ts', 'shell/demo-footer.ts', 'shell/lang-button.ts', 'shell/skip-link.ts'],
+  shell: ['shell/app-layout.html', 'shell/public-shell.ts', 'shell/demo-footer.ts', 'shell/lang-button.ts', 'shell/skip-link.ts'],
 };
 
 /** What the spec requires of each page (AC-27). */
 const REQUIRED = {
-  start: ['lc-hero', 'lc-card', 'lc-section'],
-  overview: ['lc-summary-band', 'lc-next-step-card', 'lc-icon-tile', 'lc-bar-list', 'lc-donut-chart', 'lc-calendar'],
-  reports: ['lc-stat-trend', 'lc-line-chart', 'lc-bar-chart', 'lc-stacked-bar-chart', 'lc-heatmap', 'lc-donut-chart'],
-  projects: ['lc-table', 'lc-filter-bar', 'lc-pagination', 'lc-kanban-board'],
+  start: ['lc-hero', 'lc-card', 'lc-section', 'lc-steps', 'lc-device-frame'],
+  overview: ['lc-summary-band', 'lc-icon-tile', 'lc-progress-bar', 'lc-list', 'lc-stacked-bar-chart', 'lc-bar-list'],
+  projects: ['lc-table', 'lc-filter-bar', 'lc-split-button', 'lc-stepper'],
   detail: ['lc-tabs', 'lc-timeline', 'lc-description-list', 'lc-file-upload', 'lc-chat', 'asideFill'],
+  tasks: ['lc-kanban-board', 'lc-table', 'lc-drawer'],
+  import: ['lc-assignment'],
+  visits: ['lc-calendar', 'lc-datepicker'],
+  costs: ['lc-table', 'lc-pagination', 'lc-target-bar', 'lc-month-grid'],
+  reports: ['lc-stat-trend', 'lc-line-chart', 'lc-bar-chart', 'lc-stacked-bar-chart', 'lc-heatmap', 'lc-donut-chart'],
   settings: ['lc-switch', 'lc-datepicker', 'lc-modal', 'lc-confirm-dialog', 'lc-action-bar', 'lc-radio-group', '[formField]'],
   shell: ['lc-footer', 'lc-header', 'lc-app-shell'],
 };
 
 /** The key markup of each prerendered page (AC-32), as patterns over its index.html. */
 const EXPECT_IN_HTML = {
-  'index.html': [/class="hero[ "]/, /<lc-card\b/, /<footer\b/],
-  'overview/index.html': [/<lc-summary-band\b/, /<lc-next-step-card\b/],
+  'index.html': [/class="hero[ "]/, /<lc-card\b/, /<lc-steps\b/, /<footer\b/],
+  'overview/index.html': [/<lc-summary-band\b/, /<lc-stacked-bar-chart\b/],
+  'projects/index.html': [/<tbody[\s\S]*?<tr\b[\s\S]*?<tr\b/],
+  'projects/halmgrund-green-roof/index.html': [/<lc-tabs\b/, /<lc-pipeline\b/, /btn-hit-touch/],
+  'tasks/index.html': [/kanban__column\b/],
+  'tasks/import/index.html': [/<lc-assignment\b/],
+  'visits/index.html': [/<lc-calendar\b/],
+  'costs/index.html': [/<lc-target-bar\b/],
   'reports/index.html': [/<lc-stat-trend\b/, /<lc-toggle-group\b/],
-  'projects/index.html': [/<tbody[\s\S]*?<tr\b[\s\S]*?<tr\b/, /kanban__column\b/],
-  'projects/halmgrund-green-roof/index.html': [/<lc-tabs\b/, /<lc-chat\b/, /<lc-pipeline\b/, /btn-hit-touch/],
   'settings/index.html': [/<lc-switch\b/, /<form\b/],
   'components/index.html': [/<lc-code-block\b/, /docs\/components-button--docs/],
-  'not-found/index.html': [/<lc-empty-state\b/],
+  'not-found/index.html': [/<h1\b[^>]*empty-state__heading/],
 };
 
-const has = (source, selector) =>
-  selector.startsWith('lc-') ? new RegExp(`<${selector}[\\s>/]`).test(source) : new RegExp(`\\b${selector}\\b`).test(source);
+const has = (source, selector) => {
+  if (selector.startsWith('[')) return source.includes(selector);
+  return selector.startsWith('lc-') ? new RegExp(`<${selector}[\\s>/]`).test(source) : new RegExp(`\\b${selector}\\b`).test(source);
+};
 
 function checkHtml() {
   if (!existsSync(join(BROWSER, 'index.html'))) {

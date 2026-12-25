@@ -1,0 +1,285 @@
+<lc-app-page contentMaxWidth="1120px">
+  <lc-page-header [title]="t().title" [subtitle]="t().lead" [noPaddingX]="true" paddingTop="none" />
+
+  <div class="parts all">
+    <section class="part" aria-labelledby="set-look">
+      <div class="head">
+        <lc-icon-tile name="palette" [accent]="6" />
+        <div>
+          <h2 id="set-look">{{ t().look }}</h2>
+          <p>{{ t().lookLead }}</p>
+        </div>
+      </div>
+      <lc-card class="rows" variant="outlined">
+        <div class="row">
+          <p id="look-theme" class="demo-lines"><b>{{ t().theme }}</b></p>
+          <lc-toggle-group [fullWidth]="true" [options]="themes()" [selected]="themeValue()" ariaLabelledBy="look-theme" (selectionChange)="setTheme($event)" />
+        </div>
+        <div class="row">
+          <p class="demo-lines"><b id="look-frame">{{ t().frame }}</b><span>{{ t().frameHint }}</span></p>
+          <lc-toggle-group [fullWidth]="true" [options]="frames()" [selected]="profile.frame()" ariaLabelledBy="look-frame" (selectionChange)="profile.setFrame($any($event))" />
+        </div>
+        <div class="row">
+          <p class="demo-lines"><b id="look-density">{{ t().density }}</b><span>{{ t().densityHint }}</span></p>
+          <lc-toggle-group [fullWidth]="true" [options]="densities()" [selected]="profile.density()" ariaLabelledBy="look-density" (selectionChange)="profile.setDensity($any($event))" />
+        </div>
+        <div class="row">
+          <p class="demo-lines"><b>{{ t().brand }}</b><span>{{ t().brandHint }}</span></p>
+          <lc-color-picker
+            [value]="profile.brand()"
+            [swatches]="brands"
+            [swatchNames]="kit().colour.brands"
+            [ariaLabel]="t().brand"
+            [hexAriaLabel]="kit().colour.hex"
+            [swatchesAriaLabel]="kit().colour.swatches"
+            (valueChange)="profile.setBrand($event)"
+          />
+        </div>
+      </lc-card>
+    </section>
+
+    <form id="settings-form" class="parts" novalidate (submit)="$event.preventDefault(); save()">
+      <section class="part" aria-labelledby="set-profile">
+      <div class="head">
+        <lc-icon-tile name="user" [accent]="5" />
+        <div>
+          <h2 id="set-profile">{{ t().profile }}</h2>
+          <p>{{ t().profileLead }}</p>
+        </div>
+      </div>
+        <lc-card variant="outlined">
+          <div class="me">
+            <lc-avatar [name]="saved().name" [color]="me.color" size="lg" [decorative]="true" />
+            <p class="demo-lines"><b>{{ saved().name }}</b><span>{{ lang.text(me.role) }}</span></p>
+          </div>
+          <div class="fields">
+            <lc-input [label]="t().name" autocomplete="name" [formField]="fields.name" />
+            <lc-email-input
+              [label]="t().email"
+              [placeholder]="kit().email.placeholder"
+              [requiredMessage]="kit().email.required"
+              [invalidMessage]="kit().email.invalid"
+              autocomplete="email"
+              [formField]="fields.email"
+            />
+            <lc-textarea class="wide" [label]="t().bio" [helperText]="t().bioHint" [rows]="3" [formField]="fields.bio" />
+            <lc-rich-text-editor
+              class="wide"
+              [label]="t().signature"
+              [helperText]="t().signatureHint"
+              [minHeight]="120"
+              [placeholder]="kit().editor.placeholder"
+              [actionTitles]="kit().editor.actions"
+              [linkPromptLabel]="kit().editor.linkPrompt"
+              [insertTexts]="kit().editor.insert"
+              [richModeLabel]="kit().editor.rich"
+              [richModeTitle]="kit().editor.richTitle"
+              [markdownModeLabel]="kit().editor.markdown"
+              [markdownModeTitle]="kit().editor.markdownTitle"
+              [splitModeLabel]="kit().editor.split"
+              [splitModeTitle]="kit().editor.splitTitle"
+              [markdownEditorAriaLabel]="kit().editor.markdownName"
+              [wordsLabel]="kit().editor.words"
+              [charactersLabel]="kit().editor.characters"
+              [formField]="fields.signature"
+            />
+          </div>
+        </lc-card>
+      </section>
+
+      <section class="part" aria-labelledby="set-workspace">
+      <div class="head">
+        <lc-icon-tile name="building-library" [accent]="1" />
+        <div>
+          <h2 id="set-workspace">{{ t().workspace }}</h2>
+          <p>{{ t().workspaceLead }}</p>
+        </div>
+      </div>
+        <lc-card variant="outlined">
+          <div class="fields">
+            <lc-number-input
+              [label]="t().hours"
+              [step]="0.5"
+              suffix="h"
+              [suffixAriaLabel]="t().hoursUnit"
+              [locale]="lang.locale()"
+              [decrementAriaLabel]="kit().number.decrement"
+              [incrementAriaLabel]="kit().number.increment"
+              [formField]="fields.hours"
+            />
+            <lc-datepicker
+              [label]="t().start"
+              [locale]="lang.locale()"
+              [placeholder]="kit().datepicker.placeholder"
+              [clearAriaLabel]="kit().datepicker.clear"
+              [dialogAriaLabel]="kit().datepicker.dialog"
+              [previousMonthAriaLabel]="kit().datepicker.previousMonth"
+              [nextMonthAriaLabel]="kit().datepicker.nextMonth"
+              [todayLabel]="kit().datepicker.today"
+              [selectedAriaLabel]="kit().datepicker.selected"
+              [formField]="fields.start"
+            />
+            <lc-slider [label]="t().capacity" [showRange]="true" [formField]="fields.capacity" />
+            <lc-radio-group [legend]="t().format" orientation="horizontal" [formField]="fields.format">
+              <lc-radio value="de-DE" label="18.12.2026 · 84.000,00 €" />
+              <lc-radio value="en-GB" label="18/12/2026 · €84,000.00" />
+            </lc-radio-group>
+          </div>
+        </lc-card>
+      </section>
+
+      <section class="part" aria-labelledby="set-projects">
+      <div class="head">
+        <lc-icon-tile name="folder" [accent]="2" />
+        <div>
+          <h2 id="set-projects">{{ t().projects }}</h2>
+          <p>{{ t().projectsLead }}</p>
+        </div>
+      </div>
+        <lc-card variant="outlined">
+          <div class="fields">
+            <lc-select
+              [label]="t().centre"
+              [options]="centres()"
+              [placeholder]="kit().select.placeholder"
+              [clearAriaLabel]="kit().select.clear"
+              [noOptionsLabel]="kit().select.none"
+              [clearable]="false"
+              [formField]="fields.centre"
+            />
+            <lc-combobox
+              [label]="t().leadLabel"
+              [options]="leads()"
+              [clearable]="true"
+              [placeholder]="kit().combobox.placeholder"
+              [emptyMessage]="kit().combobox.empty"
+              [clearAriaLabel]="kit().combobox.clear"
+              [formField]="fields.lead"
+            />
+            <lc-color-picker
+              [label]="t().colour"
+              [showInput]="false"
+              [swatches]="projectColours"
+              [swatchNames]="kit().colour.areas"
+              [ariaLabel]="kit().colour.name"
+              [hexAriaLabel]="kit().colour.hex"
+              [swatchesAriaLabel]="kit().colour.swatches"
+              [formField]="fields.colour"
+            />
+            <lc-tag-input
+              [label]="t().tags"
+              [placeholder]="t().tagsPlaceholder"
+              [suggestions]="serviceNames()"
+              [removeTagAriaLabel]="kit().tags.remove"
+              [suggestionsAriaLabel]="kit().tags.suggestions"
+              [maxTagsReachedLabel]="kit().tags.max"
+              [formField]="fields.tags"
+            />
+          </div>
+        </lc-card>
+      </section>
+
+      <section class="part" aria-labelledby="set-notify">
+      <div class="head">
+        <lc-icon-tile name="bell" [accent]="4" />
+        <div>
+          <h2 id="set-notify">{{ t().notify }}</h2>
+          <p>{{ t().notifyLead }}</p>
+        </div>
+      </div>
+        <lc-card class="rows" variant="outlined">
+          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().tasks" [helpText]="t().tasksHint" [formField]="fields.tasks" />
+          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().invoices" [helpText]="t().invoicesHint" [formField]="fields.invoices" />
+          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().tickets" [helpText]="t().ticketsHint" [formField]="fields.tickets" />
+          <lc-checkbox-group class="line" [legend]="t().channels" orientation="horizontal" [formField]="fields.channels">
+            <lc-checkbox value="email" [label]="t().byEmail" />
+            <lc-checkbox value="app" [label]="t().inApp" />
+            <lc-checkbox value="weekly" [label]="t().weekly" />
+          </lc-checkbox-group>
+          <div class="line preview">
+            <p class="demo-muted demo-small">{{ t().preview }}</p>
+            <lc-toast [toast]="preview()" [announce]="false" [closeAriaLabel]="t().close" />
+          </div>
+        </lc-card>
+      </section>
+    </form>
+
+    <section class="part" aria-labelledby="set-security">
+      <div class="head">
+        <lc-icon-tile name="shield-check" [accent]="3" />
+        <div>
+          <h2 id="set-security">{{ t().security }}</h2>
+          <p>{{ t().securityLead }}</p>
+        </div>
+      </div>
+      <lc-card variant="outlined">
+        <form class="fields" novalidate (submit)="$event.preventDefault(); confirmPassword()">
+          <lc-password-input
+            class="wide"
+            [label]="t().password"
+            [showStrengthMeter]="true"
+            autocomplete="new-password"
+            [placeholder]="kit().password.placeholder"
+            [showPasswordAriaLabel]="kit().password.show"
+            [hidePasswordAriaLabel]="kit().password.hide"
+            [strengthLabel]="kit().password.strength"
+            [weakLabel]="kit().password.weak"
+            [fairLabel]="kit().password.fair"
+            [goodLabel]="kit().password.good"
+            [strongLabel]="kit().password.strong"
+            [requirementsAriaLabel]="kit().password.requirements"
+            [minLengthRequirementLabel]="kit().password.minLength"
+            [uppercaseRequirementLabel]="kit().password.uppercase"
+            [lowercaseRequirementLabel]="kit().password.lowercase"
+            [digitRequirementLabel]="kit().password.digit"
+            [symbolRequirementLabel]="kit().password.symbol"
+            [requirementMetLabel]="kit().password.met"
+            [requirementNotMetLabel]="kit().password.notMet"
+            [formField]="passwordFields.password"
+          />
+          <div class="wide"><lc-button type="submit" variant="outline" size="md" hitArea="touch" ariaHasPopup="dialog">{{ t().verify }}</lc-button></div>
+        </form>
+      </lc-card>
+    </section>
+
+    <section class="part" aria-labelledby="set-leave">
+      <div class="head">
+        <lc-icon-tile name="logout" [accent]="0" />
+        <div>
+          <h2 id="set-leave">{{ t().leave }}</h2>
+          <p>{{ t().leaveLead }}</p>
+        </div>
+      </div>
+      <lc-card variant="outlined">
+        <div class="leave">
+          <p>{{ t().leaveText }}</p>
+          <lc-button variant="outline" tone="danger" size="md" hitArea="touch" ariaHasPopup="dialog" (clicked)="leaveOpen.set(true)">{{ t().leave }}</lc-button>
+        </div>
+      </lc-card>
+    </section>
+  </div>
+
+  @if (fields().dirty()) {
+    <lc-action-bar [message]="t().unsaved" messageTone="warning" [ariaLabel]="t().unsaved">
+      <lc-button variant="ghost" size="md" hitArea="touch" (clicked)="discard()">{{ t().discard }}</lc-button>
+      <lc-button type="submit" form="settings-form" size="md" hitArea="touch">{{ t().save }}</lc-button>
+    </lc-action-bar>
+  }
+</lc-app-page>
+
+<lc-modal [open]="verifyOpen()" size="sm" initialFocus="lc-verification-code-input input" [ariaLabel]="t().verifyTitle" [closeAriaLabel]="t().close" (openChange)="verifyOpen.set($event)">
+  <h2 slot="header" class="demo-dialog-title">{{ t().verifyTitle }}</h2>
+  <lc-verification-code-input slot="body" [label]="t().code" [hint]="t().codeHint" [length]="6" [digitAriaLabel]="kit().code.digit" (complete)="verified()" />
+</lc-modal>
+
+<lc-confirm-dialog
+  [open]="leaveOpen()"
+  tone="danger"
+  [title]="t().leaveTitle"
+  [message]="t().leaveMessage"
+  [confirmLabel]="t().leaveConfirm"
+  [cancelLabel]="t().cancel"
+  [closeAriaLabel]="t().close"
+  (confirmed)="leave()"
+  (cancelled)="leaveOpen.set(false)"
+/>

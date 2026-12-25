@@ -1,0 +1,165 @@
+<lc-hero class="hero" [title]="lang.text(company.startLine)" [label]="t().overline" color="aurora" size="lg" borderRadius="none" contentWidth="xl" [grid]="true">
+  <p class="lead">{{ lang.text(company.oneLine) }} {{ t().heroText }}</p>
+  <lc-stack direction="horizontal" gap="sm" [wrap]="true">
+    <a lcButton variant="primary" size="lg" hitArea="touch" routerLink="/overview">{{ t().open }}<lc-icon name="arrow-right" size="sm" [decorative]="true" /></a>
+    <lc-button variant="outline" size="lg" hitArea="touch" ariaHasPopup="dialog" (clicked)="signInOpen.set(true)">{{ t().signIn }}</lc-button>
+  </lc-stack>
+  <div class="crew"><lc-avatar-group [avatars]="crew()" [max]="5" size="sm" [ring]="true" /><p>{{ t().crew }}</p></div>
+  <lc-device-frame hero-media device="browser" size="lg" [address]="company.web" role="img" [attr.aria-label]="t().preview">
+    <demo-workspace-preview />
+  </lc-device-frame>
+  <div hero-footer>
+    <dl class="facts" [attr.aria-label]="t().facts">
+      @for (fact of facts(); track fact.label) {
+        <div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>
+      }
+    </dl>
+  </div>
+</lc-hero>
+
+<lc-container size="xl">
+  <lc-section id="services" spacing="xl" [noPaddingX]="true" aria-labelledby="services-title">
+    <h2 id="services-title">{{ t().services }}</h2>
+    <lc-typography variant="body1" color="secondary">{{ t().servicesLead }}</lc-typography>
+    <ul class="grid three" role="list">
+      @for (service of services(); track service.id) {
+        <li>
+          <lc-card variant="outlined">
+            <div class="service">
+              <lc-icon-tile [name]="service.icon" [accent]="service.accent" />
+              <div><h3>{{ service.name }}</h3><p>{{ service.text }}</p></div>
+            </div>
+          </lc-card>
+        </li>
+      }
+    </ul>
+  </lc-section>
+</lc-container>
+
+<lc-section background="sunken" spacing="xl" [noPaddingX]="true" aria-labelledby="workspace-title">
+  <lc-container size="xl">
+    <div class="grid halves">
+      <div>
+        <h2 id="workspace-title">{{ t().workspace }}</h2>
+        <lc-typography variant="body1" color="secondary">{{ lang.text(company.productLine) }}</lc-typography>
+        <lc-list class="points" size="lg" [items]="points()" [framed]="true" [showDividers]="true" [clampDescription]="false" />
+        <a lcButton variant="outline" size="md" hitArea="touch" [routerLink]="['/projects', project.slug]">{{ t().see }}</a>
+      </div>
+      <lc-device-frame-notes side="end">
+        <lc-device-frame [notch]="true" role="img" [attr.aria-label]="t().phone">
+          <div inert data-lc-density="compact"><div class="phone">
+            <p class="demo-with-icon"><lc-icon-tile [name]="project.icon" [accent]="project.accent" size="sm" /><b>{{ lang.text(project.name) }}</b></p>
+            <div>
+              <p class="share"><span>{{ t().progress }}</span><b>{{ lang.percent(project.progress) }}</b></p>
+              <lc-progress-bar [value]="project.progress" [accent]="project.accent" size="sm" />
+            </div>
+            <lc-list size="sm" [items]="projectTasks()" [showDividers]="true" />
+          </div></div>
+        </lc-device-frame>
+        <ul frame-notes role="list" [attr.aria-label]="t().notes">
+          <li><lc-note [title]="t().note1" [detail]="t().note1Detail" [example]="true" [exampleLabel]="t().example" /></li>
+          <li><lc-note [title]="t().note2" [detail]="t().note2Detail" [example]="true" [exampleLabel]="t().example" /></li>
+        </ul>
+      </lc-device-frame-notes>
+    </div>
+  </lc-container>
+</lc-section>
+
+<lc-container size="xl">
+  <lc-section id="steps" spacing="xl" [noPaddingX]="true" aria-labelledby="steps-title">
+    <h2 id="steps-title">{{ t().steps }}</h2>
+    <lc-typography variant="body1" color="secondary">{{ t().stepsLead }}</lc-typography>
+    <lc-steps class="steps" [steps]="steps()" [headingLevel]="3" />
+  </lc-section>
+
+  <lc-divider spacing="none" />
+
+  <lc-section spacing="xl" [noPaddingX]="true" aria-labelledby="work-title">
+    <div class="demo-head">
+      <div>
+        <h2 id="work-title">{{ t().work }}</h2>
+        <lc-typography variant="body1" color="secondary">{{ t().workLead }}</lc-typography>
+      </div>
+      <a lcButton variant="outline" size="md" hitArea="touch" routerLink="/projects">{{ t().allWork }}</a>
+    </div>
+    <ul class="grid three" role="list">
+      @for (item of work(); track item.slug) {
+        <li>
+          <lc-card variant="outlined" padding="none" [route]="['/projects', item.slug]" [ariaLabel]="item.name">
+            <lc-picture [src]="item.src" alt="" [width]="640" [height]="400" [unavailableLabel]="kit().picture.unavailable" />
+            <div class="work demo-with-icon">
+              <lc-icon-tile [name]="item.icon" [accent]="item.accent" />
+              <div><h3>{{ item.name }}</h3><p>{{ item.text }}</p></div>
+            </div>
+          </lc-card>
+        </li>
+      }
+    </ul>
+  </lc-section>
+</lc-container>
+
+<lc-section id="team" background="sunken" spacing="xl" [noPaddingX]="true" aria-labelledby="team-title">
+  <lc-container size="xl">
+    <div class="grid team">
+      <div>
+        <h2 id="team-title">{{ t().team }}</h2>
+        <lc-typography variant="body1" color="secondary">{{ t().teamLead }}</lc-typography>
+        <ul class="people" role="list">
+          @for (person of people; track person.id) {
+            <li><lc-avatar [name]="person.name" [color]="person.color" size="lg" [decorative]="true" /><p><b>{{ person.name }}</b><span>{{ lang.text(person.role) }}</span></p></li>
+          }
+        </ul>
+      </div>
+      <lc-card variant="outlined" padding="lg">
+        <div class="voice">
+          <h3>{{ t().rating }}</h3>
+          <div class="score"><b>{{ rating.value.toLocaleString(lang.locale()) }}</b>
+            <lc-rating [value]="rating.value" [readonly]="true" [allowHalf]="true" [ariaLabel]="t().rating" [starAriaLabel]="kit().rating.star" [locale]="lang.locale()" />
+            <span class="by">{{ kit().rating.count.replace('{count}', rating.count + '') }}</span>
+          </div>
+          <blockquote>{{ lang.text(rating.quote) }}</blockquote>
+          <p class="by">{{ rating.by }}</p>
+        </div>
+      </lc-card>
+    </div>
+  </lc-container>
+</lc-section>
+
+<lc-container size="xl">
+  <lc-section id="questions" spacing="xl" [noPaddingX]="true" aria-labelledby="questions-title">
+    <div class="grid questions">
+      <div>
+        <h2 id="questions-title">{{ t().questions }}</h2>
+        <lc-typography variant="body1" color="secondary">{{ t().questionsLead }}</lc-typography>
+      </div>
+      <lc-accordion-group>
+        @for (item of questions(); track $index) {
+          <lc-accordion [title]="item[0]" [headingLevel]="3">{{ item[1] }}</lc-accordion>
+        }
+      </lc-accordion-group>
+    </div>
+  </lc-section>
+
+  <lc-hero class="end" [title]="lang.text(company.headline)" [headingLevel]="2" color="primary" size="md">
+    <p>{{ t().early }}</p>
+    @if (sentTo()) {
+      <lc-alert tone="success" [title]="t().sent" role="status">{{ t().sentText.replace('{mail}', sentTo()) }}</lc-alert>
+    } @else {
+      <form class="request" novalidate (submit)="$event.preventDefault(); send()">
+        <lc-email-input [label]="t().email" [placeholder]="kit().email.placeholder" [requiredMessage]="kit().email.required" [invalidMessage]="kit().email.invalid" autocomplete="email" [formField]="requestForm.email" />
+        <lc-button type="submit" variant="primary" size="md" hitArea="touch">{{ lang.text(company.cta) }}</lc-button>
+      </form>
+    }
+  </lc-hero>
+</lc-container>
+
+<lc-modal [open]="signInOpen()" size="sm" initialFocus="lc-provider-button button" [ariaLabel]="t().signInTitle" [closeAriaLabel]="t().close" (openChange)="signInOpen.set($event)">
+  <h2 slot="header" class="demo-dialog-title">{{ t().signInTitle }}</h2>
+  <div slot="body">
+    <p class="demo-muted">{{ t().signInText }}</p>
+    <lc-spacer size="md" />
+    <lc-provider-button provider="google" text="sign-in" [label]="t().google" [fullWidth]="true" (clicked)="signIn()" />
+    <lc-divider spacing="md" [label]="t().or" />
+    <lc-button variant="primary" size="md" hitArea="touch" [fullWidth]="true" (clicked)="signIn()">{{ t().guest }}</lc-button>
+  </div>
+</lc-modal>

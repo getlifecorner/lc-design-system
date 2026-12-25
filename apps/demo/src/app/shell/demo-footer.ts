@@ -8,7 +8,7 @@ import { LangService } from '../i18n/lang.service';
   imports: [FooterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-footer [sections]="sections()" [copyright]="t().footer.copyright" [navAriaLabel]="t().footer.nav" [headingLevel]="2">
+    <lc-footer contentWidth="xl" [sections]="sections()" [copyright]="t().footer.copyright" [navAriaLabel]="t().footer.nav" [headingLevel]="2">
       <p class="demo-footer__notice">{{ t().footer.notice }}</p>
     </lc-footer>
   `,

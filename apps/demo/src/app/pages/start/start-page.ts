@@ -1,143 +1,130 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { AccordionComponent, AccordionGroupComponent } from '@lifecorner/angular-ui-kit/accordion';
+import { AlertComponent } from '@lifecorner/angular-ui-kit/alert';
+import { AvatarComponent } from '@lifecorner/angular-ui-kit/avatar';
 import { AvatarGroupComponent, type AvatarGroupItem } from '@lifecorner/angular-ui-kit/avatar-group';
 import { ButtonComponent, ButtonLinkComponent } from '@lifecorner/angular-ui-kit/button';
-import { AlertComponent } from '@lifecorner/angular-ui-kit/alert';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { ContainerComponent } from '@lifecorner/angular-ui-kit/container';
 import { DeviceFrameComponent, DeviceFrameNotesComponent } from '@lifecorner/angular-ui-kit/device-frame';
 import { DividerComponent } from '@lifecorner/angular-ui-kit/divider';
 import { EmailInputComponent } from '@lifecorner/angular-ui-kit/email-input';
 import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
+import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
+import { IconTileComponent } from '@lifecorner/angular-ui-kit/icon-tile';
+import { ListComponent, type ListItem } from '@lifecorner/angular-ui-kit/list';
 import { ModalComponent } from '@lifecorner/angular-ui-kit/modal';
 import { NoteComponent } from '@lifecorner/angular-ui-kit/note';
 import { PictureComponent } from '@lifecorner/angular-ui-kit/picture';
+import { ProgressBarComponent } from '@lifecorner/angular-ui-kit/progress-bar';
 import { ProviderButtonComponent } from '@lifecorner/angular-ui-kit/provider-button';
 import { RatingComponent } from '@lifecorner/angular-ui-kit/rating';
 import { SectionComponent } from '@lifecorner/angular-ui-kit/section';
 import { SpacerComponent } from '@lifecorner/angular-ui-kit/spacer';
 import { StackComponent } from '@lifecorner/angular-ui-kit/stack';
+import { StepsComponent, type StepsItem } from '@lifecorner/angular-ui-kit/steps';
 import { TypographyComponent } from '@lifecorner/angular-ui-kit/typography';
-import { company, people, services } from '../../data/sample';
+import { areaAndHours } from '../../data/report';
+import { company, customerById, people, personByName, projectOf, projects, rating, services, tasks } from '../../data/sample';
 import { LangService } from '../../i18n/lang.service';
+import { WorkspacePreview } from './workspace-preview';
 
-/** The public start page of the sample product. */
+/** The website of the sample company: what it does, its workspace, and how a project runs. */
 @Component({
   selector: 'demo-start-page',
   imports: [
-    FormsModule,
-    RouterLink,
-    AccordionComponent,
-    AccordionGroupComponent,
-    AvatarGroupComponent,
-    ButtonComponent,
-    ButtonLinkComponent,
-    AlertComponent,
-    CardComponent,
-    ContainerComponent,
-    DeviceFrameComponent,
-    DeviceFrameNotesComponent,
-    DividerComponent,
-    EmailInputComponent,
-    HeroComponent,
-    ModalComponent,
-    NoteComponent,
-    PictureComponent,
-    ProviderButtonComponent,
-    RatingComponent,
-    SectionComponent,
-    SpacerComponent,
-    StackComponent,
-    TypographyComponent,
+    AccordionComponent, AccordionGroupComponent, AlertComponent, AvatarComponent, AvatarGroupComponent, ButtonComponent, ButtonLinkComponent, CardComponent, ContainerComponent, DeviceFrameComponent,
+    DeviceFrameNotesComponent, DividerComponent, EmailInputComponent, FormField, HeroComponent, IconComponent, IconTileComponent, ListComponent, ModalComponent, NoteComponent, PictureComponent,
+    ProgressBarComponent, ProviderButtonComponent, RatingComponent, RouterLink, SectionComponent, SpacerComponent, StackComponent, StepsComponent, TypographyComponent, WorkspacePreview,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <lc-hero [title]="lang.text(company.headline)" [label]="t().start.overline" color="primary" size="md" edge="curve" borderRadius="none">
-      <p>{{ lang.text(company.oneLine) }} {{ lang.text(company.productLine) }}</p>
-      <div class="demo-cta">
-        <lc-email-input [label]="t().start.emailLabel" [placeholder]="t().start.emailPlaceholder" [requiredMessage]="kit().email.required" [invalidMessage]="kit().email.invalid" autocomplete="email" name="email" />
-        <lc-stack direction="horizontal" gap="sm" [wrap]="true">
-          <a lcButton variant="primary" size="md" hitArea="touch" routerLink="/overview" [shortLabel]="lang.text(company.ctaShort)">{{ lang.text(company.cta) }}</a>
-          <lc-button #signInButton variant="outline" size="md" hitArea="touch" ariaHasPopup="dialog" (clicked)="signInOpen.set(true)">{{ t().header.signIn }}</lc-button>
-        </lc-stack>
-      </div>
-      <div hero-media>
-        <lc-device-frame-notes side="end">
-          <lc-device-frame size="sm" [notch]="true">
-            <lc-picture src="sample/figure.svg" darkSrc="sample/figure-on-dark.svg" [alt]="t().start.figureAlt" [width]="100" [height]="100" loading="eager" />
-          </lc-device-frame>
-          <ul frame-notes role="list" [attr.aria-label]="t().start.notesLabel">
-            <li><lc-note [title]="t().start.note1" [detail]="t().start.note1Detail" [example]="true" [exampleLabel]="t().start.exampleLabel" /></li>
-            <li><lc-note [title]="t().start.note2" [detail]="t().start.note2Detail" [example]="true" [exampleLabel]="t().start.exampleLabel" /></li>
-          </ul>
-        </lc-device-frame-notes>
-      </div>
-    </lc-hero>
-
-    <lc-container size="xl">
-      <lc-section spacing="lg" [noPaddingX]="true" aria-labelledby="features-title">
-        <h2 class="demo-h2" id="features-title">{{ t().start.features }}</h2>
-        <lc-typography variant="body1" color="secondary" [gutterBottom]="true">{{ t().start.featuresLead }}</lc-typography>
-        <div class="demo-features">
-          @for (service of services; track service.id; let i = $index) {
-            <lc-card [title]="lang.text(service.name)" [icon]="service.icon" [badge]="i === 4 ? t().start.newBadge : undefined" variant="outlined" [headingLevel]="3">
-              <p class="demo-muted">{{ lang.text(service.text) }}</p>
-            </lc-card>
-          }
-        </div>
-      </lc-section>
-
-      <lc-alert tone="info" [title]="t().start.calloutTitle">{{ t().start.calloutText }}</lc-alert>
-
-      <lc-divider spacing="lg" />
-
-      <lc-section spacing="md" [noPaddingX]="true" aria-labelledby="team-title">
-        <div class="demo-two">
-          <lc-stack gap="sm">
-            <h2 class="demo-h2" id="team-title">{{ t().start.team }}</h2>
-            <lc-avatar-group [avatars]="team()" [max]="6" size="md" />
-          </lc-stack>
-          <lc-stack gap="sm">
-            <h2 class="demo-h2" id="rating-title">{{ t().start.rating }}</h2>
-            <lc-rating [(ngModel)]="rating" [readonly]="true" [allowHalf]="true" [showValue]="true" [ariaLabel]="t().start.rating" [starAriaLabel]="kit().rating.star" [locale]="lang.locale()" />
-          </lc-stack>
-        </div>
-      </lc-section>
-
-      <lc-spacer size="md" />
-
-      <lc-section spacing="md" [noPaddingX]="true" aria-labelledby="faq-title">
-        <h2 class="demo-h2" id="faq-title">{{ t().start.faq }}</h2>
-        <lc-accordion-group>
-          <lc-accordion [title]="t().start.faq1" [headingLevel]="3">{{ t().start.faq1a }}</lc-accordion>
-          <lc-accordion [title]="t().start.faq2" [headingLevel]="3">{{ t().start.faq2a }}</lc-accordion>
-          <lc-accordion [title]="t().start.faq3" [headingLevel]="3">{{ t().start.faq3a }}</lc-accordion>
-        </lc-accordion-group>
-      </lc-section>
-    </lc-container>
-
-    <lc-modal [open]="signInOpen()" size="sm" [ariaLabel]="t().start.signInTitle" [closeAriaLabel]="t().start.close" (openChange)="signInOpen.set($event)">
-      <h2 slot="header" class="demo-modal-title">{{ t().start.signInTitle }}</h2>
-      <div slot="body">
-        <p>{{ t().start.signInText }}</p>
-        <lc-provider-button provider="google" text="sign-in" [label]="lang.lang() === 'de' ? 'Mit Google anmelden' : ''" [fullWidth]="true" (clicked)="signIn()" />
-      </div>
-    </lc-modal>
-  `,
+  templateUrl: './start-page.html',
+  styleUrl: './start-page.scss',
 })
 export class StartPage {
   protected readonly lang = inject(LangService);
-  protected readonly t = this.lang.t;
+  protected readonly t = computed(() => this.lang.t().start);
   protected readonly kit = this.lang.kit;
   private readonly router = inject(Router);
   protected readonly company = company;
-  protected readonly services = services;
-  protected readonly signInOpen = signal(false);
-  protected rating = 4.5;
+  protected readonly people = people;
+  protected readonly rating = rating;
 
-  protected readonly team = computed<AvatarGroupItem[]>(() => people.map((p) => ({ name: p.name, color: p.color })));
+  protected readonly crew = computed((): AvatarGroupItem[] => people.map((person) => ({ name: person.name, color: person.color })));
+
+  protected readonly facts = computed(() => {
+    const t = this.t();
+    const area = areaAndHours.reduce((sum, project) => sum + project.area, 0);
+    return [
+      { value: `${projects.length}`, label: t.factProjects },
+      { value: `${area.toLocaleString(this.lang.locale())}\u00a0m²`, label: t.factArea },
+      { value: `${services.length}`, label: t.factServices },
+      { value: rating.value.toLocaleString(this.lang.locale()), label: t.factRating },
+    ];
+  });
+
+  protected readonly services = computed(() =>
+    services.map((service, i) => ({ id: service.id, icon: service.icon, accent: ([4, 3, 5, 1, 6, 2] as const)[i], name: this.lang.text(service.name), text: this.lang.text(service.text) })),
+  );
+
+  protected readonly points = computed((): ListItem[] => {
+    const t = this.t();
+    return [
+      { id: 'state', icon: 'chart-bar', iconAccent: 1, label: t.point1, description: t.point1Text },
+      { id: 'questions', icon: 'users', iconAccent: 3, label: t.point2, description: t.point2Text },
+      { id: 'money', icon: 'wallet', iconAccent: 4, label: t.point3, description: t.point3Text },
+    ];
+  });
+
+  /** The phone shows one project: the one that needs somebody today. */
+  protected readonly project = projectOf('halmgrund-green-roof');
+  protected readonly projectTasks = computed((): ListItem[] =>
+    tasks.filter((task) => task.project === this.project.slug).slice(0, 3).map((task) => ({ id: task.id, avatar: personByName(task.assignee).initials, avatarColor: personByName(task.assignee).color, label: this.lang.text(task.title), subtitle: task.assignee })),
+  );
+
+  protected readonly steps = computed((): StepsItem[] => {
+    const t = this.t();
+    return [
+      { label: t.step1, description: t.step1Text },
+      { label: t.step2, description: t.step2Text },
+      { label: t.step3, description: t.step3Text },
+      { label: t.step4, description: t.step4Text },
+    ];
+  });
+
+  protected readonly work = computed(() =>
+    ([['morgenbucht-roof-garden', 'raised-beds'], ['halmgrund-green-roof', 'grasses'], ['rotkessel-terrace', 'terrace']] as const).map(([slug, picture]) => {
+      const project = projectOf(slug);
+      const { area } = areaAndHours[projects.indexOf(project)];
+      return { slug, src: `sample/sketch-${picture}.svg`, name: this.lang.text(project.name), icon: project.icon, accent: project.accent, text: `${this.lang.text(customerById(project.customer).name)} · ${area}\u00a0m²` };
+    }),
+  );
+
+  protected readonly questions = computed(() => {
+    const t = this.t();
+    return [[t.q1, t.a1], [t.q2, t.a2], [t.q3, t.a3], [t.q4, t.a4], [t.q5, t.a5]];
+  });
+
+  // ── Early access ──
+  private readonly request = signal({ email: '' });
+  protected readonly requestForm = form(this.request, (p) => {
+    required(p.email, { message: () => this.kit().email.required });
+    email(p.email, { message: () => this.kit().email.invalid });
+  });
+  /** The address the request went out for; the answer then stands in place of the form. */
+  protected readonly sentTo = signal('');
+
+  protected send(): void {
+    void submit(this.requestForm, {
+      action: async () => this.sentTo.set(this.request().email),
+      onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+    });
+  }
+
+  // ── Signing in ──
+  protected readonly signInOpen = signal(false);
 
   protected signIn(): void {
     this.signInOpen.set(false);

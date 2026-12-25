@@ -36,7 +36,6 @@ export class LangService {
     return this.format({ weekday: 'short', day: 'numeric', month: 'short' }, value);
   }
 
-  /** "9:00–10:30". */
   /** When something takes place: "Wed, 18 Nov · 10:00–11:30", or its days if it lasts for whole ones. */
   when({ start, end, allDay }: { start: Date; end: Date; allDay?: boolean }): string {
     return allDay ? this.days(start, end) : `${this.weekday(start)} · ${this.span(start, end)}`;
@@ -47,6 +46,7 @@ export class LangService {
     return new Intl.DateTimeFormat(this.locale(), { weekday: 'short', day: 'numeric', month: 'short' }).formatRange(start, end);
   }
 
+  /** "9:00–10:30". */
   span(start: Date, end: Date): string {
     const time = (value: Date) => this.format({ hour: '2-digit', minute: '2-digit' }, value).replace(/^0/, '');
     return `${time(start)}–${time(end)}`;

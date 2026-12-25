@@ -6,44 +6,33 @@ export type DemoFrame = 'brand' | 'light';
 /** The density: `compact` for tools (the default), `roomy` for websites. */
 export type DemoDensity = 'compact' | 'roomy';
 
-/** A sample brand colour; the kit computes its shades and checks the contrast. */
-export interface DemoBrand {
-  readonly id: 'petrol' | 'green' | 'clay';
-  readonly hex: string;
-}
-
-/** The three sample brands. `petrol` is the sample company's own colour and the kit's default. */
-export const DEMO_BRANDS: readonly DemoBrand[] = [
-  { id: 'petrol', hex: '#1a6a79' },
-  { id: 'green', hex: '#2f7d6d' },
-  { id: 'clay', hex: '#9a4f2e' },
-];
-
 const STORAGE_KEY = 'lc-demo-profile';
+/** A finished colour. The field of the colour picker also reports what is still being typed. */
+const HEX = /^#[0-9a-f]{6}$/i;
 
 /**
  * The profile of the demo app (4.0): the frame and the density go on `<html>`
  * as `data-lc-frame` and `data-lc-density`, the brand as `--lc-brand` on the
- * root. Without a stored choice nothing is written: the page shows the kit's
- * defaults, which are the sample company's; `restore()` runs after hydration.
+ * root; the kit computes its shades from it. Without a stored choice nothing is
+ * written: the page shows the kit's defaults, which are the sample company's;
+ * `restore()` runs after hydration.
  */
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
   private readonly document = inject(DOCUMENT);
   readonly frame = signal<DemoFrame>('brand');
   readonly density = signal<DemoDensity>('compact');
-  readonly brand = signal<DemoBrand>(DEMO_BRANDS[0]);
+  readonly brand = signal('#1a6a79');
 
   /** Reads the stored profile and applies it. */
   restore(): void {
     try {
       const stored = this.document.defaultView?.localStorage.getItem(STORAGE_KEY);
       if (!stored) return;
-      const value = JSON.parse(stored) as { frame?: DemoFrame; density?: DemoDensity; brand?: DemoBrand['id'] };
+      const value = JSON.parse(stored) as { frame?: DemoFrame; density?: DemoDensity; brand?: string };
       if (value.frame === 'brand' || value.frame === 'light') this.frame.set(value.frame);
       if (value.density === 'compact' || value.density === 'roomy') this.density.set(value.density);
-      const brand = DEMO_BRANDS.find((b) => b.id === value.brand);
-      if (brand) this.brand.set(brand);
+      if (value.brand && HEX.test(value.brand)) this.brand.set(value.brand);
     } catch {
       // Unreadable or private mode: the defaults stay.
     }
@@ -60,8 +49,10 @@ export class ProfileService {
     this.changed();
   }
 
-  setBrand(id: DemoBrand['id']): void {
-    this.brand.set(DEMO_BRANDS.find((b) => b.id === id) ?? DEMO_BRANDS[0]);
+  /** A value that isn't a finished colour changes nothing. */
+  setBrand(brand: string): void {
+    if (!HEX.test(brand)) return;
+    this.brand.set(brand);
     this.changed();
   }
 
@@ -70,7 +61,7 @@ export class ProfileService {
     try {
       this.document.defaultView?.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ frame: this.frame(), density: this.density(), brand: this.brand().id }),
+        JSON.stringify({ frame: this.frame(), density: this.density(), brand: this.brand() }),
       );
     } catch {
       // Private mode: the choice lasts until the tab closes.
@@ -81,6 +72,6 @@ export class ProfileService {
     const root = this.document.documentElement;
     root.dataset['lcFrame'] = this.frame();
     root.dataset['lcDensity'] = this.density();
-    root.style.setProperty('--lc-brand', this.brand().hex);
+    root.style.setProperty('--lc-brand', this.brand());
   }
 }

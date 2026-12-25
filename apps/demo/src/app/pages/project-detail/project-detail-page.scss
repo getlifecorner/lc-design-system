@@ -12,12 +12,7 @@ lc-app-page {
 
 .phases { display: block; margin-block-start: var(--lc-space-2); }
 
-.assistant {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100%;
-  background: var(--lc-surface);
-}
+.assistant { background: var(--lc-surface); }
 
 .assistant-head {
   display: flex;
@@ -27,4 +22,4 @@ lc-app-page {
   border-block-end: 1px solid var(--lc-divider);
 }
 
-.assistant-drawer { height: 100%; }
+.assistant-fill { height: 100%; }

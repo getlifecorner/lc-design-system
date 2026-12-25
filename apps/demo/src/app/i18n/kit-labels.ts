@@ -16,7 +16,7 @@ export const kitEn = {
   },
   combobox: { placeholder: 'Search…', empty: 'No results', clear: 'Clear' },
   number: { decrement: 'Decrease value', increment: 'Increase value' },
-  colour: { name: 'Color picker', hex: 'Hex color value', swatches: 'Color swatches', names: ['Green', 'Petrol', 'Clay', 'Purple', 'Blue', 'Amber'] },
+  colour: { name: 'Color picker', hex: 'Hex color value', swatches: 'Color swatches', brands: ['Petrol', 'Green', 'Blue', 'Purple', 'Berry', 'Clay'], areas: ['Teal', 'Orange', 'Purple', 'Ochre', 'Blue', 'Pink'] },
   password: {
     placeholder: 'Enter password', show: 'Show password', hide: 'Hide password', strength: 'Password strength:', weak: 'Weak', fair: 'Fair', good: 'Good', strong: 'Strong',
     requirements: 'Password requirements', minLength: 'At least 8 characters', uppercase: 'One uppercase letter (A-Z)', lowercase: 'One lowercase letter (a-z)',
@@ -65,6 +65,7 @@ export const kitEn = {
   stepper: { step: 'Step {n} of {m}: {label}', progress: 'Step {n} of {m}' },
   code: { digit: 'Digit {n} of {total}' },
   rating: { star: '{value} of {max} stars', count: '{count} ratings' },
+  picture: { unavailable: 'Image not available' },
   notifications: {
     empty: 'No notifications', readAll: 'Mark all read', clearAll: 'Clear all', unread: 'Unread', dismiss: 'Dismiss notification:',
     justNow: 'Just now', minutes: '{n}m ago', hours: '{n}h ago', days: '{n}d ago',
@@ -82,7 +83,7 @@ export const kitDe: KitLabels = {
   },
   combobox: { placeholder: 'Suchen …', empty: 'Keine Treffer', clear: 'Eingabe löschen' },
   number: { decrement: 'Wert verringern', increment: 'Wert erhöhen' },
-  colour: { name: 'Farbauswahl', hex: 'Farbwert als Hexzahl', swatches: 'Farbfelder', names: ['Grün', 'Petrol', 'Ton', 'Violett', 'Blau', 'Bernstein'] },
+  colour: { name: 'Farbauswahl', hex: 'Farbwert als Hexzahl', swatches: 'Farbfelder', brands: ['Petrol', 'Grün', 'Blau', 'Violett', 'Beere', 'Ton'], areas: ['Türkis', 'Orange', 'Violett', 'Ocker', 'Blau', 'Pink'] },
   password: {
     placeholder: 'Passwort eingeben', show: 'Passwort anzeigen', hide: 'Passwort verbergen', strength: 'Passwortstärke:', weak: 'Schwach', fair: 'Mittel', good: 'Gut', strong: 'Stark',
     requirements: 'Anforderungen an das Passwort', minLength: 'Mindestens 8 Zeichen', uppercase: 'Ein Großbuchstabe (A–Z)', lowercase: 'Ein Kleinbuchstabe (a–z)',
@@ -148,6 +149,7 @@ export const kitDe: KitLabels = {
   stepper: { step: 'Schritt {n} von {m}: {label}', progress: 'Schritt {n} von {m}' },
   code: { digit: 'Ziffer {n} von {total}' },
   rating: { star: '{value} von {max} Sternen', count: '{count} Bewertungen' },
+  picture: { unavailable: 'Bild nicht verfügbar' },
   notifications: {
     empty: 'Keine Benachrichtigungen', readAll: 'Alle als gelesen markieren', clearAll: 'Alle löschen', unread: 'Ungelesen', dismiss: 'Benachrichtigung entfernen:',
     justNow: 'Gerade eben', minutes: 'vor {n} Min.', hours: 'vor {n} Std.', days: 'vor {n} T.',

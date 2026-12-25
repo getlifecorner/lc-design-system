@@ -1,0 +1,68 @@
+<lc-app-page contentMaxWidth="1240px">
+  <lc-page-header [title]="t().title" [subtitle]="lead()" [noPaddingX]="true" paddingTop="none">
+    <lc-search-input
+      slot="actions"
+      class="search"
+      [placeholder]="t().search"
+      [ariaLabel]="t().search"
+      [value]="query()"
+      [debounceMs]="150"
+      [clearAriaLabel]="kit().search.clear"
+      (searchChange)="query.set($event)"
+    />
+  </lc-page-header>
+
+  <lc-tabs mode="links" panelId="found" [ariaLabel]="t().kinds" [replaceUrl]="true">
+    @for (tab of tabs(); track tab.id) {
+      <lc-tab [label]="tab.name" [badge]="tab.count" [route]="'/components'" [queryParams]="tab.params" [current]="tab.id === shown()" [tabId]="'kind-' + tab.id" />
+    }
+  </lc-tabs>
+
+  <div id="found" class="found" role="tabpanel" [attr.aria-labelledby]="'kind-' + shown()">
+    <p class="sr-only" role="status">{{ query() ? count() : '' }}</p>
+
+    @for (group of groups(); track group.id) {
+      <section [attr.aria-labelledby]="'group-' + group.id">
+        <div class="demo-with-icon">
+          <lc-icon-tile [name]="group.icon" [accent]="group.accent" size="sm" />
+          <h2 [id]="'group-' + group.id">{{ group.name }}</h2>
+          <span class="demo-count">{{ group.rows.length }}</span>
+        </div>
+        <ul class="items" role="list">
+          @for (item of group.rows; track item.id) {
+            <li class="item">
+              <a class="name" [href]="docs(item.id)">{{ item.name }}</a>
+              <code>{{ item.selector }}</code>
+              <p>
+                @for (place of item.places; track place) {
+                  <a [routerLink]="routes[place]">{{ pages()[place] }}</a>
+                }
+              </p>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <lc-empty-state icon="search" [heading]="t().none" [message]="t().noneText" [headingLevel]="2" />
+    }
+  </div>
+
+  <div class="demo-grid end">
+    <lc-card class="demo-span-6" variant="outlined" [title]="t().use" [headingLevel]="2">
+      <div class="use">
+        <lc-copy-field
+          [label]="t().install"
+          value="npm install @lifecorner/angular-ui-kit"
+          [copyLabel]="kit().copy.copy"
+          [copiedLabel]="kit().copy.copied"
+          [copiedAnnouncement]="kit().copy.announcement"
+        />
+        <lc-code-block [code]="example" language="typescript" [showHeader]="false" [showLineNumbers]="false" [regionLabel]="t().example" />
+        <a lcButton variant="outline" size="md" hitArea="touch" href="/">{{ t().docs }}<lc-icon name="external-link" size="sm" [decorative]="true" /></a>
+      </div>
+    </lc-card>
+    <lc-card class="demo-span-6" variant="outlined" [title]="t().excluded" [headingLevel]="2">
+      <lc-list [items]="excluded()" [showDividers]="true" [clampDescription]="false" />
+    </lc-card>
+  </div>
+</lc-app-page>

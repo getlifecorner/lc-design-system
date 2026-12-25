@@ -23,6 +23,7 @@ import { SkipLink } from './skip-link';
       [logoSrcWidth]="485"
       [logoSrcHeight]="100"
       logoAlt="Farnholm"
+      contentWidth="xl"
       [homeAriaLabel]="t().nav.home"
       [navItems]="links()"
       [navAriaLabel]="t().header.nav"
@@ -32,7 +33,7 @@ import { SkipLink } from './skip-link';
       [themeToLightAriaLabel]="t().header.toLight"
     >
       <demo-lang-button slot="end" />
-      <a slot="end" class="demo-from-tablet" lcButton size="sm" routerLink="/overview">{{ t().header.open }}</a>
+      <span slot="end" class="demo-from-tablet"><a lcButton size="sm" routerLink="/overview">{{ t().header.open }}</a></span>
     </lc-header>
     <main id="main" class="demo-public__main" tabindex="-1">
       <router-outlet />
@@ -47,6 +48,7 @@ export class PublicShell {
     return [
       { label: h.services, href: '/demo/#services' },
       { label: h.steps, href: '/demo/#steps' },
+      { label: h.team, href: '/demo/#team' },
       { label: h.questions, href: '/demo/#questions' },
     ];
   });
