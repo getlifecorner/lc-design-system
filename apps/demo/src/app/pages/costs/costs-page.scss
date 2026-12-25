@@ -1,3 +1,10 @@
+/* The switch takes the row of a phone; beside the title it is as wide as its words. */
+.switch { width: 100%; }
+
+@media (min-width: 768px) {
+  .switch { width: auto; }
+}
+
 /* The filters stand right above their table. */
 .invoices { display: grid; gap: var(--lc-space-3); min-width: 0; }
 

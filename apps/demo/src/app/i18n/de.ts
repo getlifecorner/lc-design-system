@@ -1,6 +1,6 @@
 import type { Dict } from './en';
 
-/** Die eigenen deutschen Texte der Demo (Namen und Zahlen stehen in data/sample.ts). */
+/** The demo's own German texts (names and figures come from data/sample.ts). */
 export const de: Dict = {
   locale: 'de-DE',
   skipLink: 'Zum Inhalt springen',

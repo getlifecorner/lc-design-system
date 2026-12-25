@@ -1,6 +1,6 @@
 <lc-app-page contentMaxWidth="none">
   <lc-page-header [title]="t().title" [subtitle]="t().lead" [noPaddingX]="true" paddingTop="none">
-    <lc-toggle-group slot="actions" [options]="parts()" [(selected)]="part" [ariaLabel]="t().view" />
+    <lc-toggle-group slot="actions" class="switch" [fullWidth]="true" [options]="parts()" [(selected)]="part" [ariaLabel]="t().view" />
   </lc-page-header>
 
   @if (overdue(); as late) {
