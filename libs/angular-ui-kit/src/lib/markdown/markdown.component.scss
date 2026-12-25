@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/prose';
 
 .lc-markdown {
   color: var(--lc-ink);
@@ -6,6 +7,10 @@
   // The kit's reading size: 14–15 px, 1.6 between lines, 16 px between blocks.
   font-size: var(--lc-text);
   line-height: 1.6;
+  // The text is HTML by now: a line break the writer meant is a `<br>`. The breaks
+  // between the blocks took a line of their own where a host shows white space as
+  // it is, as `lc-chat` does for plain text (4.0).
+  white-space: normal;
   // Prose wraps instead of overflowing a phone screen: long compounds
   // ("Vermittlungsprämien") are hyphenated in the language of the page — set
   // `lang` on <html> or on lc-markdown — and URLs or IDs that cannot be
@@ -14,141 +19,7 @@
   hyphens: var(--lc-markdown-hyphens, auto);
   overflow-wrap: var(--lc-markdown-overflow-wrap, anywhere);
 
-  h1, h2, h3, h4, h5, h6 {
-    color: var(--lc-ink);
-    font-weight: var(--lc-font-weight-semibold);
-    line-height: 1.3;
-    margin: 1.5rem 0 0.5rem;
-
-    &:first-child {
-      margin-top: 0;
-    }
-  }
-
-  // Heading sizes go through hooks so an app can put rendered prose on its own
-  // scale with a plain `lc-markdown { --lc-markdown-h2: 1.25rem }` rule. The
-  // bare `.lc-markdown h2` rule that used to set these outranks any
-  // single-class app selector, which forced apps into `lc-markdown
-  // .lc-markdown h2` just to change a font size.
-  h1 { font-size: var(--lc-markdown-h1, var(--lc-font-size-xl)); }
-  h2 { font-size: var(--lc-markdown-h2, var(--lc-font-size-lg)); }
-  h3 { font-size: var(--lc-markdown-h3, var(--lc-font-size-base)); }
-  h4 { font-size: var(--lc-markdown-h4, var(--lc-text)); }
-  h5 { font-size: var(--lc-markdown-h5, var(--lc-text-sm)); }
-  h6 { font-size: var(--lc-markdown-h6, var(--lc-text-sm)); color: var(--lc-ink-2); }
-
-  p {
-    margin: 0 0 1rem;
-  }
-
-  // Links are underlined by default: told apart from the text by color alone,
-  // they fail WCAG 1.4.1. The ink is the theme's link token (5.64:1 or better
-  // on every light surface, 8.97:1 or better in dark). Hooks:
-  // --lc-markdown-link-color, --lc-markdown-link-hover-color,
-  // --lc-markdown-link-decoration (e.g. `none` for a navigation list).
-  a {
-    color: var(--lc-markdown-link-color, var(--lc-mark));
-    text-decoration: var(--lc-markdown-link-decoration, underline);
-    // Never hyphenate a link: a hyphen inserted into an URL or an e-mail
-    // address changes what a reader copies ("kontakt@life-corner.de"). A long
-    // address still wraps through the root's `overflow-wrap: anywhere`.
-    hyphens: none;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
-
-    &:hover {
-      color: var(--lc-markdown-link-hover-color, var(--lc-mark-hover));
-      text-decoration-line: underline;
-      text-decoration-thickness: 2px;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--lc-focus);
-      outline-offset: 2px;
-      border-radius: var(--lc-radius-mark);
-    }
-  }
-
-  strong {
-    font-weight: var(--lc-font-weight-semibold);
-  }
-
-  // Never hyphenate code: an inserted hyphen changes what it says. Long
-  // identifiers still break (overflow-wrap) instead of overflowing.
-  code {
-    background-color: var(--lc-sunken);
-    color: var(--lc-ink);
-    padding: 0.125em 0.375em;
-    border-radius: var(--lc-radius-mark);
-    font-family: var(--lc-font-mono);
-    font-size: 0.875em;
-    hyphens: none;
-  }
-
-  pre {
-    margin: 1rem 0;
-    overflow-x: auto;
-    hyphens: none;
-    overflow-wrap: normal;
-
-    code {
-      background: none;
-      padding: 0;
-      border-radius: 0;
-    }
-  }
-
-  // A quote sits on a sunken ground: no stripe, the text in ink-2.
-  blockquote {
-    margin: 1rem 0;
-    padding: 0.625rem 0.875rem;
-    border-radius: var(--lc-radius-badge);
-    background-color: var(--lc-sunken);
-    color: var(--lc-ink-2);
-
-    p {
-      margin: 0;
-    }
-  }
-
-  ul, ol {
-    margin: 0 0 1rem;
-    padding-left: 1.5em;
-  }
-
-  ul {
-    list-style: disc;
-  }
-
-  ol {
-    list-style: decimal;
-  }
-
-  li {
-    margin: 0.25em 0;
-  }
-
-  hr {
-    border: none;
-    border-top: 1px solid var(--lc-divider);
-    margin: 1.5rem 0;
-  }
-
-  img {
-    max-width: 100%;
-    height: auto;
-    border-radius: var(--lc-radius-control);
-  }
-
-  del {
-    text-decoration: line-through;
-    color: var(--lc-ink-2);
-  }
-
-  // Italic — explicit so it stays consistent across themes / resets.
-  em {
-    font-style: italic;
-  }
+  @include prose.elements;
 
   // Tables — wrapped so wide tables scroll horizontally instead of breaking layout.
   // Tables keep their columns: hyphenation and break-anywhere would shrink a
@@ -348,8 +219,8 @@
   }
 }
 
-// Chat variant — bubble-tauglich: enge Abstände, kein margin-top auf erstem
-// und kein margin-bottom auf letztem Block-Child.
+// Chat variant, for a bubble: tight gaps, no margin above the first block and
+// below the last one.
 // 3.61 (request 085 AC-16): lc-chat's hooks `--lc-chat-content-*` (set on
 // lc-chat or higher); each fallback is the value before.
 .lc-markdown--chat {
@@ -362,7 +233,7 @@
   pre,
   blockquote,
   table {
-    margin: 0 0 var(--lc-chat-content-block-gap, 6px);
+    margin: 0 0 var(--lc-chat-content-block-gap, 0.5rem);
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -406,8 +277,8 @@
     margin: 6px 0;
   }
 
-  // LLM-Antworten gliedern häufig mit `---`: ohne Override erbt hr die
-  // 1.5em-Basis-Marge und reißt im Chat ~48px Lücke.
+  // Answers of an assistant often use `---` between their parts; the margin of a
+  // page left a gap of about 48 px here.
   hr {
     margin: 8px 0;
   }

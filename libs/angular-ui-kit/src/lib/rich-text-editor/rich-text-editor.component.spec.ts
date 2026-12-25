@@ -185,6 +185,70 @@ describe('RichTextEditorComponent', () => {
       writeValue(fixture, '~~deleted~~');
       expect(component['renderedHtml']()).toContain('<del>deleted</del>');
     });
+
+    // 4.0: the lines of a numbered list stood on their own, outside any list (axe `listitem`).
+    it('makes a list of its own from numbered lines, from the number they start with', () => {
+      writeValue(fixture, '- a\n- **b**\n\n1. c\n2. d\n\n5. e');
+      expect(component['renderedHtml']().replace(/&#10;/g, '')).toBe(
+        '<ul><li>a</li><li><strong>b</strong></li></ul><ol><li>c</li><li>d</li></ol><ol start="5"><li>e</li></ol>',
+      );
+    });
+
+    it('leaves what stands in code as it is', () => {
+      writeValue(fixture, '```\n# no heading\n- no list\n```\n\nWrite `**x**` or `- y`.');
+      expect(component['renderedHtml']().replace(/&#10;/g, '\n')).toContain('<code class="language-"># no heading\n- no list\n</code>');
+      expect(component['renderedHtml']()).toContain('<p>Write <code>**x**</code> or <code>- y</code>.</p>');
+    });
+
+    it('a line that starts with bold text or a link is a paragraph too', () => {
+      writeValue(fixture, '**First** line\n[Link](https://example.com) and text');
+      expect(component['renderedHtml']()).toContain('<p><strong>First</strong> line</p>');
+      expect(component['renderedHtml']()).toContain('<p><a href="https://example.com">Link</a> and text</p>');
+    });
+  });
+
+  // 4.0: the text is written as HTML, without a scope attribute, so its rules need `::ng-deep`.
+  it('gives the text the look of lc-markdown in the rich area and in the preview', () => {
+    const flat = (file: string) => compile(resolve(__dirname, file)).css.replace(/\s+/g, ' ');
+    const [css, markdown] = [flat('rich-text-editor.component.scss'), flat('../markdown/markdown.component.scss')];
+    const [rich, preview] = ['rich', 'split-preview'].map((area) => `:host ::ng-deep .lc-rich-text-editor__${area}`);
+    for (const [element, look] of [
+      ['ul', 'list-style: disc;'],
+      ['ol', 'list-style: decimal;'],
+      ['blockquote', 'margin: 1rem 0; padding: 0.625rem 0.875rem; border-radius: var(--lc-radius-badge); background-color: var(--lc-sunken); color: var(--lc-ink-2);'],
+      ['strong', 'font-weight: var(--lc-font-weight-semibold);'],
+    ]) {
+      expect(css).toContain(`${rich} ${element}, ${preview} ${element} { ${look} }`);
+      expect(markdown).toContain(`.lc-markdown ${element} { ${look} }`);
+    }
+    expect(css).toContain(`${rich} a, ${preview} a { color: var(--lc-markdown-link-color, var(--lc-mark)); text-decoration: var(--lc-markdown-link-decoration, underline);`);
+  });
+
+  // 4.0: an edit in the rich mode turned a numbered list into one with dashes.
+  describe('Lists on the way back to Markdown', () => {
+    const edit = (html: string) => {
+      const area = fixture.nativeElement.querySelector('.lc-rich-text-editor__rich') as HTMLElement;
+      area.innerHTML = html;
+      area.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      return component.value();
+    };
+
+    it('keeps the numbers, the start and a blank line after the list', () => {
+      expect(edit('<p>Steps</p><ol><li>Sign off</li><li>Deliver</li></ol><p>Done</p>')).toBe('Steps\n\n1. Sign off\n2. Deliver\n\nDone');
+      expect(edit('<ol start="3"><li>c</li><li>d</li></ol>')).toBe('3. c\n4. d');
+      expect(edit('<ul><li>a</li><li><strong>b</strong></li></ul><p>x</p>')).toBe('- a\n- **b**\n\nx');
+    });
+
+    it('keeps every item of a list in a list, on one level', () => {
+      expect(edit('<ul><li>a<ol><li>one</li><li>two</li></ol></li><li>b</li></ul>')).toBe('- a\n1. one\n2. two\n- b');
+    });
+
+    it('comes back as it went in', () => {
+      const markdown = '## Plan\n\n- a\n- b\n\n1. c\n2. d\n\nText with `code`.';
+      writeValue(fixture, markdown);
+      expect(edit((fixture.nativeElement.querySelector('.lc-rich-text-editor__rich') as HTMLElement).innerHTML)).toBe(markdown);
+    });
   });
 
   // ── Safety of the built-in markdown renderer ─────────────────────────

@@ -271,6 +271,12 @@ export class MarkdownComponent implements OnDestroy {
    */
   readonly mermaidUnavailableLabel = input('Mermaid runtime is not available.');
 
+  /**
+   * Shown in place of the text when `src` can't be loaded (since 4.0). `{url}` is the address.
+   * @default 'Failed to load {url}'
+   */
+  readonly loadErrorLabel = input('Failed to load {url}');
+
   /** Emitted when a link is clicked */
   readonly linkClick = output<MarkdownLinkClick>();
 
@@ -594,7 +600,7 @@ export class MarkdownComponent implements OnDestroy {
     this.httpSub?.unsubscribe();
     this.httpSub = this.http.get(url, { responseType: 'text' }).subscribe({
       next: (text) => this.resolvedMarkdown.set(text),
-      error: () => this.resolvedMarkdown.set(`*Failed to load ${url}*`),
+      error: () => this.resolvedMarkdown.set(`*${this.loadErrorLabel().replace('{url}', url)}*`),
     });
   }
 

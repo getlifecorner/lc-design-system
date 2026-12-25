@@ -108,32 +108,20 @@ export const SignalForm: Story = {
 export default meta;
 type Story = StoryObj<RichTextEditorComponent>;
 
-const sampleMarkdown = `# Welcome to the Editor
+const sampleMarkdown = `## Planting plan, Halmgrund green roof
 
-This is a **rich text editor** with *Markdown* support.
+The roof has **640 m²**. It carries *180 kg* per square metre when the substrate is wet.
 
-## Features
+- Sedum mats on the north side
+- Grasses and herbs around the terrace
+- Two raised beds by the exit
 
-- Bold, italic, and ~~strikethrough~~
-- Headings (H1, H2, H3)
-- Ordered and unordered lists
-- \`Inline code\` and code blocks
-- [Links](https://example.com)
-- Blockquotes and horizontal rules
+1. Sign off the waterproofing
+2. Have the substrate delivered
 
-> This is a blockquote that can span multiple lines.
+> The crane is on site on 23 and 24 November.
 
----
-
-### Code Example
-
-\`\`\`javascript
-function greet(name) {
-  return \`Hello, \${name}!\`;
-}
-\`\`\`
-
-That's it! Enjoy writing.`;
+The drawings are in [the project folder](https://farnholm.example/projects/halmgrund), sorted by date.`;
 
 export const Default: Story = {
   args: {
@@ -165,7 +153,7 @@ export const WithLabel: Story = {
 /** The same in German, as a required field with an error. */
 export const WithLabelDe: Story = {
   name: 'Label and Error (DE)',
-  parameters: { controls: { disable: true } },
+  parameters: { lang: 'de', controls: { disable: true } },
   render: () => ({
     template: `
       <lc-rich-text-editor
@@ -189,7 +177,8 @@ export const MarkdownMode: Story = {
   },
   args: {
     mode: 'markdown',
-    placeholder: 'Write markdown here...',
+    value: sampleMarkdown,
+    placeholder: 'Write Markdown here...',
     minHeight: 300,
     showWordCount: true,
   },
@@ -201,7 +190,7 @@ export const SplitMode: Story = {
   },
   args: {
     mode: 'split',
-    placeholder: 'Type markdown to see live preview...',
+    placeholder: 'Type Markdown to see it beside...',
     minHeight: 400,
     showWordCount: true,
   },
@@ -211,21 +200,11 @@ export const WithContent: Story = {
   parameters: {
     docs: { description: { story: 'Editor pre-filled with rich Markdown content demonstrating various formatting options.' } },
   },
-  render: (args) => ({
-    props: {
-      ...args,
-      initialValue: sampleMarkdown,
-    },
-    template: `<lc-rich-text-editor
-      [mode]="'split'"
-      [minHeight]="400"
-      [showWordCount]="true"
-      #editor
-    ></lc-rich-text-editor>`,
-  }),
   args: {
     mode: 'split',
+    value: sampleMarkdown,
     minHeight: 400,
+    showWordCount: true,
   },
 };
 
@@ -266,21 +245,21 @@ export const Disabled: Story = {
     },
   },
   args: {
-    mode: 'markdown',
+    mode: 'rich',
+    value: sampleMarkdown,
     disabled: true,
-    placeholder: 'Editor is disabled',
     minHeight: 200,
   },
 };
 
 export const Readonly: Story = {
   parameters: {
-    docs: { description: { story: 'Readonly mode allows viewing but not editing the content.' } },
+    docs: { description: { story: 'Read-only: the text can be read, selected and copied. The formatting buttons are gone, the modes stay.' } },
   },
   args: {
-    mode: 'markdown',
+    mode: 'rich',
+    value: sampleMarkdown,
     readonly: true,
-    placeholder: 'Editor is readonly',
     minHeight: 200,
   },
 };
@@ -291,8 +270,9 @@ export const TallEditor: Story = {
   },
   args: {
     mode: 'split',
+    value: sampleMarkdown,
     minHeight: 600,
-    placeholder: 'Write long-form content here...',
+    placeholder: 'Write a long text here...',
     showWordCount: true,
   },
 };
@@ -323,6 +303,7 @@ export const KeyboardFocus: Story = {
 export const TouchTargets: Story = {
   name: 'Touch Targets (DE)',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -384,6 +365,7 @@ export const TouchTargets: Story = {
 export const PressedMode: Story = {
   name: 'Pressed Mode (DE)',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -457,6 +439,7 @@ export const PressedMode: Story = {
 export const ImagePromptDe: Story = {
   name: 'Image Prompt De',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

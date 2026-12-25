@@ -1,6 +1,7 @@
 // Rich Text Editor Styles
 @use '../../styles/mixins' as mix;
 @use '../../styles/parts';
+@use '../../styles/prose';
 
 // A field takes the width it gets: in a grid the toolbar must not set it.
 :host {
@@ -206,8 +207,9 @@
     padding: var(--lc-card-padding);
     min-height: 100%;
     outline: none;
-    font-size: var(--lc-font-size-base);
-    line-height: var(--lc-line-height-relaxed);
+    // The text of a field, 16 px to touch; between the lines the space of lc-markdown.
+    font-size: var(--lc-field-text);
+    line-height: 1.6;
     color: var(--lc-ink);
 
     &--empty::before {
@@ -215,72 +217,6 @@
       color: var(--lc-ink-2);
       opacity: 0.6;
       pointer-events: none;
-    }
-
-    // Content styling
-    h1, h2, h3 {
-      margin-top: var(--lc-space-4);
-      margin-bottom: var(--lc-space-2);
-      font-weight: var(--lc-font-weight-bold);
-      color: var(--lc-ink);
-    }
-
-    h1 { font-size: var(--lc-font-size-2xl); }
-    h2 { font-size: var(--lc-font-size-xl); }
-    h3 { font-size: var(--lc-font-size-lg); }
-
-    p {
-      margin-bottom: var(--lc-space-3);
-    }
-
-    ul, ol {
-      padding-left: var(--lc-space-6);
-      margin-bottom: var(--lc-space-3);
-    }
-
-    blockquote {
-      border-left: 4px solid var(--lc-mark);
-      padding-left: var(--lc-space-4);
-      margin: var(--lc-space-3) 0;
-      color: var(--lc-ink-2);
-      font-style: italic;
-    }
-
-    code {
-      background-color: var(--lc-hover);
-      padding: 2px var(--lc-space-1);
-      border-radius: var(--lc-radius-badge);
-      font-family: var(--lc-font-mono);
-      font-size: 0.9em;
-    }
-
-    pre {
-      background-color: var(--lc-hover);
-      padding: var(--lc-space-3);
-      border-radius: var(--lc-radius-control);
-      overflow-x: auto;
-      margin: var(--lc-space-3) 0;
-
-      code {
-        background: none;
-        padding: 0;
-      }
-    }
-
-    a {
-      color: var(--lc-mark);
-      text-decoration: underline;
-    }
-
-    hr {
-      border: none;
-      border-top: 1px solid var(--lc-divider);
-      margin: var(--lc-space-4) 0;
-    }
-
-    img {
-      max-width: 100%;
-      border-radius: var(--lc-radius-control);
     }
   }
 
@@ -321,65 +257,9 @@
     padding: var(--lc-card-padding);
     overflow-y: auto;
     background-color: var(--lc-surface);
-    font-size: var(--lc-font-size-base);
-    line-height: var(--lc-line-height-relaxed);
+    font-size: var(--lc-field-text);
+    line-height: 1.6;
     color: var(--lc-ink);
-
-    h1, h2, h3 {
-      margin-top: var(--lc-space-4);
-      margin-bottom: var(--lc-space-2);
-      font-weight: var(--lc-font-weight-bold);
-    }
-
-    h1 { font-size: var(--lc-font-size-2xl); }
-    h2 { font-size: var(--lc-font-size-xl); }
-    h3 { font-size: var(--lc-font-size-lg); }
-
-    p { margin-bottom: var(--lc-space-3); }
-
-    ul, ol {
-      padding-left: var(--lc-space-6);
-      margin-bottom: var(--lc-space-3);
-    }
-
-    blockquote {
-      border-left: 4px solid var(--lc-mark);
-      padding-left: var(--lc-space-4);
-      margin: var(--lc-space-3) 0;
-      color: var(--lc-ink-2);
-      font-style: italic;
-    }
-
-    code {
-      background-color: var(--lc-hover);
-      padding: 2px var(--lc-space-1);
-      border-radius: var(--lc-radius-badge);
-      font-family: var(--lc-font-mono);
-      font-size: 0.9em;
-    }
-
-    pre {
-      background-color: var(--lc-hover);
-      padding: var(--lc-space-3);
-      border-radius: var(--lc-radius-control);
-      overflow-x: auto;
-
-      code {
-        background: none;
-        padding: 0;
-      }
-    }
-
-    a {
-      color: var(--lc-mark);
-      text-decoration: underline;
-    }
-
-    hr {
-      border: none;
-      border-top: 1px solid var(--lc-divider);
-      margin: var(--lc-space-4) 0;
-    }
   }
 
   // -- Footer: under the field, the counter as in the other fields (4.0) --
@@ -480,5 +360,15 @@
   .lc-rich-text-editor:has(.lc-rich-text-editor__rich:focus-visible, .lc-rich-text-editor__textarea:focus-visible) {
     border-color: Highlight;
     outline-color: Highlight;
+  }
+}
+
+// The text itself: the same look as in lc-markdown. It is written as HTML, so it
+// has no scope attribute, and rules inside the component never reached it: in 3.x
+// lists had no marks, quotes and links no look of their own (4.0).
+:host ::ng-deep {
+  .lc-rich-text-editor__rich,
+  .lc-rich-text-editor__split-preview {
+    @include prose.elements;
   }
 }

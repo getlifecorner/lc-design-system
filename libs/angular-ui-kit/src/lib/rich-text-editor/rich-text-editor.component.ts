@@ -93,6 +93,30 @@ function safeUrl(url: string, image = false): string | null {
   return (image ? isSafeImageUrl(value) : isSafeLinkUrl(value)) ? value : null;
 }
 
+// Private-use characters hold the place of code while the rest is converted.
+const CODE_BLOCK = '\uE000';
+const CODE_INLINE = '\uE001';
+const CODE_END = '\uE002';
+const CODE_MARK = /[\uE000\uE001](\d+)\uE002/g;
+
+/** A line that is no block of its own: no heading, list, rule, quote or code block. */
+const TEXT_LINE = /^(?!<(?:h[1-3]|ul|ol|hr|blockquote)\b|\uE000)(?=.*\S).+$/gm;
+
+/** The lines of a Markdown list as items, without their markers. */
+function listItems(lines: string): string {
+  return lines.split('\n').map((line) => `<li>${line.replace(/^(?:-|\d+\.) /, '')}</li>`).join('');
+}
+
+/** A list without another one in it. */
+const INNER_LIST = /<(ul|ol)\b([^>]*)>((?:(?!<(?:ul|ol)\b)[\s\S])*?)<\/\1>/i;
+
+/** A list as Markdown lines, with `-` or its numbers. The blank line ends it, so the text below isn't part of it. */
+function markdownList(tag: string, attributes: string, items: string): string {
+  let number = Number(/\bstart="?(\d+)/i.exec(attributes)?.[1] ?? 1);
+  const marker = () => (tag.toLowerCase() === 'ol' ? `${number++}.` : '-');
+  return `\n${items.replace(/<li[^>]*>([\s\S]*?)<\/li>\s*/gi, (_m, text: string) => `${marker()} ${text.trim()}\n`)}\n`;
+}
+
 const DEFAULT_TOOLBAR: ToolbarConfig = {
   actions: [
     'bold',
@@ -766,8 +790,13 @@ export class RichTextEditorComponent implements FormValueControl<string> {
 
     let html = escapeHtml(md);
 
-    // Code blocks (must be first)
-    html = html.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code class="language-$1">$2</code></pre>');
+    // Code first and out of the way, so nothing below changes what stands in it.
+    const code: string[] = [];
+    const keep = (mark: string, markup: string) => `${mark}${code.push(markup) - 1}${CODE_END}`;
+    html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_m, lang: string, text: string) =>
+      keep(CODE_BLOCK, `<pre><code class="language-${lang}">${text}</code></pre>`)
+    );
+    html = html.replace(/`(.+?)`/g, (_m, text: string) => keep(CODE_INLINE, `<code>${text}</code>`));
 
     // Headings
     html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
@@ -786,9 +815,6 @@ export class RichTextEditorComponent implements FormValueControl<string> {
     // Underline: the one raw tag the editor itself writes into the markdown.
     html = html.replace(/&lt;u&gt;(.+?)&lt;\/u&gt;/g, '<u>$1</u>');
 
-    // Inline code
-    html = html.replace(/`(.+?)`/g, '<code>$1</code>');
-
     // Links and images. Only safe URLs become attributes; anything else is
     // shown as its text — a `javascript:` link that just isn't a link is far
     // better than one that runs. Quotes are already escaped (see above), so
@@ -805,20 +831,17 @@ export class RichTextEditorComponent implements FormValueControl<string> {
     // Blockquotes — the marker is `&gt;` by now, the source having been escaped.
     html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
 
-    // Unordered lists
-    html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
-    html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+    // Lists: lines with the same kind of marker that follow each other are one list.
+    html = html.replace(/^- .+(?:\n- .+)*/gm, (lines) => `<ul>${listItems(lines)}</ul>`);
+    html = html.replace(/^\d+\. .+(?:\n\d+\. .+)*/gm, (lines) => {
+      const start = Number.parseInt(lines, 10);
+      return `<ol${start === 1 ? '' : ` start="${start}"`}>${listItems(lines)}</ol>`;
+    });
 
-    // Ordered lists
-    html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+    // Paragraphs: every line that isn't a block already.
+    html = html.replace(TEXT_LINE, '<p>$&</p>');
 
-    // Paragraphs (lines that aren't already wrapped)
-    html = html.replace(/^(?!<[a-z])((?!^\s*$).+)$/gm, '<p>$1</p>');
-
-    // Clean up empty paragraphs
-    html = html.replace(/<p>\s*<\/p>/g, '');
-
-    return html.trim();
+    return html.replace(CODE_MARK, (mark, i: string) => code[Number(i)] ?? mark).trim();
   }
 
   private htmlToMarkdown(html: string): string {
@@ -834,9 +857,8 @@ export class RichTextEditorComponent implements FormValueControl<string> {
     md = md.replace(/<blockquote[^>]*>(.*?)<\/blockquote>/gi, '> $1\n');
     md = md.replace(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/gi, '```\n$1\n```\n');
 
-    // Lists
-    md = md.replace(/<ul[^>]*>([\s\S]*?)<\/ul>/gi, '$1');
-    md = md.replace(/<ol[^>]*>([\s\S]*?)<\/ol>/gi, '$1');
+    // Lists, from the inside out: a list in a list becomes lines of the outer one.
+    while (INNER_LIST.test(md)) md = md.replace(INNER_LIST, (_m, tag: string, attributes: string, items: string) => markdownList(tag, attributes, items));
     md = md.replace(/<li[^>]*>(.*?)<\/li>/gi, '- $1\n');
 
     // Inline
