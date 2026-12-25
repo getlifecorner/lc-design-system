@@ -41,7 +41,7 @@ Use it at the top of pages to introduce content, highlight key information, or s
 - 3 size variants (sm, md, lg) with mobile-first responsive padding and typography
 - Content projection for body text and a footer slot for metadata / stats
 - A media slot (\`[hero-media]\`) for a visual: below the text on small screens, beside it from 1024 px
-- \`contentWidth="lg"\`: a full-bleed band whose content sits on the 1024 px page column, so its text lines up with the page below
+- \`contentWidth="lg"\` or \`"xl"\` (since 4.0): a full-bleed band whose content sits on the column of \`lc-container\`, so its text lines up with the page below
 - Configurable border radius
 - Since 3.36: \`headingLevel\` (\`h1\`–\`h6\`, the same look) and \`focusTitle()\`, which moves focus to the title after an action replaced the stage (see *Heading Level*, *Focus Title*); \`outline\` buttons beside \`primary\` ones (see *Stage Actions*)
 - Since 3.37: components in the default slot keep full opacity, and badges in a hero take the light palette in both themes (see *Badges in the Body*); \`fill\` takes the height of a stretching grid or flex row (see *Fill*)
@@ -97,9 +97,9 @@ Use it at the top of pages to introduce content, highlight key information, or s
     },
     contentWidth: {
       control: 'select',
-      options: ['full', 'lg'],
+      options: ['full', 'lg', 'xl'],
       description:
-        'Content box: full (to the hero padding) or lg (from 1024 px on the 1024 px page column, centred; the background stays full-bleed)',
+        'Content box: full (to the hero padding), or the column of `lc-container` with the size lg (1024 px) or, since 4.0, xl (1280 px); the background stays full-bleed',
       table: { defaultValue: { summary: 'full' } },
     },
     headingLevel: {
@@ -424,7 +424,7 @@ export const PageBand: Story = {
     docs: {
       description: {
         story:
-          'A full-bleed page band: `borderRadius="none"` and `contentWidth="lg"`. From 1024 px its label, title, body and media sit on the same 1024 px column as the page content below (`lc-container size="lg"`), so the text lines up; below 1024 px the size padding applies as usual.',
+          'A full-bleed page band: `borderRadius="none"` and `contentWidth="lg"`. Its label, title, body and media sit on the same column as the page content below (`lc-container size="lg"`), so the text lines up at every width.',
       },
     },
   },
@@ -447,9 +447,9 @@ export const PageBand: Story = {
           <div style="${mediaRowStyle} width: 80%;"></div>
         </div>
       </lc-hero>
-      <div style="max-width: 1024px; margin: 0 auto; padding: 32px 48px; box-sizing: border-box;">
-        <p style="margin: 0;">Page content on the same column (here a plain 1024 px container with 48 px sides).</p>
-      </div>`,
+      <lc-container size="lg" [paddingY]="true">
+        <p style="margin: 0;">Page content on the same column.</p>
+      </lc-container>`,
   }),
 };
 

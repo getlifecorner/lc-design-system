@@ -190,7 +190,8 @@
   hyphens: auto;
   hyphenate-limit-chars: 12 4 3;
   color: var(--lc-ink);
-  font-size: var(--lc-font-size-base);
+  // 4.0: the text of the density, a step below the title of the card around it.
+  font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-semibold);
   line-height: var(--lc-line-height-normal);
 }
@@ -246,7 +247,7 @@
 }
 
 .lc-list__subtitle {
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text-sm);
   color: var(--lc-ink-2);
   line-height: var(--lc-line-height-normal);
   overflow-wrap: anywhere;
@@ -254,7 +255,7 @@
 
 .lc-list__description {
   overflow-wrap: anywhere;
-  font-size: var(--lc-font-size-xs);
+  font-size: var(--lc-text-sm);
   color: var(--lc-ink-3);
   line-height: var(--lc-line-height-tight);
   display: -webkit-box;
@@ -422,7 +423,7 @@
 
 // ── Metadata ────────────────────────────────────
 .lc-list__metadata {
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text-sm);
   color: var(--lc-ink-2);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -454,7 +455,7 @@
   }
 
   .lc-list__label {
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text-sm);
   }
 
   .lc-list__subtitle {
@@ -481,7 +482,12 @@
   }
 
   .lc-list__label {
-    font-size: var(--lc-font-size-lg);
+    font-size: var(--lc-font-size-base);
+  }
+
+  .lc-list__subtitle,
+  .lc-list__description {
+    font-size: var(--lc-text);
   }
 
   .lc-list__content {
@@ -601,7 +607,7 @@
 .lc-list__heading {
   margin: 0;
   min-width: 0;
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text-sm);
   line-height: 1.25rem;
   font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink-2);

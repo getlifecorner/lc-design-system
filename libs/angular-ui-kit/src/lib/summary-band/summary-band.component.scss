@@ -52,6 +52,14 @@
   min-width: 0;
 }
 
+// A heading or a plain box: the lines in it have their own look.
+.lc-summary-band__heading {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 .lc-summary-band__label,
 .lc-summary-band__note {
   display: block;

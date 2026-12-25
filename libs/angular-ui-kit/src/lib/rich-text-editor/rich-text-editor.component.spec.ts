@@ -323,6 +323,18 @@ describe('RichTextEditorComponent', () => {
       expect(rich.getAttribute('contenteditable')).toBe('false');
       expect(rich.getAttribute('aria-readonly')).toBe('true');
     });
+
+    it('has no formatting buttons, and the modes still switch (4.0)', () => {
+      fixture.componentRef.setInput('readonly', true);
+      fixture.detectChanges();
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.querySelector('.lc-rich-text-editor__toolbar-btn')).toBeNull();
+      const modes = Array.from(host.querySelectorAll<HTMLButtonElement>('.lc-rich-text-editor__mode-btn'));
+      expect(modes.map((mode) => mode.disabled)).toEqual([false, false, false]);
+      modes[1].click();
+      fixture.detectChanges();
+      expect(host.querySelector<HTMLTextAreaElement>('.lc-rich-text-editor__textarea')?.readOnly).toBe(true);
+    });
   });
 
   describe('ControlValueAccessor', () => {

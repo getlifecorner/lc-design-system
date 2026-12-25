@@ -155,6 +155,14 @@ describe('CodeBlockComponent', () => {
   // The SCSS includes the code surface, which points the page roles at the
   // code palette of the theme.
 
+  it('colours a flag of a shell command, not a hyphen inside a word (4.0)', () => {
+    host.language = 'bash';
+    host.code = 'npm install @sample/ui-kit --save-dev';
+    fixture.detectChanges();
+    const flags = [...fixture.nativeElement.querySelectorAll('.token-flag')].map((e) => (e as HTMLElement).textContent);
+    expect(flags).toEqual(['--save-dev']);
+  });
+
   describe('styles', () => {
     const scss = readFileSync(resolve(__dirname, 'code-block.component.scss'), 'utf-8');
 

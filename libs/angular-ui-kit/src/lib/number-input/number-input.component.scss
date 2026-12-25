@@ -1,15 +1,16 @@
+@use '../../styles/mixins' as mix;
 .number-input {
   --_height: var(--lc-control-height);
 
   display: inline-flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: var(--lc-space-1);
 
   // 4.0: the label of every other field, in its size and colour.
   &__label {
-    font-size: var(--lc-text-sm);
-    font-weight: var(--lc-font-weight-medium);
-    color: var(--lc-ink-2);
+    margin-bottom: 0.125rem;
+
+    @include mix.field-label;
   }
 
   &__required {

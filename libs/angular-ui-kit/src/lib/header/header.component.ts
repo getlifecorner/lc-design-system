@@ -49,6 +49,9 @@ export interface HeaderNavItem {
 /** Element used for the header title (`titleTag`). */
 export type HeaderTitleTag = 'h1' | 'h2' | 'h3' | 'p' | 'span' | 'div';
 
+/** Width of `lc-header`'s content (since 4.0): the header's own, or the column of `lc-container` with this size. */
+export type HeaderContentWidth = 'full' | 'lg' | 'xl';
+
 /**
  * Surface of the header: `default` is the bar on `--lc-surface` with a
  * bottom border; `transparent` has no background and no border, for a header
@@ -562,6 +565,14 @@ export class HeaderComponent {
    * @default []
    */
   readonly navItems = input<readonly HeaderNavItem[]>([]);
+  /**
+   * Width of the content (since 4.0). `lg` and `xl` put the logo, the links and the
+   * end group on the column of `lc-container` with the same size, for a website whose
+   * pages stand in one; the ground stays as wide as the window. `lc-hero` and
+   * `lc-footer` have the same input.
+   * @default 'full'
+   */
+  readonly contentWidth = input<HeaderContentWidth>('full');
   /**
    * Keep the header at the top while scrolling (`position: sticky`).
    * @default true

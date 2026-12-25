@@ -20,7 +20,8 @@ describe('lc-number-input label (3.53, request 074)', () => {
   // 4.0: every field label has one size and one ink, from the profile's levels.
   it('the label: the small text size, 500, the second ink', () => {
     expect(body('.number-input__label')).toBe(
-      'font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-medium); color: var(--lc-ink-2);',
+      // 4.0: the label of every field, 6 px above the control with the 4 px gap.
+      'margin-bottom: 0.125rem; font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-medium); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2);',
     );
   });
 

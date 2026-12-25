@@ -13,8 +13,8 @@ const meta: Meta<EmptyStateComponent> = {
     heading: { description: 'Primary message (e.g. "No projects yet")' },
     headingLevel: {
       control: 'select',
-      options: [2, 3, 4, 5, 6],
-      description: 'Since 3.3: heading level of `heading` (`h2`–`h6`). Semantics only, the look stays the same.',
+      options: [1, 2, 3, 4, 5, 6],
+      description: 'Since 3.3: heading level of `heading` (`h1`–`h6`; `1` since 4.0, for a page such as "Page not found"). Semantics only, the look stays the same.',
       table: { defaultValue: { summary: '3' } },
     },
     message: { description: 'Supporting text explaining what the user can do' },
@@ -198,6 +198,26 @@ export const StatePage: Story = {
           </lc-button>
         </lc-empty-state>
       </div>`,
+  }),
+};
+
+/** A page that is only a state: its heading is the page's `h1`. */
+export const PageNotFound: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `[headingLevel]="1"` with `size="lg"` for a page that is nothing else, such as "Page not found". The heading is the `h1` of the page, so it needs no second title above it.',
+      },
+    },
+  },
+  args: { size: 'lg', icon: 'search', iconTone: 'primary', messageSize: 'md', heading: 'Page not found', headingLevel: 1, message: 'The project may have been moved, or the link is incomplete.' },
+  render: (args) => ({
+    props: args,
+    template: `
+      <lc-empty-state [size]="size" [icon]="icon" [iconTone]="iconTone" [messageSize]="messageSize" [heading]="heading" [headingLevel]="headingLevel" [message]="message">
+        <lc-button variant="primary" hitArea="touch">Back to the overview</lc-button>
+      </lc-empty-state>`,
   }),
 };
 

@@ -20,7 +20,7 @@ const meta: Meta<AvatarGroupComponent> = {
     },
     overlap: {
       control: 'text',
-      description: 'How far each avatar overlaps the previous one (CSS length, e.g. `4px`); empty keeps the size default (6–12 px)',
+      description: 'How far each avatar overlaps the previous one (CSS length, e.g. `4px`); empty keeps the size default (2–12 px), which leaves the initials readable',
       table: { defaultValue: { summary: "''" } },
     },
   },

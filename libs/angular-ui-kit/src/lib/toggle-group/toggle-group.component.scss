@@ -2,12 +2,12 @@
 
 // lc-toggle-group: one tinted ground, the current option a plate on it.
 
-// `fullWidth`: a longer label takes more of the width than a short one.
+// `fullWidth`: equal parts; a label that needs more than its part keeps its width.
 :host(.lc-toggle-group--full-width) {
   display: block;
 
   .lc-toggle-group { display: flex; }
-  .lc-toggle-group__btn { flex: 1 1 auto; }
+  .lc-toggle-group__btn { flex: 1 1 0; }
 }
 
 .lc-toggle-group {

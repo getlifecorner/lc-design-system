@@ -89,7 +89,7 @@ const LANGUAGE_RULES: Record<string, TokenRule[]> = {
     { pattern: /\$[\w{][\w}]*/g, className: 'token-variable' },
     { pattern: /\b(?:if|then|else|elif|fi|for|do|done|while|until|case|esac|function|in|select|time|coproc)\b/g, className: 'token-keyword' },
     { pattern: /(?:^|\s)(?:npm|npx|yarn|pnpm|git|cd|ls|mkdir|rm|cp|mv|echo|cat|grep|find|sed|awk|curl|wget|docker|node|python|pip|brew|apt|sudo)\b/g, className: 'token-builtin' },
-    { pattern: /--?[\w-]+/g, className: 'token-flag' },
+    { pattern: /(?<!\S)--?[\w-]+/g, className: 'token-flag' },
   ],
   python: [
     { pattern: /#.*$/gm, className: 'token-comment' },

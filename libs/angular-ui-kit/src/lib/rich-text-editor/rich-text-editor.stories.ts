@@ -34,6 +34,26 @@ A full-featured Rich Text Editor with built-in Markdown support and live preview
       description: 'Initial editor mode',
       table: { defaultValue: { summary: 'rich' } },
     },
+    label: {
+      control: 'text',
+      description: 'Label above the field (since 4.0): it names the editing surface, and a click on it puts the caret there',
+      table: { defaultValue: { summary: "''" } },
+    },
+    ariaLabel: {
+      control: 'text',
+      description: 'Accessible name of the editing surface where no `label` shows (since 4.0)',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    helperText: {
+      control: 'text',
+      description: 'A line under the field that helps to fill it (since 4.0); an error message takes its place',
+      table: { defaultValue: { summary: "''" } },
+    },
+    requiredIndicator: {
+      control: 'boolean',
+      description: 'Whether a required field shows the `*` after its label (since 4.0)',
+      table: { defaultValue: { summary: 'true' } },
+    },
     placeholder: { control: 'text', description: 'Placeholder text' },
     minHeight: { control: 'number', description: 'Minimum height in px' },
     maxHeight: { control: 'number', description: 'Maximum height (0 = unlimited)' },
@@ -66,7 +86,7 @@ A full-featured Rich Text Editor with built-in Markdown support and live preview
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div style="display: grid; gap: 12px; max-width: 480px">
-      <lc-rich-text-editor [formField]="f.body" [minHeight]="140" />
+      <lc-rich-text-editor label="Description" [formField]="f.body" [minHeight]="140" />
       <p style="margin: 0">Saved length: {{ model().body.length }} characters</p>
     </div>`,
 })
@@ -122,6 +142,45 @@ export const Default: Story = {
     minHeight: 300,
     showWordCount: true,
   },
+};
+
+/** Label and helper text as every other field has them (since 4.0). */
+export const WithLabel: Story = {
+  name: 'Label and Helper Text',
+  args: {
+    label: 'E-mail signature',
+    helperText: 'Stands below every e-mail to a customer.',
+    placeholder: 'Start typing...',
+    minHeight: 120,
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const surface = canvasElement.querySelector('[contenteditable]');
+    await expect(canvas.getByRole('textbox', { name: 'E-mail signature' })).toBe(surface);
+    await userEvent.click(canvas.getByText('E-mail signature'));
+    await expect(document.activeElement).toBe(surface);
+    (surface as HTMLElement).blur();
+  },
+};
+
+/** The same in German, as a required field with an error. */
+export const WithLabelDe: Story = {
+  name: 'Label and Error (DE)',
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    template: `
+      <lc-rich-text-editor
+        label="Beschreibung des Projekts"
+        helperText="Die Kundschaft sieht sie auf der Projektseite."
+        placeholder="Text eingeben …"
+        [minHeight]="120"
+        [required]="true"
+        [errors]="[{ message: 'Bitte beschreibe das Projekt.' }]"
+        richModeLabel="Formatiert"
+        splitModeLabel="Geteilt"
+        wordsLabel="Wörter"
+        charactersLabel="Zeichen"
+      />`,
+  }),
 };
 
 export const MarkdownMode: Story = {

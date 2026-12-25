@@ -1,12 +1,7 @@
 <div class="lc-verification-code-input">
   <!-- The label names the whole group of digit inputs (aria-labelledby), not a single control -->
   @if (label()) {
-    <span [id]="labelId" class="lc-label">
-      {{ label() }}
-      @if (required() && requiredIndicator()) {
-        <span class="lc-required" aria-hidden="true">*</span>
-      }
-    </span>
+    <span [id]="labelId" class="lc-label">{{ label() }}@if (required() && requiredIndicator()) {<span class="lc-required" aria-hidden="true">*</span>}</span>
   }
 
   <div
@@ -14,6 +9,7 @@
     [id]="groupId"
     class="lc-digit-inputs"
     [class.lc-digit-inputs--compact]="gap() === 'compact'"
+    [style.--_boxes]="length()"
     role="group"
     [attr.aria-labelledby]="label() ? labelId : null"
     [attr.aria-describedby]="describedBy()"

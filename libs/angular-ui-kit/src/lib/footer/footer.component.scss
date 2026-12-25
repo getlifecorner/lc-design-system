@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 .footer {
   padding: var(--lc-card-padding-xl) var(--lc-card-padding-lg) var(--lc-card-padding-lg);
   color: var(--lc-ink-2);
@@ -186,5 +188,14 @@
 
   &--neutral {
     background-color: var(--lc-sunken);
+  }
+
+  // `contentWidth` (4.0): the links and the copyright on the column of `lc-container`.
+  &--content-lg {
+    @include mix.page-column(1024px);
+  }
+
+  &--content-xl {
+    @include mix.page-column(1280px);
   }
 }

@@ -19,6 +19,9 @@
   }
 
   &__label {
+    // 6 px to the field, as on every field; the palette has the 8 px gap.
+    margin-bottom: -0.125rem;
+
     @include mix.field-label;
   }
 

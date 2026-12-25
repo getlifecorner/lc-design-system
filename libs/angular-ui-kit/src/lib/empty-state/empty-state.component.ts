@@ -4,7 +4,7 @@ import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 export type EmptyStateSize = 'sm' | 'md' | 'lg';
 
 /** Heading level of `lc-empty-state`'s heading (since 3.3). */
-export type EmptyStateHeadingLevel = 2 | 3 | 4 | 5 | 6;
+export type EmptyStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
  * Look of `lc-empty-state`'s icon (since 3.15).
@@ -74,8 +74,9 @@ export class EmptyStateComponent {
   readonly heading = input<string>();
 
   /**
-   * Heading level of `heading` (`h2`–`h6`), so the empty state fits the
-   * page's outline. Semantics only, the look stays the same.
+   * Heading level of `heading` (`h1`–`h6`), so the empty state fits the
+   * page's outline. Semantics only, the look stays the same. `1` (since 4.0) is
+   * for a page that is nothing else, such as "Page not found".
    * @default 3
    */
   readonly headingLevel = input<EmptyStateHeadingLevel>(3);

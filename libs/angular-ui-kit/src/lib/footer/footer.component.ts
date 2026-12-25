@@ -42,6 +42,9 @@ export type FooterVariant = 'default' | 'primary' | 'dark' | 'neutral';
  */
 export type FooterLayout = 'columns' | 'row';
 
+/** Width of `lc-footer`'s content (since 4.0): the footer's own, or the column of `lc-container` with this size. */
+export type FooterContentWidth = 'full' | 'lg' | 'xl';
+
 /** Heading level of the section titles (`headingLevel`). */
 export type FooterHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -112,6 +115,14 @@ export class FooterComponent {
   layout = input<FooterLayout>('columns');
 
   /**
+   * Width of the content (since 4.0). `lg` and `xl` put the links and the copyright on
+   * the column of `lc-container` with the same size; the ground stays as wide as the
+   * window. `lc-header` and `lc-hero` have the same input.
+   * @default 'full'
+   */
+  readonly contentWidth = input<FooterContentWidth>('full');
+
+  /**
    * Color variant
    * @default 'default'
    */
@@ -144,6 +155,7 @@ export class FooterComponent {
     if (this.showBorder()) classes.push('footer--bordered');
     if (this.layout() === 'row') classes.push('footer--row');
     else if (this.compact()) classes.push('footer--compact');
+    if (this.contentWidth() !== 'full') classes.push(`footer--content-${this.contentWidth()}`);
     return classes.join(' ');
   });
 

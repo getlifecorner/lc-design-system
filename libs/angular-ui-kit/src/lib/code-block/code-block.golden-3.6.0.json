@@ -865,11 +865,7 @@
               "token-builtin",
               "npm"
             ],
-            " install @lifecorner/angular",
-            [
-              "token-flag",
-              "-ui-kit"
-            ],
+            " install @lifecorner/angular-ui-kit",
             [
               "token-builtin",
               ""
@@ -879,11 +875,7 @@
         {
           "t": "npx nx build angular-ui-kit",
           "k": [
-            "npx nx build angular",
-            [
-              "token-flag",
-              "-ui-kit"
-            ],
+            "npx nx build angular-ui-kit",
             [
               "token-builtin",
               ""
@@ -893,11 +885,7 @@
         {
           "t": "npx nx test angular-ui-kit",
           "k": [
-            "npx nx test angular",
-            [
-              "token-flag",
-              "-ui-kit"
-            ]
+            "npx nx test angular-ui-kit"
           ]
         }
       ]

@@ -40,12 +40,14 @@ const NBSP = String.fromCharCode(0xa0);
 const LANGUAGES: CodeBlockLanguage[] = ['typescript', 'javascript', 'html', 'css', 'scss', 'json', 'bash', 'python', 'java', 'text'];
 
 /**
- * The two allowed differences from 3.6.0 (spec AC-4):
+ * The allowed differences from 3.6.0 (spec AC-4):
  * - D1: SCSS shows the source text; 3.6.0 showed the entities of its escaped
  *   text (`&amp;:hover &gt;`) and coloured the `&` of each.
  * - D2: an empty line before a bash command line holds U+00A0 (as every other
  *   empty line), where 3.6.0 left an empty span (0 px without line numbers).
  *   No golden sample has that case; the AC-6 tests below pin it.
+ * And one from 4.0: a hyphen inside a word of a shell command (`angular-ui-kit`) starts
+ * no flag; the golden sample of the bash story holds the new lines.
  */
 const D1: { language: CodeBlockLanguage; line: number; expected: GoldenLine } = {
   language: 'scss',

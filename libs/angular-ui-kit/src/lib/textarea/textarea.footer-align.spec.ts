@@ -12,7 +12,7 @@ import { TextareaComponent } from './textarea.component';
  * card at 360 / 1280 px); without a counter the text sat 6 px below the footer
  * top (lc-input: 1). The footer has no modifier class: the rule is unconditional.
  *
- * The footer sits `--lc-gap-xs` (4 px) below the field, as in lc-input. The
+ * The footer sits 4 px below the field in every density (4.0), as in lc-input. The
  * label keeps its 6 px to the field.
  */
 describe('TextareaComponent footer alignment', () => {
@@ -76,9 +76,9 @@ describe('TextareaComponent footer alignment', () => {
       ['an error', { error: true, errorMessage: 'Bitte eine Nachricht eingeben.' }],
       ['the counter', { showCharacterCount: true, maxLength: 200 }],
       ['a helper text beside the counter', { helperText: 'Höchstens 200 Zeichen.', showCharacterCount: true, maxLength: 200 }],
-    ])('with %s the footer starts --lc-gap-xs below the field; the wrapper has no gap', (_name, inputs) => {
+    ])('with %s the footer starts 4 px below the field; the wrapper has no gap', (_name, inputs) => {
       render({ label: 'Nachricht', ...inputs });
-      expect(getComputedStyle(footer()).marginBlockStart).toBe('var(--lc-gap-xs)');
+      expect(getComputedStyle(footer()).marginBlockStart).toBe('var(--lc-space-1)');
       expect(getComputedStyle(label()).marginBlockEnd).toBe('0.375rem');
       expect(getComputedStyle(wrapper()).gap).toBe('');
       // Field, footer: nothing else in the column takes a gap.
@@ -88,10 +88,10 @@ describe('TextareaComponent footer alignment', () => {
     it('SCSS: the footer gap is the token of lc-input, the label gap 6 px', () => {
       expect(flat).toContain('.lc-textarea-wrapper { display: flex; flex-direction: column; width: 100%; }');
       expect(flat).toContain('.lc-textarea-label { margin-block-end: 0.375rem;');
-      expect(flat).toMatch(/\.lc-textarea-footer \{[^}]*margin-block-start: var\(--lc-gap-xs\);[^}]*\}/);
+      expect(flat).toMatch(/\.lc-textarea-footer \{[^}]*margin-block-start: var\(--lc-space-1\);[^}]*\}/);
       // lc-input: the same 4 px from its wrapper gap.
       const input = compile(resolve(__dirname, '../input/input.component.scss')).css.replace(/\s+/g, ' ');
-      expect(input).toMatch(/\.input-wrapper \{[^}]*gap: var\(--lc-gap-xs\);/);
+      expect(input).toMatch(/\.input-wrapper \{[^}]*gap: var\(--lc-space-1\);/);
     });
   });
 });

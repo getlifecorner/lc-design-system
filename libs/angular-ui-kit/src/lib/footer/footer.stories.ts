@@ -18,6 +18,13 @@ const meta: Meta<FooterComponent> = {
       description: 'Compact layout (single row): drops the sections and centres the bottom line. Does not apply to `layout="row"`',
       table: { defaultValue: { summary: 'false' } },
     },
+    contentWidth: {
+      control: 'inline-radio',
+      options: ['full', 'lg', 'xl'],
+      description:
+        'Since 4.0: the width of the content. `lg` and `xl` put it on the column of `lc-container` with the same size (1024 or 1280 px); the ground stays as wide as the window. `lc-header` and `lc-hero` have the same input',
+      table: { defaultValue: { summary: 'full' } },
+    },
     layout: {
       control: 'inline-radio',
       options: ['columns', 'row'],

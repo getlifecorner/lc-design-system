@@ -441,10 +441,17 @@ describe('VerificationCodeInputComponent 3.3 (phones, required)', () => {
     expect(boxes()[0].required).toBe(true);
   });
 
-  it('draws 44 × 48 px boxes 8 px apart below 480 px (6 boxes = 304 px)', () => {
+  it('draws 44 × 48 px boxes up to 8 px apart below 480 px (6 boxes = 304 px)', () => {
     const scss = readFileSync(resolve(__dirname, 'verification-code-input.component.scss'), 'utf-8');
     const phone = scss.slice(scss.indexOf('@media (max-width: 480px)'));
-    expect(phone).toMatch(/\.lc-digit-inputs \{[^}]*gap: 0\.5rem;/);
-    expect(phone).toMatch(/\.lc-digit-input \{[^}]*width: 2\.75rem;[^}]*height: 3rem;/);
+    expect(phone).toMatch(/\.lc-digit-inputs \{[^}]*--_box: 2\.75rem;[^}]*--_gap: 0\.5rem;/);
+    expect(phone).toMatch(/\.lc-digit-input \{[^}]*height: 3rem;/);
+  });
+
+  it('keeps the boxes in one line: the gap gives way, then the boxes (4.0)', () => {
+    const scss = readFileSync(resolve(__dirname, 'verification-code-input.component.scss'), 'utf-8');
+    expect(scss).toContain('gap: 0.5rem clamp(0.25rem, (100% - var(--_boxes) * var(--_box)) / max(var(--_boxes) - 1, 1), var(--_gap));');
+    expect(scss).toMatch(/\.lc-digit-input \{[^}]*flex: 1 1 2rem;[^}]*max-width: var\(--_box\);/);
+    expect((el().querySelector('.lc-digit-inputs') as HTMLElement).style.getPropertyValue('--_boxes')).toBe(String(boxes().length));
   });
 });

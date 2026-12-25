@@ -149,10 +149,11 @@ describe('SwitchComponent styles (3.16)', () => {
     expect(css).not.toMatch(/--lc-switch-min-height\s*:/);
   });
 
-  it('sets the help text 14/20 in --lc-ink-2, without opacity (AC-3)', () => {
+  // 4.0: the small text of the profile, 13 px in the compact and 14 px in the roomy one.
+  it('sets the help text in the small text of the profile, in --lc-ink-2, without opacity (AC-3)', () => {
     const help = rule('.lc-switch-help');
     expect(help).toContain('color: var(--lc-ink-2)');
-    expect(help).toContain('font-size: var(--lc-font-size-sm)');
+    expect(help).toContain('font-size: var(--lc-text-sm)');
     expect(help).toContain('line-height: 1.25rem');
     expect(help).not.toContain('opacity');
   });

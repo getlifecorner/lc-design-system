@@ -11,7 +11,8 @@
 
   // The decorative * after the label; the state is announced by aria-required.
   &__required {
-    margin-inline-start: var(--lc-space-0-5);
+    color: var(--lc-tone-danger);
+    margin-inline-start: var(--lc-space-1);
   }
 
   &__stars {

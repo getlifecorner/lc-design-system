@@ -67,6 +67,15 @@
   }
 }
 
+// `contentWidth` (4.0): the logo and the end group on the column of `lc-container`.
+.lc-header--content-lg {
+  @include mix.page-column(1024px);
+}
+
+.lc-header--content-xl {
+  @include mix.page-column(1280px);
+}
+
 // `[sticky]="false"` — scrolls away with the page. `relative` (not `static`)
 // keeps the z-index, so the account menu still layers above the content.
 .lc-header--static {

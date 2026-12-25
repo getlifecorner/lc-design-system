@@ -23,7 +23,8 @@
 }
 
 // The label of every field and the legend of every group, so fields side by side
-// stand on one line. The gap to the field is 6 px, set by the component.
+// stand on one line. The gap to the field is 6 px and from the field to its message
+// 4 px, in every density; the component sets them (`field-spacing.spec.ts`).
 @mixin field-label {
   font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-medium);
@@ -36,5 +37,19 @@
   &:focus-visible {
     outline: $width solid $color;
     outline-offset: $offset;
+  }
+}
+
+// The content of a full-bleed part (header, hero, footer) on the column of
+// `lc-container`: the same sides at every width, and the same measure at most.
+@mixin page-column($max) {
+  padding-inline: var(--lc-card-padding);
+
+  @media (min-width: 640px) {
+    padding-inline: var(--lc-card-padding-lg);
+  }
+
+  @media (min-width: 1024px) {
+    padding-inline: calc(max(0px, (100% - #{$max}) / 2) + var(--lc-card-padding-xl));
   }
 }

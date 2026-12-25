@@ -242,9 +242,10 @@ describe('HeroComponent', () => {
       expect(bareNgDeep).toEqual([]);
     });
 
-    it('centres the lg content on the 1024 px page column, never closer to the edge than the size padding', () => {
-      expect(scss).toContain('.hero--content-lg {');
-      expect(scss).toMatch(/max\(\s*var\(--_pad-inline\),\s*calc\(\(100% - 1024px\) \/ 2 \+ 3rem\)\s*\)/);
+    // 4.0: the sides of lc-container follow the density, so the hero takes its column as a whole.
+    it('puts the lg and xl content on the column of lc-container', () => {
+      expect(scss).toMatch(/\.hero--content-lg \{\s*@include mix\.page-column\(1024px\);/);
+      expect(scss).toMatch(/\.hero--content-xl \{\s*@include mix\.page-column\(1280px\);/);
     });
 
     it('lays out text and media side by side from 1024 px through the media width hook', () => {

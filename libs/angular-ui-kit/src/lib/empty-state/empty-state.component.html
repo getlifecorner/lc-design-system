@@ -11,6 +11,9 @@
   }
   @if (heading()) {
     @switch (headingLevel()) {
+      @case (1) {
+        <h1 class="empty-state__heading">{{ heading() }}</h1>
+      }
       @case (2) {
         <h2 class="empty-state__heading">{{ heading() }}</h2>
       }

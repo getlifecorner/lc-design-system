@@ -7,8 +7,8 @@
   border-radius: var(--lc-radius-control);
   overflow: hidden;
   font-family: var(--lc-font-mono);
-  font-size: var(--lc-font-size-sm);
-  line-height: 1.1;
+  font-size: var(--lc-text-sm);
+  line-height: 1.6;
 
   // The roles below take the code values.
   @include code.surface;
@@ -111,8 +111,11 @@
     overflow: visible;
   }
 
+  // Only the lines are kept as they are: the line break between two of them would take
+  // a line of its own (4.0; the text had twice the height of its lines).
   &__code {
     display: block;
+    white-space: normal;
   }
 
   &__line {

@@ -77,6 +77,60 @@ class RequiredHost {
   });
 }
 
+describe('lc-rich-text-editor label, name and helper text (4.0)', () => {
+  async function field(inputs: Record<string, unknown>) {
+    const fixture = TestBed.createComponent(RichTextEditorComponent);
+    document.body.appendChild(fixture.nativeElement);
+    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+    await settle(fixture);
+    const host = fixture.nativeElement as HTMLElement;
+    return { fixture, host, surface: () => host.querySelector('[role=textbox], textarea') as HTMLElement, label: () => host.querySelector('label') };
+  }
+  const texts = (host: HTMLElement, ids: string | null) => ids && host.querySelector(`[id="${ids}"]`)?.textContent?.trim();
+
+  it('names the surface by the label in every mode, and a click on it puts the caret there', async () => {
+    const { fixture, host, surface, label } = await field({ label: 'Signature' });
+    for (const mode of ['rich', 'markdown', 'split']) {
+      fixture.componentRef.setInput('mode', mode);
+      await settle(fixture);
+      expect([mode, texts(host, surface().getAttribute('aria-labelledby')), surface().hasAttribute('aria-label')]).toEqual([mode, 'Signature', false]);
+      label()?.click();
+      expect([mode, document.activeElement === surface()]).toEqual([mode, true]);
+      surface().blur();
+    }
+  });
+
+  it('without a label takes ariaLabel, and without both the words of the surface, as before', async () => {
+    const { fixture, surface, label } = await field({ ariaLabel: 'Note for the site' });
+    expect(label()).toBeNull();
+    expect([surface().getAttribute('aria-label'), surface().hasAttribute('aria-labelledby')]).toEqual(['Note for the site', false]);
+    fixture.componentRef.setInput('ariaLabel', undefined);
+    await settle(fixture);
+    expect(surface().getAttribute('aria-label')).toBe('Start typing...');
+    fixture.componentRef.setInput('mode', 'markdown');
+    await settle(fixture);
+    expect(surface().getAttribute('aria-label')).toBe('Markdown editor');
+  });
+
+  it('describes the surface by the helper text until an error message takes its place', async () => {
+    const { fixture, host, surface } = await field({ helperText: 'Stands below every e-mail.', showWordCount: false });
+    expect(texts(host, surface().getAttribute('aria-describedby'))).toBe('Stands below every e-mail.');
+    fixture.componentRef.setInput('errors', [{ message: 'Write a signature.' }]);
+    await settle(fixture);
+    expect(texts(host, surface().getAttribute('aria-describedby'))).toBe('Write a signature.');
+    expect(host.textContent).not.toContain('Stands below');
+    expect(host.querySelector('.lc-rich-text-editor__footer')).toBeNull();
+  });
+
+  it('shows the * after the label of a required field, hidden from screen readers', async () => {
+    const { fixture, label } = await field({ label: 'Signature', required: true });
+    expect(label()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('*');
+    fixture.componentRef.setInput('requiredIndicator', false);
+    await settle(fixture);
+    expect(label()?.textContent).toBe('Signature');
+  });
+});
+
 describe('lc-rich-text-editor required and errors (4.0)', () => {
   it('sets aria-required on the editing surface from the schema', async () => {
     const fixture = TestBed.createComponent(RequiredHost);

@@ -81,10 +81,10 @@
   }
 }
 
-// Help text: 14/20 secondary. It keeps its colour when the switch is disabled
+// Help text: 13/20 secondary (14 in the roomy profile). It keeps its colour when the switch is disabled
 // (no opacity: 0.5 would drop it below 4.5:1).
 .lc-switch-help {
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-normal);
   line-height: 1.25rem;
   color: var(--lc-ink-2);

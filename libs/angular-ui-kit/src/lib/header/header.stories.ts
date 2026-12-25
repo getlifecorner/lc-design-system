@@ -5,6 +5,7 @@ import { HeaderComponent } from './header.component';
 import { SidenavComponent } from '../sidenav/sidenav.component';
 import { ModalComponent } from '../modal/modal.component';
 import { HeroComponent } from '../hero/hero.component';
+import { FooterComponent } from '../footer/footer.component';
 
 /** The sample company's mark (served for the stories only), for a header without `logo="full"`. */
 const SAMPLE_MARK =
@@ -205,6 +206,13 @@ const meta: Meta<HeaderComponent> = {
       options: ['h1', 'h2', 'h3', 'p', 'span', 'div'],
       description: 'Element for the title — use `span` when the page has its own `<h1>`',
       table: { defaultValue: { summary: 'h1' } },
+    },
+    contentWidth: {
+      control: 'inline-radio',
+      options: ['full', 'lg', 'xl'],
+      description:
+        'Since 4.0: the width of the content. `lg` and `xl` put it on the column of `lc-container` with the same size (1024 or 1280 px); the ground stays as wide as the window. `lc-hero` and `lc-footer` have the same input',
+      table: { defaultValue: { summary: 'full' } },
     },
     sticky: {
       control: 'boolean',
@@ -590,6 +598,45 @@ export const PublicSite: Story = {
     await expect(canvas.getByRole('link', { name: 'Produkt – Startseite' }).getAttribute('href')).toBe('#start');
     await expect(canvasElement.querySelector('h1')).toBeNull();
   },
+};
+
+/** `contentWidth="xl"` on the header, the hero and the footer: one column for the whole page. */
+export const OnThePageColumn: Story = {
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 4.0: `contentWidth="xl"` on `lc-header`, `lc-hero` and `lc-footer`, and `lc-container size="xl"` for the content. The logo, the title, the text and the first link stand on one line at every width, while the grounds run to the edges of the window.',
+      },
+    },
+  },
+  decorators: [moduleMetadata({ imports: [HeroComponent, FooterComponent] })],
+  render: () => ({
+    props: {
+      navItems: [
+        { label: 'Services', href: '#services' },
+        { label: 'Projects', href: '#projects' },
+        { label: 'Questions', href: '#questions' },
+      ],
+      sections: [
+        { title: 'Farnholm', links: [{ label: 'Services', href: '#services' }, { label: 'Team', href: '#team' }] },
+        { title: 'Workspace', links: [{ label: 'Projects', href: '#projects' }, { label: 'Tasks', href: '#tasks' }] },
+      ],
+    },
+    template: `
+      <lc-header logo="full" ${SAMPLE_LOGO} logoAlt="Farnholm" contentWidth="xl" [showUserMenu]="false" [navItems]="navItems">
+        <a slot="end" lcButton size="sm" href="#workspace">Open the workspace</a>
+      </lc-header>
+      <lc-hero title="More green for the roof." color="aurora" [grid]="true" size="md" borderRadius="none" contentWidth="xl">
+        <p style="margin: 0;">Farnholm plans, builds and looks after roof gardens and green courtyards.</p>
+      </lc-hero>
+      <lc-container size="xl" [paddingY]="true">
+        <h2 style="margin: 0 0 8px; font-size: var(--lc-font-size-xl);">Services</h2>
+        <p style="margin: 0; color: var(--lc-ink-2);">Planning, green roofs, courtyards, irrigation, lighting and garden care.</p>
+      </lc-container>
+      <lc-footer contentWidth="xl" [sections]="sections" [headingLevel]="2" copyright="© 2026 Farnholm"></lc-footer>`,
+  }),
 };
 
 export const PublicSitePhone: Story = {

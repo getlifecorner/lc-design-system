@@ -219,7 +219,7 @@ describe('lc-select — label (3.52, request 073)', () => {
       expect(rule('.lc-select__label')).toBe(
         'font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-medium); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2); margin-bottom: 0.125rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3;',
       );
-      expect(rule('.lc-select-wrapper')).toContain('gap: var(--lc-gap-xs);');
+      expect(rule('.lc-select-wrapper')).toContain('gap: var(--lc-space-1);');
     });
 
     it('the *: error-600 with a 4 px start margin', () => {

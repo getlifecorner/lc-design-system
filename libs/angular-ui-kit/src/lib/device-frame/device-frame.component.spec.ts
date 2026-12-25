@@ -56,7 +56,7 @@ describe('DeviceFrameComponent (3.39)', () => {
       expect(frame().className).toBe('lc-device-frame lc-device-frame--phone lc-device-frame--md');
       const strip = (html: string) => html.replace(/\s_ng(content|host)-[\w-]+=""/g, '').replace(/<!--[^]*?-->/g, '');
       expect(strip(frame().innerHTML)).toBe(
-        '<div class="lc-device-frame__screen"><img src="/shot.png" width="360" height="780" alt="Startseite am Abend"></div>',
+        '<div class="lc-device-frame__screen lc-surface"><img src="/shot.png" width="360" height="780" alt="Startseite am Abend"></div>',
       );
     });
 
@@ -77,6 +77,8 @@ describe('DeviceFrameComponent (3.39)', () => {
       });
       expect(frame().className).toBe('lc-device-frame lc-device-frame--phone lc-device-frame--lg lc-device-frame--notch');
       expect(frame().querySelector('.lc-device-frame__screen > p')?.textContent).toBe('Text');
+      // 4.0: what lies on the screen has the page's colours, also on a band.
+      expect(frame().querySelector('.lc-device-frame__screen')?.classList.contains('lc-surface')).toBe(true);
     });
   });
 
@@ -89,7 +91,7 @@ describe('DeviceFrameComponent (3.39)', () => {
       expect(notches).toHaveLength(1);
       expect(notches[0].tagName).toBe('SPAN');
       expect(notches[0].getAttribute('aria-hidden')).toBe('true');
-      expect(notches[0].nextElementSibling?.className).toBe('lc-device-frame__screen');
+      expect(notches[0].nextElementSibling?.className).toBe('lc-device-frame__screen lc-surface');
       expect(frame().classList).toContain('lc-device-frame--notch');
     });
   });

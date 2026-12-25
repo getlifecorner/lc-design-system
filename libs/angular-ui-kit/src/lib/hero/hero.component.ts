@@ -33,11 +33,11 @@ export type HeroEdge = 'straight' | 'curve';
 /**
  * Width of the hero's content box.
  * - `full`: the content runs to the hero's own padding (default, as before 3.4)
- * - `lg`: from 1024 px the content sits on the `lc-container` `lg` page column
- *   (1024 px minus its 48 px sides, so at most 928 px), centred, while the
+ * - `lg` and `xl` (since 4.0): the content sits on the column of `lc-container`
+ *   with the same size (1024 or 1280 px with its sides), centred, while the
  *   background stays full-bleed
  */
-export type HeroContentWidth = 'full' | 'lg';
+export type HeroContentWidth = 'full' | 'lg' | 'xl';
 
 /** Heading level of `lc-hero`'s title (since 3.36): `h1`–`h6`, the same look at every level. */
 export type HeroHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -140,11 +140,11 @@ export class HeroComponent {
   variant = input<HeroVariant>('default');
 
   /**
-   * Width of the content box. `lg` keeps the background full-bleed and, from
-   * 1024 px, puts the label, title, body, media and footer on the 1024 px page
-   * column (the `lc-container` `lg` content box), never closer to the edge than
-   * the size padding. Use it for a full-width band (`borderRadius="none"`) whose
-   * text should line up with the page content below.
+   * Width of the content box. `lg` and `xl` (since 4.0) keep the background
+   * full-bleed and put the label, title, body, media and footer on the column of
+   * `lc-container` with the same size. Use it for a full-width band
+   * (`borderRadius="none"`) whose text should line up with the page content below;
+   * `lc-header` and `lc-footer` have the same input.
    * @default 'full'
    */
   contentWidth = input<HeroContentWidth>('full');

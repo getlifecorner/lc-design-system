@@ -1,34 +1,43 @@
 <div class="lc-rich-text-editor-host">
+@if (label()) {
+  <!-- A label without a control: a <div contenteditable> can't be its target. It names the surface through
+       aria-labelledby, and a click focuses the surface. No whitespace before the * (its margin is the gap). -->
+  <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control, @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- pointer shortcut; the surface is the keyboard target and is named by aria-labelledby -->
+  <label class="lc-rich-text-editor__label" [id]="labelId" (click)="focus()">{{ label() }}@if (required() && requiredIndicator()) {<span class="lc-rich-text-editor__required" aria-hidden="true">*</span>}</label>
+}
 <div
   class="lc-rich-text-editor"
   [class.lc-rich-text-editor--disabled]="disabled()"
   [class.lc-rich-text-editor--error]="formError().shown"
 >
-  <!-- Toolbar: glyphs in groups, the modes at its end; one scrolling line on a phone -->
+  <!-- Toolbar: glyphs in groups, the modes at its end; a phone has a line for each. A read-only
+       editor has nothing to format: the modes stay. -->
   <div #toolbarArea class="lc-rich-text-editor__toolbar" (focusout)="onBlur($event)">
-    <div class="lc-rich-text-editor__toolbar-actions">
-      @for (action of toolbar().actions; track action; let i = $index) {
-        @if (startsGroup(i)) {
-          <span class="lc-rich-text-editor__divider" aria-hidden="true"></span>
-        }
-        <button
-          type="button"
-          class="lc-rich-text-editor__toolbar-btn"
-          [class.lc-rich-text-editor__toolbar-btn--on]="activeMarks().has(action)"
-          [title]="getActionName(action)"
-          [attr.aria-label]="getActionName(action)"
-          [attr.aria-pressed]="isMarkAction(action) ? activeMarks().has(action) : null"
-          [disabled]="!editable()"
-          (click)="onToolbarAction(action); refreshActiveMarks()"
-        >
-          @if (actionIcons[action]; as icon) {
-            <lc-icon [name]="icon" size="sm" [decorative]="true" />
-          } @else {
-            {{ getActionLabel(action) }}
+    @if (!readonly()) {
+      <div class="lc-rich-text-editor__toolbar-actions">
+        @for (action of toolbar().actions; track action; let i = $index) {
+          @if (startsGroup(i)) {
+            <span class="lc-rich-text-editor__divider" aria-hidden="true"></span>
           }
-        </button>
-      }
-    </div>
+          <button
+            type="button"
+            class="lc-rich-text-editor__toolbar-btn"
+            [class.lc-rich-text-editor__toolbar-btn--on]="activeMarks().has(action)"
+            [title]="getActionName(action)"
+            [attr.aria-label]="getActionName(action)"
+            [attr.aria-pressed]="isMarkAction(action) ? activeMarks().has(action) : null"
+            [disabled]="!editable()"
+            (click)="onToolbarAction(action); refreshActiveMarks()"
+          >
+            @if (actionIcons[action]; as icon) {
+              <lc-icon [name]="icon" size="sm" [decorative]="true" />
+            } @else {
+              {{ getActionLabel(action) }}
+            }
+          </button>
+        }
+      </div>
+    }
     <div class="lc-rich-text-editor__modes">
       <button
         type="button"
@@ -88,10 +97,11 @@
           (blur)="onBlur($event)"
           [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-invalid]="formError().shown ? 'true' : null"
-          [attr.aria-describedby]="formError().message ? errorId : null"
+          [attr.aria-describedby]="describedBy()"
           role="textbox"
           aria-multiline="true"
-          [attr.aria-label]="placeholder()"
+          [attr.aria-labelledby]="label() ? labelId : null"
+          [attr.aria-label]="surfaceName(placeholder())"
         ></div>
       }
       @case ('markdown') {
@@ -106,9 +116,10 @@
           (blur)="onBlur($event)"
           [attr.aria-required]="required() ? 'true' : null"
           [attr.aria-invalid]="formError().shown ? 'true' : null"
-          [attr.aria-describedby]="formError().message ? errorId : null"
+          [attr.aria-describedby]="describedBy()"
           spellcheck="false"
-          [attr.aria-label]="markdownEditorAriaLabel()"
+          [attr.aria-labelledby]="label() ? labelId : null"
+          [attr.aria-label]="surfaceName(markdownEditorAriaLabel())"
         ></textarea>
       }
       @case ('split') {
@@ -123,10 +134,11 @@
             (input)="onMarkdownInput($event)"
             (blur)="onBlur($event)"
             [attr.aria-required]="required() ? 'true' : null"
-          [attr.aria-invalid]="formError().shown ? 'true' : null"
-            [attr.aria-describedby]="formError().message ? errorId : null"
+            [attr.aria-invalid]="formError().shown ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
             spellcheck="false"
-            [attr.aria-label]="markdownEditorAriaLabel()"
+            [attr.aria-labelledby]="label() ? labelId : null"
+            [attr.aria-label]="surfaceName(markdownEditorAriaLabel())"
           ></textarea>
           <div
             class="lc-rich-text-editor__split-preview"
@@ -138,11 +150,18 @@
   </div>
 </div>
 
-  <!-- Footer: under the field, as the counter of the other fields -->
-  @if (showWordCount()) {
+  <!-- Footer: under the field, the helper text at its start and the counter at its end, as in the other fields -->
+  @if (showWordCount() || (helperText() && !formError().message)) {
     <div class="lc-rich-text-editor__footer">
-      <span>{{ wordCount() }} {{ wordsLabel() }}</span>
-      <span>{{ charCount() }} {{ charactersLabel() }}</span>
+      @if (helperText() && !formError().message) {
+        <span class="lc-rich-text-editor__helper" [id]="helperId">{{ helperText() }}</span>
+      }
+      @if (showWordCount()) {
+        <span class="lc-rich-text-editor__counts">
+          <span class="lc-rich-text-editor__count">{{ wordCount() }} {{ wordsLabel() }}</span>
+          <span class="lc-rich-text-editor__count">{{ charCount() }} {{ charactersLabel() }}</span>
+        </span>
+      }
     </div>
   }
 </div>

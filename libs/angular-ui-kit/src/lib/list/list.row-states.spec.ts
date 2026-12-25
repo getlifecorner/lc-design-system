@@ -252,7 +252,7 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
     it('heading: 14/20 semibold, secondary ink, 12 · row-x · 4, 36 px', () => {
       expect(rule('.lc-list__heading-item')).toContain('min-height: var(--lc-control-height);');
       expect(rule('.lc-list__heading-item')).toContain('padding: var(--lc-space-3) var(--lc-list-row-padding-inline, var(--_lc-list-in, var(--lc-card-padding))) var(--lc-space-1);');
-      expect(rule('.lc-list__heading')).toContain('font-size: var(--lc-font-size-sm); line-height: 1.25rem; font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink-2);');
+      expect(rule('.lc-list__heading')).toContain('font-size: var(--lc-text-sm); line-height: 1.25rem; font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink-2);');
     });
   });
 });

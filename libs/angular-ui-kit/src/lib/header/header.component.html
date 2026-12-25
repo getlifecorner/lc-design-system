@@ -9,6 +9,8 @@
   [class.lc-header--has-nav]="navItems().length > 0"
   [class.lc-header--static]="!sticky()"
   [class.lc-header--transparent]="variant() === 'transparent'"
+  [class.lc-header--content-lg]="contentWidth() === 'lg'"
+  [class.lc-header--content-xl]="contentWidth() === 'xl'"
   [class.lc-header--context-below]="contextBelow()"
 >
   <!-- Hamburger menu icon (mobile only) -->

@@ -49,7 +49,7 @@ describe('lc-device-frame device="laptop" (3.40)', () => {
       render();
       expect(frame().className).toBe('lc-device-frame lc-device-frame--laptop lc-device-frame--md');
       expect(strip(frame().innerHTML)).toBe(
-        '<div class="lc-device-frame__screen"><img src="/shot.png" width="1280" height="800" alt="Übersicht am Laptop"></div>',
+        '<div class="lc-device-frame__screen lc-surface"><img src="/shot.png" width="1280" height="800" alt="Übersicht am Laptop"></div>',
       );
     });
 

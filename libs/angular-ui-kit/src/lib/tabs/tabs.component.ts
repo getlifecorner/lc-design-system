@@ -106,7 +106,7 @@ export class TabComponent {
 
   /**
    * Badge color variant
-   * @default 'default'
+   * @default 'neutral'
    */
   readonly badgeTone = input<BadgeTone>('neutral');
 

@@ -82,7 +82,8 @@ export class AvatarGroupComponent {
 
   /**
    * How far each avatar overlaps the previous one, as a CSS length (e.g.
-   * `4px`). Empty keeps the size's default (6–12 px).
+   * `4px`). Empty keeps the size's default (2–12 px),
+   * which leaves the initials readable.
    * @default ''
    */
   overlap = input<string>('');

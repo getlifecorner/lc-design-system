@@ -36,14 +36,14 @@ describe('SummaryBandComponent', () => {
   });
 
   it('reads label and value as one heading with a space between them', () => {
-    const heading = render({ label: 'Left in November', value: '€1,236', headingLevel: 2 }).querySelector('[role=heading]');
-    expect(heading?.getAttribute('aria-level')).toBe('2');
+    const heading = render({ label: 'Left in November', value: '€1,236', headingLevel: 2 }).querySelector('.lc-summary-band__heading');
+    expect(heading?.tagName).toBe('H2');
     expect(heading?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Left in November €1,236');
   });
 
   it('can be the title of the page', () => {
-    const heading = render({ value: 'Good morning, Marlene', headingLevel: 1 }).querySelector('[role=heading]');
-    expect(heading?.getAttribute('aria-level')).toBe('1');
+    const heading = render({ value: 'Good morning, Marlene', headingLevel: 1 }).querySelector('.lc-summary-band__heading');
+    expect(heading?.tagName).toBe('H1');
   });
 
   it('hides the bar from assistive technology unless it has a name', () => {

@@ -3,6 +3,7 @@
  * so buttons, links and fields on it read the band's roles without rules here. A
  * light hero carries `.lc-theme-light` instead.
  */
+@use '../../styles/mixins' as mix;
 
 :host {
   display: block;
@@ -193,11 +194,13 @@
   }
 }
 
-// The text on the page column of `lc-container` (`lg`: 1024 px less its sides).
-@media (min-width: 1024px) {
-  .hero--content-lg {
-    padding-inline: max(var(--_pad-inline), calc((100% - 1024px) / 2 + 3rem));
-  }
+// The text on the page column of `lc-container` with the same size.
+.hero--content-lg {
+  @include mix.page-column(1024px);
+}
+
+.hero--content-xl {
+  @include mix.page-column(1280px);
 }
 
 // Fine 56 px tiles behind the content, strongest at the glow.

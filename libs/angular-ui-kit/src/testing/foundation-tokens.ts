@@ -5,7 +5,7 @@ import { compile } from 'sass';
  * The 4.0 foundation for contrast specs: compiles `_foundation.scss`, applies a
  * profile (theme, frame, brand colour, frame scope) and evaluates the CSS colour
  * functions the foundation uses (`var()`, `light-dark()`, `color-mix()` in oklab and srgb,
- * `oklch()` and `oklch(from …)` with `min()` and `calc()`), so the specs rate
+ * `oklch()` and `oklch(from …)` with `min()`, `max()`, `clamp()` and `calc()`), so the specs rate
  * the same colours a browser paints.
  */
 export interface FoundationProfile {
@@ -85,19 +85,25 @@ function fromOklab([L, a, b]: [number, number, number]): Color['rgb'] {
   ];
 }
 
-/** `min()`, `calc()` and the channel names of a relative colour. */
+const OPERATIONS: Record<string, (a: number, b: number) => number> = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b };
+
+/** `min()`, `max()`, `clamp()`, `calc()`, brackets, and the channel names of a relative colour. */
 function number(expression: string, channels: Record<string, number>): number {
   const text = expression.trim();
   if (text in channels) return channels[text];
-  const call = text.match(/^(min|calc)\((.*)\)$/);
-  if (call?.[1] === 'min') return Math.min(...split(call[2], /,/).map((p) => number(p, channels)));
-  if (call) return number(call[2], channels);
   const parts = split(text, /\s/);
-  if (parts.length === 3) {
-    const [a, b] = [number(parts[0], channels), number(parts[2], channels)];
-    if (parts[1] === '*') return a * b;
-    if (parts[1] === '-') return a - b;
-    if (parts[1] === '+') return a + b;
+  // A calculation: split at the last operator, sums before products.
+  for (const operators of ['+-', '*/']) {
+    const at = parts.reduce((last, part, i) => (part.length === 1 && operators.includes(part) ? i : last), -1);
+    if (at > 0) return OPERATIONS[parts[at]](number(parts.slice(0, at).join(' '), channels), number(parts.slice(at + 1).join(' '), channels));
+  }
+  const call = text.match(/^(min|max|clamp|calc|)\((.*)\)$/);
+  if (call) {
+    const values = split(call[2], /,/).map((p) => number(p, channels));
+    if (call[1] === 'min') return Math.min(...values);
+    if (call[1] === 'max') return Math.max(...values);
+    if (call[1] === 'clamp') return Math.max(values[0], Math.min(values[1], values[2]));
+    return values[0];
   }
   const value = Number(text);
   if (Number.isNaN(value)) throw new Error(`not a number: ${expression}`);

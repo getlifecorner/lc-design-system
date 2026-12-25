@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ProgressBarComponent } from '@lifecorner/angular-ui-kit/progress-bar';
 
@@ -45,7 +46,7 @@ export type SummaryBandLayout = 'stacked' | 'split';
 @Component({
   selector: 'lc-summary-band',
   standalone: true,
-  imports: [ProgressBarComponent],
+  imports: [NgTemplateOutlet, ProgressBarComponent],
   templateUrl: './summary-band.component.html',
   styleUrl: './summary-band.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

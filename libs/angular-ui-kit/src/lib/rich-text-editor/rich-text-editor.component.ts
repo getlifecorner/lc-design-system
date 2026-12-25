@@ -196,6 +196,28 @@ export class RichTextEditorComponent implements FormValueControl<string> {
   /** Editor mode */
   mode = input<RichTextEditorMode>('rich');
 
+  /**
+   * Label above the field (since 4.0): it names the editing surface, and a click
+   * on it puts the caret there, as in every other field.
+   * @default ''
+   */
+  readonly label = input<string>('');
+
+  /**
+   * Accessible name of the editing surface where no `label` shows (since 4.0).
+   * Without either, the placeholder names the rich text and
+   * `markdownEditorAriaLabel` the Markdown source.
+   * @default undefined
+   */
+  readonly ariaLabel = input<string>();
+
+  /**
+   * A line under the field that helps to fill it (since 4.0). It describes the
+   * editing surface; an error message takes its place.
+   * @default ''
+   */
+  readonly helperText = input<string>('');
+
   /** Placeholder text */
   placeholder = input<string>('Start typing...');
 
@@ -211,7 +233,10 @@ export class RichTextEditorComponent implements FormValueControl<string> {
    */
   disabled = input<boolean>(false);
 
-  /** Whether the editor is readonly */
+  /**
+   * Whether the text can only be read. Since 4.0 the formatting buttons are gone then; the modes stay.
+   * @default false
+   */
   readonly = input<boolean>(false);
 
   /** Toolbar configuration */
@@ -301,11 +326,18 @@ export class RichTextEditorComponent implements FormValueControl<string> {
 
   /**
    * Whether a value is required (since 4.0): sets `aria-required="true"` on the
-   * editing surfaces. A rich text field has no label of its own, so no `*` shows.
-   * Under `[formField]` the schema's required rule sets it instead.
+   * editing surfaces and, with `label` and `requiredIndicator`, a `*` after the
+   * label. Under `[formField]` the schema's required rule sets it instead.
    * @default false
    */
   readonly required = input<boolean>(false);
+
+  /**
+   * Whether a required field shows the `*` after its label (since 4.0). Set it to
+   * `false` where the form says in words which fields are required.
+   * @default true
+   */
+  readonly requiredIndicator = input<boolean>(true);
 
   /**
    * Emitted when the focus leaves the field (since 4.0): Angular's forms mark
@@ -318,11 +350,24 @@ export class RichTextEditorComponent implements FormValueControl<string> {
   private readonly toolbarArea = viewChild<ElementRef<HTMLElement>>('toolbarArea');
   private readonly sanitizer = inject(DomSanitizer);
 
-  /** id of the error message, for `aria-describedby`. */
-  protected readonly errorId = `lc-rich-text-editor-${++RichTextEditorComponent.nextId}-error`;
+  private readonly fieldId = `lc-rich-text-editor-${++RichTextEditorComponent.nextId}`;
+  protected readonly labelId = `${this.fieldId}-label`;
+  protected readonly helperId = `${this.fieldId}-helper`;
+  protected readonly errorId = `${this.fieldId}-error`;
 
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** What describes the editing surface: the error message, or the helper text it replaces. */
+  protected readonly describedBy = computed(() => {
+    if (this.formError().message) return this.errorId;
+    return this.helperText() ? this.helperId : null;
+  });
+
+  /** The name of a surface without a visible label: `ariaLabel`, or the surface's own words. */
+  protected surfaceName(own: string): string | null {
+    return this.label() ? null : this.ariaLabel() || own;
+  }
 
   /** The markdown in use; a form writes `null` for an empty field. */
   protected readonly markdown = computed(() => this.value() ?? '');

@@ -1,12 +1,30 @@
 <div class="lc-summary-band__box" [class.lc-summary-band__box--split]="layout() === 'split'">
   <div class="lc-summary-band__main">
     <div class="lc-summary-band__text">
-      <div [attr.role]="headingLevel() ? 'heading' : null" [attr.aria-level]="headingLevel() ?? null">
-        @if (label()) {
-          <span class="lc-summary-band__label">{{ label() }}</span>&ngsp;
+      <!-- The element follows `headingLevel`; the look is the same at every level. -->
+      @switch (headingLevel()) {
+        @case (1) {
+          <h1 class="lc-summary-band__heading"><ng-container [ngTemplateOutlet]="words" /></h1>
         }
-        <span class="lc-summary-band__value" [class.lc-summary-band__value--lg]="valueSize() === 'lg'">{{ value() }}</span>
-      </div>
+        @case (2) {
+          <h2 class="lc-summary-band__heading"><ng-container [ngTemplateOutlet]="words" /></h2>
+        }
+        @case (3) {
+          <h3 class="lc-summary-band__heading"><ng-container [ngTemplateOutlet]="words" /></h3>
+        }
+        @case (4) {
+          <h4 class="lc-summary-band__heading"><ng-container [ngTemplateOutlet]="words" /></h4>
+        }
+        @case (5) {
+          <h5 class="lc-summary-band__heading"><ng-container [ngTemplateOutlet]="words" /></h5>
+        }
+        @case (6) {
+          <h6 class="lc-summary-band__heading"><ng-container [ngTemplateOutlet]="words" /></h6>
+        }
+        @default {
+          <div class="lc-summary-band__heading"><ng-container [ngTemplateOutlet]="words" /></div>
+        }
+      }
       @if (progress() !== undefined) {
         <div class="lc-summary-band__progress" [attr.aria-hidden]="progressLabel() ? null : 'true'">
           <lc-progress-bar [value]="progress()!" [ariaLabel]="progressLabel() ?? ''" />
@@ -32,3 +50,10 @@
     <ng-content />
   </div>
 </div>
+
+<ng-template #words>
+  @if (label()) {
+    <span class="lc-summary-band__label">{{ label() }}</span>&ngsp;
+  }
+  <span class="lc-summary-band__value" [class.lc-summary-band__value--lg]="valueSize() === 'lg'">{{ value() }}</span>
+</ng-template>

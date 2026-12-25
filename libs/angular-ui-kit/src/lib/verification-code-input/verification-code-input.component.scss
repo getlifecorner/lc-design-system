@@ -15,17 +15,22 @@
 
 .lc-required {
   color: var(--lc-tone-danger);
-  margin-left: 0.25rem;
+  margin-inline-start: var(--lc-space-1);
 }
 
 .lc-digit-inputs {
+  // The boxes stay in one line: the gap gives way first (down to 4 px), then the boxes.
+  // Only when a digit needs the room, as at 200 % text, a line breaks.
+  --_box: 3rem;
+  --_gap: 0.75rem;
+
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 0.5rem clamp(0.25rem, (100% - var(--_boxes) * var(--_box)) / max(var(--_boxes) - 1, 1), var(--_gap));
 
   &--compact {
-    gap: 0.5rem;
+    --_gap: 0.5rem;
   }
 }
 
@@ -33,9 +38,11 @@
   // Border-box: the 2 px border is inside the box, so six boxes fit a 312 px column
   // (they were centred past both edges before, cutting the first one at the left).
   box-sizing: border-box;
-  flex: none;
-  width: 3rem;
+  flex: 1 1 2rem;
+  min-width: 0;
+  max-width: var(--_box);
   height: 3.5rem;
+  padding: 0;
   font-size: var(--lc-font-size-2xl);
   font-weight: 600;
   text-align: center;
@@ -88,18 +95,19 @@
   text-align: center;
 }
 
-/* Phones: 44 × 48 px boxes (touch target), 8 px apart — 6 boxes are 304 px (3.3; were 40 px) */
+/* Phones: 44 × 48 px boxes (touch target), up to 8 px apart: 6 boxes are 304 px, and
+   284 px in a narrow dialog */
 @media (max-width: 480px) {
   .lc-digit-inputs {
-    gap: 0.5rem;
+    --_box: 2.75rem;
+    --_gap: 0.5rem;
   }
 
   .lc-digit-inputs--compact {
-    gap: 0.25rem;
+    --_gap: 0.25rem;
   }
 
   .lc-digit-input {
-    width: 2.75rem;
     height: 3rem;
     font-size: var(--lc-font-size-xl);
   }

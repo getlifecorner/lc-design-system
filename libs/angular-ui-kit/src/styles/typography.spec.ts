@@ -66,8 +66,8 @@ describe('title classes', () => {
   it('every size the element styles read is one of the scale or the density', () => {
     const sizes = rulesOf(SHEET).flatMap((rule) => rule.body['font-size'] ?? []);
     expect(sizes.length).toBeGreaterThan(8);
-    // `code` is in em: it follows the text it stands in.
-    expect(sizes.filter((size) => !/^var\(--lc-[\w-]+\)$/.test(size))).toEqual(['0.875em']);
+    // `code` is in em: it follows the text it stands in, and in `pre` it has its size (4.0).
+    expect(sizes.filter((size) => !/^var\(--lc-[\w-]+\)$/.test(size))).toEqual(['0.875em', '1em']);
     const declared = scale();
     expect(sizes.flatMap((size) => size.match(/--lc-[\w-]+/) ?? []).filter((name) => declared[name] === undefined)).toEqual([]);
   });

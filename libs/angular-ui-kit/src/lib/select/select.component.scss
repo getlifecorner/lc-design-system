@@ -5,7 +5,7 @@
 .lc-select-wrapper {
   display: flex;
   flex-direction: column;
-  gap: var(--lc-gap-xs);
+  gap: var(--lc-space-1);
   width: 100%;
   position: relative;
 }
@@ -444,13 +444,11 @@
 .lc-select__error {
   font-size: var(--lc-font-size-xs);
   color: var(--lc-tone-danger);
-  margin-top: var(--lc-space-1);
 }
 
 .lc-select__helper {
   font-size: var(--lc-font-size-xs);
   color: var(--lc-ink-2);
-  margin-top: var(--lc-space-1);
 }
 
 // 3.52: the visible `label`, with the tokens,

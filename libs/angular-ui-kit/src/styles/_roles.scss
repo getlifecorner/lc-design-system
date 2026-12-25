@@ -7,6 +7,10 @@
 $areas: 1 2 3 4 5 6;
 $tones: success warning danger info pending;
 
+// How much chroma a dark shade of the brand keeps. A dark yellow or orange is a brown,
+// so between the hues 42 and 98 little of it is left and the shade is an anthracite.
+$calm: 'clamp(0.08, max((h - 98) / 30, (42 - h) / 12), 1)';
+
 // The soft ground and the line of each tone, mixed from the surface below them.
 // Included again wherever the surface or the ink changes (frame, band).
 @mixin tone-grounds($ground: var(--lc-surface)) {
@@ -162,7 +166,7 @@ $tones: success warning danger info pending;
 
 // Frame in the brand colour: the same dark frame in both themes.
 @mixin frame-brand {
-  --lc-frame: light-dark(oklch(from var(--lc-brand) 0.3 calc(c * 0.72) h), var(--lc-ground-0));
+  --lc-frame: light-dark(oklch(from var(--lc-brand) 0.3 calc(c * 0.72 * #{$calm}) h), var(--lc-ground-0));
   --lc-frame-ink: #ffffff;
   --lc-frame-ink-2: #d3e2e5;
   --lc-frame-selected: rgba(255, 255, 255, 0.141);
@@ -203,9 +207,9 @@ $tones: success warning danger info pending;
 // dark footer). The frame's roles with the band's values, so `frame` fits every part
 // in it. Its colour is the brand colour or `--lc-band-color`.
 @mixin band {
-  --lc-band-1: oklch(from var(--lc-band-color, var(--lc-brand)) 0.32 calc(c * 0.85) h);
-  --lc-band-2: oklch(from var(--lc-band-color, var(--lc-brand)) 0.43 calc(c * 1.05) h);
-  --lc-band-glow: oklch(from var(--lc-band-color, var(--lc-brand)) 0.465 calc(c * 1.25) h);
+  --lc-band-1: oklch(from var(--lc-band-color, var(--lc-brand)) 0.32 calc(c * 0.85 * #{$calm}) h);
+  --lc-band-2: oklch(from var(--lc-band-color, var(--lc-brand)) 0.43 calc(c * 1.05 * #{$calm}) h);
+  --lc-band-glow: oklch(from var(--lc-band-color, var(--lc-brand)) 0.465 calc(c * 1.25 * #{$calm}) h);
   --lc-band-tile: rgba(255, 255, 255, 0.09);
 
   // Lighter than on the frame: they also stand on a figure over the glow.
