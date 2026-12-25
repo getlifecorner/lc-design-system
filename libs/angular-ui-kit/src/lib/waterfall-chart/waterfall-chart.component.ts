@@ -12,6 +12,7 @@ import {
 import {
   CHART_TICK_FONT_PX,
   ChartValueFormatter,
+  estimateTextWidth,
   formatChartValue,
   niceScale,
   readSvgTextFontPx,
@@ -53,8 +54,20 @@ export interface WaterfallItem {
   color?: string;
 }
 
+/**
+ * How the steps are drawn: columns, a row per step, or `'auto'`, which takes the
+ * rows where a name or a value has no room in the columns.
+ */
+export type WaterfallLayout = 'auto' | 'columns' | 'rows';
+
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 500;
+
+/** Size of a value label (13 px, semibold) for one px of the measured tick label (10 px). */
+const VALUE_PER_TICK_FONT = 1.38;
+
+/** The least room in px between two values that still read apart. */
+const VALUE_GAP = 4;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -87,11 +100,9 @@ interface WaterfallLabelView {
  * - Responsive SVG rendering
  * - Since 3.47: category labels wider than their room wrap onto two lines or
  *   end in „…“ with the full text as `<title>` (`wrapLabels`), also prerendered
- *
- * Narrow screens (since 3.48): below about 480 px show at most five bars (the
- * *Five Causes* story): with nine bars at 360 px each column is about 30 px, so
- * value labels overlap and categories keep 2–3 letters. Group the small causes
- * into one bar, or show a table there.
+ * - Since 4.0: where a name would be cut or two values would touch, as with nine
+ *   steps on a phone, each step is a row with its full name and its value above
+ *   a bar (`layout`)
  *
  * @example
  * ```html
@@ -187,7 +198,15 @@ export class WaterfallChartComponent {
    */
   width = input<number | undefined>(undefined);
   /**
-   * Height of the chart in pixels.
+   * How the steps are drawn (since 4.0). `'columns'`: columns from left to
+   * right. `'rows'`: a row per step, the full name and the value above a bar, in
+   * text that follows the page. `'auto'`: columns, and rows where a name would be
+   * cut or two values would touch, for example on a phone.
+   * @default 'auto'
+   */
+  readonly layout = input<WaterfallLayout>('auto');
+  /**
+   * Height of the chart in pixels. Rows are as high as their text needs.
    * @default 250
    */
   height = input<number>(250);
@@ -286,6 +305,51 @@ export class WaterfallChartComponent {
     );
   });
 
+  /** Rows instead of columns: asked for, or because the columns have no room for the text. */
+  protected readonly inRows = computed(() => {
+    const layout = this.layout();
+    if (layout !== 'auto') return layout === 'rows';
+    return this.labelLayout().some((label) => !!label?.title) || this.valuesTouch();
+  });
+
+  /** Whether a value of the columns would run into the next one or stand on a neighbour's column. */
+  private readonly valuesTouch = computed(() => {
+    if (!this.showValues()) return false;
+    const { bars } = this.computedBars();
+    const px = this._tickFontPx() * VALUE_PER_TICK_FONT;
+    const boxes = bars.map((bar) => {
+      const half = estimateTextWidth(bar.valueText, px) / 2;
+      return { left: bar.labelX - half, right: bar.labelX + half, top: bar.valueY - px, bottom: bar.valueY };
+    });
+    return boxes.some((box, i) => {
+      const next = boxes[i + 1];
+      if (next && box.right + VALUE_GAP > next.left && box.bottom > next.top && box.top < next.bottom) return true;
+      return [bars[i - 1], bars[i + 1]].some(
+        (bar) => !!bar && box.right > bar.x && box.left < bar.x + bar.width && box.bottom > bar.y && box.top < bar.y + bar.height,
+      );
+    });
+  });
+
+  /** The steps as rows: the place of each bar in percent of the row, final in the server HTML. */
+  protected readonly rows = computed(() => {
+    const entries = this.entries();
+    const levels = entries.flatMap((e) => [e.start, e.end]);
+    const min = Math.min(0, ...levels);
+    const span = Math.max(0, ...levels) - min || 1;
+    const percent = (part: number) => Math.round((part / span) * 1e4) / 100;
+    return {
+      zero: min < 0 ? `${percent(-min)}%` : null,
+      steps: entries.map((e) => ({
+        label: plainLabel(e.label),
+        valueText: this.valueLabel(e),
+        total: e.type === 'total',
+        color: this.barColor(e),
+        x: `${percent(Math.min(e.start, e.end) - min)}%`,
+        width: `${Math.max(percent(Math.abs(e.end - e.start)), 0.5)}%`,
+      })),
+    };
+  });
+
   /** Extra height for a second label line (since 3.47): one line of label text when any label wraps, else 0. */
   private readonly labelGrowth = computed(() =>
     this.labelLayout().some((l) => l !== null && l.lines.length > 1) ? Math.ceil(1.2 * this._labelFontPx()) : 0,
@@ -325,6 +389,11 @@ export class WaterfallChartComponent {
     }
     return entries;
   });
+
+  private barColor(e: { type: string; color?: string }): string {
+    if (e.color) return e.color;
+    return e.type === 'total' ? this.totalColor() : e.type === 'increase' ? this.increaseColor() : this.decreaseColor();
+  }
 
   private valueLabel(e: { delta: number; type: string }): string {
     const fmt = this.formatValue();
@@ -367,9 +436,7 @@ export class WaterfallChartComponent {
         y: top,
         width: barW,
         height: Math.max(bottom - top, 1),
-        color: e.color || (e.type === 'total' ? this.totalColor()
-          : e.type === 'increase' ? this.increaseColor()
-          : this.decreaseColor()),
+        color: this.barColor(e),
         label: e.label,
         // The item's own amount — not `end - start`, which drifts (0.1 + 0.2).
         value: e.delta,

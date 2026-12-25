@@ -1,3 +1,23 @@
+@if (inRows()) {
+<!-- A row per step (4.0): HTML, so the names wrap and follow the page. -->
+<div class="lc-waterfall-chart__rows" role="img" [attr.aria-label]="effectiveAriaLabel()">
+  @for (step of rows().steps; track $index) {
+    <div class="lc-waterfall-chart__row" [class.lc-waterfall-chart__row--total]="step.total">
+      <span class="lc-waterfall-chart__name">{{ step.label }}</span>
+      @if (showValues()) {
+        <span class="lc-waterfall-chart__amount">{{ step.valueText }}</span>
+      }
+      <svg width="100%" class="lc-waterfall-chart__track" aria-hidden="true" focusable="false">
+        <rect width="100%" height="100%" rx="4" class="lc-waterfall-chart__ground" />
+        <rect [attr.x]="step.x" [attr.width]="step.width" height="100%" rx="2" [attr.fill]="step.color" class="lc-waterfall-chart__bar" />
+        @if (rows().zero; as zero) {
+          <line [attr.x1]="zero" [attr.x2]="zero" y1="-25%" y2="125%" class="lc-waterfall-chart__zero" />
+        }
+      </svg>
+    </div>
+  }
+</div>
+} @else {
 <svg width="100%" [attr.height]="svgHeight()" [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="effectiveAriaLabel()" class="lc-waterfall-chart">
   <title>{{ effectiveAriaLabel() }}</title>
 
@@ -26,3 +46,4 @@
     }
   }
 </svg>
+}

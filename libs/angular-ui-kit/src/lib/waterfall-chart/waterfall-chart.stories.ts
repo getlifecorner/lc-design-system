@@ -7,6 +7,18 @@ const meta: Meta<WaterfallChartComponent> = {
   component: WaterfallChartComponent,
   tags: ['autodocs'],
   argTypes: {
+    formatValue: {
+      control: false,
+      description: 'Formats the values and the axis ticks; a step up also gets its „+“',
+      table: { defaultValue: { summary: 'String(value), without float noise' } },
+    },
+    layout: {
+      control: 'inline-radio',
+      options: ['auto', 'columns', 'rows'],
+      description:
+        'Since 4.0: `columns` from left to right, `rows` with the full name and the value above a bar, or `auto`: columns, and rows where a name would be cut or two values would touch, for example on a phone',
+      table: { defaultValue: { summary: 'auto' } },
+    },
     wrapLabels: {
       control: 'boolean',
       description:
@@ -26,7 +38,7 @@ Waterfall chart component for visualizing cumulative value changes.
 - Configurable colors for increase, decrease, and total; one bar of its own with \`color\` (since 4.0)
 - Optional value labels and grid
 - Adjustable bar gap spacing
-- Responsive SVG rendering
+- Since 4.0: on a phone, or wherever the columns have no room for a name or a value, each step is a row with its full name, its value and a bar (\`layout\`)
 - Since 3.47: long category labels wrap onto two lines or end in „…“ with a \`<title>\` (\`wrapLabels\`); give long single words a soft hyphen (U+00AD) where they may break
 `,
       },
@@ -86,20 +98,21 @@ export const MonthlyPL: Story = {
 /** U+00AD: where a long single word may break (drawn as „-“ there only). */
 const SHY = '­';
 
-/** Since 3.47: nine German cause names at 564 px. */
+/** Since 3.47: nine German cause names under columns at 564 px. */
 export const GermanCauseNames: Story = {
   name: 'German Cause Names',
   parameters: {
     docs: {
       description: {
         story:
-          'Since 3.47: the variance causes of a cost page, nine bars at 564 px (each bar 56 px of room). Labels that would run into a neighbour wrap: „Periodi-/sierung“, „Verschie-/bung“ and „Unge-/plant“ break at their soft hyphen (U+00AD in the data), „Nicht/erklärt“ at the space; „Nicht/eingetr…“ still does not fit and shows the full label as a tooltip (SVG `<title>`). „Preis“, „Menge“, „Einmalig“ and „Summe“ fit and draw as before. The chart grows by one line (264 instead of 250 px). The name of the chart (`role="img"`) lists the full labels. At 360 px every label is cut to its 26 px. Switch `wrapLabels` off for the one-line drawing of 3.46.',
+          'Since 3.47: the variance causes of a cost page, nine bars at 564 px (each bar 56 px of room). Labels that would run into a neighbour wrap: „Periodi-/sierung“, „Verschie-/bung“ and „Unge-/plant“ break at their soft hyphen (U+00AD in the data), „Nicht/erklärt“ at the space; „Nicht/eingetr…“ still does not fit and shows the full label as a tooltip (SVG `<title>`). „Preis“, „Menge“, „Einmalig“ and „Summe“ fit and draw as before. The chart grows by one line (264 instead of 250 px). The name of the chart (`role="img"`) lists the full labels. `layout="columns"` keeps the columns here; by default the chart takes rows as soon as a name would be cut (see *Nine Causes*). Switch `wrapLabels` off for the one-line drawing of 3.46.',
       },
     },
   },
   args: {
     width: 564,
     height: 250,
+    layout: 'columns',
     wrapLabels: true,
     data: [
       { label: `Periodi${SHY}sierung`, value: 6000 },
@@ -117,7 +130,7 @@ export const GermanCauseNames: Story = {
   },
   render: (args) => ({
     props: args,
-    template: `<div lang="de"><lc-waterfall-chart [data]="data" [width]="width" [height]="height" [wrapLabels]="wrapLabels" [ariaLabel]="ariaLabel" /></div>`,
+    template: `<div lang="de"><lc-waterfall-chart [data]="data" [width]="width" [height]="height" [layout]="layout" [wrapLabels]="wrapLabels" [ariaLabel]="ariaLabel" /></div>`,
   }),
 };
 
@@ -128,7 +141,7 @@ export const FiveCauses: Story = {
     docs: {
       description: {
         story:
-          'Five causes in a fluid chart. At 360 px (328 px wide) „Periodi-/sierung“ and „Nicht/erklärt“ wrap and „Nicht/eingetr…“ is cut with its `<title>`; from 1024 px every label fits on one line and the chart keeps its 250 px. Since 3.48: this is the supported narrow case: below about 480 px show at most five bars. With nine bars at 360 px each column is about 30 px, so value labels overlap and categories keep 2–3 letters; group the small causes into one bar, or show a table there.',
+          'Five causes in a fluid chart. From 1024 px every label fits on one line under its column. At 360 px „Nicht eingetreten“ would be cut, so since 4.0 the steps are rows there, with the full names.',
       },
     },
   },
@@ -146,6 +159,35 @@ export const FiveCauses: Story = {
   render: (args) => ({
     props: args,
     template: `<div lang="de"><lc-waterfall-chart [data]="data" [wrapLabels]="wrapLabels" [ariaLabel]="ariaLabel" /></div>`,
+  }),
+};
+
+/** Since 4.0: nine causes, as columns on a wide page and as rows on a phone. */
+export const NineCauses: Story = {
+  name: 'Nine Causes',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.0: the causes of *German Cause Names* in a fluid chart. On a wide page they are columns. On a phone a column would have 30 px, its name two or three letters and its value would stand on the next one, so each step is a row: the full name, the value, and a bar that starts where the one before it ended. Below, `layout="rows"` in a card at every width.',
+      },
+    },
+  },
+  args: {
+    data: GermanCauseNames.args?.data,
+    ariaLabel: GermanCauseNames.args?.ariaLabel,
+    formatValue: (value: number) => value.toLocaleString('de-DE').replace('-', '−'),
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [WaterfallChartComponent, CardComponent] },
+    template: `
+      <div lang="de" style="display: grid; gap: 24px;">
+        <lc-waterfall-chart [data]="data" [formatValue]="formatValue" [ariaLabel]="ariaLabel" />
+        <lc-card title="Abweichung nach Ursache" subtitle="Plan 2026 gegen Ist, in €" style="max-width: 400px;">
+          <lc-waterfall-chart layout="rows" [data]="data" [formatValue]="formatValue" [ariaLabel]="ariaLabel" />
+        </lc-card>
+      </div>`,
   }),
 };
 

@@ -80,9 +80,12 @@ describe('lc-waterfall-chart long labels (3.47, AC-W1 … W5)', () => {
     { label: 'Summe', value: 43830, type: 'total' },
   ];
 
+  // Since 4.0 `layout` is `'auto'`: names that would be cut make rows of the steps
+  // (waterfall-chart.rows.spec.ts). These tests are about the labels under the columns.
   function render(inputs: Record<string, unknown>) {
     TestBed.configureTestingModule({ imports: [WaterfallChartComponent] });
     const fixture = TestBed.createComponent(WaterfallChartComponent);
+    fixture.componentRef.setInput('layout', 'columns');
     for (const [k, v] of Object.entries(inputs)) fixture.componentRef.setInput(k, v);
     fixture.detectChanges();
     fixture.detectChanges();

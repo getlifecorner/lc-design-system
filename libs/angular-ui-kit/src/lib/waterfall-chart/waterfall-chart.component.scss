@@ -9,3 +9,58 @@
 .lc-waterfall-chart__bar { transition: opacity 0.15s ease; &:hover { opacity: 0.8; } }
 .lc-waterfall-chart__value { font-size: var(--lc-text-sm); font-weight: 600; font-variant-numeric: tabular-nums; fill: var(--lc-ink); }
 .lc-waterfall-chart__label { font-size: var(--lc-font-size-2xs); fill: var(--lc-ink-2); }
+
+// 4.0: a row per step, the look of the rows of lc-bar-chart: name and value on one
+// line, the bar below them on a light track that shows where the step stands.
+.lc-waterfall-chart__rows {
+  display: grid;
+  gap: var(--lc-gap);
+}
+
+.lc-waterfall-chart__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lc-space-1) var(--lc-space-2);
+  font-size: var(--lc-text-sm);
+  line-height: var(--lc-line-height-normal);
+}
+
+.lc-waterfall-chart__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--lc-ink);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+}
+
+.lc-waterfall-chart__amount {
+  margin-inline-start: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--lc-ink);
+}
+
+.lc-waterfall-chart__row--total .lc-waterfall-chart__name { font-weight: 600; }
+
+.lc-waterfall-chart__track {
+  flex: 0 0 100%;
+  height: 8px;
+  overflow: visible;
+
+  // The bars grow from the side the text starts on.
+  &:dir(rtl) { transform: scaleX(-1); }
+}
+
+.lc-waterfall-chart__ground { fill: var(--lc-track); }
+
+.lc-waterfall-chart__zero { stroke: var(--lc-ink-3); stroke-width: 1; }
+
+// Forced colours: author fills stay, so the bars take system colours.
+@media (forced-colors: active) {
+  .lc-waterfall-chart__track { forced-color-adjust: none; }
+  .lc-waterfall-chart__ground { fill: Canvas; stroke: CanvasText; }
+  .lc-waterfall-chart__track .lc-waterfall-chart__bar { fill: Highlight; }
+  .lc-waterfall-chart__zero { stroke: CanvasText; }
+}
