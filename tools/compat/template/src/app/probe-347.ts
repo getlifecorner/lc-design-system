@@ -21,7 +21,8 @@ const SHY = '­';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de">
-      <div id="compat-waterfall-347"><lc-waterfall-chart [data]="causes" [width]="564" [height]="250" /></div>
+      <div id="compat-waterfall-347"><lc-waterfall-chart [data]="causes" [width]="564" [height]="250" layout="columns" /></div>
+      <div id="compat-waterfall-400"><lc-waterfall-chart [data]="causes" [width]="328" /></div>
       <lc-number-input id="compat-number-347" label="Erklärter Betrag" locale="de-DE" suffix="€" size="lg" [showSteppers]="false" />
       <div id="compat-sidenav-347" style="display: flex; height: 520px;">
         <lc-sidenav mode="docked" [isOpen]="true" width="280px" [mobileBreakpoint]="0" [items]="tree" activeRoute="/compat-347/freigabe"

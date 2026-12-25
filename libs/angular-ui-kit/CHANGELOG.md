@@ -53,7 +53,7 @@ One look for all components, one name for each thing, and one brand colour to se
 - **Files and logs**: the captions of `lc-gallery` stand below the pictures. `lc-log-viewer` writes a level as it is (`warn`, it was `WARN`), and only its word has a ground, not the whole line. A row of `lc-tree-view` has 36 px (`--lc-tree-view-row-height`, it was 26 px). `lc-document-viewer` names the language of a file as it is written (`TypeScript`, it was `TYPESCRIPT`). The copy button of `lc-code-block` is an icon, and `copyLabel` is its tooltip. `lc-copy-field` is one field with the button in it, so its `layout` is gone.
 - **`lc-drawer`** pads its body as `lc-modal` does; `bodyPadding="none"` leaves that to the content, and the command sets it for you. Without an overlay it is a region beside the page, no longer a dialog, and the page behind it scrolls. It slides in, and its title is as large as the one of a dialog.
 - **`lc-next-step-card`** is a white card with an icon tile; the rail at its side is gone, and the second action is an outline button. **`lc-kanban-board`** tells a column over its limit with a badge in its head instead of a red column. **`lc-empty-state`** has its icon on a tile.
-- **Sizes**: `lc-badge` is 22 px high (28 before) and `lc-chip size="sm"` 28 px (24 before). The icon buttons of `lc-header` have 36 px and the avatar too (44 and 48 before), the links of `lc-footer` 36 px rows; to touch all of them have 44 px. The track of `lc-switch` is 40 px wide (48 before).
+- **Sizes**: `lc-badge` is 22 px high (28 before) and `lc-chip size="sm"` 28 px (24 before). The icon buttons of `lc-header` have 36 px and the avatar too (44 and 48 before), its logo follows the height of the header (32 px in an `md` one, 48 before), the links of `lc-footer` 36 px rows; to touch all of them have 44 px. The track of `lc-switch` is 40 px wide (48 before).
 - **`lc-datepicker`** starts the week on Monday, and `(dateChange)` and `(stringValueChange)` fire only when the date is another one.
 - **`lc-number-input valueType="string"`**: `(valueChange)` gives the string, the same value the form holds.
 - **`lc-app-shell`**: from 1024 px the header stays at the top, and the navigation starts below it and fills the window, also on a short page.
@@ -130,7 +130,7 @@ One look for all components, one name for each thing, and one brand colour to se
 
 ### Migration
 
-- `ng update @lifecorner/angular-ui-kit@4`, or `nx migrate @lifecorner/angular-ui-kit@4`, `npm install` and `nx migrate --run-migrations`. The command changes templates, TypeScript, CSS and SCSS and writes what needs a decision to `kit-4-migration.md`, with file and line. In two applications it changed 107 and 368 files and left 21 and 26 points.
+- `ng update @lifecorner/angular-ui-kit@4`, or `nx migrate @lifecorner/angular-ui-kit@4`, `npm install` and `nx migrate --run-migrations`. The command changes templates, TypeScript, CSS and SCSS and writes what needs a decision to `kit-4-migration.md`, with file and line. In two applications it changed 129 and 465 files and left 21 and 27 points.
 - Bring the app to Angular 22 and the last 3.x first, and commit before you run it.
 
 ### Known

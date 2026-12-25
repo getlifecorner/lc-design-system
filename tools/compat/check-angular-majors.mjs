@@ -240,7 +240,8 @@ const EXPECT_IN_HTML = [
   ['lc-icon: a custom colour is the svg\'s inline colour, and only there (G-37 control)', /<lc-icon(?=[^>]*\sid="compat-color")(?![^>]*\sstyle=)[^>]*><span(?![^>]*\sstyle=)[^>]*><svg(?=[^>]*\sstyle="color: var\(--lc-mark\);?")[^>]*>/],
   // 3.11.2 (request 012): intrinsic size and lazy loading before JS (probe-3112.ts)
   ['logo: both built-in lockup images 485 × 100 (G-38)', (html) => imagesCarry(html, /<lc-logo(?=[^>]*\sid="compat-logo")[^>]*>[^]*?<\/lc-logo>/, ['width="485"', 'height="100"'], 2)],
-  ['header logo: the emblem at md is 48 × 48 (G-38)', (html) => imagesCarry(html, /<a(?=[^>]*class="lc-header__logo")[^>]*>[^]*?<\/a>/, ['width="48"', 'height="48"'])],
+  // 4.0: the logo follows the height of the header, 32 px in an md one (48 before)
+  ['header logo: the emblem at md is 32 × 32 (G-38)', (html) => imagesCarry(html, /<a(?=[^>]*class="lc-header__logo")[^>]*>[^]*?<\/a>/, ['width="32"', 'height="32"'])],
   ['avatar image: lg 48 × 48, lazy (G-40)', (html) => imagesCarry(html, /<lc-avatar(?=[^>]*\sid="compat-avatar")[^>]*>[^]*?<\/lc-avatar>/, ['width="48"', 'height="48"', 'loading="lazy"', 'src="/compat-logo/lifecorner-emblem.svg"'], 1)],
   // 3.11.4 (request 014): the avatar trigger's name holds the initials it shows
   // (WCAG 2.5.3), already in the prerendered page (tt-shell.ts)
@@ -266,8 +267,9 @@ const EXPECT_IN_HTML = [
     const ids = [...html.matchAll(/\s(?:id|for)="lc-input-([^"]*)"/g)].map((m) => m[1]);
     return ids.length >= 3 && ids.every((id) => /^\d+(?:-label|-error|-helper)?$/.test(id));
   }],
+  // 4.0: the link's 44 px come from a `::before`, so it takes no room above and below its text
   ['alert text link in the action slot, styled before JS (G-CF8)', (html) => /<div[^>]*class="lc-alert__action"[^>]*>(?:<!--[^]*?-->|\s)*<a(?=[^>]*\sslot="action")(?=[^>]*\shref="mailto:kontakt@beispiel\.example")[^>]*>/.test(html)
-    && /\.lc-alert__action\s*>\s*a:where\(:not\(\.btn\)\)\s*\{[^}]*min-height:\s*var\(--lc-touch\)/.test(html)],
+    && /\.lc-alert__action\s*>\s*a:where\(:not\(\.btn\)\)\s*\{[^}]*min-width:\s*var\(--lc-touch\)/.test(html)],
   // 3.35 (request 055, 054-n1): an inline button action takes its own row from
   // 16rem to 30rem by a container query in the page CSS, so before JS too
   ['alert inline button band in the page CSS before JS (054-n1)', /@container\s+lc-alert\s*\(\s*16rem\s*<=\s*width\s*<\s*30rem\s*\)\s*\{\s*\.lc-alert:not\(\.lc-alert--actions-stacked\)\s+\.lc-alert__container:has\(\s*>\s*\.lc-alert__action:not\(:empty\)\s*\):not\(:has\(\s*>\s*\.lc-alert__action\s*>\s*a:where\(:not\(\.btn\)\)\s*\)\s*\)\s*\{\s*flex-wrap:\s*wrap/],
@@ -308,7 +310,7 @@ const EXPECT_IN_HTML = [
   ['device frame: size and notch classes, the decorative notch, the media in the screen (AC-8)', (html) => {
     const frame = html.match(/<lc-device-frame[^>]*\sid="compat-device-frame"[^]*?<\/lc-device-frame>/)?.[0] ?? '';
     return /^<lc-device-frame(?=[^>]*\sclass="lc-device-frame lc-device-frame--phone lc-device-frame--md lc-device-frame--notch")(?![^>]*\s(?:role|tabindex)=)[^>]*>/.test(frame)
-      && /<span(?=[^>]*\sclass="lc-device-frame__notch")(?=[^>]*\saria-hidden="true")[^>]*><\/span>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="lc-device-frame__screen")[^>]*>(?:<!--[^]*?-->|\s)*<lc-picture(?=[^>]*\sid="compat-picture")/.test(frame);
+      && /<span(?=[^>]*\sclass="lc-device-frame__notch")(?=[^>]*\saria-hidden="true")[^>]*><\/span>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="lc-device-frame__screen lc-surface")[^>]*>(?:<!--[^]*?-->|\s)*<lc-picture(?=[^>]*\sid="compat-picture")/.test(frame);
   }],
   ['picture: a light and a dark picture, the dark source first, the size reserved (AC-9b, AC-11)', (html) => {
     const picture = html.match(/<lc-picture[^>]*\sid="compat-picture"[^]*?<\/lc-picture>/)?.[0] ?? '';
@@ -407,6 +409,15 @@ const EXPECT_IN_HTML = [
       && /<text(?=[^>]*\sclass="lc-waterfall-chart__label")[^>]*>(?:<!--[^]*?-->|\s)*<title[^>]*>Nicht eingetreten<\/title>/.test(wf)
       && (wf.match(/<title[^>]*>/g) ?? []).length === 2;
   }],
+  // 4.0: the same causes in 328 px: a row per step, the full names, the bars in percent, final before JS
+  ['waterfall rows where the columns have no room: full names, values, places in percent (4.0)', (html) => {
+    const wf = html.match(/<div(?=[^>]*\sid="compat-waterfall-400")[^>]*>([^]*?)<\/lc-waterfall-chart>/)?.[1] ?? '';
+    return /<div(?=[^>]*\sclass="lc-waterfall-chart__rows")(?=[^>]*\srole="img")(?=[^>]*\saria-label="Waterfall chart: Periodisierung \+6000)[^>]*>/.test(wf)
+      && (wf.match(/\sclass="lc-waterfall-chart__name"/g) ?? []).length === 9
+      && /<span[^>]*\sclass="lc-waterfall-chart__name"[^>]*>Nicht eingetreten<\/span>/.test(wf)
+      && /<rect(?=[^>]*\sx="0%")(?=[^>]*\swidth="100%")(?=[^>]*\sclass="lc-waterfall-chart__bar")[^>]*>/.test(wf)
+      && !/lc-waterfall-chart__label/.test(wf);
+  }],
   ['number input without steppers: the value box only, no button', (html) => {
     const ni = html.match(/<lc-number-input(?=[^>]*\sid="compat-number-347")[^>]*>([^]*?)<\/lc-number-input>/)?.[1] ?? '';
     return /<div(?=[^>]*\sclass="number-input number-input--lg number-input--no-steppers")[^>]*>/.test(ni)
@@ -485,11 +496,11 @@ const EXPECT_IN_HTML = [
     return /^(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="lc-sidenav__brand-mark")(?=[^>]*\saria-hidden="true")[^>]*>(?:<!--[^]*?-->|\s)*<svg(?=[^>]*\sid="compat-mark-351")[^>]*>/.test(brand)
       && /<span[^>]*\sclass="lc-sidenav__brand-name"[^>]*>Farnholm<\/span>/.test(brand);
   }],
-  ['sidenav: an lcSidenavRail template draws the collapsed rail with the server width 56 (backlog 071-n5)', (html) => {
+  ['sidenav: an lcSidenavRail template draws the collapsed rail with the server width 66 (backlog 071-n5)', (html) => {
     const sn = html.match(/<div(?=[^>]*\sid="compat-rail-351")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
     const nav = sn.match(/<nav(?=[^>]*\sclass="lc-sidenav__nav lc-sidenav__nav--docked lc-sidenav__nav--rail-template")(?=[^>]*\saria-label="Schiene 351")[^>]*>([^]*?)<\/nav>/)?.[1] ?? '';
     return (nav.match(/<button(?=[^>]*\sclass="lc-sidenav__rail-item")[^>]*>/g) ?? []).length === 2
-      && /<span[^>]*\sid="compat-rail-width-351"[^>]*>56<\/span>/.test(nav)
+      && /<span[^>]*\sid="compat-rail-width-351"[^>]*>66<\/span>/.test(nav)
       && (sn.match(/<nav\b/g) ?? []).length === 1;
   }],
   // 3.54 (request 075, probe-354.ts): focusTitle() client-only, the template-row chevron and the badge icon, before JS.
@@ -655,11 +666,11 @@ const EXPECT_IN_HTML = [
   // 3.60.1 (request 084, AC-10): below 481 px the padding tokens and the soft next-step card
   // stop at their px value, CSS only (lc-container and the soft card are in home.html). The card
   // head wraps from 125 % text: the registered switch, its value on `body`, and the card's style query.
-  ['large text: capped padding tokens and soft card below 481 px, the enlarged-text switch and the card head query before JS (G-WP6, G-WP7)', (html) => {
+  // (4.0: the soft card takes the padding of every card, which is in px.)
+  ['large text: capped padding tokens below 481 px, the enlarged-text switch and the card head query before JS (G-WP6, G-WP7)', (html) => {
     const phone = String.raw`@media\s*\(\s*(?:max-width:\s*480\.98px|width\s*<=?\s*480\.98px|width\s*<\s*481px)\s*\)\s*\{\s*`;
     // 4.0: the caps sit on the components that take a card padding (no `:root` cap any more).
     return new RegExp(String.raw`${phone}\.lc-page-header--size-compact,\.lc-page-header--size-secondary\s*\{\s*--lc-card-padding:\s*min\(\.75rem,\s*12px\)`).test(html)
-      && new RegExp(String.raw`${phone}\.lc-next-step-card--soft\[_ngcontent-[^\]]*\]\s*\{\s*padding:\s*min\(1\.5rem,\s*24px\)`).test(html)
       && /@property\s+--_lc-text-enlarged\s*\{\s*syntax:\s*(["'])<length>\1;\s*inherits:\s*true;\s*initial-value:\s*0(?:px)?;?\s*\}/.test(html)
       && /\bbody\s*\{[^}]*--_lc-text-enlarged:\s*clamp\(0px,\s*\(1rem - 20px\)\s*\*\s*1000\s*\+\s*1px,\s*1px\)/.test(html)
       && /@container\s+style\(--_lc-text-enlarged:\s*1px\)\s*\{\s*\.card__header\[_ngcontent-[^\]]*\]\s*\{[^}]*flex-wrap:\s*wrap/.test(html);
@@ -803,7 +814,7 @@ const EXPECT_IN_HTML = [
   // 3.14 (request 019, probe-314.ts): the sidebar-first shell, the sidenav's
   // text brand as a plain link and a rising cost in the danger tone, before JS
   ['full-height nav: class and grid in the page before JS (G1)', (html) => /<lc-app-shell(?=[^>]*\sid="compat-shell-314")[^>]*>\s*<div[^>]*\sclass="lc-app-shell lc-app-shell--nav-full-height"/.test(html)
-    && /grid-template-areas:\s*"nav header"\s*"nav body"\s*"end end"/.test(html)],
+    && /grid-template-areas:\s*"nav header"\s*"nav body"\s*"nav end"\s*"nav footer"/.test(html)],
   ['sidenav text brand: one plain link home, tile hidden, name as text (G2)', /<a(?=[^>]*\sclass="lc-sidenav__brand")(?=[^>]*\shref="\/")(?=[^>]*\saria-label="Farnholm Budget – Startseite")[^>]*>(?:(?!<\/a>)[^])*?<span(?=[^>]*\sclass="lc-sidenav__brand-tile")(?=[^>]*\saria-hidden="true")[^>]*>(?:(?!<\/a>)[^])*?<span[^>]*\sclass="lc-sidenav__brand-name"[^>]*>Farnholm Budget<\/span>/],
   // The hidden text follows the change without a space (review r1 N2: "+3,1 % , gestiegen").
   // 4.0: `sentiment` is `tone`; a rise that is bad is the `danger` tone.
