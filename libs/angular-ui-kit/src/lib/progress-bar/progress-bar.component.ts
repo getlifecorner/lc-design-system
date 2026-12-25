@@ -15,7 +15,7 @@ export type ProgressBarSize = 'xs' | 'sm' | 'md' | 'lg';
  * Features:
  * - `tone` says what the value means, `accent` gives it the colour of an area
  * - Four heights (2, 4, 8 and 12 px), or `--lc-progress-bar-height`
- * - An optional percentage at the end (`showLabel`)
+ * - An optional percentage at the end (`showValue`)
  * - `inline` for a bar of a fixed width in a list row
  * - `indeterminate` for progress of unknown length
  * - `role="progressbar"` with `aria-valuenow` and a name of its own
@@ -75,7 +75,7 @@ export class ProgressBarComponent {
    * Shows the percentage at the end of the bar.
    * @default false
    */
-  readonly showLabel = input<boolean>(false);
+  readonly showValue = input<boolean>(false);
 
   /**
    * Inline mode for list rows: the bar flows with the surrounding line at a

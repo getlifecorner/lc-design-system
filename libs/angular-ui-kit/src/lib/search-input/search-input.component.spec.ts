@@ -14,7 +14,7 @@ import { SearchInputComponent, SearchInputSize } from './search-input.component'
   template: `
     <label [for]="inputId">Find</label>
     <lc-search-input
-      [inputId]="inputId"
+      [controlId]="inputId"
       [placeholder]="placeholder()"
       [size]="size()"
       [debounceMs]="debounceMs()"

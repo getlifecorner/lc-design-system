@@ -112,7 +112,7 @@ A list of notifications: as a card of its own, or inside a drawer or a popover.
     },
     showSearch: { control: 'boolean', description: 'The search field above the list (since 4.0)', table: { defaultValue: { summary: 'true' } } },
     showFilter: { control: 'boolean', description: 'The switch that filters by tone, with a count for each', table: { defaultValue: { summary: 'true' } } },
-    showTimestamp: { control: 'boolean', description: 'How long ago, in the last line of a row', table: { defaultValue: { summary: 'true' } } },
+    showTimestamps: { control: 'boolean', description: 'How long ago, in the last line of a row', table: { defaultValue: { summary: 'true' } } },
     showPriority: { control: 'boolean', description: 'A badge beside the title for every priority but `normal`', table: { defaultValue: { summary: 'false' } } },
     groupByCategory: { control: 'boolean', description: 'Rows under the names of their categories', table: { defaultValue: { summary: 'false' } } },
     emptyMessage: { control: 'text', description: 'Text of the empty list', table: { defaultValue: { summary: 'No notifications' } } },
@@ -153,7 +153,7 @@ export const InDrawer: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <lc-drawer [open]="true" position="right" size="md" heading="Notifications" bodyPadding="none">
+      <lc-drawer [open]="true" position="right" size="md" title="Notifications" bodyPadding="none">
         <lc-badge drawer-header-end tone="warning" size="sm">2 new</lc-badge>
         <lc-notification-center [notifications]="notifications" title="" [showSearch]="false" [showFilter]="false" maxHeight="none" />
       </lc-drawer>`,

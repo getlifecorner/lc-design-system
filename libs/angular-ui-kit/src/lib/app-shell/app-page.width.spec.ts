@@ -13,7 +13,7 @@ import { AppPageComponent, type AppPageContentWidth } from './app-page.component
   imports: [AppPageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-app-page [asideLabelledby]="labelledby()" [reserveAside]="reserve()" [contentWidth]="width()" [contentMaxWidth]="max()">
+    <lc-app-page [asideLabelledBy]="labelledby()" [reserveAside]="reserve()" [contentWidth]="width()" [contentMaxWidth]="max()">
       <h1>Konten</h1>
       <div page-wide class="t-wide">Tabelle</div>
       <section page-aside><h2 id="members">Mitglieder</h2></section>

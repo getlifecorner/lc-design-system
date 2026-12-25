@@ -5,7 +5,7 @@
     mode="docked"
     width="100%"
     itemSize="sm"
-    [isOpen]="true"
+    [open]="true"
     [mobileBreakpoint]="0"
     [ariaLabel]="t().nav.main"
     brandName="Farnholm"
@@ -103,7 +103,7 @@
     width="min(320px, calc(100vw - 44px))"
     [ariaLabel]="t().nav.main"
     [closeAriaLabel]="t().nav.close"
-    [isOpen]="drawer()"
+    [open]="drawer()"
     [items]="tree()"
     [activeRoute]="path()"
     [(expandedGroups)]="openGroups"
@@ -115,7 +115,7 @@
 
 <lc-command-palette [(open)]="paletteOpen" [(query)]="query" shortcut="mod+k" [groups]="palette()" [labels]="paletteLabels()" [debounceMs]="80" (itemSelect)="pick($event)" />
 
-<lc-drawer [open]="inboxOpen()" position="right" size="md" bodyPadding="none" [heading]="t().header.notifications" [closeAriaLabel]="t().nav.closePanel" (closed)="inboxOpen.set(false)">
+<lc-drawer [open]="inboxOpen()" position="right" size="md" bodyPadding="none" [title]="t().header.notifications" [closeAriaLabel]="t().nav.closePanel" (closed)="inboxOpen.set(false)">
   @if (unread(); as n) {
     <lc-badge drawer-header-end tone="warning" size="sm">{{ t().header.newCount.replace('{n}', '' + n) }}</lc-badge>
   }
@@ -126,7 +126,7 @@
    
     [showSearch]="false"
     [showFilter]="false"
-    [dateLocale]="lang.locale()"
+    [locale]="lang.locale()"
     [emptyMessage]="kit().notifications.empty"
     [unreadLabel]="kit().notifications.unread"
     [markAllReadLabel]="kit().notifications.readAll"

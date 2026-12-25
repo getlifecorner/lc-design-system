@@ -17,7 +17,7 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
   template: `
     <div lang="de">
       <div id="compat-sidenav-350" style="display: flex; height: 280px;">
-        <lc-sidenav mode="docked" [isOpen]="true" [collapsed]="true" width="240px" [mobileBreakpoint]="0" [items]="items" [railItems]="rail" brandName="Farnholm" brandLetter="X" ariaLabel="Navigation 350">
+        <lc-sidenav mode="docked" [open]="true" [collapsed]="true" width="240px" [mobileBreakpoint]="0" [items]="items" [railItems]="rail" brandName="Farnholm" brandLetter="X" ariaLabel="Navigation 350">
           <button sidenav-rail-top type="button" id="compat-rail-top-350" aria-label="Bereich wählen">B</button>
         </lc-sidenav>
       </div>

@@ -41,7 +41,7 @@ describe('EmptyStateComponent — iconTone and messageSize (020)', () => {
   });
 
   it('since 4.0: the default icon is a quiet 48 px tile, the md icon inside it (was a bare xl icon)', () => {
-    set({ icon: 'user-x', heading: 'Noch nichts da', message: 'Hier erscheint bald etwas.' });
+    set({ icon: 'user-x', title: 'Noch nichts da', message: 'Hier erscheint bald etwas.' });
     expect(root().className).toBe('empty-state empty-state--md');
     expect(root().querySelector('.empty-state__icon')).toBeTruthy();
     expect(root().querySelector('.empty-state__icon--primary')).toBeNull();
@@ -66,7 +66,7 @@ describe('EmptyStateComponent — iconTone and messageSize (020)', () => {
   });
 
   it('renders no circle without an icon, and nothing focusable', () => {
-    set({ iconTone: 'primary', messageSize: 'md', heading: 'Keine Rolle' });
+    set({ iconTone: 'primary', messageSize: 'md', title: 'Keine Rolle' });
     expect(root().querySelector('.empty-state__icon')).toBeNull();
     expect(root().querySelector('lc-icon')).toBeNull();
     expect(el.querySelectorAll('[tabindex]').length).toBe(0);

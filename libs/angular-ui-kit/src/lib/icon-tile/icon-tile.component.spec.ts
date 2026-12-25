@@ -9,7 +9,7 @@ describe('IconTileComponent', () => {
   const render = (inputs: Record<string, unknown> = {}): HTMLElement => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr()), provideHttpClientTesting()] });
     const fixture = TestBed.createComponent(IconTileComponent);
-    fixture.componentRef.setInput('name', 'folder');
+    fixture.componentRef.setInput('icon', 'folder');
     for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;

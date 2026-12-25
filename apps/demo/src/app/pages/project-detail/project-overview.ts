@@ -9,7 +9,7 @@ import { ListComponent, type ListItem } from '@lifecorner/angular-ui-kit/list';
 import { MarkdownComponent } from '@lifecorner/angular-ui-kit/markdown';
 import { NextStepCardComponent } from '@lifecorner/angular-ui-kit/next-step-card';
 import { NoteComponent } from '@lifecorner/angular-ui-kit/note';
-import { StepsComponent, type StepsItem } from '@lifecorner/angular-ui-kit/steps';
+import { StepsComponent, type StepsStep } from '@lifecorner/angular-ui-kit/steps';
 import { ToastService } from '@lifecorner/angular-ui-kit/toast';
 import { WaterfallChartComponent, type WaterfallItem } from '@lifecorner/angular-ui-kit/waterfall-chart';
 import { budgetUse, company, costsMinor, customerById, personByName, tasks, type Project } from '../../data/sample';
@@ -104,7 +104,7 @@ export class ProjectOverview {
   protected readonly hours = computed((): BarListItem[] => this.t().phases.map((label, i) => ({ id: `h${i}`, label, value: HOURS[i], accent: this.project().accent })));
   protected readonly hoursTotal = computed(() => this.t().hoursTotal.replace('{n}', String(HOURS.reduce((sum, value) => sum + value, 0))));
   protected readonly hourText = computed(() => (value: number) => this.t().hour.replace('{n}', String(value)));
-  protected readonly steps = computed((): StepsItem[] => {
+  protected readonly steps = computed((): StepsStep[] => {
     const t = this.t();
     return [
       { label: t.step1, description: t.step1Text },

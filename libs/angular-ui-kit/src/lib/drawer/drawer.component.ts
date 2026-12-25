@@ -50,7 +50,7 @@ const CLOSE_ANIMATION_MS = 250;
  *   between the heading and × (focus order heading, slot, ×). On one line it
  *   stands at the end on the heading's baseline; in a narrow drawer it wraps
  *   below the heading while × stays at the end of the first line. Needs
- *   `heading`: without it there is no header row and the slot isn't shown.
+ *   `title`: without it there is no header row and the slot isn't shown.
  * - Accessible with ARIA dialog role, focus trap and focus restore;
  *   `returnFocusTo` (since 3.35) names the element that gets the focus back
  *   after the drawer closed (WebKit doesn't focus a tapped button, so the one
@@ -64,7 +64,7 @@ const CLOSE_ANIMATION_MS = 250;
  * @example
  * ```html
  * <lc-drawer [open]="showPanel" position="right" size="md"
- *            heading="Settings" (closed)="showPanel = false">
+ *            title="Settings" (closed)="showPanel = false">
  *   <p>Any content goes here</p>
  * </lc-drawer>
  * ```
@@ -78,6 +78,11 @@ const CLOSE_ANIMATION_MS = 250;
   templateUrl: './drawer.component.html',
   styleUrl: './drawer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // `title` is an input: a static `title="…"` would stay on the host as a
+    // browser tooltip.
+    '[attr.title]': 'null',
+  },
 })
 export class DrawerComponent implements OnDestroy {
   private static nextId = 0;
@@ -92,13 +97,13 @@ export class DrawerComponent implements OnDestroy {
   readonly size = input<DrawerSize>('md');
 
   /** Optional heading shown in the drawer header. */
-  readonly heading = input<string>('');
+  readonly title = input<string>('');
 
   /** Whether the overlay backdrop is shown. */
-  readonly hasOverlay = input<boolean>(true);
+  readonly hasBackdrop = input<boolean>(true);
 
   /** Whether clicking the overlay closes the drawer. */
-  readonly closeOnOverlayClick = input<boolean>(true);
+  readonly closeOnBackdropClick = input<boolean>(true);
 
   /** Whether pressing Escape closes the drawer. */
   readonly closeOnEscape = input<boolean>(true);
@@ -162,7 +167,7 @@ export class DrawerComponent implements OnDestroy {
   protected readonly resolvedPanelRole = computed(() => {
     const role = this.panelRole();
     if (role !== 'auto') return role;
-    return this.hasOverlay() ? 'dialog' : 'region';
+    return this.hasBackdrop() ? 'dialog' : 'region';
   });
 
   private readonly renderer = inject(Renderer2);
@@ -202,7 +207,7 @@ export class DrawerComponent implements OnDestroy {
           this.clearCloseTimer();
           this._visible.set(true);
           // Only a drawer with an overlay locks the page's scroll (since 4.0).
-          if (this.hasOverlay()) this.lockScroll();
+          if (this.hasBackdrop()) this.lockScroll();
           this.overlayStack.push(this.drawerId);
         } else if (this._visible()) {
           this.overlayStack.remove(this.drawerId);
@@ -252,7 +257,7 @@ export class DrawerComponent implements OnDestroy {
    */
   protected onOverlayClick(event: MouseEvent): void {
     if (!this.overlayStack.claim(this.drawerId, event)) return;
-    if (this.closeOnOverlayClick()) {
+    if (this.closeOnBackdropClick()) {
       this.close();
     }
   }
@@ -293,7 +298,7 @@ export class DrawerComponent implements OnDestroy {
     if (needsScrollStop(el)) {
       this.renderer.setAttribute(el, 'tabindex', '0');
       this.renderer.setAttribute(el, 'role', 'region');
-      this.renderer.setAttribute(el, 'aria-label', this.ariaLabel() || this.heading() || 'Drawer');
+      this.renderer.setAttribute(el, 'aria-label', this.ariaLabel() || this.title() || 'Drawer');
     } else if (el.hasAttribute('tabindex')) {
       this.renderer.removeAttribute(el, 'tabindex');
       this.renderer.removeAttribute(el, 'role');

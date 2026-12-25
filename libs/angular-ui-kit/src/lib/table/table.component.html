@@ -110,7 +110,7 @@
       @if (displayRows().length === 0) {
         <tr>
           <td [attr.colspan]="columns().length + (selectable() ? 1 : 0) + (hasActions() ? 1 : 0)" class="lc-table__empty">
-            {{ emptyText() }}
+            {{ emptyMessage() }}
           </td>
         </tr>
       } @else {

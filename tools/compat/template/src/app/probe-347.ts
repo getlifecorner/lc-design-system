@@ -25,14 +25,14 @@ const SHY = '­';
       <div id="compat-waterfall-400"><lc-waterfall-chart [data]="causes" [width]="328" /></div>
       <lc-number-input id="compat-number-347" label="Erklärter Betrag" locale="de-DE" suffix="€" size="lg" [showSteppers]="false" />
       <div id="compat-sidenav-347" style="display: flex; height: 520px;">
-        <lc-sidenav mode="docked" [isOpen]="true" width="280px" [mobileBreakpoint]="0" [items]="tree" activeRoute="/compat-347/freigabe"
+        <lc-sidenav mode="docked" [open]="true" width="280px" [mobileBreakpoint]="0" [items]="tree" activeRoute="/compat-347/freigabe"
                     brandName="Farnholm" [brandLink]="false" ariaLabel="Arbeitsbereich 347" [expandedGroups]="seeded" highlight="rech"
                     (itemActionClick)="onAction($event)">
           <input sidenav-top id="compat-search-347" aria-label="Navigation durchsuchen" />
         </lc-sidenav>
       </div>
       <div hidden>
-        <lc-sidenav mode="docked" [isOpen]="true" [mobileBreakpoint]="0" [items]="[]" ariaLabel="Vorlage 347">
+        <lc-sidenav mode="docked" [open]="true" [mobileBreakpoint]="0" [items]="[]" ariaLabel="Vorlage 347">
           <ng-template lcSidenavLabel let-item let-level="level" let-highlight="highlight">{{ item.label }} {{ level + 1 }} {{ highlight.length }}</ng-template>
         </lc-sidenav>
       </div>

@@ -9,7 +9,7 @@ import { StackComponent } from './stack.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-stack
-      [direction]="direction"
+      [orientation]="direction"
       [gap]="gap"
       [align]="align"
       [justify]="justify"

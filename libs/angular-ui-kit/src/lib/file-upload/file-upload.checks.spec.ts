@@ -9,7 +9,7 @@ import {
 } from './file-upload.component';
 
 /**
- * Request 037 (3.24, quellen row 2): `fileRejected` carries a `code`, `accept`
+ * Request 037 (3.24, quellen row 2): `fileReject` carries a `code`, `accept`
  * is checked for dropped and picked files alike (type first, then size), and
  * `locale` writes the sizes in the page's notation (design 037 §2).
  */
@@ -24,8 +24,8 @@ import {
       [maxSizeBytes]="maxSizeBytes()"
       [locale]="locale()"
       [maxSizeLabel]="maxSizeLabel()"
-      (filesSelected)="events.push({ selected: $event })"
-      (fileRejected)="events.push({ rejected: $event })"
+      (filesSelect)="events.push({ selected: $event })"
+      (fileReject)="events.push({ rejected: $event })"
     />
   `,
 })
@@ -166,7 +166,7 @@ describe('lc-file-upload checks and locale (3.24, request 037)', () => {
       expect(lastSelected()).toEqual(['a.csv', 'c.CSV']);
     });
 
-    it('emits fileRejected before filesSelected', () => {
+    it('emits fileReject before filesSelect', () => {
       host.accept.set('.csv');
       fixture.detectChanges();
       drop(file('liste.xlsx'));

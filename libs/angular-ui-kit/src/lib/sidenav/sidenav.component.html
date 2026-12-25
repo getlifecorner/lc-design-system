@@ -1,8 +1,8 @@
 <!-- Drawer mode: render with overlay and conditional visibility -->
 @if (effectiveMode() === 'drawer') {
-  @if (isOpen()) {
+  @if (open()) {
     <!-- Overlay backdrop -->
-    @if (hasOverlay()) {
+    @if (hasBackdrop()) {
       <div
         class="lc-sidenav__overlay"
         (click)="handleClose()"
@@ -110,7 +110,7 @@
             [variant]="collapsed() ? 'emblem' : 'full'"
             [size]="collapsed() ? 'sm' : logoSize()"
             [clickable]="false"
-            [colorMode]="theme() === 'dark' ? 'dark' : theme() === 'light' ? 'light' : 'auto'"
+            [theme]="theme() === 'dark' ? 'dark' : theme() === 'light' ? 'light' : 'auto'"
             [src]="logoSrc()"
             [emblemSrc]="logoEmblemSrc()"
             [darkSrc]="logoDarkSrc()"
@@ -197,10 +197,10 @@
                 [attr.aria-current]="railGroupCurrent(item)"
                 [title]="railTitle(item)"
                 [attr.data-tooltip]="item.label"
-                [class.lc-sidenav__nav-item--busy]="!!item.busy"
+                [class.lc-sidenav__nav-item--busy]="!!item.loading"
                 [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
                 [class.lc-sidenav__nav-item--muted]="!!item.muted"
-                [attr.aria-busy]="item.busy ? 'true' : null"
+                [attr.aria-busy]="item.loading ? 'true' : null"
                 [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
                 [attr.tabindex]="itemTabIndex(item)"
                 [lcTooltip]="rowTooltip(item)"
@@ -219,10 +219,10 @@
                 [attr.aria-current]="isRailItemActive(item) ? 'page' : null"
                 [title]="railTitle(item)"
                 [attr.data-tooltip]="item.label"
-                [class.lc-sidenav__nav-item--busy]="!!item.busy"
+                [class.lc-sidenav__nav-item--busy]="!!item.loading"
                 [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
                 [class.lc-sidenav__nav-item--muted]="!!item.muted"
-                [attr.aria-busy]="item.busy ? 'true' : null"
+                [attr.aria-busy]="item.loading ? 'true' : null"
                 [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
                 [attr.tabindex]="itemTabIndex(item)"
                 [lcTooltip]="rowTooltip(item)"
@@ -241,10 +241,10 @@
                 [attr.aria-current]="isRailItemActive(item) ? 'page' : null"
                 [title]="railTitle(item)"
                 [attr.data-tooltip]="item.label"
-                [class.lc-sidenav__nav-item--busy]="!!item.busy"
+                [class.lc-sidenav__nav-item--busy]="!!item.loading"
                 [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
                 [class.lc-sidenav__nav-item--muted]="!!item.muted"
-                [attr.aria-busy]="item.busy ? 'true' : null"
+                [attr.aria-busy]="item.loading ? 'true' : null"
                 [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
                 [attr.tabindex]="itemTabIndex(item)"
                 [lcTooltip]="rowTooltip(item)"
@@ -262,14 +262,13 @@
         <lc-menu
           class="lc-sidenav__rail-menu"
           [items]="railMenuItems()"
-          [isOpen]="!!railMenuGroup()"
+          [open]="!!railMenuGroup()"
           [anchor]="railAnchor"
           [position]="railMenuSide()"
           [maxWidth]="railMenuMaxWidth()"
           [ariaLabel]="railMenuGroup()?.label ?? ''"
           [loading]="railMenuLoading()"
-          [loadingLabel]="childrenLoadingLabel()"
-          [busyLabel]="busyLabel()"
+          [loadingLabel]="railMenuLoading() ? childrenLoadingLabel() : loadingLabel()"
           [returnFocusTo]="railMenuReturn()"
           (itemClick)="onRailMenuItem($event)"
           (closed)="railMenuGroupId.set(null)">
@@ -351,11 +350,11 @@
                               [attr.aria-current]="isItemActive(child) ? 'page' : null"
                               [title]="railTitle(child)"
                               [attr.data-tooltip]="collapsed() ? child.label : null"
-                              [class.lc-sidenav__nav-item--busy]="!!child.busy"
+                              [class.lc-sidenav__nav-item--busy]="!!child.loading"
                               [class.lc-sidenav__nav-item--disabled]="!!child.disabled"
                               [class.lc-sidenav__nav-item--muted]="!!child.muted"
                               [class.lc-sidenav__nav-item--hint]="!!child.hint"
-                              [attr.aria-busy]="child.busy ? 'true' : null"
+                              [attr.aria-busy]="child.loading ? 'true' : null"
                               [attr.aria-disabled]="isBlocked(child) ? 'true' : null"
                               [attr.tabindex]="itemTabIndex(child)"
                               [lcTooltip]="rowTooltip(child, row)"
@@ -376,11 +375,11 @@
                               [attr.aria-current]="isItemActive(child) ? 'page' : null"
                               [title]="railTitle(child)"
                               [attr.data-tooltip]="collapsed() ? child.label : null"
-                              [class.lc-sidenav__nav-item--busy]="!!child.busy"
+                              [class.lc-sidenav__nav-item--busy]="!!child.loading"
                               [class.lc-sidenav__nav-item--disabled]="!!child.disabled"
                               [class.lc-sidenav__nav-item--muted]="!!child.muted"
                               [class.lc-sidenav__nav-item--hint]="!!child.hint"
-                              [attr.aria-busy]="child.busy ? 'true' : null"
+                              [attr.aria-busy]="child.loading ? 'true' : null"
                               [attr.aria-disabled]="isBlocked(child) ? 'true' : null"
                               [attr.tabindex]="itemTabIndex(child)"
                               [lcTooltip]="rowTooltip(child, row)"
@@ -424,11 +423,11 @@
                   [attr.aria-current]="isItemActive(item) ? 'page' : null"
                   [title]="railTitle(item)"
                   [attr.data-tooltip]="collapsed() ? item.label : null"
-                  [class.lc-sidenav__nav-item--busy]="!!item.busy"
+                  [class.lc-sidenav__nav-item--busy]="!!item.loading"
                   [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
                   [class.lc-sidenav__nav-item--muted]="!!item.muted"
                   [class.lc-sidenav__nav-item--hint]="!!item.hint"
-                  [attr.aria-busy]="item.busy ? 'true' : null"
+                  [attr.aria-busy]="item.loading ? 'true' : null"
                   [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
                   [attr.tabindex]="itemTabIndex(item)"
                   [lcTooltip]="rowTooltip(item, row)"
@@ -449,11 +448,11 @@
                   [attr.aria-current]="isItemActive(item) ? 'page' : null"
                   [title]="railTitle(item)"
                   [attr.data-tooltip]="collapsed() ? item.label : null"
-                  [class.lc-sidenav__nav-item--busy]="!!item.busy"
+                  [class.lc-sidenav__nav-item--busy]="!!item.loading"
                   [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
                   [class.lc-sidenav__nav-item--muted]="!!item.muted"
                   [class.lc-sidenav__nav-item--hint]="!!item.hint"
-                  [attr.aria-busy]="item.busy ? 'true' : null"
+                  [attr.aria-busy]="item.loading ? 'true' : null"
                   [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
                   [attr.tabindex]="itemTabIndex(item)"
                   [lcTooltip]="rowTooltip(item, row)"
@@ -526,11 +525,11 @@
       [attr.aria-expanded]="isExpanded(item)"
       [title]="railTitle(item)"
       [attr.data-tooltip]="collapsed() ? item.label : null"
-      [class.lc-sidenav__nav-item--busy]="!!item.busy"
+      [class.lc-sidenav__nav-item--busy]="!!item.loading"
       [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
       [class.lc-sidenav__nav-item--muted]="!!item.muted"
       [class.lc-sidenav__nav-item--hint]="!!item.hint"
-      [attr.aria-busy]="item.busy ? 'true' : null"
+      [attr.aria-busy]="item.loading ? 'true' : null"
       [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
       [attr.tabindex]="itemTabIndex(item)"
       [lcTooltip]="rowTooltip(item, row)"
@@ -592,11 +591,11 @@
       (click)="handleItemClick(item)"
       [class.lc-sidenav__nav-item--active]="isItemActive(item)"
       [attr.aria-current]="isItemActive(item) ? 'page' : null"
-      [class.lc-sidenav__nav-item--busy]="!!item.busy"
+      [class.lc-sidenav__nav-item--busy]="!!item.loading"
       [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
       [class.lc-sidenav__nav-item--muted]="!!item.muted"
       [class.lc-sidenav__nav-item--hint]="!!item.hint"
-      [attr.aria-busy]="item.busy ? 'true' : null"
+      [attr.aria-busy]="item.loading ? 'true' : null"
       [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
       [attr.tabindex]="itemTabIndex(item)"
       [lcTooltip]="rowTooltip(item, row)"
@@ -615,11 +614,11 @@
       (click)="handleItemClick(item)"
       [class.lc-sidenav__nav-item--active]="isItemActive(item)"
       [attr.aria-current]="isItemActive(item) ? 'page' : null"
-      [class.lc-sidenav__nav-item--busy]="!!item.busy"
+      [class.lc-sidenav__nav-item--busy]="!!item.loading"
       [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
       [class.lc-sidenav__nav-item--muted]="!!item.muted"
       [class.lc-sidenav__nav-item--hint]="!!item.hint"
-      [attr.aria-busy]="item.busy ? 'true' : null"
+      [attr.aria-busy]="item.loading ? 'true' : null"
       [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
       [attr.tabindex]="itemTabIndex(item)"
       [lcTooltip]="rowTooltip(item, row)"
@@ -678,7 +677,7 @@
      marked, or the plain label (one text node, as before); a cut label gets
      its full text as `title` (`labelTitle`). `level`: the template's. -->
 <ng-template #itemContent let-item let-optionalIcon="optionalIcon" let-level="level">
-  @if (item.busy) {
+  @if (item.loading) {
     <span class="lc-sidenav__nav-icon lc-sidenav__nav-spinner" aria-hidden="true"><lc-spinner size="xs" /></span>
   } @else if (item.iconUrl) {
     <img class="lc-sidenav__nav-icon lc-sidenav__nav-img" [src]="item.iconUrl" alt="" />
@@ -695,7 +694,7 @@
   @if (railAttention(item); as waiting) {
     <span class="lc-sidenav__rail-dot" aria-hidden="true"></span>&ngsp;<span class="lc-sidenav__sr-only">{{ badgeText(waiting) }}</span>
   }
-  @if (item.busy) {
+  @if (item.loading) {
     &ngsp;<span class="lc-sidenav__sr-only">{{ busyText(item) }}</span>
   }
 </ng-template>

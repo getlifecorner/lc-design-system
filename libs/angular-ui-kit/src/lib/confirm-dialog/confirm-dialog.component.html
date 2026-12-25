@@ -35,7 +35,7 @@
           [label]="req.prompt"
           [placeholder]="req.expected"
           (valueChange)="onInputChange($event)"
-          (enterPressed)="onConfirm()"
+          (enterPress)="onConfirm()"
         />
       </div>
     }
@@ -46,7 +46,7 @@
       #cancelButton
       variant="ghost"
       hitArea="touch"
-      [size]="buttonSize()"
+      [size]="actionSize()"
       (clicked)="onCancel()"
     >
       {{ cancelLabel() }}
@@ -56,7 +56,7 @@
       variant="primary"
       [tone]="tone()"
       hitArea="touch"
-      [size]="buttonSize()"
+      [size]="actionSize()"
       [disabled]="!confirmAllowed()"
       [loading]="confirmLoading()"
       (clicked)="onConfirm()"

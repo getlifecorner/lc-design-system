@@ -3,8 +3,8 @@
     {{ legend() }}@if (required() && requiredIndicator()) {<span class="lc-checkbox-group__required" aria-hidden="true">*</span>&ngsp;<span class="lc-checkbox-group__required-text">{{ requiredAriaLabel() }}</span>}
   </legend>
 
-  @if (helpText()) {
-    <p [id]="helpId" class="lc-checkbox-group__help">{{ helpText() }}</p>
+  @if (helperText()) {
+    <p [id]="helpId" class="lc-checkbox-group__help">{{ helperText() }}</p>
   }
 
   <div

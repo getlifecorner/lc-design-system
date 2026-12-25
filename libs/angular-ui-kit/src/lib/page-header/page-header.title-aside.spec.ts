@@ -10,7 +10,7 @@ import { computedName } from '../../testing/axe-jsdom';
   imports: [PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-page-header title="Rechnungsübersicht" [level]="level()" overline="Arbeitsbereich">
+    <lc-page-header title="Rechnungsübersicht" [headingLevel]="level()" overline="Arbeitsbereich">
       <span slot="title-aside" class="chip">Entwurf</span>
       <span slot="title-aside" role="status">Geändert</span>
       <span slot="title-suffix" class="suffix">Beta</span>

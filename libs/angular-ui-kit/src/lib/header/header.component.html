@@ -32,18 +32,18 @@
   <!-- Logo (clickable, navigates to home) -->
   <div class="lc-header__brand">
     @if (showLogo()) {
-      @if (!homeLink()) {
+      @if (!brandLink()) {
         <!-- Since 3.45: a brand that is not a link, named by the logo's alt. -->
         <span class="lc-header__logo">
           <ng-container [ngTemplateOutlet]="brandLogo" />
         </span>
-      } @else if (homeHref()) {
+      } @else if (brandHref()) {
         <!-- Plain link: works without the router and without JavaScript. -->
-        <a [href]="homeHref()" class="lc-header__logo" [attr.aria-label]="homeAriaLabel()">
+        <a [href]="brandHref()" class="lc-header__logo" [attr.aria-label]="brandAriaLabel()">
           <ng-container [ngTemplateOutlet]="brandLogo" />
         </a>
       } @else {
-        <a routerLink="/" class="lc-header__logo" [attr.aria-label]="homeAriaLabel()">
+        <a routerLink="/" class="lc-header__logo" [attr.aria-label]="brandAriaLabel()">
           <ng-container [ngTemplateOutlet]="brandLogo" />
         </a>
       }
@@ -137,7 +137,7 @@
       @defer (when userMenuWanted()) {
         <lc-menu
           [items]="menuItems()"
-          [isOpen]="isDropdownOpen() && menuReady()"
+          [open]="isDropdownOpen() && menuReady()"
           position="bottom-right"
           minWidth="min(220px, calc(100vw - 2rem))"
           maxWidth="min(18rem, calc(100vw - 2rem))"
@@ -315,7 +315,7 @@
     [variant]="logo() ? 'full' : 'emblem'"
     [size]="brandLogoSize()"
     [clickable]="false"
-    [colorMode]="theme() === 'dark' ? 'dark' : theme() === 'light' ? 'light' : 'auto'"
+    [theme]="theme() === 'dark' ? 'dark' : theme() === 'light' ? 'light' : 'auto'"
     [src]="logoSrc()"
     [emblemSrc]="logoEmblemSrc()"
     [darkSrc]="logoDarkSrc()"

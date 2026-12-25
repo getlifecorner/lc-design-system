@@ -169,9 +169,9 @@ describe('EmailInputComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should emit enterPressed event', () => {
+    it('should emit enterPress event', () => {
       const spy = jest.fn();
-      component.enterPressed.subscribe(spy);
+      component.enterPress.subscribe(spy);
 
       component['onEnterPressed']();
       expect(spy).toHaveBeenCalled();

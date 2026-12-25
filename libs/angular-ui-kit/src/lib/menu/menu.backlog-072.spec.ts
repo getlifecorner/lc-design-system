@@ -63,7 +63,7 @@ const ELEMENT_LISTS: Record<'bottom-left' | 'bottom-right' | 'top-left' | 'top-r
     <button type="button" class="anchor">Anker</button>
     <lc-menu
       [items]="items()"
-      [isOpen]="isOpen()"
+      [open]="isOpen()"
       [inline]="inline()"
       [anchor]="anchor()"
       [position]="position()"

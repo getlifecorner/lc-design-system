@@ -35,7 +35,7 @@
   </div>
 </lc-app-page>
 
-<lc-drawer [open]="open()" [heading]="lang.text(visit().title)" [closeAriaLabel]="t().close" (closed)="open.set(false)">
+<lc-drawer [open]="open()" [title]="lang.text(visit().title)" [closeAriaLabel]="t().close" (closed)="open.set(false)">
   <lc-list [items]="about()" [showDividers]="true" />
   <div class="demo-actions">
     <a lcButton variant="outline" [routerLink]="['/projects', visit().project]">{{ t().toProject }}</a>
@@ -54,7 +54,7 @@
 <lc-modal [open]="dialog()" size="sm" placement="auto" ariaLabelledBy="new-visit" initialFocus="input" [closeAriaLabel]="t().cancel" (openChange)="dialog.set($event)">
   <h2 slot="header" id="new-visit" class="demo-dialog-title">{{ t().new }}</h2>
   <div slot="body" class="demo-form">
-    <lc-input [label]="t().nameLabel" [required]="true" [error]="nameError()" [(value)]="name" (enterPressed)="create()" />
+    <lc-input [label]="t().nameLabel" [required]="true" [error]="nameError()" [(value)]="name" (enterPress)="create()" />
     <lc-select [label]="t().project" [options]="projectOptions()" [clearable]="false" [(value)]="$any(inProject)" />
     <lc-select [label]="t().person" [options]="personOptions()" [clearable]="false" [(value)]="$any(person)" />
     <lc-datepicker

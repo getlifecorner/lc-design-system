@@ -23,8 +23,8 @@ import { audit, computedName, violations } from '../../testing/axe-jsdom';
   template: `
     <lc-header
       [showUserMenu]="false"
-      homeHref="/de/"
-      homeAriaLabel="LifeCorner – Startseite"
+      brandHref="/de/"
+      brandAriaLabel="LifeCorner – Startseite"
       navAriaLabel="Hauptnavigation"
       [navItems]="navItems()"
       size="sm"

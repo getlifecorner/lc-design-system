@@ -80,7 +80,7 @@
   </div>
 
   <!-- Helper Text / Error Message / Character Count -->
-  @if (shownError() || helperText() || (showCharCount() && maxLength())) {
+  @if (shownError() || helperText() || (showCharacterCount() && maxLength())) {
     <div class="input-footer">
       <!-- Error Message -->
       @if (shownError()) {
@@ -97,7 +97,7 @@
       }
 
       <!-- Character Count: always visible; spoken only near the limit (live region below) -->
-      @if (showCharCount() && maxLength()) {
+      @if (showCharacterCount() && maxLength()) {
         <p class="char-count">
           {{ charCount }} / {{ maxLength() }}
         </p>
@@ -105,7 +105,7 @@
     </div>
   }
 
-  @if (showCharCount() && maxLength()) {
+  @if (showCharacterCount() && maxLength()) {
     <span class="input-char-count-live" aria-live="polite">{{ charCountAnnouncement() }}</span>
   }
 </div>

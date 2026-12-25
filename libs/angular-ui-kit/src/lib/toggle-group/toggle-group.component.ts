@@ -43,7 +43,7 @@ export interface ToggleOption {
  * ```html
  * <lc-toggle-group
  *   [options]="[{value:'1D',label:'1D'},{value:'1W',label:'1W'}]"
- *   [(selected)]="interval"
+ *   [(value)]="interval"
  * />
  * ```
  */
@@ -64,7 +64,7 @@ export class ToggleGroupComponent {
    * Value of the selected option (two-way bindable); empty selects nothing.
    * @default ''
    */
-  selected = model<string>('');
+  value = model<string>('');
 
     /**
    * Height and text size of the options.
@@ -103,7 +103,7 @@ export class ToggleGroupComponent {
    */
   readonly focusableValue = computed(() => {
     const options = this.options();
-    const selected = options.find((o) => o.value === this.selected() && !o.disabled);
+    const selected = options.find((o) => o.value === this.value() && !o.disabled);
     return (selected ?? options.find((o) => !o.disabled))?.value ?? null;
   });
 
@@ -112,13 +112,13 @@ export class ToggleGroupComponent {
   /** Select an option */
   select(option: ToggleOption): void {
     if (option.disabled) return;
-    this.selected.set(option.value);
+    this.value.set(option.value);
     this.selectionChange.emit(option.value);
   }
 
   /** Check if an option is active */
   isActive(option: ToggleOption): boolean {
-    return this.selected() === option.value;
+    return this.value() === option.value;
   }
 
   /** tabindex for an option button (roving tabindex) */

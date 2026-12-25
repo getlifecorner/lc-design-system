@@ -9,13 +9,13 @@ import { MenuComponent, type MenuAnchor, type MenuItem } from './menu.component'
 
 /**
  * Request 071(3.50, 84; backlog 068-n3): `MenuItem`
- * `current`, `busy` (+ `busyLabel`), `badgeVariant`, `attrs`; sections
+ * `current`, `loading` (+ `loadingLabel`), `badgeTone`, `attrs`; sections
  * nested to any depth (AC-9); Enter and Space are consumed and activate once
  * (AC-13); `returnFocusTo` (AC-23); the `--lc-menu-max-height` hook (AC-11).
  */
 const ITEMS: MenuItem[] = [
   { id: 'profil', label: 'Profil', current: true, attrs: { id: 'menu-profil', 'data-test': 'profil', onclick: 'alert(1)', class: 'x', style: 'color:red', 'aria-label': 'X', 'Data-X': 'y', href: '#' } },
-  { id: 'zaehler', label: 'Zähler', busy: true, metadata: { badge: '4' } },
+  { id: 'zaehler', label: 'Zähler', loading: true, metadata: { badge: '4' } },
   { id: 'pruefungen', label: 'Prüfungen', badgeTone: 'warning', metadata: { badge: '12' } },
   { id: 'plain', label: 'Ohne Variante', metadata: { badge: '3' } },
   {
@@ -40,10 +40,10 @@ const ITEMS: MenuItem[] = [
       <button type="button" class="opener">Öffnen</button>
       <lc-menu
         [items]="items()"
-        [isOpen]="isOpen()"
+        [open]="isOpen()"
         [anchor]="anchor()"
         [returnFocusTo]="returnTo()"
-        [busyLabel]="busyLabel()"
+        [loadingLabel]="loadingLabel()"
         [maxHeight]="maxHeight()"
         [size]="size()"
         (itemClick)="clicked.push($event.id)"
@@ -59,7 +59,7 @@ class HostComponent {
   readonly isOpen = signal(false);
   readonly anchor = signal<MenuAnchor | null>({ x: 40, y: 40 });
   readonly returnTo = signal<HTMLElement | null>(null);
-  readonly busyLabel = signal('Wird geladen');
+  readonly loadingLabel = signal('Wird geladen');
   readonly maxHeight = signal('');
   readonly size = signal<'sm' | 'md' | 'lg'>('md');
   readonly clicked: string[] = [];
@@ -116,7 +116,7 @@ describe('lc-menu items and keys (3.50)', () => {
       expect(item('Zuletzt').hasAttribute('aria-current')).toBe(false);
     });
 
-    it('busy: aria-busy and aria-disabled, a spinner in the badge’s place, busyLabel after the label', async () => {
+    it('busy: aria-busy and aria-disabled, a spinner in the badge’s place, loadingLabel after the label', async () => {
       await open();
       const busy = item('Zähler');
       expect(busy.getAttribute('aria-busy')).toBe('true');
@@ -142,9 +142,9 @@ describe('lc-menu items and keys (3.50)', () => {
       expect(document.activeElement).toBe(item('Zähler'));
     });
 
-    it('busyLabel defaults to "Loading"', () => {
+    it('loadingLabel is one text for the busy row and for a loading item, "Loading…" by default', () => {
       const plain = TestBed.createComponent(MenuComponent);
-      expect(plain.componentInstance.busyLabel()).toBe('Loading');
+      expect(plain.componentInstance.loadingLabel()).toBe('Loading…');
     });
   });
 

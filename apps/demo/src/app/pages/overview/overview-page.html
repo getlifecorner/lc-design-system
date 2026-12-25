@@ -9,7 +9,7 @@
       <li>
         <lc-card variant="outlined" [route]="['/projects', p.slug]" [ariaLabel]="p.label">
           <div class="project">
-            <p class="share"><lc-icon-tile [name]="p.icon" [accent]="p.accent" size="sm" /><b>{{ p.share }}</b></p>
+            <p class="share"><lc-icon-tile [icon]="p.icon" [accent]="p.accent" size="sm" /><b>{{ p.share }}</b></p>
             <p class="name">{{ p.name }}</p>
             <p class="state"><lc-status-dot size="sm" [tone]="p.tone" />{{ p.status }}</p>
             <p class="due">{{ p.due }}</p>
@@ -35,7 +35,7 @@
       <span card-header-action class="demo-muted demo-small"><b class="open">{{ openTasks.length }}</b> {{ taskCount() }}</span>
       <lc-stacked-bar-chart variant="band" [height]="20" legendAlign="start" [ariaLabel]="o().tasksByStatus" [showValues]="true" [categories]="statusBar().categories" [legends]="statusBar().legends" />
       <h3 class="demo-sub" id="open-per-project">{{ o().openPerProject }}</h3>
-      <lc-bar-list class="bars" ariaLabelledby="open-per-project" [items]="perProject()" [valueAriaLabel]="taskName()" />
+      <lc-bar-list class="bars" ariaLabelledBy="open-per-project" [items]="perProject()" [valueAriaLabel]="taskName()" />
     </lc-card>
 
     <lc-card class="demo-span-5" variant="outlined" [title]="o().activity" [headingLevel]="2">

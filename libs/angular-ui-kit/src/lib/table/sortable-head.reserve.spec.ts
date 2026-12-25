@@ -20,7 +20,7 @@ import type { TableColumnAlign, TableSortDirection } from './table.component';
     <table>
       <thead>
         <tr>
-          <th lcSortableHead="name" scope="col" [sortDirection]="direction()" [busy]="busy()" [align]="align()">Name</th>
+          <th lcSortableHead="name" scope="col" [sortDirection]="direction()" [loading]="busy()" [align]="align()">Name</th>
         </tr>
       </thead>
     </table>

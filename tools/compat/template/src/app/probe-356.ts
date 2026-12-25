@@ -15,8 +15,8 @@ import { HeaderComponent, type HeaderNavItem } from '@lifecorner/angular-ui-kit/
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" id="compat-header-356" style="--lc-header-nav-link-padding-x: var(--lc-space-2)">
-      <lc-header size="sm" logoSize="xs" [sticky]="false" [showUserMenu]="false" homeHref="/de/"
-                 homeAriaLabel="LifeCorner – Startseite" navAriaLabel="Abschnitte" [navItems]="nav">
+      <lc-header size="sm" logoSize="xs" [sticky]="false" [showUserMenu]="false" brandHref="/de/"
+                 brandAriaLabel="LifeCorner – Startseite" navAriaLabel="Abschnitte" [navItems]="nav">
         <a slot="end" lcButton variant="ghost" size="lg" href="/en/" hreflang="en" lang="en"
            shortLabel="EN" aria-label="Open this page in English, EN">English</a>
         <a slot="end" lcButton variant="primary" size="lg" href="/de/#warteliste" shortLabel="Warteliste">Auf die Warteliste</a>

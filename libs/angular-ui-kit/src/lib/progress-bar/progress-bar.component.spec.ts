@@ -12,7 +12,7 @@ import { ProgressBarComponent, ProgressBarTone, ProgressBarSize } from './progre
       [value]="value"
       [tone]="color"
       [size]="size"
-      [showLabel]="showLabel"
+      [showValue]="showValue"
       [indeterminate]="indeterminate"
       [ariaLabel]="ariaLabel"
     ></lc-progress-bar>
@@ -22,7 +22,7 @@ class TestHostComponent {
   value = 50;
   color: ProgressBarTone = 'primary';
   size: ProgressBarSize = 'md';
-  showLabel = false;
+  showValue = false;
   indeterminate = false;
   ariaLabel = 'Progress';
 }
@@ -66,8 +66,8 @@ describe('ProgressBarComponent', () => {
       expect(fill.style.width).toBe('100%');
     });
 
-    it('should show label when showLabel is true', () => {
-      host.showLabel = true;
+    it('should show label when showValue is true', () => {
+      host.showValue = true;
       host.value = 42;
       fixture.detectChanges();
       const label = fixture.debugElement.query(By.css('.progress-bar__label'));

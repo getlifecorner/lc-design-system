@@ -43,9 +43,9 @@ type Story = StoryObj<BreadcrumbsComponent>;
 export const Default: Story = {
   args: {
     items: [
-      { label: 'Home', url: '/' },
-      { label: 'Products', url: '/products' },
-      { label: 'Shoes', url: '/products/shoes' },
+      { label: 'Home', href: '/' },
+      { label: 'Products', href: '/products' },
+      { label: 'Shoes', href: '/products/shoes' },
       { label: 'Running' },
     ],
     size: 'md',
@@ -57,7 +57,7 @@ export const TwoLevels: Story = {
   name: 'Two Levels',
   args: {
     items: [
-      { label: 'Dashboard', url: '/' },
+      { label: 'Dashboard', href: '/' },
       { label: 'Settings' },
     ],
     size: 'md',
@@ -69,11 +69,11 @@ export const DeepHierarchy: Story = {
   name: 'Deep Hierarchy',
   args: {
     items: [
-      { label: 'Home', url: '/' },
-      { label: 'Organization', url: '/org' },
-      { label: 'Teams', url: '/org/teams' },
-      { label: 'Engineering', url: '/org/teams/engineering' },
-      { label: 'Frontend', url: '/org/teams/engineering/frontend' },
+      { label: 'Home', href: '/' },
+      { label: 'Organization', href: '/org' },
+      { label: 'Teams', href: '/org/teams' },
+      { label: 'Engineering', href: '/org/teams/engineering' },
+      { label: 'Frontend', href: '/org/teams/engineering/frontend' },
       { label: 'Members' },
     ],
     size: 'md',
@@ -85,8 +85,8 @@ export const ChevronSeparator: Story = {
   name: 'Chevron Separator',
   args: {
     items: [
-      { label: 'Home', url: '/' },
-      { label: 'Projects', url: '/projects' },
+      { label: 'Home', href: '/' },
+      { label: 'Projects', href: '/projects' },
       { label: 'Farnholm' },
     ],
     size: 'md',
@@ -98,8 +98,8 @@ export const ArrowSeparator: Story = {
   name: 'Arrow Separator',
   args: {
     items: [
-      { label: 'Account', url: '/account' },
-      { label: 'Billing', url: '/account/billing' },
+      { label: 'Account', href: '/account' },
+      { label: 'Billing', href: '/account/billing' },
       { label: 'Invoices' },
     ],
     size: 'md',
@@ -127,8 +127,8 @@ export const Sizes: Story = {
       </div>`,
     props: {
       items: [
-        { label: 'Home', url: '/' },
-        { label: 'Documents', url: '/docs' },
+        { label: 'Home', href: '/' },
+        { label: 'Documents', href: '/docs' },
         { label: 'Report Q4.pdf' },
       ],
     },
@@ -149,9 +149,9 @@ export const InPageHeader: Story = {
       </div>`,
     props: {
       items: [
-        { label: 'Home', url: '/' },
-        { label: 'Projects', url: '/projects' },
-        { label: 'Farnholm', url: '/projects/lc' },
+        { label: 'Home', href: '/' },
+        { label: 'Projects', href: '/projects' },
+        { label: 'Farnholm', href: '/projects/lc' },
         { label: 'Settings' },
       ],
     },

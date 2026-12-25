@@ -31,10 +31,10 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
  * ```html
  * <div shell-nav>
  *   @defer (on viewport) {
- *     <lc-sidenav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+ *     <lc-sidenav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
  *                 variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" [activeRoute]="url()" />
  *   } @placeholder {
- *     <lc-sidenav-placeholder [isOpen]="true" width="100%" variant="transparent" [items]="nav" [activeRoute]="url()" />
+ *     <lc-sidenav-placeholder [open]="true" width="100%" variant="transparent" [items]="nav" [activeRoute]="url()" />
  *   }
  * </div>
  * ```
@@ -61,7 +61,7 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'lc-sidenav-container lc-sidenav-container--docked',
-    '[class.lc-sidenav-container--open]': 'isOpen()',
+    '[class.lc-sidenav-container--open]': 'open()',
     // The theme's values sit on the host, as on lc-sidenav; `auto` takes the frame's roles.
     // Like lc-sidenav: a transparent rail keeps the inks of what is behind it.
     '[class.lc-frame]': "theme() === 'auto' && variant() !== 'transparent'",
@@ -100,7 +100,7 @@ export class SidenavPlaceholderComponent {
    * Whether the docked rail is open; a closed one is 0 px wide, as on `lc-sidenav`.
    * @default false
    */
-  readonly isOpen = input(false);
+  readonly open = input(false);
 
   /**
    * Width of the rail, as on `lc-sidenav`.
@@ -161,7 +161,7 @@ export class SidenavPlaceholderComponent {
   /** The rail's classes, in `lc-sidenav`'s order, always docked. @internal */
   protected readonly railClasses = computed(() => {
     const classes = ['lc-sidenav', `lc-sidenav--${this.position()}`, 'lc-sidenav--docked'];
-    if (this.isOpen()) classes.push('lc-sidenav--open');
+    if (this.open()) classes.push('lc-sidenav--open');
     if (this.collapsed()) classes.push('lc-sidenav--collapsed');
     if (this.theme() !== 'auto') classes.push(`lc-sidenav--${this.theme()}`);
     if (this.variant() === 'transparent') classes.push('lc-sidenav--transparent');

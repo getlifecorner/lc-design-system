@@ -24,7 +24,7 @@ class SlotsHostComponent {}
   imports: [PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-page-header title="Reports" [level]="level()">
+    <lc-page-header title="Reports" [headingLevel]="level()">
       <span slot="title-suffix" class="suffix">beta</span>
     </lc-page-header>
   `,
@@ -77,11 +77,11 @@ describe('PageHeaderComponent', () => {
     });
 
     it('renders title at requested level', () => {
-      fixture.componentRef.setInput('level', 2);
+      fixture.componentRef.setInput('headingLevel', 2);
       fixture.detectChanges();
       expect(rootEl.querySelector('h2.lc-page-header__title')?.textContent).toContain('Reports');
 
-      fixture.componentRef.setInput('level', 3);
+      fixture.componentRef.setInput('headingLevel', 3);
       fixture.detectChanges();
       expect(rootEl.querySelector('h3.lc-page-header__title')?.textContent).toContain('Reports');
     });
@@ -193,7 +193,7 @@ describe('PageHeaderComponent', () => {
     it.each<1 | 2 | 3>([1, 2, 3])(
       'renders the overline right after the h%s in the DOM, so the heading is read first',
       (level) => {
-        fixture.componentRef.setInput('level', level);
+        fixture.componentRef.setInput('headingLevel', level);
         fixture.componentRef.setInput('overline', 'Montag, 12. Oktober');
         fixture.detectChanges();
         const heading = rootEl.querySelector(`h${level}.lc-page-header__title`);

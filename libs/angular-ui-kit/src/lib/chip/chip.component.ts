@@ -19,7 +19,7 @@ export type ChipSize = 'sm' | 'md' | 'lg';
  * - `tone` says what it means, `variant` is its form (soft, emphasis, quiet)
  * - Multiple size options (sm, md, lg)
  * - Optional leading icon
- * - Removable with a labelled close button and `remove` event
+ * - Removable with a labelled close button and `removed` event
  * - Clickable variant that renders as a button and emits `chipClick`;
  *   clickable + removable renders two sibling buttons (activate / remove) so
  *   no interactive control is ever nested in another
@@ -32,7 +32,7 @@ export type ChipSize = 'sm' | 'md' | 'lg';
  *
  * @example
  * ```html
- * <lc-chip tone="primary" [removable]="true" (remove)="onRemove()">
+ * <lc-chip tone="primary" [removable]="true" (removed)="onRemove()">
  *   Tag Name
  * </lc-chip>
  *
@@ -115,7 +115,7 @@ export class ChipComponent {
   wrap = input(false, { transform: booleanAttribute });
 
   /** Emitted when the chip is removed */
-  readonly remove = output<void>();
+  readonly removed = output<void>();
 
   /** Emitted when a clickable chip is activated (click, Enter or Space). */
   readonly chipClick = output<void>();
@@ -165,7 +165,7 @@ export class ChipComponent {
     event.stopPropagation();
 
     if (!this.disabled()) {
-      this.remove.emit();
+      this.removed.emit();
     }
   }
 }

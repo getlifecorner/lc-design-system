@@ -11,7 +11,7 @@ import { audit, computedName, violations } from '../../testing/axe-jsdom';
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div lang="de">
-      <lc-radio-group legend="Sprache" [error]="error()" [required]="required()" requiredAriaLabel="Pflichtfeld" helpText="Gilt für alle Geräte.">
+      <lc-radio-group legend="Sprache" [error]="error()" [required]="required()" requiredAriaLabel="Pflichtfeld" helperText="Gilt für alle Geräte.">
         <lc-radio value="de" label="Deutsch" />
         <lc-radio value="en" label="Englisch" />
       </lc-radio-group>

@@ -159,7 +159,7 @@ describe('ConfirmDialogComponent', () => {
     });
 
     it('renders the buttons in the requested size', () => {
-      fixture.componentRef.setInput('buttonSize', 'lg');
+      fixture.componentRef.setInput('actionSize', 'lg');
       fixture.detectChanges();
       const buttons = dialog().querySelectorAll('.lc-confirm__footer .btn');
       expect(buttons.length).toBe(2);

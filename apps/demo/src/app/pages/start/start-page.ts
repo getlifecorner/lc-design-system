@@ -24,7 +24,7 @@ import { RatingComponent } from '@lifecorner/angular-ui-kit/rating';
 import { SectionComponent } from '@lifecorner/angular-ui-kit/section';
 import { SpacerComponent } from '@lifecorner/angular-ui-kit/spacer';
 import { StackComponent } from '@lifecorner/angular-ui-kit/stack';
-import { StepsComponent, type StepsItem } from '@lifecorner/angular-ui-kit/steps';
+import { StepsComponent, type StepsStep } from '@lifecorner/angular-ui-kit/steps';
 import { TypographyComponent } from '@lifecorner/angular-ui-kit/typography';
 import { areaAndHours } from '../../data/report';
 import { company, customerById, people, personByName, projectOf, projects, rating, services, tasks } from '../../data/sample';
@@ -84,7 +84,7 @@ export class StartPage {
     tasks.filter((task) => task.project === this.project.slug).slice(0, 3).map((task) => ({ id: task.id, avatar: personByName(task.assignee).initials, avatarColor: personByName(task.assignee).color, label: this.lang.text(task.title), subtitle: task.assignee })),
   );
 
-  protected readonly steps = computed((): StepsItem[] => {
+  protected readonly steps = computed((): StepsStep[] => {
     const t = this.t();
     return [
       { label: t.step1, description: t.step1Text },

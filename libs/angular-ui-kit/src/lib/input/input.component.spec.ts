@@ -114,9 +114,9 @@ describe('InputComponent', () => {
       expect(component.maxLength()).toBe(100);
     });
 
-    it('should accept showCharCount', () => {
-      fixture.componentRef.setInput('showCharCount', true);
-      expect(component.showCharCount()).toBe(true);
+    it('should accept showCharacterCount', () => {
+      fixture.componentRef.setInput('showCharacterCount', true);
+      expect(component.showCharacterCount()).toBe(true);
     });
 
     it('should accept iconBefore', () => {
@@ -168,8 +168,8 @@ describe('InputComponent', () => {
       input.dispatchEvent(new FocusEvent('blur'));
     });
 
-    it('should emit enterPressed when Enter key is pressed', (done) => {
-      component.enterPressed.subscribe(() => {
+    it('should emit enterPress when Enter key is pressed', (done) => {
+      component.enterPress.subscribe(() => {
         expect(true).toBe(true);
         done();
       });
@@ -282,9 +282,9 @@ describe('InputComponent', () => {
       expect(input.getAttribute('maxlength')).toBe('10');
     });
 
-    it('should display character count when showCharCount is true', () => {
+    it('should display character count when showCharacterCount is true', () => {
       fixture.componentRef.setInput('maxLength', 100);
-      fixture.componentRef.setInput('showCharCount', true);
+      fixture.componentRef.setInput('showCharacterCount', true);
       component.value.set('test');
       fixture.detectChanges();
 
@@ -458,7 +458,7 @@ describe('InputComponent 3.3 (input purpose and state)', () => {
 
     beforeEach(() => {
       fixture.componentRef.setInput('maxLength', 80);
-      fixture.componentRef.setInput('showCharCount', true);
+      fixture.componentRef.setInput('showCharacterCount', true);
       fixture.detectChanges();
     });
 
@@ -485,8 +485,8 @@ describe('InputComponent 3.3 (input purpose and state)', () => {
     });
 
     it('takes a translated label and its own threshold', () => {
-      fixture.componentRef.setInput('charCountRemainingLabel', 'Noch {remaining} Zeichen');
-      fixture.componentRef.setInput('charCountAnnounceThreshold', 20);
+      fixture.componentRef.setInput('characterCountRemainingLabel', 'Noch {remaining} Zeichen');
+      fixture.componentRef.setInput('characterCountAnnounceThreshold', 20);
       component.value.set('x'.repeat(60));
       fixture.detectChanges();
       expect(live().textContent?.trim()).toBe('Noch 20 Zeichen');

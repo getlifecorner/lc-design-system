@@ -22,7 +22,7 @@ const meta: Meta<LogoComponent> = {
     },
     alt: { description: 'Alt text. Defaults to "LifeCorner"; set your brand name when you pass your own sources.' },
     clickable: { description: 'Adds hover effect and cursor pointer (for use as a link)' },
-    colorMode: {
+    theme: {
       control: 'select',
       options: ['auto', 'light', 'dark'],
       description:
@@ -75,7 +75,7 @@ The LifeCorner logo: the **emblem** (a head, two eyes, four arms ending in conne
 
 \`lifecorner-emblem-mono.svg\` (one colour) ships for print and one-colour uses.
 
-**Theme:** with \`colorMode="auto"\` both drawings are in the DOM and the root theme picks one, with the selectors of the theme stylesheets: dark under \`:root.dark\`, a root without a theme class, and \`:root.system\` while the OS is dark; light under \`:root.light\` and \`:root.system\` while the OS is light. No script, right on the first paint.
+**Theme:** with \`theme="auto"\` both drawings are in the DOM and the root theme picks one, with the selectors of the theme stylesheets: dark under \`:root.dark\`, a root without a theme class, and \`:root.system\` while the OS is dark; light under \`:root.light\` and \`:root.system\` while the OS is light. No script, right on the first paint.
 
 **Intrinsic size** (since 3.11.2): every \`<img>\` carries the \`width\` and \`height\` of the file it shows, so the browser reserves the logo's box before the file loads. CSS still sets the rendered height (\`size\`) with \`width: auto\`, so the loaded logo is the same size as before.
 
@@ -126,19 +126,19 @@ export const LightAndDark: Story = {
     template: `
       <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
         <div style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: 12px;">
-          <lc-logo variant="full" size="md" colorMode="light"></lc-logo>
+          <lc-logo variant="full" size="md" theme="light"></lc-logo>
           <div style="display: flex; align-items: center; gap: 16px;">
-            <lc-logo variant="emblem" size="lg" colorMode="light"></lc-logo>
-            <lc-logo variant="emblem" size="sm" colorMode="light"></lc-logo>
-            <lc-logo variant="emblem" size="xs" colorMode="light"></lc-logo>
+            <lc-logo variant="emblem" size="lg" theme="light"></lc-logo>
+            <lc-logo variant="emblem" size="sm" theme="light"></lc-logo>
+            <lc-logo variant="emblem" size="xs" theme="light"></lc-logo>
           </div>
         </div>
         <div style="display: flex; flex-direction: column; gap: 20px; padding: 24px; background: var(--lc-ground-0); border-radius: var(--lc-radius-card);">
-          <lc-logo variant="full" size="md" colorMode="dark"></lc-logo>
+          <lc-logo variant="full" size="md" theme="dark"></lc-logo>
           <div style="display: flex; align-items: center; gap: 16px;">
-            <lc-logo variant="emblem" size="lg" colorMode="dark"></lc-logo>
-            <lc-logo variant="emblem" size="sm" colorMode="dark"></lc-logo>
-            <lc-logo variant="emblem" size="xs" colorMode="dark"></lc-logo>
+            <lc-logo variant="emblem" size="lg" theme="dark"></lc-logo>
+            <lc-logo variant="emblem" size="sm" theme="dark"></lc-logo>
+            <lc-logo variant="emblem" size="xs" theme="dark"></lc-logo>
           </div>
         </div>
       </div>`,
@@ -146,7 +146,7 @@ export const LightAndDark: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Each drawing pinned with `colorMode`. With the default `auto` the logo follows the app theme on its own.',
+        story: 'Each drawing pinned with `theme`. With the default `auto` the logo follows the app theme on its own.',
       },
     },
   },
@@ -235,8 +235,8 @@ export const OnDarkBackground: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 24px; background: var(--lc-ground-0); border-radius: var(--lc-radius-control);">
-        <lc-logo variant="full" size="md" colorMode="dark"></lc-logo>
-        <lc-logo variant="emblem" size="md" colorMode="dark"></lc-logo>
+        <lc-logo variant="full" size="md" theme="dark"></lc-logo>
+        <lc-logo variant="emblem" size="md" theme="dark"></lc-logo>
       </div>`,
   }),
 };
@@ -274,7 +274,7 @@ export const CustomBrand: Story = {
 \`darkSrc\` / \`darkEmblemSrc\` are optional. When provided, the logo
 swaps with the **app theme** (\`:root.dark\`, the dark-first default, or
 \`:root.system\` while the OS is dark), pure CSS, no JavaScript needed.
-\`colorMode="light|dark"\` pins one source.
+\`theme="light|dark"\` pins one source.
 `,
       },
     },

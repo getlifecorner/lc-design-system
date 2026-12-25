@@ -28,7 +28,7 @@ export interface MonthGridMonth {
 export type MonthGridStateLabels = Record<Exclude<MonthGridState, 'neutral'>, string>;
 
 /** Emitted by `monthClick`: the month (1 = January … 12 = December), the year and the month's state. */
-export interface MonthGridClick {
+export interface MonthGridClickEvent {
   month: number;
   year: number;
   state: MonthGridState;
@@ -125,7 +125,7 @@ export class MonthGridComponent {
    * Show the legend of the three marks under the grid.
    * @default true
    */
-  readonly legend = input<boolean>(true);
+  readonly showLegend = input<boolean>(true);
 
   /**
    * The day whose month has the ring (since 4.0, like `today` of `lc-calendar`).
@@ -135,7 +135,7 @@ export class MonthGridComponent {
   readonly today = input<Date | undefined>(undefined);
 
   /** A month was clicked (pointer, Enter or Space): its number (1–12), the year and its state. */
-  readonly monthClick = output<MonthGridClick>();
+  readonly monthClick = output<MonthGridClickEvent>();
 
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('cell');
 

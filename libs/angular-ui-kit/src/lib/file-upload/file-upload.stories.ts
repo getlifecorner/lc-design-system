@@ -29,22 +29,22 @@ Drag & drop file upload component.
 - One control: Tab reaches the zone (one tab stop); Enter or Space opens the file picker, so does a click anywhere in the zone, or drop files on it. The native file input sits hidden beside the zone, not inside it (since 3.25.2).
 - Sizes as the language of the page writes them ("20,0 MB" in German); \`locale\` sets another one
 
-**Checks and \`fileRejected\` (since 3.24):** each picked or dropped file is checked for its
+**Checks and \`fileReject\` (since 3.24):** each picked or dropped file is checked for its
 type first (\`accept\`: extensions such as \`.csv\`, MIME types such as \`text/csv\`,
 wildcards such as \`image/*\`; case-insensitive), then for its size (\`maxSizeBytes\`).
-A file that fails emits one \`fileRejected\` with \`{ file, reason, code }\`, before
-\`filesSelected\`: \`code\` is \`'type'\` or \`'size'\`, \`reason\` a fixed English text
+A file that fails emits one \`fileReject\` with \`{ file, reason, code }\`, before
+\`filesSelect\`: \`code\` is \`'type'\` or \`'size'\`, \`reason\` a fixed English text
 ("File type not accepted", "File too large"). The kit shows no rejection message:
 show your own, translated from \`code\`.
 
 **One file (\`multiple=false\`):** a new pick or drop replaces the selection with its
 first accepted file. If all its files are rejected (size or type), the selection is
-cleared and \`filesSelected\` emits \`[]\`.
+cleared and \`filesSelect\` emits \`[]\`.
 
 **One image (\`variant="image"\`, since 3.49):** a preview tile with the current image
 (\`imageSrc\`) on a ground to judge it on (\`imageBackground\`: \`surface\`, \`light\`, \`dark\`,
 \`checkered\`), a choose button („Replace image“ once there is one) and a remove button
-(\`imageRemoved\`). A picked or dropped file is checked as above and emitted as \`[file]\`; the app
+(\`imageRemove\`). A picked or dropped file is checked as above and emitted as \`[file]\`; the app
 shows it by setting \`imageSrc\`. A rejected file is shown under the field and announced. See
 *Image*, *Image Backgrounds*, *Image German*, *Image Rejected German*.
         `,
@@ -68,7 +68,7 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
       control: 'inline-radio',
       options: ['dropzone', 'image', 'picker'],
       description:
-        'Since 3.49: `image` shows one image field (preview tile, choose/replace, remove) instead of the drop zone and its list. A file is checked as in the drop zone and emitted as `[file]`; a rejected one is shown under the field and announced. Since 3.63: `picker` draws nothing but the hidden native input (no zone, hint, list, count or rejection list; no role, no tab stop; the host takes no room); your own button calls `open()` in its click handler. The checks are the zone\'s; each pick stands alone (`filesSelected` carries only that pick\'s accepted files, `maxFiles` counts within the pick), and each rejection carries its localized `message`.',
+        'Since 3.49: `image` shows one image field (preview tile, choose/replace, remove) instead of the drop zone and its list. A file is checked as in the drop zone and emitted as `[file]`; a rejected one is shown under the field and announced. Since 3.63: `picker` draws nothing but the hidden native input (no zone, hint, list, count or rejection list; no role, no tab stop; the host takes no room); your own button calls `open()` in its click handler. The checks are the zone\'s; each pick stands alone (`filesSelect` carries only that pick\'s accepted files, `maxFiles` counts within the pick), and each rejection carries its localized `message`.',
       table: { defaultValue: { summary: "'dropzone'" } },
     },
     imageSrc: {
@@ -123,8 +123,8 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
       description: 'Since 3.49: shown and announced for a file that is too large, followed by `maxSizeLabel` and the size. German: „Diese Datei ist zu groß.“',
       table: { defaultValue: { summary: "'This file is too large.'" } },
     },
-    imageRemoved: {
-      action: 'imageRemoved',
+    imageRemove: {
+      action: 'imageRemove',
       description: 'Since 3.49: the remove button was pressed; the app clears `imageSrc`. The focus moves to the choose button.',
       table: { defaultValue: { summary: '—' } },
     },
@@ -152,7 +152,7 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
     fileStates: {
       control: 'object',
       description:
-        'Since 3.61: per-file `{ file, state, progress?, message? }`, addressed by the `File` object from `filesSelected`. Each row names its state (`stateLabels`), shows a bar while uploading or reading with `progress`, and a retry button when failed; a count line and an overall bar stand above the list. A polite live region speaks state changes, never progress. Empty: the list as before',
+        'Since 3.61: per-file `{ file, state, progress?, message? }`, addressed by the `File` object from `filesSelect`. Each row names its state (`stateLabels`), shows a bar while uploading or reading with `progress`, and a retry button when failed; a count line and an overall bar stand above the list. A polite live region speaks state changes, never progress. Empty: the list as before',
       table: { defaultValue: { summary: '[]' } },
     },
     stateLabels: {
@@ -219,7 +219,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'No restrictions: every file is accepted. With `multiple=false` a second pick or drop replaces the first file. Listen to `filesSelected` for the current selection.',
+          'No restrictions: every file is accepted. With `multiple=false` a second pick or drop replaces the first file. Listen to `filesSelect` for the current selection.',
       },
     },
   },
@@ -278,7 +278,7 @@ export const SingleFile: Story = {
     docs: {
       description: {
         story:
-          'One file (`multiple=false`) of one kind (`accept="image/*"`). A new pick or drop replaces the selected file with its first accepted file. If all its files are rejected (size or type), the selection is cleared and `filesSelected` emits `[]`; `fileRejected` has fired before, once per file, with `code` `\'type\'` or `\'size\'`.',
+          'One file (`multiple=false`) of one kind (`accept="image/*"`). A new pick or drop replaces the selected file with its first accepted file. If all its files are rejected (size or type), the selection is cleared and `filesSelect` emits `[]`; `fileReject` has fired before, once per file, with `code` `\'type\'` or `\'size\'`.',
       },
     },
   },
@@ -312,7 +312,7 @@ export const TypeRejectedOnDrop: Story = {
     docs: {
       description: {
         story:
-          'Since 3.24: `accept=".csv"` is checked for dropped files too. The story drops `liste.xlsx`: `fileRejected` emits `{ file, reason: "File type not accepted", code: "type" }` and nothing is selected. The page shows its own message, chosen by `code`, in a `role="status"` line (rendered empty at load).',
+          'Since 3.24: `accept=".csv"` is checked for dropped files too. The story drops `liste.xlsx`: `fileReject` emits `{ file, reason: "File type not accepted", code: "type" }` and nothing is selected. The page shows its own message, chosen by `code`, in a `role="status"` line (rendered empty at load).',
       },
     },
   },
@@ -325,8 +325,8 @@ export const TypeRejectedOnDrop: Story = {
           [multiple]="false"
           [maxSizeBytes]="20971520"
           hint="Drop a CSV file here, or click to browse"
-          (filesSelected)="$event.length && status.set('')"
-          (fileRejected)="status.set($event.code === 'type' ? $event.file.name + ' is not a CSV file.' : $event.file.name + ' is larger than 20.0 MB.')"
+          (filesSelect)="$event.length && status.set('')"
+          (fileReject)="status.set($event.code === 'type' ? $event.file.name + ' is not a CSV file.' : $event.file.name + ' is larger than 20.0 MB.')"
         />
         <p role="status" style="margin: var(--lc-space-2) 0 0; font-size: 0.875rem; color: var(--lc-tone-danger);">{{ status() }}</p>
       </div>`,
@@ -342,7 +342,7 @@ export const SizeRejected: Story = {
     docs: {
       description: {
         story:
-          'The story drops `ist.csv` of 25 MB on a 20 MB limit: the type passes, the size does not, so `fileRejected` emits `code: "size"` (`reason` "File too large") and nothing is selected. Type is checked first, so a file failing both reports `code: "type"` once.',
+          'The story drops `ist.csv` of 25 MB on a 20 MB limit: the type passes, the size does not, so `fileReject` emits `code: "size"` (`reason` "File too large") and nothing is selected. Type is checked first, so a file failing both reports `code: "type"` once.',
       },
     },
   },
@@ -355,8 +355,8 @@ export const SizeRejected: Story = {
           [multiple]="false"
           [maxSizeBytes]="20971520"
           hint="Drop a CSV file here, or click to browse"
-          (filesSelected)="$event.length && status.set('')"
-          (fileRejected)="status.set($event.code === 'type' ? $event.file.name + ' is not a CSV file.' : $event.file.name + ' is larger than 20.0 MB.')"
+          (filesSelect)="$event.length && status.set('')"
+          (fileReject)="status.set($event.code === 'type' ? $event.file.name + ' is not a CSV file.' : $event.file.name + ' is larger than 20.0 MB.')"
         />
         <p role="status" style="margin: var(--lc-space-2) 0 0; font-size: 0.875rem; color: var(--lc-tone-danger);">{{ status() }}</p>
       </div>`,
@@ -389,8 +389,8 @@ export const GermanLocale: Story = {
           acceptedLabel="Erlaubt:"
           maxSizeLabel="Höchstens:"
           removeFileAriaLabel="Datei entfernen"
-          (filesSelected)="$event.length && status.set('')"
-          (fileRejected)="status.set($event.code === 'type' ? '„' + $event.file.name + '“ ist keine CSV-Datei.' : '„' + $event.file.name + '“ ist größer als 20,0 MB.')"
+          (filesSelect)="$event.length && status.set('')"
+          (fileReject)="status.set($event.code === 'type' ? '„' + $event.file.name + '“ ist keine CSV-Datei.' : '„' + $event.file.name + '“ ist größer als 20,0 MB.')"
         />
         <p role="status" style="margin: var(--lc-space-2) 0 0; font-size: 0.875rem; color: var(--lc-tone-danger);">{{ status() }}</p>
       </div>`,
@@ -492,8 +492,8 @@ export const Image: Story = {
           [maxSizeBytes]="maxSizeBytes"
           [disabled]="disabled"
           [locale]="locale"
-          (filesSelected)="imageSrc = urlOf($event)"
-          (imageRemoved)="imageSrc = ''"
+          (filesSelect)="imageSrc = urlOf($event)"
+          (imageRemove)="imageSrc = ''"
         />
       </div>`,
   }),
@@ -571,9 +571,9 @@ export const ImageGerman: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 32px; max-width: 480px;">
         <lc-file-upload variant="image" [imageSrc]="empty()" ${IMAGE_DE}
-          (filesSelected)="empty.set(urlOf($event))" (imageRemoved)="empty.set('')" />
+          (filesSelect)="empty.set(urlOf($event))" (imageRemove)="empty.set('')" />
         <lc-file-upload variant="image" [imageSrc]="filled()" imageAlt="Firmenlogo" ${IMAGE_DE}
-          (filesSelected)="filled.set(urlOf($event))" (imageRemoved)="filled.set('')" />
+          (filesSelect)="filled.set(urlOf($event))" (imageRemove)="filled.set('')" />
       </div>`,
   }),
 };
@@ -586,7 +586,7 @@ export const ImageRejectedGerman: Story = {
     docs: {
       description: {
         story:
-          'Since 3.49: the story drops `logo-gross.png` (200 KB, `image/png`) on the tile of an 85 KB field. `fileRejected` emits `code: "size"`, the image stays, `filesSelected` is not emitted, and „Diese Datei ist zu groß. Höchstens: 85,0 KB“ appears under the field in `--lc-tone-danger` (`role="alert"`, announced; cleared by an accepted file or remove; the same rejection again is announced again). Beside it a `disabled` field: both buttons disabled, drops ignored, the tile not dimmed so the image stays judgeable.',
+          'Since 3.49: the story drops `logo-gross.png` (200 KB, `image/png`) on the tile of an 85 KB field. `fileReject` emits `code: "size"`, the image stays, `filesSelect` is not emitted, and „Diese Datei ist zu groß. Höchstens: 85,0 KB“ appears under the field in `--lc-tone-danger` (`role="alert"`, announced; cleared by an accepted file or remove; the same rejection again is announced again). Beside it a `disabled` field: both buttons disabled, drops ignored, the tile not dimmed so the image stays judgeable.',
       },
     },
   },
@@ -595,7 +595,7 @@ export const ImageRejectedGerman: Story = {
     template: `
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 32px;">
         <lc-file-upload variant="image" [imageSrc]="filled()" imageAlt="Firmenlogo" ${IMAGE_DE}
-          (filesSelected)="filled.set(urlOf($event))" (imageRemoved)="filled.set('')" />
+          (filesSelect)="filled.set(urlOf($event))" (imageRemove)="filled.set('')" />
         <lc-file-upload variant="image" [imageSrc]="logo" imageAlt="Firmenlogo" [disabled]="true" ${IMAGE_DE} />
       </div>`,
   }),
@@ -710,10 +710,10 @@ const statementFiles = (): File[] => [
                         hint="Lieferscheine hierher ziehen oder klicken" acceptedLabel="Erlaubt:" maxSizeLabel="Höchstens:" removeFileAriaLabel="{name} entfernen"
                         fileCountLabel="{done} von {total} fertig" failedCountLabel="{failed} fehlgeschlagen"
                         retryFileAriaLabel="{name} erneut hochladen"
-                        (filesSelected)="onFiles($event)" (fileRetry)="retry($event)" />
+                        (filesSelect)="onFiles($event)" (fileRetry)="retry($event)" />
       } @else {
         <lc-file-upload accept=".pdf" [multiple]="true" [fileStates]="states()"
-                        (filesSelected)="onFiles($event)" (fileRetry)="retry($event)" />
+                        (filesSelect)="onFiles($event)" (fileRetry)="retry($event)" />
       }
       <div style="display: flex; flex-wrap: wrap; gap: 8px;">
         <lc-button variant="secondary" size="sm" (clicked)="advance()">{{ de() ? 'Weiter' : 'Advance' }}</lc-button>
@@ -865,7 +865,7 @@ export const OwnOpenButtonDe: Story = {
       <lc-button variant="primary" size="lg" (clicked)="upload.open()">Lieferscheine wählen</lc-button>
       <lc-file-upload #upload variant="picker" accept=".pdf" [multiple]="true" [maxFiles]="12" [maxSizeBytes]="5242880"
                       [rejectEmptyFiles]="true" [rejectionLabels]="labels"
-                      (filesSelected)="picked.set($event)" (fileRejected)="rejected.update((r) => [...r, $event])" />
+                      (filesSelect)="picked.set($event)" (fileReject)="rejected.update((r) => [...r, $event])" />
       <p style="margin: 0; color: var(--lc-ink-2); font-size: var(--lc-font-size-sm);">
         {{ picked().length ? 'Gewählt: ' + names(picked()) : 'Noch keine Lieferscheine gewählt.' }}
       </p>
@@ -896,7 +896,7 @@ export const HeadlessPickerDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.63: `variant="picker"` draws nothing; the page\'s own „Lieferscheine wählen“ button calls `open()` in its click handler, so the native picker opens in the same task (one tap from any page). `accept=".pdf"`, `[maxFiles]="12"`, 5 MB and `[rejectEmptyFiles]="true"` check as in the zone; `filesSelected` carries only this pick\'s accepted files, and each `fileRejected` carries its German `message` from `rejectionLabels` („Diese Datei ist zu groß.“), which the page lists itself. The story picks three files once it is shown: one accepted, one empty, one too large.',
+          'Since 3.63: `variant="picker"` draws nothing; the page\'s own „Lieferscheine wählen“ button calls `open()` in its click handler, so the native picker opens in the same task (one tap from any page). `accept=".pdf"`, `[maxFiles]="12"`, 5 MB and `[rejectEmptyFiles]="true"` check as in the zone; `filesSelect` carries only this pick\'s accepted files, and each `fileReject` carries its German `message` from `rejectionLabels` („Diese Datei ist zu groß.“), which the page lists itself. The story picks three files once it is shown: one accepted, one empty, one too large.',
       },
     },
   },

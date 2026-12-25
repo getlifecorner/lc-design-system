@@ -108,8 +108,8 @@ describe('Escape with stacked overlays', () => {
       standalone: true,
       imports: [DrawerComponent, MenuComponent],
       template: `
-        <lc-drawer [open]="drawerOpen()" heading="Panel" (closed)="drawerOpen.set(false)">
-          <lc-menu [items]="items" [isOpen]="menuOpen()" (closed)="menuOpen.set(false)">
+        <lc-drawer [open]="drawerOpen()" title="Panel" (closed)="drawerOpen.set(false)">
+          <lc-menu [items]="items" [open]="menuOpen()" (closed)="menuOpen.set(false)">
             <button trigger type="button" (click)="menuOpen.set(true)">Actions</button>
           </lc-menu>
         </lc-drawer>

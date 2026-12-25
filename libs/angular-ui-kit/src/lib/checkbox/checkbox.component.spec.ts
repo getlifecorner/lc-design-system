@@ -28,7 +28,7 @@ class SignalCheckboxHost {
       [(checked)]="checked"
       [indeterminate]="indeterminate()"
       [disabled]="disabled()"
-      helpText="Some help"
+      helperText="Some help"
       [error]="error()"
       errorMessage="Some error"
       (checkedChange)="onCheckedChange($event)"
@@ -284,7 +284,7 @@ describe('CheckboxComponent', () => {
     });
 
     it('should use custom id when provided', () => {
-      fixture.componentRef.setInput('id', 'custom-checkbox');
+      fixture.componentRef.setInput('controlId', 'custom-checkbox');
       fixture.detectChanges();
       expect(inputElement.id).toBe('custom-checkbox');
     });
@@ -419,7 +419,7 @@ describe('CheckboxComponent', () => {
 
   describe('Help Text', () => {
     it('should display help text', () => {
-      fixture.componentRef.setInput('helpText', 'Check this to continue');
+      fixture.componentRef.setInput('helperText', 'Check this to continue');
       fixture.detectChanges();
 
       const helpElement = fixture.debugElement.query(By.css('.checkbox-help-text'));
@@ -428,7 +428,7 @@ describe('CheckboxComponent', () => {
     });
 
     it('should not display help text when empty', () => {
-      fixture.componentRef.setInput('helpText', '');
+      fixture.componentRef.setInput('helperText', '');
       fixture.detectChanges();
 
       const helpElement = fixture.debugElement.query(By.css('.checkbox-help-text'));
@@ -498,29 +498,29 @@ describe('CheckboxComponent', () => {
 
   describe('Described-by wiring', () => {
     it('should link help text via aria-describedby', () => {
-      fixture.componentRef.setInput('helpText', 'Some help');
+      fixture.componentRef.setInput('helperText', 'Some help');
       fixture.detectChanges();
       const help = fixture.nativeElement.querySelector('.checkbox-help-text');
-      expect(help.id).toBe(`${component.id()}-help`);
+      expect(help.id).toBe(`${component.controlId()}-help`);
       expect(inputElement.getAttribute('aria-describedby')).toBe(help.id);
     });
 
     it('should link error message via aria-describedby and set aria-invalid', () => {
-      fixture.componentRef.setInput('helpText', 'Some help');
+      fixture.componentRef.setInput('helperText', 'Some help');
       fixture.componentRef.setInput('error', true);
       fixture.componentRef.setInput('errorMessage', 'Nope');
       fixture.detectChanges();
       const err = fixture.nativeElement.querySelector('.checkbox-error-message');
-      expect(err.id).toBe(`${component.id()}-error`);
+      expect(err.id).toBe(`${component.controlId()}-error`);
       expect(inputElement.getAttribute('aria-describedby')).toBe(err.id);
       expect(inputElement.getAttribute('aria-invalid')).toBe('true');
     });
 
     it('should keep consumer-supplied aria-describedby ids', () => {
       fixture.componentRef.setInput('ariaDescribedBy', 'ext');
-      fixture.componentRef.setInput('helpText', 'Some help');
+      fixture.componentRef.setInput('helperText', 'Some help');
       fixture.detectChanges();
-      expect(inputElement.getAttribute('aria-describedby')).toBe(`ext ${component.id()}-help`);
+      expect(inputElement.getAttribute('aria-describedby')).toBe(`ext ${component.controlId()}-help`);
     });
 
     it('should omit aria-describedby when nothing describes the checkbox', () => {

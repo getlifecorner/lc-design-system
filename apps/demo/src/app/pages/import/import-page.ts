@@ -33,7 +33,7 @@ export class ImportPage {
   protected readonly t = computed(() => this.lang.t().import);
   protected readonly kit = this.lang.kit;
 
-  protected readonly crumbs = computed((): BreadcrumbItem[] => [{ label: this.lang.t().nav.tasks, url: '/demo/tasks' }, { label: this.t().title }]);
+  protected readonly crumbs = computed((): BreadcrumbItem[] => [{ label: this.lang.t().nav.tasks, href: '/demo/tasks' }, { label: this.t().title }]);
 
   // ── Columns and fields ──
   /** The two columns whose names say it are filled already. */

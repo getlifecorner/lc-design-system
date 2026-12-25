@@ -42,7 +42,7 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
   readonly name = input<string>('');
 
   /** Help for the whole group, below the legend. */
-  readonly helpText = input<string>('');
+  readonly helperText = input<string>('');
 
   /**
    * One error for the whole group, below the options (since 3.45, as
@@ -129,7 +129,7 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
 
   protected readonly describedBy = computed(() => {
     const ids: string[] = [];
-    if (this.helpText()) ids.push(this.helpId);
+    if (this.helperText()) ids.push(this.helpId);
     if (this.shownError()) ids.push(this.errorId);
     return ids.length ? ids.join(' ') : null;
   });

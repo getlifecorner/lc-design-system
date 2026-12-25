@@ -1655,19 +1655,19 @@ export class DependencyViewerComponent {
    * Tooltip and accessible name of the zoom-in button.
    * @default 'Zoom in'
    */
-  readonly zoomInLabel = input('Zoom in');
+  readonly zoomInAriaLabel = input('Zoom in');
 
   /**
    * Tooltip and accessible name of the zoom-out button.
    * @default 'Zoom out'
    */
-  readonly zoomOutLabel = input('Zoom out');
+  readonly zoomOutAriaLabel = input('Zoom out');
 
   /**
    * Tooltip and accessible name of the reset-zoom button.
    * @default 'Reset'
    */
-  readonly resetZoomLabel = input('Reset');
+  readonly resetZoomAriaLabel = input('Reset');
 
   /**
    * Prefix of the depth in the detail panel.

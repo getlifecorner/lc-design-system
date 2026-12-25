@@ -273,7 +273,7 @@ The Table component displays structured data in rows and columns with advanced d
     showActionsLabel: {
       control: 'boolean',
       description:
-        'Since 3.48: `false` keeps `actionsLabel` as the actions head\'s name in visually hidden text and shows none; the column keeps `actionsWidth`. `th[lcSortableHead]` (since 3.48): `busy` (aria-busy, a 12 px ring instead of the arrow, clicks still emit) and the hooks `--lc-sortable-head-padding-block`, `--lc-sortable-head-padding-inline`, `--lc-sortable-head-border-bottom`',
+        'Since 3.48: `false` keeps `actionsLabel` as the actions head\'s name in visually hidden text and shows none; the column keeps `actionsWidth`. `th[lcSortableHead]` (since 3.48): `loading` (aria-busy, a 12 px ring instead of the arrow, clicks still emit) and the hooks `--lc-sortable-head-padding-block`, `--lc-sortable-head-padding-inline`, `--lc-sortable-head-border-bottom`',
       table: { defaultValue: { summary: 'true' } },
     },
     footerRow: {
@@ -350,7 +350,7 @@ export const Empty: Story = {
   parameters: {
     docs: { description: { story: 'Empty state when no data matches filters or the dataset is empty.' } },
   },
-  args: { columns: userColumns, data: [], emptyText: 'No users found. Try adjusting your filters or invite new team members.' },
+  args: { columns: userColumns, data: [], emptyMessage: 'No users found. Try adjusting your filters or invite new team members.' },
 };
 
 export const ProjectTable: Story = {
@@ -1766,7 +1766,7 @@ export const HiddenActionsHead: Story = {
                 scope="col"
                 [lcSortableHead]="column.key"
                 [align]="column.align"
-                [busy]="pending() === column.key"
+                [loading]="pending() === column.key"
                 [sortDirection]="sort().column === column.key ? sort().direction : null"
                 sortedAscendingLabel="aufsteigend sortiert"
                 sortedDescendingLabel="absteigend sortiert"
@@ -1830,7 +1830,7 @@ export const SortableHeadHooksAndBusy: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: the app draws its head rule as a sticky shadow, so `--lc-sortable-head-border-bottom: none` drops the head\'s own 1 px rule, and `--lc-sortable-head-padding-block: 8px` makes the head lower (the 32 px arrow reserve stays). „Status“ is `[busy]`: the server is answering its sort, so the head is `aria-busy="true"`, shows a quiet 12 px ring in the arrow\'s slot (static under reduced motion) and the progress cursor. A click still emits `sortChange`; here the page answers after 1.5 s.',
+          'Since 3.48: the app draws its head rule as a sticky shadow, so `--lc-sortable-head-border-bottom: none` drops the head\'s own 1 px rule, and `--lc-sortable-head-padding-block: 8px` makes the head lower (the 32 px arrow reserve stays). „Status“ is `[loading]`: the server is answering its sort, so the head is `aria-busy="true"`, shows a quiet 12 px ring in the arrow\'s slot (static under reduced motion) and the progress cursor. A click still emits `sortChange`; here the page answers after 1.5 s.',
       },
     },
   },
@@ -1867,7 +1867,7 @@ export const SortableHeadReserveAndRtl: Story = {
               <thead>
                 <tr [style.--lc-sortable-head-unsorted-reserve]="variant === 'hook' ? 'var(--lc-space-4)' : null">
                   <th scope="col" lcSortableHead="titel" sortDirection="asc">Titel</th>
-                  <th scope="col" lcSortableHead="status" [busy]="true">Status</th>
+                  <th scope="col" lcSortableHead="status" [loading]="true">Status</th>
                   <th scope="col" lcSortableHead="team">Team</th>
                   <th scope="col" lcSortableHead="alter" align="end">Alter</th>
                 </tr>

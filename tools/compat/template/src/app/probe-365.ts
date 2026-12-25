@@ -33,13 +33,13 @@ import { TermBandComponent, TermScaleComponent } from '@lifecorner/angular-ui-ki
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-app-shell id="compat-shell-365" lang="de" navPlacement="full-height">
-      <lc-sidenav shell-nav [items]="nav" mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" itemSize="sm" ariaLabel="Bereiche">
+      <lc-sidenav shell-nav [items]="nav" mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" itemSize="sm" ariaLabel="Bereiche">
         <div sidenav-bottom><button type="button">Konto von Marlene Lindqvist</button></div>
       </lc-sidenav>
       <lc-app-page id="compat-page-365" mainId="compat-main-365" columns="main-side">
-        <lc-page-header title="Dachgarten" size="title-compact" [level]="2" />
+        <lc-page-header title="Dachgarten" size="title-compact" [headingLevel]="2" />
         <div page-column>
-          <lc-next-step-card layout="row" variant="soft" cardTitle="Lieferscheine prüfen" message="Zwei sind neu." primaryLabel="Prüfen" />
+          <lc-next-step-card layout="row" variant="soft" title="Lieferscheine prüfen" message="Zwei sind neu." primaryLabel="Prüfen" />
         </div>
         <div page-column>
           <lc-card title="Ortstermin" footerLayout="equal-inline">

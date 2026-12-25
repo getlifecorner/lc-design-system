@@ -33,7 +33,7 @@ export type CheckboxGroupOrientation = 'vertical' | 'horizontal';
  *
  * @example
  * ```html
- * <lc-checkbox-group legend="Rollen" helpText="Mehrere Rollen sind möglich." [required]="true"
+ * <lc-checkbox-group legend="Rollen" helperText="Mehrere Rollen sind möglich." [required]="true"
  *                    requiredAriaLabel="required" [error]="rolesError" [(value)]="roles">
  *   <lc-checkbox value="administration" label="Administration" />
  *   <lc-checkbox value="controlling" label="Controlling" />
@@ -66,7 +66,7 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
    * Help for the whole group, below the legend; describes the group.
    * @default ''
    */
-  readonly helpText = input<string>('');
+  readonly helperText = input<string>('');
 
   /**
    * One error for the whole group, below the checkboxes: shown and announced
@@ -181,7 +181,7 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
 
   protected readonly describedBy = computed(() => {
     const ids: string[] = [];
-    if (this.helpText()) ids.push(this.helpId);
+    if (this.helperText()) ids.push(this.helpId);
     if (this.shownError()) ids.push(this.errorId);
     return ids.length ? ids.join(' ') : null;
   });

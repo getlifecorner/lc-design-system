@@ -21,7 +21,7 @@
         <lc-chip
           [removable]="!disabled()"
           size="sm"
-          (remove)="removeSelected(sel)"
+          (removed)="removeSelected(sel)"
           (focusout)="onPartBlur($event)"
         >{{ sel.label }}</lc-chip>
       }

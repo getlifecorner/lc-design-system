@@ -10,11 +10,11 @@ const meta: Meta<EmptyStateComponent> = {
   title: 'Feedback/Empty State',
   component: EmptyStateComponent,
   argTypes: {
-    heading: { description: 'Primary message (e.g. "No projects yet")' },
+    title: { description: 'Primary message (e.g. "No projects yet")' },
     headingLevel: {
       control: 'select',
       options: [1, 2, 3, 4, 5, 6],
-      description: 'Since 3.3: heading level of `heading` (`h1`–`h6`; `1` since 4.0, for a page such as "Page not found"). Semantics only, the look stays the same.',
+      description: 'Since 3.3: heading level of `title` (`h1`–`h6`; `1` since 4.0, for a page such as "Page not found"). Semantics only, the look stays the same.',
       table: { defaultValue: { summary: '3' } },
     },
     message: { description: 'Supporting text explaining what the user can do' },
@@ -63,15 +63,15 @@ type Story = StoryObj<EmptyStateComponent>;
 
 export const NoResults: Story = {
   name: 'No Search Results',
-  args: { heading: 'No results found', message: 'Try adjusting your search or filter to find what you are looking for.', icon: 'magnifying-glass', size: 'md' },
+  args: { title: 'No results found', message: 'Try adjusting your search or filter to find what you are looking for.', icon: 'magnifying-glass', size: 'md' },
 };
 
 export const NoProjects: Story = {
   name: 'No Projects',
-  args: { heading: 'No projects yet', message: 'Create your first project to start organizing your work.', icon: 'folder-plus', size: 'md' },
+  args: { title: 'No projects yet', message: 'Create your first project to start organizing your work.', icon: 'folder-plus', size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-empty-state [heading]="heading" [message]="message" [icon]="icon" [size]="size">
+    template: `<lc-empty-state [title]="title" [message]="message" [icon]="icon" [size]="size">
       <lc-button variant="primary">Create Project</lc-button>
     </lc-empty-state>`,
   }),
@@ -79,15 +79,15 @@ export const NoProjects: Story = {
 
 export const NoNotifications: Story = {
   name: 'No Notifications',
-  args: { heading: 'All caught up!', message: 'You have no new notifications. We\'ll let you know when something needs your attention.', icon: 'bell', size: 'md' },
+  args: { title: 'All caught up!', message: 'You have no new notifications. We\'ll let you know when something needs your attention.', icon: 'bell', size: 'md' },
 };
 
 export const NoTeamMembers: Story = {
   name: 'No Team Members',
-  args: { heading: 'No team members', message: 'Invite colleagues to collaborate on this project.', icon: 'users', size: 'md' },
+  args: { title: 'No team members', message: 'Invite colleagues to collaborate on this project.', icon: 'users', size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-empty-state [heading]="heading" [message]="message" [icon]="icon" [size]="size">
+    template: `<lc-empty-state [title]="title" [message]="message" [icon]="icon" [size]="size">
       <lc-button variant="primary">Invite Members</lc-button>
     </lc-empty-state>`,
   }),
@@ -95,10 +95,10 @@ export const NoTeamMembers: Story = {
 
 export const ErrorState: Story = {
   name: 'Error / Failed to Load',
-  args: { heading: 'Something went wrong', message: 'We couldn\'t load your data. Please try again or contact support if the issue persists.', icon: 'exclamation-triangle', size: 'md' },
+  args: { title: 'Something went wrong', message: 'We couldn\'t load your data. Please try again or contact support if the issue persists.', icon: 'exclamation-triangle', size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-empty-state [heading]="heading" [message]="message" [icon]="icon" [size]="size">
+    template: `<lc-empty-state [title]="title" [message]="message" [icon]="icon" [size]="size">
       <lc-button variant="outline">Try Again</lc-button>
     </lc-empty-state>`,
   }),
@@ -110,13 +110,13 @@ export const Sizes: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 24px;">
         <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
-          <lc-empty-state heading="Small" message="Compact empty state" icon="inbox" size="sm"></lc-empty-state>
+          <lc-empty-state title="Small" message="Compact empty state" icon="inbox" size="sm"></lc-empty-state>
         </div>
         <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
-          <lc-empty-state heading="Medium" message="Default empty state" icon="inbox" size="md"></lc-empty-state>
+          <lc-empty-state title="Medium" message="Default empty state" icon="inbox" size="md"></lc-empty-state>
         </div>
         <div style="border: 1px solid var(--lc-hairline); border-radius: 8px; padding: 16px;">
-          <lc-empty-state heading="Large" message="Prominent empty state" icon="inbox" size="lg"></lc-empty-state>
+          <lc-empty-state title="Large" message="Prominent empty state" icon="inbox" size="lg"></lc-empty-state>
         </div>
       </div>`,
   }),
@@ -128,7 +128,7 @@ export const InCard: Story = {
     template: `
       <div style="max-width: 400px; border: 1px solid var(--lc-hairline); border-radius: 12px; padding: 32px;">
         <lc-empty-state
-          heading="No activity yet"
+          title="No activity yet"
           message="Once your team starts working, activity will appear here."
           icon="clock"
           size="sm"
@@ -156,12 +156,12 @@ export const PrimaryTone: Story = {
     props: args,
     template: `
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 880px;">
-        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="sm" /></div>
-        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="sm" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
-        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="md" /></div>
-        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="md" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
-        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="lg" /></div>
-        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state heading="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="lg" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state title="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="sm" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state title="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="sm" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state title="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="md" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state title="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="md" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state title="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="lg" /></div>
+        <div style="border: 1px solid var(--lc-hairline); border-radius: 8px;"><lc-empty-state title="Keine Belege" message="Hier erscheinen Ihre Belege." icon="inbox" size="lg" [iconTone]="iconTone" [messageSize]="messageSize" /></div>
       </div>`,
   }),
 };
@@ -191,7 +191,7 @@ export const StatePage: Story = {
             Abmelden
           </lc-button>
         </lc-empty-state>
-        <lc-empty-state icon="user-x" [iconTone]="iconTone" [messageSize]="messageSize" heading="Zugriffsberechtigungsverwaltung"
+        <lc-empty-state icon="user-x" [iconTone]="iconTone" [messageSize]="messageSize" title="Zugriffsberechtigungsverwaltung"
                         message="Ihrem Konto ist noch keine Rolle zugeordnet. Bitte wenden Sie sich an die Administration.">
           <lc-button variant="outline" tone="primary" size="lg">
             <lc-icon slot="icon-before" name="logout" size="sm" [decorative]="true" />
@@ -212,11 +212,11 @@ export const PageNotFound: Story = {
       },
     },
   },
-  args: { size: 'lg', icon: 'search', iconTone: 'primary', messageSize: 'md', heading: 'Page not found', headingLevel: 1, message: 'The project may have been moved, or the link is incomplete.' },
+  args: { size: 'lg', icon: 'search', iconTone: 'primary', messageSize: 'md', title: 'Page not found', headingLevel: 1, message: 'The project may have been moved, or the link is incomplete.' },
   render: (args) => ({
     props: args,
     template: `
-      <lc-empty-state [size]="size" [icon]="icon" [iconTone]="iconTone" [messageSize]="messageSize" [heading]="heading" [headingLevel]="headingLevel" [message]="message">
+      <lc-empty-state [size]="size" [icon]="icon" [iconTone]="iconTone" [messageSize]="messageSize" [title]="title" [headingLevel]="headingLevel" [message]="message">
         <lc-button variant="primary" hitArea="touch">Back to the overview</lc-button>
       </lc-empty-state>`,
   }),
@@ -228,7 +228,7 @@ type StoryTextSize = '200%' | '100%';
 const LARGE_TEXT_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
 
 const largeTextState = (lang: 'de' | 'en', heading: string, message: string, action: string) => `
-  <lc-empty-state lang="${lang}" icon="user-x" iconTone="primary" messageSize="md" heading="${heading}"
+  <lc-empty-state lang="${lang}" icon="user-x" iconTone="primary" messageSize="md" title="${heading}"
                   message="${message}">
     <lc-button variant="outline" tone="primary" size="lg">
       <lc-icon slot="icon-before" name="logout" size="sm" [decorative]="true" />
@@ -258,7 +258,7 @@ export const StatePageLargeText: StoryObj<EmptyStateComponent & { textSize: Stor
     docs: {
       description: {
         story:
-          "Since 3.60.1: the state page at 200 % root text. A word wider than the component breaks inside it, and from 125 % text size (a 20 px root) a long `heading` hyphenates in the page's `lang`. Before, the German heading ended 155 px past the component at 360 px and scrolled the page. The `message` never gets a hyphen, because browsers would also put one into the e-mail address; the address breaks without one. German, then English. Open it in the canvas at 360 or 320 px.",
+          "Since 3.60.1: the state page at 200 % root text. A word wider than the component breaks inside it, and from 125 % text size (a 20 px root) a long `title` hyphenates in the page's `lang`. Before, the German heading ended 155 px past the component at 360 px and scrolled the page. The `message` never gets a hyphen, because browsers would also put one into the e-mail address; the address breaks without one. German, then English. Open it in the canvas at 360 or 320 px.",
       },
     },
   },

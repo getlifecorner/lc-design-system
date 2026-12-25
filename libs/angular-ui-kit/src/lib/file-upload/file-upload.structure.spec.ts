@@ -26,7 +26,7 @@ const COMPONENT_CSS = '\n' + compile(resolve(__dirname, 'file-upload.component.s
         [multiple]="multiple()"
         [accept]="accept()"
         [maxSizeBytes]="maxSizeBytes()"
-        (filesSelected)="selected.push($event)"
+        (filesSelect)="selected.push($event)"
       />
     </form>
   `,

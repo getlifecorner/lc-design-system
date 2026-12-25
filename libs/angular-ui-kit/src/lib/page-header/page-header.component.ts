@@ -180,7 +180,7 @@ export class PageHeaderComponent {
    * Heading level for the title — affects semantics, not size.
    * @default 1
    */
-  level = input<1 | 2 | 3>(1);
+  headingLevel = input<1 | 2 | 3>(1);
 
   /**
    * Visual size of the page header.

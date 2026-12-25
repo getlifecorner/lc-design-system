@@ -8,7 +8,7 @@ import { AccordionComponent } from './accordion.component';
   imports: [AccordionGroupComponent, AccordionComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-accordion-group [multi]="multi">
+    <lc-accordion-group [multiple]="multiple">
       <lc-accordion title="One"></lc-accordion>
       <lc-accordion title="Two"></lc-accordion>
       <lc-accordion title="Three"></lc-accordion>
@@ -16,7 +16,7 @@ import { AccordionComponent } from './accordion.component';
   `,
 })
 class TestHostComponent {
-  multi = false;
+  multiple = false;
 }
 
 describe('AccordionGroupComponent', () => {
@@ -51,7 +51,7 @@ describe('AccordionGroupComponent', () => {
     expect(group.accordions().length).toBe(3);
   });
 
-  describe('single-expand mode (multi=false)', () => {
+  describe('single-expand mode (multiple=false)', () => {
     it('should allow one accordion to be expanded', () => {
       clickAccordion(0);
 
@@ -79,9 +79,9 @@ describe('AccordionGroupComponent', () => {
     });
   });
 
-  describe('multi-expand mode (multi=true)', () => {
+  describe('multi-expand mode (multiple=true)', () => {
     beforeEach(() => {
-      host.multi = true;
+      host.multiple = true;
     });
 
     it('should allow multiple accordions to be expanded', () => {
@@ -96,7 +96,7 @@ describe('AccordionGroupComponent', () => {
 
   describe('programmatic API', () => {
     it('collapseAll should close all accordions', () => {
-      host.multi = true;
+      host.multiple = true;
       clickAccordion(0);
       clickAccordion(1);
 
@@ -108,7 +108,7 @@ describe('AccordionGroupComponent', () => {
     });
 
     it('expandAll should open all non-disabled accordions', () => {
-      host.multi = true;
+      host.multiple = true;
 
       group.expandAll();
 
@@ -123,7 +123,7 @@ describe('AccordionGroupComponent', () => {
   imports: [AccordionGroupComponent, AccordionComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-accordion-group [multi]="false">
+    <lc-accordion-group [multiple]="false">
       @for (item of items(); track item) {
         <lc-accordion [title]="item"></lc-accordion>
       }
@@ -196,7 +196,7 @@ describe('AccordionGroupComponent — dynamic @for children', () => {
   imports: [AccordionGroupComponent, AccordionComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-accordion-group class="one" [variant]="variant()" [multi]="multi()">
+    <lc-accordion-group class="one" [variant]="variant()" [multiple]="multiple()">
       <lc-accordion title="How long does delivery take?" variant="flat" [expanded]="true">Two days</lc-accordion>
       <lc-accordion title="How do I return an order?" variant="flat">Within 30 days</lc-accordion>
     </lc-accordion-group>
@@ -205,7 +205,7 @@ describe('AccordionGroupComponent — dynamic @for children', () => {
 })
 class FrameHostComponent {
   readonly variant = signal<AccordionGroupVariant>('separate');
-  readonly multi = signal(false);
+  readonly multiple = signal(false);
 }
 
 describe('AccordionGroupComponent — variant and native group', () => {
@@ -244,8 +244,8 @@ describe('AccordionGroupComponent — variant and native group', () => {
     expect(items()[0].hasAttribute('open')).toBe(true);
   });
 
-  it('multi: no shared name, so the browser leaves the others open', () => {
-    fixture.componentInstance.multi.set(true);
+  it('multiple: no shared name, so the browser leaves the others open', () => {
+    fixture.componentInstance.multiple.set(true);
     fixture.detectChanges();
     expect(items().map((item) => item.hasAttribute('name'))).toEqual([false, false]);
   });

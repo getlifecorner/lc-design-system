@@ -36,7 +36,7 @@ describe('EmptyStateComponent', () => {
     expect(el.querySelector('.empty-state__heading')).toBeNull();
     expect(el.querySelector('.empty-state__message')).toBeNull();
 
-    fixture.componentRef.setInput('heading', 'No data');
+    fixture.componentRef.setInput('title', 'No data');
     fixture.componentRef.setInput('message', 'Nothing to show yet.');
     fixture.detectChanges();
     expect(el.querySelector('.empty-state__heading')?.textContent?.trim()).toBe('No data');
@@ -53,13 +53,13 @@ describe('EmptyStateComponent', () => {
   });
 
   it('keeps h3 as the default heading level', () => {
-    fixture.componentRef.setInput('heading', 'Noch nichts da');
+    fixture.componentRef.setInput('title', 'Noch nichts da');
     fixture.detectChanges();
     expect(el.querySelector('.empty-state__heading')?.tagName).toBe('H3');
   });
 
   it.each<EmptyStateHeadingLevel>([1, 2, 4, 5, 6])('renders the heading as h%s', (level) => {
-    fixture.componentRef.setInput('heading', 'Noch nichts da');
+    fixture.componentRef.setInput('title', 'Noch nichts da');
     fixture.componentRef.setInput('headingLevel', level);
     fixture.detectChanges();
     const heading = el.querySelector('.empty-state__heading') as HTMLElement;

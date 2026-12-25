@@ -184,12 +184,12 @@ export class ModalComponent implements OnDestroy {
   /**
    * Emitted when modal opens
    */
-  readonly modalOpened = output<void>();
+  readonly opened = output<void>();
 
   /**
    * Emitted when modal closes
    */
-  readonly modalClosed = output<void>();
+  readonly closed = output<void>();
 
   /**
    * Two-way binding for open state
@@ -199,7 +199,7 @@ export class ModalComponent implements OnDestroy {
   /**
    * Emitted when backdrop is clicked
    */
-  readonly backdropClicked = output<MouseEvent>();
+  readonly backdropClick = output<MouseEvent>();
 
   /**
    * Internal open state (protected for AOT); follows the `open` input and is
@@ -291,7 +291,7 @@ export class ModalComponent implements OnDestroy {
   openModal(): void {
     this._open.set(true);
     this.openChange.emit(true);
-    this.modalOpened.emit();
+    this.opened.emit();
   }
 
   /**
@@ -300,7 +300,7 @@ export class ModalComponent implements OnDestroy {
   closeModal(): void {
     this._open.set(false);
     this.openChange.emit(false);
-    this.modalClosed.emit();
+    this.closed.emit();
   }
 
   /**
@@ -309,7 +309,7 @@ export class ModalComponent implements OnDestroy {
    */
   protected onBackdropClick(event: MouseEvent): void {
     if (!this.overlayStack.claim(this.modalId, event)) return;
-    this.backdropClicked.emit(event);
+    this.backdropClick.emit(event);
     if (this.closeOnBackdropClick()) {
       this.closeModal();
     }

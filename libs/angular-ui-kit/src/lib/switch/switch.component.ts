@@ -27,7 +27,7 @@ export type SwitchTone = Exclude<Tone, 'pending'>;
  * - Loading state with spinner
  * - Configurable label positioning (left/right)
  * - Rows of a settings list: text at the start, switch at the end (`fullWidth`, since 4.0)
- * - Help text below the label, linked by `aria-describedby` (`helpText`, since 3.16)
+ * - Help text below the label, linked by `aria-describedby` (`helperText`, since 3.16)
  * - `describedBy`: ids of a reason outside the switch, after the help text (since 3.61)
  * - Rows with a label or help text are at least 44 px high
  *   (`--lc-switch-min-height`, default `var(--lc-touch)`; `0`
@@ -155,23 +155,23 @@ export class SwitchComponent implements FormCheckboxControl {
    * `aria-describedby` (since 3.15).
    * @default ''
    */
-  readonly helpText = input<string>('');
+  readonly helperText = input<string>('');
 
   /**
    * Ids of elements outside the switch that describe it (space-separated), for
    * a reason that stands elsewhere, e.g. a sentence below a list of switches
    * („Mindestens eine Quelle muss eingeschaltet bleiben.“). The switch's
-   * `aria-describedby` lists the `helpText` id first, then these. Empty: no
+   * `aria-describedby` lists the `helperText` id first, then these. Empty: no
    * extra ids, `aria-describedby` as before (since 3.61).
    * @default ''
    */
-  readonly describedBy = input<string>('');
+  readonly ariaDescribedBy = input<string>('');
 
   /** Per-instance id so the visible `<label for>` points at this switch. */
   readonly switchId = `lc-switch-${nextUniqueId++}`;
 
-  /** id of the rendered help text (only while `helpText` is set). */
-  readonly helpTextId = computed(() => (this.helpText() ? `${this.switchId}-help` : null));
+  /** id of the rendered help text (only while `helperText` is set). */
+  readonly helpTextId = computed(() => (this.helperText() ? `${this.switchId}-help` : null));
 
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
@@ -180,7 +180,7 @@ export class SwitchComponent implements FormCheckboxControl {
   /** `aria-describedby` of the switch: the help id, then `describedBy`, then the form's error (null when all are empty). */
   readonly describedByIds = computed(
     () =>
-      [this.helpTextId(), this.describedBy().trim(), this.formError().message ? this.errorId : null]
+      [this.helpTextId(), this.ariaDescribedBy().trim(), this.formError().message ? this.errorId : null]
         .filter(Boolean)
         .join(' ') || null,
   );

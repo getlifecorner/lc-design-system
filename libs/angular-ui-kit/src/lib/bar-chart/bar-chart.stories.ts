@@ -37,7 +37,7 @@ const meta: Meta<BarChartComponent> = {
       description: 'The words the generated name starts with („Bar chart: March 45“), since 3.65; the chart\'s title works too, and an empty string leaves them out',
       table: { defaultValue: { summary: "'Bar chart'" } },
     },
-    noDataLabel: {
+    emptyMessage: {
       control: 'text',
       description: 'Words for a chart without data in the generated name, since 3.65',
       table: { defaultValue: { summary: "'no data'" } },

@@ -12,7 +12,7 @@ import { TagInputComponent } from './tag-input.component';
 @Component({
   standalone: true,
   imports: [TagInputComponent, FormsModule],
-  template: `<lc-tag-input lang="de" label="Schlagwörter" removeTagAriaLabel="Entfernen" [ngModel]="seed"></lc-tag-input>`,
+  template: `<lc-tag-input lang="de" label="Schlagwörter" removeAriaLabel="Entfernen" [ngModel]="seed"></lc-tag-input>`,
 })
 class Host {
   readonly seed = ['Leistungsverrechnungsschlüssel Nebenkosten 2026', 'Kostenstellenverantwortung', 'Q3'];

@@ -15,7 +15,7 @@ import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 
 /** One selectable answer of an `lc-choice-prompt`. */
 export interface ChoicePromptOption {
-  id: string;
+  value: string;
   label: string;
   /** Optional second line inside the option button. */
   description?: string;
@@ -47,9 +47,9 @@ export type ChoicePromptSize = 'sm' | 'md';
  * - Options as buttons; `recommended` carries the badge and is sorted first
  * - Free-text lane behind a toggle link (`allowCustom`), submit via button or
  *   Enter; empty text is never submittable
- * - `busy` after a decision: the clicked option shows a spinner, everything
+ * - `loading` after a decision: the clicked option shows a spinner, everything
  *   else is disabled — prevents double submits. Focus stays on the triggering
- *   element when `busy` ends.
+ *   element when `loading` ends.
  * - `disabled` requires a `disabledReason` (tooltip); missing reason logs a
  *   dev warning
  * - Subordinate exits via `secondaryActions`
@@ -61,10 +61,10 @@ export type ChoicePromptSize = 'sm' | 'md';
  * <lc-choice-prompt
  *   promptLabel="How should the conflict be resolved?"
  *   [options]="[
- *     { id: 'a', label: 'Keep version A', recommended: true },
- *     { id: 'b', label: 'Keep both' },
+ *     { value: 'a', label: 'Keep version A', recommended: true },
+ *     { value: 'b', label: 'Keep both' },
  *   ]"
- *   [busy]="saving()"
+ *   [loading]="saving()"
  *   (decided)="resolve($event)"
  * />
  * ```
@@ -111,7 +111,7 @@ export class ChoicePromptComponent {
    * free-text input).
    * @default false
    */
-  busy = input<boolean>(false);
+  loading = input<boolean>(false);
 
   /**
    * Disables the whole prompt. Requires `disabledReason`.
@@ -178,7 +178,7 @@ export class ChoicePromptComponent {
   });
 
   /** No interaction while busy or disabled. */
-  protected locked = computed(() => this.busy() || this.disabled());
+  protected locked = computed(() => this.loading() || this.disabled());
 
   protected canSubmitCustom = computed(
     () => this.customText().trim().length > 0 && !this.locked(),
@@ -206,7 +206,7 @@ export class ChoicePromptComponent {
     // decision, then the pending markers reset.
     let wasBusy = false;
     effect(() => {
-      const busy = this.busy();
+      const busy = this.loading();
       if (wasBusy && !busy) {
         this.restoreFocus();
         this.pendingOptionId.set(null);
@@ -217,14 +217,14 @@ export class ChoicePromptComponent {
   }
 
   protected isPendingOption(id: string): boolean {
-    return this.busy() && this.pendingOptionId() === id;
+    return this.loading() && this.pendingOptionId() === id;
   }
 
   protected chooseOption(option: ChoicePromptOption): void {
     if (this.locked()) return;
-    this.pendingOptionId.set(option.id);
+    this.pendingOptionId.set(option.value);
     this.pendingCustom.set(false);
-    this.decided.emit({ optionId: option.id });
+    this.decided.emit({ optionId: option.value });
   }
 
   protected openCustom(): void {

@@ -26,7 +26,7 @@ named by its \`<legend>\`, with one help text below the legend and one error bel
 ones: \`[(value)]\` or a form control on the group (\`[formControl]\`, \`formControlName\`, \`ngModel\`).
 
 \`\`\`html
-<lc-checkbox-group legend="Roles" helpText="More than one role is possible." [required]="true"
+<lc-checkbox-group legend="Roles" helperText="More than one role is possible." [required]="true"
                    requiredAriaLabel="required" [error]="rolesError" [(value)]="roles">
   <lc-checkbox value="administration" label="Administration" />
   <lc-checkbox value="controlling" label="Controlling" />
@@ -59,7 +59,7 @@ a checkbox wins over the group's.
       description: 'Hides the legend visually; screen readers still read it',
       table: { defaultValue: { summary: 'false' } },
     },
-    helpText: {
+    helperText: {
       control: 'text',
       description: 'Help for the whole group, below the legend; describes the group',
       table: { defaultValue: { summary: "''" } },
@@ -118,7 +118,7 @@ a checkbox wins over the group's.
   args: {
     legend: 'Roles',
     legendHidden: false,
-    helpText: 'More than one role is possible.',
+    helperText: 'More than one role is possible.',
     error: '',
     required: false,
     requiredIndicator: true,
@@ -133,7 +133,7 @@ a checkbox wins over the group's.
     props: args,
     moduleMetadata: { imports: [CheckboxGroupComponent, CheckboxComponent] },
     template: `
-      <lc-checkbox-group [legend]="legend" [legendHidden]="legendHidden" [helpText]="helpText" [error]="error"
+      <lc-checkbox-group [legend]="legend" [legendHidden]="legendHidden" [helperText]="helperText" [error]="error"
                          [required]="required" [requiredIndicator]="requiredIndicator"
                          [requiredAriaLabel]="requiredAriaLabel" [disabled]="disabled" [readonly]="readonly"
                          [orientation]="orientation" [size]="size" [(value)]="value">${CHILDREN}
@@ -255,7 +255,7 @@ export const FormControl: Story = {
     moduleMetadata: { imports: [CheckboxGroupComponent, CheckboxComponent, ReactiveFormsModule] },
     template: `
       <div lang="de">
-        <lc-checkbox-group legend="Rollen" helpText="Mehrere Rollen sind möglich." [required]="true"
+        <lc-checkbox-group legend="Rollen" helperText="Mehrere Rollen sind möglich." [required]="true"
                            requiredAriaLabel="Pflichtfeld" [formControl]="control"
                            [error]="control.touched && control.invalid ? 'Wählen Sie mindestens eine Rolle.' : ''">${CHILDREN}
         </lc-checkbox-group>
@@ -276,7 +276,7 @@ export const FormControl: Story = {
   imports: [CheckboxComponent, CheckboxGroupComponent, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-checkbox-group legend="Roles" helpText="More than one role is possible." [formField]="f.roles">
+    <lc-checkbox-group legend="Roles" helperText="More than one role is possible." [formField]="f.roles">
       <lc-checkbox value="administration" label="Administration" />
       <lc-checkbox value="controlling" label="Controlling" />
       <lc-checkbox value="cfo" label="CFO" />

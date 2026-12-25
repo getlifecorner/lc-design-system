@@ -4,10 +4,10 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { audit, violations } from '../../testing/axe-jsdom';
-import { StepsComponent, type StepsHeadingLevel, type StepsItem, type StepsOrientation } from './steps.component';
+import { StepsComponent, type StepsHeadingLevel, type StepsStep, type StepsOrientation } from './steps.component';
 
 /** lc-steps (3.55, request 076, G-OP8): AC-10 to AC-12. The layout is proven by the story shots and measures. */
-const DE: StepsItem[] = [
+const DE: StepsStep[] = [
   { label: 'Warteliste', description: 'Trag deine E-Mail ein und bestätige sie.' },
   { label: 'Einladung', description: 'Wir laden dich ein, sobald du dran bist.' },
   { label: 'Bank verbinden' },
@@ -20,7 +20,7 @@ const DE: StepsItem[] = [
   template: `<lc-steps [steps]="steps()" [orientation]="orientation()" [headingLevel]="headingLevel()" />`,
 })
 class HostComponent {
-  readonly steps = signal<readonly StepsItem[]>(DE);
+  readonly steps = signal<readonly StepsStep[]>(DE);
   readonly orientation = signal<StepsOrientation>('auto');
   readonly headingLevel = signal<StepsHeadingLevel | undefined>(undefined);
 }

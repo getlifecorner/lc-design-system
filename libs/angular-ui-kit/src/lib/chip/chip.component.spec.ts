@@ -154,7 +154,7 @@ describe('ChipComponent', () => {
 
     it('should emit remove event when delete button is clicked', () => {
       const removeSpy = jest.fn();
-      component.remove.subscribe(removeSpy);
+      component.removed.subscribe(removeSpy);
 
       fixture.componentRef.setInput('removable', true);
       fixture.detectChanges();
@@ -264,7 +264,7 @@ describe('ChipComponent', () => {
       const clickSpy = jest.fn();
       const removeSpy = jest.fn();
       component.chipClick.subscribe(clickSpy);
-      component.remove.subscribe(removeSpy);
+      component.removed.subscribe(removeSpy);
 
       fixture.componentRef.setInput('clickable', true);
       fixture.componentRef.setInput('removable', true);
@@ -280,7 +280,7 @@ describe('ChipComponent', () => {
       const clickSpy = jest.fn();
       const removeSpy = jest.fn();
       component.chipClick.subscribe(clickSpy);
-      component.remove.subscribe(removeSpy);
+      component.removed.subscribe(removeSpy);
 
       fixture.componentRef.setInput('clickable', true);
       fixture.componentRef.setInput('removable', true);
@@ -320,7 +320,7 @@ describe('ChipComponent', () => {
 
     it('should not emit remove event when disabled', () => {
       const removeSpy = jest.fn();
-      component.remove.subscribe(removeSpy);
+      component.removed.subscribe(removeSpy);
 
       fixture.componentRef.setInput('removable', true);
       fixture.componentRef.setInput('disabled', true);
@@ -367,7 +367,7 @@ describe('ChipComponent', () => {
 
     it('does not remove on Enter / Space pressed on the wrapper', () => {
       const removeSpy = jest.fn();
-      component.remove.subscribe(removeSpy);
+      component.removed.subscribe(removeSpy);
 
       fixture.componentRef.setInput('removable', true);
       fixture.detectChanges();

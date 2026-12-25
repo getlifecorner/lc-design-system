@@ -525,7 +525,7 @@ export const RowGutter: Story = {
     props: { legalDe },
     template: `
       <div lang="de" style="--lc-card-padding: 20px; --lc-card-padding-lg: 40px; display: flex; flex-direction: column; min-height: 320px; justify-content: space-between;">
-        <lc-header ${SAMPLE_LOGO} size="sm" logo="full" homeHref="#start" homeAriaLabel="Zur Startseite" [showUserMenu]="false" [sticky]="false" />
+        <lc-header ${SAMPLE_LOGO} size="sm" logo="full" brandHref="#start" brandAriaLabel="Zur Startseite" [showUserMenu]="false" [sticky]="false" />
         <lc-footer [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 Farnholm" />
       </div>`,
   }),

@@ -5,7 +5,7 @@
 
   <div class="lc-page-header__row">
     @if (icon() && iconAccent() !== undefined) {
-      <lc-icon-tile class="lc-page-header__tile" [name]="icon()!" [accent]="iconAccent()!" [size]="iconSize()" />
+      <lc-icon-tile class="lc-page-header__tile" [icon]="icon()!" [accent]="iconAccent()!" [size]="iconSize()" />
     } @else if (icon()) {
       <div
         class="lc-page-header__icon lc-page-header__icon--{{ iconVariant() }} lc-page-header__icon--size-{{ iconSize() }}"
@@ -23,7 +23,7 @@
           <!-- One projection slot for the suffix: a slot inside a non-rendered
                @switch branch would swallow it for levels 2 and 3. -->
           <ng-template #titleSuffix><ng-content select="[slot='title-suffix']" /></ng-template>
-          @switch (level()) {
+          @switch (headingLevel()) {
             @case (1) {
               <h1 #titleEl [class]="titleClasses()">
                 {{ title() }}

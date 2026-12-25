@@ -58,7 +58,7 @@ const SQUARE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-sidenav
-      [isOpen]="true"
+      [open]="true"
       [mode]="mode()"
       [mobileBreakpoint]="0"
       [items]="items"
@@ -76,7 +76,7 @@ const SQUARE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
       [collapseAriaLabel]="collapseLabel()"
       [expandAriaLabel]="expandLabel()"
       (railItemClick)="railClicks.push($event)"
-      (itemClicked)="clicked.push($event.id)"
+      (itemClick)="clicked.push($event.id)"
     >
       <div sidenav-top class="picker-full">Bereich</div>
       <button sidenav-rail-top type="button" class="picker-icon" aria-label="Bereich wählen">B</button>
@@ -209,7 +209,7 @@ describe('lc-sidenav rail, brand and cut labels (3.50)', () => {
       expect(row('Prüfungen').hasAttribute('aria-current')).toBe(false);
     });
 
-    it('a press emits itemClicked and railItemClick with the element', () => {
+    it('a press emits itemClick and railItemClick with the element', () => {
       host.railItems.set(RAIL);
       host.collapsed.set(true);
       update();

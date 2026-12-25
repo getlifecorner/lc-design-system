@@ -33,7 +33,7 @@ describe('LogoComponent intrinsic size (G-38)', () => {
   });
 
   describe('built-in lockup (AC-1)', () => {
-    it.each(SIZES)('size %s: both images in colorMode auto carry 485 × 100 (ratio 4.85)', (size) => {
+    it.each(SIZES)('size %s: both images in theme auto carry 485 × 100 (ratio 4.85)', (size) => {
       set({ size });
       expect(images()).toHaveLength(2);
       expect(sizes()).toEqual([
@@ -45,8 +45,8 @@ describe('LogoComponent intrinsic size (G-38)', () => {
       }
     });
 
-    it.each(['light', 'dark'])('colorMode %s: the one image carries 485 × 100', (colorMode) => {
-      set({ colorMode, size: 'lg' });
+    it.each(['light', 'dark'])('theme %s: the one image carries 485 × 100', (theme) => {
+      set({ theme, size: 'lg' });
       expect(sizes()).toEqual([['485', '100']]);
     });
 

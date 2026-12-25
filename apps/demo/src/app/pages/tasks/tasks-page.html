@@ -14,7 +14,7 @@
         (valuesChange)="values.set($event)"
       />
       <p slot="end" class="demo-muted demo-small" role="status">{{ shown() }}</p>
-      <lc-toggle-group slot="end" [options]="views()" [ariaLabel]="t().view" [(selected)]="view" />
+      <lc-toggle-group slot="end" [options]="views()" [ariaLabel]="t().view" [(value)]="view" />
     </lc-toolbar>
 
     @if (view() === 'board') {
@@ -24,7 +24,7 @@
         [emptyColumnLabel]="kit().board.empty"
         [priorityAriaLabel]="kit().board.priority"
         [priorityLabels]="kit().board.priorities"
-        (cardMoved)="move($event)"
+        (cardMove)="move($event)"
         (cardClick)="show($event.card.id)"
       />
     } @else if (rows().length) {
@@ -42,7 +42,7 @@
       >
         <ng-template lcTableCell="title" let-row>
           <span class="demo-with-icon">
-            <lc-icon-tile [name]="row.icon" [accent]="row.accent" size="sm" />
+            <lc-icon-tile [icon]="row.icon" [accent]="row.accent" size="sm" />
             <span class="demo-lines"><strong>{{ row.title }}</strong><span>{{ row.project }}</span></span>
           </span>
         </ng-template>
@@ -55,7 +55,7 @@
       </lc-table>
     } @else {
       <lc-card variant="outlined">
-        <lc-empty-state icon="search" [heading]="t().empty" [headingLevel]="2" [message]="t().emptyText">
+        <lc-empty-state icon="search" [title]="t().empty" [headingLevel]="2" [message]="t().emptyText">
           <lc-button variant="outline" size="sm" (clicked)="values.set({})">{{ t().reset }}</lc-button>
         </lc-empty-state>
       </lc-card>
@@ -63,8 +63,8 @@
   </section>
 </lc-app-page>
 
-<lc-drawer [open]="open()" [heading]="lang.text(task().title)" [closeAriaLabel]="t().close" (closed)="open.set(false)">
-  <lc-toggle-group size="sm" [options]="states()" [ariaLabel]="t().status" [selected]="task().status" (selectionChange)="setStatus($event)" />
+<lc-drawer [open]="open()" [title]="lang.text(task().title)" [closeAriaLabel]="t().close" (closed)="open.set(false)">
+  <lc-toggle-group size="sm" [options]="states()" [ariaLabel]="t().status" [value]="task().status" (selectionChange)="setStatus($event)" />
   <lc-list [items]="about()" [showDividers]="true" />
   <a class="to-project" lcButton variant="outline" [routerLink]="['/projects', task().project]">{{ t().toProject }}</a>
   @if (siblings().length) {
@@ -78,7 +78,7 @@
 <lc-modal [open]="dialog()" size="sm" placement="auto" ariaLabelledBy="new-task" initialFocus="input" [closeAriaLabel]="t().cancel" (openChange)="onDialog($event)">
   <h2 slot="header" id="new-task" class="demo-dialog-title">{{ t().new }}</h2>
   <div slot="body" class="demo-form">
-    <lc-input [label]="t().nameLabel" [required]="true" [error]="nameError()" [(value)]="name" (enterPressed)="create()" />
+    <lc-input [label]="t().nameLabel" [required]="true" [error]="nameError()" [(value)]="name" (enterPress)="create()" />
     <lc-select [label]="t().project" [options]="projectOptions()" [clearable]="false" [(value)]="$any(inProject)" />
     <lc-select [label]="t().assignee" [options]="personOptions()" [clearable]="false" [(value)]="$any(person)" />
   </div>

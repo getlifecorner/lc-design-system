@@ -58,10 +58,10 @@ const nested: NavigationItem[] = [
   selector: 'lc-test-pair',
   imports: [SidenavComponent, SidenavPlaceholderComponent],
   template: `
-    <lc-sidenav class="real" mode="docked" [mobileBreakpoint]="0" [isOpen]="isOpen()" [collapsed]="collapsed()"
+    <lc-sidenav class="real" mode="docked" [mobileBreakpoint]="0" [open]="isOpen()" [collapsed]="collapsed()"
                 [width]="width()" [variant]="variant()" [theme]="theme()" [position]="position()"
                 [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()" />
-    <lc-sidenav-placeholder class="placeholder" [isOpen]="isOpen()" [collapsed]="collapsed()"
+    <lc-sidenav-placeholder class="placeholder" [open]="isOpen()" [collapsed]="collapsed()"
                 [width]="width()" [variant]="variant()" [theme]="theme()" [position]="position()"
                 [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()" />
   `,
@@ -161,7 +161,7 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       TestBed.configureTestingModule({ imports: [SidenavPlaceholderComponent] });
       const solo = TestBed.createComponent(SidenavPlaceholderComponent);
       solo.componentRef.setInput('items', nested);
-      solo.componentRef.setInput('isOpen', true);
+      solo.componentRef.setInput('open', true);
       solo.detectChanges();
       expect((solo.nativeElement as HTMLElement).querySelectorAll('.lc-sidenav__nav-item').length).toBe(4);
     });

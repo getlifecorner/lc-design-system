@@ -34,15 +34,15 @@ class PageComponent {}
     <div lang="de">
       <lc-sidenav
         mode="docked"
-        [isOpen]="true"
+        [open]="true"
         [collapsed]="collapsed()"
         [items]="items()"
         [activeRoute]="activeRoute()"
-        busyLabel="Wird geladen"
+        loadingLabel="Wird geladen"
         ariaLabel="Bereiche"
         [(collapsedSections)]="folded"
         [contextMenuOnLongPress]="longPress()"
-        (itemClicked)="clicked.push($event.id)"
+        (itemClick)="clicked.push($event.id)"
         (itemContextMenu)="menus.push($event)"
       />
     </div>
@@ -296,7 +296,7 @@ describe('lc-sidenav foldable sections, long press, rail badge and title (3.45)'
 
   describe('AC-47: no title on busy rail items', () => {
     it('a busy rail item has an empty title and no description; others keep the label', () => {
-      set([LINK('Berichte', { busy: true }), LINK('Verträge', { displayOrder: 2 })]);
+      set([LINK('Berichte', { loading: true }), LINK('Verträge', { displayOrder: 2 })]);
       host.collapsed.set(true);
       fixture.detectChanges();
       expect(item('Berichte').getAttribute('title')).toBe('');

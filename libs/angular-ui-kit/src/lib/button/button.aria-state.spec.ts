@@ -36,7 +36,7 @@ class Host {
   imports: [ButtonComponent, MenuComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-menu [items]="items" [isOpen]="open()" (closed)="open.set(false)">
+    <lc-menu [items]="items" [open]="open()" (closed)="open.set(false)">
       <lc-button trigger variant="outline" (clicked)="open.set(!open())">Ansicht</lc-button>
     </lc-menu>
   `,

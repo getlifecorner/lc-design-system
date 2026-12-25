@@ -77,17 +77,17 @@ describe('LogoComponent', () => {
       expect(srcs()).toEqual(['/assets/lifecorner-logo.svg', '/assets/lifecorner-logo-on-dark.svg']);
     });
 
-    it('shows only the dark drawing for colorMode="dark" and only the light one for "light"', () => {
-      set({ colorMode: 'dark' });
+    it('shows only the dark drawing for theme="dark" and only the light one for "light"', () => {
+      set({ theme: 'dark' });
       expect(singleImage().getAttribute('src')).toBe('/assets/lifecorner-logo-on-dark.svg');
 
-      set({ colorMode: 'light' });
+      set({ theme: 'light' });
       expect(singleImage().getAttribute('src')).toBe('/assets/lifecorner-logo.svg');
     });
 
     it('never recolours the logo with a CSS filter or invert class', () => {
-      for (const colorMode of ['auto', 'light', 'dark']) {
-        set({ colorMode });
+      for (const theme of ['auto', 'light', 'dark']) {
+        set({ theme });
         for (const img of images()) {
           expect(img.className).not.toMatch(/lc-logo--(auto|dark)(\s|$)/);
           expect(img.style.filter).toBe('');
@@ -148,8 +148,8 @@ describe('LogoComponent', () => {
       expect(singleImage().getAttribute('src')).toBe('/brand/emblem.svg');
     });
 
-    it('shows a custom logo without a dark partner as it is, also for colorMode="dark"', () => {
-      set({ src: '/brand/logo.svg', colorMode: 'dark' });
+    it('shows a custom logo without a dark partner as it is, also for theme="dark"', () => {
+      set({ src: '/brand/logo.svg', theme: 'dark' });
       const img = singleImage();
       expect(img.getAttribute('src')).toBe('/brand/logo.svg');
       expect(component.hasCustomSrc()).toBe(true);
@@ -166,7 +166,7 @@ describe('LogoComponent', () => {
     });
 
     it('adds the clickable class on demand', () => {
-      set({ clickable: true, colorMode: 'light' });
+      set({ clickable: true, theme: 'light' });
       expect(singleImage().classList).toContain('clickable');
     });
   });
@@ -203,15 +203,15 @@ describe('LogoComponent', () => {
       expect(dark.getAttribute('src')).toBe('/brand/emblem-dark.svg');
     });
 
-    it('renders only the dark source for colorMode="dark"', () => {
-      set({ colorMode: 'dark' });
+    it('renders only the dark source for theme="dark"', () => {
+      set({ theme: 'dark' });
       const img = singleImage();
       expect(img.getAttribute('src')).toBe('/brand/logo-dark.svg');
       expect(img.classList).not.toContain('lc-logo--dark-src');
     });
 
-    it('renders only the light source for colorMode="light"', () => {
-      set({ colorMode: 'light' });
+    it('renders only the light source for theme="light"', () => {
+      set({ theme: 'light' });
       const img = singleImage();
       expect(img.getAttribute('src')).toBe('/brand/logo.svg');
       expect(img.classList).not.toContain('lc-logo--light-src');

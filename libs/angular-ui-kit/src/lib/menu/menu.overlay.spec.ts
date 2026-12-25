@@ -40,7 +40,7 @@ const ITEMS: MenuItem[] = [
       <button type="button" class="anchor">⋯</button>
       <lc-menu
         [items]="items()"
-        [isOpen]="isOpen()"
+        [open]="isOpen()"
         [anchor]="anchor()"
         [maxHeight]="maxHeight()"
         [loading]="loading()"

@@ -284,7 +284,7 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
     it('lc-date-range-picker: calendar', () => expectOwnGlyphs(render(DateRangePickerComponent), 1));
     it('lc-email-input: envelope (mail) through lc-input', () => expectOwnGlyphs(render(EmailInputComponent), 1));
     it('lc-next-step-card: its default information-circle', () =>
-      expectOwnGlyphs(render(NextStepCardComponent, { cardTitle: 'Nächster Schritt' }), 1));
+      expectOwnGlyphs(render(NextStepCardComponent, { title: 'Nächster Schritt' }), 1));
     it('lc-header: theme button, user menu and chevron', () =>
       expectOwnGlyphs(render(HeaderComponent, { title: 'LifeCorner', showThemeButton: true }), 3));
 
@@ -425,7 +425,7 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
     });
 
     it("a name the app passes in is the app's: it follows the app's unregistered setting", () => {
-      const fixture = render(NextStepCardComponent, { cardTitle: 'Haushalt', icon: 'home' });
+      const fixture = render(NextStepCardComponent, { title: 'Haushalt', icon: 'home' });
       expect(warnSpy.mock.calls.map(([m]) => String(m))).toEqual([
         '[lc-icon] "home" is not registered. Add ICON_HOME from @lifecorner/angular-ui-kit/icons to provideLcIcons(). Rendering a placeholder instead.',
       ]);

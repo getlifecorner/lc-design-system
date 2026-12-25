@@ -151,10 +151,10 @@ export interface MenuItem {
   /**
    * Since 3.50: the item's action is running: a 16 px spinner at the end (in
    * the badge's place; the badge hides), `aria-busy="true"` and
-   * `aria-disabled="true"`, and `busyLabel` read after the label. It stays in
+   * `aria-disabled="true"`, and the menu's `loadingLabel` read after the label. It stays in
    * the arrow-key order; click, Enter and Space are ignored.
    */
-  busy?: boolean;
+  loading?: boolean;
   /**
    * Since 3.50: the badge (`metadata.badge`) as an `lc-badge` (`xs`, rounded,
    * 20 px high) in this tone; `neutral` is a plain number. Unset: a quiet
@@ -349,7 +349,7 @@ const ROOM_KEEP = 240;
  *   opens to, and that room picks the side
  * - Since 3.50: `inline` puts the menu in the page (an account panel) with
  *   control rows (`MenuItem.control` + `ng-template[lcMenuControl]`); items
- *   take `current`, `busy`, `badgeTone` and `attrs`; sections nest to any
+ *   take `current`, `loading`, `badgeTone` and `attrs`; sections nest to any
  *   depth; Enter and Space on an item are `preventDefault`ed (a form behind the
  *   menu is not submitted) and activate it once; `returnFocusTo` names the
  *   focus target after closing; the CSS hook `--lc-menu-max-height` caps the
@@ -363,7 +363,7 @@ const ROOM_KEEP = 240;
  * ```html
  * <lc-menu
  *   [items]="menuItems"
- *   [isOpen]="isMenuOpen"
+ *   [open]="isMenuOpen"
  *   (itemClick)="handleMenuClick($event)"
  *   (closed)="isMenuOpen = false"
  * >
@@ -401,7 +401,7 @@ export class MenuComponent implements OnDestroy {
    * this back to `false`. Ignored inline, where the panel always renders.
    * @default false
    */
-  readonly isOpen = input(false);
+  readonly open = input(false);
   /**
    * Where the panel opens: below (`bottom-*`) or above (`top-*`) the trigger or
    * anchor, aligned at its left or right edge, 8 px apart. Since 3.51:
@@ -449,10 +449,10 @@ export class MenuComponent implements OnDestroy {
    * (`{ x: clientX, y: clientY }`, a context menu). The panel flips and shifts
    * to stay 8 px inside the viewport, and closes on Escape, Tab, a click
    * outside the panel and the anchor element, and any scroll outside the panel
-   * (the app's `closed` handler sets `isOpen` false). Focus returns to the
+   * (the app's `closed` handler sets `open` false). Focus returns to the
    * projected trigger, else the anchor element, else the element focused
    * before; Tab moves on from there (Shift+Tab before it). The kit writes no
-   * ARIA onto an anchor element. `isOpen` stays the app's. Limits: the overlay
+   * ARIA onto an anchor element. `open` stays the app's. Limits: the overlay
    * follows the page theme, not a theme scope around the menu, and it sits
    * below `lc-drawer` and a modal sidenav drawer (use the default mode in
    * those). `null`: the panel opens at the projected trigger, as before.
@@ -491,7 +491,8 @@ export class MenuComponent implements OnDestroy {
   readonly loading = input(false);
 
   /**
-   * Since 3.48: text of the busy row (`loading`). German: „Wird geladen …“.
+   * Text of the busy row (`loading` of the menu, since 3.48), and hidden text read
+   * after the label of a loading item (`MenuItem.loading`). German: „Wird geladen …“.
    * @default 'Loading…'
    */
   readonly loadingLabel = input('Loading…');
@@ -506,7 +507,7 @@ export class MenuComponent implements OnDestroy {
   /**
    * Since 3.50: the menu in the page, e.g. an account panel. The panel always
    * renders (also in prerendered HTML), with no trigger slot, no overlay, no
-   * border and no shadow, at the width of its container; `isOpen`, `position`,
+   * border and no shadow, at the width of its container; `open`, `position`,
    * `anchor`, `maxHeight`, `minWidth`, `maxWidth` and `closeOnSelect` are
    * ignored, and Tab, Escape, outside clicks and scrolling never close it
    * (`closed` is not emitted). `role="menu"`, the roving tabindex and Arrow /
@@ -516,13 +517,6 @@ export class MenuComponent implements OnDestroy {
    * @default false
    */
   readonly inline = input(false);
-
-  /**
-   * Since 3.50: hidden text read after the label of a `busy` item. German:
-   * „Wird geladen“.
-   * @default 'Loading'
-   */
-  readonly busyLabel = input('Loading');
 
   /**
    * Since 3.50: the element that gets the focus when the menu closes from
@@ -664,7 +658,7 @@ export class MenuComponent implements OnDestroy {
   protected readonly activeAnchor = computed(() => (this.inline() ? null : this.anchor()));
 
   /** Since 3.50: open as a popup (an inline menu is never "open"). */
-  protected readonly popupOpen = computed(() => this.isOpen() && !this.inline());
+  protected readonly popupOpen = computed(() => this.open() && !this.inline());
 
   /** Since 3.48: the overlay origin while `anchor` is set (an element, or a point of size 0). */
   protected readonly overlayOrigin = computed(() => {
@@ -834,7 +828,7 @@ export class MenuComponent implements OnDestroy {
     // Since 3.48: the polite status gets its text one frame after the busy row
     // has rendered (a region that arrives with its text is often not announced)
     effect((onCleanup) => {
-      const busy = this.loading() && (this.isOpen() || this.inline());
+      const busy = this.loading() && (this.open() || this.inline());
       const label = this.loadingLabel();
       untracked(() => this.statusText.set(''));
       if (!busy) return;
@@ -855,7 +849,7 @@ export class MenuComponent implements OnDestroy {
     // it opens a menu (the trigger is caller-supplied, so we set the
     // attributes rather than bind them).
     afterRenderEffect(() => {
-      const open = this.isOpen();
+      const open = this.open();
       const trigger = this.triggerElement();
       if (!trigger) return;
       this.renderer.setAttribute(trigger, 'aria-haspopup', 'menu');
@@ -915,7 +909,7 @@ export class MenuComponent implements OnDestroy {
    */
   onItemClick(item: MenuItem, event: Event): void {
     // Since 3.50: a busy item ignores activation, as a disabled one
-    if (item.disabled || item.busy) {
+    if (item.disabled || item.loading) {
       event.preventDefault();
       return;
     }
@@ -941,7 +935,7 @@ export class MenuComponent implements OnDestroy {
    */
   protected onToggleClick(item: MenuItem, event: Event): void {
     event.preventDefault();
-    if (item.disabled || item.busy) return;
+    if (item.disabled || item.loading) return;
     const index = this.indexOf(item);
     if (index >= 0) this.setStop(index);
     if (item.type === 'radio') {
@@ -1214,7 +1208,7 @@ export class MenuComponent implements OnDestroy {
 
   /** Since 3.48: the overlay detached on its own (navigation): tell the app. */
   protected onOverlayDetach(): void {
-    if (this.isOpen()) this.close();
+    if (this.open()) this.close();
   }
 
   /** Index of an acting item in {@link actions} (its index in `items()` in a flat menu). */

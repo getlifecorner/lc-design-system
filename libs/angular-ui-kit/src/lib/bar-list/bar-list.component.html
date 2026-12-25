@@ -20,7 +20,7 @@
 </ng-template>
 
 @if (selectable()) {
-  <div class="lc-bar-list__rows" [class.lc-bar-list__rows--stacked]="layout() === 'stacked'" [class.lc-bar-list__rows--plain]="!showBars()" role="group" [attr.aria-labelledby]="ariaLabelledby() || null" [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null">
+  <div class="lc-bar-list__rows" [class.lc-bar-list__rows--stacked]="layout() === 'stacked'" [class.lc-bar-list__rows--plain]="!showBars()" role="group" [attr.aria-labelledby]="ariaLabelledBy() || null" [attr.aria-label]="ariaLabelledBy() ? null : ariaLabel() || null">
     @for (row of rows(); track row.id) {
       <button type="button" class="lc-bar-list__row lc-bar-list__row--button" [attr.aria-pressed]="selected().includes(row.id)" (click)="toggle(row.id)">
         <ng-container [ngTemplateOutlet]="cells" [ngTemplateOutletContext]="{ $implicit: row }" />
@@ -29,7 +29,7 @@
   </div>
 } @else if (rows().length) {
   <!-- role="list": Safari drops the list semantics of a list without markers. -->
-  <ul class="lc-bar-list__rows" [class.lc-bar-list__rows--stacked]="layout() === 'stacked'" [class.lc-bar-list__rows--plain]="!showBars()" role="list" [attr.aria-labelledby]="ariaLabelledby() || null" [attr.aria-label]="ariaLabelledby() ? null : ariaLabel() || null">
+  <ul class="lc-bar-list__rows" [class.lc-bar-list__rows--stacked]="layout() === 'stacked'" [class.lc-bar-list__rows--plain]="!showBars()" role="list" [attr.aria-labelledby]="ariaLabelledBy() || null" [attr.aria-label]="ariaLabelledBy() ? null : ariaLabel() || null">
     @for (row of rows(); track row.id) {
       <li class="lc-bar-list__item">
         @switch (row.link) {

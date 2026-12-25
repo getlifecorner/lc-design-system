@@ -2,10 +2,10 @@
   [class]="groupClasses()"
   role="group"
   [attr.aria-label]="promptLabel() || null"
-  [attr.aria-busy]="busy() ? 'true' : null"
+  [attr.aria-busy]="loading() ? 'true' : null"
 >
   <div class="lc-choice-prompt__options">
-    @for (option of sortedOptions(); track option.id) {
+    @for (option of sortedOptions(); track option.value) {
       <!-- The busy (clicked) option keeps focus: aria-disabled instead of the
            native attribute, the click handler is guarded via locked(). -->
       <button
@@ -13,15 +13,15 @@
         type="button"
         class="lc-choice-prompt__option"
         [class.lc-choice-prompt__option--recommended]="option.recommended"
-        [class.lc-choice-prompt__option--busy]="isPendingOption(option.id)"
-        [attr.data-option-id]="option.id"
-        [disabled]="locked() && !isPendingOption(option.id)"
+        [class.lc-choice-prompt__option--busy]="isPendingOption(option.value)"
+        [attr.data-option-id]="option.value"
+        [disabled]="locked() && !isPendingOption(option.value)"
         [attr.aria-disabled]="locked() ? 'true' : null"
         [attr.title]="disabledTitle()"
         (click)="chooseOption(option)"
       >
         <span class="lc-choice-prompt__option-main">
-          @if (isPendingOption(option.id)) {
+          @if (isPendingOption(option.value)) {
             <span class="lc-choice-prompt__spinner" aria-hidden="true"></span>
           }
           <span class="lc-choice-prompt__option-label">{{ option.label }}</span>
@@ -79,7 +79,7 @@
         variant="primary"
         hitArea="touch"
         [size]="size() === 'sm' ? 'xs' : 'sm'"
-        [loading]="busy() && pendingCustom()"
+        [loading]="loading() && pendingCustom()"
         [disabled]="!canSubmitCustom()"
         [disabledReason]="disabledTitle() ?? ''"
         (clicked)="submitCustom()"

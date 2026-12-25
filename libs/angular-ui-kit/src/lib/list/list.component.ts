@@ -55,7 +55,7 @@ export type ListHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /**
  * List item interface. Since 3.44: the shared row states of `ItemRowState`
- * (`busy`, `disabled` with a `disabledReason`, `tooltip`), `badgeTooltip`,
+ * (`loading`, `disabled` with a `disabledReason`, `tooltip`), `badgeTooltip`,
  * heading items and an `indent` level.
  */
 export interface ListItem extends ItemRowState {
@@ -192,7 +192,7 @@ export type ListItemPart = 'row' | 'action';
  * - Since 3.37: a `clickable` row with an `action` holds a native button
  *   stretched over the row (named by the row) beside its action, so no control
  *   sits inside another (WCAG 4.1.2); one Tab stop for the row, then the action
- * - Since 3.44: per-row `busy` (spinner, `aria-busy`, no activation; the
+ * - Since 3.44: per-row `loading` (spinner, `aria-busy`, no activation; the
  *   built-in action shows `loading`), a `tooltip` and a `badgeTooltip` on the
  *   row's focus target, `disabledReason` (the disabled row stays focusable and
  *   its reason is the tooltip), heading items (`heading`, `headingLevel`), an
@@ -335,11 +335,11 @@ export class ListComponent {
 
   /**
    * Read after the text of a row whose `ListItem.busy` is true (since 3.44);
-   * rows with an `aria-label` get ", <busyLabel>" appended to it. German: „Wird
+   * rows with an `aria-label` get ", <loadingLabel>" appended to it. German: „Wird
    * geladen“.
    * @default 'Loading'
    */
-  busyLabel = input<string>('Loading');
+  loadingLabel = input<string>('Loading');
 
   /**
    * Level of the heading items (`ListItem.heading`, since 3.44): `h2`–`h6`, so
@@ -564,7 +564,7 @@ export class ListComponent {
     // Since 4.0: a picture before the text stands in a column of its own.
     if (this.hasLead(item)) classes.push('lc-list__item--lead');
 
-    if (item.busy) {
+    if (item.loading) {
       classes.push('lc-list__item--busy');
     }
 
@@ -590,7 +590,7 @@ export class ListComponent {
 
   /** Busy or disabled (since 3.44): `aria-disabled`, activation ignored. */
   protected isBlocked(item: ListItem): boolean {
-    return !!item.busy || !!item.disabled;
+    return !!item.loading || !!item.disabled;
   }
 
   /** A disabled row leaves the tab order unless it has a reason (since 3.44). */
@@ -612,21 +612,21 @@ export class ListComponent {
     return this.rowTooltip(item) ? 0 : null;
   }
 
-  /** The row's `aria-label` (since 3.44): `ariaLabel`, with ", <busyLabel>" while busy. */
+  /** The row's `aria-label` (since 3.44): `ariaLabel`, with ", <loadingLabel>" while busy. */
   protected rowAriaLabel(item: ListItem): string | null {
     const label = this.ariaLabelOf(item);
-    return label && item.busy ? `${label}, ${this.busyLabel()}` : label;
+    return label && item.loading ? `${label}, ${this.loadingLabel()}` : label;
   }
 
-  /** The split row button's name (since 3.44): its parts, with ", <busyLabel>" while busy. */
+  /** The split row button's name (since 3.44): its parts, with ", <loadingLabel>" while busy. */
   protected splitRowLabel(item: ListItem): string {
     const name = this.splitRowName(item);
-    return item.busy ? `${name}, ${this.busyLabel()}` : name;
+    return item.loading ? `${name}, ${this.loadingLabel()}` : name;
   }
 
-  /** Whether a busy row reads `busyLabel` from hidden text in its content (no `aria-label` names it). */
+  /** Whether a busy row reads `loadingLabel` from hidden text in its content (no `aria-label` names it). */
   protected busyInContent(item: ListItem): boolean {
-    return !!item.busy && !this.ariaLabelOf(item) && !(this.clickable() && item.action && !this.isLinkRow(item));
+    return !!item.loading && !this.ariaLabelOf(item) && !(this.clickable() && item.action && !this.isLinkRow(item));
   }
 
   /** Whether the row starts with a picture: an avatar, or an icon in its area colour's tile. */
@@ -653,7 +653,7 @@ export class ListComponent {
    */
   onItemClick(item: ListItem): void {
     // Since 3.44: a busy row ignores activation too.
-    if (!item.disabled && !item.busy) {
+    if (!item.disabled && !item.loading) {
       this.itemClick.emit(item);
     }
   }
@@ -683,7 +683,7 @@ export class ListComponent {
    */
   protected onLinkClick(event: MouseEvent, item: ListItem): void {
     // Since 3.44: a busy link row doesn't navigate and emits nothing.
-    if (item.busy) {
+    if (item.loading) {
       event.preventDefault();
       return;
     }

@@ -19,11 +19,11 @@ const ago = (mins: number) => new Date(now.getTime() - mins * 60000);
     [framed]="framed()"
     [showSearch]="showSearch()"
     [showFilter]="showFilter()"
-    [showTimestamp]="showTimestamp()"
+    [showTimestamps]="showTimestamps()"
     [showPriority]="showPriority()"
     [emptyMessage]="emptyMessage()"
     [groupByCategory]="groupByCategory()"
-    [dateLocale]="dateLocale()"
+    [locale]="locale()"
     (notificationClick)="clicked = $event"
     (notificationDismiss)="dismissed = $event"
     (notificationAction)="actioned = $event"
@@ -42,11 +42,11 @@ class TestHost {
   framed = signal(true);
   showSearch = signal(true);
   showFilter = signal(true);
-  showTimestamp = signal(true);
+  showTimestamps = signal(true);
   showPriority = signal(false);
   emptyMessage = signal('No notifications');
   groupByCategory = signal(false);
-  dateLocale = signal('de-DE');
+  locale = signal('de-DE');
   clicked: Notification | null = null;
   dismissed: string | null = null;
   actioned: Notification | null = null;
@@ -379,7 +379,7 @@ describe('NotificationCenterComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.lc-nc__item-time')?.textContent?.trim()).toBe('31.01.2024');
 
-    host.dateLocale.set('en-US');
+    host.locale.set('en-US');
     fixture.detectChanges();
     expect(el.querySelector('.lc-nc__item-time')?.textContent?.trim()).toBe('01/31/2024');
   });
@@ -471,7 +471,7 @@ describe('NotificationCenterComponent', () => {
   });
 
   it('has no last line when there is nothing to say in it', () => {
-    host.showTimestamp.set(false);
+    host.showTimestamps.set(false);
     host.notifications.set([{ id: 'a', title: 'Only a title', timestamp: ago(5) }]);
     fixture.detectChanges();
     expect(el.querySelector('.lc-nc__item-footer')).toBeNull();

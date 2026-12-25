@@ -83,7 +83,7 @@ interface BarListRow {
  * @example
  * ```html
  * <h2 id="by-status">Status</h2>
- * <lc-bar-list ariaLabelledby="by-status" [items]="counts()" [selectable]="true" [(selected)]="status" />
+ * <lc-bar-list ariaLabelledBy="by-status" [items]="counts()" [selectable]="true" [(selected)]="status" />
  * ```
  */
 @Component({
@@ -155,7 +155,7 @@ export class BarListComponent {
   readonly valueAriaLabel = input<BarListValueFormatter>();
 
   /**
-   * Accessible name of the list. Give it this or `ariaLabelledby`.
+   * Accessible name of the list. Give it this or `ariaLabelledBy`.
    * @default undefined
    */
   readonly ariaLabel = input<string>();
@@ -165,7 +165,7 @@ export class BarListComponent {
    * `ariaLabel`.
    * @default undefined
    */
-  readonly ariaLabelledby = input<string>();
+  readonly ariaLabelledBy = input<string>();
 
   /**
    * A plain click on a row with `href`. Call `event.preventDefault()` and use your

@@ -12,7 +12,7 @@ const meta: Meta<StackComponent> = {
   title: 'Layout/Stack',
   component: StackComponent,
   argTypes: {
-    direction: {
+    orientation: {
       control: 'select',
       options: ['vertical', 'horizontal'],
       description: 'Layout direction (column or row)',
@@ -61,10 +61,10 @@ const childStyle = 'padding: 12px 16px; background: var(--lc-surface); border: 1
 
 export const Vertical: Story = {
   name: 'Vertical (Default)',
-  args: { direction: 'vertical', gap: 'md' },
+  args: { orientation: 'vertical', gap: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-stack [direction]="direction" [gap]="gap">
+    template: `<lc-stack [orientation]="orientation" [gap]="gap">
       <div style="${childStyle}">First item</div>
       <div style="${childStyle}">Second item</div>
       <div style="${childStyle}">Third item</div>
@@ -73,10 +73,10 @@ export const Vertical: Story = {
 };
 
 export const Horizontal: Story = {
-  args: { direction: 'horizontal', gap: 'md' },
+  args: { orientation: 'horizontal', gap: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-stack [direction]="direction" [gap]="gap">
+    template: `<lc-stack [orientation]="orientation" [gap]="gap">
       <div style="${childStyle}">One</div>
       <div style="${childStyle}">Two</div>
       <div style="${childStyle}">Three</div>
@@ -86,10 +86,10 @@ export const Horizontal: Story = {
 
 export const SpaceBetween: Story = {
   name: 'Justify: Space Between',
-  args: { direction: 'horizontal', gap: 'md', justify: 'between', fullWidth: true },
+  args: { orientation: 'horizontal', gap: 'md', justify: 'between', fullWidth: true },
   render: (args) => ({
     props: args,
-    template: `<lc-stack [direction]="direction" [gap]="gap" [justify]="justify" [fullWidth]="fullWidth">
+    template: `<lc-stack [orientation]="orientation" [gap]="gap" [justify]="justify" [fullWidth]="fullWidth">
       <div style="${childStyle}">Left</div>
       <div style="${childStyle}">Center</div>
       <div style="${childStyle}">Right</div>
@@ -99,10 +99,10 @@ export const SpaceBetween: Story = {
 
 export const CenterAligned: Story = {
   name: 'Center Aligned',
-  args: { direction: 'horizontal', gap: 'md', align: 'center' },
+  args: { orientation: 'horizontal', gap: 'md', align: 'center' },
   render: (args) => ({
     props: args,
-    template: `<lc-stack [direction]="direction" [gap]="gap" [align]="align">
+    template: `<lc-stack [orientation]="orientation" [gap]="gap" [align]="align">
       <div style="${childStyle} height: 60px; display: flex; align-items: center;">Tall</div>
       <div style="${childStyle}">Short</div>
       <div style="${childStyle} height: 80px; display: flex; align-items: center;">Taller</div>
@@ -117,31 +117,31 @@ export const GapSizes: Story = {
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div>
           <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 4px;">gap: xs</div>
-          <lc-stack direction="horizontal" gap="xs">
+          <lc-stack orientation="horizontal" gap="xs">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
         </div>
         <div>
           <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 4px;">gap: sm</div>
-          <lc-stack direction="horizontal" gap="sm">
+          <lc-stack orientation="horizontal" gap="sm">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
         </div>
         <div>
           <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 4px;">gap: md</div>
-          <lc-stack direction="horizontal" gap="md">
+          <lc-stack orientation="horizontal" gap="md">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
         </div>
         <div>
           <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 4px;">gap: lg</div>
-          <lc-stack direction="horizontal" gap="lg">
+          <lc-stack orientation="horizontal" gap="lg">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
         </div>
         <div>
           <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 4px;">gap: xl</div>
-          <lc-stack direction="horizontal" gap="xl">
+          <lc-stack orientation="horizontal" gap="xl">
             <div style="${childStyle}">A</div><div style="${childStyle}">B</div><div style="${childStyle}">C</div>
           </lc-stack>
         </div>
@@ -151,12 +151,12 @@ export const GapSizes: Story = {
 
 export const Wrapping: Story = {
   name: 'With Wrapping',
-  args: { direction: 'horizontal', gap: 'sm', wrap: true },
+  args: { orientation: 'horizontal', gap: 'sm', wrap: true },
   render: (args) => ({
     props: args,
     template: `
       <div style="max-width: 300px; border: 1px dashed var(--lc-hairline); padding: 12px; border-radius: 6px;">
-        <lc-stack [direction]="direction" [gap]="gap" [wrap]="wrap">
+        <lc-stack [orientation]="orientation" [gap]="gap" [wrap]="wrap">
           <div style="${childStyle}">Tag One</div>
           <div style="${childStyle}">Tag Two</div>
           <div style="${childStyle}">Tag Three</div>
@@ -174,13 +174,13 @@ export const FormLayout: Story = {
   render: () => ({
     template: `
       <div style="max-width: 420px; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); padding: var(--lc-card-padding);">
-        <lc-stack direction="vertical" gap="lg">
+        <lc-stack orientation="vertical" gap="lg">
           <lc-input label="Full name" placeholder="Clara Bennett" />
-          <lc-stack direction="horizontal" gap="md" [fullWidth]="true">
+          <lc-stack orientation="horizontal" gap="md" [fullWidth]="true">
             <div style="flex: 2; min-width: 0;"><lc-input label="City" placeholder="Farnholm" /></div>
             <div style="flex: 1; min-width: 0;"><lc-input label="ZIP" placeholder="12345" /></div>
           </lc-stack>
-          <lc-stack direction="horizontal" gap="sm" justify="end">
+          <lc-stack orientation="horizontal" gap="sm" justify="end">
             <lc-button variant="outline">Cancel</lc-button>
             <lc-button variant="primary">Save</lc-button>
           </lc-stack>

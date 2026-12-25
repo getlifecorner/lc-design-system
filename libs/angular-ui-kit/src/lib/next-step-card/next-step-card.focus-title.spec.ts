@@ -14,7 +14,7 @@ import { NextStepCardComponent, type NextStepCardTitleTag, type NextStepCardTone
   template: `
     <button type="button" id="before">Vorher</button>
     <lc-next-step-card
-      [cardTitle]="title()"
+      [title]="title()"
       [titleTag]="tag()"
       [tone]="tone()"
       [announce]="announce()"

@@ -14,7 +14,7 @@ import { AppPageComponent } from './app-page.component';
       @if (withNav()) {
         <nav shell-nav class="t-nav" aria-label="Hauptnavigation">Nav</nav>
       }
-      <lc-app-page [asideLabelledby]="asideLabelledby()" [asideAriaLabel]="asideAriaLabel()" [contentMaxWidth]="contentMaxWidth()">
+      <lc-app-page [asideLabelledBy]="asideLabelledBy()" [asideAriaLabel]="asideAriaLabel()" [contentMaxWidth]="contentMaxWidth()">
         <h1>Heute</h1>
         <p class="t-content">Inhalt</p>
         <section page-aside class="t-aside"><h2 id="members">Mitglieder</h2></section>
@@ -30,17 +30,17 @@ import { AppPageComponent } from './app-page.component';
 class ShellHostComponent {
   readonly closing = signal(false);
   readonly withNav = signal(true);
-  readonly asideLabelledby = signal('');
+  readonly asideLabelledBy = signal('');
   readonly asideAriaLabel = signal('');
   readonly contentMaxWidth = signal('880px');
 }
 
-/** A page with `busy` bound (AS-12); `ShellHostComponent` above leaves it unset. */
+/** A page with `loading` bound (AS-12); `ShellHostComponent` above leaves it unset. */
 @Component({
   imports: [AppPageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-app-page mainId="shell-main" [busy]="busy()" asideAriaLabel="Mitglieder">
+    <lc-app-page mainId="shell-main" [loading]="busy()" asideAriaLabel="Mitglieder">
       <p class="t-content">Heute wird geladen …</p>
       <section page-aside>Mitglieder</section>
     </lc-app-page>
@@ -187,7 +187,7 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
     });
 
     it('renders the right column after <main>, labelled by its heading', () => {
-      const { el } = render((host) => host.asideLabelledby.set('members'));
+      const { el } = render((host) => host.asideLabelledBy.set('members'));
       const main = q(el, 'main');
       const aside = q(el, 'aside');
       expect(aside.getAttribute('aria-labelledby')).toBe('members');
@@ -233,7 +233,7 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
     });
   });
 
-  describe('lc-app-page busy (AS-12)', () => {
+  describe('lc-app-page loading (AS-12)', () => {
     const appPageTs = readFileSync(resolve(__dirname, 'app-page.component.ts'), 'utf-8');
 
     function renderBusy(busy: boolean) {
@@ -243,16 +243,16 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       return { fixture, main: q(fixture.nativeElement as HTMLElement, 'main') };
     }
 
-    it('AC-1: is an optional boolean signal input named busy, false by default, documented with @default false', () => {
+    it('AC-1: is an optional boolean signal input named loading, false by default, documented with @default false', () => {
       const inputs = reflectComponentType(AppPageComponent)?.inputs ?? [];
-      expect(inputs).toContainEqual(expect.objectContaining({ propName: 'busy', templateName: 'busy' }));
+      expect(inputs).toContainEqual(expect.objectContaining({ propName: 'loading', templateName: 'loading' }));
       const page = TestBed.createComponent(AppPageComponent).componentInstance;
-      expect(isSignal(page.busy)).toBe(true);
-      expect(page.busy()).toBe(false);
-      expect(appPageTs).toMatch(/No visual change\.\s*\* @default false\s*\*\/\s*readonly busy = input\(false\);/);
+      expect(isSignal(page.loading)).toBe(true);
+      expect(page.loading()).toBe(false);
+      expect(appPageTs).toMatch(/No visual change\.\s*\* @default false\s*\*\/\s*readonly loading = input\(false\);/);
     });
 
-    it('AC-2: sets aria-busy="true" on <main> while busy', () => {
+    it('AC-2: sets aria-busy="true" on <main> while loading', () => {
       const { main } = renderBusy(true);
       expect(main.getAttribute('aria-busy')).toBe('true');
       expect(main.id).toBe('shell-main');

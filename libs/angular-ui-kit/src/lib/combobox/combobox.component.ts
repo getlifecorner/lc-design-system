@@ -54,7 +54,7 @@ export type ComboboxSize = 'xs' | 'sm' | 'md' | 'lg';
  * The selection is the `value` string of the option (`[(value)]`), an array of
  * them with `multiple`. It works in every Angular form: `[formField]`,
  * `[formControl]`, `[(ngModel)]` (since 4.0 as a `FormValueControl`). The option
- * object of a choice comes with `optionSelected`.
+ * object of a choice comes with `optionSelect`.
  *
  * `focus()` (since 3.35) moves the focus into the field's `<input>` when a form
  * opens or after a rejected save (WCAG 2.4.3); it opens the list as a user's
@@ -244,7 +244,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * hold yet shows an empty field (no chip) and is filled in when they do.
    * Emits `valueChange` on every choice, removal and clear of the user; a value
    * written by the page or a form does not emit. The option object comes with
-   * `optionSelected`.
+   * `optionSelect`.
    * @default null
    */
   readonly value = model<T | null>(null);
@@ -253,7 +253,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   readonly queryChange = output<string>();
 
   /** The option object the user chose, after `valueChange`. */
-  readonly optionSelected = output<ComboboxOption>();
+  readonly optionSelect = output<ComboboxOption>();
 
   /** Created event (allowCreate) */
   readonly created = output<string>();
@@ -647,7 +647,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       this.commit([option.value]);
       this.query.set(option.label);
     }
-    this.optionSelected.emit(option);
+    this.optionSelect.emit(option);
     this.isOpen.set(false);
     this.highlightedIndex.set(-1);
   }

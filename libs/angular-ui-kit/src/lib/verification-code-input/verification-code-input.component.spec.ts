@@ -16,9 +16,9 @@ import { VerificationCodeInputComponent } from './verification-code-input.compon
       [length]="length()"
       [required]="required()"
       [error]="error()"
-      [hint]="hint()"
+      [helperText]="hint()"
       [autofocus]="autofocus()"
-      (complete)="completions.push($event)"
+      (completed)="completions.push($event)"
     />
   `,
 })
@@ -186,7 +186,7 @@ describe('VerificationCodeInputComponent', () => {
       expect(document.activeElement).not.toBe(inputs()[1]);
     });
 
-    it('emits complete exactly once when the last digit is typed', () => {
+    it('emits completed exactly once when the last digit is typed', () => {
       ['1', '2', '3', '4', '5', '6'].forEach((d, i) => typeDigit(i, d));
       expect(host.control.value).toBe('123456');
       expect(host.control.touched).toBe(true);
@@ -201,7 +201,7 @@ describe('VerificationCodeInputComponent', () => {
       expect(host.completions).toEqual([]);
     });
 
-    it('splits a pasted code across the inputs and emits complete once', () => {
+    it('splits a pasted code across the inputs and emits completed once', () => {
       paste('12 34-56');
       expect(inputs().map((el) => el.value)).toEqual(['1', '2', '3', '4', '5', '6']);
       expect(host.control.value).toBe('123456');
@@ -209,7 +209,7 @@ describe('VerificationCodeInputComponent', () => {
       expect(document.activeElement).toBe(inputs()[5]);
     });
 
-    it('a full paste emits complete once, after the paste has settled', async () => {
+    it('a full paste emits completed once, after the paste has settled', async () => {
       paste('123456');
       await new Promise((resolve) => setTimeout(resolve, 150));
       expect(host.completions).toEqual(['123456']);
@@ -370,7 +370,7 @@ describe('VerificationCodeInputComponent 3.3 (phones, required)', () => {
     changes = [];
     completions = [];
     component.value.subscribe((value) => changes.push(value));
-    component.complete.subscribe((code) => completions.push(code));
+    component.completed.subscribe((code) => completions.push(code));
     fixture.detectChanges();
   });
 

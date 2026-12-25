@@ -47,7 +47,7 @@ The bar is a visual aid: the text next to it carries the meaning. Write the stat
       description: 'Height of the linear bar, size of the circle',
       table: { defaultValue: { summary: 'md' } },
     },
-    showLabel: {
+    showValue: {
       control: 'boolean',
       description: 'Shows the percentage (not while indeterminate)',
       table: { defaultValue: { summary: 'false' } },
@@ -65,17 +65,17 @@ export default meta;
 type Story = StoryObj<ProgressBarComponent>;
 
 export const Default: Story = {
-  args: { value: 65, tone: 'primary', size: 'md', showLabel: true },
+  args: { value: 65, tone: 'primary', size: 'md', showValue: true },
 };
 
 export const Sizes: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px; max-width: 400px;">
-        <lc-progress-bar [value]="60" size="xs" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="60" size="sm" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="60" size="md" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="60" size="lg" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="60" size="xs" [showValue]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="60" size="sm" [showValue]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="60" size="md" [showValue]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="60" size="lg" [showValue]="true"></lc-progress-bar>
       </div>`,
   }),
 };
@@ -92,13 +92,13 @@ export const Colors: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px; max-width: 400px;">
-        <lc-progress-bar [value]="70" tone="primary" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" tone="neutral" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" tone="success" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" tone="warning" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" tone="danger" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" tone="info" [showLabel]="true"></lc-progress-bar>
-        <lc-progress-bar [value]="70" tone="neutral" [showLabel]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="primary" [showValue]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="neutral" [showValue]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="success" [showValue]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="warning" [showValue]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="danger" [showValue]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="info" [showValue]="true"></lc-progress-bar>
+        <lc-progress-bar [value]="70" tone="neutral" [showValue]="true"></lc-progress-bar>
       </div>`,
   }),
 };

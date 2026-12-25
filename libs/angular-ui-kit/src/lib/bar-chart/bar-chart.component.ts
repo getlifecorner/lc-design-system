@@ -261,7 +261,7 @@ export class BarChartComponent {
    * since 3.65; German „keine Daten“.
    * @default 'no data'
    */
-  noDataLabel = input<string>('no data');
+  emptyMessage = input<string>('no data');
 
   /**
    * Name of a bar without a `label` in the generated name, since 3.65; `{n}` is
@@ -706,7 +706,7 @@ export class BarChartComponent {
     if (explicit) return explicit;
     const d = this.data() ?? [];
     const prefix = this.chartLabel() && `${this.chartLabel()}: `;
-    if (!d.length) return `${prefix}${this.noDataLabel()}`;
+    if (!d.length) return `${prefix}${this.emptyMessage()}`;
     const fmt = this.formatValue();
     const { targets } = this.numbers();
     return `${prefix}${d

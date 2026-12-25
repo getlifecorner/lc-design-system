@@ -20,7 +20,7 @@
             class="lc-tag-input__tag-remove"
             (click)="removeTag($index); $event.stopPropagation()"
             (blur)="onPartBlur($event)"
-            [attr.aria-label]="removeTagAriaLabel() + ' ' + tag"
+            [attr.aria-label]="removeAriaLabel() + ' ' + tag"
           >×</button>
         }
       </span>

@@ -136,7 +136,7 @@ describe('BarChartComponent target and noValue (3.65)', () => {
 
   it('name: every built-in word is an input, and the defaults read as before', () => {
     const data: BarChartItem[] = [{ value: 45, label: 'März', target: 50 }, { value: 3 }];
-    const german = { chartLabel: 'Balkendiagramm', noDataLabel: 'keine Daten', unnamedBarLabel: 'Balken {n}', targetLabel: 'Plan' };
+    const german = { chartLabel: 'Balkendiagramm', emptyMessage: 'keine Daten', unnamedBarLabel: 'Balken {n}', targetLabel: 'Plan' };
     expect(render({ data }).name()).toBe('Bar chart: März 45, target 50, Bar 2 3');
     expect(render({ data, ...german }).name()).toBe('Balkendiagramm: März 45, Plan 50, Balken 2 3');
     expect(render({ data, ...german, orientation: 'horizontal', labelLayout: 'wrap' }).name()).toBe('Balkendiagramm: März 45, Plan 50, Balken 2 3');

@@ -1,4 +1,4 @@
-<div [class]="cardClasses()" role="region" [attr.aria-label]="cardTitle()">
+<div [class]="cardClasses()" role="region" [attr.aria-label]="title()">
   <div class="lc-next-step-card__icon" aria-hidden="true">
     <lc-icon [name]="icon()" size="md" [decorative]="true" />
   </div>
@@ -7,17 +7,17 @@
     @switch (titleTag()) {
       @case ('h2') {
         <h2 #titleEl class="lc-next-step-card__title" [attr.aria-live]="announce() ? 'polite' : null">
-          {{ cardTitle() }}
+          {{ title() }}
         </h2>
       }
       @case ('h3') {
         <h3 #titleEl class="lc-next-step-card__title" [attr.aria-live]="announce() ? 'polite' : null">
-          {{ cardTitle() }}
+          {{ title() }}
         </h3>
       }
       @default {
         <div #titleEl class="lc-next-step-card__title" [attr.aria-live]="announce() ? 'polite' : null">
-          {{ cardTitle() }}
+          {{ title() }}
         </div>
       }
     }
@@ -122,7 +122,7 @@
     }
   </div>
   @if (dismissible()) {
-    <button type="button" class="lc-next-step-card__dismiss" [attr.aria-label]="dismissLabel()" (click)="dismissed.emit()">
+    <button type="button" class="lc-next-step-card__dismiss" [attr.aria-label]="dismissAriaLabel()" (click)="dismissed.emit()">
       <lc-icon name="x-mark" size="sm" [decorative]="true" />
     </button>
   }

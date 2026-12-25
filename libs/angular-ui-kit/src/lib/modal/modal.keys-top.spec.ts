@@ -31,7 +31,7 @@ describe('lc-modal keys and top placement', () => {
   describe('AC-17: preventDefault on handled keys', () => {
     it('marks Escape handled (defaultPrevented) and closes', () => {
       const closed = jest.fn();
-      fixture.componentInstance.modalClosed.subscribe(closed);
+      fixture.componentInstance.closed.subscribe(closed);
       const event = key(document.body, 'Escape');
       expect(event.defaultPrevented).toBe(true);
       expect(closed).toHaveBeenCalledTimes(1);
@@ -57,7 +57,7 @@ describe('lc-modal keys and top placement', () => {
       const page = jest.fn();
       document.addEventListener('keydown', page);
       const closed = jest.fn();
-      fixture.componentInstance.modalClosed.subscribe(closed);
+      fixture.componentInstance.closed.subscribe(closed);
       try {
         // defaultPrevented on keydown also cancels the button's synthetic click.
         const event = key(close(), k);

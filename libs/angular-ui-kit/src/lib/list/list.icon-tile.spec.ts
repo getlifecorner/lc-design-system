@@ -17,7 +17,7 @@ class HostComponent {
     { label: 'Tiled', icon: 'folder', iconAccent: 2 },
     { label: 'Bare', icon: 'folder' },
     { label: 'Marlene Lindqvist', avatar: 'ML' },
-    { label: 'Loading', icon: 'folder', iconAccent: 2, busy: true },
+    { label: 'Loading', icon: 'folder', iconAccent: 2, loading: true },
   ];
 }
 

@@ -34,7 +34,7 @@ import { ToolbarComponent } from '@lifecorner/angular-ui-kit/toolbar';
       <lc-toolbar [inset]="false"><button type="button">Filtern</button></lc-toolbar>
     </div>
     <div id="compat-nsc-361" lang="de">
-      <lc-next-step-card cardTitle="Auszug hochladen" actionsLayout="stacked" primaryLabel="Hochladen" secondaryLabel="Später" />
+      <lc-next-step-card title="Auszug hochladen" actionsLayout="stacked" primaryLabel="Hochladen" secondaryLabel="Später" />
     </div>
   `,
 })

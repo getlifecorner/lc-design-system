@@ -20,7 +20,7 @@ export type ProviderButtonText = 'sign-in' | 'sign-up' | 'continue';
  * page, dark on a dark page); `light`, `dark` and `neutral` (Google only) pin
  * one theme.
  */
-export type ProviderButtonAppearance = 'auto' | 'light' | 'dark' | 'neutral';
+export type ProviderButtonTheme = 'auto' | 'light' | 'dark' | 'neutral';
 
 /** `md` is Google's standard 40 px; `lg` is the height of `lc-button size="lg"`. */
 export type ProviderButtonSize = 'md' | 'lg';
@@ -96,7 +96,7 @@ export class ProviderButtonComponent {
    * Colours: `auto` follows the page theme, `light` and `dark` force one, `neutral` is the grey variant.
    * @default 'auto'
    */
-  readonly appearance = input<ProviderButtonAppearance>('auto');
+  readonly theme = input<ProviderButtonTheme>('auto');
 
     /**
    * Height and text size: `md` or `lg`.
@@ -155,7 +155,7 @@ export class ProviderButtonComponent {
     const classes = [
       'lc-provider-button',
       `lc-provider-button--${this.provider()}`,
-      `lc-provider-button--${this.appearance()}`,
+      `lc-provider-button--${this.theme()}`,
       `lc-provider-button--${this.size()}`,
       `lc-provider-button--${this.shape()}`,
     ];

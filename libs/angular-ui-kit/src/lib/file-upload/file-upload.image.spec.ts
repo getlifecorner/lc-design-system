@@ -39,9 +39,9 @@ const LOGO = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewB
       [locale]="locale()"
       [maxSizeLabel]="maxSizeLabel()"
       [sizeRejectedLabel]="sizeRejectedLabel()"
-      (filesSelected)="selected.push($event)"
-      (fileRejected)="rejected.push($event)"
-      (imageRemoved)="onRemoved()"
+      (filesSelect)="selected.push($event)"
+      (fileReject)="rejected.push($event)"
+      (imageRemove)="onRemoved()"
     />
   `,
 })
@@ -158,7 +158,7 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
       expect(root().querySelector('.file-upload__list')).toBeNull();
     });
 
-    it('remove emits imageRemoved and moves the focus to the choose button', () => {
+    it('remove emits imageRemove and moves the focus to the choose button', () => {
       buttons()[1].focus();
       buttons()[1].click();
       update();
@@ -239,7 +239,7 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
   });
 
   describe('AC-9: checks as in the list mode; the rejection shown in place and announced', () => {
-    it('size: fileRejected, the text with the max line in the alert, the image kept, no filesSelected', () => {
+    it('size: fileReject, the text with the max line in the alert, the image kept, no filesSelect', () => {
       drop(fileOf('gross.png', 204800, 'image/png'));
       expect(host.rejected.map((r) => r.code)).toEqual(['size']);
       expect(host.selected).toEqual([]);

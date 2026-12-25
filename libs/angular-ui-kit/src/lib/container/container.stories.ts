@@ -16,7 +16,7 @@ const meta: Meta<ContainerComponent> = {
       description:
         'Maximum width — sm (640px), md (768px), lg (1024px), xl (1280px), xxl (1536px), full (100%)',
     },
-    noPadding: { description: 'Removes horizontal padding' },
+    noPaddingX: { description: 'Removes horizontal padding' },
     paddingY: { description: 'Adds vertical padding' },
   },
 
@@ -59,11 +59,11 @@ const block = 'background: var(--lc-surface); border: 1px solid var(--lc-hairlin
 const sheet = 'background: var(--lc-sheet); padding: var(--lc-gap-lg, 16px) 0;';
 
 export const Default: Story = {
-  args: { size: 'lg', noPadding: false },
+  args: { size: 'lg', noPaddingX: false },
   render: (args) => ({
     props: args,
     template: `<div style="${sheet}">
-      <lc-container [size]="size" [noPadding]="noPadding">
+      <lc-container [size]="size" [noPaddingX]="noPaddingX">
         <div style="${block}">Content inside a <strong>{{size}}</strong> container</div>
       </lc-container>
     </div>`,
@@ -87,11 +87,11 @@ export const AllSizes: Story = {
 
 export const NoPadding: Story = {
   name: 'No Padding',
-  args: { size: 'lg', noPadding: true },
+  args: { size: 'lg', noPaddingX: true },
   render: (args) => ({
     props: args,
     template: `<div style="${sheet}">
-      <lc-container [size]="size" [noPadding]="noPadding">
+      <lc-container [size]="size" [noPaddingX]="noPaddingX">
         <div style="background: var(--lc-surface); border-block: 1px solid var(--lc-hairline); padding: var(--lc-card-padding); font-size: var(--lc-text-sm); color: var(--lc-ink-2);">
           No horizontal padding: the band reaches the edges of its container.
         </div>

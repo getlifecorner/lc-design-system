@@ -48,7 +48,7 @@ Supports validation, help text, and indeterminate state.
       table: { defaultValue: { summary: 'md' } },
     },
     label: { control: 'text', description: 'Checkbox label' },
-    helpText: { control: 'text', description: 'Helper text shown below the label' },
+    helperText: { control: 'text', description: 'Helper text shown below the label' },
     checked: { control: 'boolean', description: 'Checked state (two-way bindable via [(checked)])' },
     indeterminate: { control: 'boolean', description: 'Partially-checked state, cleared on the next toggle' },
     disabled: { control: 'boolean', description: 'Disables the checkbox' },
@@ -75,7 +75,7 @@ export const Default: Story = {
 };
 
 export const WithHelpText: Story = {
-  args: { label: 'Subscribe to newsletter', helpText: 'Get weekly updates about new features and design tips.' },
+  args: { label: 'Subscribe to newsletter', helperText: 'Get weekly updates about new features and design tips.' },
 };
 
 export const WithError: Story = {
@@ -86,7 +86,7 @@ export const WithError: Story = {
 };
 
 export const Required: Story = {
-  args: { label: 'Terms of Service', required: true, helpText: 'Required to create an account.' },
+  args: { label: 'Terms of Service', required: true, helperText: 'Required to create an account.' },
 };
 
 export const Disabled: Story = {
@@ -162,10 +162,10 @@ export const SizesWithHelpText: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <lc-checkbox size="xs" label="Extra small" helpText="Help text under the label"></lc-checkbox>
-        <lc-checkbox size="sm" label="Small" helpText="Help text under the label"></lc-checkbox>
-        <lc-checkbox size="md" label="Medium" helpText="Help text under the label"></lc-checkbox>
-        <lc-checkbox size="lg" label="Large" helpText="Help text under the label"></lc-checkbox>
+        <lc-checkbox size="xs" label="Extra small" helperText="Help text under the label"></lc-checkbox>
+        <lc-checkbox size="sm" label="Small" helperText="Help text under the label"></lc-checkbox>
+        <lc-checkbox size="md" label="Medium" helperText="Help text under the label"></lc-checkbox>
+        <lc-checkbox size="lg" label="Large" helperText="Help text under the label"></lc-checkbox>
         <lc-checkbox size="md" label="Medium with error" [error]="true" errorMessage="This box must be checked."></lc-checkbox>
       </div>`,
   }),
@@ -191,10 +191,10 @@ export const CheckboxGroup: Story = {
     moduleMetadata: { imports: [CheckboxGroupComponent, CheckboxComponent] },
     template: `
       <lc-checkbox-group legend="Notification preferences">
-        <lc-checkbox label="Email notifications" helpText="Receive updates via email"></lc-checkbox>
-        <lc-checkbox label="Push notifications" helpText="Browser push notifications"></lc-checkbox>
-        <lc-checkbox label="SMS alerts" helpText="Text messages for urgent items"></lc-checkbox>
-        <lc-checkbox label="Weekly digest" helpText="Summary of activity every Monday"></lc-checkbox>
+        <lc-checkbox label="Email notifications" helperText="Receive updates via email"></lc-checkbox>
+        <lc-checkbox label="Push notifications" helperText="Browser push notifications"></lc-checkbox>
+        <lc-checkbox label="SMS alerts" helperText="Text messages for urgent items"></lc-checkbox>
+        <lc-checkbox label="Weekly digest" helperText="Summary of activity every Monday"></lc-checkbox>
       </lc-checkbox-group>`,
   }),
 };
@@ -212,7 +212,7 @@ export const ConsentForm: Story = {
           <lc-input label="Password" type="password" placeholder="••••••••" [required]="true"></lc-input>
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <lc-checkbox label="I agree to the terms of service" [required]="true"></lc-checkbox>
-            <lc-checkbox label="I want to receive product updates" helpText="Optional. You can unsubscribe anytime."></lc-checkbox>
+            <lc-checkbox label="I want to receive product updates" helperText="Optional. You can unsubscribe anytime."></lc-checkbox>
           </div>
           <lc-button variant="primary" [fullWidth]="true">Create account</lc-button>
         </div>
@@ -228,7 +228,7 @@ export const ConsentForm: Story = {
   template: `
     <div style="display: grid; gap: 12px; max-width: 420px">
       <lc-checkbox label="I accept the terms of service" [formField]="f.accepted" />
-      <lc-checkbox label="I want product updates" helpText="Optional. You can unsubscribe anytime." [formField]="f.updates" />
+      <lc-checkbox label="I want product updates" helperText="Optional. You can unsubscribe anytime." [formField]="f.updates" />
       <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Accepted: {{ model().accepted ? 'yes' : 'no' }}</p>
     </div>
   `,

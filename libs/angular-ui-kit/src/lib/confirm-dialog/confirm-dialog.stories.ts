@@ -17,7 +17,7 @@ Also available as an imperative service: \`ConfirmService.confirm()\`.
 
 the dialog is named by its title; \`closeAriaLabel\` translates the close button;
 \`[slot='preview']\` shows what the action affects; \`confirmLoading\` keeps the dialog open with a
-busy confirm button; \`buttonSize="lg"\` gives 44 px buttons (52 px roomy); \`placement="auto"\` makes it a
+busy confirm button; \`actionSize="lg"\` gives 44 px buttons (52 px roomy); \`placement="auto"\` makes it a
 bottom sheet below 640 px.
 
 \`returnFocusTo\` (and \`ConfirmOptions.returnFocusTo\`) gives the focus back to the trigger after
@@ -45,7 +45,7 @@ instead of the × (see *Initial Focus on Cancel (DE)*).
       description: 'Since 3.3: spinner on the confirm button; a second confirm is ignored while the action runs.',
       table: { defaultValue: { summary: 'false' } },
     },
-    buttonSize: {
+    actionSize: {
       control: 'inline-radio',
       options: ['sm', 'md', 'lg'],
       description: 'Since 3.3: size of both buttons — `md` (36 px) or `lg` (44 px); to touch both are at least 44 px.',
@@ -167,7 +167,7 @@ export const RealUse: Story = {
     message: 'Du meldest dich danach mit einem anderen Passkey an.',
     tone: 'danger',
     closeAriaLabel: 'Schließen',
-    buttonSize: 'lg',
+    actionSize: 'lg',
     placement: 'auto',
   },
   render: (args) => ({
@@ -180,7 +180,7 @@ export const RealUse: Story = {
         [title]="title"
         [message]="message"
         [closeAriaLabel]="closeAriaLabel"
-        [buttonSize]="buttonSize"
+        [actionSize]="actionSize"
         [placement]="placement"
         [confirmLoading]="busy"
         confirmLabel="Entfernen"
@@ -221,7 +221,7 @@ export const ReturnFocusTo: Story = {
         confirmLabel="Löschen"
         cancelLabel="Abbrechen"
         closeAriaLabel="Schließen"
-        buttonSize="lg"
+        actionSize="lg"
         placement="auto"
         [returnFocusTo]="deleteTrigger"
         (confirmed)="deleteOpen = false"
@@ -255,7 +255,7 @@ export const InitialFocusCancelDe: Story = {
         confirmLabel="Entziehen"
         cancelLabel="Abbrechen"
         closeAriaLabel="Schließen"
-        buttonSize="lg"
+        actionSize="lg"
         placement="auto"
         initialFocus="cancel"
         [returnFocusTo]="trigger"

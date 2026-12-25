@@ -7,7 +7,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
   standalone: true,
   imports: [AvatarGroupComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  template: `<lc-avatar-group [avatars]="avatars" [size]="size" [max]="max" [ring]="ring" [overlap]="overlap" />`,
+  template: `<lc-avatar-group [avatars]="avatars" [size]="size" [maxItems]="max" [ring]="ring" [overlap]="overlap" />`,
 })
 class TestHostComponent {
   avatars: AvatarGroupItem[] = [

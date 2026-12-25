@@ -39,7 +39,7 @@ export type EmptyStateMessageSize = 'sm' | 'md';
  * ```html
  * <lc-empty-state
  *   icon="chart-bar"
- *   heading="No Data"
+ *   title="No Data"
  *   message="No items found.">
  *   <lc-button variant="primary">Get Started</lc-button>
  * </lc-empty-state>
@@ -52,6 +52,11 @@ export type EmptyStateMessageSize = 'sm' | 'md';
   templateUrl: './empty-state.component.html',
   styleUrl: './empty-state.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // `title` is an input: a static `title="…"` would stay on the host as a
+    // browser tooltip.
+    '[attr.title]': 'null',
+  },
 })
 export class EmptyStateComponent {
   /**
@@ -71,10 +76,10 @@ export class EmptyStateComponent {
   /**
    * Bold heading text
    */
-  readonly heading = input<string>();
+  readonly title = input<string>();
 
   /**
-   * Heading level of `heading` (`h1`–`h6`), so the empty state fits the
+   * Heading level of `title` (`h1`–`h6`), so the empty state fits the
    * page's outline. Semantics only, the look stays the same. `1` (since 4.0) is
    * for a page that is nothing else, such as "Page not found".
    * @default 3

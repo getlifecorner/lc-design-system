@@ -54,8 +54,8 @@ export class ProjectAssistant {
   protected readonly choices = computed((): ChoicePromptOption[] => {
     const person = tasks.find((task) => task.project === this.project().slug && task.status !== 'done')?.assignee ?? this.project().lead;
     return [
-      { id: 'remind', label: this.lang.lang() === 'de' ? `${person} erinnern` : `Remind ${person}`, recommended: true },
-      { id: 'plan', label: this.t().showPlan },
+      { value: 'remind', label: this.lang.lang() === 'de' ? `${person} erinnern` : `Remind ${person}`, recommended: true },
+      { value: 'plan', label: this.t().showPlan },
     ];
   });
 
@@ -65,7 +65,7 @@ export class ProjectAssistant {
   protected decide(decision: ChoicePromptDecision): void {
     this.decided.set(true);
     if (decision.optionId === 'plan') this.showPlan.emit();
-    this.say(this.choices().find((choice) => choice.id === decision.optionId)?.label ?? decision.customText ?? '');
+    this.say(this.choices().find((choice) => choice.value === decision.optionId)?.label ?? decision.customText ?? '');
   }
 
   /** The visitor's turn, and an answer after a short pause. */

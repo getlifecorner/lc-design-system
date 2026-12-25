@@ -966,7 +966,7 @@ export const ToggleAndMenuTrigger: Story = {
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
           <lc-button [variant]="assistant ? 'secondary' : 'outline'" [ariaPressed]="assistant" (clicked)="assistant = !assistant">Assistent</lc-button>
           <lc-button variant="outline" [ariaExpanded]="columnsOpen" ariaControls="toggle-story-columns" (clicked)="columnsOpen = !columnsOpen">Spalten</lc-button>
-          <lc-menu [items]="viewItems" position="bottom-left" [isOpen]="viewOpen" (closed)="viewOpen = false" (itemClick)="viewOpen = false">
+          <lc-menu [items]="viewItems" position="bottom-left" [open]="viewOpen" (closed)="viewOpen = false" (itemClick)="viewOpen = false">
             <lc-button trigger variant="outline" (clicked)="viewOpen = !viewOpen">Ansicht</lc-button>
           </lc-menu>
         </div>

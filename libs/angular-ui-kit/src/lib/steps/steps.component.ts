@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /** One step of `lc-steps` (since 3.55): a short label and an optional sentence below it. */
-export interface StepsItem {
+export interface StepsStep {
   /** The step's short label, e.g. "Request". */
   readonly label: string;
   /** An optional sentence below the label. */
@@ -60,7 +60,7 @@ export class StepsComponent {
    * The steps in order. Each is numbered from 1. An empty list renders an
    * empty `ol` (0 px high).
    */
-  readonly steps = input.required<readonly StepsItem[]>();
+  readonly steps = input.required<readonly StepsStep[]>();
 
   /**
    * `auto`: vertical while the host is narrower than `--lc-steps-breakpoint`

@@ -77,7 +77,7 @@ export interface CommandPaletteGroup<T = unknown> {
   /** Loading failed: `true` shows `labels.error`, a string shows itself, with a „Try again“ option (`groupRetry`). */
   error?: boolean | string;
   /** Text shown when the group has no items (otherwise an empty group is hidden). */
-  emptyText?: string;
+  emptyMessage?: string;
 }
 
 /** Payload of `itemSelect`. */
@@ -193,7 +193,7 @@ let nextId = 0;
  * Command palette (since 3.45): a search field over grouped results in a
  * top-anchored dialog. It shows what the app passes and fetches nothing: filter
  * local groups on `queryChange`, start a server search on the debounced
- * `searchChange`, and pass a group with `loading`, `error` or `emptyText` while
+ * `searchChange`, and pass a group with `loading`, `error` or `emptyMessage` while
  * it is on its way.
  *
  * Layout: below 640 px a sheet from the top edge (full width, a Cancel
@@ -247,7 +247,7 @@ export class CommandPaletteComponent implements OnDestroy {
 
   /**
    * Result groups in display order. A group with no items that is not loading
-   * and has no `error` is hidden unless it has `emptyText`. Put async groups
+   * and has no `error` is hidden unless it has `emptyMessage`. Put async groups
    * after sync ones, so arriving results grow below the cursor.
    * @default []
    */
@@ -342,7 +342,7 @@ export class CommandPaletteComponent implements OnDestroy {
           : null;
         return { group, headingId: `${prefix}-heading`, options, retry, errorText, errorId: `${prefix}-error` };
       })
-      .filter((v) => v.options.length || v.group.loading || v.retry || v.group.emptyText),
+      .filter((v) => v.options.length || v.group.loading || v.retry || v.group.emptyMessage),
   );
 
   /** Every option in visual order (the retry option after its group's message). */

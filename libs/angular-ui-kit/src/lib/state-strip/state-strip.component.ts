@@ -123,7 +123,7 @@ export class StateStripComponent {
    * its count, for the states in use. It is the summary of the strip too.
    * @default true
    */
-  readonly legend = input<boolean>(true);
+  readonly showLegend = input<boolean>(true);
 
   private readonly cellEls = viewChildren<ElementRef<HTMLElement>>('cell');
 

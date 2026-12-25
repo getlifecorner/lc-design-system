@@ -61,7 +61,7 @@ The states of the last runs at a glance (since 3.36): one segment per run, oldes
       description: 'The date of the last run, shown under the last bar. Empty hides it. Since 4.0',
       table: { defaultValue: { summary: "''" } },
     },
-    legend: {
+    showLegend: {
       control: 'boolean',
       description: 'Shows the legend under the strip: a dot, the state word and its count, for the states in use. Since 4.0',
       table: { defaultValue: { summary: 'true' } },
@@ -114,7 +114,7 @@ export const AllStates: Story = {
 
 export const WithDates: Story = {
   name: 'With Dates',
-  args: { segments: runs(NINE_ONE), ariaLabel: 'Last 10 load runs', stateLabels: {}, startLabel: 'Oct 1', endLabel: 'Oct 10, 6:00', legend: true },
+  args: { segments: runs(NINE_ONE), ariaLabel: 'Last 10 load runs', stateLabels: {}, startLabel: 'Oct 1', endLabel: 'Oct 10, 6:00', showLegend: true },
   parameters: {
     docs: {
       description: {

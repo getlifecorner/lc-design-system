@@ -26,13 +26,13 @@ import { ToastOutletComponent } from '@lifecorner/angular-ui-kit/toast';
   template: `
     <lc-app-shell>
       <lc-header shell-header variant="transparent" title="Produkt" titleTag="span" userMenuTrigger="avatar" userName="Johanna Apfelbaum" />
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
                   ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
       <lc-app-page>
         <lc-container>
           <lc-page-header title="Guten Abend" />
           <lc-alert tone="info" title="Hinweis">Text</lc-alert>
-          <lc-next-step-card cardTitle="Nächster Schritt" message="Weiter" primaryLabel="Los" />
+          <lc-next-step-card title="Nächster Schritt" message="Weiter" primaryLabel="Los" />
           <lc-skeleton />
           <lc-button variant="primary">Speichern</lc-button>
           <lc-icon name="sun" ariaLabel="Heute" />

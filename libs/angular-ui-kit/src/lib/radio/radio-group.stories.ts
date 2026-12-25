@@ -41,7 +41,7 @@ rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing.
       table: { defaultValue: { summary: 'false' } },
     },
     name: { control: 'text', description: 'The `name` of every radio in the group. Unset = a generated one' },
-    helpText: { control: 'text', description: 'Help for the whole group, below the legend' },
+    helperText: { control: 'text', description: 'Help for the whole group, below the legend' },
     error: { control: 'text', description: 'One error for the whole group; marks every radio invalid' },
     required: { control: 'boolean', description: 'Every radio is required', table: { defaultValue: { summary: 'false' } } },
     requiredIndicator: {
@@ -66,7 +66,7 @@ rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing.
   args: {
     legend: 'Language',
     legendHidden: false,
-    helpText: '',
+    helperText: '',
     error: '',
     required: false,
     requiredIndicator: true,
@@ -78,7 +78,7 @@ rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing.
     props: args,
     moduleMetadata: { imports: [RadioGroupComponent, RadioComponent] },
     template: `
-      <lc-radio-group [legend]="legend" [legendHidden]="legendHidden" [helpText]="helpText" [error]="error"
+      <lc-radio-group [legend]="legend" [legendHidden]="legendHidden" [helperText]="helperText" [error]="error"
                       [required]="required" [requiredIndicator]="requiredIndicator" [disabled]="disabled"
                       [orientation]="orientation" [(value)]="value">
         <lc-radio value="device" label="Like this device" size="lg" />
@@ -101,7 +101,7 @@ export const Default: Story = {
 
 export const WithHelpAndError: Story = {
   name: 'With Help Text and Error',
-  args: { value: '', required: true, helpText: 'Applies to this device only.', error: 'Choose a language.' },
+  args: { value: '', required: true, helperText: 'Applies to this device only.', error: 'Choose a language.' },
 };
 
 export const HiddenLegend: Story = {
@@ -123,7 +123,7 @@ export const Disabled: Story = {
   imports: [RadioComponent, RadioGroupComponent, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-radio-group legend="Delivery" helpText="Choose one option." [formField]="f.delivery">
+    <lc-radio-group legend="Delivery" helperText="Choose one option." [formField]="f.delivery">
       <lc-radio value="standard" label="Standard (5–7 days)" size="lg" />
       <lc-radio value="express" label="Express (2–3 days)" size="lg" />
     </lc-radio-group>

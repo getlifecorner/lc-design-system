@@ -14,7 +14,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
   imports: [ToggleGroupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-toggle-group [options]="options" [(selected)]="selected" [size]="size()" ariaLabel="Status" />
+    <lc-toggle-group [options]="options" [(value)]="selected" [size]="size()" ariaLabel="Status" />
   `,
 })
 class HostComponent {

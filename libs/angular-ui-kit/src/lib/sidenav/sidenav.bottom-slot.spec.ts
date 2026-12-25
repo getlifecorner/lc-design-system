@@ -22,7 +22,7 @@ const ITEMS: NavigationItem[] = [
   imports: [SidenavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-sidenav [isOpen]="true" [mode]="mode()" [mobileBreakpoint]="0" [items]="items" [showCollapseToggle]="true" [collapsed]="collapsed()">
+    <lc-sidenav [open]="true" [mode]="mode()" [mobileBreakpoint]="0" [items]="items" [showCollapseToggle]="true" [collapsed]="collapsed()">
       @if (account()) {
         <button sidenav-bottom type="button" id="account">Marlene Lindqvist</button>
       }
@@ -86,7 +86,7 @@ describe('lc-sidenav bottom slots (3.65)', () => {
     @Component({
       imports: [SidenavComponent],
       changeDetection: ChangeDetectionStrategy.OnPush,
-      template: `<lc-sidenav [isOpen]="true" mode="docked" [mobileBreakpoint]="0" [items]="items" [collapsed]="true" />`,
+      template: `<lc-sidenav [open]="true" mode="docked" [mobileBreakpoint]="0" [items]="items" [collapsed]="true" />`,
     })
     class PlainHostComponent {
       readonly items = ITEMS;

@@ -16,7 +16,7 @@ import { NextStepCardActionsLayout, NextStepCardActionsStyle, NextStepCardCompon
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <lc-next-step-card
-      cardTitle="Kontoauszüge importieren"
+      title="Kontoauszüge importieren"
       [actionsLayout]="layout"
       [actionsStyle]="style"
       actionSize="lg"

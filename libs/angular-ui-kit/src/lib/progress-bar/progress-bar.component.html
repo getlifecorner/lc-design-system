@@ -12,7 +12,7 @@
       [style.width.%]="indeterminate() ? 0 : clampedValue()"
     ></div>
   </div>
-  @if (showLabel() && !indeterminate()) {
+  @if (showValue() && !indeterminate()) {
     <span class="progress-bar__label">{{ percentLabel() }}</span>
   }
 </div>

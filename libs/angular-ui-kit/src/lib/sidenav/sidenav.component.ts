@@ -184,9 +184,9 @@ interface LabelPart {
  *   (since 3.35) names the element that gets the focus back after the drawer
  *   closed (WebKit doesn't focus a tapped button)
  * - Since 3.44: action items (`kind: 'action'`, a button that emits
- *   `itemClicked` only; the app sets `current`), the row states of
- *   `ItemRowState` (`busy`, `disabled` with a `disabledReason`, `tooltip`),
- *   children on demand (`hasChildren`, `childrenLoading`, `expandRequested`), a
+ *   `itemClick` only; the app sets `current`), the row states of
+ *   `ItemRowState` (`loading`, `disabled` with a `disabledReason`, `tooltip`),
+ *   children on demand (`hasChildren`, `childrenLoading`, `expandRequest`), a
  *   right-aligned `hint`, `matchRoutes`, `iconUrl`, `muted`, a badge with its
  *   own `ariaLabel` and `tooltip`, `itemContextMenu`, and a brand
  *   `brandSubtitle` and `brandLetter`. Busy and disabled items ignore click,
@@ -250,7 +250,7 @@ interface LabelPart {
  * @example
  * ```html
  * <lc-sidenav
- *   [isOpen]="isOpen"
+ *   [open]="open"
  *   mode="docked"
  *   [(collapsed)]="isCollapsed"
  *   [showLogo]="true"
@@ -259,8 +259,8 @@ interface LabelPart {
  *   [items]="navItems"
  *   activeRoute="/dashboard"
  *   theme="dark"
- *   (closed)="isOpen = false"
- *   (itemClicked)="navigate($event)"
+ *   (closed)="open = false"
+ *   (itemClick)="navigate($event)"
  *   (itemAction)="onAction($event)" />
  * ```
  */
@@ -286,7 +286,7 @@ interface LabelPart {
   host: {
     '[class.lc-sidenav-container]': 'true',
     '[class.lc-sidenav-container--docked]': "effectiveMode() === 'docked'",
-    '[class.lc-sidenav-container--open]': 'isOpen()',
+    '[class.lc-sidenav-container--open]': 'open()',
     // `theme="auto"` takes the frame's roles, so it reads the same without an app shell.
     // On the page (docked and transparent) the rail has no ground of its own, so
     // it keeps the inks of what is behind it; in the app shell that is the frame.
@@ -420,7 +420,7 @@ export class SidenavComponent implements OnDestroy {
 
   /**
    * Plain URL of the brand link (a native `<a href>`, works without the
-   * router). Empty: `routerLink="/"`, as `lc-header`'s `homeHref`.
+   * router). Empty: `routerLink="/"`, as `lc-header`'s `brandHref`.
    * @default ''
    */
   readonly brandHref = input('');
@@ -539,7 +539,7 @@ export class SidenavComponent implements OnDestroy {
    * Whether the sidenav is open
    * @default false
    */
-  readonly isOpen = input(false);
+  readonly open = input(false);
 
   /**
    * Display mode: 'drawer' (overlay) or 'docked' (persistent sidebar)
@@ -591,7 +591,7 @@ export class SidenavComponent implements OnDestroy {
    * Whether to show the overlay backdrop
    * @default true
    */
-  readonly hasOverlay = input(true);
+  readonly hasBackdrop = input(true);
 
   /**
    * Drawer mode only (`mode="drawer"`, or `docked` below `mobileBreakpoint`):
@@ -601,7 +601,7 @@ export class SidenavComponent implements OnDestroy {
    * element is `body`. Applied after the next render, once the panel has left
    * the DOM and the focus trap has restored its captured element. Holds on ×,
    * Escape, backdrop, an item or brand tap on a phone (they close it through
-   * `closed`), `isOpen` false, and when the sidenav is destroyed while open. A
+   * `closed`), `open` false, and when the sidenav is destroyed while open. A
    * custom-element host that can't take focus (`<lc-button>`) hands it to its
    * first focusable descendant. Ignored when the element is no longer in the
    * document or can't take focus; the captured element then keeps it. `null`:
@@ -623,7 +623,7 @@ export class SidenavComponent implements OnDestroy {
    * }`, a button that emits `itemAction`), `requiredRole` (for the app's own
    * filtering; not evaluated here). Since 3.44: `kind` (`'link'` or
    * `'action'`), `current`, `hasChildren`, `childrenLoading`, `hint`,
-   * `matchRoutes`, `iconUrl`, `muted`, and the row states `busy`, `disabled`,
+   * `matchRoutes`, `iconUrl`, `muted`, and the row states `loading`, `disabled`,
    * `disabledReason`, `tooltip`. Items link with `routerLink`; exactly one
    * link, the current item (see `activeRoute`), gets `aria-current="page"`.
    * @default []
@@ -637,7 +637,7 @@ export class SidenavComponent implements OnDestroy {
    * „Übersicht“ plus one icon per area group. The current entry: the first with
    * `current`, else by `route` / `matchRoutes` as for `items`; a `kind: 'action'`
    * entry (e.g. a group icon that opens a menu) is current only by `current`, never
-   * by a route. A press emits `railItemClick` with the element (and `itemClicked`);
+   * by a route. A press emits `railItemClick` with the element (and `itemClick`);
    * a `kind: 'action'` entry with `hasPopup` opens the app's menu beside the rail.
    * Expanded and in the drawer, `items` show as before. `null`: the rail draws
    * `items`, as before.
@@ -653,12 +653,12 @@ export class SidenavComponent implements OnDestroy {
    * aligned with the item, on the side away from the nearer viewport edge),
    * named by the entry's label, at most `--lc-sidenav-rail-menu-max-width` wide
    * (read when it opens, default `20rem`). Map: `label`, `icon`, `disabled` /
-   * `disabledReason`, `tooltip`, `busy`, `hint` (subtitle), `badge` (value,
+   * `disabledReason`, `tooltip`, `loading`, `hint` (subtitle), `badge` (value,
    * tone), current (`current` or the current `route` / `matchRoutes`; the
    * group then gets `aria-current="true"`), nested groups and sections as
-   * sections. A link child navigates with the router and emits `itemClicked`;
-   * an action child emits `itemClicked`. Escape closes; the focus returns to
-   * the rail item. `hasChildren` without children emits `expandRequested` and
+   * sections. A link child navigates with the router and emits `itemClick`;
+   * an action child emits `itemClick`. Escape closes; the focus returns to
+   * the rail item. `hasChildren` without children emits `expandRequest` and
    * the menu shows its busy row (`childrenLoadingLabel`) until they arrive.
    * `railItemClick` is still emitted on a press (drop your own menu). Entries
    * are buttons (no "open in new tab"); groups in `items` are not menus. Not
@@ -775,7 +775,7 @@ export class SidenavComponent implements OnDestroy {
    * German: „Wird geladen“.
    * @default 'Loading'
    */
-  readonly busyLabel = input('Loading');
+  readonly loadingLabel = input('Loading');
 
   /**
    * Text of the loading row in an open group whose children are loading
@@ -789,7 +789,7 @@ export class SidenavComponent implements OnDestroy {
    * and replaces the open set; every change (a toggle, the current item's
    * groups opening, a write to `expandedItems`) is reported as the full list.
    * Ids not yet in `items` stay and apply when the group arrives (lazy
-   * loading). Opening a group through this input emits no `expandRequested`.
+   * loading). Opening a group through this input emits no `expandRequest`.
    * The first render, also prerendered, opens these ids and the current item's
    * groups; later the current item's groups open only when the current item
    * changes, not on an `items` update, so a group the user folded stays folded.
@@ -885,7 +885,7 @@ export class SidenavComponent implements OnDestroy {
   /**
    * Event emitted when a navigation item is clicked
    */
-  readonly itemClicked = output<NavigationItem>();
+  readonly itemClick = output<NavigationItem>();
 
   /**
    * Event emitted when an item's action button is clicked
@@ -908,7 +908,7 @@ export class SidenavComponent implements OnDestroy {
    * A group that loads its children on demand (`hasChildren`) was opened while
    * it has none (since 3.44): load them, set `childrenLoading` meanwhile.
    */
-  readonly expandRequested = output<NavigationItem>();
+  readonly expandRequest = output<NavigationItem>();
 
   /**
    * A `contextmenu` event on an item (since 3.44): a right click, Shift+F10,
@@ -920,7 +920,7 @@ export class SidenavComponent implements OnDestroy {
 
   /**
    * A `railItems` entry was pressed (since 3.50): `{ item, event, element }`, right
-   * after `itemClicked`. `element` is the rail item's link or button: open an
+   * after `itemClick`. `element` is the rail item's link or button: open an
    * `lc-menu` at a point 8 px beside the rail's edge, level with the item (e.g. `{
    * x: element.closest('.lc-sidenav').getBoundingClientRect().right + 8, y:
    * element.getBoundingClientRect().top }`; the item itself ends inside the rail)
@@ -1029,7 +1029,7 @@ export class SidenavComponent implements OnDestroy {
   });
 
   /** Whether the drawer panel is rendered (drawer mode and open). */
-  private readonly drawerOpen = computed(() => this.isOpen() && this.effectiveMode() === 'drawer');
+  private readonly drawerOpen = computed(() => this.open() && this.effectiveMode() === 'drawer');
   /** Whether the drawer panel was shown without a close after it. */
   private drawerShown = false;
   /**
@@ -1338,7 +1338,7 @@ export class SidenavComponent implements OnDestroy {
     const classes = ['lc-sidenav'];
     classes.push(`lc-sidenav--${this.position()}`);
     classes.push(`lc-sidenav--${this.effectiveMode()}`);
-    if (this.isOpen()) {
+    if (this.open()) {
       classes.push('lc-sidenav--open');
     }
     if (this.collapsed() && !this.isMobile()) {
@@ -1386,12 +1386,12 @@ export class SidenavComponent implements OnDestroy {
   }
 
   /**
-   * Visually hidden busy text (since 3.44): `busyLabel`; on the rail, where
+   * Visually hidden busy text (since 3.44): `loadingLabel`; on the rail, where
    * labels are hidden, after the label, unless the badge text already leads
    * with it („Berichte Wird geladen“).
    */
   protected busyText(item: NavigationItem): string {
-    return this.isRail() && !item.badge ? `${item.label} ${this.busyLabel()}` : this.busyLabel();
+    return this.isRail() && !item.badge ? `${item.label} ${this.loadingLabel()}` : this.loadingLabel();
   }
 
   /**
@@ -1400,7 +1400,7 @@ export class SidenavComponent implements OnDestroy {
    * not read again as the description.
    */
   protected railTitle(item: NavigationItem): string {
-    return this.collapsed() && !item.badge && !item.busy ? item.label : '';
+    return this.collapsed() && !item.badge && !item.loading ? item.label : '';
   }
 
   /**
@@ -1482,7 +1482,7 @@ export class SidenavComponent implements OnDestroy {
 
   /** Busy or disabled (since 3.44): `aria-disabled`, activation ignored. */
   protected isBlocked(item: NavigationItem): boolean {
-    return !!item.busy || !!item.disabled;
+    return !!item.loading || !!item.disabled;
   }
 
   /** A disabled item without a reason leaves the tab order (since 3.44). */
@@ -1542,10 +1542,10 @@ export class SidenavComponent implements OnDestroy {
     return this.currentRailItem() === item;
   }
 
-  /** Since 3.50: a `railItems` entry was pressed: `itemClicked`, then `railItemClick` with the element. */
+  /** Since 3.50: a `railItems` entry was pressed: `itemClick`, then `railItemClick` with the element. */
   protected handleRailItemClick(event: MouseEvent, item: NavigationItem): void {
     if (this.isBlocked(item)) return;
-    this.itemClicked.emit(item);
+    this.itemClick.emit(item);
     this.railItemClick.emit({ item, event, element: event.currentTarget as HTMLElement });
   }
 
@@ -1566,12 +1566,12 @@ export class SidenavComponent implements OnDestroy {
 
   /**
    * Since 3.51: a press on a rail group (pointer, Enter, Space): emitted as any
-   * rail entry (`itemClicked`, `railItemClick`), then its menu opens, or closes
+   * rail entry (`itemClick`, `railItemClick`), then its menu opens, or closes
    * when it is open.
    */
   protected onRailGroupClick(event: MouseEvent, item: NavigationItem, button: HTMLElement): void {
     if (this.isBlocked(item)) return;
-    this.itemClicked.emit(item);
+    this.itemClick.emit(item);
     this.railItemClick.emit({ item, event, element: button });
     if (this.railMenuGroupId() === item.id) this.railMenuGroupId.set(null);
     else this.openRailMenu(item, button);
@@ -1585,14 +1585,14 @@ export class SidenavComponent implements OnDestroy {
     if (this.railMenuGroupId() !== item.id) this.openRailMenu(item, button);
   }
 
-  /** Since 3.51: an entry of the group menu was chosen: the menu closes, a link navigates, `itemClicked`. */
+  /** Since 3.51: an entry of the group menu was chosen: the menu closes, a link navigates, `itemClick`. */
   protected onRailMenuItem(entry: MenuItem): void {
     const group = this.railMenuGroup();
     const item = group ? findNavigationItem(group.children ?? [], entry.id) : null;
     if (!item) return;
     this.railMenuGroupId.set(null);
     if (item.kind !== 'action' && item.route) void this.router.navigateByUrl(item.route);
-    this.itemClicked.emit(item);
+    this.itemClick.emit(item);
   }
 
   /**
@@ -1666,7 +1666,7 @@ export class SidenavComponent implements OnDestroy {
       if (item.disabled) entry.disabled = true;
       if (item.disabledReason) entry.disabledReason = item.disabledReason;
       if (item.tooltip) entry.tooltip = item.tooltip;
-      if (item.busy) entry.busy = true;
+      if (item.loading) entry.loading = true;
       if (item.hint || item.badge) {
         entry.metadata = {};
         if (item.hint) entry.metadata.subtitle = item.hint;
@@ -1747,7 +1747,7 @@ export class SidenavComponent implements OnDestroy {
   handleItemClick(item: NavigationItem): void {
     // Since 3.44: the capture listener stops these clicks first; a direct call too.
     if (this.isBlocked(item)) return;
-    this.itemClicked.emit(item);
+    this.itemClick.emit(item);
     // Auto-close drawer on mobile after navigation
     if (this.isMobile()) {
       this.handleClose();
@@ -1808,7 +1808,7 @@ export class SidenavComponent implements OnDestroy {
 
   /** Since 3.44: opening a group that loads on demand and has no children yet asks for them. */
   private requestChildren(item: NavigationItem): void {
-    if (item.hasChildren && !item.children?.length) this.expandRequested.emit(item);
+    if (item.hasChildren && !item.children?.length) this.expandRequest.emit(item);
   }
 
   /**
@@ -1828,7 +1828,7 @@ export class SidenavComponent implements OnDestroy {
    */
   @HostListener('document:keydown', ['$event'])
   handleKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || !this.isOpen() || this.effectiveMode() !== 'drawer') return;
+    if (event.key !== 'Escape' || !this.open() || this.effectiveMode() !== 'drawer') return;
     if (event.defaultPrevented) return;
     if (!this.overlayStack.claim(this.drawerStackId, event)) return;
     event.preventDefault();

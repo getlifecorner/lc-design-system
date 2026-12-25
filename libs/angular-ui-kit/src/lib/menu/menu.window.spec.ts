@@ -7,7 +7,7 @@ import type { MenuItem, MenuPosition } from './menu.component';
   selector: 'lc-menu-window-host',
   imports: [MenuComponent],
   template: `
-    <lc-menu [items]="items" [isOpen]="open()" [position]="position()">
+    <lc-menu [items]="items" [open]="open()" [position]="position()">
       <button trigger type="button">More</button>
     </lc-menu>
   `,

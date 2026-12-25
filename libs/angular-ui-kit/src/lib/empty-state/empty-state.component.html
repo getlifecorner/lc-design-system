@@ -9,25 +9,25 @@
       aria-hidden="true"
     ><lc-icon [name]="icon()!" size="md" [decorative]="true" /></span>
   }
-  @if (heading()) {
+  @if (title()) {
     @switch (headingLevel()) {
       @case (1) {
-        <h1 class="empty-state__heading">{{ heading() }}</h1>
+        <h1 class="empty-state__heading">{{ title() }}</h1>
       }
       @case (2) {
-        <h2 class="empty-state__heading">{{ heading() }}</h2>
+        <h2 class="empty-state__heading">{{ title() }}</h2>
       }
       @case (4) {
-        <h4 class="empty-state__heading">{{ heading() }}</h4>
+        <h4 class="empty-state__heading">{{ title() }}</h4>
       }
       @case (5) {
-        <h5 class="empty-state__heading">{{ heading() }}</h5>
+        <h5 class="empty-state__heading">{{ title() }}</h5>
       }
       @case (6) {
-        <h6 class="empty-state__heading">{{ heading() }}</h6>
+        <h6 class="empty-state__heading">{{ title() }}</h6>
       }
       @default {
-        <h3 class="empty-state__heading">{{ heading() }}</h3>
+        <h3 class="empty-state__heading">{{ title() }}</h3>
       }
     }
   }

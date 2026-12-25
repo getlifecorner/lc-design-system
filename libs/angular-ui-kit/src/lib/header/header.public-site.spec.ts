@@ -17,8 +17,8 @@ import { ThemeService } from '../theme/theme.service';
   template: `
     <lc-header
       [showUserMenu]="false"
-      homeHref="/de/"
-      homeAriaLabel="Produkt – Startseite"
+      brandHref="/de/"
+      brandAriaLabel="Produkt – Startseite"
       navAriaLabel="Hauptnavigation"
       [navItems]="navItems()"
       size="sm"
@@ -152,7 +152,7 @@ describe('HeaderComponent — public site (G-2)', () => {
         showHamburger: true,
         showThemeButton: true,
         contextName: 'Familie F.',
-        homeAriaLabel: 'Zur Startseite',
+        brandAriaLabel: 'Zur Startseite',
         hamburgerAriaLabel: 'Seitenleiste umschalten',
         userMenuAriaLabel: 'Benutzermenü öffnen',
         themeToDarkAriaLabel: 'Dunkles Design',
@@ -197,7 +197,7 @@ describe('HeaderComponent — public site (G-2)', () => {
       expect(el.querySelector('h1.lc-header__title')?.textContent?.trim()).toBe('LifeCorner');
     });
 
-    it('keeps the router home link when no homeHref is given', () => {
+    it('keeps the router home link when no brandHref is given', () => {
       const { el } = create();
       // routerLink="/" renders href="/" through the Router.
       expect(el.querySelector('a.lc-header__logo')?.getAttribute('href')).toBe('/');

@@ -43,7 +43,7 @@ const ITEMS: NavigationItem[] = [
     <button type="button" class="opener">Öffnen</button>
     <button type="button" class="target">Navigation öffnen</button>
     <lc-sidenav
-      [isOpen]="open()"
+      [open]="open()"
       [mode]="mode()"
       [items]="items"
       brandName="LifeCorner"
@@ -119,7 +119,7 @@ describe('SidenavComponent — returnFocusTo (3.35, request 055)', () => {
       ['the close button', () => el<HTMLButtonElement>('.lc-sidenav__close').click()],
       ['Escape', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))],
       ['the backdrop', () => el<HTMLElement>('.lc-sidenav__overlay').click()],
-      ['[isOpen] set to false by the page', () => host.open.set(false)],
+      ['[open] set to false by the page', () => host.open.set(false)],
     ];
 
     it.each(paths)('%s', (_name, close) => {

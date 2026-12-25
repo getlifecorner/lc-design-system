@@ -15,7 +15,7 @@ const tasks: readonly BarListItem[] = [
 @Component({
   imports: [BarListComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<h2 id="title">Status</h2><lc-bar-list ariaLabelledby="title" ariaLabel="Unused" [items]="items" [selectable]="true" [(selected)]="selected" />`,
+  template: `<h2 id="title">Status</h2><lc-bar-list ariaLabelledBy="title" ariaLabel="Unused" [items]="items" [selectable]="true" [(selected)]="selected" />`,
 })
 class FilterHostComponent {
   readonly items = tasks;

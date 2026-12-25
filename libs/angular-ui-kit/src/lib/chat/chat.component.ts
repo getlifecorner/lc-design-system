@@ -106,7 +106,7 @@ export interface ChatSendEvent {
 
 export interface ChatFileAttachEvent {
   attachments: ChatAttachment[];
-  /** Files rejected because of `accept` / `maxFileSize` constraints. */
+  /** Files rejected because of `accept` / `maxSizeBytes` constraints. */
   rejected: { file: File; reason: 'type' | 'size' }[];
 }
 
@@ -150,7 +150,7 @@ export interface ChatFileAttachEvent {
  * - Optional avatars and timestamps
  * - Configurable header with title
  * - Send on Enter with Shift+Enter for newline
- * - Optional file upload (`allowFileUpload`) with `accept`/`maxFileSize`
+ * - Optional file upload (`allowFileUpload`) with `accept`/`maxSizeBytes`
  *   constraints, preview chips, and image/file thumbnails inside messages.
  * - Since 3.53: `maxLength` with a counter from 80 % (`characterCountLabel`),
  *   `sendDisabled` (the field stays editable, `sendDisabledLabel` says why),
@@ -159,7 +159,7 @@ export interface ChatFileAttachEvent {
  *   chat (`viewChild(ChatComponent)` then `chat.focusInput()`; no effect while
  *   `disabled`).
  * - Since 3.61: `stoppable` turns the send button into a stop button while
- *   `isStreaming` (`stopLabel`, `stopRequest`); `#messageFooter` renders below
+ *   `streaming` (`stopLabel`, `stopRequest`); `#messageFooter` renders below
  *   each completed message (e.g. link buttons); `actionSize` gives send, attach
  *   and stop 44 px targets; `characterCountFrom` sets where the counter starts,
  *   and the counter groups digits by `locale` („3.612 von 4.000“). Markdown
@@ -180,7 +180,7 @@ export interface ChatFileAttachEvent {
  *   `padding` shorthand (`12px 0px`). With `showAvatars=false` a message with a tone
  *   draws no connector line (no rail column stands).
  * - Since 3.63: `stopActive` with `stoppable` shows the stop button without
- *   `isStreaming` (no typing dots, cursor or badge) and keeps it enabled while
+ *   `streaming` (no typing dots, cursor or badge) and keeps it enabled while
  *   `disabled` locks the field and attach.
  * - Since 3.64: a tap inside the composer, outside its actions and pending
  *   attachments, puts the cursor into the message field.
@@ -196,7 +196,7 @@ export interface ChatFileAttachEvent {
  *   [messages]="messages"
  *   [allowFileUpload]="true"
  *   accept="image/*,.pdf"
- *   [maxFileSize]="5 * 1024 * 1024"
+ *   [maxSizeBytes]="5 * 1024 * 1024"
  *   (messageSend)="onSend($event)"
  *   (fileAttach)="onAttach($event)" />
  * ```
@@ -236,7 +236,7 @@ export class ChatComponent {
    * Whether the agent is currently streaming / typing.
    * @default false
    */
-  isStreaming = input<boolean>(false);
+  streaming = input<boolean>(false);
 
   /**
    * Show the header bar.
@@ -323,7 +323,7 @@ export class ChatComponent {
    * Maximum file size in bytes. `0` disables the check.
    * @default 0
    */
-  maxFileSize = input<number>(0);
+  maxSizeBytes = input<number>(0);
 
   /**
    * BCP 47 locale of the message times (hour and minute). Empty: the language
@@ -423,7 +423,7 @@ export class ChatComponent {
   readonly regionLabel = input('Message history');
 
   /**
-   * While `isStreaming`, the send button becomes a stop button in its place and
+   * While `streaming`, the send button becomes a stop button in its place and
    * size (since 3.61): named `stopLabel`, enabled also with an empty field or
    * `sendDisabled`, it emits `stopRequest` on click, Enter and Space. Enter in
    * the field then sends nothing and keeps the text. The send button returns
@@ -434,7 +434,7 @@ export class ChatComponent {
   /**
    * With `stoppable`, the send button is the stop button while this is true
    * (since 3.63), without the typing dots, the cursor or the streaming badge
-   * (they follow `isStreaming` only), for a run that shows its own working
+   * (they follow `streaming` only), for a run that shows its own working
    * message. It stays enabled while `disabled` locks the field and attach;
    * click, Enter and Space emit `stopRequest`. When stop mode ends while the
    * stop button has the focus, the focus goes to the field, or to the history
@@ -463,7 +463,7 @@ export class ChatComponent {
   readonly characterCountFrom = input<number>(0.8);
   /** Emits when user sends a message. */
   messageSend = output<ChatSendEvent>();
-  /** Emits when the stop button is pressed (`stoppable`): stop the stream and set `isStreaming` to false. */
+  /** Emits when the stop button is pressed (`stoppable`): stop the stream and set `streaming` to false. */
   readonly stopRequest = output<void>();
 
   /** Emits whenever files are added to the pending attachments list. */
@@ -563,9 +563,9 @@ export class ChatComponent {
 
   /**
    * The send button is the stop button (since 3.61): `stoppable` while
-   * `isStreaming` or (since 3.63) `stopActive`.
+   * `streaming` or (since 3.63) `stopActive`.
    */
-  protected readonly stopMode = computed(() => this.stoppable() && (this.isStreaming() || this.stopActive()));
+  protected readonly stopMode = computed(() => this.stoppable() && (this.streaming() || this.stopActive()));
 
   /** Stop mode through `stopActive` (since 3.63): the stop button stays enabled under `disabled`. */
   private readonly stopAlwaysEnabled = computed(() => this.stoppable() && this.stopActive());
@@ -663,7 +663,7 @@ export class ChatComponent {
     // but only if the reader was already at the bottom.
     effect(() => {
       this.messages();
-      this.isStreaming();
+      this.streaming();
       if (!this.atBottom) return;
       afterNextRender(() => this.scrollToBottom(), { injector: this.injector });
     });
@@ -846,7 +846,7 @@ export class ChatComponent {
   }
 
   private addFiles(files: File[]): void {
-    const max = this.maxFileSize();
+    const max = this.maxSizeBytes();
     const acceptList = this.accept()
       .split(',')
       .map(s => s.trim())

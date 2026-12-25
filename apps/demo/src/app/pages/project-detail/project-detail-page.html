@@ -1,4 +1,4 @@
-<lc-app-page [class.demo-tight]="docked()" contentMaxWidth="none" [asideFill]="true" [asideLabelledby]="docked() ? 'assistant-title' : ''">
+<lc-app-page [class.demo-tight]="docked()" contentMaxWidth="none" [asideFill]="true" [asideLabelledBy]="docked() ? 'assistant-title' : ''">
   <lc-page-header [title]="name()" [subtitle]="lead()" [icon]="project().icon" [iconAccent]="project().accent" [noPaddingX]="true" paddingTop="none">
     <lc-breadcrumbs slot="breadcrumbs" [items]="crumbs()" [ariaLabel]="t().path" />
     <span slot="title-aside" class="demo-status state"><lc-status-dot size="sm" [tone]="tone[project().status]" />{{ status() }}</span>
@@ -29,7 +29,7 @@
   }
 </lc-app-page>
 
-<lc-drawer [open]="drawer()" size="md" bodyPadding="none" [heading]="t().assistant" [closeAriaLabel]="t().close" (closed)="drawer.set(false)">
+<lc-drawer [open]="drawer()" size="md" bodyPadding="none" [title]="t().assistant" [closeAriaLabel]="t().close" (closed)="drawer.set(false)">
   @if (drawer()) {
     <demo-project-assistant class="assistant-fill" [project]="project()" (showPlan)="showPlan()" (showTasks)="showTasks()" />
   }

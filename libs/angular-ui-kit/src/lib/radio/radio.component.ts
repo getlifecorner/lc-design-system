@@ -85,13 +85,13 @@ export class RadioGroupRegistry {
  */
 export class RadioComponent {
   // Inputs
-  readonly id = input<string>(`lc-radio-${nextUniqueId++}`);
+  readonly controlId = input<string>(`lc-radio-${nextUniqueId++}`);
   readonly label = input<string>('');
   readonly value = input<string>('');
   readonly name = input<string>('');
   readonly error = input<boolean>(false);
   readonly errorMessage = input<string>('');
-  readonly helpText = input<string>('');
+  readonly helperText = input<string>('');
   readonly size = input<RadioSize>('md');
   readonly required = input<boolean>(false);
   readonly disabled = input<boolean>(false);
@@ -149,12 +149,12 @@ export class RadioComponent {
 
   /** id of the rendered help text (only while it is shown). */
   readonly helpTextId = computed(() =>
-    this.helpText() && !this.error() ? `${this.id()}-help` : null,
+    this.helperText() && !this.error() ? `${this.controlId()}-help` : null,
   );
 
   /** id of the rendered error message (only while it is shown). */
   readonly errorMessageId = computed(() =>
-    this.error() && this.errorMessage() ? `${this.id()}-error` : null,
+    this.error() && this.errorMessage() ? `${this.controlId()}-error` : null,
   );
 
   /** aria-describedby: consumer-supplied ids plus the rendered help/error text. */

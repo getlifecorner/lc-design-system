@@ -82,7 +82,7 @@ function deepTree(archiveChildren?: NavigationItem[], archiveLoading = false): N
   template: `
     <lc-sidenav
       [mode]="mode()"
-      [isOpen]="open()"
+      [open]="open()"
       [mobileBreakpoint]="0"
       [collapsed]="collapsed()"
       [items]="items()"
@@ -98,7 +98,7 @@ function deepTree(archiveChildren?: NavigationItem[], archiveLoading = false): N
       (closed)="closedCount = closedCount + 1"
       (itemAction)="log.push('action:' + $event.id)"
       (itemActionClick)="onActionClick($event)"
-      (expandRequested)="requested.push($event.id)"
+      (expandRequest)="requested.push($event.id)"
     >
       <p class="default-slot">Unten</p>
     </lc-sidenav>
@@ -133,7 +133,7 @@ class HostComponent {
   imports: [SidenavComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-sidenav [mode]="mode()" [isOpen]="true" [mobileBreakpoint]="0" [collapsed]="collapsed()" [items]="items" brandName="Sample Co">
+    <lc-sidenav [mode]="mode()" [open]="true" [mobileBreakpoint]="0" [collapsed]="collapsed()" [items]="items" brandName="Sample Co">
       <div sidenav-top class="picker"><button type="button" id="area">Bereich</button><input id="search" aria-label="Navigation durchsuchen" /></div>
       <p class="default-slot">Unten</p>
     </lc-sidenav>
@@ -150,7 +150,7 @@ class SlotHostComponent {
   imports: [SidenavComponent, SidenavLabelDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-sidenav mode="docked" [isOpen]="true" [mobileBreakpoint]="0" [items]="items" activeRoute="/rf" highlight="rech">
+    <lc-sidenav mode="docked" [open]="true" [mobileBreakpoint]="0" [items]="items" activeRoute="/rf" highlight="rech">
       <ng-template lcSidenavLabel let-item let-level="level" let-hl="highlight"
         ><span class="code">{{ item.id }}</span> {{ item.label }} <span class="meta">{{ level }}|{{ hl }}</span></ng-template
       >
@@ -166,7 +166,7 @@ class TemplateHostComponent {
   imports: [SidenavComponent, CommandPaletteComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-sidenav [isOpen]="open()" [mobileBreakpoint]="0" [items]="items" (closed)="closedCount = closedCount + 1; open.set(false)" />
+    <lc-sidenav [open]="open()" [mobileBreakpoint]="0" [items]="items" (closed)="closedCount = closedCount + 1; open.set(false)" />
     <lc-command-palette [(open)]="palette" [groups]="[]" />
   `,
 })
@@ -329,7 +329,7 @@ describe('lc-sidenav top slot and hooks', () => {
       expect(host.groups()).toEqual(['wf', 'in', 'fr', 'pr']);
     });
 
-    it('replaces the open set from the input, keeps unknown ids and emits no expandRequested', () => {
+    it('replaces the open set from the input, keeps unknown ids and emits no expandRequest', () => {
       host.groups.set(['top-lazy', 'later']);
       update();
       expect(row('Ablage').getAttribute('aria-expanded')).toBe('true');

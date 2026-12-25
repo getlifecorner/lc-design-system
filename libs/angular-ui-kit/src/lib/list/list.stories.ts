@@ -83,9 +83,9 @@ const meta: Meta<ListComponent> = {
         'Since 3.16: a plain left click on an `href` row ({ item, event }). Call `event.preventDefault()` and navigate with the router for in-app links; modified and middle clicks do not emit.',
       table: { defaultValue: { summary: '—' } },
     },
-    busyLabel: {
+    loadingLabel: {
       control: 'text',
-      description: 'Since 3.44: read after a `busy` row\'s text; rows with an `aria-label` get ", <busyLabel>" appended. German „Wird geladen“',
+      description: 'Since 3.44: read after a `loading` row\'s text; rows with an `aria-label` get ", <loadingLabel>" appended. German „Wird geladen“',
       table: { defaultValue: { summary: "'Loading'" } },
     },
     headingLevel: {
@@ -924,28 +924,28 @@ export const BusyRows: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: `busy` rows show a 16 px spinner in their leading slot (the icon’s 20 px box, the avatar’s 40 px box, or before the label of a row without either), carry `aria-busy` and `aria-disabled`, keep their focus and ignore click, Enter and Space (no `itemClick` / `linkClick`); a row’s built-in action shows `loading`. `busyLabel` is read after the row’s text, or appended to its `aria-label` („…, Wird geladen“). First list `clickable`, second a link list with one busy `href` row.',
+          'Since 3.44: `loading` rows show a 16 px spinner in their leading slot (the icon’s 20 px box, the avatar’s 40 px box, or before the label of a row without either), carry `aria-busy` and `aria-disabled`, keep their focus and ignore click, Enter and Space (no `itemClick` / `linkClick`); a row’s built-in action shows `loading`. `loadingLabel` is read after the row’s text, or appended to its `aria-label` („…, Wird geladen“). First list `clickable`, second a link list with one busy `href` row.',
       },
     },
   },
   render: () => ({
     props: {
       rows: [
-        { id: 'a', label: 'Berichte', subtitle: 'Icon', icon: 'chart-bar', busy: true },
-        { id: 'b', label: 'Marlene Lindqvist', subtitle: 'Avatar', avatar: 'ML', avatarColor: 'member-2', busy: true },
-        { id: 'c', label: 'Kostenstellen', subtitle: 'Aktion', icon: 'building-bank', action: 'Laden', busy: true },
-        { id: 'd', label: 'Ohne Icon', subtitle: 'Kein Icon, kein Avatar', busy: true },
+        { id: 'a', label: 'Berichte', subtitle: 'Icon', icon: 'chart-bar', loading: true },
+        { id: 'b', label: 'Marlene Lindqvist', subtitle: 'Avatar', avatar: 'ML', avatarColor: 'member-2', loading: true },
+        { id: 'c', label: 'Kostenstellen', subtitle: 'Aktion', icon: 'building-bank', action: 'Laden', loading: true },
+        { id: 'd', label: 'Ohne Icon', subtitle: 'Kein Icon, kein Avatar', loading: true },
         { id: 'e', label: 'Bereit', subtitle: 'Nicht beschäftigt', icon: 'check' },
       ],
       links: [
-        { id: 'l1', label: 'Zu Lücken', href: '#luecken', icon: 'file', busy: true },
+        { id: 'l1', label: 'Zu Lücken', href: '#luecken', icon: 'file', loading: true },
         { id: 'l2', label: 'Zu Zuordnungen', href: '#zuordnungen', icon: 'file' },
       ],
     },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-width: 480px;">
-        <lc-list [items]="rows" [clickable]="true" [showDividers]="true" busyLabel="Wird geladen" />
-        <lc-list [items]="links" [showDividers]="true" [showChevron]="true" busyLabel="Wird geladen" />
+        <lc-list [items]="rows" [clickable]="true" [showDividers]="true" loadingLabel="Wird geladen" />
+        <lc-list [items]="links" [showDividers]="true" [showChevron]="true" loadingLabel="Wird geladen" />
       </div>`,
   }),
 };

@@ -116,7 +116,7 @@ export interface HeaderContextBadge {
  * - OnPush change detection for performance
  *
  * Public, prerendered sites (no router, no JavaScript needed):
- * - `homeHref` makes the brand a plain link (instead of `routerLink="/"`).
+ * - `brandHref` makes the brand a plain link (instead of `routerLink="/"`).
  * - `navItems` render a labelled main navigation (`<nav aria-label><ul>` with
  *   `aria-current="page"` on the current item); below 1024 px it moves to a
  *   second row and wraps.
@@ -174,7 +174,7 @@ export interface HeaderContextBadge {
  * - `contextBadge` (since 3.36): the context's state as a badge inside the
  *   context button, part of its accessible name; `hamburgerClick` emits the
  *   hamburger's `<button>`, e.g. for `lc-sidenav [returnFocusTo]`.
- * - Every built-in label is an input (`homeAriaLabel`, `hamburgerAriaLabel`,
+ * - Every built-in label is an input (`brandAriaLabel`, `hamburgerAriaLabel`,
  *   `userMenuAriaLabel`, `navAriaLabel`, `profileLabel`, `logoutLabel`,
  *   `themeToDarkAriaLabel`, `themeToLightAriaLabel`, `contextAriaLabel`);
  *   the defaults stay English.
@@ -234,8 +234,8 @@ export interface HeaderContextBadge {
  *   size="sm"
  *   [sticky]="false"
  *   [showUserMenu]="false"
- *   homeHref="/de/"
- *   homeAriaLabel="Produkt – Startseite"
+ *   brandHref="/de/"
+ *   brandAriaLabel="Produkt – Startseite"
  *   navAriaLabel="Hauptnavigation"
  *   [navItems]="[
  *     { label: 'Sicherheit', href: '/de/sicherheit', current: true },
@@ -362,7 +362,7 @@ export class HeaderComponent {
   /**
    * While `title` is shown, the logo's `alt` is empty, so the brand is read
    * once (since 3.53). Ignored without a title (then `logoAlt`, else `'Logo'`,
-   * so the header keeps a name). In a home link the link keeps `homeAriaLabel`.
+   * so the header keeps a name). In a home link the link keeps `brandAriaLabel`.
    * @default false
    */
   readonly logoDecorative = input(false);
@@ -538,14 +538,14 @@ export class HeaderComponent {
    *
    * @default ''
    */
-  readonly homeHref = input('');
+  readonly brandHref = input('');
   /**
    * Whether the brand (logo) is a link home (since 3.45). `false`: the logo is
    * a plain `<span>`, named by its `alt` (`logoAlt`, else the title), and not a
-   * tab stop; `homeHref` and `homeAriaLabel` are unused.
+   * tab stop; `brandHref` and `brandAriaLabel` are unused.
    * @default true
    */
-  readonly homeLink = input(true);
+  readonly brandLink = input(true);
   /**
    * Caller entries in the account menu (since 3.45), between Profile and
    * Logout. Plain items (`lc-menu` `MenuItem`: label, icon, `href`,
@@ -583,7 +583,7 @@ export class HeaderComponent {
    * Accessible name of the brand link.
    * @default 'Go to home'
    */
-  readonly homeAriaLabel = input('Go to home');
+  readonly brandAriaLabel = input('Go to home');
   /**
    * Accessible name of the hamburger button.
    * @default 'Toggle sidebar menu'
@@ -683,7 +683,7 @@ export class HeaderComponent {
 
   /**
    * Since 3.55: true from the first render pass in which the real trigger
-   * (inside `lc-menu`) exists; gates `lc-menu`'s `isOpen` by one pass, so the
+   * (inside `lc-menu`) exists; gates `lc-menu`'s `open` by one pass, so the
    * first open takes the same path as a click on the loaded menu.
    */
   protected readonly menuReady = signal(false);

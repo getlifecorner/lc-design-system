@@ -14,10 +14,10 @@ import { OverlayStackService } from '../internal/overlay/overlay-stack.service';
     <button type="button" class="opener" (click)="open.set(true)">Open</button>
     <lc-drawer
       [open]="open()"
-      [heading]="heading()"
+      [title]="heading()"
       [position]="position()"
       [size]="size()"
-      [hasOverlay]="hasOverlay()"
+      [hasBackdrop]="hasBackdrop()"
       [bodyPadding]="bodyPadding()"
       (closed)="onClosed()"
     >
@@ -31,7 +31,7 @@ class TestHostComponent {
   heading = signal('Test Heading');
   position = signal<'left' | 'right'>('right');
   size = signal<'sm' | 'md' | 'lg' | 'xl'>('md');
-  hasOverlay = signal(true);
+  hasBackdrop = signal(true);
   bodyPadding = signal<DrawerBodyPadding>('default');
   closedCount = 0;
   onClosed() {
@@ -254,7 +254,7 @@ describe('DrawerComponent', () => {
       const panel = () => fixture.nativeElement.querySelector('.lc-drawer__panel') as HTMLElement;
       expect(panel().getAttribute('aria-modal')).toBe('true');
 
-      host.hasOverlay.set(false);
+      host.hasBackdrop.set(false);
       fixture.detectChanges();
       expect(panel().hasAttribute('aria-modal')).toBe(false);
     });

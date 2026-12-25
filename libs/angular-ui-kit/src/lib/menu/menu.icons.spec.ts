@@ -11,7 +11,7 @@ import { MenuComponent, MenuItem } from './menu.component';
   imports: [MenuComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-menu [items]="items" [isOpen]="true">
+    <lc-menu [items]="items" [open]="true">
       <button trigger type="button">Open</button>
     </lc-menu>
   `,

@@ -101,7 +101,7 @@ describe('SidenavComponent — app shell (AS-4, LK-8)', () => {
     });
 
     it('marks the current item with aria-current="page"', () => {
-      set({ items, activeRoute: '/household', isOpen: true, mode: 'docked' });
+      set({ items, activeRoute: '/household', open: true, mode: 'docked' });
       const current = el.querySelectorAll('[aria-current="page"]');
       expect(current).toHaveLength(1);
       expect(current[0].textContent).toContain('Haushalt');
@@ -110,12 +110,12 @@ describe('SidenavComponent — app shell (AS-4, LK-8)', () => {
 
   describe('LK-8: variant="transparent"', () => {
     it('keeps the rail by default', () => {
-      set({ items, isOpen: true, mode: 'docked' });
+      set({ items, open: true, mode: 'docked' });
       expect(el.querySelector('.lc-sidenav')?.classList).not.toContain('lc-sidenav--transparent');
     });
 
     it('adds the transparent class', () => {
-      set({ items, isOpen: true, mode: 'docked', variant: 'transparent' });
+      set({ items, open: true, mode: 'docked', variant: 'transparent' });
       const aside = el.querySelector('.lc-sidenav');
       expect(aside?.classList).toContain('lc-sidenav--transparent');
       expect(aside?.classList).toContain('lc-sidenav--docked');

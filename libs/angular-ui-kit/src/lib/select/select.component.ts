@@ -229,7 +229,7 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   readonly searchAriaLabel = input('');
 
   /** Shown when the search matches no option. */
-  readonly noOptionsLabel = input('No options found');
+  readonly emptyMessage = input('No options found');
 
   /**
    * Text of a `multiple` trigger with 2 or more values, with `{n}` replaced by

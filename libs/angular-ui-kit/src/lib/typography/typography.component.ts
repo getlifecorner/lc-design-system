@@ -93,7 +93,7 @@ export class TypographyComponent {
    * Prevent text wrapping (applies ellipsis on overflow)
    * @default false
    */
-  noWrap = input<boolean>(false);
+  truncate = input<boolean>(false);
 
   /**
    * Limit text to a specific number of lines (1-6)
@@ -154,7 +154,7 @@ export class TypographyComponent {
     }
 
     // No wrap
-    if (this.noWrap()) {
+    if (this.truncate()) {
       classes.push('lc-typography--nowrap');
     }
 

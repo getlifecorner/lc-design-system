@@ -31,8 +31,8 @@ import { audit, violations } from '../../testing/axe-jsdom';
         [showRejections]="true"
         [rejectionLabels]="labels"
         hint="Auszüge ablegen"
-        (filesSelected)="events.push({ selected: $event })"
-        (fileRejected)="events.push({ rejected: $event })"
+        (filesSelect)="events.push({ selected: $event })"
+        (fileReject)="events.push({ rejected: $event })"
       />
     }
   `,
@@ -129,7 +129,7 @@ describe('lc-file-upload variant="picker" (3.63, request 087)', () => {
   });
 
   describe('AC-15: the zone checks, in the same order, in both modes', () => {
-    it.each<FileUploadVariant>(['picker', 'dropzone'])('%s: type, empty, size, count; rejections before filesSelected', (variant) => {
+    it.each<FileUploadVariant>(['picker', 'dropzone'])('%s: type, empty, size, count; rejections before filesSelect', (variant) => {
       set((h) => h.variant.set(variant));
       const ok1 = file('januar.pdf');
       const ok2 = file('februar.pdf');
@@ -165,7 +165,7 @@ describe('lc-file-upload variant="picker" (3.63, request 087)', () => {
       @Component({
         standalone: true,
         imports: [FileUploadComponent],
-        template: `<lc-file-upload variant="picker" accept=".pdf" (fileRejected)="rejected.push($event)" />`,
+        template: `<lc-file-upload variant="picker" accept=".pdf" (fileReject)="rejected.push($event)" />`,
       })
       class PlainHostComponent {
         readonly rejected: FileUploadRejection[] = [];
@@ -192,7 +192,7 @@ describe('lc-file-upload variant="picker" (3.63, request 087)', () => {
       expect(input().value).toBe('');
     });
 
-    it('all rejected: filesSelected([]) after the rejections', () => {
+    it('all rejected: filesSelect([]) after the rejections', () => {
       pick(file('a.png', 10, 'image/png'));
       expect(host.events.map((e) => (e.rejected ? 'rejected' : e.selected))).toEqual(['rejected', []]);
     });

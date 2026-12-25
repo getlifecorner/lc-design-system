@@ -20,7 +20,7 @@ const COUNTRIES: SelectOption[] = ['Deutschland', 'Österreich', 'Schweiz'].map(
         ariaLabel="Land"
         placeholder="Land wählen"
         searchPlaceholder="Land suchen …"
-        noOptionsLabel="Keine Treffer"
+        emptyMessage="Keine Treffer"
         [searchable]="searchable()"
         [options]="options"
       />

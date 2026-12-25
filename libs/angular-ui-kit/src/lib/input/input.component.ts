@@ -187,20 +187,20 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    * Whether to show character count
    * @default false
    */
-  readonly showCharCount = input<boolean>(false);
+  readonly showCharacterCount = input<boolean>(false);
 
   /**
    * Screen-reader announcement of the character count near the limit;
    * `{remaining}` is replaced.
    * @default 'Characters remaining: {remaining}'
    */
-  readonly charCountRemainingLabel = input('Characters remaining: {remaining}');
+  readonly characterCountRemainingLabel = input('Characters remaining: {remaining}');
 
   /**
    * Remaining characters from which the count is announced (the visible count
    * is always shown). Unset = the last 10 % of `maxLength` (at least 1).
    */
-  readonly charCountAnnounceThreshold = input<number>();
+  readonly characterCountAnnounceThreshold = input<number>();
 
   /**
    * ARIA label for accessibility
@@ -283,7 +283,7 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   /**
    * Emitted when Enter key is pressed
    */
-  readonly enterPressed = output<void>();
+  readonly enterPress = output<void>();
 
   // Internal state
   /** Generated id, taken once per instance (also with `controlId`), so later ids don't shift. */
@@ -325,11 +325,11 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   /** Screen-reader text of the character count: empty until the limit is near. */
   protected readonly charCountAnnouncement = computed(() => {
     const max = this.maxLength();
-    if (!this.showCharCount() || !max) return '';
+    if (!this.showCharacterCount() || !max) return '';
     const remaining = Math.max(0, max - this.charCount);
-    const threshold = this.charCountAnnounceThreshold() ?? Math.max(1, Math.ceil(max * 0.1));
+    const threshold = this.characterCountAnnounceThreshold() ?? Math.max(1, Math.ceil(max * 0.1));
     if (remaining > threshold) return '';
-    return this.charCountRemainingLabel().replace('{remaining}', String(remaining));
+    return this.characterCountRemainingLabel().replace('{remaining}', String(remaining));
   });
 
   /**
@@ -418,7 +418,7 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    */
   protected onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
-      this.enterPressed.emit();
+      this.enterPress.emit();
     }
   }
 }

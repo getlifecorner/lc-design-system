@@ -21,7 +21,7 @@ export interface MenuControlContext {
  * ```html
  * <lc-menu [inline]="true" [items]="[{ id: 'density', label: 'Dichte', control: 'density' }]">
  *   <ng-template lcMenuControl="density" let-labelId="labelId">
- *     <lc-toggle-group [options]="densities" [(selected)]="density" [ariaLabelledBy]="labelId" />
+ *     <lc-toggle-group [options]="densities" [(value)]="density" [ariaLabelledBy]="labelId" />
  *   </ng-template>
  * </lc-menu>
  * ```

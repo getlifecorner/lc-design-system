@@ -453,7 +453,7 @@
 }
 
 // `busy`: a 16 px spinner in the badge's place, a progress cursor, no
-// dimming; the hidden `busyLabel` follows the label in the item's name.
+// dimming; the hidden `loadingLabel` follows the label in the item's name.
 .lc-menu__item--busy {
   position: relative;
   cursor: progress;

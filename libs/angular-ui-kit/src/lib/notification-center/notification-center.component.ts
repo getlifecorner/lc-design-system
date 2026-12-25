@@ -82,7 +82,7 @@ const PRIORITY_LABELS: Record<NotificationPriority, string> = {
 })
 export class NotificationCenterComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly lang = injectLang(() => this.dateLocale());
+  private readonly lang = injectLang(() => this.locale());
   private readonly document = inject(DOCUMENT);
 
   /** The button just pressed, and where the focus goes when the button is gone. */
@@ -131,7 +131,7 @@ export class NotificationCenterComponent {
    * How long ago, in the last line of a row.
    * @default true
    */
-  readonly showTimestamp = input(true);
+  readonly showTimestamps = input(true);
 
   /**
    * A badge beside the title for every priority but `normal`.
@@ -162,7 +162,7 @@ export class NotificationCenterComponent {
    * page (the closest `lang`), else English.
    * @default ''
    */
-  readonly dateLocale = input('');
+  readonly locale = input('');
 
   /** Label of the mark-all-read action. */
   readonly markAllReadLabel = input('Mark all read');
@@ -224,7 +224,7 @@ export class NotificationCenterComponent {
   /** Timestamp under a day; `{n}` is replaced by the hours. */
   readonly hoursAgoLabel = input('{n}h ago');
 
-  /** Timestamp under a week; `{n}` is replaced by the days (older ones show the date in `dateLocale`). */
+  /** Timestamp under a week; `{n}` is replaced by the days (older ones show the date in `locale`). */
   readonly daysAgoLabel = input('{n}d ago');
 
   readonly notificationClick = output<Notification>();

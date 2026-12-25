@@ -17,7 +17,7 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-app-shell id="compat-shell-314" navPlacement="full-height">
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" theme="dark"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" theme="dark"
                   brandName="Farnholm Budget" brandIcon="presentation-chart-line" brandHref="/"
                   brandAriaLabel="Farnholm Budget – Startseite" ariaLabel="Hauptnavigation (Finanzen)"
                   [items]="nav" activeRoute="/" badgeAriaLabel="{value} offen" />

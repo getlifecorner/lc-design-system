@@ -92,7 +92,7 @@ export class SearchInputComponent implements FormValueControl<string> {
    * id of the native input (lets a parent `<label for>` point at it).
    * @default generated
    */
-  readonly inputId = input<string>(`lc-search-input-${++nextUniqueId}`);
+  readonly controlId = input<string>(`lc-search-input-${++nextUniqueId}`);
 
   /**
    * Placeholder text.
@@ -224,7 +224,7 @@ export class SearchInputComponent implements FormValueControl<string> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** id of the hidden `description` text. */
-  protected readonly descriptionId = computed(() => `${this.inputId()}-description`);
+  protected readonly descriptionId = computed(() => `${this.controlId()}-description`);
 
   protected wrapperClasses = computed(() => {
     return [

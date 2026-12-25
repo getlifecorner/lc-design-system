@@ -18,7 +18,7 @@ import { SidenavPlaceholderComponent } from '@lifecorner/angular-ui-kit/sidenav-
   template: `
     <lc-icon id="compat-registered" name="home" variant="solid" ariaLabel="Start" />
     <div style="height: 320px">
-      <lc-sidenav-placeholder id="compat-sidenav-placeholder" [isOpen]="true" width="240px" [items]="nav" activeRoute="/household" />
+      <lc-sidenav-placeholder id="compat-sidenav-placeholder" [open]="true" width="240px" [items]="nav" activeRoute="/household" />
     </div>
     <p>Mit der Anmeldung stimmst du der <a lcButton variant="link" [inline]="true" href="/de/datenschutz">Datenschutzerklärung</a> zu.</p>
   `,

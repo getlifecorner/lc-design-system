@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import {
-  ProviderButtonAppearance,
+  ProviderButtonTheme,
   ProviderButtonComponent,
   ProviderButtonShape,
   ProviderButtonSize,
@@ -20,7 +20,7 @@ import { GOOGLE_G_LOGO_DATA_URI } from './google-logo';
       provider="google"
       [text]="text()"
       [label]="label()"
-      [appearance]="appearance()"
+      [theme]="theme()"
       [size]="size()"
       [shape]="shape()"
       [fullWidth]="fullWidth()"
@@ -35,7 +35,7 @@ import { GOOGLE_G_LOGO_DATA_URI } from './google-logo';
 class HostComponent {
   readonly text = signal<ProviderButtonText>('sign-in');
   readonly label = signal('');
-  readonly appearance = signal<ProviderButtonAppearance>('auto');
+  readonly theme = signal<ProviderButtonTheme>('auto');
   readonly size = signal<ProviderButtonSize>('md');
   readonly shape = signal<ProviderButtonShape>('pill');
   readonly fullWidth = signal(false);
@@ -149,14 +149,14 @@ describe('ProviderButtonComponent (lc-provider-button)', () => {
   });
 
   describe('modifiers', () => {
-    it('sets the provider, appearance, size and shape classes', () => {
+    it('sets the provider, theme, size and shape classes', () => {
       const { fixture, host, button } = setup();
       expect(button().classList).toContain('lc-provider-button--google');
       expect(button().classList).toContain('lc-provider-button--auto');
       expect(button().classList).toContain('lc-provider-button--md');
       expect(button().classList).toContain('lc-provider-button--pill');
 
-      host.appearance.set('neutral');
+      host.theme.set('neutral');
       host.size.set('lg');
       host.shape.set('rectangular');
       fixture.detectChanges();

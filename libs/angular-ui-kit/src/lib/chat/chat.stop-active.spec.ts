@@ -5,7 +5,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
 /**
  * 3.63 (AC-26…AC-29):
  * `stopActive` turns the send button into the stop button without
- * `isStreaming` and keeps it enabled while `disabled` locks the field.
+ * `streaming` and keeps it enabled while `disabled` locks the field.
  */
 describe('lc-chat stopActive (3.63)', () => {
   let fixture: ComponentFixture<ChatComponent>;
@@ -74,8 +74,8 @@ describe('lc-chat stopActive (3.63)', () => {
     expect(sent).toEqual([]);
   });
 
-  it('stop mode through isStreaming alone: disabled still disables the button (as 3.62, AC-27)', () => {
-    set({ stoppable: true, isStreaming: true, disabled: true });
+  it('stop mode through streaming alone: disabled still disables the button (as 3.62, AC-27)', () => {
+    set({ stoppable: true, streaming: true, disabled: true });
     expect(button().disabled).toBe(true);
     button().click();
     expect(stops).toBe(0);

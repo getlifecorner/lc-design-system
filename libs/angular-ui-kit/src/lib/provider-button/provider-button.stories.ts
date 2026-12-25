@@ -28,7 +28,7 @@ without an API change.
   (the app's CSP needs \`img-src data:\`).
 - **Colours:** light — fill \`#FFFFFF\`, 1 px stroke \`#747775\`, text \`#1F1F1F\`; dark — fill
   \`#131314\`, stroke \`#8E918F\`, text \`#E3E3E3\`; neutral — fill \`#F2F2F2\`, no stroke, text
-  \`#1F1F1F\`. \`appearance="auto"\` (default) follows the app theme. Google's colours are fixed,
+  \`#1F1F1F\`. \`theme="auto"\` (default) follows the app theme. Google's colours are fixed,
   they never follow the kit palette.
 - **Font:** Google Sans Medium 14/20 — the guideline requires it and names no alternative.
   Google Sans may be self-hosted: it is under the **SIL Open Font License 1.1** since 2025
@@ -77,7 +77,7 @@ ring; \`loading\` sets \`aria-busy\` and blocks clicks; long or enlarged titles 
         'Visible title — the provider’s localized title passed by the app (e.g. „Weiter mit Google“). Empty = Google’s English title for `text`. Accessible name of an `iconOnly` button.',
       table: { defaultValue: { summary: "''" } },
     },
-    appearance: {
+    theme: {
       control: 'select',
       options: ['auto', 'light', 'dark', 'neutral'],
       description: 'Google colour theme; `auto` follows the app theme (light on light pages, dark on dark pages)',
@@ -127,7 +127,7 @@ ring; \`loading\` sets \`aria-busy\` and blocks clicks; long or enlarged titles 
     provider: 'google',
     text: 'sign-in',
     label: '',
-    appearance: 'auto',
+    theme: 'auto',
     size: 'md',
     shape: 'pill',
     fullWidth: false,
@@ -158,7 +158,7 @@ export const ContinueInGerman: Story = {
     template: `
       <div style="max-width: 312px">
         <lc-provider-button provider="google" [text]="text" [label]="label" [size]="size"
-                            [fullWidth]="fullWidth" [appearance]="appearance" />
+                            [fullWidth]="fullWidth" [theme]="theme" />
       </div>
     `,
   }),
@@ -174,15 +174,15 @@ export const Appearances: Story = {
       <div style="display: grid; gap: 16px; max-width: 360px">
         <!-- user-supplied colour: Google's light page (#ffffff) -->
         <div style="padding: 16px; background: #ffffff; border-radius: 12px">
-          <lc-provider-button appearance="light" text="continue" size="lg" [fullWidth]="true" />
+          <lc-provider-button theme="light" text="continue" size="lg" [fullWidth]="true" />
         </div>
         <!-- user-supplied colour: Google's dark page (#131314) -->
         <div style="padding: 16px; background: #131314; border-radius: 12px">
-          <lc-provider-button appearance="dark" text="continue" size="lg" [fullWidth]="true" />
+          <lc-provider-button theme="dark" text="continue" size="lg" [fullWidth]="true" />
         </div>
         <!-- user-supplied colour: Google's light page (#ffffff) -->
         <div style="padding: 16px; background: #ffffff; border-radius: 12px">
-          <lc-provider-button appearance="neutral" text="continue" size="lg" [fullWidth]="true" />
+          <lc-provider-button theme="neutral" text="continue" size="lg" [fullWidth]="true" />
         </div>
       </div>
     `,

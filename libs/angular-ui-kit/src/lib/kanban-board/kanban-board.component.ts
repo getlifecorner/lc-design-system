@@ -107,7 +107,7 @@ export class KanbanBoardComponent {
     critical: 'Critical',
   });
 
-  readonly cardMoved = output<KanbanMoveEvent>();
+  readonly cardMove = output<KanbanMoveEvent>();
   readonly cardClick = output<{ card: KanbanCard; columnId: string }>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -241,7 +241,7 @@ export class KanbanBoardComponent {
     );
   }
 
-  /** Moves a card between / within columns and emits `cardMoved`. */
+  /** Moves a card between / within columns and emits `cardMove`. */
   private moveCard(cardId: string, fromColumnId: string, toColumnId: string, toIndex?: number): void {
     const cols = this.displayColumns().map(c => ({ ...c, cards: [...c.cards] }));
     const fromCol = cols.find(c => c.id === fromColumnId);
@@ -257,7 +257,7 @@ export class KanbanBoardComponent {
 
     this.internalColumns.set(cols);
 
-    this.cardMoved.emit({
+    this.cardMove.emit({
       cardId: card.id,
       fromColumnId,
       toColumnId,

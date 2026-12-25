@@ -14,10 +14,10 @@ import { SidenavComponent } from '@lifecorner/angular-ui-kit/sidenav';
   imports: [HeaderComponent, SidenavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-header id="compat-header-357" size="sm" logoSize="sm" [sticky]="false" [showUserMenu]="false" [homeLink]="false" logoAlt="Acme"
+    <lc-header id="compat-header-357" size="sm" logoSize="sm" [sticky]="false" [showUserMenu]="false" [brandLink]="false" logoAlt="Acme"
                logoEmblemSrc="/compat-logo/lifecorner-emblem-mono.svg" logoDarkEmblemSrc="/compat-logo/lifecorner-emblem-on-dark.svg"
                logoEmblemSrcWidth="100" logoEmblemSrcHeight="100" />
-    <lc-sidenav id="compat-sidenav-357" mode="docked" [isOpen]="true" width="240px" [mobileBreakpoint]="0" brandName="Acme"
+    <lc-sidenav id="compat-sidenav-357" mode="docked" [open]="true" width="240px" [mobileBreakpoint]="0" brandName="Acme"
                 brandLogoSrc="/compat-logo/lifecorner-logo.svg" brandLogoFit="natural" brandLogoSrcWidth="485" brandLogoSrcHeight="100"
                 ariaLabel="Navigation 357" />
   `,

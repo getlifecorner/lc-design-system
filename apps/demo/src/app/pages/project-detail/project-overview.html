@@ -5,7 +5,7 @@
       layout="row"
       [tone]="project().status === 'delayed' ? 'warning' : 'primary'"
       [icon]="project().status === 'delayed' ? 'alert-triangle' : 'checklist'"
-      [cardTitle]="task.title"
+      [title]="task.title"
       titleTag="h2"
       [message]="task.text"
       [primaryLabel]="t().openTask"

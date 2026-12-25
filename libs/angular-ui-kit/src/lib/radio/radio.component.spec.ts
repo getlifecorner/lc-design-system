@@ -278,7 +278,7 @@ describe('RadioComponent', () => {
     });
 
     it('should use custom id when provided', () => {
-      fixture.componentRef.setInput('id', 'custom-radio');
+      fixture.componentRef.setInput('controlId', 'custom-radio');
       fixture.detectChanges();
       expect(inputElement.id).toBe('custom-radio');
     });
@@ -387,7 +387,7 @@ describe('RadioComponent', () => {
 
   describe('Help Text', () => {
     it('should display help text', () => {
-      fixture.componentRef.setInput('helpText', 'Select one option');
+      fixture.componentRef.setInput('helperText', 'Select one option');
       fixture.detectChanges();
 
       const helpElement = fixture.debugElement.query(By.css('.radio-help-text'));
@@ -396,7 +396,7 @@ describe('RadioComponent', () => {
     });
 
     it('should not display help text when empty', () => {
-      fixture.componentRef.setInput('helpText', '');
+      fixture.componentRef.setInput('helperText', '');
       fixture.detectChanges();
 
       const helpElement = fixture.debugElement.query(By.css('.radio-help-text'));
@@ -495,10 +495,10 @@ describe('RadioComponent', () => {
 
   describe('Described-by wiring', () => {
     it('should link help text via aria-describedby', () => {
-      fixture.componentRef.setInput('helpText', 'Some help');
+      fixture.componentRef.setInput('helperText', 'Some help');
       fixture.detectChanges();
       const help = fixture.nativeElement.querySelector('.radio-help-text');
-      expect(help.id).toBe(`${component.id()}-help`);
+      expect(help.id).toBe(`${component.controlId()}-help`);
       expect(inputElement.getAttribute('aria-describedby')).toBe(help.id);
     });
 
@@ -507,16 +507,16 @@ describe('RadioComponent', () => {
       fixture.componentRef.setInput('errorMessage', 'Nope');
       fixture.detectChanges();
       const err = fixture.nativeElement.querySelector('.radio-error-message');
-      expect(err.id).toBe(`${component.id()}-error`);
+      expect(err.id).toBe(`${component.controlId()}-error`);
       expect(inputElement.getAttribute('aria-describedby')).toBe(err.id);
       expect(inputElement.getAttribute('aria-invalid')).toBe('true');
     });
 
     it('should keep consumer-supplied aria-describedby ids', () => {
       fixture.componentRef.setInput('ariaDescribedBy', 'ext');
-      fixture.componentRef.setInput('helpText', 'Some help');
+      fixture.componentRef.setInput('helperText', 'Some help');
       fixture.detectChanges();
-      expect(inputElement.getAttribute('aria-describedby')).toBe(`ext ${component.id()}-help`);
+      expect(inputElement.getAttribute('aria-describedby')).toBe(`ext ${component.controlId()}-help`);
     });
   });
 });

@@ -69,7 +69,7 @@ describe('ComboboxComponent', () => {
     fixture.componentRef.setInput('options', sampleOptions);
     fixture.detectChanges();
     const spy = jest.fn();
-    component.optionSelected.subscribe(spy);
+    component.optionSelect.subscribe(spy);
     component['selectOption'](sampleOptions[0]);
     expect(spy).toHaveBeenCalledWith(sampleOptions[0]);
     expect(component['selectedSingle']()?.value).toBe('1');

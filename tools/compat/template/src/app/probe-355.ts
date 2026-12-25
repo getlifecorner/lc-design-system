@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
 import { DeviceFrameComponent, DeviceFrameNotesComponent } from '@lifecorner/angular-ui-kit/device-frame';
 import { NoteComponent } from '@lifecorner/angular-ui-kit/note';
-import { StepsComponent, type StepsItem } from '@lifecorner/angular-ui-kit/steps';
+import { StepsComponent, type StepsStep } from '@lifecorner/angular-ui-kit/steps';
 
 /**
  * 3.55 (request 076, AC-22), rendered on the server: an
@@ -36,7 +36,7 @@ import { StepsComponent, type StepsItem } from '@lifecorner/angular-ui-kit/steps
   `,
 })
 export class Probe355 {
-  protected readonly steps: StepsItem[] = [
+  protected readonly steps: StepsStep[] = [
     { label: 'Warteliste', description: 'Trag deine E-Mail ein und bestätige sie.' },
     { label: 'Einladung', description: 'Wir laden dich ein, sobald du dran bist.' },
     { label: 'Datenschutzerklärung' },

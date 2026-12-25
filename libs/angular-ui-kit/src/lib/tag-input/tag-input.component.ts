@@ -106,7 +106,7 @@ export class TagInputComponent implements FormValueControl<string[]> {
   readonly maxTagsReachedLabel = input('Maximum of {max} tags reached');
 
   /** Accessible name prefix of a tag's remove button, followed by the tag. */
-  readonly removeTagAriaLabel = input('Remove');
+  readonly removeAriaLabel = input('Remove');
 
   /** Accessible name of the suggestion list when no `label` is set. */
   readonly suggestionsAriaLabel = input('Suggestions');
@@ -149,10 +149,10 @@ export class TagInputComponent implements FormValueControl<string[]> {
   readonly touch = output<void>();
 
   /** Emitted with the new tag when the user adds one. */
-  readonly tagAdded = output<string>();
+  readonly tagAdd = output<string>();
 
   /** Emitted with the removed tag when the user removes one. */
-  readonly tagRemoved = output<string>();
+  readonly tagRemove = output<string>();
 
   /** Per-instance id wiring the label, the suggestion listbox and its options to the input. */
   readonly inputId = `lc-tag-input-${++TagInputComponent.nextId}`;
@@ -224,13 +224,13 @@ export class TagInputComponent implements FormValueControl<string[]> {
     this.value.set([...this.tags(), tag]);
     this.inputValue.set('');
     this.activeIndex.set(-1);
-    this.tagAdded.emit(tag);
+    this.tagAdd.emit(tag);
   }
 
   protected removeTag(index: number): void {
     const removed = this.tags()[index];
     this.value.set(this.tags().filter((_, i) => i !== index));
-    this.tagRemoved.emit(removed);
+    this.tagRemove.emit(removed);
   }
 
   protected onKeydown(event: KeyboardEvent): void {

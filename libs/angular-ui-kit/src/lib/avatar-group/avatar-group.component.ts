@@ -41,14 +41,14 @@ export interface AvatarGroupItem {
  * - Overlapping avatar display with configurable max visible count
  * - Overflow indicator showing remaining count
  * - Shared size variant across all avatars (xs, sm, md, lg)
- * - Automatic truncation based on max property
+ * - Automatic truncation after `maxItems`
  * - Member colours per item (`color`), later avatars on top
  * - `ring`: each avatar gets a ring in the page colour instead of the surface
  * border; with `overlap="4px"` it makes a compact member row
  *
  * @example
  * ```html
- * <lc-avatar-group [avatars]="users" [max]="5" size="md" />
+ * <lc-avatar-group [avatars]="users" [maxItems]="5" size="md" />
  * <lc-avatar-group
  *   [avatars]="[{ name: 'Marlene Lindqvist', color: 'member-1' }, { name: 'Ben Ito', color: 'member-2' }]"
  *   [ring]="true"
@@ -70,7 +70,7 @@ export class AvatarGroupComponent {
    * Maximum visible avatars before showing the overflow count.
    * @default 5
    */
-  max = input<number>(5);
+  maxItems = input<number>(5);
 
   /**
    * Separate the avatars with a ring in the page colour
@@ -90,13 +90,13 @@ export class AvatarGroupComponent {
 
   protected visibleAvatars = computed(() => {
     const all = this.avatars();
-    const limit = this.max();
+    const limit = this.maxItems();
     return all.slice(0, limit);
   });
 
   protected overflowCount = computed(() => {
     const all = this.avatars();
-    const limit = this.max();
+    const limit = this.maxItems();
     return Math.max(0, all.length - limit);
   });
 

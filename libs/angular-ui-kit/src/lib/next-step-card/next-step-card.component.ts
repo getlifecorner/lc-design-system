@@ -101,7 +101,7 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  * <lc-next-step-card
  *   tone="warning"
  *   icon="clock"
- *   cardTitle="Wartet auf Freigabe"
+ *   title="Wartet auf Freigabe"
  *   message="Der Entwurf ist vollständig und kann geprüft werden."
  *   primaryLabel="Freigeben"
  *   secondaryLabel="Änderungen anfordern"
@@ -118,6 +118,11 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
   templateUrl: './next-step-card.component.html',
   styleUrls: ['./next-step-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    // `title` is an input: a static `title="…"` would stay on the host as a
+    // browser tooltip.
+    '[attr.title]': 'null',
+  },
 })
 export class NextStepCardComponent implements AfterViewChecked {
   /**
@@ -143,7 +148,7 @@ export class NextStepCardComponent implements AfterViewChecked {
   icon = input<string>('information-circle');
 
   /** Title (the title step; larger and bold in the soft variant). Also the card's accessible name. */
-  cardTitle = input.required<string>();
+  title = input.required<string>();
 
   /**
    * Element that renders the title: `div` (default), `h2` or `h3`. Use a
@@ -298,7 +303,7 @@ export class NextStepCardComponent implements AfterViewChecked {
    * Accessible name of the ✕ (since 4.0).
    * @default 'Dismiss'
    */
-  dismissLabel = input<string>('Dismiss');
+  dismissAriaLabel = input<string>('Dismiss');
 
   /** Emits when the ✕ is pressed (since 4.0). */
   dismissed = output<void>();

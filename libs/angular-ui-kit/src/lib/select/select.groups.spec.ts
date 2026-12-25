@@ -44,7 +44,7 @@ const FLAT: SelectOption[] = [
     <div lang="de">
       <lc-select
         ariaLabel="Kunde"
-        noOptionsLabel="Keine Treffer"
+        emptyMessage="Keine Treffer"
         [searchable]="searchable()"
         [multiple]="multiple()"
         [options]="options()"

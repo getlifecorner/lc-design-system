@@ -212,7 +212,7 @@ describe('TableComponent', () => {
 
     it('should emit sort event when sortable header is clicked', () => {
       const sortSpy = jest.fn();
-      component.sort.subscribe(sortSpy);
+      component.sortChange.subscribe(sortSpy);
 
       const firstHeader = fixture.debugElement.query(By.css('th.sortable'));
       firstHeader.nativeElement.click();
@@ -222,7 +222,7 @@ describe('TableComponent', () => {
 
     it('should toggle sort direction on repeated clicks', () => {
       const sortSpy = jest.fn();
-      component.sort.subscribe(sortSpy);
+      component.sortChange.subscribe(sortSpy);
 
       const firstHeader = fixture.debugElement.query(By.css('th.sortable'));
 
@@ -238,7 +238,7 @@ describe('TableComponent', () => {
 
     it('should not emit sort event for non-sortable columns', () => {
       const sortSpy = jest.fn();
-      component.sort.subscribe(sortSpy);
+      component.sortChange.subscribe(sortSpy);
 
       const emailHeader = fixture.debugElement.queryAll(By.css('th'))[2];
       emailHeader.nativeElement.click();

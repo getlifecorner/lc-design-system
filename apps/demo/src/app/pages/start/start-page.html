@@ -1,10 +1,10 @@
 <lc-hero class="hero" [title]="lang.text(company.startLine)" [label]="t().overline" color="aurora" size="lg" borderRadius="none" contentWidth="xl" [grid]="true">
   <p class="lead">{{ lang.text(company.oneLine) }} {{ t().heroText }}</p>
-  <lc-stack direction="horizontal" gap="sm" [wrap]="true">
+  <lc-stack orientation="horizontal" gap="sm" [wrap]="true">
     <a lcButton variant="primary" size="lg" hitArea="touch" routerLink="/overview">{{ t().open }}<lc-icon name="arrow-right" size="sm" [decorative]="true" /></a>
     <lc-button variant="outline" size="lg" hitArea="touch" ariaHasPopup="dialog" (clicked)="signInOpen.set(true)">{{ t().signIn }}</lc-button>
   </lc-stack>
-  <div class="crew"><lc-avatar-group [avatars]="crew()" [max]="5" size="sm" [ring]="true" /><p>{{ t().crew }}</p></div>
+  <div class="crew"><lc-avatar-group [avatars]="crew()" [maxItems]="5" size="sm" [ring]="true" /><p>{{ t().crew }}</p></div>
   <lc-device-frame hero-media device="browser" size="lg" [address]="company.web" role="img" [attr.aria-label]="t().preview">
     <demo-workspace-preview />
   </lc-device-frame>
@@ -26,7 +26,7 @@
         <li>
           <lc-card variant="outlined">
             <div class="service">
-              <lc-icon-tile [name]="service.icon" [accent]="service.accent" />
+              <lc-icon-tile [icon]="service.icon" [accent]="service.accent" />
               <div><h3>{{ service.name }}</h3><p>{{ service.text }}</p></div>
             </div>
           </lc-card>
@@ -48,7 +48,7 @@
       <lc-device-frame-notes side="end">
         <lc-device-frame [notch]="true" role="img" [attr.aria-label]="t().phone">
           <div inert data-lc-density="compact"><div class="phone">
-            <p class="demo-with-icon"><lc-icon-tile [name]="project.icon" [accent]="project.accent" size="sm" /><b>{{ lang.text(project.name) }}</b></p>
+            <p class="demo-with-icon"><lc-icon-tile [icon]="project.icon" [accent]="project.accent" size="sm" /><b>{{ lang.text(project.name) }}</b></p>
             <div>
               <p class="share"><span>{{ t().progress }}</span><b>{{ lang.percent(project.progress) }}</b></p>
               <lc-progress-bar [value]="project.progress" [accent]="project.accent" size="sm" />
@@ -88,7 +88,7 @@
           <lc-card variant="outlined" padding="none" [route]="['/projects', item.slug]" [ariaLabel]="item.name">
             <lc-picture [src]="item.src" alt="" [width]="640" [height]="400" [unavailableLabel]="kit().picture.unavailable" />
             <div class="work demo-with-icon">
-              <lc-icon-tile [name]="item.icon" [accent]="item.accent" />
+              <lc-icon-tile [icon]="item.icon" [accent]="item.accent" />
               <div><h3>{{ item.name }}</h3><p>{{ item.text }}</p></div>
             </div>
           </lc-card>

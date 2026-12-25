@@ -39,7 +39,7 @@
   }
 }
 
-// Light/dark source pair (`colorMode="auto"`): both images are rendered and the
+// Light/dark source pair (`theme="auto"`): both images are rendered and the
 // GROUND picks one. First the root theme, with exactly the root classes of the
 // foundation (_foundation.scss):
 // - dark: `:root.dark`, a root without a theme class (dark-first default), and

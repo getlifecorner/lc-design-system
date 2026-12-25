@@ -153,13 +153,13 @@ describe('ChatComponent', () => {
   });
 
   it('should show streaming badge when streaming', () => {
-    fixture.componentRef.setInput('isStreaming', true);
+    fixture.componentRef.setInput('streaming', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-chat__streaming-badge')).toBeTruthy();
   });
 
   it('should show typing indicator when streaming and no streaming message', () => {
-    fixture.componentRef.setInput('isStreaming', true);
+    fixture.componentRef.setInput('streaming', true);
     fixture.componentRef.setInput('messages', []);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-chat__typing')).toBeTruthy();

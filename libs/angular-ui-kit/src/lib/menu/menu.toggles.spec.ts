@@ -36,7 +36,7 @@ function apply(items: readonly MenuItem[], { item, checked }: MenuItemToggleEven
   template: `
     <lc-menu
       [items]="items()"
-      [isOpen]="true"
+      [open]="true"
       (itemToggle)="toggles.push($event); items.set(apply(items(), $event))"
       (itemClick)="clicks.push($event.id)"
       (closed)="closed = closed + 1"

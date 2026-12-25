@@ -102,7 +102,7 @@ class CommandPaletteAsyncDemoComponent {
     },
     { id: 'records', heading: 'Records', items: [], loading: true },
     { id: 'documents', heading: 'Documents', items: [], error: this.retries() ? 'Still unavailable (server 503).' : true },
-    { id: 'people', heading: 'People', items: [], emptyText: 'No people match “inc”.' },
+    { id: 'people', heading: 'People', items: [], emptyMessage: 'No people match “inc”.' },
   ]);
 }
 
@@ -123,7 +123,7 @@ const meta: Meta<CommandPaletteComponent> = {
     groups: {
       control: 'object',
       description:
-        '`CommandPaletteGroup[]` in display order: `{ id, heading, items, loading?, error?, emptyText? }`; items `{ id, label, description?, icon?, hint?, shortcut?, disabled?, disabledReason?, keepOpen?, data? }`. A group with no items that is not loading and has no error is hidden unless it has `emptyText`.',
+        '`CommandPaletteGroup[]` in display order: `{ id, heading, items, loading?, error?, emptyMessage? }`; items `{ id, label, description?, icon?, hint?, shortcut?, disabled?, disabledReason?, keepOpen?, data? }`. A group with no items that is not loading and has no error is hidden unless it has `emptyMessage`.',
       table: { defaultValue: { summary: '[]' } },
     },
     query: {
@@ -172,7 +172,7 @@ const meta: Meta<CommandPaletteComponent> = {
     docs: {
       description: {
         component: `
-A command palette (since 3.45): a search field over grouped results in a top-anchored dialog. It shows what the app passes and fetches nothing: filter local groups on \`queryChange\`, start a server search on the debounced \`searchChange\`, and pass a group with \`loading\`, \`error\` or \`emptyText\` meanwhile.
+A command palette (since 3.45): a search field over grouped results in a top-anchored dialog. It shows what the app passes and fetches nothing: filter local groups on \`queryChange\`, start a server search on the debounced \`searchChange\`, and pass a group with \`loading\`, \`error\` or \`emptyMessage\` meanwhile.
 
 - Below 640 px a sheet from the top edge with a Cancel button; from 640 px a centred panel (\`--lc-command-palette-width\`, default \`40rem\`; \`--lc-command-palette-max-height\`, default \`32rem\`).
 - Keys: ArrowUp/Down over every group (disabled options skipped, wrapping), Home/End, PageUp/Down, Enter selects, Escape clears the query first and then closes. The listbox scrolls: the cursor stays on its option (and in place) while results arrive; a group's first option brings its heading into view; the pointer only highlights.
@@ -230,7 +230,7 @@ export const AsyncGroups: Story = {
     docs: {
       description: {
         story:
-          'Query „inc“: a local group with its match marked, a server group still loading (`aria-busy`, a busy row, status „Searching…“), a failed group with a „Try again“ option (`groupRetry`; the message is its description) and a group with `emptyText`. Results arriving below keep the cursor on its option.',
+          'Query „inc“: a local group with its match marked, a server group still loading (`aria-busy`, a busy row, status „Searching…“), a failed group with a „Try again“ option (`groupRetry`; the message is its description) and a group with `emptyMessage`. Results arriving below keep the cursor on its option.',
       },
     },
   },

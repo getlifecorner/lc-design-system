@@ -175,7 +175,7 @@ describe('ChatComponent follows size changes at the bottom (3.63)', () => {
     });
 
     it('observes the typing row while it shows', async () => {
-      fixture.componentRef.setInput('isStreaming', true);
+      fixture.componentRef.setInput('streaming', true);
       fixture.detectChanges();
       await Promise.resolve();
       const typing = fixture.nativeElement.querySelector('.lc-chat__typing')?.closest('.lc-chat__message');

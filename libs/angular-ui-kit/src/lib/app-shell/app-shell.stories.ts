@@ -5,7 +5,7 @@ import { AppShellComponent } from './app-shell.component';
 import { AppPageComponent } from './app-page.component';
 import type { AppPageColumns, AppPageContentWidth, AppPagePaddingTop, AppPagePaddingX } from './app-page.component';
 import { ToastOutletComponent } from '../toast/toast-outlet.component';
-import { ToastService, type ToastConfig } from '../toast/toast.service';
+import { ToastService, type ToastOptions } from '../toast/toast.service';
 import { TableComponent, type TableColumn } from '../table/table.component';
 import { HeaderComponent } from '../header/header.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
@@ -49,7 +49,7 @@ const members = [
   template: '',
 })
 class StoryToastsComponent implements OnInit, OnDestroy {
-  readonly toasts = input<ToastConfig[]>([]);
+  readonly toasts = input<ToastOptions[]>([]);
   private readonly service = inject(ToastService);
   private shown: string[] = [];
 
@@ -77,15 +77,15 @@ const placeholder = (text: string, height = 160, fontSize = '13px', attrs = '') 
 const today = (end = '', shellAttrs = '', footer = '', headerAttrs = '', navAttrs = '', pageAttrs = '') => `
   <lc-app-shell${shellAttrs}>
     <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false"${headerAttrs} title="Produkt" titleTag="span"
-               subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
+               subtitle="Team Dachgärten" brandAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1"
                userName="Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
                userEmail="marlene.lindqvist-sonnenberger@example.com"
                userMenuAriaLabel="Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
                profileLabel="Einstellungen" logoutLabel="Abmelden" menuSize="md" />
-    <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+    <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                 variant="transparent"${navAttrs} ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
-    <lc-app-page asideLabelledby="story-members"${pageAttrs}>
+    <lc-app-page asideLabelledBy="story-members"${pageAttrs}>
       <div>
         <p style="margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--lc-mark);">Dienstag, 17. November</p>
         <h1 style="margin: 0; font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; color: var(--lc-ink);">Guten Abend, Marlene</h1>
@@ -140,7 +140,7 @@ The frame of an app: header, side navigation, page, bottom bar and footer, phone
 | Slot | Below 1024 px | From 1024 px |
 |---|---|---|
 | \`[shell-header]\` | at the top; top and side safe-area insets | stays at the top, across the full width |
-| \`[shell-nav]\` | hidden | a docked column, 264 px (280 from 1920; \`--lc-app-shell-nav-width\`), below the header and as high as the rest of the window, so \`[sidenav-bottom]\` sits at the lower end; on a short page it ends above the footer. Use \`lc-sidenav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"\` |
+| \`[shell-nav]\` | hidden | a docked column, 264 px (280 from 1920; \`--lc-app-shell-nav-width\`), below the header and as high as the rest of the window, so \`[sidenav-bottom]\` sits at the lower end; on a short page it ends above the footer. Use \`lc-sidenav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"\` |
 | default | the page | the page, up to the window's right edge |
 | \`[shell-bottom-nav]\` | \`lc-bottom-nav\` (fixed); the shell keeps the bar's real height free at the end: 112 px + the inset, more when the bar grows with the text size (\`--lc-app-shell-bottom-clearance\`) | hidden |
 | \`[shell-bottom-bar]\` (since 3.61) | a bar above the bottom nav, e.g. an \`lc-alert\` with the actions of a running task: fixed, 8 px above the shown nav (16 px above the inset without one), 16 px from the sides, on \`--lc-app-shell-bottom-bar-bg\` (\`var(--lc-surface)\`) with \`--lc-app-shell-bottom-bar-radius\` (\`var(--lc-radius-control)\`); its height + 8 px is added to the bottom clearance and toasts stay above it; focus order: the bar, then the nav. An empty element takes no space | hidden |
@@ -161,7 +161,7 @@ A header on phones only (since 3.65 documented): project \`lc-header\` inside an
 
 **Print** (since 3.50): the page prints as content only. \`lc-header\`, \`lc-sidenav\` and \`lc-bottom-nav\` are not printed, and in \`@media print\` the shell keeps no bottom clearance (\`--lc-app-shell-bottom-clearance\` falls back to 0), no background image (\`--lc-app-shell-bg-image\` falls back to \`none\`) and no screen height (\`min-height: 0\`); a hook an app sets still wins. On screen nothing changes (*Print* story).
 
-**\`lc-app-page\`** — the page inside the shell: \`<main [id]="mainId">\` (default \`main\`) with the content as a column (24 px apart, 40 px from 1024 px), centred and at most \`contentMaxWidth\` wide (880 px; side padding 24 · 32 · 48 · 56 · 72 · 96 px). \`[page-aside]\` is the right column: an \`<aside>\` after \`<main>\`, docked to the window's right edge from 1280 px (360 · 400 · 460 px; \`--lc-app-page-aside-width\`) with a fading tint and hairline that start behind the header (set a changed \`--lc-app-page-aside-width\` on the shell, so both parts line up), hidden below 1280 px (show a narrow equivalent inside main). It renders only with \`asideLabelledby\` or \`asideAriaLabel\`.
+**\`lc-app-page\`** — the page inside the shell: \`<main [id]="mainId">\` (default \`main\`) with the content as a column (24 px apart, 40 px from 1024 px), centred and at most \`contentMaxWidth\` wide (880 px; side padding 24 · 32 · 48 · 56 · 72 · 96 px). \`[page-aside]\` is the right column: an \`<aside>\` after \`<main>\`, docked to the window's right edge from 1280 px (360 · 400 · 460 px; \`--lc-app-page-aside-width\`) with a fading tint and hairline that start behind the header (set a changed \`--lc-app-page-aside-width\` on the shell, so both parts line up), hidden below 1280 px (show a narrow equivalent inside main). It renders only with \`asideLabelledBy\` or \`asideAriaLabel\`.
 
 Input \`asideFill\` (since 3.61, default \`false\`) keeps the named right column in view from 1280 px: it sticks below the shell's header (\`--lc-app-page-aside-top\`, default the measured header height, \`0px\` before JavaScript or outside the shell; set it for prerendered pages with a fixed header), is as high as the rest of the viewport and scrolls on its own; its last child takes the free height, so a projected \`<lc-chat page-aside>\` keeps its input at the bottom (*Aside Fill With Chat DE*). Since 3.63: under a header that scrolls away the column follows the header's visible bottom (directly below it at the top, at 0 once it is gone), and \`--lc-app-page-aside-padding-block\` sets its block padding (*Docked Agent Window DE*, *… Scrolled DE*). Name, tint and hairline stay; CSS only.
 
@@ -197,7 +197,7 @@ lc-app-page { --lc-app-page-padding-x: 16px; }
 | \`--lc-toast-outlet-offset-top\` | \`0px\`; in the shell: the header's bottom edge (or \`env(safe-area-inset-top, 0px)\` without a header) | the space kept free above the \`top-*\` stacks; wins over the shell's value |
 | \`--lc-toast-outlet-offset-bottom\` | \`0px\`; in the shell: the shown bar's top edge from the viewport's bottom (or \`env(safe-area-inset-bottom, 0px)\` without a bar) | the space kept free below the \`bottom-*\` stacks; wins over the shell's value |
 
-\`busy\` marks the page as loading: \`aria-busy="true"\` on its \`<main>\` while \`true\`, no attribute while \`false\` (default). Set it while a skeleton stands in for the content. Screen readers may hold back changes inside a busy region until it clears, so a loading message that must be heard belongs outside \`<main>\` (for example a \`.sr-only\` \`role="status"\` next to the page, in the shell's default slot) or is static text such as a \`.sr-only\` line inside the page, read when reached. No visual change (since 3.5).
+\`loading\` marks the page as loading: \`aria-busy="true"\` on its \`<main>\` while \`true\`, no attribute while \`false\` (default). Set it while a skeleton stands in for the content. Screen readers may hold back changes inside a busy region until it clears, so a loading message that must be heard belongs outside \`<main>\` (for example a \`.sr-only\` \`role="status"\` next to the page, in the shell's default slot) or is static text such as a \`.sr-only\` line inside the page, read when reached. No visual change (since 3.5).
 
 Needs \`<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\`. Breakpoints are CSS media queries, so the layout holds before JavaScript (SSR, prerendering).
 `,
@@ -250,7 +250,7 @@ export const ContentPage: Story = {
         <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
                    subtitle="Kanzlei Lindenthal-Sonnenberger-Abendroth und Partner" userMenuTrigger="avatar"
                    userAvatarColor="member-2" userName="Ben Ito" userMenuAriaLabel="Menü für Ben Ito" />
-        <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+        <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                     variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/projects" />
         <lc-app-page contentMaxWidth="672px">
           <h1 style="margin: 0; font-size: 32px; color: var(--lc-ink);">Projekte</h1>
@@ -281,13 +281,13 @@ export const Print: Story = {
 const todayLoadingTemplate = `
   <lc-app-shell>
     <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
-               subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
+               subtitle="Team Dachgärten" brandAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1"
                userName="Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
                userMenuAriaLabel="Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth" />
-    <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+    <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                 variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
-    <lc-app-page [busy]="busy">
+    <lc-app-page [loading]="loading">
       <p class="sr-only">Übersicht wird geladen …</p>
       <!-- The wrappers hold the widths (written when lc-skeleton applied a
            percentage twice; width="45%" on the skeleton gives the same box
@@ -327,11 +327,11 @@ const todayLoadingTemplate = `
  * skeleton stands in for the content; the member row shows at every width and
  * there is no right column yet.
  */
-export const TodayLoading: StoryObj<AppShellComponent & { busy: boolean }> = {
+export const TodayLoading: StoryObj<AppShellComponent & { loading: boolean }> = {
   name: 'Overview (loading, busy page)',
-  args: { busy: true },
+  args: { loading: true },
   argTypes: {
-    busy: {
+    loading: {
       control: 'boolean',
       description:
         'Marks the page as loading: `aria-busy="true"` on its `<main>` while `true`, no attribute while `false`. Set it while a skeleton stands in for the content.',
@@ -343,7 +343,7 @@ export const TodayLoading: StoryObj<AppShellComponent & { busy: boolean }> = {
     docs: {
       description: {
         story:
-          '`lc-app-page [busy]="true"` sets `aria-busy="true"` on the page\'s `<main>`; `false` removes the attribute. Screen readers may hold back what changes inside a busy region until it clears, so the loading text here is static `.sr-only` text inside the page (read when reached). A status that must be announced belongs outside `<main>`, e.g. a `.sr-only` `role="status"` next to `lc-app-page` in the shell. Toggling `busy` changes no pixel.',
+          '`lc-app-page [loading]="true"` sets `aria-busy="true"` on the page\'s `<main>`; `false` removes the attribute. Screen readers may hold back what changes inside a busy region until it clears, so the loading text here is static `.sr-only` text inside the page (read when reached). A status that must be announced belongs outside `<main>`, e.g. a `.sr-only` `role="status"` next to `lc-app-page` in the shell. Toggling `loading` changes no pixel.',
       },
     },
   },
@@ -363,15 +363,15 @@ export const TodayLoading: StoryObj<AppShellComponent & { busy: boolean }> = {
 const lazyNavTemplate = `
   <lc-app-shell [attr.lang]="lang">
     <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
-               subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
+               subtitle="Team Dachgärten" brandAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
                userMenuAriaLabel="Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth" />
     <div shell-nav>
       @defer (on timer(1500ms)) {
-        <lc-sidenav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+        <lc-sidenav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                     variant="transparent" ariaLabel="Hauptnavigation" [items]="lazyNav" activeRoute="/" />
       } @placeholder {
-        <lc-sidenav-placeholder [isOpen]="true" width="100%" variant="transparent" [items]="lazyNav" activeRoute="/" />
+        <lc-sidenav-placeholder [open]="true" width="100%" variant="transparent" [items]="lazyNav" activeRoute="/" />
       }
     </div>
     <lc-app-page>
@@ -451,7 +451,7 @@ const fullHeightTemplate = `
       <lc-header shell-header size="md" variant="transparent" [sticky]="false" [showLogo]="false" title="Übersicht" titleTag="span"
                  userMenuTrigger="avatar" userAvatarColor="member-2" userName="Ben Ito" userEmail="ben.ito@example.com"
                  userMenuAriaLabel="Menü für Ben Ito" profileLabel="Einstellungen" logoutLabel="Abmelden" />
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" theme="dark"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" theme="dark"
                   brandName="Farnholm Projektraum" brandIcon="presentation-chart-line" brandAriaLabel="Farnholm Projektraum – Startseite"
                   [showCollapseToggle]="true" collapseAriaLabel="Navigation nach links einklappen" expandAriaLabel="Navigation ausklappen"
                   ariaLabel="Hauptnavigation" [items]="workspaceNav" activeRoute="/" />
@@ -557,8 +557,8 @@ export const ClosingBlock: Story = {
     props: { ...args, nav },
     template: `
       <lc-app-shell>
-        <lc-header ${SAMPLE_MARK} shell-header [sticky]="false" title="Farnholm" titleTag="span" homeAriaLabel="Farnholm – home" [showUserMenu]="false" />
-        <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" ariaLabel="Main navigation" [items]="nav" activeRoute="/" />
+        <lc-header ${SAMPLE_MARK} shell-header [sticky]="false" title="Farnholm" titleTag="span" brandAriaLabel="Farnholm – home" [showUserMenu]="false" />
+        <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" ariaLabel="Main navigation" [items]="nav" activeRoute="/" />
         <lc-app-page contentMaxWidth="672px">
           <h1 style="margin: 0;">Good evening, Marlene</h1>
           ${placeholder('‹The next step›', 140)}
@@ -640,9 +640,9 @@ const signedIn = (
   <div lang="${lang}" [attr.data-lc-story-text]="textSize">
     <lc-app-shell>
       <lc-header ${SAMPLE_MARK} shell-header size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
-                 subtitle="${subtitle}" homeAriaLabel="${homeLabel}" userMenuTrigger="avatar" userAvatarColor="member-1"
+                 subtitle="${subtitle}" brandAriaLabel="${homeLabel}" userMenuTrigger="avatar" userAvatarColor="member-1"
                  userName="Marlene Lindqvist" userMenuAriaLabel="${menuLabel}" profileLabel="${profile}" logoutLabel="${logout}" />
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                   variant="transparent" [items]="bar" activeRoute="/" />
       <lc-app-page>
         <h1 style="margin: 0; font-size: 2rem; line-height: 1.15; color: var(--lc-ink);">${heading}</h1>
@@ -760,7 +760,7 @@ const statePageLoadingTemplate = statePage(
         <lc-page-header size="comfortable" [noPaddingX]="true" paddingTop="none">
           <lc-skeleton slot="breadcrumbs" width="12rem" height="2.375rem" />
         </lc-page-header>`,
-  ' [busy]="true"',
+  ' [loading]="true"',
 );
 
 type StatePageStory = StoryObj<AppShellComponent & { locale: 'de' | 'en'; paddingX: AppPagePaddingX; paddingTop: AppPagePaddingTop }>;
@@ -819,7 +819,7 @@ export const StatePageLoading: StatePageStory = {
     docs: {
       description: {
         story:
-          'The frame of *State Page Aligned* while the page loads: `lc-page-header paddingTop="none"` with an `lc-skeleton slot="breadcrumbs"` (12rem × 2.375rem, the `h1`\'s line) and no title, so the skeleton\'s top is the `h1`\'s top; `lc-app-page [busy]="true"`.',
+          'The frame of *State Page Aligned* while the page loads: `lc-page-header paddingTop="none"` with an `lc-skeleton slot="breadcrumbs"` (12rem × 2.375rem, the `h1`\'s line) and no title, so the skeleton\'s top is the `h1`\'s top; `lc-app-page [loading]="true"`.',
       },
     },
   },
@@ -901,7 +901,7 @@ export const ToastsInTheShell: LargeTextStory = {
       storyToasts: [
         { message: 'Link kopiert.', tone: 'info', position: 'top-center', duration: 0, showCloseButton: false },
         { message: 'Änderungen gespeichert.', tone: 'success', position: 'bottom-center', duration: 0, showCloseButton: false },
-      ] satisfies ToastConfig[],
+      ] satisfies ToastOptions[],
     },
     template: shellToastsTemplate,
   }),
@@ -932,7 +932,7 @@ export const ToastsInTheShellLargeText: LargeTextStory = {
           showCloseButton: false,
         },
         { message: 'Projekt konnte nicht geladen werden.', tone: 'danger', position: 'bottom-center', duration: 0 },
-      ] satisfies ToastConfig[],
+      ] satisfies ToastOptions[],
     },
     template: shellToastsTemplate,
   }),
@@ -946,7 +946,7 @@ const pageWidthArgTypes: PageWidthStory['argTypes'] = {
   reserveAside: {
     control: 'boolean',
     description:
-      '`lc-app-page` keeps the right column from 1280 px (360 · 400 · 460 px, `--lc-app-page-aside-width`) with its tint and hairline but no content and no landmark (`aria-hidden="true"`, no role). A named aside (`asideLabelledby` / `asideAriaLabel`) wins; `contentWidth="wide"` leaves the column empty and untinted. Below 1280 px nothing shows',
+      '`lc-app-page` keeps the right column from 1280 px (360 · 400 · 460 px, `--lc-app-page-aside-width`) with its tint and hairline but no content and no landmark (`aria-hidden="true"`, no role). A named aside (`asideLabelledBy` / `asideAriaLabel`) wins; `contentWidth="wide"` leaves the column empty and untinted. Below 1280 px nothing shows',
     table: { defaultValue: { summary: 'false' } },
   },
   contentWidth: {
@@ -961,7 +961,7 @@ const pageWidthArgTypes: PageWidthStory['argTypes'] = {
 /** The header and nav of *Overview (desktop, right column)*, for the pages below. */
 const frameHeader = `
     <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
-               subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
+               subtitle="Team Dachgärten" brandAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1"
                userName="Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
                userEmail="marlene.lindqvist-sonnenberger@example.com"
@@ -972,7 +972,7 @@ const frameHeader = `
 const projectsTemplate = `
   <div lang="de">
     <lc-app-shell>${frameHeader}
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                   variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/projects" />
       <lc-app-page [reserveAside]="reserveAside" [contentWidth]="contentWidth">
         <h1 style="margin: 0; font-size: 32px; color: var(--lc-ink);">Projekte</h1>
@@ -1009,7 +1009,7 @@ export const ReservedAndNamedRightColumn: PageWidthStory = {
     docs: {
       description: {
         story:
-          '*Overview (desktop, right column)* with `reserveAside` as well as `asideLabelledby`: the named aside wins. One `complementary` landmark with its members list, and the same boxes as *Overview (desktop, right column)*.',
+          '*Overview (desktop, right column)* with `reserveAside` as well as `asideLabelledBy`: the named aside wins. One `complementary` landmark with its members list, and the same boxes as *Overview (desktop, right column)*.',
       },
     },
   },
@@ -1065,7 +1065,7 @@ const membersAside = `
 const budgetsTemplate = (asideAttrs = '', aside = '') => `
   <div lang="de">
     <lc-app-shell>${frameHeader}
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                   variant="transparent" ariaLabel="Hauptnavigation" [items]="bar" activeRoute="/projects" />
       <lc-app-page [reserveAside]="reserveAside" [contentWidth]="contentWidth"${asideAttrs}>
         <lc-page-header [noPaddingX]="true" paddingTop="none" title="Projekte" subtitle="Alle Projekte des Teams" />
@@ -1104,13 +1104,13 @@ export const WidePageWithRightColumn: PageWidthStory = {
     docs: {
       description: {
         story:
-          '`contentWidth="wide"` on a page that also names its right column (`asideLabelledby`): `wide` has no effect. The table stays in the standard column (568 px at 1280) and scrolls inside it, and the aside keeps its members, tint and hairline. DOM and focus order stay `main`, then the aside.',
+          '`contentWidth="wide"` on a page that also names its right column (`asideLabelledBy`): `wide` has no effect. The table stays in the standard column (568 px at 1280) and scrolls inside it, and the aside keeps its members, tint and hairline. DOM and focus order stay `main`, then the aside.',
       },
     },
   },
   render: (args) => ({
     props: { ...args, bar: barDE, budgetColumns, budgets, members },
-    template: budgetsTemplate(' asideLabelledby="story-members"', membersAside),
+    template: budgetsTemplate(' asideLabelledBy="story-members"', membersAside),
   }),
 };
 
@@ -1142,7 +1142,7 @@ export const CollapsedRailDe: Story = {
       <div lang="de">
         <lc-app-shell [navPlacement]="navPlacement">
           <lc-header shell-header size="md" variant="transparent" [sticky]="false" [showLogo]="false" title="Übersicht" titleTag="span" />
-          <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" [collapsed]="true"
+          <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" [collapsed]="true"
                       brandName="Farnholm Projektraum" brandIcon="presentation-chart-line" [brandToggle]="true"
                       collapseAriaLabel="Navigation einklappen" expandAriaLabel="Navigation ausklappen"
                       ariaLabel="Hauptnavigation" [items]="railNavDe" activeRoute="/" />
@@ -1180,7 +1180,7 @@ export const AsideFillWithChatDe: AsideFillStory = {
     docs: {
       description: {
         story:
-          'Since 3.61: `<lc-app-page asideFill asideLabelledby="story-chat">` with `<h2 page-aside>` and `<lc-chat page-aside>` beside a 2,000 px page. From 1280 px the column sticks below the 64 px header and fills the rest of the viewport; the chat takes the free height, so its input stays at the bottom while the page scrolls. The column keeps its name, tint and hairline; the document gets no overflow rule, and the focus rings at its edge are not clipped. Below 1280 px the column is hidden as before. Turn `asideFill` off to see the 3.60.1 column, which ends with its content.',
+          'Since 3.61: `<lc-app-page asideFill asideLabelledBy="story-chat">` with `<h2 page-aside>` and `<lc-chat page-aside>` beside a 2,000 px page. From 1280 px the column sticks below the 64 px header and fills the rest of the viewport; the chat takes the free height, so its input stays at the bottom while the page scrolls. The column keeps its name, tint and hairline; the document gets no overflow rule, and the focus rings at its edge are not clipped. Below 1280 px the column is hidden as before. Turn `asideFill` off to see the 3.60.1 column, which ends with its content.',
       },
     },
   },
@@ -1190,9 +1190,9 @@ export const AsideFillWithChatDe: AsideFillStory = {
     template: `
       <div lang="de">
         <lc-app-shell>${frameHeader}
-          <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+          <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                       variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
-          <lc-app-page [asideFill]="asideFill" asideLabelledby="story-chat">
+          <lc-app-page [asideFill]="asideFill" asideLabelledBy="story-chat">
             <h1 style="margin: 0; font-size: 32px; color: var(--lc-ink);">Projektlandkarte</h1>
             ${placeholder('‹Seiteninhalt, 2.000 px hoch›', 2000)}
             <h2 page-aside id="story-chat" style="margin: 0 0 16px; font-size: 22px; color: var(--lc-ink);">Support</h2>
@@ -1244,9 +1244,9 @@ export const DockedAgentWindowDe: DockedWindowStory = {
     template: `
       <div lang="de">
         <lc-app-shell>${frameHeader}
-          <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+          <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                       variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
-          <lc-app-page [asideFill]="true" asideLabelledby="story-agent-window"
+          <lc-app-page [asideFill]="true" asideLabelledBy="story-agent-window"
                        [style.--lc-app-page-aside-padding-inline]="asidePaddingInline"
                        [style.--lc-app-page-aside-padding-block]="asidePaddingBlock">
             <h1 style="margin: 0; font-size: 32px; color: var(--lc-ink);">Projektlandkarte</h1>
@@ -1311,9 +1311,9 @@ export const AsidePaddingDe: AsidePaddingStory = {
     template: `
       <div lang="de">
         <lc-app-shell>${frameHeader}
-          <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+          <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                       variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
-          <lc-app-page [asideFill]="true" asideLabelledby="story-tools" [style.--lc-app-page-aside-padding-inline]="asidePaddingInline">
+          <lc-app-page [asideFill]="true" asideLabelledBy="story-tools" [style.--lc-app-page-aside-padding-inline]="asidePaddingInline">
             <h1 style="margin: 0; font-size: 32px; color: var(--lc-ink);">Projektlandkarte</h1>
             ${placeholder('‹Seiteninhalt, 2.000 px hoch›', 2000)}
             <h2 page-aside id="story-tools" style="margin: 0 0 16px; font-size: 22px; color: var(--lc-ink);">Werkzeuge</h2>
@@ -1432,10 +1432,10 @@ const phoneHeaderShell = (page: string, { shellAttrs = '', navSlot = '', extra =
     <lc-app-shell [navPlacement]="navPlacement"${shellAttrs}>
       @if (phone()) {
         <lc-header ${SAMPLE_MARK} shell-header size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
-                   homeAriaLabel="Farnholm – Startseite" userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
+                   brandAriaLabel="Farnholm – Startseite" userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
                    userMenuAriaLabel="Menü für Marlene Lindqvist" profileLabel="Einstellungen" logoutLabel="Abmelden" />
       }
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
                   brandName="Farnholm" brandLetter="F"
                   ariaLabel="Hauptnavigation" [items]="workspaceNav" activeRoute="${active}">${navSlot}</lc-sidenav>
       ${page}
@@ -1481,7 +1481,7 @@ export const AccountMenuInTheRailDe: StoryObj<AppShellComponent & { menuOpen: bo
   argTypes: {
     menuOpen: {
       control: 'boolean',
-      description: "Story control: the menu's `isOpen`; the account button toggles it",
+      description: "Story control: the menu's `open`; the account button toggles it",
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -1512,7 +1512,7 @@ export const AccountMenuInTheRailDe: StoryObj<AppShellComponent & { menuOpen: bo
           <lc-icon name="chevron-down" size="sm" [decorative]="true" />
         </button>
       `,
-        extra: `<lc-menu [items]="accountMenu" [isOpen]="menuOpen" [anchor]="account" position="top-left" ariaLabel="Konto" (closed)="menuOpen = false" />
+        extra: `<lc-menu [items]="accountMenu" [open]="menuOpen" [anchor]="account" position="top-left" ariaLabel="Konto" (closed)="menuOpen = false" />
       `,
         css: `
     .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px; border: 0; border-radius: var(--lc-radius-control); background: none; color: var(--lc-ink); font: inherit; font-size: var(--lc-font-size-sm); text-align: start; cursor: pointer; }
@@ -1604,7 +1604,7 @@ export const ColumnsMainSideDe: ColumnsStory = {
       'Übersicht',
       'Dienstag, 17. November',
       `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" titleTag="h2" actionSize="lg"
-                           cardTitle="3 Lieferscheine prüfen" message="Sie sind gestern von zwei Lieferanten gekommen." primaryLabel="Jetzt prüfen" />
+                           title="3 Lieferscheine prüfen" message="Sie sind gestern von zwei Lieferanten gekommen." primaryLabel="Jetzt prüfen" />
         <div page-column>
           ${titledCard('Laufende Projekte', '<lc-list [items]="projectRows" [showDividers]="true" />' + placeholder('‹Eine hohe Karte›', 280))}
           ${titledCard('Kostenstellen', '<lc-table [columns]="budgetColumns" [data]="budgetRows" caption="Kostenstellen" [showCaption]="false" />')}
@@ -1796,7 +1796,7 @@ const accountCss = `
 const workspaceTemplate = (de: boolean) => `
   <div lang="${de ? 'de' : 'en'}">
     <lc-app-shell [navPlacement]="navPlacement">
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" itemSize="sm" [(collapsed)]="collapsed"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" itemSize="sm" [(collapsed)]="collapsed"
                   brandName="Farnholm" brandLetter="F" [showCollapseToggle]="true"
                   collapseAriaLabel="${de ? 'Navigation einklappen' : 'Collapse navigation'}" expandAriaLabel="${de ? 'Navigation ausklappen' : 'Expand navigation'}"
                   ariaLabel="${de ? 'Hauptnavigation' : 'Main navigation'}" [items]="areas" activeRoute="/projects">
@@ -1812,7 +1812,7 @@ const workspaceTemplate = (de: boolean) => `
         ${placeholder('‹1›', 240)}
         ${placeholder('‹2›', 360)}
       </lc-app-page>
-      <lc-menu [items]="accountMenu" [isOpen]="menuOpen" [anchor]="account" position="top-left" ariaLabel="${de ? 'Konto' : 'Account'}" (closed)="menuOpen = false" />
+      <lc-menu [items]="accountMenu" [open]="menuOpen" [anchor]="account" position="top-left" ariaLabel="${de ? 'Konto' : 'Account'}" (closed)="menuOpen = false" />
       <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="${de ? 'Hauptnavigation' : 'Main navigation'}" [items]="bar" activeRoute="/projects" />
     </lc-app-shell>
   </div>
@@ -1824,7 +1824,7 @@ type WorkspaceMenuStory = StoryObj<AppShellComponent & { menuOpen: boolean; coll
 const workspaceArgTypes: WorkspaceMenuStory['argTypes'] = {
   menuOpen: {
     control: 'boolean',
-    description: "Story control: the menu's `isOpen`; the account button toggles it",
+    description: "Story control: the menu's `open`; the account button toggles it",
     table: { defaultValue: { summary: 'false' } },
   },
   collapsed: {

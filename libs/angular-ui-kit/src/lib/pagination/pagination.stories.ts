@@ -26,14 +26,14 @@ const meta: Meta<PaginationComponent> = {
     showInfo: { description: 'Show "Showing X-Y of Z items" text' },
     previousLabel: { description: 'Visible text of the previous button', table: { defaultValue: { summary: 'Previous' } } },
     nextLabel: { description: 'Visible text of the next button', table: { defaultValue: { summary: 'Next' } } },
-    previousAriaLabel: { description: 'Accessible name of the previous button; `previousLabel` is appended unless contained', table: { defaultValue: { summary: 'Previous page' } } },
-    nextAriaLabel: { description: 'Accessible name of the next button; `nextLabel` is appended unless contained', table:{ defaultValue: { summary: 'Next page' } } },
+    previousPageAriaLabel: { description: 'Accessible name of the previous button; `previousLabel` is appended unless contained', table: { defaultValue: { summary: 'Previous page' } } },
+    nextPageAriaLabel: { description: 'Accessible name of the next button; `nextLabel` is appended unless contained', table:{ defaultValue: { summary: 'Next page' } } },
     pageAriaLabel: { description: 'Accessible name of a page button; `{page}` is replaced', table: { defaultValue: { summary: 'Page {page}' } } },
-    infoText: {
+    infoLabel: {
       description: 'Info line template; `{first}`, `{last}`, `{total}` are replaced',
       table: { defaultValue: { summary: 'Showing {first} to {last} of {total} items' } },
     },
-    pageOfText: {
+    pageOfLabel: {
       description: 'Since 4.0: the current page written out below 640 px (replaces the page numbers); `{page}`, `{total}` are replaced',
       table: { defaultValue: { summary: 'Page {page} of {total}' } },
     },
@@ -53,7 +53,7 @@ Pagination component for navigating through pages of content.
 - Size variants (sm, md, lg)
 - Accessible with ARIA attributes
 - Optional item count display
-- All UI strings overridable via inputs (\`previousLabel\`, \`nextLabel\`, \`infoText\`, …)
+- All UI strings overridable via inputs (\`previousLabel\`, \`nextLabel\`, \`infoLabel\`, …)
 `,
       },
     },
@@ -103,11 +103,11 @@ export const Localized: Story = {
     showInfo: true,
     previousLabel: 'Zurück',
     nextLabel: 'Weiter',
-    previousAriaLabel: 'Vorherige Seite',
-    nextAriaLabel: 'Nächste Seite',
+    previousPageAriaLabel: 'Vorherige Seite',
+    nextPageAriaLabel: 'Nächste Seite',
     pageAriaLabel: 'Seite {page}',
-    infoText: 'Einträge {first}–{last} von {total}',
-    pageOfText: 'Seite {page} von {total}',
+    infoLabel: 'Einträge {first}–{last} von {total}',
+    pageOfLabel: 'Seite {page} von {total}',
   },
 };
 

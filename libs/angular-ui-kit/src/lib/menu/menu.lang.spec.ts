@@ -18,7 +18,7 @@ const ITEMS: MenuItem[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de">
-      <lc-menu [items]="items" [isOpen]="true">
+      <lc-menu [items]="items" [open]="true">
         <button trigger type="button">Aktionen</button>
       </lc-menu>
     </div>

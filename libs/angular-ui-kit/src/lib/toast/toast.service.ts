@@ -17,7 +17,7 @@ export interface ToastAction {
   onClick: () => void;
 }
 
-export interface ToastConfig {
+export interface ToastOptions {
   message: string;
   /**
    * What the toast means: its colour, its icon, and whether a screen reader is
@@ -36,7 +36,7 @@ export interface ToastConfig {
   action?: ToastAction;
 }
 
-export interface Toast extends Required<Omit<ToastConfig, 'action'>> {
+export interface Toast extends Required<Omit<ToastOptions, 'action'>> {
   id: string;
   action?: ToastAction;
 }
@@ -89,7 +89,7 @@ export class ToastService {
   /**
    * Show a toast notification
    */
-  show(config: ToastConfig): string {
+  show(config: ToastOptions): string {
     const toast: Toast = {
       id: this.generateId(),
       message: config.message,

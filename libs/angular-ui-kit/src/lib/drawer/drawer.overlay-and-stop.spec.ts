@@ -6,7 +6,7 @@ import { DrawerComponent } from './drawer.component';
 @Component({
   imports: [DrawerComponent],
   template: `
-    <lc-drawer [open]="open()" [hasOverlay]="hasOverlay()" [panelRole]="panelRole()" heading="Filters">
+    <lc-drawer [open]="open()" [hasBackdrop]="hasBackdrop()" [panelRole]="panelRole()" title="Filters">
       <div class="content">
         @if (withButton()) {
           <button type="button">Apply</button>
@@ -18,7 +18,7 @@ import { DrawerComponent } from './drawer.component';
 })
 class HostComponent {
   readonly open = signal(true);
-  readonly hasOverlay = signal(true);
+  readonly hasBackdrop = signal(true);
   readonly panelRole = signal<'auto' | 'complementary' | 'dialog' | 'region'>('auto');
   readonly withButton = signal(false);
 }
@@ -47,7 +47,7 @@ describe('DrawerComponent without overlay and the scroll stop (4.0)', () => {
   it('without an overlay: a region beside the page, no aria-modal, the page scroll stays', () => {
     fixture.destroy();
     fixture = TestBed.createComponent(HostComponent);
-    fixture.componentInstance.hasOverlay.set(false);
+    fixture.componentInstance.hasBackdrop.set(false);
     fixture.detectChanges();
     expect(panel().getAttribute('role')).toBe('region');
     expect(panel().hasAttribute('aria-modal')).toBe(false);

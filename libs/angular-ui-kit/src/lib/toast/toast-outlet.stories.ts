@@ -260,7 +260,7 @@ How a page shows a toast (since 3.17). Checked against \`toast.service.ts\`, \`t
 
 **2. Call.** \`inject(ToastService).show({ … })\` shows a toast and returns its id. \`close(id)\` closes one toast, \`closeAll()\` all of them. See the *Service Call* story for a page's code.
 
-**3. Options (\`ToastConfig\`).**
+**3. Options (\`ToastOptions\`).**
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|

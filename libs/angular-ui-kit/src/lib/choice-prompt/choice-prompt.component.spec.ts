@@ -16,7 +16,7 @@ import {
     <lc-choice-prompt
       [options]="options"
       [allowCustom]="allowCustom"
-      [busy]="busy"
+      [loading]="busy"
       [disabled]="disabled"
       [disabledReason]="disabledReason"
       [secondaryActions]="secondaryActions"
@@ -29,9 +29,9 @@ import {
 })
 class TestHostComponent {
   options: ChoicePromptOption[] = [
-    { id: 'a', label: 'Erste Option' },
-    { id: 'b', label: 'Zweite Option', recommended: true },
-    { id: 'c', label: 'Dritte Option' },
+    { value: 'a', label: 'Erste Option' },
+    { value: 'b', label: 'Zweite Option', recommended: true },
+    { value: 'c', label: 'Dritte Option' },
   ];
   allowCustom = true;
   busy = false;

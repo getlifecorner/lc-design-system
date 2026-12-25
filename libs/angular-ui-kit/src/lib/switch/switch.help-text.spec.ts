@@ -5,7 +5,7 @@ import { compile } from 'sass';
 import { SwitchComponent } from './switch.component';
 
 /**
- * 3.16: `helpText` below the label, linked by
+ * 3.16: `helperText` below the label, linked by
  * `aria-describedby`, and the 44 px row of a labelled switch.
  */
 @Component({
@@ -13,8 +13,8 @@ import { SwitchComponent } from './switch.component';
   imports: [SwitchComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-switch [label]="label()" [helpText]="help()" [labelPosition]="position()" [size]="size()" [disabled]="disabled()" />
-    <lc-switch label="Second" helpText="Second help" />
+    <lc-switch [label]="label()" [helperText]="help()" [labelPosition]="position()" [size]="size()" [disabled]="disabled()" />
+    <lc-switch label="Second" helperText="Second help" />
   `,
 })
 class HelpHostComponent {
@@ -35,7 +35,7 @@ function setup() {
   return { fixture, host: fixture.componentInstance, el, switches, wrappers };
 }
 
-describe('SwitchComponent helpText (3.16)', () => {
+describe('SwitchComponent helperText (3.16)', () => {
   it('renders the help text below the label and links it with aria-describedby (AC-1)', () => {
     const { switches, wrappers } = setup();
     const [button] = switches();
@@ -95,7 +95,7 @@ describe('SwitchComponent helpText (3.16)', () => {
     expect(switches()[0].getAttribute('aria-describedby')).toBe(wrappers()[0].querySelector('.lc-switch-help')?.id);
   });
 
-  it('renders no help element and no aria-describedby without helpText (AC-4)', () => {
+  it('renders no help element and no aria-describedby without helperText (AC-4)', () => {
     const { fixture, host, switches, wrappers } = setup();
     host.help.set('');
     fixture.detectChanges();
@@ -106,7 +106,7 @@ describe('SwitchComponent helpText (3.16)', () => {
   });
 
   // The 3.15 DOM of a default switch: [button][label] (right) or [label][button] (left), nothing else.
-  it.each(['left', 'right'] as const)('keeps the 3.15 DOM of a switch without helpText (labelPosition="%s")', (position) => {
+  it.each(['left', 'right'] as const)('keeps the 3.15 DOM of a switch without helperText (labelPosition="%s")', (position) => {
     const { fixture, host, wrappers } = setup();
     host.help.set('');
     host.position.set(position);

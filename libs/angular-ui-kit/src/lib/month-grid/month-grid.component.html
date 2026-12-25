@@ -25,7 +25,7 @@
       </li>
     }
   </ol>
-  @if (legend()) {
+  @if (showLegend()) {
     <ul class="lc-month-grid__legend">
       @for (item of legendItems(); track item.state) {
         <li class="lc-month-grid__legend-item">

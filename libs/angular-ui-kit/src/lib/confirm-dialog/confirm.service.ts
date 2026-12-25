@@ -26,7 +26,7 @@ export interface ConfirmOptions {
   /** Accessible name of the close button (since 3.3). */
   closeAriaLabel?: string;
   /** Size of both buttons (since 3.3): `lg` for a 44 px touch target. */
-  buttonSize?: ConfirmDialogButtonSize;
+  actionSize?: ConfirmDialogButtonSize;
   /** `center`, `auto` (a bottom sheet below 640 px) or `sheet` (since 3.3). */
   placement?: ModalPlacement;
   /**
@@ -83,7 +83,7 @@ export class ConfirmService {
       if (opts.icon) componentRef.setInput('icon', opts.icon);
       if (opts.requireText) componentRef.setInput('requireText', opts.requireText);
       if (opts.closeAriaLabel) componentRef.setInput('closeAriaLabel', opts.closeAriaLabel);
-      if (opts.buttonSize) componentRef.setInput('buttonSize', opts.buttonSize);
+      if (opts.actionSize) componentRef.setInput('actionSize', opts.actionSize);
       if (opts.placement) componentRef.setInput('placement', opts.placement);
       if (opts.returnFocusTo) componentRef.setInput('returnFocusTo', opts.returnFocusTo);
       if (opts.initialFocus) componentRef.setInput('initialFocus', opts.initialFocus);

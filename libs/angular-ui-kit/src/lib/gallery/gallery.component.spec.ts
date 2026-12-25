@@ -79,7 +79,7 @@ describe('GalleryComponent', () => {
   it('counts the rest on the last tile, and the count is part of its name (4.0)', () => {
     const gallery = TestBed.createComponent(GalleryComponent);
     gallery.componentRef.setInput('items', MOCK_ITEMS);
-    gallery.componentRef.setInput('maxVisible', 2);
+    gallery.componentRef.setInput('maxItems', 2);
     gallery.detectChanges();
     const items = [...gallery.nativeElement.querySelectorAll('.gallery__item')] as HTMLElement[];
     expect(items).toHaveLength(2);

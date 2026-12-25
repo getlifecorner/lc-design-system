@@ -58,7 +58,7 @@ describe('lc-chat history region (3.53, S-1)', () => {
     it.each([
       ['empty', { messages: [] }],
       ['disabled', { disabled: true }],
-      ['streaming', { isStreaming: true }],
+      ['streaming', { streaming: true }],
       ['without header', { showHeader: false }],
       ['borderless', { framed: false }],
       ['bottom-anchored', { messageAnchor: 'bottom' }],

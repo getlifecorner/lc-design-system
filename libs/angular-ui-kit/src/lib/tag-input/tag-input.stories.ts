@@ -164,12 +164,12 @@ export const KeyboardFocus: Story = {
   args: {
     placeholder: 'Schlagwort hinzufügen…',
     label: 'Schlagwörter',
-    removeTagAriaLabel: 'Entfernen',
+    removeAriaLabel: 'Entfernen',
   },
   render: (args) => ({
     moduleMetadata: { imports: [TagInputComponent] },
     props: { ...args, ...behaviour(args) },
-    template: `<lc-tag-input lang="de" [label]="label" [placeholder]="placeholder" [removeTagAriaLabel]="removeTagAriaLabel" ${BEHAVIOUR_BINDINGS}></lc-tag-input>`,
+    template: `<lc-tag-input lang="de" [label]="label" [placeholder]="placeholder" [removeAriaLabel]="removeAriaLabel" ${BEHAVIOUR_BINDINGS}></lc-tag-input>`,
   }),
   play: async ({ canvasElement, viewMode }) => {
     if (viewMode !== 'story') return;
@@ -193,7 +193,7 @@ export const TouchTargets: Story = {
   name: 'Touch Targets (DE)',
   parameters: {
     // Since 3.36: the German texts are fixed; the behaviour controls are bound.
-    controls: { exclude: ['label', 'placeholder', 'removeTagAriaLabel'] },
+    controls: { exclude: ['label', 'placeholder', 'removeAriaLabel'] },
     docs: {
       description: {
         story:
@@ -206,7 +206,7 @@ export const TouchTargets: Story = {
     // Not `tags`: Storybook copies every story prop that is not an input onto the
     // story component, so `tags` replaced the component's `tags` signal.
     props: { ...behaviour(args), seedTags: ['Kostenstellenverantwortung', 'Budget', 'Freigabe', 'Reisekosten', 'Personal', 'Quartal'] },
-    template: `<lc-tag-input lang="de" label="Schlagwörter" placeholder="Schlagwort hinzufügen…" removeTagAriaLabel="Entfernen" [ngModel]="seedTags" ${BEHAVIOUR_BINDINGS}></lc-tag-input>`,
+    template: `<lc-tag-input lang="de" label="Schlagwörter" placeholder="Schlagwort hinzufügen…" removeAriaLabel="Entfernen" [ngModel]="seedTags" ${BEHAVIOUR_BINDINGS}></lc-tag-input>`,
   }),
 };
 
@@ -215,7 +215,7 @@ export const LongTags: Story = {
   name: 'Long Tags (DE)',
   parameters: {
     // Since 3.36: the German texts are fixed; the behaviour controls are bound.
-    controls: { exclude: ['label', 'placeholder', 'removeTagAriaLabel'] },
+    controls: { exclude: ['label', 'placeholder', 'removeAriaLabel'] },
     docs: {
       description: {
         story:
@@ -226,6 +226,6 @@ export const LongTags: Story = {
   render: (args) => ({
     moduleMetadata: { imports: [TagInputComponent, FormsModule] },
     props: { ...behaviour(args), seedTags: ['Leistungsverrechnungsschlüssel Gartenpflege 2026', 'Kostenstellenverantwortung', 'Q3'] },
-    template: `<lc-tag-input lang="de" label="Schlagwörter" placeholder="Schlagwort hinzufügen…" removeTagAriaLabel="Entfernen" [ngModel]="seedTags" ${BEHAVIOUR_BINDINGS}></lc-tag-input>`,
+    template: `<lc-tag-input lang="de" label="Schlagwörter" placeholder="Schlagwort hinzufügen…" removeAriaLabel="Entfernen" [ngModel]="seedTags" ${BEHAVIOUR_BINDINGS}></lc-tag-input>`,
   }),
 };

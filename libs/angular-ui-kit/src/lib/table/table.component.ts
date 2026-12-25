@@ -383,7 +383,7 @@ function isFromNestedControl(event: Event): boolean {
  * @example
  * ```html
  * <lc-table [columns]="columns" [data]="data" variant="striped" [hoverable]="true"
- *   (sort)="onSort($event)" (rowClick)="onRowClick($event)" />
+ *   (sortChange)="onSort($event)" (rowClick)="onRowClick($event)" />
  * ```
  *
  * @example
@@ -535,7 +535,7 @@ export class TableComponent {
    * Text shown when data is empty
    * @default 'No data available'
    */
-  emptyText = input<string>('No data available');
+  emptyMessage = input<string>('No data available');
 
   /**
    * Placeholder prefix of the column filters, followed by the column label (`filterable`).
@@ -816,7 +816,7 @@ export class TableComponent {
   filterAriaLabel = input('Filter by');
 
   /** Emitted when a sortable column header is clicked */
-  readonly sort = output<SortEvent>();
+  readonly sortChange = output<SortEvent>();
 
   /** Emitted when a row is clicked */
   readonly rowClick = output<Record<string, unknown>>();
@@ -1357,7 +1357,7 @@ export class TableComponent {
 
     this.currentSort.set({ column: columnKey, direction });
     if (this.loadOnScroll()) this.visibleRows.set(undefined);
-    this.sort.emit({ column: columnKey, direction });
+    this.sortChange.emit({ column: columnKey, direction });
   }
 
   getSortState(columnKey: string): 'asc' | 'desc' | null {

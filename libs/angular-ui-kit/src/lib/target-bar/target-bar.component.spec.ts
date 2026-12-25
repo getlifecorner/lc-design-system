@@ -5,7 +5,7 @@ import { TargetBarComponent } from './target-bar.component';
 
 const css = '\n' + compile(join(__dirname, 'target-bar.component.scss')).css;
 
-type Inputs = Partial<Record<'value' | 'forecast' | 'target' | 'max' | 'tone' | 'forecastTone' | 'size' | 'inline' | 'formatValue' | 'valueLabel' | 'forecastLabel' | 'targetLabel' | 'emptyText' | 'ariaLabel' | 'showTargetLabel', unknown>>;
+type Inputs = Partial<Record<'value' | 'forecast' | 'target' | 'max' | 'tone' | 'forecastTone' | 'size' | 'inline' | 'formatValue' | 'valueLabel' | 'forecastLabel' | 'targetLabel' | 'emptyMessage' | 'ariaLabel' | 'showTargetLabel', unknown>>;
 
 function render(inputs: Inputs) {
   const fixture = TestBed.createComponent(TargetBarComponent);
@@ -101,13 +101,13 @@ describe('TargetBarComponent (3.65)', () => {
     expect(name()).toBe('Actual -5, target 10');
   });
 
-  it('NaN and Infinity count as missing; without any number the name is emptyText', () => {
+  it('NaN and Infinity count as missing; without any number the name is emptyMessage', () => {
     expect(render({ value: NaN, forecast: Infinity, target: 10 }).name()).toBe('target 10');
     const empty = render({ value: NaN });
     expect(empty.name()).toBe('No data');
     expect(empty.at('value', 'width')).toEqual(['0%']);
     expect(render({ max: NaN, value: 10 }).at('value', 'width')).toEqual(['95.2381%']);
-    expect(render({ emptyText: 'Keine Daten' }).name()).toBe('Keine Daten');
+    expect(render({ emptyMessage: 'Keine Daten' }).name()).toBe('Keine Daten');
   });
 
   it('tones: the lighter part takes the tone of the solid one unless it has its own', () => {

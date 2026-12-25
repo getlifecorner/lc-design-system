@@ -60,7 +60,7 @@ It is one image whose name lists every number („Actual 60, forecast 104, targe
     valueLabel: { control: 'text', description: 'Name of `value` in the text alternative', table: { defaultValue: { summary: 'Actual' } } },
     forecastLabel: { control: 'text', description: 'Name of `forecast` in the text alternative', table: { defaultValue: { summary: 'forecast' } } },
     targetLabel: { control: 'text', description: 'Name of `target` in the text alternative', table: { defaultValue: { summary: 'target' } } },
-    emptyText: { control: 'text', description: 'Text alternative without any number', table: { defaultValue: { summary: 'No data' } } },
+    emptyMessage: { control: 'text', description: 'Text alternative without any number', table: { defaultValue: { summary: 'No data' } } },
     ariaLabel: { control: 'text', description: 'Replaces the generated name', table: { defaultValue: { summary: "''" } } },
   },
 };
@@ -189,7 +189,7 @@ export const De: Story = {
               valueLabel="Ist"
               forecastLabel="Prognose"
               targetLabel="Budget"
-              emptyText="Keine Daten"
+              emptyMessage="Keine Daten"
             />
             <span>Ist {{ format(row.value) }} · Prognose {{ format(row.forecast) }} · Budget {{ format(row.target) }}</span>
           </div>

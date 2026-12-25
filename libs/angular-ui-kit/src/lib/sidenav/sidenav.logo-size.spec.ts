@@ -33,7 +33,7 @@ describe('lc-sidenav logo sizes (3.57, T026)', () => {
   let fixture: ComponentFixture<SidenavComponent>;
   let el: HTMLElement;
 
-  const docked = { mode: 'docked', isOpen: true, width: '240px', mobileBreakpoint: 0, items };
+  const docked = { mode: 'docked', open: true, width: '240px', mobileBreakpoint: 0, items };
 
   function render(inputs: Record<string, unknown>): HTMLElement {
     for (const [name, value] of Object.entries({ ...docked, ...inputs })) fixture.componentRef.setInput(name, value);

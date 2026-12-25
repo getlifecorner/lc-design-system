@@ -32,17 +32,17 @@ describe('lc-header logoDecorative (3.53)', () => {
   });
 
   it('without the input the alt is as before: logoAlt || title || "Logo"', () => {
-    expect(alts(render({ title: 'Farnholm', homeLink: false }))[0]).toBe('Farnholm');
+    expect(alts(render({ title: 'Farnholm', brandLink: false }))[0]).toBe('Farnholm');
     fixture.destroy();
     TestBed.resetTestingModule();
-    expect(alts(render({ title: 'Farnholm', logoAlt: 'FI', homeLink: false }))[0]).toBe('FI');
+    expect(alts(render({ title: 'Farnholm', logoAlt: 'FI', brandLink: false }))[0]).toBe('FI');
     fixture.destroy();
     TestBed.resetTestingModule();
-    expect(alts(render({ homeLink: false }))[0]).toBe('Logo');
+    expect(alts(render({ brandLink: false }))[0]).toBe('Logo');
   });
 
   it('with a title: one empty alt and the name once, as the title text', () => {
-    const el = render({ title: 'Farnholm', logoAlt: 'Farnholm', homeLink: false, logoDecorative: true });
+    const el = render({ title: 'Farnholm', logoAlt: 'Farnholm', brandLink: false, logoDecorative: true });
     const list = alts(el);
     expect(list.length).toBeGreaterThan(0);
     expect(list.every((alt) => alt === '')).toBe(true);
@@ -51,20 +51,20 @@ describe('lc-header logoDecorative (3.53)', () => {
   });
 
   it('without a title it is ignored, so the header keeps a name', () => {
-    expect(alts(render({ homeLink: false, logoDecorative: true }))[0]).toBe('Logo');
+    expect(alts(render({ brandLink: false, logoDecorative: true }))[0]).toBe('Logo');
     fixture.destroy();
     TestBed.resetTestingModule();
-    expect(alts(render({ homeLink: false, logoAlt: 'Farnholm', logoDecorative: true }))[0]).toBe('Farnholm');
+    expect(alts(render({ brandLink: false, logoAlt: 'Farnholm', logoDecorative: true }))[0]).toBe('Farnholm');
   });
 
-  it('in a home link the link keeps homeAriaLabel', () => {
-    const el = render({ title: 'Farnholm', homeHref: '/', homeAriaLabel: 'Zur Startseite', logoDecorative: true });
+  it('in a home link the link keeps brandAriaLabel', () => {
+    const el = render({ title: 'Farnholm', brandHref: '/', brandAriaLabel: 'Zur Startseite', logoDecorative: true });
     expect(el.querySelector('a.lc-header__logo')?.getAttribute('aria-label')).toBe('Zur Startseite');
     expect(alts(el).every((alt) => alt === '')).toBe(true);
   });
 
   it('axe: no violations with the decorative logo', async () => {
-    const el = render({ title: 'Farnholm', titleTag: 'span', homeLink: false, logoDecorative: true });
+    const el = render({ title: 'Farnholm', titleTag: 'span', brandLink: false, logoDecorative: true });
     expect(violations(await audit(el))).toEqual([]);
   });
 });

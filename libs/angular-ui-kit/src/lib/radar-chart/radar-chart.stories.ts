@@ -27,7 +27,7 @@ For one value per name, \`lc-bar-chart\` or \`lc-bar-list\` is easier to read.
     series: { description: 'The series to draw: `label`, one value per axis in `data`, and an optional `color`.' },
     axes: { description: 'The names of the axes, clockwise from the top.', table: { defaultValue: { summary: '[]' } } },
     max: { control: 'number', description: 'The value at the outer ring, for every axis.', table: { defaultValue: { summary: '100' } } },
-    size: {
+    height: {
       control: 'number',
       description: 'Height of the drawing in px. The drawing is as wide as the names beside the web need, and shrinks with a narrow container.',
       table: { defaultValue: { summary: '280' } },
@@ -90,7 +90,7 @@ export const LargerWithAFill: Story = {
   args: {
     series: [{ label: 'November', data: [85, 60, 70, 55, 30] }],
     axes: SERVICES.slice(0, 5),
-    size: 340,
+    height: 340,
     fillOpacity: 0.25,
   },
 };

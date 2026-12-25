@@ -46,9 +46,9 @@ export class ContainerComponent {
    * Removes the horizontal padding, so the content reaches the edges.
    * @default false
    */
-  readonly noPadding = input<boolean>(false);
+  readonly noPaddingX = input<boolean>(false);
   /**
-   * Vertical padding only (no horizontal one changes); ignored with `noPadding`.
+   * Vertical padding only (no horizontal one changes); ignored with `noPaddingX`.
    * @default false
    */
   readonly paddingY = input<boolean>(false);
@@ -58,7 +58,7 @@ export class ContainerComponent {
     // by the matching `:host(.container-*)` rules in container.component.scss.
     const classes: string[] = [`container-${this.size()}`];
 
-    if (this.noPadding()) {
+    if (this.noPaddingX()) {
       classes.push('container--no-padding');
     } else if (this.paddingY()) {
       classes.push('container--padding-y');

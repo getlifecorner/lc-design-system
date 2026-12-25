@@ -39,7 +39,7 @@ Use it for secondary navigation, detail panels, filters, and forms.
       table: { defaultValue: { summary: 'md' } },
     },
     open: { control: 'boolean', description: 'Controls visibility' },
-    hasOverlay: {
+    hasBackdrop: {
       control: 'boolean',
       description: 'Since 4.0: with an overlay the drawer is modal (dialog, page inert, scroll locked); without it a panel beside the page that keeps both',
       table: { defaultValue: { summary: 'true' } },
@@ -57,7 +57,7 @@ Use it for secondary navigation, detail panels, filters, and forms.
         "Since 4.0: `'default'` sets the content on the edge of the heading (`--lc-card-padding`), with a gap between its blocks; without a heading it starts below the ×. `'none'` removes both, so a list or a chat fills the body edge to edge.",
       table: { defaultValue: { summary: "'default'" } },
     },
-    heading: { control: 'text', description: 'Drawer heading text' },
+    title: { control: 'text', description: 'Drawer heading text' },
     ariaLabel: {
       control: 'text',
       description: 'Accessible name of the panel; needed without a heading (the close button then floats at the top end)',
@@ -101,25 +101,25 @@ const taskBodyDe = `
         <lc-button variant="outline">Projekt öffnen</lc-button>`;
 
 export const Default: Story = {
-  args: { open: true, position: 'right', size: 'md', heading: 'Plan the irrigation' },
+  args: { open: true, position: 'right', size: 'md', title: 'Plan the irrigation' },
   render: (args) => ({
     props: args,
     template: `
-      <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading">${taskBody}
+      <lc-drawer [open]="open" [position]="position" [size]="size" [title]="title">${taskBody}
       </lc-drawer>`,
   }),
 };
 
 /** Since 4.0: `bodyPadding="none"`, so the rows of the list reach both edges. */
 export const LeftPosition: Story = {
-  args: { open: true, position: 'left', size: 'sm', heading: 'Projects', bodyPadding: 'none' },
+  args: { open: true, position: 'left', size: 'sm', title: 'Projects', bodyPadding: 'none' },
   parameters: {
     docs: { description: { story: 'A list fills the body from edge to edge (`bodyPadding="none"`): its rows have the padding of a card, so their texts stand on the edge of the heading.' } },
   },
   render: (args) => ({
     props: args,
     template: `
-      <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading" [bodyPadding]="bodyPadding">
+      <lc-drawer [open]="open" [position]="position" [size]="size" [title]="title" [bodyPadding]="bodyPadding">
         <lc-list [clickable]="true" [showDividers]="true" [items]="[
           { id: '1', label: 'Morgenbucht roof garden', subtitle: 'Hotel Morgenbucht', icon: 'sun', iconAccent: 1, selected: true },
           { id: '2', label: 'Ostkai courtyard', subtitle: 'Ostkai Offices', icon: 'building-library', iconAccent: 5 },
@@ -134,11 +134,11 @@ export const FilterPanel: Story = {
   parameters: {
     docs: { description: { story: 'Common pattern: the filters of a table or list in a drawer, with both actions in one row below them.' } },
   },
-  args: { open: true, position: 'right', size: 'sm', heading: 'Filters' },
+  args: { open: true, position: 'right', size: 'sm', title: 'Filters' },
   render: (args) => ({
     props: args,
     template: `
-      <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading">
+      <lc-drawer [open]="open" [position]="position" [size]="size" [title]="title">
         <lc-input label="Search" placeholder="Title or customer" iconBefore="search"></lc-input>
         <lc-select label="Status" placeholder="All statuses" [options]="[{value:'progress', label:'In progress'}, {value:'review', label:'In review'}, {value:'done', label:'Done'}]"></lc-select>
         <lc-select label="Responsible" placeholder="Everyone" [options]="[{value:'bi', label:'Ben Ito'}, {value:'ad', label:'Aylin Demir'}, {value:'jw', label:'Jonas Weber'}]"></lc-select>
@@ -156,16 +156,16 @@ export const WithoutHeading: Story = {
     docs: {
       description: {
         story:
-          'Without `heading` the close button floats at the top end of the panel and `ariaLabel` names the dialog. ' +
+          'Without `title` the close button floats at the top end of the panel and `ariaLabel` names the dialog. ' +
           'The content starts below the ×. The × icon is decorative (since 3.19); `closeAriaLabel` names the button.',
       },
     },
   },
-  args: { open: true, position: 'right', size: 'sm', heading: '', ariaLabel: 'Quick actions' },
+  args: { open: true, position: 'right', size: 'sm', title: '', ariaLabel: 'Quick actions' },
   render: (args) => ({
     props: args,
     template: `
-      <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading" [ariaLabel]="ariaLabel">
+      <lc-drawer [open]="open" [position]="position" [size]="size" [title]="title" [ariaLabel]="ariaLabel">
         <lc-button variant="outline" [fullWidth]="true">New task</lc-button>
         <lc-button variant="outline" [fullWidth]="true">Invite a colleague</lc-button>
         <lc-button variant="outline" [fullWidth]="true">Export the report</lc-button>
@@ -177,11 +177,11 @@ export const LargeForm: Story = {
   parameters: {
     docs: { description: { story: 'Large drawer with a form.' } },
   },
-  args: { open: true, position: 'right', size: 'lg', heading: 'New project' },
+  args: { open: true, position: 'right', size: 'lg', title: 'New project' },
   render: (args) => ({
     props: args,
     template: `
-      <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading">
+      <lc-drawer [open]="open" [position]="position" [size]="size" [title]="title">
         <lc-input label="Name" placeholder="Rotkessel terrace" [required]="true"></lc-input>
         <lc-textarea label="Description" placeholder="What does the customer want?" [rows]="4"></lc-textarea>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--lc-gap);">
@@ -214,13 +214,13 @@ export const GermanHeading: Story = {
     open: true,
     position: 'right',
     size: 'sm',
-    heading: 'Projektteammitgliederverwaltungseinstellungen bearbeiten',
+    title: 'Projektteammitgliederverwaltungseinstellungen bearbeiten',
     closeAriaLabel: 'Schließen',
   },
   render: (args) => ({
     props: args,
     template: `
-      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel">${taskBodyDe}
+      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [title]="title" [closeAriaLabel]="closeAriaLabel">${taskBodyDe}
       </lc-drawer>`,
   }),
 };
@@ -248,7 +248,7 @@ export const ReturnFocusTo: Story = {
       <div lang="de">
         <lc-button variant="outline" (click)="filterTrigger = $any($event.currentTarget); filterOpen = true">Filter</lc-button>
       </div>
-      <lc-drawer lang="de" [open]="filterOpen" (closed)="filterOpen = false" size="sm" heading="Filter"
+      <lc-drawer lang="de" [open]="filterOpen" (closed)="filterOpen = false" size="sm" title="Filter"
         closeAriaLabel="Filter schließen" [returnFocusTo]="filterTrigger">
         <lc-checkbox label="Nur offene Aufgaben"></lc-checkbox>
         <div style="display: flex; gap: var(--lc-gap-sm);">
@@ -266,22 +266,22 @@ export const HeaderEndDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.61: an element marked `[drawer-header-end]` sits between the heading and ×, in that focus order. On one line (here the `lg` drawer, 520 px wide, from 641 px) it stands on the heading\'s baseline at the end (12 px from the heading, × keeps its 44 px target at the top end); when narrow (360 px, where every drawer is full width, or `size` `sm`, German) it wraps below the heading at the start, with no horizontal overflow. An empty slot leaves the header as before. Without `heading` there is no header: × floats at the top end and the slot is not rendered, so put such controls in the body (the second drawer, on the left, `ariaLabel` „Schnellzugriff“).',
+          'Since 3.61: an element marked `[drawer-header-end]` sits between the heading and ×, in that focus order. On one line (here the `lg` drawer, 520 px wide, from 641 px) it stands on the heading\'s baseline at the end (12 px from the heading, × keeps its 44 px target at the top end); when narrow (360 px, where every drawer is full width, or `size` `sm`, German) it wraps below the heading at the start, with no horizontal overflow. An empty slot leaves the header as before. Without `title` there is no header: × floats at the top end and the slot is not rendered, so put such controls in the body (the second drawer, on the left, `ariaLabel` „Schnellzugriff“).',
       },
     },
   },
-  args: { open: true, position: 'right', size: 'lg', heading: 'Fragen', closeAriaLabel: 'Schließen' },
+  args: { open: true, position: 'right', size: 'lg', title: 'Fragen', closeAriaLabel: 'Schließen' },
   render: (args) => ({
     props: args,
     template: `
-      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel">
+      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [title]="title" [closeAriaLabel]="closeAriaLabel">
         <div drawer-header-end>
           <lc-button variant="link" size="sm">Frühere Gespräche</lc-button>
           <span style="font-size: 13px; color: var(--lc-ink-2); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
         </div>
         <p style="margin: 0; color: var(--lc-ink-2);">Stelle eine Frage zu den Kosten deiner Projekte.</p>
       </lc-drawer>
-      <lc-drawer lang="de" [open]="open" position="left" size="sm" heading="" ariaLabel="Schnellzugriff" [hasOverlay]="false" [closeAriaLabel]="closeAriaLabel">
+      <lc-drawer lang="de" [open]="open" position="left" size="sm" title="" ariaLabel="Schnellzugriff" [hasBackdrop]="false" [closeAriaLabel]="closeAriaLabel">
         <div drawer-header-end>Nicht gezeigt</div>
         <p style="margin: 0; color: var(--lc-ink-2);">Ohne Überschrift: kein Kopf, × oben am Ende.</p>
       </lc-drawer>`,
@@ -304,12 +304,12 @@ export const ToolDrawerWithChat: Story = {
       },
     },
   },
-  args: { open: true, position: 'right', size: 'md', heading: 'Fragen', closeAriaLabel: 'Schließen' },
+  args: { open: true, position: 'right', size: 'md', title: 'Fragen', closeAriaLabel: 'Schließen' },
   render: (args) => ({
     props: { ...args, messages: TOOL_CHAT_DE },
     moduleMetadata: { imports: [DrawerComponent, ChatComponent] },
     template: `
-      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [heading]="heading" [closeAriaLabel]="closeAriaLabel" bodyPadding="none" style="--lc-drawer-header-padding-inline: 16px;">
+      <lc-drawer lang="de" [open]="open" [position]="position" [size]="size" [title]="title" [closeAriaLabel]="closeAriaLabel" bodyPadding="none" style="--lc-drawer-header-padding-inline: 16px;">
         <span drawer-header-end style="font-size: 13px; color: var(--lc-ink-2); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
         <lc-chat [messages]="messages" [showHeader]="false" placeholder="Frage eingeben …" inputLabel="Frage"
           sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
@@ -321,13 +321,13 @@ export const ToolDrawerWithChat: Story = {
 /** Since 4.0: a panel beside the page, no overlay: the page stays usable and its scroll is not locked. */
 export const BesidePage: Story = {
   name: 'Beside the page (no overlay)',
-  args: { open: true, position: 'right', size: 'sm', heading: 'Filters', hasOverlay: false },
+  args: { open: true, position: 'right', size: 'sm', title: 'Filters', hasBackdrop: false },
   render: (args) => ({
     props: args,
     template: `
       <div style="display: flex; min-height: 320px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); overflow: hidden;">
         <p style="flex: 1; margin: 0; padding: var(--lc-card-padding); color: var(--lc-ink-2);">The list stays usable while the panel is open.</p>
-        <lc-drawer [open]="open" [position]="position" [size]="size" [heading]="heading" [hasOverlay]="hasOverlay" [panelRole]="panelRole">
+        <lc-drawer [open]="open" [position]="position" [size]="size" [title]="title" [hasBackdrop]="hasBackdrop" [panelRole]="panelRole">
           <lc-checkbox label="Open only" />
           <lc-checkbox label="Assigned to me" />
         </lc-drawer>

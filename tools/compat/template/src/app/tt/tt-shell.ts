@@ -28,14 +28,14 @@ const pathOf = (url: string) => url.split(/[?#]/)[0] || '/';
   template: `
     <lc-app-shell>
       <lc-header shell-header variant="transparent" [sticky]="false" title="Produkt" titleTag="span"
-                 subtitle="Unser Haushalt" homeAriaLabel="Produkt – Startseite" homeHref="/tt"
+                 subtitle="Unser Haushalt" brandAriaLabel="Produkt – Startseite" brandHref="/tt"
                  userMenuTrigger="avatar" userAvatarColor="member-1" userName="Johanna Apfelbaum"
                  userEmail="johanna@example.org" userMenuAriaLabel="Menü für Johanna Apfelbaum"
                  profileLabel="Einstellungen" logoutLabel="Abmelden" menuSize="md"
                  [showThemeButton]="true" themeToDarkAriaLabel="Dunkel" themeToLightAriaLabel="Hell" />
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                   variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" [activeRoute]="activeRoute()" />
-      <lc-app-page mainId="tt-main" [busy]="busy()">
+      <lc-app-page mainId="tt-main" [loading]="busy()">
         <router-outlet />
       </lc-app-page>
       <lc-footer shell-footer [sections]="footer" [headingLevel]="2" navAriaLabel="Fußzeile" copyright="© 2026 Compat" />

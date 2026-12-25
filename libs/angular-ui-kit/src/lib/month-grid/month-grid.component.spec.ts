@@ -4,7 +4,7 @@ import { compile } from 'sass';
 import {
   DEFAULT_MONTH_GRID_LABELS,
   MonthGridComponent,
-  type MonthGridClick,
+  type MonthGridClickEvent,
   type MonthGridMonth,
   type MonthGridStateLabels,
 } from './month-grid.component';
@@ -109,7 +109,7 @@ describe('MonthGridComponent (3.61, request 085)', () => {
       expect(nameOf(cells()[3])).toBe('Apr 2026, vorhanden');
     });
 
-    it('the legend lists the three marks with their words; legend=false removes it', () => {
+    it('the legend lists the three marks with their words; showLegend=false removes it', () => {
       render({ months: YEAR, stateLabels: GERMAN });
       const items = Array.from(host().querySelectorAll('.lc-month-grid__legend > li'));
       expect(items.map((li) => li.textContent?.trim())).toEqual(['vorhanden', 'fehlt', 'vor dem ersten Auszug']);
@@ -118,7 +118,7 @@ describe('MonthGridComponent (3.61, request 085)', () => {
         'lc-month-grid__mark lc-month-grid__mark--missing',
         'lc-month-grid__mark lc-month-grid__mark--before',
       ]);
-      fixture.componentRef.setInput('legend', false);
+      fixture.componentRef.setInput('showLegend', false);
       fixture.detectChanges();
       expect(host().querySelector('.lc-month-grid__legend')).toBeNull();
     });
@@ -179,7 +179,7 @@ describe('MonthGridComponent (3.61, request 085)', () => {
 
     it('monthClick emits month 1–12, the year and the state; the clicked month takes the Tab stop', () => {
       render({ months: YEAR });
-      const clicks: MonthGridClick[] = [];
+      const clicks: MonthGridClickEvent[] = [];
       fixture.componentInstance.monthClick.subscribe((c) => clicks.push(c));
       cells()[1].click();
       cells()[11].click();

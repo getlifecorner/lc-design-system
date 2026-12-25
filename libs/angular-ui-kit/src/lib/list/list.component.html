@@ -18,7 +18,7 @@
     />
   } @else {
     <!-- Leading: Avatar or Icon (since 3.44: the spinner of a busy row in their box) -->
-    @if (item.busy) {
+    @if (item.loading) {
       <span [class]="busyClasses(item)" aria-hidden="true"><lc-spinner size="xs" /></span>
     } @else if (item.avatar) {
       <div [class]="avatarClasses(item)">
@@ -30,7 +30,7 @@
       </div>
     } @else if (item.icon && item.iconAccent !== undefined) {
       <!-- Since 4.0: `iconAccent`, the icon in its area colour's tile; decorative, the label names the row. -->
-      <lc-icon-tile class="lc-list__kit-tile" [name]="item.icon" [accent]="item.iconAccent" [size]="size() === 'sm' ? 'sm' : 'md'" />
+      <lc-icon-tile class="lc-list__kit-tile" [icon]="item.icon" [accent]="item.iconAccent" [size]="size() === 'sm' ? 'sm' : 'md'" />
     } @else if (item.icon) {
       <lc-icon [name]="item.icon" class="lc-list__icon" size="sm" [decorative]="true" />
     }
@@ -49,7 +49,7 @@
         <span class="lc-list__description">{{ wordBreak(item) }}{{ item.description }}</span>
       }
       @if (busyInContent(item)) {
-        <span class="lc-list__sr-only">&ngsp;{{ busyLabel() }}</span>
+        <span class="lc-list__sr-only">&ngsp;{{ loadingLabel() }}</span>
       }
     </div>
 
@@ -71,7 +71,7 @@
             [size]="actionSize()"
             [ariaLabel]="item.actionAriaLabel ?? ''"
             class="lc-list__action"
-            [loading]="!!item.busy"
+            [loading]="!!item.loading"
             (clicked)="onActionClick(item)"
           >
             {{ item.action }}
@@ -150,8 +150,8 @@
           [attr.aria-current]="item.selected ? 'true' : null"
           [attr.aria-label]="rowAriaLabel(item)"
           (click)="onLinkClick($event, item)"
-          [attr.aria-busy]="item.busy ? 'true' : null"
-          [attr.aria-disabled]="item.busy ? 'true' : null"
+          [attr.aria-busy]="item.loading ? 'true' : null"
+          [attr.aria-disabled]="item.loading ? 'true' : null"
           [lcTooltip]="rowTooltip(item)"
         >
           <ng-container *ngTemplateOutlet="rowContent; context: { $implicit: item }"></ng-container>
@@ -174,7 +174,7 @@
             [attr.tabindex]="isUnreachable(item) ? -1 : null"
             [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
             [attr.aria-current]="item.selected ? 'true' : null"
-            [attr.aria-busy]="item.busy ? 'true' : null"
+            [attr.aria-busy]="item.loading ? 'true' : null"
             [lcTooltip]="rowTooltip(item)"
           ></button>
           <ng-container *ngTemplateOutlet="rowContent; context: { $implicit: item }"></ng-container>
@@ -191,7 +191,7 @@
           [attr.aria-label]="rowAriaLabel(item)"
           (click)="onItemClick(item)"
           (keydown)="onItemKeydown($event, item)"
-          [attr.aria-busy]="item.busy ? 'true' : null"
+          [attr.aria-busy]="item.loading ? 'true' : null"
           [lcTooltip]="rowTooltip(item)"
         >
           <ng-container *ngTemplateOutlet="rowContent; context: { $implicit: item }"></ng-container>
@@ -205,7 +205,7 @@
         [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
         [attr.aria-current]="item.selected ? 'true' : null"
         (click)="onItemClick(item)"
-        [attr.aria-busy]="item.busy ? 'true' : null"
+        [attr.aria-busy]="item.loading ? 'true' : null"
         [attr.tabindex]="plainRowTabindex(item)"
         [lcTooltip]="rowTooltip(item)"
       >

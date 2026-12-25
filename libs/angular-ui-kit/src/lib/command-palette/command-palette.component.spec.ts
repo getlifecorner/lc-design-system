@@ -313,10 +313,10 @@ describe('lc-command-palette(3.45)', () => {
       expect(document.querySelector('.lc-command-palette__message--error')?.textContent?.trim()).toBe('Server down');
     });
 
-    it('hides an empty group unless it has emptyText', () => {
+    it('hides an empty group unless it has emptyMessage', () => {
       host.groups.set([
         { id: 'a', heading: 'Hidden', items: [] },
-        { id: 'b', heading: 'Recent', items: [], emptyText: 'Nothing recent' },
+        { id: 'b', heading: 'Recent', items: [], emptyMessage: 'Nothing recent' },
       ]);
       fixture.detectChanges();
       const groups = document.querySelectorAll('[role="group"]');

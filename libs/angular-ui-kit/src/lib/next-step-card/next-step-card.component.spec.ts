@@ -25,7 +25,7 @@ import {
       [actionSize]="actionSize"
       [linkTarget]="linkTarget"
       [icon]="icon"
-      [cardTitle]="cardTitle"
+      [title]="title"
       [message]="message"
       [primaryLabel]="primaryLabel"
       [primaryLoading]="primaryLoading"
@@ -66,7 +66,7 @@ class TestHostComponent {
   actionSize: NextStepCardActionSize = 'sm';
   linkTarget: '_blank' | '_self' = '_blank';
   icon = 'information-circle';
-  cardTitle = 'Titelzeile';
+  title = 'Titelzeile';
   message: string | undefined = undefined;
   primaryLabel: string | undefined = undefined;
   primaryLoading = false;

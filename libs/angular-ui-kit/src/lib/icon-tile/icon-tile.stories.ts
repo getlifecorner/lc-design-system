@@ -21,7 +21,7 @@ It is decorative and hidden from assistive technology. Always write the name bes
     },
   },
   argTypes: {
-    name: { control: 'text', description: 'Name of the icon (as on `lc-icon`)', table: { defaultValue: { summary: '(required)' } } },
+    icon: { control: 'text', description: 'Name of the icon (as on `lc-icon`)', table: { defaultValue: { summary: '(required)' } } },
     accent: { control: 'select', options: [0, 1, 2, 3, 4, 5, 6], description: 'Area colour, 1 to 6; 0 is neutral', table: { defaultValue: { summary: '0' } } },
     size: { control: 'inline-radio', options: ['md', 'sm'], description: '`md` (38 px) for cards and list rows, `sm` (26 px) for table rows', table: { defaultValue: { summary: "'md'" } } },
   },
@@ -30,7 +30,7 @@ It is decorative and hidden from assistive technology. Always write the name bes
 export default meta;
 type Story = StoryObj<IconTileComponent>;
 
-export const Default: Story = { args: { name: 'folder', accent: 1 } };
+export const Default: Story = { args: { icon: 'folder', accent: 1 } };
 
 export const Sizes: Story = {
   name: 'Sizes',
@@ -38,9 +38,9 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div style="display: flex; align-items: center; gap: 16px">
-        <lc-icon-tile name="folder" [accent]="1" size="sm" />
-        <lc-icon-tile name="folder" [accent]="1" size="md" />
-        <lc-icon-tile name="folder" [accent]="0" size="md" />
+        <lc-icon-tile icon="folder" [accent]="1" size="sm" />
+        <lc-icon-tile icon="folder" [accent]="1" size="md" />
+        <lc-icon-tile icon="folder" [accent]="0" size="md" />
       </div>`,
   }),
 };
@@ -61,7 +61,7 @@ export const AreasDe: Story = {
         @for (size of sizes; track size) {
           <ul style="display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0; padding: 0; list-style: none">
             @for (area of areas; track area[0]) {
-              <li style="display: flex; align-items: center; gap: 10px"><lc-icon-tile [name]="area[1]" [accent]="area[2]" [size]="size" />{{ area[0] }}</li>
+              <li style="display: flex; align-items: center; gap: 10px"><lc-icon-tile [icon]="area[1]" [accent]="area[2]" [size]="size" />{{ area[0] }}</li>
             }
           </ul>
         }
@@ -76,21 +76,21 @@ export const InListRow: Story = {
     template: `
       <ul style="margin: 0; padding: 0; list-style: none; width: min(420px, 100%); background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card);">
         <li style="display: flex; align-items: center; gap: 12px; min-height: var(--lc-row-height); padding: var(--lc-space-2) var(--lc-card-padding);">
-          <lc-icon-tile name="folder" [accent]="1" />
+          <lc-icon-tile icon="folder" [accent]="1" />
           <span style="display: grid; min-width: 0;">
             <span style="font-weight: 600; color: var(--lc-ink);">Site plans</span>
             <span style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Planning · 14 files</span>
           </span>
         </li>
         <li style="display: flex; align-items: center; gap: 12px; min-height: var(--lc-row-height); padding: var(--lc-space-2) var(--lc-card-padding); border-top: 1px solid var(--lc-divider);">
-          <lc-icon-tile name="home" [accent]="2" />
+          <lc-icon-tile icon="home" [accent]="2" />
           <span style="display: grid; min-width: 0;">
             <span style="font-weight: 600; color: var(--lc-ink);">Roof repair</span>
             <span style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Construction · due Friday</span>
           </span>
         </li>
         <li style="display: flex; align-items: center; gap: 12px; min-height: var(--lc-row-height); padding: var(--lc-space-2) var(--lc-card-padding); border-top: 1px solid var(--lc-divider);">
-          <lc-icon-tile name="package" [accent]="4" />
+          <lc-icon-tile icon="package" [accent]="4" />
           <span style="display: grid; min-width: 0;">
             <span style="font-weight: 600; color: var(--lc-ink);">Timber delivery</span>
             <span style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">Storage · received</span>

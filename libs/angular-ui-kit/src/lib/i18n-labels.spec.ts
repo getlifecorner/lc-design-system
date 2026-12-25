@@ -112,12 +112,12 @@ describe('Translatable labels (i18n)', () => {
     expect(attr(f.nativeElement, '.lc-chip__delete')).toBe('Entfernen');
   });
 
-  it('lc-drawer: closeAriaLabel, with and without a heading', () => {
-    const f = create(DrawerComponent, { open: true, heading: 'Filter' });
+  it('lc-drawer: closeAriaLabel, with and without a title', () => {
+    const f = create(DrawerComponent, { open: true, title: 'Filter' });
     expect(attr(document.body, '.lc-drawer__close')).toBe('Close drawer');
     set(f, { closeAriaLabel: 'Schließen' });
     expect(attr(document.body, '.lc-drawer__close')).toBe('Schließen');
-    set(f, { heading: '' });
+    set(f, { title: '' });
     expect(attr(document.body, '.lc-drawer__close--floating')).toBe('Schließen');
   });
 
@@ -182,7 +182,7 @@ describe('Translatable labels (i18n)', () => {
     f.detectChanges();
     expect(text(overlay(), '.lc-select__option--no-results')).toBe('No options found');
 
-    set(f, { clearAriaLabel: 'Auswahl löschen', searchPlaceholder: 'Suchen …', searchAriaLabel: 'Optionen durchsuchen', noOptionsLabel: 'Keine Treffer' });
+    set(f, { clearAriaLabel: 'Auswahl löschen', searchPlaceholder: 'Suchen …', searchAriaLabel: 'Optionen durchsuchen', emptyMessage: 'Keine Treffer' });
     expect(search.placeholder).toBe('Suchen …');
     expect(search.getAttribute('aria-label')).toBe('Optionen durchsuchen');
     expect(text(overlay(), '.lc-select__option--no-results')).toBe('Keine Treffer');
@@ -288,7 +288,7 @@ describe('Translatable labels (i18n)', () => {
     expect(attr(f.nativeElement, '.lc-sidenav__logo-link')).toBe('Seitenleiste umschalten');
     expect(attr(f.nativeElement, '.lc-sidenav__logo-toggle')).toBe('Navigation einklappen');
     expect(attr(f.nativeElement, '.lc-sidenav__logo-toggle', 'title')).toBe('Einklappen');
-    set(f, { mode: 'drawer', isOpen: true });
+    set(f, { mode: 'drawer', open: true });
     const close = document.querySelector('.lc-sidenav__close') ?? f.nativeElement.querySelector('.lc-sidenav__close');
     expect(close?.getAttribute('aria-label')).toBe('Close navigation');
     set(f, { closeAriaLabel: 'Navigation schließen' });
@@ -298,7 +298,7 @@ describe('Translatable labels (i18n)', () => {
   });
 
   it('lc-sidenav: collapse button labels and brandAriaLabel (3.14)', () => {
-    const f = create(SidenavComponent, { mode: 'docked', isOpen: true, showCollapseToggle: true, brandName: 'Finanz-Controlling Cockpit', items: [] });
+    const f = create(SidenavComponent, { mode: 'docked', open: true, showCollapseToggle: true, brandName: 'Finanz-Controlling Cockpit', items: [] });
     expect(attr(f.nativeElement, '.lc-sidenav__collapse-toggle')).toBe('Collapse navigation to the left');
     expect(attr(f.nativeElement, '.lc-sidenav__brand')).toBeNull();
     set(f, { collapsed: true });
@@ -575,7 +575,7 @@ describe('Translatable labels (i18n)', () => {
     const f = create(DependencyViewerComponent, { root: { id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] } });
     const zoom = () => [...f.nativeElement.querySelectorAll('.dep-viewer__btn')].map((b) => (b as HTMLElement).getAttribute('aria-label'));
     expect(zoom()).toEqual(['Zoom in', 'Zoom out', 'Reset']);
-    set(f, { zoomInLabel: 'Vergrößern', zoomOutLabel: 'Verkleinern', resetZoomLabel: 'Zurücksetzen' });
+    set(f, { zoomInAriaLabel: 'Vergrößern', zoomOutAriaLabel: 'Verkleinern', resetZoomAriaLabel: 'Zurücksetzen' });
     expect(zoom()).toEqual(['Vergrößern', 'Verkleinern', 'Zurücksetzen']);
     (f.componentInstance as unknown as { selectedNodeId: { set(id: string): void } }).selectedNodeId.set('a');
     set(f, { depthLabel: 'Tiefe:' });
@@ -693,7 +693,7 @@ describe('Translatable labels (i18n)', () => {
     const input = () => f.nativeElement.querySelector('input') as HTMLInputElement;
     expect(input().placeholder).toBe('Maximum of 1 tags reached');
     expect(f.nativeElement.querySelector('[aria-label="Remove Strom"]')).toBeTruthy();
-    set(f, { maxTagsReachedLabel: 'Höchstens {max} Schlagworte', removeTagAriaLabel: 'Entfernen:' });
+    set(f, { maxTagsReachedLabel: 'Höchstens {max} Schlagworte', removeAriaLabel: 'Entfernen:' });
     expect(input().placeholder).toBe('Höchstens 1 Schlagworte');
     expect(f.nativeElement.querySelector('[aria-label="Entfernen: Strom"]')).toBeTruthy();
   });
@@ -849,18 +849,18 @@ describe('Translatable labels (i18n)', () => {
     expect(toggle()).toBe('Nur freie anzeigen');
   });
 
-  it('lc-target-bar: valueLabel, forecastLabel, targetLabel, emptyText (3.65)', () => {
+  it('lc-target-bar: valueLabel, forecastLabel, targetLabel, emptyMessage', () => {
     const f = create(TargetBarComponent, { value: 60, forecast: 104, target: 100 });
     const name = () => attr(f.nativeElement, '[role="img"]');
     expect(name()).toBe('Actual 60, forecast 104, target 100');
-    expect(f.componentInstance.emptyText()).toBe('No data');
-    set(f, { valueLabel: 'Ist', forecastLabel: 'Prognose', targetLabel: 'Ziel', emptyText: 'Keine Daten' });
+    expect(f.componentInstance.emptyMessage()).toBe('No data');
+    set(f, { valueLabel: 'Ist', forecastLabel: 'Prognose', targetLabel: 'Ziel', emptyMessage: 'Keine Daten' });
     expect(name()).toBe('Ist 60, Prognose 104, Ziel 100');
     set(f, { value: undefined, forecast: undefined, target: undefined });
     expect(name()).toBe('Keine Daten');
   });
 
-  it('lc-bar-chart: chartLabel, noDataLabel, unnamedBarLabel, targetLabel, noValueLabel, valueLegend, targetLegend (3.65)', () => {
+  it('lc-bar-chart: chartLabel, emptyMessage, unnamedBarLabel, targetLabel, noValueLabel, valueLegend, targetLegend (3.65)', () => {
     const f = create(BarChartComponent, {
       data: [
         { label: 'Okt', value: 12, target: 10 },
@@ -874,7 +874,7 @@ describe('Translatable labels (i18n)', () => {
     expect(name()).toBe('Bar chart: Okt 12, target 10, Nov no value, target 11, Bar 3 7');
     expect(legend()).toContain('Value');
     expect(legend()).toContain('Target');
-    set(f, { chartLabel: 'Balkendiagramm', noDataLabel: 'keine Daten', unnamedBarLabel: 'Balken {n}', targetLabel: 'Plan', noValueLabel: 'kein Wert', valueLegend: 'Ist', targetLegend: 'Plan' });
+    set(f, { chartLabel: 'Balkendiagramm', emptyMessage: 'keine Daten', unnamedBarLabel: 'Balken {n}', targetLabel: 'Plan', noValueLabel: 'kein Wert', valueLegend: 'Ist', targetLegend: 'Plan' });
     expect(name()).toBe('Balkendiagramm: Okt 12, Plan 10, Nov kein Wert, Plan 11, Balken 3 7');
     expect(legend()).not.toMatch(/Value|Target/);
     set(f, { data: [] });

@@ -55,7 +55,7 @@ export class ProjectDetailPage {
   protected readonly name = computed(() => this.lang.text(this.project().name));
   protected readonly status = computed(() => this.lang.text(projectStatus[this.project().status]));
   protected readonly lead = computed(() => this.t().lead.replace('{customer}', this.lang.text(customerById(this.project().customer).name)).replace('{lead}', this.project().lead));
-  protected readonly crumbs = computed((): BreadcrumbItem[] => [{ label: this.lang.t().nav.projects, url: '/demo/projects' }, { label: this.name() }]);
+  protected readonly crumbs = computed((): BreadcrumbItem[] => [{ label: this.lang.t().nav.projects, href: '/demo/projects' }, { label: this.name() }]);
 
   protected readonly stage = computed(() => {
     const p = this.project();

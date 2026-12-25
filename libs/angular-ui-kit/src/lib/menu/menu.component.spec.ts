@@ -9,7 +9,7 @@ import { MenuComponent, MenuItem } from './menu.component';
   imports: [MenuComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-menu [items]="items()" [isOpen]="isOpen()" (itemClick)="clicked.push($event)" (closed)="onClosed()">
+    <lc-menu [items]="items()" [open]="isOpen()" (itemClick)="clicked.push($event)" (closed)="onClosed()">
       <button trigger type="button" class="trigger" (click)="isOpen.set(!isOpen())">Open</button>
       <div header class="header">Header</div>
     </lc-menu>
@@ -232,7 +232,7 @@ describe('MenuComponent', () => {
 
     it('caps the panel at the given width', () => {
       const standalone = TestBed.createComponent(MenuComponent);
-      standalone.componentRef.setInput('isOpen', true);
+      standalone.componentRef.setInput('open', true);
       standalone.componentRef.setInput('maxWidth', 'min(18rem, calc(100vw - 2rem))');
       standalone.detectChanges();
       const dropdown = standalone.nativeElement.querySelector('.lc-menu__dropdown') as HTMLElement;

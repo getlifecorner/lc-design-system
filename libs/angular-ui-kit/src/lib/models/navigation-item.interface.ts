@@ -3,7 +3,7 @@ import type { ItemRowState } from './item-row-state.interface';
 
 /**
  * Kind of a sidenav item (since 3.44): `link` (a router link, as before) or
- * `action` (a button that emits `itemClicked` only; the app sets `current`).
+ * `action` (a button that emits `itemClick` only; the app sets `current`).
  */
 export type NavigationItemKind = 'link' | 'action';
 
@@ -13,7 +13,7 @@ export type NavigationItemKind = 'link' | 'action';
  * Represents a navigation item with icon, label, route, and optional role requirement.
  * Can also represent a section header (group) when `isSection` is true.
  *
- * Since 3.44: the shared row states of `ItemRowState` (`busy`, `disabled`,
+ * Since 3.44: the shared row states of `ItemRowState` (`loading`, `disabled`,
  * `disabledReason`, `tooltip`) and action items, an app-set `current`, children
  * on demand, a `hint`, `matchRoutes`, `iconUrl` and `muted`.
  */
@@ -106,7 +106,7 @@ export interface NavigationItem extends ItemRowState {
   };
 
   /**
-   * `'action'` (since 3.44): a `<button>` that emits `itemClicked` only;
+   * `'action'` (since 3.44): a `<button>` that emits `itemClick` only;
    * `route` is ignored and routes never make it current (the app sets
    * `current`). Default `'link'`.
    */
@@ -121,7 +121,7 @@ export interface NavigationItem extends ItemRowState {
 
   /**
    * A group whose children load on demand (since 3.44): it shows the chevron
-   * with no children yet, and opening it emits `expandRequested` while it has
+   * with no children yet, and opening it emits `expandRequest` while it has
    * none.
    */
   hasChildren?: boolean;

@@ -12,7 +12,7 @@ import { KanbanBoardComponent, KanbanColumn, KanbanMoveEvent, KanbanCard } from 
     [showCardCount]="showCardCount()"
     [showWipLimit]="showWipLimit()"
     [readonly]="readonly()"
-    (cardMoved)="lastMove = $event"
+    (cardMove)="lastMove = $event"
     (cardClick)="lastClick = $event"
   />`,
 })
@@ -196,7 +196,7 @@ describe('KanbanBoardComponent', () => {
       expect(host.lastClick?.card.id).toBe('1');
     });
 
-    it('moves a card to the next column with Alt+ArrowRight and emits cardMoved like a drop', () => {
+    it('moves a card to the next column with Alt+ArrowRight and emits cardMove like a drop', () => {
       const card = el.querySelector('.lc-kanban__card') as HTMLElement;
       key(card, 'ArrowRight', true);
       fixture.detectChanges();

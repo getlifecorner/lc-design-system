@@ -40,7 +40,7 @@ const nav = [
       <lc-header shell-header size="md" [showLogo]="false" title="Übersicht" titleTag="span" [sticky]="false"
                  userName="Tom Ek" userMenuAriaLabel="Menü für Tom Ek" />
       @if (withNav()) {
-        <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" theme="dark"
+        <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" theme="dark"
                     brandName="Farnholm" brandIcon="presentation-chart-line" [showCollapseToggle]="true"
                     ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
       }

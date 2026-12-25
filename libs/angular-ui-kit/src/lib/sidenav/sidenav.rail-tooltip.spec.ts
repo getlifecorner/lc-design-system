@@ -46,7 +46,7 @@ describe('lc-sidenav — rail tooltip without title on badged items (3.33, 050-n
   function render(collapsed: boolean): void {
     TestBed.configureTestingModule({ imports: [SidenavComponent], providers: [provideRouter([]), provideHttpClient(withXhr())] });
     fixture = TestBed.createComponent(SidenavComponent);
-    for (const [name, value] of Object.entries({ mode: 'docked', isOpen: true, width: '240px', items, collapsed })) {
+    for (const [name, value] of Object.entries({ mode: 'docked', open: true, width: '240px', items, collapsed })) {
       fixture.componentRef.setInput(name, value);
     }
     fixture.detectChanges();

@@ -130,7 +130,7 @@ describe('SpacerComponent', () => {
         imports: [SpacerComponent, StackComponent],
         changeDetection: ChangeDetectionStrategy.OnPush,
         template: `
-          <lc-stack direction="horizontal">
+          <lc-stack orientation="horizontal">
             <div>Left</div>
             <lc-spacer></lc-spacer>
             <div>Right</div>

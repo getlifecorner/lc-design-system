@@ -57,7 +57,7 @@ const STAMM: NavigationItem = {
         { id: 'felder', label: 'Felder', route: '/stamm/felder', displayOrder: 2 },
       ],
     },
-    { id: 'zaehler', icon: 'clock', label: 'Zähler', route: '/stamm/zaehler', displayOrder: 2, busy: true },
+    { id: 'zaehler', icon: 'clock', label: 'Zähler', route: '/stamm/zaehler', displayOrder: 2, loading: true },
     { id: 'pruefungen', label: 'Prüfungen', route: '/stamm/pruefungen', displayOrder: 3, badge: { value: 12, tone: 'warning' }, hint: 'offen' },
     { id: 'archiv', label: 'Archiv', route: '/stamm/archiv', displayOrder: 4, disabled: true, disabledReason: 'Kein Recht für diesen Bereich' },
     { id: 'neu', label: 'Neu anlegen', route: '', kind: 'action', displayOrder: 5, tooltip: 'Öffnet den Assistenten' },
@@ -78,7 +78,7 @@ const RAIL: NavigationItem[] = [
   template: `
     <button type="button" class="before">Vorher</button>
     <lc-sidenav
-      [isOpen]="true"
+      [open]="true"
       [mode]="mode()"
       [mobileBreakpoint]="0"
       [items]="items"
@@ -89,8 +89,8 @@ const RAIL: NavigationItem[] = [
       brandName="Sample Co"
       brandLetter="X"
       (railItemClick)="railClicks.push($event)"
-      (itemClicked)="clicked.push($event.id)"
-      (expandRequested)="requested.push($event.id)"
+      (itemClick)="clicked.push($event.id)"
+      (expandRequest)="requested.push($event.id)"
     >
       <svg sidenav-brand-mark class="mark" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="currentColor" /></svg>
     </lc-sidenav>
@@ -112,7 +112,7 @@ class HostComponent {
 @Component({
   imports: [SidenavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<lc-sidenav [isOpen]="true" mode="docked" [mobileBreakpoint]="0" [items]="items" brandName="Sample Co" brandLetter="X" />`,
+  template: `<lc-sidenav [open]="true" mode="docked" [mobileBreakpoint]="0" [items]="items" brandName="Sample Co" brandLetter="X" />`,
 })
 class PlainHostComponent {
   readonly items = ITEMS;
@@ -123,7 +123,7 @@ class PlainHostComponent {
   imports: [SidenavComponent, SidenavRailDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-sidenav [isOpen]="true" mode="docked" [mobileBreakpoint]="0" [items]="items" [railItems]="rail()" [railGroupMenu]="true" [(collapsed)]="collapsed" activeRoute="/start" ariaLabel="Bereiche">
+    <lc-sidenav [open]="true" mode="docked" [mobileBreakpoint]="0" [items]="items" [railItems]="rail()" [railGroupMenu]="true" [(collapsed)]="collapsed" activeRoute="/start" ariaLabel="Bereiche">
       <ng-template lcSidenavRail let-entries let-current="current" let-railWidth="railWidth">
         @for (entry of entries; track entry.id) {
           <button type="button" class="lc-sidenav__rail-item app-item" [attr.aria-label]="entry.label" [attr.data-tooltip]="entry.label" [attr.aria-current]="entry === current ? 'page' : null">
@@ -223,7 +223,7 @@ describe('lc-sidenav rail states', () => {
       expect(menu()).toBeNull();
     });
 
-    it('a press opens the children in a menu named by the group; railItemClick and itemClicked are still emitted', async () => {
+    it('a press opens the children in a menu named by the group; railItemClick and itemClick are still emitted', async () => {
       railButton('Stammdaten').click();
       await settle();
       expect(railButton('Stammdaten').getAttribute('aria-expanded')).toBe('true');
@@ -256,7 +256,7 @@ describe('lc-sidenav rail states', () => {
       expect(railButton('Stammdaten').classList.contains('lc-sidenav__nav-item--active')).toBe(true);
     });
 
-    it('AC-2: a link entry closes the menu, navigates with the router and emits itemClicked; the focus returns to the rail item', async () => {
+    it('AC-2: a link entry closes the menu, navigates with the router and emits itemClick; the focus returns to the rail item', async () => {
       railButton('Stammdaten').click();
       await settle();
       entry('Felder').focus();
@@ -268,7 +268,7 @@ describe('lc-sidenav rail states', () => {
       expect(document.activeElement).toBe(railButton('Stammdaten'));
     });
 
-    it('AC-2: an action entry emits itemClicked without navigating; a disabled one does nothing', async () => {
+    it('AC-2: an action entry emits itemClick without navigating; a disabled one does nothing', async () => {
       railButton('Stammdaten').click();
       await settle();
       entry('Archiv').click();
@@ -325,7 +325,7 @@ describe('lc-sidenav rail states', () => {
       expect(menu()?.getAttribute('aria-label')).toBe('System');
     });
 
-    it('hasChildren without children: expandRequested, the menu shows its busy row', async () => {
+    it('hasChildren without children: expandRequest, the menu shows its busy row', async () => {
       railButton('System').click();
       await settle();
       expect(host.requested).toEqual(['system']);

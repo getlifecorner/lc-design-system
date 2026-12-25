@@ -479,7 +479,7 @@ describe('date-range-picker.component 3.65: the focus after the clear button', (
 
   @Component({
     imports: [DateRangePickerComponent, FormsModule, DrawerComponent],
-    template: `<lc-drawer [open]="true" heading="Filter"><lc-date-range-picker label="Period" ${RANGE} /></lc-drawer>`,
+    template: `<lc-drawer [open]="true" title="Filter"><lc-date-range-picker label="Period" ${RANGE} /></lc-drawer>`,
     changeDetection: ChangeDetectionStrategy.Eager,
   })
   class DrawerHost extends PlainHost {}

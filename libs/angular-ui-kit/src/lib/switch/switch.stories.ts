@@ -47,13 +47,13 @@ const meta: Meta<SwitchComponent> = {
     disabled: { description: 'Prevents interaction', table: { defaultValue: { summary: 'false' } } },
     loading: { description: 'Shows a loading indicator (e.g. while saving)', table: { defaultValue: { summary: 'false' } } },
     required: { description: 'Marks the field as required in forms', table: { defaultValue: { summary: 'false' } } },
-    helpText: {
+    helperText: {
       control: 'text',
       description:
         'Description below the label, linked to the switch by `aria-describedby` (read after name and state). Wraps; 14 px secondary text; a tap on it toggles too. Empty renders no element.',
       table: { defaultValue: { summary: "''" } },
     },
-    describedBy: {
+    ariaDescribedBy: {
       control: 'text',
       description:
         'Ids of elements outside the switch that describe it (space-separated), e.g. the reason a switch is locked, below a list. `aria-describedby` lists the help id first, then these. Empty adds nothing (since 3.61).',
@@ -72,7 +72,7 @@ Switch component for boolean toggle functionality.
 - Loading state with spinner
 - Configurable label positioning (left/right)
 - Rows of a settings list: text at the start, switch at the end (\`fullWidth\`, since 4.0)
-- Help text below the label (\`helpText\`), linked by \`aria-describedby\`
+- Help text below the label (\`helperText\`), linked by \`aria-describedby\`
 - Rows with a label or help text are at least 44 px high. The CSS hook
   \`--lc-switch-min-height\` (default \`var(--lc-touch)\`, 44 px) is read
   where it is used, so an ancestor can set it; \`0\` restores the 3.15 rows (21/24/28 px).
@@ -153,11 +153,11 @@ export const NotificationSettings: Story = {
     moduleMetadata: { imports: [CardComponent, DividerComponent] },
     template: `
       <lc-card title="Notifications" subtitle="By e-mail and in the workspace" style="display: block; max-width: 34rem;">
-        <lc-switch fullWidth labelPosition="left" label="New tasks" helpText="When someone assigns you a task" [checked]="true" />
+        <lc-switch fullWidth labelPosition="left" label="New tasks" helperText="When someone assigns you a task" [checked]="true" />
         <lc-divider spacing="sm" />
-        <lc-switch fullWidth labelPosition="left" label="Overdue invoices" helpText="On the first day after the due date" [checked]="true" />
+        <lc-switch fullWidth labelPosition="left" label="Overdue invoices" helperText="On the first day after the due date" [checked]="true" />
         <lc-divider spacing="sm" />
-        <lc-switch fullWidth labelPosition="left" label="Tickets from customers" helpText="Every new ticket and every answer, also from customers of projects that are finished" />
+        <lc-switch fullWidth labelPosition="left" label="Tickets from customers" helperText="Every new ticket and every answer, also from customers of projects that are finished" />
       </lc-card>`,
   }),
 };
@@ -189,12 +189,12 @@ const PLAN_HELP_DE = 'Hotel Morgenbucht sieht die Ortstermine und den Stand der 
  */
 export const WithHelpText: Story = {
   name: 'With Help Text',
-  args: { label: PLAN_LABEL, helpText: PLAN_HELP, tone: 'primary', size: 'md', checked: false },
+  args: { label: PLAN_LABEL, helperText: PLAN_HELP, tone: 'primary', size: 'md', checked: false },
 };
 
 /** One switch per size and label position, with and without help text. */
 const sizeRow = (size: string, position: string, label: string, help: string) => `
-  <lc-switch size="${size}" labelPosition="${position}" label="${label}"${help ? ` helpText="${help}"` : ''} />`;
+  <lc-switch size="${size}" labelPosition="${position}" label="${label}"${help ? ` helperText="${help}"` : ''} />`;
 
 /**
  * Since 3.16: every row with a label is at least 44 px high, with or without
@@ -242,8 +242,8 @@ export const HelpTextAt200Text: LargeTextStory = {
     props: args,
     template: `
       <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px; display: flex; flex-direction: column; gap: 16px;">
-        <div lang="de"><lc-switch label="${PLAN_LABEL_DE}" helpText="${PLAN_HELP_DE}" /></div>
-        <div lang="en"><lc-switch size="lg" label="${PLAN_LABEL}" helpText="${PLAN_HELP}" [checked]="true" /></div>
+        <div lang="de"><lc-switch label="${PLAN_LABEL_DE}" helperText="${PLAN_HELP_DE}" /></div>
+        <div lang="en"><lc-switch size="lg" label="${PLAN_LABEL}" helperText="${PLAN_HELP}" [checked]="true" /></div>
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),
@@ -255,7 +255,7 @@ const sideRows = (prefix: string) => (['right', 'left'] as const)
   .map((position) => `
     <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'})" />
     <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'}, an)" [checked]="true" />
-    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'}, Hilfe)" helpText="${SIDE_HELP}" [checked]="true" />`)
+    <lc-switch labelPosition="${position}" label="${SIDE_LABEL} (${prefix}${position === 'right' ? 'rechts' : 'links'}, Hilfe)" helperText="${SIDE_HELP}" [checked]="true" />`)
   .join('');
 
 /**
@@ -293,7 +293,7 @@ export const DescribedByReasonDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.61: the last source that is on can’t be turned off, so its switch is disabled. The reason stands once below the list, not in every row; `describedBy="quellen-grund"` ties it to the locked switch, so a screen reader reads „Lieferscheine, Schalter, ein, gedimmt, Mindestens eine Quelle muss eingeschaltet bleiben.“ With `helpText` as well, the help text is read first, then the reason.',
+          'Since 3.61: the last source that is on can’t be turned off, so its switch is disabled. The reason stands once below the list, not in every row; `describedBy="quellen-grund"` ties it to the locked switch, so a screen reader reads „Lieferscheine, Schalter, ein, gedimmt, Mindestens eine Quelle muss eingeschaltet bleiben.“ With `helperText` as well, the help text is read first, then the reason.',
       },
     },
   },
@@ -302,9 +302,9 @@ export const DescribedByReasonDe: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 8px; max-width: 480px;">
         <h3 id="quellen-titel" style="margin: 0; font-size: var(--lc-font-size-base); font-weight: var(--lc-font-weight-semibold);">Quellen</h3>
         <ul aria-labelledby="quellen-titel" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;">
-          <li><lc-switch label="Lieferscheine" [checked]="true" [disabled]="true" describedBy="quellen-grund" /></li>
+          <li><lc-switch label="Lieferscheine" [checked]="true" [disabled]="true" ariaDescribedBy="quellen-grund" /></li>
           <li><lc-switch label="Belege aus dem Postfach" /></li>
-          <li><lc-switch label="Verträge" helpText="Nur Verträge mit Laufzeit." /></li>
+          <li><lc-switch label="Verträge" helperText="Nur Verträge mit Laufzeit." /></li>
         </ul>
         <p id="quellen-grund" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Mindestens eine Quelle muss eingeschaltet bleiben.</p>
       </div>`,

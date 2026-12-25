@@ -1,8 +1,8 @@
-<label [attr.for]="id()" [class]="labelClasses()">
+<label [attr.for]="controlId()" [class]="labelClasses()">
   <input
     #native
     type="checkbox"
-    [id]="id()"
+    [id]="controlId()"
     [checked]="!!checked()"
     [disabled]="isDisabled()"
     [indeterminate]="indeterminate()"
@@ -55,7 +55,7 @@
 </label>
 
 @if (helpTextId(); as helpId) {
-  <div [id]="helpId" class="checkbox-help-text">{{ helpText() }}</div>
+  <div [id]="helpId" class="checkbox-help-text">{{ helperText() }}</div>
 }
 
 @if (errorMessageId(); as errorId) {

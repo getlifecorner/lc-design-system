@@ -17,8 +17,8 @@ import { TagInputComponent } from './tag-input.component';
     [disabled]="disabled()"
     [suggestions]="suggestions()"
     [label]="label()"
-    (tagAdded)="added.push($event)"
-    (tagRemoved)="removed.push($event)"
+    (tagAdd)="added.push($event)"
+    (tagRemove)="removed.push($event)"
   />`,
 })
 class TestHost {
@@ -107,7 +107,7 @@ describe('TagInputComponent', () => {
     expect(el.querySelector('.lc-tag-input__tag-text')?.textContent?.trim()).toBe('Angular');
   });
 
-  it('should emit tagAdded event', () => {
+  it('should emit tagAdd event', () => {
     addTagViaEnter('React');
     expect(host.added).toContain('React');
   });
@@ -121,7 +121,7 @@ describe('TagInputComponent', () => {
     expect(el.querySelectorAll('.lc-tag-input__tag').length).toBe(0);
   });
 
-  it('should emit tagRemoved event', () => {
+  it('should emit tagRemove event', () => {
     addTagViaEnter('Svelte');
     const btn = el.querySelector('.lc-tag-input__tag-remove') as HTMLElement;
     btn.click();

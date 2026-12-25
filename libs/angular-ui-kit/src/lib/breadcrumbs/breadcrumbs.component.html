@@ -11,9 +11,9 @@
             <span class="lc-breadcrumbs__ellipsis" aria-hidden="true">
               {{ item.label }}
             </span>
-          } @else if (item.url) {
+          } @else if (item.href) {
             <a
-              [routerLink]="item.url"
+              [routerLink]="item.href"
               class="lc-breadcrumbs__link"
             >
               {{ item.label }}

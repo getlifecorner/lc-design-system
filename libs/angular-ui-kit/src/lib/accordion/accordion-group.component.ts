@@ -17,7 +17,7 @@ let groupUid = 0;
 
 /**
  * Several `lc-accordion` items that belong together, e.g. an FAQ. One item is
- * open at a time, or several with `[multi]="true"`; both also work without
+ * open at a time, or several with `[multiple]="true"`; both also work without
  * JavaScript.
  *
  * The group has no role and is no landmark: put its heading (e.g. an `h2`)
@@ -26,7 +26,7 @@ let groupUid = 0;
  * @example
  * ```html
  * <h2>Frequently asked questions</h2>
- * <lc-accordion-group variant="outlined" [multi]="true">
+ * <lc-accordion-group variant="outlined" [multiple]="true">
  *   <lc-accordion title="How long does delivery take?">Two to four days …</lc-accordion>
  *   <lc-accordion title="How do I return an order?">Within 30 days …</lc-accordion>
  * </lc-accordion-group>
@@ -48,7 +48,7 @@ export class AccordionGroupComponent implements AccordionGroupRef {
    * Whether several items can be open. By default opening one closes the others.
    * @default false
    */
-  readonly multi = input<boolean>(false);
+  readonly multiple = input<boolean>(false);
 
   /**
    * `'separate'`: every item keeps its own `variant`, with a gap between them.
@@ -61,7 +61,7 @@ export class AccordionGroupComponent implements AccordionGroupRef {
   private readonly name = `lc-accordion-group-${groupUid++}`;
 
   /** The items share a `name` when one is open at a time: the browser then closes the others itself. */
-  readonly exclusiveName = computed(() => (this.multi() ? null : this.name));
+  readonly exclusiveName = computed(() => (this.multiple() ? null : this.name));
 
   readonly accordions = contentChildren(AccordionComponent);
 
@@ -70,12 +70,12 @@ export class AccordionGroupComponent implements AccordionGroupRef {
   constructor() {
     effect(() => {
       const accordions = this.accordions();
-      const multi = this.multi();
+      const multiple = this.multiple();
 
       // Read expanded state of every child so the effect re-runs on change
       const currentlyExpanded = accordions.filter((a) => a.expanded());
 
-      if (multi) {
+      if (multiple) {
         this.previousExpanded = new Set(currentlyExpanded);
         return;
       }
@@ -106,7 +106,7 @@ export class AccordionGroupComponent implements AccordionGroupRef {
     this.accordions().forEach((a) => a.expanded.set(false));
   }
 
-  /** Expand all accordions (only meaningful when multi=true). */
+  /** Expand all accordions (only meaningful when multiple=true). */
   expandAll(): void {
     this.accordions().forEach((a) => {
       if (!a.disabled()) {

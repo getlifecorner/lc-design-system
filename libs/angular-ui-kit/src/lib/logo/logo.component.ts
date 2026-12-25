@@ -57,7 +57,7 @@ const LOCKUP_SIZE = { width: 485, height: 100 } as const;
  *   light under `:root.light` and under `:root.system` when the OS is light.
  *   Since 4.0 also by the ground: on a `.lc-band` and in the frame in the brand
  *   colour the dark source shows on a light page too.
- *   `colorMode="light|dark"` pins one source.
+ *   `theme="light|dark"` pins one source.
  * - The built-in logo ships its own dark drawings; nothing is inverted or
  *   recoloured by CSS. A custom logo without a dark partner stays as it is.
  * - The logo is flat and fixed: never animated, posed or distorted.
@@ -127,7 +127,7 @@ export class LogoComponent {
    * `auto` follows the page theme; `light` and `dark` force one.
    * @default 'auto'
    */
-  readonly colorMode = input<'auto' | 'light' | 'dark'>('auto');
+  readonly theme = input<'auto' | 'light' | 'dark'>('auto');
 
     /**
    * Own lockup URL, replaces the built-in lockup; empty uses the built-in one.
@@ -235,14 +235,14 @@ export class LogoComponent {
 
   /**
    * Which sources are in the DOM. Without a dark source there is only the one
-   * image. With one, an explicit `colorMode` renders that side alone; `auto`
+   * image. With one, an explicit `theme` renders that side alone; `auto`
    * renders BOTH and lets the stylesheet show the one matching the root theme
    * class — that way the swap follows the app theme (also when it is toggled
    * without `ThemeService`, e.g. Storybook), needs no JS, and is right on the
    * first paint.
    */
-  readonly showLightSrc = computed(() => !this.logoDarkSrc() || this.colorMode() !== 'dark');
-  readonly showDarkSrc = computed(() => !!this.logoDarkSrc() && this.colorMode() !== 'light');
+  readonly showLightSrc = computed(() => !this.logoDarkSrc() || this.theme() !== 'dark');
+  readonly showDarkSrc = computed(() => !!this.logoDarkSrc() && this.theme() !== 'light');
 
   /** The built-in file's own size: the lockup 485 × 100, the emblem the size's px squared. */
   private readonly builtInSize = computed<IntrinsicSize>(() => {

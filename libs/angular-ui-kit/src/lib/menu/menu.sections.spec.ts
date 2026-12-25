@@ -43,7 +43,7 @@ const SECTIONS: MenuItem[] = [
   imports: [MenuComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-menu [items]="items()" [isOpen]="isOpen()" (itemClick)="clicked.push($event)" (closed)="isOpen.set(false)">
+    <lc-menu [items]="items()" [open]="isOpen()" (itemClick)="clicked.push($event)" (closed)="isOpen.set(false)">
       <button trigger type="button" class="trigger">Ansicht</button>
     </lc-menu>
   `,

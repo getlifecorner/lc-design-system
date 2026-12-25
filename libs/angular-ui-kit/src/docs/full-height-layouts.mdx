@@ -131,7 +131,7 @@ top of the window, and no second, hidden user menu is in the DOM.
 ```html
 <lc-app-shell navPlacement="full-height">
   @if (!desktop()) { <lc-header shell-header … /> }
-  <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" …>
+  <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" …>
     <div sidenav-bottom>…account button and menu…</div>
   </lc-sidenav>
   <router-outlet />

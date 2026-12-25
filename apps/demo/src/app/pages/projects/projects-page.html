@@ -35,7 +35,7 @@
       >
         <ng-template lcTableCell="name" let-row>
           <span class="demo-with-icon">
-            <lc-icon-tile [name]="row.icon" [accent]="row.accent" size="sm" />
+            <lc-icon-tile [icon]="row.icon" [accent]="row.accent" size="sm" />
             <span class="demo-lines">
               @if (row.linked) {
                 <a lcTableRowLink [routerLink]="['/projects', row.id]">{{ row.name }}</a>
@@ -63,7 +63,7 @@
           @if (row.linked) {
             <!-- Anchored, so that the menu opens above the page: the table scrolls and would cut it. -->
             <span #dots class="more">
-              <lc-menu [items]="rowMenu()" [isOpen]="menuFor() === row.id" [anchor]="dots" position="bottom-right" [ariaLabel]="menuName(row.name)" (itemClick)="rowAction($event, row.id, row.name)" (closed)="menuFor.set('')">
+              <lc-menu [items]="rowMenu()" [open]="menuFor() === row.id" [anchor]="dots" position="bottom-right" [ariaLabel]="menuName(row.name)" (itemClick)="rowAction($event, row.id, row.name)" (closed)="menuFor.set('')">
                 <lc-button
                   trigger
                   variant="ghost"
@@ -87,7 +87,7 @@
       </lc-table>
     } @else {
       <lc-card variant="outlined">
-        <lc-empty-state icon="search" [heading]="t().empty" [headingLevel]="2" [message]="t().emptyText">
+        <lc-empty-state icon="search" [title]="t().empty" [headingLevel]="2" [message]="t().emptyText">
           <lc-button variant="outline" size="sm" (clicked)="values.set({})">{{ t().reset }}</lc-button>
         </lc-empty-state>
       </lc-card>
@@ -125,7 +125,7 @@
         <lc-select [label]="t().stepCustomer" [options]="customerOptions()" [clearable]="false" [helperText]="t().customerHint" [(value)]="$any(customer)" />
       }
       @case (1) {
-        <lc-input [label]="t().nameLabel" [required]="true" [error]="nameError()" [(value)]="projectName" (enterPressed)="forward()" />
+        <lc-input [label]="t().nameLabel" [required]="true" [error]="nameError()" [(value)]="projectName" (enterPress)="forward()" />
         <lc-number-input
           [label]="t().budgetLabel"
           [min]="0"

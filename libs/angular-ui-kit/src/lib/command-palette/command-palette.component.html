@@ -117,8 +117,8 @@
                   <span class="lc-command-palette__label">{{ l().retry }}</span>
                 </span>
               </div>
-            } @else if (!view.options.length && !view.group.loading && view.group.emptyText) {
-              <div class="lc-command-palette__message">{{ view.group.emptyText }}</div>
+            } @else if (!view.options.length && !view.group.loading && view.group.emptyMessage) {
+              <div class="lc-command-palette__message">{{ view.group.emptyMessage }}</div>
             }
           </div>
         }

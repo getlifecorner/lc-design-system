@@ -83,21 +83,21 @@ describe('ModalComponent', () => {
       expect(openState).toBe(false);
     });
 
-    it('should emit modalOpened event when opened', () => {
+    it('should emit opened event when opened', () => {
       let opened = false;
-      component.modalOpened.subscribe(() => (opened = true));
+      component.opened.subscribe(() => (opened = true));
 
       component.openModal();
 
       expect(opened).toBe(true);
     });
 
-    it('should emit modalClosed event when closed', () => {
+    it('should emit closed event when closed', () => {
       fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       let closed = false;
-      component.modalClosed.subscribe(() => (closed = true));
+      component.closed.subscribe(() => (closed = true));
 
       component.closeModal();
 
@@ -177,12 +177,12 @@ describe('ModalComponent', () => {
       expect(component._open()).toBe(true);
     });
 
-    it('should emit backdropClicked event when backdrop is clicked', () => {
+    it('should emit backdropClick event when backdrop is clicked', () => {
       fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       let backdropClicked = false;
-      component.backdropClicked.subscribe(() => (backdropClicked = true));
+      component.backdropClick.subscribe(() => (backdropClicked = true));
 
       const backdrop = fixture.debugElement.query(By.css('.lc-modal-backdrop'));
       backdrop.nativeElement.click();
@@ -313,7 +313,7 @@ describe('ModalComponent', () => {
       stack.push('overlay-above-the-modal');
 
       let backdropClicked = false;
-      component.backdropClicked.subscribe(() => (backdropClicked = true));
+      component.backdropClick.subscribe(() => (backdropClicked = true));
       fixture.debugElement.query(By.css('.lc-modal-backdrop')).nativeElement.click();
       fixture.detectChanges();
 

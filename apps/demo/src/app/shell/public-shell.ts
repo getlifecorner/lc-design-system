@@ -24,7 +24,7 @@ import { SkipLink } from './skip-link';
       [logoSrcHeight]="100"
       logoAlt="Farnholm"
       contentWidth="xl"
-      [homeAriaLabel]="t().nav.home"
+      [brandAriaLabel]="t().nav.home"
       [navItems]="links()"
       [navAriaLabel]="t().header.nav"
       [showUserMenu]="false"

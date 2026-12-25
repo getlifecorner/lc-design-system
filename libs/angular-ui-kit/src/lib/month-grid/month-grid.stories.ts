@@ -78,7 +78,7 @@ The twelve months of one year at a glance (since 3.61), for example which months
       description: 'Accessible name of the group. Empty names it by the year',
       table: { defaultValue: { summary: "''" } },
     },
-    legend: {
+    showLegend: {
       control: 'boolean',
       description: 'Show the legend of the three marks under the grid',
       table: { defaultValue: { summary: 'true' } },
@@ -94,7 +94,7 @@ export default meta;
 type Story = StoryObj<MonthGridComponent>;
 
 export const Default: Story = {
-  args: { year: 2026, months: year(), stateLabels: {}, locale: '', ariaLabel: 'Delivery notes 2026', legend: true },
+  args: { year: 2026, months: year(), stateLabels: {}, locale: '', ariaLabel: 'Delivery notes 2026', showLegend: true },
   parameters: {
     docs: {
       description: {
@@ -106,7 +106,7 @@ export const Default: Story = {
 };
 
 export const German: Story = {
-  args: { year: 2026, months: year(true), stateLabels: GERMAN, locale: '', ariaLabel: 'Lieferscheine 2026', legend: true },
+  args: { year: 2026, months: year(true), stateLabels: GERMAN, locale: '', ariaLabel: 'Lieferscheine 2026', showLegend: true },
   parameters: {
     docs: {
       description: {
@@ -119,7 +119,7 @@ export const German: Story = {
     props: args,
     template: `
       <div lang="de">
-        <lc-month-grid [year]="year" [months]="months" [stateLabels]="stateLabels" [locale]="locale" [ariaLabel]="ariaLabel" [legend]="legend" (monthClick)="monthClick($event)" />
+        <lc-month-grid [year]="year" [months]="months" [stateLabels]="stateLabels" [locale]="locale" [ariaLabel]="ariaLabel" [showLegend]="showLegend" (monthClick)="monthClick($event)" />
       </div>`,
   }),
 };
@@ -132,7 +132,7 @@ export const ShortMonths: Story = {
     stateLabels: GERMAN,
     locale: 'de',
     ariaLabel: 'Lieferscheine 2026',
-    legend: true,
+    showLegend: true,
   },
   parameters: {
     lang: 'de',
@@ -145,7 +145,7 @@ export const ShortMonths: Story = {
 };
 
 export const Keyboard: Story = {
-  args: { year: 2026, months: year(true), stateLabels: GERMAN, locale: 'de', ariaLabel: 'Lieferscheine 2026', legend: true },
+  args: { year: 2026, months: year(true), stateLabels: GERMAN, locale: 'de', ariaLabel: 'Lieferscheine 2026', showLegend: true },
   parameters: {
     lang: 'de',
     docs: {

@@ -308,7 +308,7 @@ describe('LogViewerComponent', () => {
 
   describe('search highlight', () => {
     it('marks matches inside ANSI segments without corrupting the markup', () => {
-      fixture.componentRef.setInput('searchQuery', 'e');
+      fixture.componentRef.setInput('query', 'e');
       fixture.detectChanges();
       const html = component['renderLine']('\x1b[31merror\x1b[0m done');
       expect(html).toBe(
@@ -322,33 +322,33 @@ describe('LogViewerComponent', () => {
     });
 
     it('matches characters that are HTML-escaped ("&", "<")', () => {
-      fixture.componentRef.setInput('searchQuery', '&');
+      fixture.componentRef.setInput('query', '&');
       fixture.detectChanges();
       let html = component['renderLine']('a & b');
       expect(html).toBe('a <mark class="lc-log-viewer__match">&amp;</mark> b');
 
-      fixture.componentRef.setInput('searchQuery', '<b>');
+      fixture.componentRef.setInput('query', '<b>');
       fixture.detectChanges();
       html = component['renderLine']('x <b> y');
       expect(html).toBe('x <mark class="lc-log-viewer__match">&lt;b&gt;</mark> y');
     });
 
     it('never matches inside the generated tags', () => {
-      fixture.componentRef.setInput('searchQuery', 'span');
+      fixture.componentRef.setInput('query', 'span');
       fixture.detectChanges();
       const html = component['renderLine']('\x1b[32mok\x1b[0m');
       expect(html).toBe('<span class="ansi-green">ok</span>');
     });
 
     it('is case-insensitive and escapes regex metacharacters', () => {
-      fixture.componentRef.setInput('searchQuery', 'a.b');
+      fixture.componentRef.setInput('query', 'a.b');
       fixture.detectChanges();
       expect(component['renderLine']('A.B axb')).toBe('<mark class="lc-log-viewer__match">A.B</mark> axb');
     });
 
     it('applies the highlight in the rendered rows', () => {
       fixture.componentRef.setInput('lines', [{ text: '\x1b[31mfatal error\x1b[0m' }]);
-      fixture.componentRef.setInput('searchQuery', 'error');
+      fixture.componentRef.setInput('query', 'error');
       fixture.detectChanges();
       const text = fixture.nativeElement.querySelector('.lc-log-viewer__text') as HTMLElement;
       expect(text.textContent).toBe('fatal error');

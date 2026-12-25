@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { PaginationComponent } from './pagination.component';
 
-/** 4.0: the phone line "Page 3 of 12" (`pageOfText`) and the count are computed from the current page. */
-describe('PaginationComponent pageOfText (4.0)', () => {
+/** 4.0: the phone line "Page 3 of 12" (`pageOfLabel`) and the count are computed from the current page. */
+describe('PaginationComponent pageOfLabel (4.0)', () => {
   function create(inputs: Record<string, unknown>) {
     TestBed.configureTestingModule({ imports: [PaginationComponent] });
     const fixture = TestBed.createComponent(PaginationComponent);
@@ -20,7 +20,7 @@ describe('PaginationComponent pageOfText (4.0)', () => {
   });
 
   it('takes the localized text', () => {
-    const fixture = create({ currentPage: 2, pageOfText: 'Seite {page} von {total}' });
+    const fixture = create({ currentPage: 2, pageOfLabel: 'Seite {page} von {total}' });
     expect(fixture.componentInstance.pageOfLine()).toBe('Seite 2 von 12');
   });
 

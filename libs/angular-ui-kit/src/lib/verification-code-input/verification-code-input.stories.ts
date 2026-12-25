@@ -11,13 +11,13 @@ const meta: Meta<VerificationCodeInputComponent> = {
   title: 'Form/Verification Code Input',
   component: VerificationCodeInputComponent,
   args: {
-    complete: fn(),
+    completed: fn(),
   },
   argTypes: {
-    complete: { action: 'complete', description: 'Emitted with the full code string when all digits are entered' },
+    completed: { action: 'completed', description: 'Emitted with the full code string when all digits are entered' },
     label: { description: 'Label text above the input fields' },
     length: { description: 'Number of digit fields (4 for PIN, 6 for typical OTP)' },
-    hint: { description: 'Hint text below the fields (defaults to "Enter the N-digit code"; empty string hides it)' },
+    helperText: { description: 'Hint text below the fields (defaults to "Enter the N-digit code"; empty string hides it)' },
     autofocus: { description: 'Focus the first digit field once rendered' },
     error: { description: 'Error message displayed below the fields' },
     invalid: {
@@ -65,7 +65,7 @@ Verification Code Input Component with one input per digit
   for narrower columns
 - Accessible ARIA attributes (labelled group, linked hint and error)
 - Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
-- \`complete\` emits exactly once when all digits are entered
+- \`completed\` emits exactly once when all digits are entered
 `,
       },
     },
@@ -110,7 +110,7 @@ export const CompleteEvent: Story = {
 
 export const CustomHint: Story = {
   name: 'Custom Hint + Autofocus',
-  args: { label: 'One-time code', length: 6, hint: 'Open your authenticator app to get the code', autofocus: true },
+  args: { label: 'One-time code', length: 6, helperText: 'Open your authenticator app to get the code', autofocus: true },
 };
 
 export const Disabled: Story = {
@@ -136,7 +136,7 @@ export const TwoFactorAuth: Story = {
         <lc-verification-code-input
           label=""
           [length]="6"
-          hint=""
+          helperText=""
         ></lc-verification-code-input>
         <p style="margin: 16px 0 0; font-size: 12px; color: var(--lc-ink-2);">Didn't receive a code? <a href="#" style="color: var(--lc-mark); text-decoration: underline;">Resend</a></p>
       </div>`,
@@ -155,7 +155,7 @@ export const EmailVerification: Story = {
         <lc-verification-code-input
           label=""
           [length]="6"
-          hint=""
+          helperText=""
           [required]="true"
         ></lc-verification-code-input>
         <div style="margin-top: 20px;">
@@ -169,13 +169,13 @@ export const EmailVerification: Story = {
 /** The sign-in code page on a 360 px phone: six 44 × 48 px boxes fit the 312 px column. */
 export const OnAPhone: Story = {
   name: 'On a Phone',
-  args: { label: 'Code', length: 6, hint: 'The code is valid for 10 minutes.', requiredIndicator: false },
+  args: { label: 'Code', length: 6, helperText: 'The code is valid for 10 minutes.', requiredIndicator: false },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: (args) => ({
     props: args,
     template: `
       <div style="max-width: 312px">
-        <lc-verification-code-input [label]="label" [length]="length" [hint]="hint" [gap]="gap"
+        <lc-verification-code-input [label]="label" [length]="length" [helperText]="helperText" [gap]="gap"
                                     [requiredIndicator]="requiredIndicator" />
       </div>`,
   }),

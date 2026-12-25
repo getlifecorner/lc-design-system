@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 
 export interface BreadcrumbItem {
   label: string;
-  url?: string;
+  href?: string;
   /** Optional stable identifier, useful when handling `itemClick`. */
   id?: string;
 }
@@ -32,7 +32,7 @@ export type BreadcrumbSize = 'sm' | 'md' | 'lg';
  *
  * @example
  * ```html
- * <lc-breadcrumbs [items]="[{label: 'Home', url: '/'}, {label: 'Settings'}]" />
+ * <lc-breadcrumbs [items]="[{ label: 'Home', href: '/' }, { label: 'Settings' }]" />
  *
  * <!-- state-based navigation without routes -->
  * <lc-breadcrumbs

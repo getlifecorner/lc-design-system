@@ -34,7 +34,7 @@ describe('PaginationComponent — axe-core 4.14 (AS-33)', () => {
   const prev = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('.lc-pagination__button--prev') as HTMLButtonElement;
   const next = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('.lc-pagination__button--next') as HTMLButtonElement;
 
-  const DE = { previousLabel: 'Zurück', nextLabel: 'Weiter', previousAriaLabel: 'Vorherige Seite', nextAriaLabel: 'Nächste Seite', pageAriaLabel: 'Seite {page}' };
+  const DE = { previousLabel: 'Zurück', nextLabel: 'Weiter', previousPageAriaLabel: 'Vorherige Seite', nextPageAriaLabel: 'Nächste Seite', pageAriaLabel: 'Seite {page}' };
 
   /** design.md §4: inputs, the computed names of previous and next. */
   const rows: readonly { case: string; inputs: Record<string, unknown>; names: [string, string] }[] = [
@@ -43,7 +43,7 @@ describe('PaginationComponent — axe-core 4.14 (AS-33)', () => {
     { case: 'DE (Localized story)', inputs: DE, names: ['Vorherige Seite, Zurück', 'Nächste Seite, Weiter'] },
     {
       case: 'DE, label holds the text',
-      inputs: { ...DE, previousAriaLabel: 'Zurück zur vorherigen Seite', nextAriaLabel: 'Weiter zur nächsten Seite' },
+      inputs: { ...DE, previousPageAriaLabel: 'Zurück zur vorherigen Seite', nextPageAriaLabel: 'Weiter zur nächsten Seite' },
       names: ['Zurück zur vorherigen Seite', 'Weiter zur nächsten Seite'],
     },
   ];
@@ -53,7 +53,7 @@ describe('PaginationComponent — axe-core 4.14 (AS-33)', () => {
       const root = await render(row.inputs);
       expect([computedName(root, prev(root)), computedName(root, next(root))]).toEqual(row.names);
       // AC-5: the consumer's label stays the prefix.
-      expect(prev(root).getAttribute('aria-label')?.startsWith(String(row.inputs['previousAriaLabel'] ?? 'Previous page'))).toBe(true);
+      expect(prev(root).getAttribute('aria-label')?.startsWith(String(row.inputs['previousPageAriaLabel'] ?? 'Previous page'))).toBe(true);
       const results = await audit(root);
       expect(violations(results)).toEqual([]);
       expect(outcomeFor(results, RULE, prev(root))).toBe('pass');

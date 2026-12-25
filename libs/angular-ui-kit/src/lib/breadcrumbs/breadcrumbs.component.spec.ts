@@ -11,9 +11,9 @@ describe('BreadcrumbsComponent', () => {
   let fixture: ComponentFixture<BreadcrumbsComponent>;
 
   const mockItems: BreadcrumbItem[] = [
-    { label: 'Home', url: '/' },
-    { label: 'Products', url: '/products' },
-    { label: 'Electronics', url: '/products/electronics' },
+    { label: 'Home', href: '/' },
+    { label: 'Products', href: '/products' },
+    { label: 'Electronics', href: '/products/electronics' },
     { label: 'Laptops' },
   ];
 
@@ -144,7 +144,7 @@ describe('BreadcrumbsComponent', () => {
 
     it('should keep rendering items with url as links', () => {
       fixture.componentRef.setInput('items', [
-        { label: 'Home', url: '/' },
+        { label: 'Home', href: '/' },
         { label: 'State only', id: 's' },
         { label: 'Current' },
       ]);
@@ -287,7 +287,7 @@ describe('BreadcrumbsComponent', () => {
 
   describe('Input Setters', () => {
     it('should accept items input', () => {
-      const testItems: BreadcrumbItem[] = [{ label: 'A', url: '/a' }, { label: 'B' }];
+      const testItems: BreadcrumbItem[] = [{ label: 'A', href: '/a' }, { label: 'B' }];
       fixture.componentRef.setInput('items', testItems);
       fixture.detectChanges();
       expect(component.items()).toEqual(testItems);
@@ -354,7 +354,7 @@ describe('BreadcrumbsComponent', () => {
       changeDetection: ChangeDetectionStrategy.OnPush,
     })
     class TestHostComponent {
-      items: BreadcrumbItem[] = [{ label: 'Home', url: '/' }, { label: 'About' }];
+      items: BreadcrumbItem[] = [{ label: 'Home', href: '/' }, { label: 'About' }];
     }
 
     it('should support content projection', () => {
@@ -389,7 +389,7 @@ describe('BreadcrumbsComponent', () => {
 
     it('should handle items with special characters', () => {
       fixture.componentRef.setInput('items', [
-        { label: 'Home & Garden', url: '/home-garden' },
+        { label: 'Home & Garden', href: '/home-garden' },
         { label: 'Tools <&> Equipment' },
       ]);
       fixture.detectChanges();
@@ -401,7 +401,7 @@ describe('BreadcrumbsComponent', () => {
 
     it('should handle very long labels gracefully', () => {
       const longLabel = 'A'.repeat(100);
-      fixture.componentRef.setInput('items', [{ label: longLabel, url: '/' }, { label: 'Short' }]);
+      fixture.componentRef.setInput('items', [{ label: longLabel, href: '/' }, { label: 'Short' }]);
       fixture.detectChanges();
       const link = fixture.debugElement.query(By.css('.lc-breadcrumbs__link'));
       expect(link.nativeElement.textContent.trim()).toBe(longLabel);

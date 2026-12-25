@@ -1,6 +1,6 @@
 import { Component, input, computed, HostBinding, ChangeDetectionStrategy } from '@angular/core';
 
-export type StackDirection = 'vertical' | 'horizontal';
+export type StackOrientation = 'vertical' | 'horizontal';
 export type StackGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type StackAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
 export type StackJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
@@ -38,7 +38,7 @@ export class StackComponent {
    * Main axis: `vertical` stacks the children in a column, `horizontal` in a row.
    * @default 'vertical'
    */
-  direction = input<StackDirection>('vertical');
+  orientation = input<StackOrientation>('vertical');
   /**
    * Spacing between children: the `--lc-gap-*` scale (`none`, `xs` … `xl`; `md` is `--lc-gap`).
    * @default 'md'
@@ -74,8 +74,8 @@ export class StackComponent {
     const classes: string[] = ['lc-stack'];
 
     // Semantic direction class
-    classes.push(`stack-${this.direction()}`);
-    classes.push(`stack-direction-${this.direction()}`);
+    classes.push(`stack-${this.orientation()}`);
+    classes.push(`stack-direction-${this.orientation()}`);
 
     // The gap's class: a token of the density around it
     classes.push(`stack-gap-${this.gap()}`);

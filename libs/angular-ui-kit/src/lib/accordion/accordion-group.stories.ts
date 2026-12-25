@@ -24,7 +24,7 @@ const meta: Meta<AccordionGroupComponent> = {
   title: 'Components/Accordion Group',
   component: AccordionGroupComponent,
   argTypes: {
-    multi: {
+    multiple: {
       control: 'boolean',
       description: 'Whether several items can be open. By default opening one closes the others',
       table: { defaultValue: { summary: 'false' } },
@@ -42,7 +42,7 @@ const meta: Meta<AccordionGroupComponent> = {
       description: {
         component: `
 Several \`lc-accordion\` items that belong together. One is open at a time, or several with
-\`[multi]="true"\`; both also work before JavaScript runs, because the items share a \`name\`.
+\`[multiple]="true"\`; both also work before JavaScript runs, because the items share a \`name\`.
 
 The group has no role and is no landmark: put its heading before it, the items are the next level.
 \`collapseAll()\` and \`expandAll()\` set all of them. Items from an \`@for\` that change later are followed.
@@ -57,12 +57,12 @@ type Story = StoryObj<AccordionGroupComponent>;
 
 export const Default: Story = {
   name: 'Single Expand (Default)',
-  args: { multi: false },
+  args: { multiple: false },
   render: (args) => ({
     props: args,
     moduleMetadata: { imports: [AccordionGroupComponent, AccordionComponent] },
     template: `
-      <lc-accordion-group [multi]="multi">
+      <lc-accordion-group [multiple]="multiple">
         <lc-accordion title="Section 1" [expanded]="true">
           <p style="margin: 0; color: var(--lc-ink-2);">Content of section 1. Opening another section will close this one.</p>
         </lc-accordion>
@@ -78,12 +78,12 @@ export const Default: Story = {
 
 export const MultiExpand: Story = {
   name: 'Multi Expand',
-  args: { multi: true },
+  args: { multiple: true },
   render: (args) => ({
     props: args,
     moduleMetadata: { imports: [AccordionGroupComponent, AccordionComponent] },
     template: `
-      <lc-accordion-group [multi]="multi">
+      <lc-accordion-group [multiple]="multiple">
         <lc-accordion title="Section 1" [expanded]="true">
           <p style="margin: 0; color: var(--lc-ink-2);">This panel can stay open while others open too.</p>
         </lc-accordion>
@@ -109,7 +109,7 @@ export const FaqOutlined: Story = {
     template: `
       <section lang="en" style="max-width: 640px;" aria-labelledby="faq-outlined">
         <h2 id="faq-outlined" style="margin: 0 0 16px;">Frequently asked questions</h2>
-        <lc-accordion-group variant="outlined" [multi]="true">
+        <lc-accordion-group variant="outlined" [multiple]="true">
           @for (item of faq; track item.q; let first = $first) {
             <lc-accordion [title]="item.q" [expanded]="first">{{ item.a }}</lc-accordion>
           }
@@ -204,7 +204,7 @@ export const RichHeaderList: Story = {
     },
     template: `
       <div style="max-width: 600px;">
-        <lc-accordion-group [multi]="false">
+        <lc-accordion-group [multiple]="false">
           <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
             <ng-template lcAccordionHeader>
               <span style="font-weight: 600;">Item One</span>&ngsp;

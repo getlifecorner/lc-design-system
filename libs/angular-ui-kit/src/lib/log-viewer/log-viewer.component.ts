@@ -175,7 +175,7 @@ export class LogViewerComponent {
    * Text to highlight in every line.
    * @default undefined
    */
-  readonly searchQuery = input<string>();
+  readonly query = input<string>();
 
   /**
    * Height of the scroll container (any CSS length).
@@ -370,7 +370,7 @@ export class LogViewerComponent {
 
   /** Effective search query */
   protected effectiveSearch = computed(() => {
-    return this.searchQuery() || this.internalSearch();
+    return this.query() || this.internalSearch();
   });
 
   /** Filtered lines for display */

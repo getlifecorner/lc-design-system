@@ -30,7 +30,7 @@ const ITEMS: MenuItem[] = Array.from({ length: 26 }, (_, i) => ({ id: `long-${i 
       <button type="button" class="anchor">Weitere ▾</button>
       <lc-menu
         [items]="items()"
-        [isOpen]="isOpen()"
+        [open]="isOpen()"
         [anchor]="anchor()"
         [position]="position()"
         [maxHeight]="maxHeight()"

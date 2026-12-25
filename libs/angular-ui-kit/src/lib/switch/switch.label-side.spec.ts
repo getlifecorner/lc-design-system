@@ -17,7 +17,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
   standalone: true,
   imports: [SwitchComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<lc-switch label="Benachrichtigungen per E-Mail" [helpText]="help()" [labelPosition]="position()" />`,
+  template: `<lc-switch label="Benachrichtigungen per E-Mail" [helperText]="help()" [labelPosition]="position()" />`,
 })
 class Host {
   readonly position = signal<'left' | 'right'>('right');

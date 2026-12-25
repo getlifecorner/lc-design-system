@@ -16,7 +16,7 @@ import { renderDeferBlocks } from '../../testing/defer';
     <lc-header
       title="Produkt"
       userName="Johanna Apfelbaum"
-      [homeLink]="homeLink()"
+      [brandLink]="brandLink()"
       logoAlt="Produkt"
       [navItems]="[{ label: 'Start', href: '/' }]"
       [userMenuItems]="userMenuItems()"
@@ -32,7 +32,7 @@ import { renderDeferBlocks } from '../../testing/defer';
   `,
 })
 class HostComponent {
-  readonly homeLink = signal(true);
+  readonly brandLink = signal(true);
   readonly middle = signal(true);
   readonly showProfile = signal(true);
   readonly userMenuItems = signal<readonly MenuItem[]>([]);
@@ -40,7 +40,7 @@ class HostComponent {
 }
 
 /** Request 065, backlog 064-n1 (AC-38): middle slot, caller menu entries, a brand that is not a link. */
-describe('lc-header middle slot, menu entries and homeLink (3.45)', () => {
+describe('lc-header middle slot, menu entries and brandLink (3.45)', () => {
   function render(setup?: (host: HostComponent) => void) {
     TestBed.configureTestingModule({
       imports: [HostComponent],
@@ -117,7 +117,7 @@ describe('lc-header middle slot, menu entries and homeLink (3.45)', () => {
     });
   });
 
-  describe('homeLink', () => {
+  describe('brandLink', () => {
     it('is a link by default (as before)', () => {
       const { el } = render();
       expect(el.querySelector('a.lc-header__logo')).not.toBeNull();
@@ -125,7 +125,7 @@ describe('lc-header middle slot, menu entries and homeLink (3.45)', () => {
     });
 
     it('false: a <span> named by the logo alt, no link, no tab stop', () => {
-      const { el } = render((h) => h.homeLink.set(false));
+      const { el } = render((h) => h.brandLink.set(false));
       const brand = el.querySelector('.lc-header__logo') as HTMLElement;
       expect(brand.tagName).toBe('SPAN');
       expect(brand.hasAttribute('tabindex')).toBe(false);

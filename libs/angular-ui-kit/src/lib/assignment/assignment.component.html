@@ -158,7 +158,7 @@
                     [clearAriaLabel]="row.remove"
                     [searchPlaceholder]="texts().search"
                     [searchAriaLabel]="texts().search"
-                    [noOptionsLabel]="items().length ? texts().searchEmpty : texts().poolEmpty"
+                    [emptyMessage]="items().length ? texts().searchEmpty : texts().poolEmpty"
                     [attr.inert]="active() ? '' : null"
                     (selectionChange)="onSelect(row.slot, $event)"
                   />

@@ -10,7 +10,7 @@ import { DrawerComponent } from './drawer.component';
   imports: [DrawerComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-drawer [open]="true" [heading]="heading()" ariaLabel="Quick actions" [closeAriaLabel]="closeAriaLabel()">
+    <lc-drawer [open]="true" [title]="heading()" ariaLabel="Quick actions" [closeAriaLabel]="closeAriaLabel()">
       <p>Content</p>
     </lc-drawer>
   `,

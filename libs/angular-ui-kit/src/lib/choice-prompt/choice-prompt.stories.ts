@@ -12,7 +12,7 @@ const meta: Meta<ChoicePromptComponent> = {
   title: 'Feedback/Choice Prompt',
   component: ChoicePromptComponent,
   argTypes: {
-    busy: { control: 'boolean' },
+    loading: { control: 'boolean' },
     disabled: { control: 'boolean' },
     allowCustom: { control: 'boolean' },
     size: { control: 'select', options: ['sm', 'md'] },
@@ -27,7 +27,7 @@ plus an optional free-text answer, without a modal, directly in the flow.
 **Key Features:**
 - Options as buttons; \`recommended\` shows the badge (\`recommendedLabel\`, English default "Recommended") and comes first
 - The free-text field sits behind a toggle link (\`allowCustom\`, default "Your own answer …"), submitted with the button (\`submitLabel\`, default "Apply") or Enter; an empty text is never submitted
-- \`busy\` after a choice: the clicked option shows a loading state, everything else is disabled (also Enter in the free text), which prevents a double submit; focus stays on the triggering element after busy ends
+- \`loading\` after a choice: the clicked option shows a loading state, everything else is disabled (also Enter in the free text), which prevents a double submit; focus stays on the triggering element after busy ends
 - \`disabled\` needs a \`disabledReason\` (shown as a tooltip); without one a development warning is logged
 - Secondary exits through \`secondaryActions\` → \`(secondaryAction)\`
 - \`(decided)\` emits \`{ optionId?: string; customText?: string }\`
@@ -44,8 +44,8 @@ export default meta;
 type Story = StoryObj<ChoicePromptComponent>;
 
 const sampleOptions = [
-  { id: 'a', label: 'Variante A übernehmen', recommended: true },
-  { id: 'b', label: 'Beide Varianten zulassen' },
+  { value: 'a', label: 'Variante A übernehmen', recommended: true },
+  { value: 'b', label: 'Beide Varianten zulassen' },
 ];
 
 export const Default: Story = {
@@ -54,7 +54,7 @@ export const Default: Story = {
     options: sampleOptions,
     promptLabel: 'Welche Variante soll gelten?',
     allowCustom: true,
-    busy: false,
+    loading: false,
     disabled: false,
     disabledReason: '',
     size: 'md',
@@ -69,7 +69,7 @@ export const Default: Story = {
         <lc-choice-prompt
           ${deTexts}
           [options]="options" [promptLabel]="promptLabel"
-          [busy]="busy" [disabled]="disabled" [disabledReason]="disabledReason"
+          [loading]="loading" [disabled]="disabled" [disabledReason]="disabledReason"
           [allowCustom]="allowCustom" [size]="size"
         />
       </div>
@@ -105,16 +105,16 @@ export const Busy: Story = {
   render: () => ({
     props: {
       options: sampleOptions,
-      busy: false,
+      loading: false,
       onDecided() {
-        (this as { busy: boolean }).busy = true;
+        (this as { loading: boolean }).loading = true;
       },
     },
     template: `
       <div lang="de">
         <lc-choice-prompt
           ${deTexts}
-          [options]="options" [busy]="busy"
+          [options]="options" [loading]="loading"
           promptLabel="Welche Variante soll gelten?"
           (decided)="onDecided()"
         />
@@ -178,15 +178,15 @@ export const DichteListe: Story = {
         {
           question: 'Zeile eins: Begriff X ist doppelt definiert',
           options: [
-            { id: 'a', label: 'Definition A übernehmen', recommended: true },
-            { id: 'b', label: 'Beide zulassen' },
+            { value: 'a', label: 'Definition A übernehmen', recommended: true },
+            { value: 'b', label: 'Beide zulassen' },
           ],
         },
         {
           question: 'Zeile zwei: Abschnitt ohne Zuordnung',
           options: [
-            { id: 'c', label: 'Abschnitt eins zuordnen', recommended: true },
-            { id: 'd', label: 'Offen lassen' },
+            { value: 'c', label: 'Abschnitt eins zuordnen', recommended: true },
+            { value: 'd', label: 'Offen lassen' },
           ],
         },
       ],

@@ -149,13 +149,13 @@ form \`username webauthn\` lets the browser offer passkeys in the email field.
       description: 'Native `enterkeyhint`: the label of the on-screen keyboard’s Enter key. Unset = no attribute',
     },
     maxLength: { control: 'number', description: 'Maximum number of characters (native `maxlength`)' },
-    showCharCount: { control: 'boolean', description: 'Shows the visible count `n / max` (needs `maxLength`)' },
-    charCountRemainingLabel: {
+    showCharacterCount: { control: 'boolean', description: 'Shows the visible count `n / max` (needs `maxLength`)' },
+    characterCountRemainingLabel: {
       control: 'text',
       description: 'Screen-reader announcement near the limit; `{remaining}` is replaced',
       table: { defaultValue: { summary: 'Characters remaining: {remaining}' } },
     },
-    charCountAnnounceThreshold: {
+    characterCountAnnounceThreshold: {
       control: 'number',
       description: 'Remaining characters from which the count is announced. Unset = the last 10 % of `maxLength` (at least 1)',
     },
@@ -211,7 +211,7 @@ export const WithCharCount: Story = {
       },
     },
   },
-  args: { label: 'Bio', placeholder: 'Tell us about yourself...', maxLength: 150, showCharCount: true, helperText: 'A short description for your profile.' },
+  args: { label: 'Bio', placeholder: 'Tell us about yourself...', maxLength: 150, showCharacterCount: true, helperText: 'A short description for your profile.' },
 };
 
 export const Required: Story = {

@@ -1,7 +1,7 @@
 <lc-app-page contentMaxWidth="none">
   <lc-page-header [title]="t().title" [subtitle]="t().lead" [noPaddingX]="true" paddingTop="none">
     <div slot="actions" class="period">
-      <lc-toggle-group class="switch" [options]="periods()" [(selected)]="period" [fullWidth]="true" [ariaLabel]="t().period" />
+      <lc-toggle-group class="switch" [options]="periods()" [(value)]="period" [fullWidth]="true" [ariaLabel]="t().period" />
       <lc-date-range-picker
         class="days"
         [value]="days()"
@@ -36,7 +36,7 @@
       </lc-card>
       <lc-card class="demo-span-4" variant="outlined" [title]="t().load" [headingLevel]="2">
         <lc-button card-header-action variant="ghost" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="t().loadTip" [lcTooltip]="t().loadTip"><lc-icon name="info-circle" size="sm" [decorative]="true" /></lc-button>
-        <lc-radar-chart class="centred" [series]="loadSeries()" [axes]="loadAxes()" [size]="270" [ariaLabel]="t().load" />
+        <lc-radar-chart class="centred" [series]="loadSeries()" [axes]="loadAxes()" [height]="270" [ariaLabel]="t().load" />
       </lc-card>
 
       <lc-card class="demo-span-7" variant="outlined" [title]="t().costs" [headingLevel]="2">

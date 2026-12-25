@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/angular';
-import { StepsComponent, type StepsItem } from './steps.component';
+import { StepsComponent, type StepsStep } from './steps.component';
 
-const EN: StepsItem[] = [
+const EN: StepsStep[] = [
   { label: 'Join early', description: 'Enter your email address and confirm it.' },
   { label: 'Invitation', description: 'We invite you as soon as it is your turn.' },
   { label: 'Connect your calendar', description: 'You sign in at your calendar, read only.' },
   { label: 'First overview', description: 'Your appointments are there without typing anything.' },
 ];
 
-const DE: StepsItem[] = [
+const DE: StepsStep[] = [
   { label: 'Frühzugang', description: 'Trag deine E-Mail ein und bestätige sie.' },
   { label: 'Einladung', description: 'Wir laden dich ein, sobald du dran bist.' },
   { label: 'Kalender verbinden', description: 'Du meldest dich bei deinem Kalender an, nur lesend.' },

@@ -22,7 +22,7 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
         <lc-table caption="Offene Positionen" [columns]="columns" [data]="rows" [actions]="actions" actionsLabel="Aktionen" [showActionsLabel]="false" actionsWidth="240px" />
       </div>
       <div id="compat-sidenav-348" style="display: flex; height: 240px;">
-        <lc-sidenav mode="docked" [isOpen]="true" width="240px" [mobileBreakpoint]="0" [items]="items" ariaLabel="Ordner 348" expandedActionId="compat-348-inbox" />
+        <lc-sidenav mode="docked" [open]="true" width="240px" [mobileBreakpoint]="0" [items]="items" ariaLabel="Ordner 348" expandedActionId="compat-348-inbox" />
       </div>
       <div id="compat-tabs-348" style="--lc-tabs-panel-padding: 0;">
         <lc-tabs ariaLabel="Facetten">

@@ -110,7 +110,7 @@ describe('SidenavComponent badgeAriaLabel (3.31, request 050)', () => {
     return el;
   }
 
-  const docked = { mode: 'docked', isOpen: true, width: '240px', items, activeRoute: '/stammdaten/konten' };
+  const docked = { mode: 'docked', open: true, width: '240px', items, activeRoute: '/stammdaten/konten' };
 
   /** The link or button of the item labelled `label`. */
   const entry = (label: string): HTMLElement => {

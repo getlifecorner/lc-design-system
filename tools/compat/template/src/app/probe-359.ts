@@ -40,7 +40,7 @@ import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
       </lc-hero>
     </div>
     <div id="compat-disclosure-359" lang="de">
-      <lc-accordion-group variant="outlined" [multi]="true">
+      <lc-accordion-group variant="outlined" [multiple]="true">
         <lc-accordion title="Wer kann meine Daten sehen?">Nur du und die Menschen, die du einlädst.</lc-accordion>
         <lc-accordion title="Wie lösche ich mein Konto?" [expanded]="true">In den Einstellungen unter „Konto“.</lc-accordion>
       </lc-accordion-group>

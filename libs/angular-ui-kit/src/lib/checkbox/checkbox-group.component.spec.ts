@@ -14,7 +14,7 @@ import { CheckboxGroupComponent, CheckboxGroupOrientation } from './checkbox-gro
     <lc-checkbox-group
       legend="Rollen"
       [legendHidden]="legendHidden()"
-      [helpText]="helpText()"
+      [helperText]="helperText()"
       [error]="error()"
       [required]="required()"
       [requiredIndicator]="requiredIndicator()"
@@ -33,7 +33,7 @@ import { CheckboxGroupComponent, CheckboxGroupOrientation } from './checkbox-gro
 })
 class HostComponent {
   readonly legendHidden = signal(false);
-  readonly helpText = signal('');
+  readonly helperText = signal('');
   readonly error = signal('');
   readonly required = signal(false);
   readonly requiredIndicator = signal(true);
@@ -67,11 +67,11 @@ class FormHostComponent {
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <lc-checkbox-group legend="Benachrichtigungen" size="lg" error="Bitte prüfen.">
-      <lc-checkbox label="E-Mail" size="md" helpText="Updates per E-Mail" />
+      <lc-checkbox label="E-Mail" size="md" helperText="Updates per E-Mail" />
       <lc-checkbox label="SMS" [error]="true" errorMessage="Nummer fehlt." />
       <lc-checkbox label="AGB akzeptieren" [required]="true" />
     </lc-checkbox-group>
-    <lc-checkbox label="Allein" helpText="Hilfe" />
+    <lc-checkbox label="Allein" helperText="Hilfe" />
   `,
 })
 class ChildHostComponent {}
@@ -112,7 +112,7 @@ describe('CheckboxGroupComponent (lc-checkbox-group)', () => {
 
     it('AC-1, AC-16: axe has no violations, plain and with help, error and required', async () => {
       expect(violations(await audit(el()))).toEqual([]);
-      host.helpText.set('Mehrere Rollen sind möglich.');
+      host.helperText.set('Mehrere Rollen sind möglich.');
       host.error.set('Wählen Sie mindestens eine Rolle.');
       host.required.set(true);
       render();
@@ -131,7 +131,7 @@ describe('CheckboxGroupComponent (lc-checkbox-group)', () => {
 
     it('AC-3: help text renders once below the legend and describes the group', () => {
       expect(fieldset().hasAttribute('aria-describedby')).toBe(false);
-      host.helpText.set('Mehrere Rollen sind möglich.');
+      host.helperText.set('Mehrere Rollen sind möglich.');
       render();
       const help = el().querySelectorAll('.lc-checkbox-group__help');
       expect(help).toHaveLength(1);
@@ -140,7 +140,7 @@ describe('CheckboxGroupComponent (lc-checkbox-group)', () => {
     });
 
     it('AC-4: the error renders once below the options, describes the group and marks every checkbox invalid', () => {
-      host.helpText.set('Mehrere Rollen sind möglich.');
+      host.helperText.set('Mehrere Rollen sind möglich.');
       host.error.set('Wählen Sie mindestens eine Rolle.');
       render();
       const errors = el().querySelectorAll('.lc-checkbox-group__error');

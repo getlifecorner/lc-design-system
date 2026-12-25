@@ -69,7 +69,7 @@ via the \`--lc-chat-*\` custom properties.
 - Configurable header with title
 - Send on Enter with Shift+Enter for newline (IME compositions are respected)
 - Accessible composer label (\`inputLabel\`) and a polite live region announcing completed assistant turns
-- **File upload** via \`allowFileUpload\` with \`accept\` / \`maxFileSize\`
+- **File upload** via \`allowFileUpload\` with \`accept\` / \`maxSizeBytes\`
   constraints, pending-attachment chips, and rendered attachments
   (image thumbnails / file links) inside messages
 
@@ -141,13 +141,13 @@ English stories need no labels.
     stoppable: {
       control: 'boolean',
       description:
-        'Since 3.61: while `isStreaming`, the send button becomes a stop button in its place and size, named `stopLabel`, enabled also with an empty field or `sendDisabled`; it emits `stopRequest`. Enter in the field sends nothing and keeps the text. The send button returns when streaming ends.',
+        'Since 3.61: while `streaming`, the send button becomes a stop button in its place and size, named `stopLabel`, enabled also with an empty field or `sendDisabled`; it emits `stopRequest`. Enter in the field sends nothing and keeps the text. The send button returns when streaming ends.',
       table: { defaultValue: { summary: 'false' } },
     },
     stopActive: {
       control: 'boolean',
       description:
-        'Since 3.63: with `stoppable`, the send button is the stop button while this is true, without the typing dots, the cursor or the streaming badge (they follow `isStreaming` only), for a run that shows its own working message. It stays enabled while `disabled` locks the field and attach; click, Enter and Space emit `stopRequest`. When stop mode ends with the focus on it, the focus goes to the field, or to the history region while `disabled`. Without `stoppable` it does nothing.',
+        'Since 3.63: with `stoppable`, the send button is the stop button while this is true, without the typing dots, the cursor or the streaming badge (they follow `streaming` only), for a run that shows its own working message. It stays enabled while `disabled` locks the field and attach; click, Enter and Space emit `stopRequest`. When stop mode ends with the focus on it, the focus goes to the field, or to the history region while `disabled`. Without `stoppable` it does nothing.',
       table: { defaultValue: { summary: 'false' } },
     },
     stopLabel: {
@@ -168,7 +168,7 @@ English stories need no labels.
       table: { defaultValue: { summary: '0.8' } },
     },
     stopRequest: {
-      description: 'Since 3.61: the stop button was pressed (`stoppable`). Stop the stream and set `isStreaming` to false.',
+      description: 'Since 3.61: the stop button was pressed (`stoppable`). Stop the stream and set `streaming` to false.',
       table: { category: 'Outputs', defaultValue: { summary: '—' } },
     },
     showAvatars: {
@@ -230,7 +230,7 @@ export const Streaming: Story = {
   render: () => ({
     template: `
       <div style="height: 500px;">
-        <lc-chat title="AI Chat" [messages]="messages" [isStreaming]="true"></lc-chat>
+        <lc-chat title="AI Chat" [messages]="messages" [streaming]="true"></lc-chat>
       </div>
     `,
     props: { messages: streamingMessages },
@@ -242,7 +242,7 @@ export const TypingIndicator: Story = {
   render: () => ({
     template: `
       <div style="height: 500px;">
-        <lc-chat title="AI Chat" [messages]="messages" [isStreaming]="true"></lc-chat>
+        <lc-chat title="AI Chat" [messages]="messages" [streaming]="true"></lc-chat>
       </div>
     `,
     props: { messages: conversationMessages },
@@ -392,7 +392,7 @@ export const WithFileUpload: Story = {
           [messages]="messages"
           [allowFileUpload]="true"
           accept="image/*,.pdf,.docx,.txt"
-          [maxFileSize]="5 * 1024 * 1024"
+          [maxSizeBytes]="5 * 1024 * 1024"
           (messageSend)="onSend($event)"
           (fileAttach)="onAttach($event)"
         ></lc-chat>
@@ -408,7 +408,7 @@ export const WithFileUpload: Story = {
   parameters: {
     docs: {
       description: {
-        story: '`allowFileUpload` shows the button for files beside the text field; `accept` and `maxFileSize` limit their type and size. Attached files are chips above the field, and `messageSend` passes them on (`attachments`).',
+        story: '`allowFileUpload` shows the button for files beside the text field; `accept` and `maxSizeBytes` limit their type and size. Attached files are chips above the field, and `messageSend` passes them on (`attachments`).',
       },
     },
   },
@@ -742,14 +742,14 @@ export const SendDisabledDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53: while the answer is written (`isStreaming`), `[sendDisabled]="true"` blocks sending but leaves the field editable, so the next question can be typed („Und im Vorjahr?“). The send button is `disabled`; it and the field are described by the hidden reason „Senden ist gerade nicht möglich“ (`sendDisabledLabel`). Enter sends nothing (and adds no line break), Shift+Enter adds one. Turning `sendDisabled` off sends nothing by itself. `disabled` still locks the whole composer. The story types the question (in the story view).',
+          'Since 3.53: while the answer is written (`streaming`), `[sendDisabled]="true"` blocks sending but leaves the field editable, so the next question can be typed („Und im Vorjahr?“). The send button is `disabled`; it and the field are described by the hidden reason „Senden ist gerade nicht möglich“ (`sendDisabledLabel`). Enter sends nothing (and adds no line break), Shift+Enter adds one. Turning `sendDisabled` off sends nothing by itself. `disabled` still locks the whole composer. The story types the question (in the story view).',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="height: 520px;">
-        <lc-chat ${chatDe} [messages]="messages" [isStreaming]="true" [sendDisabled]="true"></lc-chat>
+        <lc-chat ${chatDe} [messages]="messages" [streaming]="true" [sendDisabled]="true"></lc-chat>
       </div>
     `,
     props: {
@@ -871,7 +871,7 @@ export const HistoryRegionDe: Story = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="display: flex; flex-direction: column; gap: 12px; height: 560px;">
-      <lc-chat ${chatDe} [stoppable]="true" [isStreaming]="streaming()"
+      <lc-chat ${chatDe} [stoppable]="true" [streaming]="streaming()"
                [messages]="messages()" (stopRequest)="stop()" style="flex: 1 1 auto; min-height: 0;"></lc-chat>
       <div>
         <lc-button variant="secondary" size="sm" [disabled]="streaming()" (clicked)="start()">Neue Antwort starten</lc-button>
@@ -909,7 +909,7 @@ export const StopStreamingDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.61: `[stoppable]="true"` while `isStreaming`: the send button becomes „Antwort stoppen“ (`stopLabel`) in its place and size, a 12 px square in `currentColor`, enabled also with an empty field. Click, Enter or Space emit `stopRequest`; the page ends the stream and the send button returns. Focus stays on the same button; if it would be disabled (empty field), focus moves to the field first. Enter in the field sends nothing while streaming and keeps the text.',
+          'Since 3.61: `[stoppable]="true"` while `streaming`: the send button becomes „Antwort stoppen“ (`stopLabel`) in its place and size, a 12 px square in `currentColor`, enabled also with an empty field. Click, Enter or Space emit `stopRequest`; the page ends the stream and the send button returns. Focus stays on the same button; if it would be disabled (empty field), focus moves to the field first. Enter in the field sends nothing while streaming and keeps the text.',
       },
     },
   },
@@ -1006,7 +1006,7 @@ export const MessageFooterDe: Story = {
   render: () => ({
     template: `
       <div lang="de" style="height: 640px;">
-        <lc-chat ${chatDe} renderMarkdown="agent" [messages]="messages" [isStreaming]="true">
+        <lc-chat ${chatDe} renderMarkdown="agent" [messages]="messages" [streaming]="true">
           <ng-template #messageFooter let-msg>
             @if (msg.role === 'agent') {
               <lc-button variant="ghost" size="sm" (clicked)="0">Herkunft</lc-button>

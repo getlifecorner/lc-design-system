@@ -58,7 +58,7 @@ describe('lc-sidenav itemSize (3.65)', () => {
       providers: [provideRouter([]), provideHttpClient(withXhr())],
     });
     fixture = TestBed.createComponent(SidenavComponent);
-    set({ items: ITEMS, isOpen: true, mode: 'docked', mobileBreakpoint: 0 });
+    set({ items: ITEMS, open: true, mode: 'docked', mobileBreakpoint: 0 });
   });
 
   afterEach(() => fixture.destroy());
@@ -82,7 +82,7 @@ describe('lc-sidenav itemSize (3.65)', () => {
 
   it('the placeholder carries the same class', () => {
     const placeholder = TestBed.createComponent(SidenavPlaceholderComponent);
-    for (const [name, value] of Object.entries({ items: ITEMS, isOpen: true, itemSize: 'sm', variant: 'transparent' })) {
+    for (const [name, value] of Object.entries({ items: ITEMS, open: true, itemSize: 'sm', variant: 'transparent' })) {
       placeholder.componentRef.setInput(name, value);
     }
     placeholder.detectChanges();

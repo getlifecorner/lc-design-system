@@ -1,6 +1,6 @@
 <lc-app-page contentMaxWidth="none">
   <lc-page-header [title]="t().title" [subtitle]="t().lead" [noPaddingX]="true" paddingTop="none">
-    <lc-toggle-group slot="actions" class="switch" [fullWidth]="true" [options]="parts()" [(selected)]="part" [ariaLabel]="t().view" />
+    <lc-toggle-group slot="actions" class="switch" [fullWidth]="true" [options]="parts()" [(value)]="part" [ariaLabel]="t().view" />
   </lc-page-header>
 
   @if (overdue(); as late) {
@@ -59,7 +59,7 @@
           {{ row.name }}
         } @else {
           <span class="demo-with-icon">
-            <lc-icon-tile [name]="row.icon" [accent]="row.accent" size="sm" />
+            <lc-icon-tile [icon]="row.icon" [accent]="row.accent" size="sm" />
             <span class="demo-lines"><b>{{ row.name }}</b><span>{{ row.line }}</span></span>
           </span>
         }
@@ -110,7 +110,7 @@
       <lc-toolbar [inset]="false" [attr.aria-label]="t().filters">
         <lc-filter-bar [filters]="filters()" [values]="values()" [selectClearLabel]="kit().select.clear" [searchClearLabel]="kit().search.clear" (valuesChange)="values.set($event)" />
         @if (month()) {
-          <lc-chip [removable]="true" [removeAriaLabel]="t().clearMonth" (remove)="month.set(0)">{{ monthName() }}</lc-chip>
+          <lc-chip [removable]="true" [removeAriaLabel]="t().clearMonth" (removed)="month.set(0)">{{ monthName() }}</lc-chip>
         }
         <p slot="end" class="demo-muted demo-small" role="status">{{ shown() }}</p>
       </lc-toolbar>
@@ -126,14 +126,14 @@
             [showCaption]="false"
             [sortedAscendingLabel]="kit().table.ascending"
             [sortedDescendingLabel]="kit().table.descending"
-            (sort)="order.set($any($event))"
+            (sortChange)="order.set($any($event))"
           >
             <ng-template lcTableCell="name" let-row let-footer="footer">
               @if (footer) {
                 {{ row.name }}
               } @else {
                 <span class="demo-with-icon">
-                  <lc-icon-tile [name]="row.icon" [accent]="row.accent" size="sm" />
+                  <lc-icon-tile [icon]="row.icon" [accent]="row.accent" size="sm" />
                   <span class="demo-lines"><b>{{ row.name }}</b><span>{{ row.customer }}</span></span>
                 </span>
               }
@@ -153,7 +153,7 @@
               @if (!footer) {
                 <!-- Anchored, so that the menu opens above the page: the table scrolls and would cut it. -->
                 <span #dots class="more">
-                  <lc-menu [items]="rowMenu(row.state)" [isOpen]="menuFor() === row.id" [anchor]="dots" position="bottom-right" [ariaLabel]="menuName(row.name)" (itemClick)="act($event.id, row)" (closed)="menuFor.set('')">
+                  <lc-menu [items]="rowMenu(row.state)" [open]="menuFor() === row.id" [anchor]="dots" position="bottom-right" [ariaLabel]="menuName(row.name)" (itemClick)="act($event.id, row)" (closed)="menuFor.set('')">
                     <lc-button
                       trigger
                       variant="ghost"
@@ -172,7 +172,7 @@
             </ng-template>
           </lc-table>
         } @else {
-          <lc-empty-state size="sm" icon="file-text" [heading]="t().empty" [message]="t().emptyText"><lc-button variant="outline" (clicked)="resetFilters()">{{ t().reset }}</lc-button></lc-empty-state>
+          <lc-empty-state size="sm" icon="file-text" [title]="t().empty" [message]="t().emptyText"><lc-button variant="outline" (clicked)="resetFilters()">{{ t().reset }}</lc-button></lc-empty-state>
         }
         @if (count() > pageSize) {
           <lc-pagination
@@ -181,12 +181,12 @@
             [totalItems]="count()"
             [pageSize]="pageSize"
             [showInfo]="true"
-            [infoText]="t().pageInfo"
+            [infoLabel]="t().pageInfo"
             [ariaLabel]="t().pages"
-            [previousAriaLabel]="kit().pagination.previousPage"
-            [nextAriaLabel]="kit().pagination.nextPage"
+            [previousPageAriaLabel]="kit().pagination.previousPage"
+            [nextPageAriaLabel]="kit().pagination.nextPage"
             [pageAriaLabel]="kit().pagination.page"
-            [pageOfText]="kit().pagination.pageOf"
+            [pageOfLabel]="kit().pagination.pageOf"
             (pageChange)="page.set($event)"
           />
         }

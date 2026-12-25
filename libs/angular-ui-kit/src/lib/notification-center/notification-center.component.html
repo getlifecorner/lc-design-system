@@ -89,9 +89,9 @@
                 @if (n.message) {
                   <p class="lc-nc__item-message">{{ n.message }}</p>
                 }
-                @if (showTimestamp() || n.category || n.actionLabel) {
+                @if (showTimestamps() || n.category || n.actionLabel) {
                   <div class="lc-nc__item-footer">
-                    @if (showTimestamp()) {
+                    @if (showTimestamps()) {
                       <span class="lc-nc__item-time">{{ formatTime(n.timestamp) }}</span>
                     }
                     @if (n.category && !groupByCategory()) {

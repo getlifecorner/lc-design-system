@@ -6,7 +6,7 @@ import { ComboboxComponent, type ComboboxOption, type ComboboxValue } from './co
 /**
  * `lc-combobox` `[(value)]` (since 4.0): the value is the `value` string of the
  * chosen option; a page write shows its label and emits nothing; a user choice
- * emits `valueChange` and `optionSelected`.
+ * emits `valueChange` and `optionSelect`.
  */
 const MONTHS: ComboboxOption[] = ['Juli', 'August', 'September'].map((name, i) => ({
   value: `2026-0${7 + i}`,
@@ -29,7 +29,7 @@ const option = (label: string): HTMLElement | undefined =>
       [options]="options()"
       [multiple]="multiple()"
       [(value)]="month"
-      (optionSelected)="values.push($event)"
+      (optionSelect)="values.push($event)"
       (valueChange)="months.push($event)"
     />
   `,
@@ -121,7 +121,7 @@ describe('lc-combobox value model (3.29, 4.0)', () => {
     expect(host.months).toEqual([]);
   });
 
-  it('emits a user choice through valueChange and optionSelected; [(value)] writes back (AC-9, AC-10)', () => {
+  it('emits a user choice through valueChange and optionSelect; [(value)] writes back (AC-9, AC-10)', () => {
     create();
     pick('Aug', 'August 2026');
     expect(host.values).toEqual([MONTHS[1]]);
@@ -130,7 +130,7 @@ describe('lc-combobox value model (3.29, 4.0)', () => {
     expect(input().value).toBe('August 2026');
   });
 
-  it('emits null for a clear by the user through valueChange, and no optionSelected (AC-9, AC-10)', () => {
+  it('emits null for a clear by the user through valueChange, and no optionSelect (AC-9, AC-10)', () => {
     create();
     (fixture.nativeElement.querySelector('.lc-combobox__clear') as HTMLButtonElement).click();
     detect();

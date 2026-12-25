@@ -18,7 +18,7 @@ describe('lc-next-step-card layout="row" (3.65)', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [NextStepCardComponent] });
     fixture = TestBed.createComponent(NextStepCardComponent);
-    render({ cardTitle: 'Lieferscheine hochladen', message: 'Zwei fehlen noch.', primaryLabel: 'Hochladen', secondaryLabel: 'Später', variant: 'soft' });
+    render({ title: 'Lieferscheine hochladen', message: 'Zwei fehlen noch.', primaryLabel: 'Hochladen', secondaryLabel: 'Später', variant: 'soft' });
   });
 
   it('adds one class, with both variants (4.0; only soft before), and leaves the markup alone', () => {

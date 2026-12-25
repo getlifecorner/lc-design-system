@@ -1390,7 +1390,7 @@ const pageCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: stri
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 24px;">
     <lc-container size="sm">
       <lc-card variant="outlined" borderRadius="lg" padding="lg">
-        <lc-page-header size="default" [level]="${level}" [noPaddingX]="true" paddingTop="none" title="${sent}" />
+        <lc-page-header size="default" [headingLevel]="${level}" [noPaddingX]="true" paddingTop="none" title="${sent}" />
         <lc-typography variant="body1">${sentText}</lc-typography>
         <div style="margin-top: 24px; --lc-btn-overflow-wrap: anywhere; hyphens: auto;">
           <lc-button variant="primary" size="lg" fullWidth="mobile">${action}</lc-button>
@@ -1399,7 +1399,7 @@ const pageCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: stri
     </lc-container>
     <lc-container size="sm">
       <lc-card variant="outlined" borderRadius="lg" padding="lg">
-        <lc-page-header size="default" [level]="2" [noPaddingX]="true" paddingTop="none" title="${closed}" />
+        <lc-page-header size="default" [headingLevel]="2" [noPaddingX]="true" paddingTop="none" title="${closed}" />
         <lc-typography variant="body1">${closedText}</lc-typography>
       </lc-card>
     </lc-container>

@@ -33,7 +33,7 @@ export type VerificationCodeInputGap = 'default' | 'compact';
  * - Accessible ARIA attributes (labelled group, linked hint and error)
  * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
  *   (since 4.0 as a `FormValueControl`)
- * - `complete` emits exactly once when all digits are entered
+ * - `completed` emits exactly once when all digits are entered
  *
  * Usage:
  * ```html
@@ -41,7 +41,7 @@ export type VerificationCodeInputGap = 'default' | 'compact';
  *   [formControl]="codeControl"
  *   label="Verification Code"
  *   [length]="6"
- *   (complete)="onCodeComplete($event)"
+ *   (completed)="onCodeComplete($event)"
  * ></lc-verification-code-input>
  * ```
  */
@@ -135,7 +135,7 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
    * Hint text below the inputs. Defaults to "Enter the N-digit code";
    * pass an empty string to hide the hint.
    */
-  readonly hint = input<string | undefined>(undefined);
+  readonly helperText = input<string | undefined>(undefined);
 
   /** Focus the first digit input once rendered (opt-in) */
   readonly autofocus = input<boolean>(false);
@@ -149,7 +149,7 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
   }
 
   /** Emitted once with the full code when all digits are entered */
-  readonly complete = output<string>();
+  readonly completed = output<string>();
 
   /** Per-instance ids for the group label, hint and error linkage */
   readonly groupId = `lc-verification-code-${nextUniqueId++}`;
@@ -181,7 +181,7 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
   readonly isComplete = computed(() => this.digits().every((digit) => digit !== ''));
 
   readonly hintText = computed(() => {
-    const hint = this.hint();
+    const hint = this.helperText();
     return hint === undefined ? `Enter the ${this.length()}-digit code` : hint;
   });
 
@@ -317,7 +317,7 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
 
     if (this.isComplete()) {
       this.touch.emit();
-      this.complete.emit(this.code());
+      this.completed.emit(this.code());
     }
   }
 

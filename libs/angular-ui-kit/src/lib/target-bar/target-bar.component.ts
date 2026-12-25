@@ -128,7 +128,7 @@ export class TargetBarComponent {
    * Text alternative without any number; German „Keine Daten“.
    * @default 'No data'
    */
-  emptyText = input<string>('No data');
+  emptyMessage = input<string>('No data');
 
   /**
    * Replaces the generated name.
@@ -150,7 +150,7 @@ export class TargetBarComponent {
     const part = (label: string, value: number | undefined) =>
       given(value) === undefined ? '' : `${label} ${this.formatValue()(value as number)}`.trim();
     const parts = [part(this.valueLabel(), this.value()), part(this.forecastLabel(), this.forecast()), part(this.targetLabel(), this.target())];
-    return joinParts(parts) || this.emptyText();
+    return joinParts(parts) || this.emptyMessage();
   });
 
   /** The text of the target: its value, formatted; empty without a target. */

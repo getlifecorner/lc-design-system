@@ -44,7 +44,7 @@ Up to about eight rows. For axes, negative values or a target use \`lc-bar-chart
     formatValue: { control: false, description: 'Formats the number of a row; its `valueText` wins', table: { defaultValue: { summary: 'String(value)' } } },
     valueAriaLabel: { control: false, description: 'What assistive technology hears instead of the shown number, for example "4 tasks"', table: { defaultValue: { summary: 'undefined' } } },
     ariaLabel: { control: 'text', description: 'Accessible name of the list, without a visible title', table: { defaultValue: { summary: 'undefined' } } },
-    ariaLabelledby: { control: 'text', description: 'Id of the element that names the list; wins over `ariaLabel`', table: { defaultValue: { summary: 'undefined' } } },
+    ariaLabelledBy: { control: 'text', description: 'Id of the element that names the list; wins over `ariaLabel`', table: { defaultValue: { summary: 'undefined' } } },
     linkClick: { description: 'A plain click on a row with `href`: `{ item, event }`' },
   },
 };
@@ -109,15 +109,15 @@ export const FiltersDe: StoryObj<BarListComponent & { status: BarListItem[]; pri
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px">
         <lc-card variant="outlined">
           <h3 id="bars-status" ${titleDe}>Status</h3>
-          <lc-bar-list ariaLabelledby="bars-status" [items]="status" [selectable]="true" [(selected)]="selected" [valueAriaLabel]="read" />
+          <lc-bar-list ariaLabelledBy="bars-status" [items]="status" [selectable]="true" [(selected)]="selected" [valueAriaLabel]="read" />
         </lc-card>
         <lc-card variant="outlined">
           <h3 id="bars-priority" ${titleDe}>Priorität</h3>
-          <lc-bar-list ariaLabelledby="bars-priority" [items]="priority" [selectable]="true" [valueAriaLabel]="read" />
+          <lc-bar-list ariaLabelledBy="bars-priority" [items]="priority" [selectable]="true" [valueAriaLabel]="read" />
         </lc-card>
         <lc-card variant="outlined">
           <h3 id="bars-lead" ${titleDe}>Verantwortlich</h3>
-          <lc-bar-list ariaLabelledby="bars-lead" [items]="lead" [selectable]="true" [valueAriaLabel]="read" />
+          <lc-bar-list ariaLabelledBy="bars-lead" [items]="lead" [selectable]="true" [valueAriaLabel]="read" />
         </lc-card>
       </div>`,
   }),
@@ -141,7 +141,7 @@ export const LinksDe: Story = {
       <div lang="de" style="max-width: 420px">
         <lc-card variant="outlined">
           <h3 id="bars-services" ${titleDe}>Projekte nach Leistung</h3>
-          <lc-bar-list ariaLabelledby="bars-services" [items]="items" [accent]="accent" [valueAriaLabel]="read" />
+          <lc-bar-list ariaLabelledBy="bars-services" [items]="items" [accent]="accent" [valueAriaLabel]="read" />
         </lc-card>
       </div>`,
   }),

@@ -195,7 +195,7 @@ describe('lc-checkbox read-only and styles', () => {
     it('a default checkbox renders no readonly attribute or class (unchanged default)', async () => {
       await TestBed.configureTestingModule({ imports: [CheckboxComponent] }).compileComponents();
       const fixture = TestBed.createComponent(CheckboxComponent);
-      fixture.componentRef.setInput('id', 'cb');
+      fixture.componentRef.setInput('controlId', 'cb');
       fixture.detectChanges();
       const label = (fixture.nativeElement as HTMLElement).querySelector('label') as HTMLLabelElement;
       const box = label.querySelector('input') as HTMLInputElement;

@@ -3,10 +3,10 @@
 @if (showToolbar()) {
   <div class="dep-viewer__toolbar">
     @if (interactive()) {
-      <button class="dep-viewer__btn" (click)="zoomIn()" [attr.title]="zoomInLabel()" [attr.aria-label]="zoomInLabel()">+</button>
+      <button class="dep-viewer__btn" (click)="zoomIn()" [attr.title]="zoomInAriaLabel()" [attr.aria-label]="zoomInAriaLabel()">+</button>
       <span class="dep-viewer__zoom">{{ zoomLabel() }}</span>
-      <button class="dep-viewer__btn" (click)="zoomOut()" [attr.title]="zoomOutLabel()" [attr.aria-label]="zoomOutLabel()">−</button>
-      <button class="dep-viewer__btn dep-viewer__btn--reset" (click)="resetZoom()" [attr.title]="resetZoomLabel()" [attr.aria-label]="resetZoomLabel()">⟲</button>
+      <button class="dep-viewer__btn" (click)="zoomOut()" [attr.title]="zoomOutAriaLabel()" [attr.aria-label]="zoomOutAriaLabel()">−</button>
+      <button class="dep-viewer__btn dep-viewer__btn--reset" (click)="resetZoom()" [attr.title]="resetZoomAriaLabel()" [attr.aria-label]="resetZoomAriaLabel()">⟲</button>
     }
     <span class="dep-viewer__direction-label">{{ direction() === 'horizontal' ? '→' : '↓' }}</span>
   </div>

@@ -1,7 +1,7 @@
 @if (_visible()) {
   <div class="lc-drawer">
     <!-- Overlay -->
-    @if (hasOverlay()) {
+    @if (hasBackdrop()) {
       <div
         class="lc-drawer__overlay"
         [class.lc-drawer__overlay--visible]="open()"
@@ -17,15 +17,15 @@
       [class]="panelClasses()"
       [style.width]="widthValue()"
       [attr.role]="resolvedPanelRole()"
-      [attr.aria-label]="ariaLabel() || heading() || 'Drawer'"
-      [attr.aria-modal]="hasOverlay() && resolvedPanelRole() === 'dialog' ? 'true' : null"
-      [cdkTrapFocus]="hasOverlay()"
+      [attr.aria-label]="ariaLabel() || title() || 'Drawer'"
+      [attr.aria-modal]="hasBackdrop() && resolvedPanelRole() === 'dialog' ? 'true' : null"
+      [cdkTrapFocus]="hasBackdrop()"
       [cdkTrapFocusAutoCapture]="true"
     >
       <!-- Header -->
-      @if (heading()) {
+      @if (title()) {
         <header class="lc-drawer__header">
-          <h2 class="lc-drawer__heading">{{ heading() }}</h2>
+          <h2 class="lc-drawer__heading">{{ title() }}</h2>
           <ng-content select="[drawer-header-end]" />
           <button
             type="button"

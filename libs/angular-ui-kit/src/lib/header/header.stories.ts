@@ -167,21 +167,21 @@ const meta: Meta<HeaderComponent> = {
       description: 'Render the account menu (avatar trigger with Profile / Logout)',
       table: { defaultValue: { summary: 'true' } },
     },
-    homeHref: {
+    brandHref: {
       description:
         'Plain URL for the brand link. When set the brand is a native `<a href>` (no router needed); empty keeps `routerLink="/"`',
       table: { defaultValue: { summary: "''" } },
     },
-    homeLink: {
+    brandLink: {
       control: 'boolean',
       description:
-        'Since 3.45: `false` renders the logo as a plain `<span>` (named by its `alt`), not a link and not a tab stop; `homeHref` and `homeAriaLabel` are then unused',
+        'Since 3.45: `false` renders the logo as a plain `<span>` (named by its `alt`), not a link and not a tab stop; `brandHref` and `brandAriaLabel` are then unused',
       table: { defaultValue: { summary: 'true' } },
     },
     logoDecorative: {
       control: 'boolean',
       description:
-        "Since 3.53: while `title` is shown, the logo's `alt` is empty, so the brand is read once. Ignored without a title (then `logoAlt`, else 'Logo', so the header keeps a name). In a home link the link keeps `homeAriaLabel`",
+        "Since 3.53: while `title` is shown, the logo's `alt` is empty, so the brand is read once. Ignored without a title (then `logoAlt`, else 'Logo', so the header keeps a name). In a home link the link keeps `brandAriaLabel`",
       table: { defaultValue: { summary: 'false' } },
     },
     userMenuItems: {
@@ -219,7 +219,7 @@ const meta: Meta<HeaderComponent> = {
       description: 'Keep the header at the top while scrolling',
       table: { defaultValue: { summary: 'true' } },
     },
-    homeAriaLabel: { description: 'Accessible name of the brand link', table: { defaultValue: { summary: 'Go to home' } } },
+    brandAriaLabel: { description: 'Accessible name of the brand link', table: { defaultValue: { summary: 'Go to home' } } },
     hamburgerAriaLabel: { description: 'Accessible name of the hamburger', table: { defaultValue: { summary: 'Toggle sidebar menu' } } },
     userMenuAriaLabel: {
       description:
@@ -264,7 +264,7 @@ AppHeaderComponent - Global application header for the app shell
 - Lazy user menu (since 3.55): the user menu (\`lc-menu\` with the CDK overlay and \`lc-tooltip\`, about 28 kB gzip, see the changelog) is a separate chunk. It loads when the browser is first idle after the header renders (not while offline: then on the next \`online\` event), or at once when the trigger is used first. Until then a look-alike trigger with the same box, name and state is shown, also in prerendered HTML; its first activation opens the menu as soon as it is there and moves the focus to the first item. Tab, Shift+Tab, Escape or a press outside before then cancels it; a switch to another window doesn't. If the chunk can't load, the trigger stays with \`aria-disabled\` until the page is reloaded. See *Bundle Size › Header*.
 
 **Public, prerendered sites** (see the *Public Site* stories):
-- \`homeHref\` — the brand becomes a plain \`<a href>\`; no router and no JavaScript needed.
+- \`brandHref\` — the brand becomes a plain \`<a href>\`; no router and no JavaScript needed.
 - \`navItems\` (\`{ label, href, current? }[]\`) — rendered as
   \`<nav aria-label="…"><ul><li><a href aria-current="page">\`; the current page is
   marked by an underline as well as by color. From 1024 px the nav sits in the bar;
@@ -294,7 +294,7 @@ AppHeaderComponent - Global application header for the app shell
   *Context Badge*); \`hamburgerClick\` emits the hamburger's \`<button>\` for \`lc-sidenav [returnFocusTo]\` (see
   *Hamburger Focus Return*).
 
-**Labels** (English defaults, one input each): \`homeAriaLabel\`, \`hamburgerAriaLabel\`,
+**Labels** (English defaults, one input each): \`brandAriaLabel\`, \`hamburgerAriaLabel\`,
 \`userMenuAriaLabel\`, \`navAriaLabel\`, \`themeToDarkAriaLabel\`, \`themeToLightAriaLabel\`,
 \`contextAriaLabel\`, \`profileLabel\`, \`logoutLabel\`.
 
@@ -361,7 +361,7 @@ export const AboveSidenav: Story = {
           <lc-sidenav
             id="story-sidenav"
             mode="docked"
-            [isOpen]="true"
+            [open]="true"
             [collapsed]="collapsed"
             (collapsedChange)="collapsed = $event"
             [items]="items"
@@ -571,7 +571,7 @@ export const PublicSite: Story = {
     docs: {
       description: {
         story:
-          'Frame of a static, prerendered website: plain home link (`homeHref`), labelled main navigation with the current page marked, a language link in `[slot=\'end\']`, no account menu, no sticky position and no `<h1>` in the header. Nothing here needs JavaScript. Resize below 1024 px to see the nav move to its own wrapping row.',
+          'Frame of a static, prerendered website: plain home link (`brandHref`), labelled main navigation with the current page marked, a language link in `[slot=\'end\']`, no account menu, no sticky position and no `<h1>` in the header. Nothing here needs JavaScript. Resize below 1024 px to see the nav move to its own wrapping row.',
       },
     },
   },
@@ -582,8 +582,8 @@ export const PublicSite: Story = {
         size="sm"
         [sticky]="false"
         [showUserMenu]="false"
-        homeHref="#start"
-        homeAriaLabel="Produkt – Startseite"
+        brandHref="#start"
+        brandAriaLabel="Produkt – Startseite"
         navAriaLabel="Hauptnavigation"
         [navItems]="navItems"
       >
@@ -656,8 +656,8 @@ export const PublicSitePhone: Story = {
   render: () => ({
     props: { navItems: [...publicNav, { label: 'Neuigkeiten', href: '#neuigkeiten' }] },
     template: `
-      <lc-header ${SAMPLE_MARK} size="sm" [sticky]="false" [showUserMenu]="false" homeHref="#start"
-                 homeAriaLabel="Produkt – Startseite" navAriaLabel="Hauptnavigation" [navItems]="navItems">
+      <lc-header ${SAMPLE_MARK} size="sm" [sticky]="false" [showUserMenu]="false" brandHref="#start"
+                 brandAriaLabel="Produkt – Startseite" navAriaLabel="Hauptnavigation" [navItems]="navItems">
         <a slot="end" lcButton variant="ghost" href="#en" hreflang="en" lang="en">English</a>
       </lc-header>`,
   }),
@@ -715,7 +715,7 @@ export const PublicSiteWithShortLabels: Story = {
       <div style="display: flex; flex-direction: column; gap: 24px;">
         @for (page of pages; track page.lang) {
           <lc-header ${SAMPLE_LOGO} [attr.lang]="page.lang" size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
-                     homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
+                     brandHref="#start" [brandAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
             <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other" [attr.lang]="page.other"
                [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
             <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
@@ -751,7 +751,7 @@ export const OnADarkBand: Story = {
         @for (page of pages; track page.lang) {
           <div [attr.lang]="page.lang">
             <lc-header ${SAMPLE_LOGO} theme="dark" size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
-                       homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav"
+                       brandHref="#start" [brandAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav"
                        style="--lc-header-bg: var(--lc-fill-active); --lc-header-border: transparent;">
               <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other"
                  [attr.lang]="page.other" [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
@@ -806,7 +806,7 @@ export const OneRowAt1024De: Story = {
           <div [attr.lang]="row.page.lang">
             <div style="font-size: 12px; color: var(--lc-ink-2); margin: 0 32px 4px;">{{ row.caption }}</div>
             <lc-header ${SAMPLE_LOGO} [attr.data-row]="row.key" [style]="row.style" size="sm" logo="Farnholm" logoSize="xs" [sticky]="false"
-                       [showUserMenu]="false" homeHref="#start" [homeAriaLabel]="row.page.home" [navAriaLabel]="row.page.navLabel"
+                       [showUserMenu]="false" brandHref="#start" [brandAriaLabel]="row.page.home" [navAriaLabel]="row.page.navLabel"
                        [navItems]="row.page.nav">
               <a slot="end" lcButton variant="ghost" size="lg" [href]="row.page.langHref" [attr.hreflang]="row.page.other"
                  [attr.lang]="row.page.other" [shortLabel]="row.page.langShort" [attr.aria-label]="row.page.langAria">{{ row.page.langLabel }}</a>
@@ -834,7 +834,7 @@ export const TranslatedLabels: Story = {
     userEmail: 'clara.bennett@example.com',
     showHamburger: true,
     showThemeButton: true,
-    homeAriaLabel: 'Zur Startseite',
+    brandAriaLabel: 'Zur Startseite',
     hamburgerAriaLabel: 'Seitenleiste ein- oder ausblenden',
     userMenuAriaLabel: 'Benutzermenü öffnen',
     themeToDarkAriaLabel: 'Zum dunklen Design wechseln',
@@ -872,7 +872,7 @@ export const AppShellPhone: Story = {
     menuSize: 'md',
     profileLabel: 'Einstellungen',
     logoutLabel: 'Abmelden',
-    homeAriaLabel: 'Produkt – Startseite',
+    brandAriaLabel: 'Produkt – Startseite',
   },
   render: (args) => ({
     props: args,
@@ -882,7 +882,7 @@ export const AppShellPhone: Story = {
           [title]="title" [titleTag]="titleTag" [subtitle]="subtitle" [size]="size" [logoSize]="logoSize"
           [variant]="variant" [sticky]="sticky" [userMenuTrigger]="userMenuTrigger" [userAvatarColor]="userAvatarColor"
           [userName]="userName" [userEmail]="userEmail" [userMenuAriaLabel]="userMenuAriaLabel" [menuSize]="menuSize"
-          [profileLabel]="profileLabel" [logoutLabel]="logoutLabel" [homeAriaLabel]="homeAriaLabel"
+          [profileLabel]="profileLabel" [logoutLabel]="logoutLabel" [brandAriaLabel]="brandAriaLabel"
           (profileClick)="profileClick()" (logoutClick)="logoutClick()" />
       </div>`,
   }),
@@ -996,7 +996,7 @@ export const HamburgerFocusReturn: Story = {
         code: `<lc-header title="Farnholm Projektraum" [showHamburger]="true" hamburgerAriaLabel="Navigation öffnen"
            [sidenavOpen]="navOpen" sidenavId="app-nav"
            (hamburgerClick)="navTrigger = $event; navOpen = true" />
-<lc-sidenav id="app-nav" mode="drawer" [isOpen]="navOpen" [items]="items"
+<lc-sidenav id="app-nav" mode="drawer" [open]="navOpen" [items]="items"
             closeAriaLabel="Navigation schließen"
             [returnFocusTo]="navTrigger" (closed)="navOpen = false" />`,
         language: 'html',
@@ -1021,7 +1021,7 @@ export const HamburgerFocusReturn: Story = {
                    [showHamburger]="true" hamburgerAriaLabel="Navigation öffnen"
                    [sidenavOpen]="navOpen" sidenavId="story-drawer-nav"
                    (hamburgerClick)="navTrigger = $event; navOpen = true" />
-        <lc-sidenav id="story-drawer-nav" mode="drawer" [isOpen]="navOpen" [items]="items" activeRoute="/monatsstand"
+        <lc-sidenav id="story-drawer-nav" mode="drawer" [open]="navOpen" [items]="items" activeRoute="/monatsstand"
                     ariaLabel="Hauptnavigation" closeAriaLabel="Navigation schließen"
                     [returnFocusTo]="navTrigger" (closed)="navOpen = false" />
       </div>`,
@@ -1149,7 +1149,7 @@ export const SignedInLargeTextGerman: LargeTextStory = {
     template: largeText(
       `
       <lc-header ${SAMPLE_MARK} size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
-                 subtitle="Kanzlei Lindenthal-Sonnenberger-Abendroth" homeAriaLabel="Farnholm – Startseite"
+                 subtitle="Kanzlei Lindenthal-Sonnenberger-Abendroth" brandAriaLabel="Farnholm – Startseite"
                  userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
                  userEmail="marlene.lindqvist@example.com" userMenuAriaLabel="Menü für Marlene Lindqvist"
                  menuSize="md" profileLabel="Einstellungen" logoutLabel="Abmelden" />`,
@@ -1176,7 +1176,7 @@ export const SignedOutLargeText: LargeTextStory = {
     props: args,
     template: largeText(`
       <lc-header ${SAMPLE_MARK} size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
-                 [showUserMenu]="false" homeHref="#start" homeAriaLabel="Farnholm – home">
+                 [showUserMenu]="false" brandHref="#start" brandAriaLabel="Farnholm – home">
         <a slot="end" lcButton variant="ghost" size="lg" href="#de" hreflang="de" lang="de">Deutsch</a>
       </lc-header>`),
   }),
@@ -1314,7 +1314,7 @@ export const AvatarPersonFallback: Story = {
 /**
  * Since 3.45: a search trigger in `[slot='middle']`, two caller entries in the
  * account menu (open), and below a header whose brand is not a link
- * (`homeLink=false`).
+ * (`brandLink=false`).
  */
 export const MiddleSlotAndMenuEntries: Story = {
   name: 'Middle Slot And Menu Entries',
@@ -1325,13 +1325,13 @@ export const MiddleSlotAndMenuEntries: Story = {
           'The middle slot sits on the brand’s row after the nav (DOM and focus order brand → nav → middle → end from 1024 px; below, where the nav is the second row, brand → middle → end → nav since 3.59) and shrinks before the end group wraps. `userMenuItems` appear between Profil and Abmelden as plain `menuitem`s; their clicks go to `userMenuItemClick`. The second header’s logo is a `<span>` named by its `alt`, not a tab stop.',
       },
     },
-    controls: { include: ['title', 'userName', 'userEmail', 'userMenuItems', 'homeLink', 'userMenuItemClick'] },
+    controls: { include: ['title', 'userName', 'userEmail', 'userMenuItems', 'brandLink', 'userMenuItemClick'] },
   },
   args: {
     title: 'Produkt',
     userName: 'Marlene Lindqvist',
     userEmail: 'm.lindqvist@example.com',
-    homeLink: true,
+    brandLink: true,
     userMenuItemClick: fn(),
     userMenuItems: [
       { id: 'settings', label: 'Einstellungen', icon: 'cog-6-tooth' },
@@ -1343,13 +1343,13 @@ export const MiddleSlotAndMenuEntries: Story = {
     template: `
       <div lang="de" style="display: grid; gap: 340px; height: 520px; align-content: start;">
         <lc-header ${SAMPLE_MARK}
-          [title]="title" titleTag="span" [sticky]="false" [userName]="userName" [userEmail]="userEmail" homeAriaLabel="Zur Startseite"
+          [title]="title" titleTag="span" [sticky]="false" [userName]="userName" [userEmail]="userEmail" brandAriaLabel="Zur Startseite"
           userMenuTrigger="avatar" userMenuAriaLabel="Menü für Marlene Lindqvist" menuSize="md"
-          profileLabel="Profil" logoutLabel="Abmelden" [homeLink]="homeLink" [userMenuItems]="userMenuItems"
+          profileLabel="Profil" logoutLabel="Abmelden" [brandLink]="brandLink" [userMenuItems]="userMenuItems"
           (userMenuItemClick)="userMenuItemClick($event)">
           <lc-button slot="middle" variant="outline">Suchen <kbd style="margin-inline-start: 4px; font: inherit; font-size: 12px; font-weight: 400; color: var(--lc-ink-3);">⌘K</kbd></lc-button>
         </lc-header>
-        <lc-header ${SAMPLE_MARK} title="Produkt" titleTag="span" [sticky]="false" [homeLink]="false" logoAlt="Produkt" [showUserMenu]="false" />
+        <lc-header ${SAMPLE_MARK} title="Produkt" titleTag="span" [sticky]="false" [brandLink]="false" logoAlt="Produkt" [showUserMenu]="false" />
       </div>`,
   }),
   play: async ({ canvasElement }) => {
@@ -1369,15 +1369,15 @@ export const DecorativeLogoDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53: the brand is not a link (`homeLink=false`) and the title „Farnholm Projektraum“ is shown. Without `logoDecorative` the logo\'s `alt` falls back to the title, so a screen reader reads „Farnholm Projektraum“ twice (first header). With `[logoDecorative]="true"` the logo gets `alt=""` and the name is read once, from the title (second header). Without a title the input is ignored and the logo keeps its name (`logoAlt`, else „Logo“). No pixel change.',
+          'Since 3.53: the brand is not a link (`brandLink=false`) and the title „Farnholm Projektraum“ is shown. Without `logoDecorative` the logo\'s `alt` falls back to the title, so a screen reader reads „Farnholm Projektraum“ twice (first header). With `[logoDecorative]="true"` the logo gets `alt=""` and the name is read once, from the title (second header). Without a title the input is ignored and the logo keeps its name (`logoAlt`, else „Logo“). No pixel change.',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="display: grid; gap: 24px;">
-        <lc-header ${SAMPLE_MARK} title="Farnholm Projektraum" titleTag="span" [sticky]="false" [homeLink]="false" [showUserMenu]="false" />
-        <lc-header ${SAMPLE_MARK} title="Farnholm Projektraum" titleTag="span" [sticky]="false" [homeLink]="false" [showUserMenu]="false" [logoDecorative]="true" />
+        <lc-header ${SAMPLE_MARK} title="Farnholm Projektraum" titleTag="span" [sticky]="false" [brandLink]="false" [showUserMenu]="false" />
+        <lc-header ${SAMPLE_MARK} title="Farnholm Projektraum" titleTag="span" [sticky]="false" [brandLink]="false" [showUserMenu]="false" [logoDecorative]="true" />
       </div>`,
   }),
 };
@@ -1399,7 +1399,7 @@ export const CustomLogoWithSizes: Story = {
     template: `
       <div style="display: grid; gap: 24px;">
         <lc-header size="sm" logo="full" logoSize="xs" ${SAMPLE_LOGO}
-                   logoAlt="Farnholm" homeHref="#" homeAriaLabel="Farnholm – home" [sticky]="false" [showUserMenu]="false">
+                   logoAlt="Farnholm" brandHref="#" brandAriaLabel="Farnholm – home" [sticky]="false" [showUserMenu]="false">
           <a slot="end" lcButton size="lg" href="#early-access">Request early access</a>
         </lc-header>
         <lc-header title="Farnholm" subtitle="Project book" [logoDecorative]="true" ${SAMPLE_MARK}
@@ -1429,13 +1429,13 @@ export const TabOrderOnTwoRows: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; background: var(--lc-sheet);">
         <lc-header ${SAMPLE_LOGO} size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
-                   homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
+                   brandHref="#start" [brandAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
           <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other" [attr.lang]="page.other"
              [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
           <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
         </lc-header>
         <lc-header ${SAMPLE_LOGO} size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
-                   homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
+                   brandHref="#start" [brandAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
           <a slot="middle" lcButton variant="ghost" size="lg" href="#suche">Suche</a>
           <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
         </lc-header>

@@ -107,13 +107,13 @@ export class SortableHeadComponent {
    * draws its own sticky head shadow).
    * @default false
    */
-  readonly busy = input<boolean>(false);
+  readonly loading = input<boolean>(false);
 
   /** The column key and the next direction, on click, Enter or Space. */
   readonly sortChange = output<SortEvent>();
 
   /** Since 3.48: the busy state shows on a sortable head only. */
-  protected readonly isBusy = computed(() => this.sortable() && this.busy());
+  protected readonly isBusy = computed(() => this.sortable() && this.loading());
 
   /** Whether the arrow and the state show. */
   protected readonly sorted = computed(() => this.sortable() && this.sortDirection() !== null);

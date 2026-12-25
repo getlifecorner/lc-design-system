@@ -14,7 +14,7 @@ import { PageHeaderComponent } from '@lifecorner/angular-ui-kit/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-app-shell id="compat-shell-39">
-      <lc-page-header id="compat-secondary" lang="en" [level]="2" size="secondary" title="Back in a few minutes" />
+      <lc-page-header id="compat-secondary" lang="en" [headingLevel]="2" size="secondary" title="Back in a few minutes" />
       <a lcButton id="compat-flush" variant="link" size="lg" [flush]="true" href="/de/code">Code erneut senden</a>
       <img shell-end id="compat-shell-figure" src="/compat-logo/lifecorner-emblem.svg" alt="" width="64" height="64" />
     </lc-app-shell>

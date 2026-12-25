@@ -25,11 +25,11 @@ import { F1_ICON_NAMES, F1_NAV, F1_BOTTOM_NAV } from './f1-page';
   template: `
     <lc-app-shell>
       <lc-header shell-header variant="transparent" title="Produkt" titleTag="span" userMenuTrigger="avatar" userName="Johanna Apfelbaum" />
-      <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
                   ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
       <lc-app-page>
         <lc-alert tone="info" title="Hinweis" [dismissible]="true">Text</lc-alert>
-        <lc-next-step-card cardTitle="Nächster Schritt" message="Weiter" primaryLabel="Los" />
+        <lc-next-step-card title="Nächster Schritt" message="Weiter" primaryLabel="Los" />
         <lc-button variant="primary">Speichern</lc-button>
         @for (name of icons; track name) {
           <lc-icon [name]="name" [ariaLabel]="name" />

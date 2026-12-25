@@ -50,7 +50,7 @@ export interface FileUploadFile {
  */
 export type FileUploadRejectionCode = 'size' | 'type' | 'empty' | 'count';
 
-/** Payload of `lc-file-upload`'s `fileRejected`. */
+/** Payload of `lc-file-upload`'s `fileReject`. */
 export interface FileUploadRejection {
   file: File;
   /**
@@ -78,7 +78,7 @@ export type FileUploadState = 'waiting' | 'uploading' | 'reading' | 'done' | 'fa
 
 /**
  * The state of one selected file (since 3.61, `fileStates`). `file` is the
- * `File` object from `filesSelected` (`FileUploadFile.file`): rows are
+ * `File` object from `filesSelect` (`FileUploadFile.file`): rows are
  * addressed by that object, never by name, so two files with the same name stay
  * apart.
  */
@@ -148,7 +148,7 @@ function matchesToken(file: File, token: string): boolean {
  *   accept=".pdf,.png,.jpg"
  *   [multiple]="true"
  *   [maxSizeBytes]="5242880"
- *   (filesSelected)="onFiles($event)"
+ *   (filesSelect)="onFiles($event)"
  * ></lc-file-upload>
  * ```
  */
@@ -171,18 +171,18 @@ function matchesToken(file: File, token: string): boolean {
  * - Click-to-browse file selection
  * - File type and size validation, the same for picked and dropped files
  *   (since 3.24): type first (`accept`), then size (`maxSizeBytes`); a file
- *   that fails emits one `fileRejected` (`{ file, reason, code }`, `code`
- *   `'type'` or `'size'`), before `filesSelected`. The kit shows no rejection
+ *   that fails emits one `fileReject` (`{ file, reason, code }`, `code`
+ *   `'type'` or `'size'`), before `filesSelect`. The kit shows no rejection
  *   message: show your own, translated from `code`.
  * - Multi-file upload support. With `multiple=false` a new pick or drop
  *   replaces the selection with its first accepted file; if all its files
- *   are rejected, the selection is cleared and `filesSelected` emits `[]`.
+ *   are rejected, the selection is cleared and `filesSelect` emits `[]`.
  * - File list display with removal
  * - Sizes in the page's notation with `locale` (since 3.24, `'de-DE'`: "20,0 MB")
  * - Disabled state support
  * - Since 3.49: `variant="image"`, one image field: the current image
  *   (`imageSrc`) on a chosen ground (`imageBackground`), a choose / replace
- *   button and a remove button (`imageRemoved`); a rejected file is shown in
+ *   button and a remove button (`imageRemove`); a rejected file is shown in
  *   place and announced. The kit never stores or uploads the file.
  * - Since 3.61: per-file states with progress, a count line and an overall bar
  *   (`fileStates`), a retry button on failed rows (`fileRetry`); opt-in
@@ -193,7 +193,7 @@ function matchesToken(file: File, token: string): boolean {
  * - Since 3.63: `variant="picker"` draws no zone, hint, list, count or
  *   rejection list (no role, no tab stop, host `display: contents`): your own
  *   button calls `open()` in its click handler. The checks are the zone's; each
- *   pick stands alone (`filesSelected` carries only that pick's accepted files,
+ *   pick stands alone (`filesSelect` carries only that pick's accepted files,
  *   `maxFiles` counts within the pick). Every rejection carries its localized
  *   `message`.
  *
@@ -219,10 +219,10 @@ export class FileUploadComponent {
   /**
    * Allow multiple files. `false`: one file. A new pick or drop replaces the
    * selection with its first accepted file; if all its files are rejected (size
-   * or type), the selection is cleared and `filesSelected` emits `[]`. `true`:
+   * or type), the selection is cleared and `filesSelect` emits `[]`. `true`:
    * accepted files are added to the selection. Ignored in `variant="image"`
-   * (since 3.49): one file, `filesSelected` emits `[file]`; a rejected file
-   * keeps the image and emits no `filesSelected`.
+   * (since 3.49): one file, `filesSelect` emits `[file]`; a rejected file
+   * keeps the image and emits no `filesSelect`.
    * @default false
    */
   multiple = input<boolean>(false);
@@ -232,7 +232,7 @@ export class FileUploadComponent {
    * its list: a preview tile with the current image (`imageSrc`), a choose
    * button („Replace image“ once there is an image) and a remove button (only
    * with an image). A dropped or picked file is checked as in the drop zone and
-   * emitted with `filesSelected` (`[file]`); the app shows it by setting
+   * emitted with `filesSelect` (`[file]`); the app shows it by setting
    * `imageSrc`. A rejected file is shown under the field and announced
    * (`typeRejectedLabel`, `sizeRejectedLabel`).
    *
@@ -242,7 +242,7 @@ export class FileUploadComponent {
    * `open()` in its click handler, so the browser's user activation holds.
    * `accept`, `maxSizeBytes`, `maxFiles` (with `multiple`) and
    * `rejectEmptyFiles` check as in the zone, in the same order. Each pick
-   * stands alone: `filesSelected` carries only that pick's accepted files (also
+   * stands alone: `filesSelect` carries only that pick's accepted files (also
    * `[]` when all were rejected) and `maxFiles` counts within the pick. `hint`,
    * `fileStates`, `showRejections` and the list labels are not used; a
    * rejection's `message` gives its localized sentence.
@@ -253,8 +253,8 @@ export class FileUploadComponent {
   /**
    * The current image in `variant="image"` (since 3.49): a URL, an object URL
    * or a data URI. Empty: no image (the empty tile and „Choose image“). The kit
-   * never stores or uploads; set it from `filesSelected` (e.g. an object URL)
-   * and clear it on `imageRemoved`.
+   * never stores or uploads; set it from `filesSelect` (e.g. an object URL)
+   * and clear it on `imageRemove`.
    * @default ''
    */
   readonly imageSrc = input<string>('');
@@ -369,7 +369,7 @@ export class FileUploadComponent {
 
   /**
    * Per-file state and progress (since 3.61), addressed by the `File` object
-   * from `filesSelected`. Each row then names its state in words
+   * from `filesSelect`. Each row then names its state in words
    * (`stateLabels`), shows a bar while `progress` is set and the file is
    * uploading or reading, and a retry button when it failed; a count line
    * (`fileCountLabel`, `failedCountLabel`) and an overall bar stand above the
@@ -412,7 +412,7 @@ export class FileUploadComponent {
    * Shows a message per rejected file under the drop zone (since 3.61): the
    * file name and its reason (`rejectionLabels`), announced politely and
    * replaced on the next selection. Off: nothing shown, as before (show your
-   * own from `fileRejected`).
+   * own from `fileReject`).
    * @default false
    */
   readonly showRejections = input<boolean>(false);
@@ -463,23 +463,23 @@ export class FileUploadComponent {
   /**
    * Emitted with selected files after validation.
    */
-  readonly filesSelected = output<FileUploadFile[]>();
+  readonly filesSelect = output<FileUploadFile[]>();
 
   /**
-   * Emitted once per rejected file, before `filesSelected`. `code`, in the
+   * Emitted once per rejected file, before `filesSelect`. `code`, in the
    * order of the checks: `'type'` (matches no `accept` token), `'empty'` (0
    * bytes, with `rejectEmptyFiles`, since 3.61), `'size'` (over `maxSizeBytes`)
    * or `'count'` (beyond `maxFiles`, since 3.61). `reason` is a fixed English
    * text; `message` (since 3.63) is the localized sentence from
    * `rejectionLabels`, or use `showRejections`.
    */
-  readonly fileRejected = output<FileUploadRejection>();
+  readonly fileReject = output<FileUploadRejection>();
 
   /**
    * The remove button of `variant="image"` was pressed (since 3.49): the app
    * clears `imageSrc`. The focus moves to the choose button.
    */
-  readonly imageRemoved = output<void>();
+  readonly imageRemove = output<void>();
 
   /** The retry button of a failed row was pressed (since 3.61): upload that file again. */
   readonly fileRetry = output<FileUploadFile>();
@@ -771,7 +771,7 @@ export class FileUploadComponent {
   /** Removes one row; by its object (since 3.61), so equal names stay apart. */
   protected removeFile(file: FileUploadFile): void {
     this.selectedFiles.update((files) => files.filter((f) => f !== file));
-    this.filesSelected.emit(this.selectedFiles());
+    this.filesSelect.emit(this.selectedFiles());
   }
 
   /** Since 3.61: retry on a failed row. */
@@ -787,7 +787,7 @@ export class FileUploadComponent {
   protected removeImage(): void {
     this.showImageError(null);
     (this.chooseRef()?.nativeElement as HTMLElement | undefined)?.querySelector('button')?.focus();
-    this.imageRemoved.emit();
+    this.imageRemove.emit();
   }
 
   /**
@@ -809,12 +809,12 @@ export class FileUploadComponent {
   private processImage(file: File): void {
     const rejection = this.rejectionOf(file);
     if (rejection) {
-      this.fileRejected.emit(rejection);
+      this.fileReject.emit(rejection);
       this.showImageError(rejection.code);
       return;
     }
     this.showImageError(null);
-    this.filesSelected.emit([{ file, name: file.name, size: file.size, type: file.type }]);
+    this.filesSelect.emit([{ file, name: file.name, size: file.size, type: file.type }]);
   }
 
   protected formatSize(bytes: number): string {
@@ -860,7 +860,7 @@ export class FileUploadComponent {
       let rejection = this.rejectionOf(file);
       if (!rejection && limit > 0 && count >= limit) rejection = this.rejection(file, 'Too many files', 'count');
       if (rejection) {
-        this.fileRejected.emit(rejection);
+        this.fileReject.emit(rejection);
         rejected.push(this.rejectionText(rejection));
         continue;
       }
@@ -874,7 +874,7 @@ export class FileUploadComponent {
     }
 
     if (picker) {
-      this.filesSelected.emit(this.multiple() ? accepted : accepted.slice(0, 1));
+      this.filesSelect.emit(this.multiple() ? accepted : accepted.slice(0, 1));
       return;
     }
 
@@ -887,6 +887,6 @@ export class FileUploadComponent {
       this.selectedFiles.set(accepted.slice(0, 1));
     }
 
-    this.filesSelected.emit(this.selectedFiles());
+    this.filesSelect.emit(this.selectedFiles());
   }
 }

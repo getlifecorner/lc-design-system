@@ -70,7 +70,7 @@ describe('SidenavComponent', () => {
 
   describe('Basic Structure', () => {
     it('should render aside element when open', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const aside = fixture.debugElement.query(By.css('aside'));
@@ -78,7 +78,7 @@ describe('SidenavComponent', () => {
     });
 
     it('should not render when closed', () => {
-      fixture.componentRef.setInput('isOpen', false);
+      fixture.componentRef.setInput('open', false);
       fixture.detectChanges();
 
       const aside = fixture.debugElement.query(By.css('aside'));
@@ -86,7 +86,7 @@ describe('SidenavComponent', () => {
     });
 
     it('should render overlay when open', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const overlay = fixture.debugElement.query(By.css('.lc-sidenav__overlay'));
@@ -94,7 +94,7 @@ describe('SidenavComponent', () => {
     });
 
     it('should have lc-sidenav CSS class', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const sidenav = fixture.debugElement.query(By.css('.lc-sidenav'));
@@ -104,7 +104,7 @@ describe('SidenavComponent', () => {
 
   describe('Position Variants', () => {
     it('should apply left position class', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('position', 'left');
       fixture.detectChanges();
 
@@ -113,7 +113,7 @@ describe('SidenavComponent', () => {
     });
 
     it('should apply right position class', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('position', 'right');
       fixture.detectChanges();
 
@@ -125,7 +125,7 @@ describe('SidenavComponent', () => {
   describe('Open/Close State', () => {
     it('should emit close event when overlay is clicked', () => {
       const closeSpy = jest.spyOn(component.closed, 'emit');
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const overlay = fixture.debugElement.query(By.css('.lc-sidenav__overlay'));
@@ -136,7 +136,7 @@ describe('SidenavComponent', () => {
 
     it('should emit close event when close button is clicked', () => {
       const closeSpy = jest.spyOn(component.closed, 'emit');
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const closeButton = fixture.debugElement.query(By.css('.lc-sidenav__close'));
@@ -147,7 +147,7 @@ describe('SidenavComponent', () => {
 
     it('should call handleClose method when overlay clicked', () => {
       const handleCloseSpy = jest.spyOn(component, 'handleClose');
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const overlay = fixture.debugElement.query(By.css('.lc-sidenav__overlay'));
@@ -159,14 +159,14 @@ describe('SidenavComponent', () => {
 
   describe('Width Configuration', () => {
     it('should use default width when not specified', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       expect(component.width()).toBe('320px');
     });
 
     it('should use custom width when specified', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('width', '400px');
       fixture.detectChanges();
 
@@ -177,7 +177,7 @@ describe('SidenavComponent', () => {
 
   describe('Accessibility', () => {
     beforeEach(() => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
     });
 
@@ -237,7 +237,7 @@ describe('SidenavComponent', () => {
   describe('Keyboard Navigation', () => {
     it('should close on Escape key', () => {
       const closeSpy = jest.spyOn(component.closed, 'emit');
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const event = new KeyboardEvent('keydown', { key: 'Escape' });
@@ -248,7 +248,7 @@ describe('SidenavComponent', () => {
 
     it('should not close on other keys', () => {
       const closeSpy = jest.spyOn(component.closed, 'emit');
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const event = new KeyboardEvent('keydown', { key: 'Enter' });
@@ -259,7 +259,7 @@ describe('SidenavComponent', () => {
 
     it('should not close a docked sidenav on Escape', () => {
       const closeSpy = jest.spyOn(component.closed, 'emit');
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('mode', 'docked');
       fixture.detectChanges();
 
@@ -270,7 +270,7 @@ describe('SidenavComponent', () => {
 
     it('should close a docked sidenav that became a drawer on mobile (effective mode)', () => {
       const closeSpy = jest.spyOn(component.closed, 'emit');
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('mode', 'docked');
       fixture.detectChanges();
 
@@ -300,7 +300,7 @@ describe('SidenavComponent', () => {
 
     it('moves focus to the close button when the drawer opens and traps it', () => {
       expect(document.activeElement).toBe(opener);
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const aside: HTMLElement = fixture.nativeElement.querySelector('aside');
@@ -312,18 +312,18 @@ describe('SidenavComponent', () => {
     });
 
     it('restores focus to the opener when the drawer closes', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
       expect(document.activeElement).not.toBe(opener);
 
-      fixture.componentRef.setInput('isOpen', false);
+      fixture.componentRef.setInput('open', false);
       fixture.detectChanges();
       expect(document.activeElement).toBe(opener);
     });
 
     it('does not steal focus in docked mode', () => {
       fixture.componentRef.setInput('mode', 'docked');
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       expect(document.activeElement).toBe(opener);
@@ -332,7 +332,7 @@ describe('SidenavComponent', () => {
 
   describe('Content Projection', () => {
     it('should project content into sidenav drawer', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const content = fixture.debugElement.query(By.css('.lc-sidenav__content'));
@@ -341,9 +341,9 @@ describe('SidenavComponent', () => {
   });
 
   describe('Input Bindings', () => {
-    it('should update isOpen via Input', () => {
-      fixture.componentRef.setInput('isOpen', true);
-      expect(component.isOpen()).toBe(true);
+    it('should update open via Input', () => {
+      fixture.componentRef.setInput('open', true);
+      expect(component.open()).toBe(true);
     });
 
     it('should update position via Input', () => {
@@ -361,25 +361,25 @@ describe('SidenavComponent', () => {
       expect(component.ariaLabel()).toBe('Menu navigation');
     });
 
-    it('should update hasOverlay via Input', () => {
-      fixture.componentRef.setInput('hasOverlay', false);
-      expect(component.hasOverlay()).toBe(false);
+    it('should update hasBackdrop via Input', () => {
+      fixture.componentRef.setInput('hasBackdrop', false);
+      expect(component.hasBackdrop()).toBe(false);
     });
   });
 
   describe('Overlay Behavior', () => {
-    it('should render overlay when hasOverlay is true', () => {
-      fixture.componentRef.setInput('isOpen', true);
-      fixture.componentRef.setInput('hasOverlay', true);
+    it('should render overlay when hasBackdrop is true', () => {
+      fixture.componentRef.setInput('open', true);
+      fixture.componentRef.setInput('hasBackdrop', true);
       fixture.detectChanges();
 
       const overlay = fixture.debugElement.query(By.css('.lc-sidenav__overlay'));
       expect(overlay).toBeTruthy();
     });
 
-    it('should not render overlay when hasOverlay is false', () => {
-      fixture.componentRef.setInput('isOpen', true);
-      fixture.componentRef.setInput('hasOverlay', false);
+    it('should not render overlay when hasBackdrop is false', () => {
+      fixture.componentRef.setInput('open', true);
+      fixture.componentRef.setInput('hasBackdrop', false);
       fixture.detectChanges();
 
       const overlay = fixture.debugElement.query(By.css('.lc-sidenav__overlay'));
@@ -436,11 +436,11 @@ describe('SidenavComponent', () => {
 
   describe('Edge Cases', () => {
     it('should handle rapid open/close toggles', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
-      fixture.componentRef.setInput('isOpen', false);
+      fixture.componentRef.setInput('open', false);
       fixture.detectChanges();
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
 
       const aside = fixture.debugElement.query(By.css('aside'));
@@ -449,7 +449,7 @@ describe('SidenavComponent', () => {
 
     it('should handle close event when already closed', () => {
       const closeSpy = jest.spyOn(component.closed, 'emit');
-      fixture.componentRef.setInput('isOpen', false);
+      fixture.componentRef.setInput('open', false);
       component.handleClose();
 
       expect(closeSpy).toHaveBeenCalled();
@@ -481,7 +481,7 @@ describe('SidenavComponent', () => {
     });
 
     it('should render navigation items when provided', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('items', mockNavItems);
       fixture.detectChanges();
 
@@ -490,7 +490,7 @@ describe('SidenavComponent', () => {
     });
 
     it('should display item labels', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('items', mockNavItems);
       fixture.detectChanges();
 
@@ -500,7 +500,7 @@ describe('SidenavComponent', () => {
     });
 
     it('should render item icons', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('items', mockNavItems);
       fixture.detectChanges();
 
@@ -509,7 +509,7 @@ describe('SidenavComponent', () => {
     });
 
     it('should identify active route via isItemActive', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('items', mockNavItems);
       fixture.componentRef.setInput('activeRoute', '/');
       fixture.detectChanges();
@@ -519,7 +519,7 @@ describe('SidenavComponent', () => {
     });
 
     it('should update active state when activeRoute changes', () => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('items', mockNavItems);
       fixture.componentRef.setInput('activeRoute', '/');
       fixture.detectChanges();
@@ -534,8 +534,8 @@ describe('SidenavComponent', () => {
     });
 
     it('should emit item click events', () => {
-      const clickSpy = jest.spyOn(component.itemClicked, 'emit');
-      fixture.componentRef.setInput('isOpen', true);
+      const clickSpy = jest.spyOn(component.itemClick, 'emit');
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('items', mockNavItems);
       fixture.detectChanges();
 
@@ -550,7 +550,7 @@ describe('SidenavComponent', () => {
         { ...mockNavItems[1], displayOrder: 1 },
         { ...mockNavItems[0], displayOrder: 2 },
       ];
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('items', unsortedItems);
       fixture.detectChanges();
 
@@ -596,7 +596,7 @@ describe('SidenavComponent', () => {
     }
 
     beforeEach(() => {
-      fixture.componentRef.setInput('isOpen', true);
+      fixture.componentRef.setInput('open', true);
       fixture.componentRef.setInput('items', [group, section]);
     });
 

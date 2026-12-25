@@ -34,7 +34,7 @@ type Transform = 'none' | 'uppercase' | 'lowercase' | 'capitalize';
       [color]="color()"
       [weight]="weight()"
       [transform]="transform()"
-      [noWrap]="noWrap()"
+      [truncate]="truncate()"
       [lineClamp]="lineClamp()"
       [gutterBottom]="gutterBottom()"
     >
@@ -48,7 +48,7 @@ class TestWrapperComponent {
   readonly color = signal<Color>('primary');
   readonly weight = signal<Weight>(undefined);
   readonly transform = signal<Transform>('none');
-  readonly noWrap = signal(false);
+  readonly truncate = signal(false);
   readonly lineClamp = signal<number | undefined>(undefined);
   readonly gutterBottom = signal(false);
   readonly content = signal('Test content');
@@ -187,14 +187,14 @@ describe('TypographyComponent', () => {
 
   describe('Text Wrapping', () => {
     it('should wrap text by default', () => {
-      component.noWrap.set(false);
+      component.truncate.set(false);
       fixture.detectChanges();
       const element = getTypographyElement();
       expect(element.classList.contains('lc-typography--nowrap')).toBe(false);
     });
 
-    it('should not wrap text when noWrap is true', () => {
-      component.noWrap.set(true);
+    it('should not wrap text when truncate is true', () => {
+      component.truncate.set(true);
       fixture.detectChanges();
       const element = getTypographyElement();
       expect(element.classList.contains('lc-typography--nowrap')).toBe(true);
@@ -262,7 +262,7 @@ describe('TypographyComponent', () => {
       component.color.set('error');
       component.weight.set('bold');
       component.transform.set('uppercase');
-      component.noWrap.set(true);
+      component.truncate.set(true);
       component.lineClamp.set(2);
       component.gutterBottom.set(true);
       fixture.detectChanges();

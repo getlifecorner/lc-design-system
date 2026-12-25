@@ -42,7 +42,7 @@ describe('lc-sidenav — rail tip in the top layer (3.53, request 074)', () => {
   function render(collapsed = true): void {
     TestBed.configureTestingModule({ imports: [SidenavComponent], providers: [provideRouter([]), provideHttpClient(withXhr())] });
     fixture = TestBed.createComponent(SidenavComponent);
-    const inputs = { mode: 'docked', isOpen: true, width: '240px', items, collapsed, brandName: 'Farnholm', brandToggle: true };
+    const inputs = { mode: 'docked', open: true, width: '240px', items, collapsed, brandName: 'Farnholm', brandToggle: true };
     for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
     document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();

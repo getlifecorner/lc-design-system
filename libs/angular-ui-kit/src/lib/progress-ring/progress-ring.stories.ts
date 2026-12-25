@@ -27,7 +27,7 @@ Progress ring component for circular progress indication.
 - Circular SVG progress arc (0–100%)
 - Tones: primary, neutral, success, warning, danger, info
 - Size presets (xs, sm, md, lg)
-- Optional percentage value display (\`showValue\` / \`showLabel\`)
+- Optional percentage value display (\`showValue\`)
 - Animated stroke transitions
 - Accessible \`progressbar\` role with \`aria-valuenow\` and \`ariaLabel\`
 `,

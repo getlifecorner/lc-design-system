@@ -136,7 +136,7 @@ describe('touch targets below 1024 px: behaviour', () => {
 
     it('every next-step-card action carries the hit area', () => {
       const fixture = TestBed.createComponent(NextStepCardComponent);
-      fixture.componentRef.setInput('cardTitle', 'Next step');
+      fixture.componentRef.setInput('title', 'Next step');
       fixture.componentRef.setInput('primaryLabel', 'Open task');
       fixture.componentRef.setInput('secondaryLabel', 'Later');
       fixture.detectChanges();
@@ -156,7 +156,7 @@ describe('touch targets below 1024 px: behaviour', () => {
 
     it('the choice-prompt submit carries the hit area', () => {
       const fixture = TestBed.createComponent(ChoicePromptComponent);
-      fixture.componentRef.setInput('options', [{ id: 'a', label: 'Yes' }]);
+      fixture.componentRef.setInput('options', [{ value: 'a', label: 'Yes' }]);
       fixture.componentRef.setInput('allowCustom', true);
       fixture.detectChanges();
       (fixture.nativeElement.querySelector('.lc-choice-prompt__custom-toggle') as HTMLButtonElement).click();

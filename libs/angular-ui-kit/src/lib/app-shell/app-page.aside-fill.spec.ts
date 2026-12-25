@@ -13,7 +13,7 @@ import { AppPageComponent } from './app-page.component';
   imports: [AppPageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-app-page [asideLabelledby]="labelledby()" [reserveAside]="true" [asideFill]="fill()">
+    <lc-app-page [asideLabelledBy]="labelledby()" [reserveAside]="true" [asideFill]="fill()">
       <h1>Fragen</h1>
       <h2 page-aside id="agent">Agent</h2>
       <div page-aside class="t-chat">Chat</div>

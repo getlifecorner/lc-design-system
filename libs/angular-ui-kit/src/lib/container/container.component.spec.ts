@@ -10,14 +10,14 @@ import { ContainerComponent, ContainerSize } from './container.component';
   imports: [ContainerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-container [size]="size()" [noPadding]="noPadding()" [paddingY]="paddingY()">
+    <lc-container [size]="size()" [noPaddingX]="noPaddingX()" [paddingY]="paddingY()">
       <div>Container Content</div>
     </lc-container>
   `,
 })
 class TestHostComponent {
   readonly size = signal<ContainerSize>('lg');
-  readonly noPadding = signal(false);
+  readonly noPaddingX = signal(false);
   readonly paddingY = signal(false);
 }
 
@@ -96,8 +96,8 @@ describe('ContainerComponent', () => {
       expect(containerElement.classList).not.toContain('container--padding-y');
     });
 
-    it('should mark the host when noPadding is true', () => {
-      hostFixture.componentInstance.noPadding.set(true);
+    it('should mark the host when noPaddingX is true', () => {
+      hostFixture.componentInstance.noPaddingX.set(true);
       hostFixture.detectChanges();
       expect(containerElement.classList).toContain('container--no-padding');
     });
@@ -108,8 +108,8 @@ describe('ContainerComponent', () => {
       expect(containerElement.classList).toContain('container--padding-y');
     });
 
-    it('should not add vertical padding when noPadding is true even with paddingY', () => {
-      hostFixture.componentInstance.noPadding.set(true);
+    it('should not add vertical padding when noPaddingX is true even with paddingY', () => {
+      hostFixture.componentInstance.noPaddingX.set(true);
       hostFixture.componentInstance.paddingY.set(true);
       hostFixture.detectChanges();
       expect(containerElement.classList).toContain('container--no-padding');
@@ -196,7 +196,7 @@ describe('ContainerComponent', () => {
     it('should combine size and padding classes correctly', () => {
       hostFixture = TestBed.createComponent(TestHostComponent);
       hostFixture.componentInstance.size.set('xl');
-      hostFixture.componentInstance.noPadding.set(false);
+      hostFixture.componentInstance.noPaddingX.set(false);
       hostFixture.componentInstance.paddingY.set(true);
       hostFixture.detectChanges();
 

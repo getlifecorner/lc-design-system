@@ -51,7 +51,7 @@ const ITEMS: NavigationItem[] = [
   imports: [SidenavComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-sidenav [isOpen]="true" mode="docked" [mobileBreakpoint]="0" [items]="items" [expandedGroups]="['wf']"
+    <lc-sidenav [open]="true" mode="docked" [mobileBreakpoint]="0" [items]="items" [expandedGroups]="['wf']"
                 ariaLabel="Navigation" [expandedActionId]="open()" (itemActionClick)="events.push($event)" />
   `,
 })

@@ -34,7 +34,7 @@ import { SkeletonComponent } from '@lifecorner/angular-ui-kit/skeleton';
     <lc-page-header size="display" overline="Donnerstag, 15. Oktober" title="Guten Abend, Johanna" />
     <lc-container>
       <lc-alert tone="info" title="Hinweis" id="tt-alert">Die Verbindung zu deiner Bank läuft am 30. Oktober ab.</lc-alert>
-      <lc-next-step-card variant="soft" tone="primary" cardTitle="Lena möchte beitreten" message="per E-Mail"
+      <lc-next-step-card variant="soft" tone="primary" title="Lena möchte beitreten" message="per E-Mail"
                          primaryLabel="Ansehen" />
       <lc-card title="Haushalt" subtitle="2 Mitglieder">
         <lc-avatar-group [avatars]="[{ name: 'Johanna Apfelbaum' }, { name: 'Tom Ek' }]" />
@@ -58,7 +58,7 @@ import { SkeletonComponent } from '@lifecorner/angular-ui-kit/skeleton';
     <lc-modal title="Mitglied einladen" [open]="modalOpen()" (openChange)="modalOpen.set($event)">
       <p>Die Einladung gilt sieben Tage.</p>
     </lc-modal>
-    <lc-sidenav id="tt-drawer" mode="drawer" [isOpen]="drawerOpen()" [mobileBreakpoint]="0" ariaLabel="Navigation (Schublade)"
+    <lc-sidenav id="tt-drawer" mode="drawer" [open]="drawerOpen()" [mobileBreakpoint]="0" ariaLabel="Navigation (Schublade)"
                 closeAriaLabel="Navigation schließen" [items]="drawerItems" activeRoute="/tt" (closed)="drawerOpen.set(false)" />
   `,
 })

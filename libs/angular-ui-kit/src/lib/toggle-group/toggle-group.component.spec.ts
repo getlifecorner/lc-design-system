@@ -9,7 +9,7 @@ import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
   template: `
     <lc-toggle-group
       [options]="options()"
-      [(selected)]="selected"
+      [(value)]="selected"
       [ariaLabel]="ariaLabel()"
       [ariaLabelledBy]="ariaLabelledBy()"
       [fullWidth]="fullWidth()"

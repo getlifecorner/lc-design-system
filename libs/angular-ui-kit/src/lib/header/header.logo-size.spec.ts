@@ -191,8 +191,8 @@ describe('lc-header logo sizes (3.57)', () => {
         logoSrcWidth: '400',
         logoSrcHeight: '80',
         logoAlt: 'Acme',
-        homeHref: '#',
-        homeAriaLabel: 'Acme – Home',
+        brandHref: '#',
+        brandAriaLabel: 'Acme – Home',
       });
       expect(images(el).map((img) => img.getAttribute('alt'))).toEqual(['Acme', 'Acme']);
       expect(el.querySelector('a.lc-header__logo')?.getAttribute('aria-label')).toBe('Acme – Home');

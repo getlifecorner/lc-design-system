@@ -18,7 +18,7 @@ import { audit, computedName, violations } from '../../testing/axe-jsdom';
         [clickable]="clickable()"
         [multiColumn]="columns()"
         [headingLevel]="level()"
-        busyLabel="Wird geladen"
+        loadingLabel="Wird geladen"
         (itemClick)="clicks.push($event.label)"
         (linkClick)="onLink($event)"
         (actionClick)="actions.push($event.label)"
@@ -68,7 +68,7 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
 
   it('the new inputs default as documented', () => {
     const plain = TestBed.createComponent(ListComponent);
-    expect([plain.componentInstance.busyLabel(), plain.componentInstance.headingLevel(), plain.componentInstance.multiColumn()]).toEqual([
+    expect([plain.componentInstance.loadingLabel(), plain.componentInstance.headingLevel(), plain.componentInstance.multiColumn()]).toEqual([
       'Loading',
       3,
       false,
@@ -78,7 +78,7 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
 
   describe('busy', () => {
     it('clickable rows: spinner in the icon box, aria-busy and aria-disabled, focusable, no itemClick; the name ends with the busy text', () => {
-      set([{ label: 'Berichte', icon: 'file', busy: true }, { label: 'Offen', avatar: 'JA', busy: true }, { label: 'Leer', busy: true }], true);
+      set([{ label: 'Berichte', icon: 'file', loading: true }, { label: 'Offen', avatar: 'JA', loading: true }, { label: 'Leer', loading: true }], true);
       const rows = [...el().querySelectorAll<HTMLElement>('[role="button"]')];
       expect(rows.map((r) => [r.getAttribute('aria-busy'), r.getAttribute('aria-disabled'), r.getAttribute('tabindex')])).toEqual([
         ['true', 'true', '0'],
@@ -102,8 +102,8 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
     it('a row with an ariaLabel gets ", Wird geladen" appended; a split row too, and its action shows loading', () => {
       set(
         [
-          { label: 'Lücken', badge: '3 offen', ariaLabel: 'Lücken 3 offen', busy: true },
-          { label: 'Gerät', subtitle: 'Safari', action: 'Entfernen', busy: true },
+          { label: 'Lücken', badge: '3 offen', ariaLabel: 'Lücken 3 offen', loading: true },
+          { label: 'Gerät', subtitle: 'Safari', action: 'Entfernen', loading: true },
         ],
         true,
       );
@@ -118,7 +118,7 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
     });
 
     it('a busy link row neither navigates nor emits linkClick', () => {
-      set([{ label: 'Zu Lücken', href: '/luecken', busy: true }]);
+      set([{ label: 'Zu Lücken', href: '/luecken', loading: true }]);
       const a = el().querySelector('a.lc-list__item') as HTMLAnchorElement;
       expect(a.getAttribute('aria-busy')).toBe('true');
       expect(a.getAttribute('aria-disabled')).toBe('true');
@@ -213,7 +213,7 @@ describe('lc-list row states, headings, indent, columns (3.44)', () => {
     set(
       [
         { label: 'Arbeit', heading: true },
-        { label: 'Berichte', icon: 'file', busy: true },
+        { label: 'Berichte', icon: 'file', loading: true },
         { label: 'Incidents', badge: '12', tooltip: 'Zuletzt geladen heute' },
         { label: 'Planwerte', disabled: true, disabledReason: 'Erst ab 1. Dezember', indent: 1 },
       ],

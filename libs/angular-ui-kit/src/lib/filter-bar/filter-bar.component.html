@@ -33,7 +33,7 @@
             [options]="filter.options ?? noOptions"
             [ariaLabelledBy]="filter.label ? labelId(filter.key) : undefined"
             [ariaLabel]="filter.label ? undefined : filter.key"
-            [selected]="getValue(filter.key)"
+            [value]="getValue(filter.key)"
             (selectionChange)="onFilterChange(filter.key, $event)"
           />
         }
@@ -41,7 +41,7 @@
         @case ('search') {
           <lc-search-input
             class="lc-filter-bar__search"
-            [inputId]="fieldId(filter.key)"
+            [controlId]="fieldId(filter.key)"
             [ariaLabelledBy]="filter.label ? labelId(filter.key) : undefined"
             [ariaLabel]="filter.label ? undefined : filter.placeholder || filter.key"
             [placeholder]="filter.placeholder ?? searchPlaceholder()"

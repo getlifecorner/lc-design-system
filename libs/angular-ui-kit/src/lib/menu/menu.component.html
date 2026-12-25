@@ -12,7 +12,7 @@
     <ng-template
       cdkConnectedOverlay
       [cdkConnectedOverlayOrigin]="origin"
-      [cdkConnectedOverlayOpen]="isOpen()"
+      [cdkConnectedOverlayOpen]="open()"
       [cdkConnectedOverlayPositions]="overlayPositions()"
       [cdkConnectedOverlayPush]="true"
       [cdkConnectedOverlayViewportMargin]="8"
@@ -22,7 +22,7 @@
     >
       <ng-container [ngTemplateOutlet]="panel" />
     </ng-template>
-  } @else if (isOpen() || inline()) {
+  } @else if (open() || inline()) {
     <ng-container [ngTemplateOutlet]="panel" />
   }
 
@@ -178,7 +178,7 @@
   </ng-template>
 
   <!-- One item: a link, a checkbox / radio (since 3.45) or a button. Since 3.50: `current`,
-       `busy`, `badgeTone` and `attrs` (new bindings after the old ones). -->
+       `loading`, `badgeTone` and `attrs` (new bindings after the old ones). -->
   <ng-template #menuItem let-item>
     @if (item.href) {
       <!-- Link item -->
@@ -188,7 +188,7 @@
         [target]="item.target || '_self'"
         [attr.rel]="item.target === '_blank' ? 'noopener noreferrer' : null"
         [attr.tabindex]="tabindexFor(indexOf(item), item)"
-        [attr.aria-disabled]="item.disabled || item.busy ? 'true' : null"
+        [attr.aria-disabled]="item.disabled || item.loading ? 'true' : null"
         class="lc-menu__item"
         [class.lc-menu__item--danger]="item.tone === 'danger'"
         [class.lc-menu__item--disabled]="item.disabled && !hasReason(item)"
@@ -197,9 +197,9 @@
         [lcTooltip]="tooltipOf(item)"
         (click)="onItemClick(item, $event)"
         [class.lc-menu__item--current]="item.current"
-        [class.lc-menu__item--busy]="item.busy"
+        [class.lc-menu__item--busy]="item.loading"
         [attr.aria-current]="item.current ? 'true' : null"
-        [attr.aria-busy]="item.busy ? 'true' : null"
+        [attr.aria-busy]="item.loading ? 'true' : null"
         [lcMenuItemAttrs]="item.attrs"
       >
         <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item }" />
@@ -215,15 +215,15 @@
         [class.lc-menu__item--disabled]="item.disabled && !hasReason(item)"
         [attr.tabindex]="tabindexFor(indexOf(item), item)"
         [disabled]="nativeDisabled(item)"
-        [attr.aria-disabled]="hasReason(item) || item.busy ? 'true' : null"
+        [attr.aria-disabled]="hasReason(item) || item.loading ? 'true' : null"
         [class.lc-menu__item--reason]="hasReason(item)"
         [class.lc-menu__item--emphasis]="item.emphasis"
         [lcTooltip]="tooltipOf(item)"
         (click)="onToggleClick(item, $event)"
         [class.lc-menu__item--current]="item.current"
-        [class.lc-menu__item--busy]="item.busy"
+        [class.lc-menu__item--busy]="item.loading"
         [attr.aria-current]="item.current ? 'true' : null"
-        [attr.aria-busy]="item.busy ? 'true' : null"
+        [attr.aria-busy]="item.loading ? 'true' : null"
         [lcMenuItemAttrs]="item.attrs"
       >
         <span class="lc-menu__item-indicator" aria-hidden="true">
@@ -247,15 +247,15 @@
         [class.lc-menu__item--disabled]="item.disabled && !hasReason(item)"
         [attr.tabindex]="tabindexFor(indexOf(item), item)"
         [disabled]="nativeDisabled(item)"
-        [attr.aria-disabled]="hasReason(item) || item.busy ? 'true' : null"
+        [attr.aria-disabled]="hasReason(item) || item.loading ? 'true' : null"
         [class.lc-menu__item--reason]="hasReason(item)"
         [class.lc-menu__item--emphasis]="item.emphasis"
         [lcTooltip]="tooltipOf(item)"
         (click)="onItemClick(item, $event)"
         [class.lc-menu__item--current]="item.current"
-        [class.lc-menu__item--busy]="item.busy"
+        [class.lc-menu__item--busy]="item.loading"
         [attr.aria-current]="item.current ? 'true' : null"
-        [attr.aria-busy]="item.busy ? 'true' : null"
+        [attr.aria-busy]="item.loading ? 'true' : null"
         [lcMenuItemAttrs]="item.attrs"
       >
         <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item }" />
@@ -276,11 +276,11 @@
       @if (item.metadata?.subtitle; as subtitle) {
         <span class="lc-menu__item-subtitle">{{ subtitle }}</span>
       }
-      @if (item.busy) {
-        <span class="lc-menu__item-busy-text">{{ ' ' + busyLabel() }}</span>
+      @if (item.loading) {
+        <span class="lc-menu__item-busy-text">{{ ' ' + loadingLabel() }}</span>
       }
     </span>
-    @if (item.busy) {
+    @if (item.loading) {
       <span class="lc-menu__item-spinner" aria-hidden="true"><lc-spinner size="xs" /></span>
     } @else if (item.metadata?.badge; as badge) {
       @if (item.badgeTone) {

@@ -19,7 +19,7 @@ const meta: Meta<RadioComponent> = {
       options: ['xs', 'sm', 'md', 'lg'],
       description: 'Controls radio button and label size',
     },
-    helpText: { description: 'Additional context displayed below the label' },
+    helperText: { description: 'Additional context displayed below the label' },
     error: { description: 'Shows error styling when true' },
     errorMessage: { description: 'Error message displayed below the radio' },
     required: { description: 'Marks the field as required' },
@@ -65,9 +65,9 @@ export const WithHelpText: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <lc-radio name="plan" value="starter" label="Starter" helpText="Free forever, up to 3 projects"></lc-radio>
-        <lc-radio name="plan" value="pro" label="Professional" helpText="$12/month, unlimited projects and team members"></lc-radio>
-        <lc-radio name="plan" value="enterprise" label="Enterprise" helpText="Custom pricing, dedicated support and SLA"></lc-radio>
+        <lc-radio name="plan" value="starter" label="Starter" helperText="Free forever, up to 3 projects"></lc-radio>
+        <lc-radio name="plan" value="pro" label="Professional" helperText="$12/month, unlimited projects and team members"></lc-radio>
+        <lc-radio name="plan" value="enterprise" label="Enterprise" helperText="Custom pricing, dedicated support and SLA"></lc-radio>
       </div>`,
   }),
 };
@@ -127,9 +127,9 @@ export const ShippingMethod: Story = {
         <legend style="font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); margin-bottom: var(--lc-space-2);">Shipping method</legend>
         <lc-card>
           <div style="display: flex; flex-direction: column; gap: var(--lc-space-3);">
-            <lc-radio name="shipping" value="standard" label="Standard shipping" helpText="5–7 business days · Free"></lc-radio>
-            <lc-radio name="shipping" value="express" label="Express shipping" helpText="2–3 business days · 9.99"></lc-radio>
-            <lc-radio name="shipping" value="overnight" label="Overnight shipping" helpText="Next business day · 24.99"></lc-radio>
+            <lc-radio name="shipping" value="standard" label="Standard shipping" helperText="5–7 business days · Free"></lc-radio>
+            <lc-radio name="shipping" value="express" label="Express shipping" helperText="2–3 business days · 9.99"></lc-radio>
+            <lc-radio name="shipping" value="overnight" label="Overnight shipping" helperText="Next business day · 24.99"></lc-radio>
           </div>
         </lc-card>
       </fieldset>`,
@@ -145,10 +145,10 @@ export const PaymentMethod: Story = {
         <legend style="font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); margin-bottom: var(--lc-space-2);">Payment method</legend>
         <lc-card>
           <div style="display: flex; flex-direction: column; gap: var(--lc-space-3);">
-            <lc-radio name="payment" value="card" label="Credit or debit card" helpText="All major card networks" [checked]="true"></lc-radio>
-            <lc-radio name="payment" value="wallet" label="Digital wallet" helpText="Pay with your wallet balance"></lc-radio>
-            <lc-radio name="payment" value="bank" label="Bank transfer" helpText="Direct bank transfer, 1–2 days"></lc-radio>
-            <lc-radio name="payment" value="voucher" label="Voucher" [disabled]="true" helpText="Coming soon"></lc-radio>
+            <lc-radio name="payment" value="card" label="Credit or debit card" helperText="All major card networks" [checked]="true"></lc-radio>
+            <lc-radio name="payment" value="wallet" label="Digital wallet" helperText="Pay with your wallet balance"></lc-radio>
+            <lc-radio name="payment" value="bank" label="Bank transfer" helperText="Direct bank transfer, 1–2 days"></lc-radio>
+            <lc-radio name="payment" value="voucher" label="Voucher" [disabled]="true" helperText="Coming soon"></lc-radio>
           </div>
         </lc-card>
       </fieldset>`,

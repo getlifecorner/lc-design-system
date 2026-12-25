@@ -1194,7 +1194,7 @@ export const FocusRingOnSurfaces: Story = {
             </lc-card>
           </div>
           <div hero-footer>
-            <lc-next-step-card cardTitle="Nächster Schritt" message="Lade den Pflanzplan hoch." primaryLabel="Hochladen" secondaryLabel="Später" />
+            <lc-next-step-card title="Nächster Schritt" message="Lade den Pflanzplan hoch." primaryLabel="Hochladen" secondaryLabel="Später" />
           </div>
         </lc-hero>
       </div>`,
@@ -1253,7 +1253,7 @@ const TEXT_ON_THE_BAND = `
   <p style="margin: 0 0 16px;">Ein Satz mit einem <lc-button variant="link" [inline]="true">eingebetteten Link</lc-button> auf dem Band.</p>
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 16px;">
     <lc-input type="email" label="E-Mail-Adresse" placeholder="name@beispiel.de" [required]="true" helperText="Wir schreiben dir einmal zum Start." />
-    <lc-input label="Vorname" value="Jo" [maxLength]="40" [showCharCount]="true" error="Bitte gib deinen ganzen Vornamen ein." />
+    <lc-input label="Vorname" value="Jo" [maxLength]="40" [showCharacterCount]="true" error="Bitte gib deinen ganzen Vornamen ein." />
   </div>
   <div hero-footer>
     <lc-card title="Auf einer Karte">
@@ -1297,7 +1297,7 @@ const FIELDS_ON_THE_BAND = `
                [options]="[{ value: 'projekte', label: 'Projekte' }, { value: 'rechnungen', label: 'Rechnungen' }, { value: 'sonstiges', label: 'Sonstiges' }]" />
   </div>
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 16px;">
-    <lc-checkbox-group legend="Was interessiert dich?" helpText="Mehrere Antworten sind möglich." [value]="['projekte']">
+    <lc-checkbox-group legend="Was interessiert dich?" helperText="Mehrere Antworten sind möglich." [value]="['projekte']">
       <lc-checkbox value="projekte" label="Projekte" />
       <lc-checkbox value="rechnungen" label="Rechnungen" />
     </lc-checkbox-group>
@@ -1346,7 +1346,7 @@ const CONTROLS_ON_THE_BAND = `
     <div style="display: flex; flex-direction: column; gap: 8px;">
       <lc-switch label="Benachrichtigungen per E-Mail" />
       <lc-switch label="Wochenbericht" [checked]="true" />
-      <lc-switch label="Erinnerungen" helpText="Einen Tag vor jeder Frist." [checked]="true" />
+      <lc-switch label="Erinnerungen" helperText="Einen Tag vor jeder Frist." [checked]="true" />
     </div>
     <lc-datepicker label="Stichtag" placeholder="Datum wählen" helperText="TT.MM.JJJJ" locale="de-DE" />
     <lc-combobox label="Kategorie" placeholder="Kategorie suchen" [required]="true" helperText="Tippe, um zu filtern."

@@ -102,7 +102,7 @@ export class RadarChartComponent {
    * A narrower container makes the web smaller and leaves the text its size.
    * @default 280
    */
-  readonly size = input<number>(280);
+  readonly height = input<number>(280);
   /**
    * Number of rings.
    * @default 4
@@ -142,7 +142,7 @@ export class RadarChartComponent {
    */
   readonly ariaLabel = input<string>('');
 
-  protected readonly center = computed(() => this.size() / 2);
+  protected readonly center = computed(() => this.height() / 2);
 
   /** The names with the direction of their axis and their width; 0 wide when they aren't shown. */
   private readonly axisNames = computed(() => {
@@ -158,7 +158,7 @@ export class RadarChartComponent {
     });
   });
 
-  private readonly fullRadius = computed(() => Math.max(0, this.size() / 2 - MARGIN));
+  private readonly fullRadius = computed(() => Math.max(0, this.height() / 2 - MARGIN));
 
   /** The width that the full web and all names need. It doesn't depend on the measured width. */
   protected readonly wantedWidth = computed(() => {
@@ -167,7 +167,7 @@ export class RadarChartComponent {
       if (!width) return 0;
       return middle ? width / 2 : reach * Math.abs(cos) + width;
     });
-    return 2 * Math.ceil(Math.max(this.size() / 2, ...sides));
+    return 2 * Math.ceil(Math.max(this.height() / 2, ...sides));
   });
 
   private readonly drawnWidth = computed(() => Math.min(this.wantedWidth(), this._svgWidth() || this.wantedWidth()));

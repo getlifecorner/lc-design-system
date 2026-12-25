@@ -98,7 +98,7 @@ selection, create-new entries, grouped options, and keyboard navigation.
     value: {
       control: 'text',
       description:
-        "The `value` of the chosen option, two-way: `[(value)]=\"month\"`; with `multiple` an array of them. Shows that option's label, also when `options` arrive later. A value written by the page or a form is silent; every choice, removal and clear of the user emits `valueChange`, and `optionSelected` brings the option object",
+        "The `value` of the chosen option, two-way: `[(value)]=\"month\"`; with `multiple` an array of them. Shows that option's label, also when `options` arrive later. A value written by the page or a form is silent; every choice, removal and clear of the user emits `valueChange`, and `optionSelect` brings the option object",
       table: { defaultValue: { summary: 'null' } },
     },
     openOnFocus: {

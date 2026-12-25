@@ -13,7 +13,7 @@ const OPTIONS: ComboboxOption[] = [
 @Component({
   imports: [ComboboxComponent, FormField],
   template: `
-    <lc-combobox label="Group" [options]="options()" [formField]="f.group" (optionSelected)="picked.push($event)" />
+    <lc-combobox label="Group" [options]="options()" [formField]="f.group" (optionSelect)="picked.push($event)" />
     <lc-combobox label="Groups" [options]="options()" [multiple]="true" [formField]="f.groups" />
   `,
 })
@@ -54,7 +54,7 @@ async function pick(fixture: ComponentFixture<unknown>, field: HTMLInputElement,
 }
 
 describe('lc-combobox in forms (4.0)', () => {
-  it('has the value of the option as its value, the option object comes from optionSelected', async () => {
+  it('has the value of the option as its value, the option object comes from optionSelect', async () => {
     const { fixture, it: host, field } = await open(SignalHost);
     await pick(fixture, field(), 'Applications');
     expect([host.model().group, host.picked]).toEqual(['app', [OPTIONS[1]]]);

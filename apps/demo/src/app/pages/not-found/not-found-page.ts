@@ -13,8 +13,8 @@ import { LangService } from '../../i18n/lang.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-container size="md">
-      <lc-empty-state size="lg" icon="search" iconTone="primary" [heading]="t().notFound.title" [headingLevel]="1" messageSize="md" [message]="t().notFound.message">
-        <lc-stack direction="horizontal" gap="sm" justify="center" [wrap]="true">
+      <lc-empty-state size="lg" icon="search" iconTone="primary" [title]="t().notFound.title" [headingLevel]="1" messageSize="md" [message]="t().notFound.message">
+        <lc-stack orientation="horizontal" gap="sm" justify="center" [wrap]="true">
           <a lcButton variant="primary" size="md" hitArea="touch" routerLink="/">{{ t().notFound.back }}</a>
           <a lcButton variant="outline" size="md" hitArea="touch" routerLink="/overview">{{ t().header.open }}</a>
         </lc-stack>

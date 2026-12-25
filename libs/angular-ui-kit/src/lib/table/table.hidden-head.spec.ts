@@ -54,8 +54,8 @@ class TableHost {
     <table>
       <thead>
         <tr>
-          <th lcSortableHead="betrag" scope="col" [busy]="busy()" sortDirection="asc" (sortChange)="events.push($event.direction)">Betrag</th>
-          <th lcSortableHead scope="col" [sortable]="false" [busy]="true">Notiz</th>
+          <th lcSortableHead="betrag" scope="col" [loading]="busy()" sortDirection="asc" (sortChange)="events.push($event.direction)">Betrag</th>
+          <th lcSortableHead scope="col" [sortable]="false" [loading]="true">Notiz</th>
         </tr>
       </thead>
       <tbody><tr><td>1</td><td>x</td></tr></tbody>

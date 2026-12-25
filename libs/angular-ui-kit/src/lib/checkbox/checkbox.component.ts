@@ -57,7 +57,7 @@ export class CheckboxComponent implements OnChanges {
    * id of the native input (and prefix of the help and error ids).
    * @default generated (lc-checkbox-<n>)
    */
-  readonly id = input<string>(`lc-checkbox-${nextUniqueId++}`);
+  readonly controlId = input<string>(`lc-checkbox-${nextUniqueId++}`);
 
   /**
    * Visible label text.
@@ -82,7 +82,7 @@ export class CheckboxComponent implements OnChanges {
    * Help text below the checkbox (hidden while `error` is set).
    * @default ''
    */
-  readonly helpText = input<string>('');
+  readonly helperText = input<string>('');
 
   /**
    * Size of the box and label. Inside an `lc-checkbox-group` the group's `size`
@@ -253,12 +253,12 @@ export class CheckboxComponent implements OnChanges {
 
   /** id of the rendered help text (only while it is shown). */
   readonly helpTextId = computed(() =>
-    this.helpText() && !this.hasError() ? `${this.id()}-help` : null,
+    this.helperText() && !this.hasError() ? `${this.controlId()}-help` : null,
   );
 
   /** id of the rendered error message (only while it is shown). */
   readonly errorMessageId = computed(() =>
-    this.shownError() ? `${this.id()}-error` : null,
+    this.shownError() ? `${this.controlId()}-error` : null,
   );
 
   /** aria-describedby: consumer-supplied ids plus the rendered help/error text. */

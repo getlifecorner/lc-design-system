@@ -213,7 +213,7 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
   /**
    * Emitted when Enter key is pressed
    */
-  readonly enterPressed = output<void>();
+  readonly enterPress = output<void>();
 
   // Internal state
   private readonly inputField = viewChild(InputComponent);
@@ -337,6 +337,6 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
    * Handles Enter key press
    */
   protected onEnterPressed(): void {
-    this.enterPressed.emit();
+    this.enterPress.emit();
   }
 }

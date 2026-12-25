@@ -10,7 +10,7 @@
   @if (showHeader()) {
     <div class="lc-chat__header">
       <span class="lc-chat__title">{{ title() }}</span>
-      @if (isStreaming()) {
+      @if (streaming()) {
         <span class="lc-chat__streaming-badge">{{ streamingLabel() }}</span>
       }
     </div>
@@ -124,7 +124,7 @@
         </div>
       }
 
-      @if (isStreaming() && !(formattedMessages().length && formattedMessages()[formattedMessages().length - 1].streaming)) {
+      @if (streaming() && !(formattedMessages().length && formattedMessages()[formattedMessages().length - 1].streaming)) {
         <div class="lc-chat__message lc-chat__message--agent">
           @if (showAvatars()) {
             <div class="lc-chat__marker">

@@ -115,7 +115,7 @@ export class ConfirmDialogComponent {
    * or `sm` (32 px). To touch all are at least 44 px.
    * @default 'md'
    */
-  readonly buttonSize = input<ConfirmDialogButtonSize>('md');
+  readonly actionSize = input<ConfirmDialogButtonSize>('md');
 
   /**
    * Where the dialog sits (passed to `lc-modal`): `center` (since 3.2), `auto`

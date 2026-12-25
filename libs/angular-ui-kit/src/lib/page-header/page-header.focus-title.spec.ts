@@ -16,7 +16,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" id="retry">Erneut versuchen</button>
-    <lc-page-header [title]="title()" [level]="level()" badge="Beta" subtitle="Monat Dezember 2026">
+    <lc-page-header [title]="title()" [headingLevel]="level()" badge="Beta" subtitle="Monat Dezember 2026">
       <span slot="title-suffix">(vorläufig)</span>
       <button type="button" slot="actions">Exportieren</button>
     </lc-page-header>

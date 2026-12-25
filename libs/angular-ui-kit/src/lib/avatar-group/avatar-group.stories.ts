@@ -11,7 +11,7 @@ const meta: Meta<AvatarGroupComponent> = {
       table: { defaultValue: { summary: '[]' } },
     },
     size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], description: 'Size of every avatar', table: { defaultValue: { summary: 'md' } } },
-    max: { control: 'number', description: 'Maximum visible avatars before the "+N" count', table: { defaultValue: { summary: '5' } } },
+    maxItems: { control: 'number', description: 'Maximum visible avatars before the "+N" count', table: { defaultValue: { summary: '5' } } },
     ring: {
       control: 'boolean',
       description:
@@ -35,7 +35,7 @@ Avatar group component for displaying multiple user avatars.
 - Overlapping avatar display with configurable max visible count
 - Overflow indicator showing remaining count
 - Shared size variant across all avatars (xs, sm, md, lg)
-- Automatic truncation based on max property
+- Automatic truncation after \`maxItems\`
 - Member colours per item (\`color\`), later avatars on top
 - \`ring\` + \`overlap="4px"\`: the member row of a compact member row
 `,
@@ -58,19 +58,19 @@ const teamMembers = [
 ];
 
 export const Default: Story = {
-  args: { avatars: teamMembers, size: 'md', max: 5 },
+  args: { avatars: teamMembers, size: 'md', maxItems: 5 },
 };
 
 export const Small: Story = {
-  args: { avatars: teamMembers.slice(0, 4), size: 'sm', max: 4 },
+  args: { avatars: teamMembers.slice(0, 4), size: 'sm', maxItems: 4 },
 };
 
 export const Large: Story = {
-  args: { avatars: teamMembers, size: 'lg', max: 4 },
+  args: { avatars: teamMembers, size: 'lg', maxItems: 4 },
 };
 
 export const NoOverflow: Story = {
-  args: { avatars: teamMembers.slice(0, 3), size: 'md', max: 5 },
+  args: { avatars: teamMembers.slice(0, 3), size: 'md', maxItems: 5 },
 };
 
 export const WithImages: Story = {
@@ -83,7 +83,7 @@ export const WithImages: Story = {
       { name: 'Nora', src: '/sample/portrait.svg', alt: 'Nora' },
     ],
     size: 'lg',
-    max: 4,
+    maxItems: 4,
   },
 };
 

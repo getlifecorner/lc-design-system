@@ -34,19 +34,19 @@ class PageComponent {}
     <div lang="de">
       <lc-sidenav
         mode="docked"
-        [isOpen]="true"
+        [open]="true"
         [collapsed]="collapsed()"
         [items]="items()"
         [activeRoute]="activeRoute()"
-        busyLabel="Wird geladen"
+        loadingLabel="Wird geladen"
         childrenLoadingLabel="Wird geladen …"
         ariaLabel="Bereiche"
         [brandName]="brandName()"
         [brandSubtitle]="brandSubtitle()"
         [brandLetter]="brandLetter()"
         brandHref="/"
-        (itemClicked)="clicked.push($event.id)"
-        (expandRequested)="requested.push($event.id)"
+        (itemClick)="clicked.push($event.id)"
+        (expandRequest)="requested.push($event.id)"
         (itemContextMenu)="menus.push($event)"
       />
     </div>
@@ -105,7 +105,7 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
   const name = (node: HTMLElement) => computedName(el(), node).replace(/\s+/g, ' ').trim();
 
   describe('AC-3: action items', () => {
-    it('render as a button without href; a click emits itemClicked once and does not navigate', () => {
+    it('render as a button without href; a click emits itemClick once and does not navigate', () => {
       const navigate = jest.spyOn(router, 'navigateByUrl');
       set([LINK('Kostenstellen'), LINK('Fenster', { kind: 'action', route: '' })]);
       const action = item('Fenster');
@@ -132,7 +132,7 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
 
   describe('AC-4: busy', () => {
     it('spinner in place of the icon, aria-busy and aria-disabled, the busy text read last', () => {
-      set([LINK('Berichte', { busy: true, badge: { value: 3 } })]);
+      set([LINK('Berichte', { loading: true, badge: { value: 3 } })]);
       const busy = item('Berichte');
       expect(busy.getAttribute('aria-busy')).toBe('true');
       expect(busy.getAttribute('aria-disabled')).toBe('true');
@@ -144,7 +144,7 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
 
     it('ignores activation (no output, no navigation) for links and actions, and keeps the element and focus', () => {
       const navigate = jest.spyOn(router, 'navigateByUrl');
-      set([LINK('Berichte', { busy: true }), LINK('Fenster', { kind: 'action', route: '', busy: true })]);
+      set([LINK('Berichte', { loading: true }), LINK('Fenster', { kind: 'action', route: '', loading: true })]);
       const link = item('Berichte');
       link.focus();
       const click = new MouseEvent('click', { bubbles: true, cancelable: true });
@@ -153,7 +153,7 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
       item('Fenster').click();
       expect(host.clicked).toEqual([]);
       expect(navigate).not.toHaveBeenCalled();
-      set([LINK('Berichte', { busy: false }), LINK('Fenster', { kind: 'action', route: '', busy: true })]);
+      set([LINK('Berichte', { loading: false }), LINK('Fenster', { kind: 'action', route: '', loading: true })]);
       expect(item('Berichte')).toBe(link);
       expect(document.activeElement).toBe(link);
       expect(link.hasAttribute('aria-busy')).toBe(false);
@@ -173,13 +173,13 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
       });
       afterAll(() => style.remove());
 
-      it('names a busy link, action and group "label busyLabel"; a badge text already leads with the label', () => {
+      it('names a busy link, action and group "label loadingLabel"; a badge text already leads with the label', () => {
         host.collapsed.set(true);
         set([
-          LINK('Berichte', { busy: true }),
-          LINK('Fenster', { kind: 'action', route: '', busy: true, displayOrder: 2 }),
-          LINK('Verträge', { route: '', busy: true, children: [LINK('Rahmen')], displayOrder: 3 }),
-          LINK('Incidents', { busy: true, badge: { value: '56/60', ariaLabel: '56 von 60 geladen' }, displayOrder: 4 }),
+          LINK('Berichte', { loading: true }),
+          LINK('Fenster', { kind: 'action', route: '', loading: true, displayOrder: 2 }),
+          LINK('Verträge', { route: '', loading: true, children: [LINK('Rahmen')], displayOrder: 3 }),
+          LINK('Incidents', { loading: true, badge: { value: '56/60', ariaLabel: '56 von 60 geladen' }, displayOrder: 4 }),
         ]);
         expect(el().querySelector('.lc-sidenav--collapsed')).not.toBeNull();
         expect(getComputedStyle(item('Berichte').querySelector('.lc-sidenav__nav-label') as Element).display).toBe('none');
@@ -195,7 +195,7 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
       });
 
       it('the drawer keeps the busy text after the label', () => {
-        set([LINK('Berichte', { busy: true })]);
+        set([LINK('Berichte', { loading: true })]);
         expect(name(item('Berichte'))).toBe('Berichte Wird geladen');
         expect(item('Berichte').querySelectorAll('.lc-sidenav__sr-only')[0]?.textContent).toBe('Wird geladen');
       });
@@ -205,7 +205,7 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
   describe('AC-5: children on demand', () => {
     const lazy = (extra: Partial<NavigationItem> = {}) => LINK('Verträge', { route: '', hasChildren: true, ...extra });
 
-    it('shows the chevron and aria-expanded="false" with no children; opening emits expandRequested once', () => {
+    it('shows the chevron and aria-expanded="false" with no children; opening emits expandRequest once', () => {
       set([lazy()]);
       const group = item('Verträge');
       expect(group.tagName).toBe('BUTTON');
@@ -343,7 +343,7 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
     set([
       LINK('Kostenstellen', { hint: 'Rich Client' }),
       LINK('Fenster', { kind: 'action', route: '', current: true, displayOrder: 2 }),
-      LINK('Berichte', { busy: true, displayOrder: 3 }),
+      LINK('Berichte', { loading: true, displayOrder: 3 }),
       LINK('Darstellungen', { disabled: true, disabledReason: 'Kein Recht', displayOrder: 4 }),
       LINK('Verträge', { route: '', hasChildren: true, childrenLoading: true, displayOrder: 5 }),
     ]);

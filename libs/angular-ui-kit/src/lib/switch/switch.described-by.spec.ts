@@ -11,7 +11,7 @@ import { SwitchComponent } from './switch.component';
   imports: [SwitchComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-switch label="Kontoauszüge" [helpText]="help()" [describedBy]="ids()" [disabled]="true" [checked]="true" />
+    <lc-switch label="Kontoauszüge" [helperText]="help()" [ariaDescribedBy]="ids()" [disabled]="true" [checked]="true" />
     <p id="reason">Mindestens eine Quelle muss eingeschaltet bleiben.</p>
     <p id="other">Zweiter Satz.</p>
   `,
@@ -42,19 +42,19 @@ describe('SwitchComponent describedBy (3.61)', () => {
     expect(button().hasAttribute('aria-describedby')).toBe(false);
   });
 
-  it('with helpText only: the help id alone, as 3.60.1', () => {
+  it('with helperText only: the help id alone, as 3.60.1', () => {
     const { button, set } = setup();
     set('Hilfe', '');
     expect(button().getAttribute('aria-describedby')).toBe(`${button().id}-help`);
   });
 
-  it('without helpText: only the given ids (trimmed)', () => {
+  it('without helperText: only the given ids (trimmed)', () => {
     const { button, set } = setup();
     set('', ' reason other ');
     expect(button().getAttribute('aria-describedby')).toBe('reason other');
   });
 
-  it('with helpText: the help id first, then the given ids', () => {
+  it('with helperText: the help id first, then the given ids', () => {
     const { button, set } = setup();
     set('Hilfe', 'reason');
     expect(button().getAttribute('aria-describedby')).toBe(`${button().id}-help reason`);

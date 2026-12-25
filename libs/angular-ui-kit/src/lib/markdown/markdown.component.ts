@@ -27,7 +27,7 @@ export interface MarkdownHeading {
   id: string;
 }
 
-export interface MarkdownLinkClick {
+export interface MarkdownLinkClickEvent {
   href: string;
   event: MouseEvent;
 }
@@ -278,7 +278,7 @@ export class MarkdownComponent implements OnDestroy {
   readonly loadErrorLabel = input('Failed to load {url}');
 
   /** Emitted when a link is clicked */
-  readonly linkClick = output<MarkdownLinkClick>();
+  readonly linkClick = output<MarkdownLinkClickEvent>();
 
   /** Emitted after rendering with heading TOC */
   readonly rendered = output<MarkdownRendered>();

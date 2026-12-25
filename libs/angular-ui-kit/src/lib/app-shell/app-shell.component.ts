@@ -54,7 +54,7 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  * - `[shell-header]` — the `lc-header`; stays at the top from 1024 px. Gets the
  *   top, left and right safe-area insets.
  * - `[shell-nav]` — the docked side navigation (`lc-sidenav mode="docked"
- *   [isOpen]="true" width="100%" [mobileBreakpoint]="0"`), shown from
+ *   [open]="true" width="100%" [mobileBreakpoint]="0"`), shown from
  *   1024 px in a column of 264 px (280 from 1920; override with
  *   `--lc-app-shell-nav-width`). It stays below the header and fills the
  *   window, so `[sidenav-bottom]` sits at the lower end; on a short page it
@@ -135,7 +135,7 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  * ```html
  * <lc-app-shell>
  *   <lc-header shell-header variant="transparent" [sticky]="false" … />
- *   <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+ *   <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
  *               variant="transparent" [items]="nav" [activeRoute]="url()" />
  *   <router-outlet />
  *   <lc-bottom-nav shell-bottom-nav variant="floating" [items]="nav" [activeRoute]="url()" />

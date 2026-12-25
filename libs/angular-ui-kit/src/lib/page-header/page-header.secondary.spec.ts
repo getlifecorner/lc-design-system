@@ -50,7 +50,7 @@ describe('lc-page-header size="secondary" (AS-25)', () => {
     [3, 'H3'],
   ] as const)('AC-10: renders level %s as <%s>, with or without a subtitle', (level, tag) => {
     fixture.componentRef.setInput('size', 'secondary');
-    fixture.componentRef.setInput('level', level);
+    fixture.componentRef.setInput('headingLevel', level);
     fixture.detectChanges();
     expect(host.querySelector('.lc-page-header__title')?.tagName).toBe(tag);
     expect(host.querySelector('.lc-page-header__subtitle')).toBeNull();

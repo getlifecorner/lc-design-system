@@ -65,13 +65,12 @@ describe('ProgressRingComponent', () => {
     expect(svg.getAttribute('aria-label')).toBe('Upload');
   });
 
-  it('accepts showLabel as an alias of showValue', () => {
+  it('shows the percentage only with showValue', () => {
     fixture.componentRef.setInput('value', 50);
     fixture.componentRef.setInput('showValue', false);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-progress-ring__text')).toBeFalsy();
 
-    fixture.componentRef.setInput('showValue', false);
     fixture.componentRef.setInput('showValue', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.lc-progress-ring__text')).toBeTruthy();

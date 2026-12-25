@@ -32,7 +32,7 @@ const PANEL: MenuItem[] = [
     <lc-menu
       [items]="items()"
       [inline]="inline()"
-      [isOpen]="isOpen()"
+      [open]="isOpen()"
       [anchor]="anchor()"
       ariaLabel="Darstellung"
       minWidth="300px"
@@ -100,7 +100,7 @@ describe('lc-menu inline and control rows (3.50)', () => {
   });
 
   describe('AC-6: inline mode', () => {
-    it('renders the panel without isOpen, with no trigger slot and no overlay; the host is a block', () => {
+    it('renders the panel without `open`, with no trigger slot and no overlay; the host is a block', () => {
       expect(panel()).not.toBeNull();
       expect(el().querySelector('.lc-menu__trigger')).toBeNull();
       expect(el().querySelector('.trigger')).toBeNull();

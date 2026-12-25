@@ -4,7 +4,7 @@
   <div class="parts all">
     <section class="part" aria-labelledby="set-look">
       <div class="head">
-        <lc-icon-tile name="palette" [accent]="6" />
+        <lc-icon-tile icon="palette" [accent]="6" />
         <div>
           <h2 id="set-look">{{ t().look }}</h2>
           <p>{{ t().lookLead }}</p>
@@ -13,15 +13,15 @@
       <lc-card class="rows" variant="outlined">
         <div class="row">
           <p id="look-theme" class="demo-lines"><b>{{ t().theme }}</b></p>
-          <lc-toggle-group [fullWidth]="true" [options]="themes()" [selected]="themeValue()" ariaLabelledBy="look-theme" (selectionChange)="setTheme($event)" />
+          <lc-toggle-group [fullWidth]="true" [options]="themes()" [value]="themeValue()" ariaLabelledBy="look-theme" (selectionChange)="setTheme($event)" />
         </div>
         <div class="row">
           <p class="demo-lines"><b id="look-frame">{{ t().frame }}</b><span>{{ t().frameHint }}</span></p>
-          <lc-toggle-group [fullWidth]="true" [options]="frames()" [selected]="profile.frame()" ariaLabelledBy="look-frame" (selectionChange)="profile.setFrame($any($event))" />
+          <lc-toggle-group [fullWidth]="true" [options]="frames()" [value]="profile.frame()" ariaLabelledBy="look-frame" (selectionChange)="profile.setFrame($any($event))" />
         </div>
         <div class="row">
           <p class="demo-lines"><b id="look-density">{{ t().density }}</b><span>{{ t().densityHint }}</span></p>
-          <lc-toggle-group [fullWidth]="true" [options]="densities()" [selected]="profile.density()" ariaLabelledBy="look-density" (selectionChange)="profile.setDensity($any($event))" />
+          <lc-toggle-group [fullWidth]="true" [options]="densities()" [value]="profile.density()" ariaLabelledBy="look-density" (selectionChange)="profile.setDensity($any($event))" />
         </div>
         <div class="row">
           <p class="demo-lines"><b>{{ t().brand }}</b><span>{{ t().brandHint }}</span></p>
@@ -41,7 +41,7 @@
     <form id="settings-form" class="parts" novalidate (submit)="$event.preventDefault(); save()">
       <section class="part" aria-labelledby="set-profile">
       <div class="head">
-        <lc-icon-tile name="user" [accent]="5" />
+        <lc-icon-tile icon="user" [accent]="5" />
         <div>
           <h2 id="set-profile">{{ t().profile }}</h2>
           <p>{{ t().profileLead }}</p>
@@ -89,7 +89,7 @@
 
       <section class="part" aria-labelledby="set-workspace">
       <div class="head">
-        <lc-icon-tile name="building-library" [accent]="1" />
+        <lc-icon-tile icon="building-library" [accent]="1" />
         <div>
           <h2 id="set-workspace">{{ t().workspace }}</h2>
           <p>{{ t().workspaceLead }}</p>
@@ -130,7 +130,7 @@
 
       <section class="part" aria-labelledby="set-projects">
       <div class="head">
-        <lc-icon-tile name="folder" [accent]="2" />
+        <lc-icon-tile icon="folder" [accent]="2" />
         <div>
           <h2 id="set-projects">{{ t().projects }}</h2>
           <p>{{ t().projectsLead }}</p>
@@ -143,7 +143,7 @@
               [options]="centres()"
               [placeholder]="kit().select.placeholder"
               [clearAriaLabel]="kit().select.clear"
-              [noOptionsLabel]="kit().select.none"
+              [emptyMessage]="kit().select.none"
               [clearable]="false"
               [formField]="fields.centre"
             />
@@ -170,7 +170,7 @@
               [label]="t().tags"
               [placeholder]="t().tagsPlaceholder"
               [suggestions]="serviceNames()"
-              [removeTagAriaLabel]="kit().tags.remove"
+              [removeAriaLabel]="kit().tags.remove"
               [suggestionsAriaLabel]="kit().tags.suggestions"
               [maxTagsReachedLabel]="kit().tags.max"
               [formField]="fields.tags"
@@ -181,16 +181,16 @@
 
       <section class="part" aria-labelledby="set-notify">
       <div class="head">
-        <lc-icon-tile name="bell" [accent]="4" />
+        <lc-icon-tile icon="bell" [accent]="4" />
         <div>
           <h2 id="set-notify">{{ t().notify }}</h2>
           <p>{{ t().notifyLead }}</p>
         </div>
       </div>
         <lc-card class="rows" variant="outlined">
-          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().tasks" [helpText]="t().tasksHint" [formField]="fields.tasks" />
-          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().invoices" [helpText]="t().invoicesHint" [formField]="fields.invoices" />
-          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().tickets" [helpText]="t().ticketsHint" [formField]="fields.tickets" />
+          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().tasks" [helperText]="t().tasksHint" [formField]="fields.tasks" />
+          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().invoices" [helperText]="t().invoicesHint" [formField]="fields.invoices" />
+          <lc-switch class="line" labelPosition="left" [fullWidth]="true" [label]="t().tickets" [helperText]="t().ticketsHint" [formField]="fields.tickets" />
           <lc-checkbox-group class="line" [legend]="t().channels" orientation="horizontal" [formField]="fields.channels">
             <lc-checkbox value="email" [label]="t().byEmail" />
             <lc-checkbox value="app" [label]="t().inApp" />
@@ -206,7 +206,7 @@
 
     <section class="part" aria-labelledby="set-security">
       <div class="head">
-        <lc-icon-tile name="shield-check" [accent]="3" />
+        <lc-icon-tile icon="shield-check" [accent]="3" />
         <div>
           <h2 id="set-security">{{ t().security }}</h2>
           <p>{{ t().securityLead }}</p>
@@ -244,7 +244,7 @@
 
     <section class="part" aria-labelledby="set-leave">
       <div class="head">
-        <lc-icon-tile name="logout" [accent]="0" />
+        <lc-icon-tile icon="logout" [accent]="0" />
         <div>
           <h2 id="set-leave">{{ t().leave }}</h2>
           <p>{{ t().leaveLead }}</p>
@@ -269,7 +269,7 @@
 
 <lc-modal [open]="verifyOpen()" size="sm" initialFocus="lc-verification-code-input input" [ariaLabel]="t().verifyTitle" [closeAriaLabel]="t().close" (openChange)="verifyOpen.set($event)">
   <h2 slot="header" class="demo-dialog-title">{{ t().verifyTitle }}</h2>
-  <lc-verification-code-input slot="body" [label]="t().code" [hint]="t().codeHint" [length]="6" [digitAriaLabel]="kit().code.digit" (complete)="verified()" />
+  <lc-verification-code-input slot="body" [label]="t().code" [helperText]="t().codeHint" [length]="6" [digitAriaLabel]="kit().code.digit" (completed)="verified()" />
 </lc-modal>
 
 <lc-confirm-dialog

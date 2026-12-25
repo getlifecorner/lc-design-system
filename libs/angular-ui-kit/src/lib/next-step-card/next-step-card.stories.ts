@@ -59,7 +59,7 @@ const SNAPSHOT_STEPS: readonly { tone: NextStepCardTone; icon: string; title: st
         [announce]="true"
         [tone]="current().tone"
         [icon]="current().icon"
-        [cardTitle]="current().title"
+        [title]="current().title"
         [message]="current().message"
         [primaryLabel]="current().action"
         (primaryClick)="next()"
@@ -92,7 +92,7 @@ import { NextStepCardComponent } from '@lifecorner/angular-ui-kit/next-step-card
       titleTag="h2"
       [announce]="true"
       [tone]="frozen() ? 'success' : 'warning'"
-      [cardTitle]="frozen() ? 'Projektstand eingefroren' : 'Projektstand einfrieren'"
+      [title]="frozen() ? 'Projektstand eingefroren' : 'Projektstand einfrieren'"
       [primaryLabel]="frozen() ? 'Freigeben' : 'Einfrieren'"
       (primaryClick)="frozen() ? release() : freeze()"
     />
@@ -191,7 +191,7 @@ const meta: Meta<NextStepCardComponent> = {
       description: 'Since 4.0: shows the quiet ✕ that emits `dismissed`.',
       table: { defaultValue: { summary: 'false' } },
     },
-    dismissLabel: {
+    dismissAriaLabel: {
       control: 'text',
       description: 'Since 4.0: accessible name of the ✕.',
       table: { defaultValue: { summary: 'Dismiss' } },
@@ -250,7 +250,7 @@ export const Default: Story = {
   args: {
     tone: 'warning',
     icon: 'clock',
-    cardTitle: 'Waiting for approval',
+    title: 'Waiting for approval',
     message: 'The planting plan is complete and Aylin Demir has checked it.',
     primaryLabel: 'Approve',
     secondaryLabel: 'Request changes',
@@ -259,7 +259,7 @@ export const Default: Story = {
     props: args,
     template: `
       <lc-next-step-card
-        [tone]="tone" [icon]="icon" [cardTitle]="cardTitle" [message]="message"
+        [tone]="tone" [icon]="icon" [title]="title" [message]="message"
         [primaryLabel]="primaryLabel" [secondaryLabel]="secondaryLabel"
         [primaryLoading]="primaryLoading" [primaryDisabled]="primaryDisabled"
         [primaryDisabledReason]="primaryDisabledReason"
@@ -272,11 +272,11 @@ export const AllTones: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <lc-next-step-card tone="neutral" icon="information-circle" cardTitle="Nothing to do" message="Every project is on schedule." />
-        <lc-next-step-card tone="primary" icon="pencil" cardTitle="Continue the proposal" message="Two sections of the Rotkessel terrace proposal are open." primaryLabel="Continue" />
-        <lc-next-step-card tone="success" icon="circle-check" cardTitle="Talbrück reading garden is finished" message="All tasks are done." secondaryLabel="Open the summary" />
-        <lc-next-step-card tone="warning" icon="clock" cardTitle="Waiting for approval" message="The planting plan is ready for review." primaryLabel="Approve" secondaryLabel="Request changes" />
-        <lc-next-step-card tone="info" icon="refresh" cardTitle="Importing delivery notes" message="Step 2 of 4, this can take a few minutes." />
+        <lc-next-step-card tone="neutral" icon="information-circle" title="Nothing to do" message="Every project is on schedule." />
+        <lc-next-step-card tone="primary" icon="pencil" title="Continue the proposal" message="Two sections of the Rotkessel terrace proposal are open." primaryLabel="Continue" />
+        <lc-next-step-card tone="success" icon="circle-check" title="Talbrück reading garden is finished" message="All tasks are done." secondaryLabel="Open the summary" />
+        <lc-next-step-card tone="warning" icon="clock" title="Waiting for approval" message="The planting plan is ready for review." primaryLabel="Approve" secondaryLabel="Request changes" />
+        <lc-next-step-card tone="info" icon="refresh" title="Importing delivery notes" message="Step 2 of 4, this can take a few minutes." />
       </div>
     `,
   }),
@@ -286,7 +286,7 @@ export const WithBlockers: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="warning" icon="clock" cardTitle="Building can start soon"
+        tone="warning" icon="clock" title="Building can start soon"
         message="Two things are missing."
         primaryLabel="Start building" [primaryDisabled]="true"
         primaryDisabledReason="Possible once both points are done"
@@ -302,7 +302,7 @@ export const WithMetaLine: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="warning" icon="clock" cardTitle="Waiting for approval"
+        tone="warning" icon="clock" title="Waiting for approval"
         message="The planting plan is ready for review."
         primaryLabel="Approve" secondaryLabel="Request changes"
       >
@@ -320,7 +320,7 @@ export const ExternalLink: Story = {
     template: `
       <div style="max-width: 640px;">
         <lc-next-step-card
-          tone="success" icon="circle-check" cardTitle="Sent for review"
+          tone="success" icon="circle-check" title="Sent for review"
           message="The result is ready in the external system."
           linkLabel="Open the request" linkHref="https://example.com/"
           secondaryLabel="Details"
@@ -336,9 +336,9 @@ export const Dismissible: Story = {
     template: `
       <div style="max-width: 640px;">
         <lc-next-step-card
-          tone="info" icon="information-circle" cardTitle="Your export is ready"
+          tone="info" icon="information-circle" title="Your export is ready"
           message="The file stays available for seven days."
-          primaryLabel="Download" [dismissible]="true" dismissLabel="Dismiss"
+          primaryLabel="Download" [dismissible]="true" dismissAriaLabel="Dismiss"
         />
       </div>
     `,
@@ -349,7 +349,7 @@ export const CustomActionsSlot: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="primary" icon="help-circle" cardTitle="A question is open"
+        tone="primary" icon="help-circle" title="A question is open"
         message="Which lights should Ben order for the roof garden?"
       >
         <div slot="actions" style="display: flex; gap: 0.5rem;">
@@ -365,7 +365,7 @@ export const LoadingPrimary: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="primary" icon="pencil" cardTitle="Sending the invoice"
+        tone="primary" icon="pencil" title="Sending the invoice"
         message="Kontorhaus Ostkai receives it by email."
         primaryLabel="Send" [primaryLoading]="true"
       />
@@ -381,7 +381,7 @@ export const Soft: Story = {
     variant: 'soft',
     tone: 'primary',
     icon: 'plus',
-    cardTitle: 'Invite someone from your team',
+    title: 'Invite someone from your team',
     message: 'One person can use the link for 7 days.',
     titleTag: 'h2',
   },
@@ -389,7 +389,7 @@ export const Soft: Story = {
     props: args,
     template: `
       <lc-next-step-card
-        [variant]="variant" [tone]="tone" [icon]="icon" [cardTitle]="cardTitle"
+        [variant]="variant" [tone]="tone" [icon]="icon" [title]="title"
         [message]="message" [titleTag]="titleTag" [announce]="true"
       >
         <lc-button slot="actions" variant="primary" size="lg" [fullWidth]="true">Invite</lc-button>
@@ -403,14 +403,14 @@ export const SoftTones: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <lc-next-step-card variant="soft" tone="neutral" icon="check" cardTitle="Everything is done" />
-        <lc-next-step-card variant="soft" tone="primary" icon="clock" cardTitle="Your invitation is on its way">
+        <lc-next-step-card variant="soft" tone="neutral" icon="check" title="Everything is done" />
+        <lc-next-step-card variant="soft" tone="primary" icon="clock" title="Your invitation is on its way">
           <span slot="meta">Valid until Tue 24 November, 20:30</span>
           <lc-button slot="actions" variant="outline" size="lg">Manage the invitation</lc-button>
         </lc-next-step-card>
-        <lc-next-step-card variant="soft" tone="success" icon="check" cardTitle="The calendar is connected" message="The workspace reads it and never changes it." />
-        <lc-next-step-card variant="soft" tone="warning" icon="home" cardTitle="You are already in a workspace" message="If you join this one, you leave the other." />
-        <lc-next-step-card variant="soft" tone="info" icon="arrow-path" cardTitle="Reading the calendar" message="This usually takes less than a minute." />
+        <lc-next-step-card variant="soft" tone="success" icon="check" title="The calendar is connected" message="The workspace reads it and never changes it." />
+        <lc-next-step-card variant="soft" tone="warning" icon="home" title="You are already in a workspace" message="If you join this one, you leave the other." />
+        <lc-next-step-card variant="soft" tone="info" icon="arrow-path" title="Reading the calendar" message="This usually takes less than a minute." />
       </div>
     `,
   }),
@@ -425,13 +425,13 @@ export const NarrowOnPhone: Story = {
     template: `
       <div style="display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start;">
         <div style="width: 312px;">
-          <lc-next-step-card variant="soft" tone="primary" icon="user" cardTitle="Aylin Demir would like to join">
+          <lc-next-step-card variant="soft" tone="primary" icon="user" title="Aylin Demir would like to join">
             <span slot="meta">aylin.demir&#64;example.com · by email · today, 18:05</span>
             <a lcButton slot="actions" variant="primary" size="lg" href="#">Review the request</a>
           </lc-next-step-card>
         </div>
         <div style="width: 312px;">
-          <lc-next-step-card tone="warning" icon="clock" cardTitle="Waiting for approval"
+          <lc-next-step-card tone="warning" icon="clock" title="Waiting for approval"
             message="The planting plan is complete." primaryLabel="Approve" secondaryLabel="Later" actionSize="lg" />
         </div>
       </div>
@@ -444,7 +444,7 @@ export const StackedActions: Story = {
   render: () => ({
     template: `
       <div style="max-width: 440px;">
-        <lc-next-step-card variant="soft" tone="primary" icon="home" cardTitle="No workspace yet" actionsLayout="stacked">
+        <lc-next-step-card variant="soft" tone="primary" icon="home" title="No workspace yet" actionsLayout="stacked">
           <lc-button slot="actions" variant="primary" size="lg">Set up a workspace</lc-button>
           <lc-button slot="actions" variant="outline" size="lg">Ask for an invitation</lc-button>
         </lc-next-step-card>
@@ -458,7 +458,7 @@ export const FormInBody: Story = {
   render: () => ({
     template: `
       <div style="max-width: 440px;">
-        <lc-next-step-card variant="soft" tone="primary" icon="home" cardTitle="What is your workspace called?">
+        <lc-next-step-card variant="soft" tone="primary" icon="home" title="What is your workspace called?">
           <lc-input slot="body" label="Name" autocomplete="off" />
           <lc-button slot="actions" variant="primary" size="lg" [fullWidth]="true">Save</lc-button>
         </lc-next-step-card>
@@ -472,7 +472,7 @@ export const LargeBuiltInActions: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="primary" icon="light-bulb" cardTitle="New: maintenance contracts"
+        tone="primary" icon="light-bulb" title="New: maintenance contracts"
         message="They are taken over from your projects."
         linkLabel="Read more" linkHref="/news" linkTarget="_self"
         secondaryLabel="Later" actionSize="lg"
@@ -497,8 +497,8 @@ const textSizeArgType = {
 const largeTextCards = (lang = 'en', soft = '', softMessage = '', title = '', message = '', primary = '', secondary = '') => `
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
     <lc-next-step-card variant="soft" tone="neutral" icon="check" titleTag="h2" actionSize="lg"
-      cardTitle="${soft}" message="${softMessage}" />
-    <lc-next-step-card tone="warning" icon="clock" cardTitle="${title}" message="${message}"
+      title="${soft}" message="${softMessage}" />
+    <lc-next-step-card tone="warning" icon="clock" title="${title}" message="${message}"
       primaryLabel="${primary}" secondaryLabel="${secondary}" />
   </div>`;
 
@@ -544,7 +544,7 @@ export const EqualAnswers: Story = {
   args: {
     tone: 'primary',
     icon: 'shield-lock',
-    cardTitle: 'Projektbuchungen freigeben?',
+    title: 'Projektbuchungen freigeben?',
     message: 'Andere Mitglieder im Projektraum sehen sie dann in der Übersicht.',
     primaryLabel: 'Ja, freigeben',
     secondaryLabel: 'Nein, nicht freigeben',
@@ -560,7 +560,7 @@ export const EqualAnswers: Story = {
     template: `
       <div lang="de">
         <lc-next-step-card
-          [tone]="tone" [icon]="icon" [cardTitle]="cardTitle" [message]="message"
+          [tone]="tone" [icon]="icon" [title]="title" [message]="message"
           [primaryLabel]="primaryLabel" [secondaryLabel]="secondaryLabel"
           [actionsStyle]="actionsStyle" [actionSize]="actionSize" [actionsLayout]="actionsLayout"
           [primaryLoading]="primaryLoading" [primaryDisabled]="primaryDisabled"
@@ -578,11 +578,11 @@ export const EqualAnswersStacked: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         <lc-next-step-card lang="de" variant="soft" tone="primary" icon="shield-lock" titleTag="h2"
-          cardTitle="Projektbuchungen freigeben?" message="Andere Mitglieder im Projektraum sehen sie dann in der Übersicht."
+          title="Projektbuchungen freigeben?" message="Andere Mitglieder im Projektraum sehen sie dann in der Übersicht."
           actionsStyle="equal" actionsLayout="stacked" actionSize="lg"
           primaryLabel="Ja, freigeben" secondaryLabel="Nein, nicht freigeben" />
         <lc-next-step-card lang="en" variant="soft" tone="primary" icon="shield-lock" titleTag="h2"
-          cardTitle="Share project bookings?" message="Other members of your workspace then see them in the overview."
+          title="Share project bookings?" message="Other members of your workspace then see them in the overview."
           actionsStyle="equal" actionsLayout="stacked" actionSize="lg"
           primaryLabel="Yes, share" secondaryLabel="No, don't share" />
       </div>
@@ -604,9 +604,9 @@ export const EqualAnswersAt200Text: LargeTextStory = {
     props: args,
     template: `
       <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px 24px; display: flex; flex-direction: column; gap: 32px;">
-        <lc-next-step-card lang="de" tone="primary" icon="shield-lock" cardTitle="Projektbuchungen freigeben?"
+        <lc-next-step-card lang="de" tone="primary" icon="shield-lock" title="Projektbuchungen freigeben?"
           actionsStyle="equal" actionSize="lg" primaryLabel="Ja, freigeben" secondaryLabel="Nein, nicht freigeben" />
-        <lc-next-step-card lang="en" tone="primary" icon="shield-lock" cardTitle="Share project bookings?"
+        <lc-next-step-card lang="en" tone="primary" icon="shield-lock" title="Share project bookings?"
           actionsStyle="equal" actionSize="lg" primaryLabel="Yes, share" secondaryLabel="No, don't share" />
       </div>
       <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
@@ -648,7 +648,7 @@ export const FocusAfterAction: Story = {
 const joinCard = (lang: 'de' | 'en', title: string, message: string, label: string, action: string) => `
   <lc-container lang="${lang}" size="sm">
     <lc-next-step-card variant="default" tone="primary" icon="mail" titleTag="h2" [announce]="false"
-      cardTitle="${title}" message="${message}">
+      title="${title}" message="${message}">
       <lc-input slot="body" type="email" size="lg" label="${label}" autocomplete="email" />
       <lc-button slot="actions" size="lg">${action}</lc-button>
     </lc-next-step-card>
@@ -708,11 +708,11 @@ export const SecondaryDisabledDe: Story = {
   render: () => ({
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 1rem; max-width: 560px;">
-        <lc-next-step-card tone="primary" icon="arrow-up-tray" cardTitle="Lieferscheine importieren"
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Lieferscheine importieren"
           message="3 von 5 Lieferscheinen sind fertig gelesen."
           primaryLabel="Import abschließen" secondaryLabel="Fehlende nachreichen"
           [secondaryDisabled]="true" secondaryDisabledReason="Erst wenn alle Uploads fertig sind." />
-        <lc-next-step-card tone="primary" icon="arrow-up-tray" cardTitle="Lieferscheine importieren"
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Lieferscheine importieren"
           message="3 von 5 Lieferscheinen sind fertig gelesen." actionsLayout="stacked" actionSize="lg"
           primaryLabel="Import abschließen" secondaryLabel="Fehlende nachreichen"
           [secondaryDisabled]="true" secondaryDisabledReason="Erst wenn alle Uploads fertig sind." />
@@ -735,10 +735,10 @@ export const StackedBuiltInActionsDe: Story = {
   render: () => ({
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 1rem; max-width: 560px;">
-        <lc-next-step-card tone="primary" icon="arrow-up-tray" cardTitle="Lieferscheine hochladen"
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Lieferscheine hochladen"
           message="Lade die Lieferscheine der letzten zwölf Monate hoch." actionsLayout="stacked" actionSize="lg"
           primaryLabel="Lieferscheine hochladen" secondaryLabel="Später" />
-        <lc-next-step-card tone="primary" icon="arrow-up-tray" cardTitle="Lieferscheine hochladen"
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Lieferscheine hochladen"
           message="Lade die Lieferscheine der letzten zwölf Monate hoch." actionSize="lg"
           primaryLabel="Lieferscheine hochladen" secondaryLabel="Später" />
       </div>
@@ -762,7 +762,7 @@ export const RowLayout: Story = {
       <div style="display: flex; flex-direction: column; gap: 1rem;">
         ${rowBoxes(
           `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" titleTag="h2"
-            cardTitle="Check 3 delivery notes" message="They arrived yesterday from two suppliers."
+            title="Check 3 delivery notes" message="They arrived yesterday from two suppliers."
             primaryLabel="Check now" actionSize="lg" />`,
           [992, 720, 560],
         )}
@@ -792,7 +792,7 @@ export const RowLayoutTonesDe: Story = {
           .map(
             ([tone, icon, title, message, label]) =>
               `<lc-next-step-card layout="row" variant="soft" tone="${tone}" icon="${icon}" titleTag="h2"
-                cardTitle="${title}" message="${message}" primaryLabel="${label}" actionSize="lg" />`,
+                title="${title}" message="${message}" primaryLabel="${label}" actionSize="lg" />`,
           )
           .join('\n')}
       </div>
@@ -811,7 +811,7 @@ export const RowLayoutEqualDe: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 1rem;">
         ${rowBoxes(
           `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="shield-lock" titleTag="h2"
-            cardTitle="Projektbuchungen freigeben?" message="Andere Mitglieder im Projektraum sehen sie dann in der Übersicht."
+            title="Projektbuchungen freigeben?" message="Andere Mitglieder im Projektraum sehen sie dann in der Übersicht."
             actionsStyle="equal" actionSize="lg" primaryLabel="Ja, freigeben" secondaryLabel="Nein, nicht freigeben" />`,
           [992, 720, 560],
         )}
@@ -831,13 +831,13 @@ export const RowLayoutLongMessageDe: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 1rem;">
         ${rowBoxes(
           `<lc-next-step-card layout="row" variant="soft" tone="warning" icon="exclamation-triangle" titleTag="h2"
-            cardTitle="Freigabe der Schlussrechnung"
+            title="Freigabe der Schlussrechnung"
             message="Die Schlussrechnung liegt seit zehn Tagen zur Freigabe bereit. Prüfe zuerst die Stundenzettel der letzten beiden Wochen, danach kannst du sie freigeben."
             primaryLabel="Stundenzettel prüfen" actionSize="lg" />`,
         )}
         <div style="max-width: 992px;">
           <lc-next-step-card layout="row" variant="soft" tone="primary" icon="arrow-up-tray" titleTag="h2"
-            cardTitle="Lieferscheine importieren" message="3 von 5 Lieferscheinen sind fertig gelesen."
+            title="Lieferscheine importieren" message="3 von 5 Lieferscheinen sind fertig gelesen."
             primaryLabel="Import abschließen" actionSize="lg">
             <div slot="blockers"><span>Zwei Lieferscheine sind nicht lesbar.</span></div>
             <div slot="meta"><span>Zuletzt geprüft: heute, 08:15 Uhr</span></div>

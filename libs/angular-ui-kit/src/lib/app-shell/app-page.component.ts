@@ -69,7 +69,7 @@ export type AppPageColumns = 'main-side' | 'list-detail' | 'equal';
  *   downwards; inside `lc-app-shell` they start at the top of the window,
  *   behind a transparent header. Below 1280 px it is hidden: show the page's narrow equivalent
  *   inside main instead (e.g. a member row). It renders only with an
- *   accessible name — `asideLabelledby` (the id of its heading) or
+ *   accessible name — `asideLabelledBy` (the id of its heading) or
  *   `asideAriaLabel`.
  * - `reserveAside` keeps that column from 1280 px — width, tint and hairline —
  *   with no content and no landmark (`aria-hidden="true"`), so a page without
@@ -96,7 +96,7 @@ export type AppPageColumns = 'main-side' | 'list-detail' | 'equal';
  *   with the page's gap, as if the column elements were not there. The gap
  *   between columns and cards is 24 px. `contentWidth="wide"` has no effect
  *   with `columns`; `[page-aside]` and `reserveAside` stay as they are.
- * - `busy` marks the page as loading: `aria-busy="true"` on `<main>` while a
+ * - `loading` marks the page as loading: `aria-busy="true"` on `<main>` while a
  *   skeleton stands in for the content. No visual change.
  * - `paddingX="header"` lines the content up with `lc-header` (since 3.15): its
  *   title and its user menu. Combine it with `contentMaxWidth="none"` (or a
@@ -145,7 +145,7 @@ export type AppPageColumns = 'main-side' | 'list-detail' | 'equal';
  *
  * @example
  * ```html
- * <lc-app-page asideLabelledby="members-title">
+ * <lc-app-page asideLabelledBy="members-title">
  *   <lc-page-header … />
  *   <lc-next-step-card … />
  *   <section page-aside>
@@ -183,7 +183,7 @@ export class AppPageComponent {
    * Id of the heading that names the right column (`aria-labelledby`).
    * @default ''
    */
-  readonly asideLabelledby = input('');
+  readonly asideLabelledBy = input('');
 
   /**
    * Accessible name of the right column when it has no visible heading.
@@ -200,7 +200,7 @@ export class AppPageComponent {
    * static text. No visual change.
    * @default false
    */
-  readonly busy = input(false);
+  readonly loading = input(false);
 
   /**
    * Horizontal page padding. `'default'`: 24/32/48/56/72/96 px from
@@ -226,7 +226,7 @@ export class AppPageComponent {
    * `--lc-app-page-aside-width`) with its tint and hairline but no content
    * and no landmark (`aria-hidden="true"`, no role), so pages without
    * right-column content share one column with pages that have one. A named
-   * aside (`asideLabelledby` / `asideAriaLabel`) wins; `contentWidth="wide"`
+   * aside (`asideLabelledBy` / `asideAriaLabel`) wins; `contentWidth="wide"`
    * leaves the column empty and untinted. Below 1280 px nothing shows.
    * @default false
    */
@@ -334,7 +334,7 @@ export class AppPageComponent {
   }
 
   /** The right column renders only when it has an accessible name. */
-  protected readonly hasAside = computed(() => !!(this.asideLabelledby() || this.asideAriaLabel()));
+  protected readonly hasAside = computed(() => !!(this.asideLabelledBy() || this.asideAriaLabel()));
 
   /** `contentWidth="wide"` takes effect only without a named aside, which it yields to, and without `columns`. */
   protected readonly wide = computed(() => this.contentWidth() === 'wide' && !this.hasAside() && !this.columns());

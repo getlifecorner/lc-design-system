@@ -20,7 +20,7 @@ import {
     <lc-next-step-card
       tone="primary"
       icon="shield-lock"
-      cardTitle="Gesundheitsbuchungen teilen?"
+      title="Gesundheitsbuchungen teilen?"
       [actionsStyle]="actionsStyle"
       [actionsLayout]="actionsLayout"
       [actionSize]="actionSize"

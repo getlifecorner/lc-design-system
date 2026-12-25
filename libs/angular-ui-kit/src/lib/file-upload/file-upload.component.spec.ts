@@ -15,8 +15,8 @@ import { FileUploadComponent, FileUploadFile } from './file-upload.component';
       [maxSizeBytes]="maxSizeBytes"
       [disabled]="disabled"
       [hint]="hint"
-      (filesSelected)="onFilesSelected($event)"
-      (fileRejected)="onFileRejected($event)"
+      (filesSelect)="onFilesSelected($event)"
+      (fileReject)="onFileRejected($event)"
     ></lc-file-upload>
   `,
 })
@@ -92,7 +92,7 @@ describe('FileUploadComponent', () => {
     expect(input.nativeElement.hasAttribute('tabindex')).toBe(false);
   });
 
-  it('should emit filesSelected when files are chosen', () => {
+  it('should emit filesSelect when files are chosen', () => {
     fixture.detectChanges();
     const comp = fixture.debugElement.query(By.directive(FileUploadComponent)).componentInstance as FileUploadComponent;
     const file = createMockFile('test.txt', 100);

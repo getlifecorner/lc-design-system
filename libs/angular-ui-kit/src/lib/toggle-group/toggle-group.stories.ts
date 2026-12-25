@@ -55,7 +55,7 @@ export const Default: Story = {
       { value: 'grid', label: 'Grid' },
       { value: 'board', label: 'Board' },
     ],
-    selected: 'list',
+    value: 'list',
     size: 'md',
     ariaLabel: 'View',
   },
@@ -68,7 +68,7 @@ export const TwoOptions: Story = {
       { value: 'monthly', label: 'Monthly' },
       { value: 'yearly', label: 'Yearly' },
     ],
-    selected: 'monthly',
+    value: 'monthly',
     size: 'md',
   },
 };
@@ -81,7 +81,7 @@ export const WithDisabled: Story = {
       { value: 'pro', label: 'Pro' },
       { value: 'enterprise', label: 'Enterprise', disabled: true },
     ],
-    selected: 'pro',
+    value: 'pro',
     size: 'md',
   },
 };
@@ -102,15 +102,15 @@ export const Sizes: Story = {
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <div>
           <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 6px;">Small</div>
-          <lc-toggle-group [options]="options" selected="1m" size="sm"></lc-toggle-group>
+          <lc-toggle-group [options]="options" value="1m" size="sm"></lc-toggle-group>
         </div>
         <div>
           <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 6px;">Medium (default)</div>
-          <lc-toggle-group [options]="options" selected="1m" size="md"></lc-toggle-group>
+          <lc-toggle-group [options]="options" value="1m" size="md"></lc-toggle-group>
         </div>
         <div>
           <div style="font-size: 11px; color: var(--lc-ink-2); margin-bottom: 6px;">Large</div>
-          <lc-toggle-group [options]="options" selected="1m" size="lg"></lc-toggle-group>
+          <lc-toggle-group [options]="options" value="1m" size="lg"></lc-toggle-group>
         </div>
       </div>`,
   }),
@@ -125,7 +125,7 @@ export const FullWidth: Story = {
       { value: 'quarter', label: 'Quarter' },
       { value: 'year', label: 'Year' },
     ],
-    selected: 'quarter',
+    value: 'quarter',
     ariaLabel: 'Period',
     fullWidth: true,
   },
@@ -143,7 +143,7 @@ export const TimeRange: Story = {
       { value: '3m', label: '3M' },
       { value: '1y', label: '1Y' },
     ],
-    selected: '1w',
+    value: '1w',
     size: 'sm',
   },
 };
@@ -163,7 +163,7 @@ export const ViewSwitcher: Story = {
       <div style="max-width: 500px;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;">
           <span style="font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink-2);">Projects</span>
-          <lc-toggle-group [options]="viewOptions" selected="grid" size="sm"></lc-toggle-group>
+          <lc-toggle-group [options]="viewOptions" value="grid" size="sm"></lc-toggle-group>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
           <lc-card title="Project Alpha" subtitle="3 tasks remaining"></lc-card>
@@ -196,8 +196,8 @@ export const WithDotIndicator: Story = {
     },
     template: `
       <div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
-        <lc-toggle-group [options]="options" [selected]="selected" />
-        <lc-toggle-group [options]="tones" [selected]="selectedTone" size="sm" />
+        <lc-toggle-group [options]="options" [value]="selected" />
+        <lc-toggle-group [options]="tones" [value]="selectedTone" size="sm" />
       </div>`,
   }),
 };
@@ -232,9 +232,9 @@ export const TouchTarget: Story = {
     },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; align-items: flex-start;">
-        <lc-toggle-group [options]="options" selected="active" size="lg" ariaLabel="Verträge (lg)" />
-        <lc-toggle-group [options]="options" selected="all" size="md" ariaLabel="Verträge (md)" />
-        <lc-toggle-group [options]="short" selected="w" size="sm" ariaLabel="Zeitraum (sm)" />
+        <lc-toggle-group [options]="options" value="active" size="lg" ariaLabel="Verträge (lg)" />
+        <lc-toggle-group [options]="options" value="all" size="md" ariaLabel="Verträge (md)" />
+        <lc-toggle-group [options]="short" value="w" size="sm" ariaLabel="Zeitraum (sm)" />
       </div>`,
   }),
 };

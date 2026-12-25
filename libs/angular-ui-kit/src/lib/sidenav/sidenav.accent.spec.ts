@@ -26,7 +26,7 @@ const ITEMS: NavigationItem[] = [
 @Component({
   imports: [SidenavComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  template: `<lc-sidenav [isOpen]="true" [mobileBreakpoint]="0" mode="docked" [items]="items" [collapsed]="collapsed()" />`,
+  template: `<lc-sidenav [open]="true" [mobileBreakpoint]="0" mode="docked" [items]="items" [collapsed]="collapsed()" />`,
 })
 class HostComponent {
   readonly items = ITEMS;

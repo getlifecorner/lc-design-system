@@ -58,7 +58,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
     });
 
     it('without stoppable, streaming keeps the send button: Enter still sends (as 3.60.1)', () => {
-      set({ isStreaming: true });
+      set({ streaming: true });
       expect(button().classList.contains('lc-chat__send-btn--stop')).toBe(false);
       expect(button().getAttribute('aria-label')).toBe('Send');
       type('Frage');
@@ -78,7 +78,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
     it('replaces the send button in place while streaming: same element, stop name, enabled with an empty field', () => {
       const before = button();
       expect(before.disabled).toBe(true);
-      set({ isStreaming: true });
+      set({ streaming: true });
       expect(button()).toBe(before);
       expect(button().classList.contains('lc-chat__send-btn--stop')).toBe(true);
       expect(button().getAttribute('aria-label')).toBe('Antwort stoppen');
@@ -89,7 +89,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
     });
 
     it('is enabled with sendDisabled too (no reason attached), disabled only by disabled', () => {
-      set({ isStreaming: true, sendDisabled: true });
+      set({ streaming: true, sendDisabled: true });
       expect(button().disabled).toBe(false);
       expect(button().hasAttribute('aria-describedby')).toBe(false);
       set({ disabled: true });
@@ -97,7 +97,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
     });
 
     it('Enter in the field sends nothing and keeps the text while stop shows', () => {
-      set({ isStreaming: true });
+      set({ streaming: true });
       type('Nächste Frage');
       const event = enter();
       expect(event.defaultPrevented).toBe(true);
@@ -107,7 +107,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
     });
 
     it('Enter and Space on the native button click it (stopRequest)', () => {
-      set({ isStreaming: true });
+      set({ streaming: true });
       // A native <button type="submit|button"> turns Enter/Space into a click; jsdom doesn't, so the click stands for both.
       expect(button().tagName).toBe('BUTTON');
       button().dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -115,8 +115,8 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
     });
 
     it('the send button returns when streaming ends', () => {
-      set({ isStreaming: true });
-      set({ isStreaming: false });
+      set({ streaming: true });
+      set({ streaming: false });
       expect(button().classList.contains('lc-chat__send-btn--stop')).toBe(false);
       expect(button().getAttribute('aria-label')).toBe('Send');
       type('Weiter');
@@ -138,22 +138,22 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
     });
 
     it('stop mode ending with the focus on the stop button: the focus goes to the field before the button is disabled', () => {
-      set({ stoppable: true, isStreaming: true });
+      set({ stoppable: true, streaming: true });
       button().focus();
       const seen: Element[] = [];
       const onFocusOut = () => seen.push(document.activeElement as Element);
       button().addEventListener('blur', onFocusOut);
-      set({ isStreaming: false });
+      set({ streaming: false });
       expect(document.activeElement).toBe(field());
       expect(button().disabled).toBe(true);
       expect(seen.every((e) => e !== document.body || document.activeElement === field())).toBe(true);
     });
 
     it('stop mode ending with text in the field: the focus stays on the (enabled) send button', () => {
-      set({ stoppable: true, isStreaming: true });
+      set({ stoppable: true, streaming: true });
       type('Text');
       button().focus();
-      set({ isStreaming: false });
+      set({ streaming: false });
       expect(document.activeElement).toBe(button());
       expect(button().disabled).toBe(false);
     });
@@ -238,7 +238,7 @@ describe('lc-chat stop, counter and action size (3.61)', () => {
   });
 
   it('axe: no violations in stop mode with a counter', async () => {
-    set({ stoppable: true, isStreaming: true, stopLabel: 'Antwort stoppen', maxLength: 4000, characterCountFrom: 0 });
+    set({ stoppable: true, streaming: true, stopLabel: 'Antwort stoppen', maxLength: 4000, characterCountFrom: 0 });
     expect(violations(await audit(el()))).toEqual([]);
   });
 });

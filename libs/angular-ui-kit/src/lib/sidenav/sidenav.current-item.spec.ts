@@ -71,7 +71,7 @@ const SHAPES: Record<string, NavigationItem[]> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-sidenav
-      [isOpen]="true"
+      [open]="true"
       [mode]="mode()"
       [mobileBreakpoint]="0"
       [items]="items()"

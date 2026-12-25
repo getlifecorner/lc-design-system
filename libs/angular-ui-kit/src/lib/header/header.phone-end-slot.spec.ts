@@ -48,8 +48,8 @@ const NAV: readonly HeaderNavItem[] = [
   imports: [HeaderComponent, ButtonComponent, ButtonLinkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <lc-header id="site" size="sm" logoSize="xs" [sticky]="false" [showUserMenu]="false" homeHref="#start"
-               homeAriaLabel="LifeCorner – Startseite" navAriaLabel="Hauptnavigation" [navItems]="nav">
+    <lc-header id="site" size="sm" logoSize="xs" [sticky]="false" [showUserMenu]="false" brandHref="#start"
+               brandAriaLabel="LifeCorner – Startseite" navAriaLabel="Hauptnavigation" [navItems]="nav">
       <a id="lang" slot="end" lcButton variant="ghost" size="lg" href="/en/" hreflang="en" lang="en"
          shortLabel="EN" aria-label="Open this page in English, EN">English</a>
       <a id="cta" slot="end" lcButton variant="primary" size="lg" href="#warteliste" shortLabel="Warteliste">Auf die Warteliste</a>

@@ -236,7 +236,7 @@ export class HomePage {
   protected readonly gantt: GanttTask[] = [
     { id: 't1', title: 'Phase 0', start: '2026-10-01', end: '2026-10-20' },
   ];
-  protected readonly breadcrumbs: BreadcrumbItem[] = [{ label: 'Start', url: '/' }, { label: 'Seite' }];
+  protected readonly breadcrumbs: BreadcrumbItem[] = [{ label: 'Start', href: '/' }, { label: 'Seite' }];
   protected readonly footerSections: FooterSection[] = [
     { title: 'Seiten', links: [{ label: 'Sicherheit', href: '/de/sicherheit', current: true }] },
     { title: 'Mitverfolgen', links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/', rel: 'me' }] },

@@ -68,7 +68,7 @@ Empty slots collapse automatically — they do not produce phantom gaps.
 | \`title\` | \`string\` | — | Main heading text |
 | \`subtitle\` | \`string\` | — | Short supporting line below the title |
 | \`overline\` | \`string\` | — | 3.3: short label **above** the title, **after** it in the DOM (a date, a section) |
-| \`level\` | \`1 \\| 2 \\| 3\` | \`1\` | Semantic heading level (\`h1\`/\`h2\`/\`h3\`) |
+| \`headingLevel\` | \`1 \\| 2 \\| 3\` | \`1\` | Semantic heading level (\`h1\`/\`h2\`/\`h3\`) |
 | \`size\` | \`'compact' \\| 'secondary' \\| 'default' \\| 'comfortable' \\| 'title-compact' \\| 'display' \\| 'auth'\` | \`'default'\` | Visual scale of the whole block |
 | \`badge\` | \`string\` | — | Pill rendered next to the title (e.g. \`Beta\`, \`New\`) |
 | \`showDivider\` | \`boolean\` | \`false\` | Render a border-bottom divider below the header |
@@ -103,7 +103,7 @@ input for a header-specific override.
 #### Accessibility
 
 - Renders the title as a real \`<h1>\`, \`<h2>\` or \`<h3>\` so screen readers get a correct document outline
-- Use \`level="1"\` for the top-level page heading; nest \`level="2"\` headers below if needed
+- Use \`headingLevel="1"\` for the top-level page heading; nest \`headingLevel="2"\` headers below if needed
 - The badge is purely decorative — if it conveys state, also expose it through accessible text
 - Keep the actions slot to ≤ 3 primary buttons; overflow into a dropdown for the rest
 
@@ -142,7 +142,7 @@ input for a header-specific override.
       description:
         'Since 3.3: short label shown above the title (a date, a section), semibold in `--lc-mark`, 13–16 px. Rendered right after the heading in the DOM, so the heading is read first.',
     },
-    level: {
+    headingLevel: {
       control: 'inline-radio',
       options: [1, 2, 3],
       description: 'Semantic heading level (does not affect size — use `size` for that).',
@@ -204,7 +204,7 @@ export const Default: Story = {
   args: {
     title: 'Reports',
     subtitle: 'Compare period-over-period metrics across all your projects.',
-    level: 1,
+    headingLevel: 1,
     size: 'default',
     showDivider: true,
   },
@@ -223,7 +223,7 @@ export const Default: Story = {
       <lc-page-header
         [title]="title"
         [subtitle]="subtitle"
-        [level]="level"
+        [headingLevel]="headingLevel"
         [size]="size"
         [showDivider]="showDivider"
         [badge]="badge"
@@ -495,7 +495,7 @@ export const HeadingLevels: Story = {
     docs: {
       description: {
         story:
-          'Use `level` to choose the semantic heading element. The visual size is controlled ' +
+          'Use `headingLevel` to choose the semantic heading element. The visual size is controlled ' +
           'independently by `size` — so you can render a semantic `<h2>` at default visual size.',
       },
     },
@@ -503,9 +503,9 @@ export const HeadingLevels: Story = {
   render: () => ({
     template: `
       <div style="display:flex;flex-direction:column;gap:1.5rem">
-        <lc-page-header [level]="1" title="level=1 → <h1>" subtitle="Top of page" />
-        <lc-page-header [level]="2" title="level=2 → <h2>" subtitle="Section header" />
-        <lc-page-header [level]="3" title="level=3 → <h3>" subtitle="Subsection header" />
+        <lc-page-header [headingLevel]="1" title="headingLevel=1 → <h1>" subtitle="Top of page" />
+        <lc-page-header [headingLevel]="2" title="headingLevel=2 → <h2>" subtitle="Section header" />
+        <lc-page-header [headingLevel]="3" title="headingLevel=3 → <h3>" subtitle="Subsection header" />
       </div>
     `,
   }),
@@ -561,14 +561,14 @@ export const DisplayWithOverline: Story = {
   args: {
     title: 'Guten Abend, Lena',
     overline: 'Montag, 12. Oktober',
-    level: 1,
+    headingLevel: 1,
     size: 'display',
     noPaddingX: true,
   },
   render: (args) => ({
     props: args,
     template: `
-      <lc-page-header [title]="title" [overline]="overline" [level]="level" [size]="size" [noPaddingX]="noPaddingX" />
+      <lc-page-header [title]="title" [overline]="overline" [headingLevel]="headingLevel" [size]="size" [noPaddingX]="noPaddingX" />
     `,
   }),
 };
@@ -603,7 +603,7 @@ export const TitleCompact: Story = {
         <lc-page-header title="Projekte" subtitle="12 laufende Projekte" size="title-compact" [noPaddingX]="true">
           <lc-button slot="actions" variant="outline">Projekt anlegen</lc-button>
         </lc-page-header>
-        <lc-page-header title="Projekte" subtitle="12 laufende Projekte" size="default" [level]="2" [noPaddingX]="true" />
+        <lc-page-header title="Projekte" subtitle="12 laufende Projekte" size="default" [headingLevel]="2" [noPaddingX]="true" />
       </div>
     `,
   }),
@@ -658,20 +658,20 @@ export const Secondary: Story = {
   args: {
     title: 'Workspace members',
     subtitle: 'Two people share this workspace',
-    level: 2,
+    headingLevel: 2,
     size: 'secondary',
   },
   parameters: {
     docs: {
       description: {
         story:
-          '`size="secondary"`: the title at `--lc-font-size-xl` (20 px, line height 25 px, bold), the subtitle at 14 px, with the `compact` gaps and padding. The heading level stays a separate choice (`level`).',
+          '`size="secondary"`: the title at `--lc-font-size-xl` (20 px, line height 25 px, bold), the subtitle at 14 px, with the `compact` gaps and padding. The heading level stays a separate choice (`headingLevel`).',
       },
     },
   },
   render: (args) => ({
     props: args,
-    template: `<lc-page-header [title]="title" [subtitle]="subtitle" [level]="level" [size]="size" />`,
+    template: `<lc-page-header [title]="title" [subtitle]="subtitle" [headingLevel]="headingLevel" [size]="size" />`,
   }),
 };
 
@@ -692,9 +692,9 @@ export const BilingualPage: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column;">
-        <lc-page-header lang="de" [level]="1" size="default" title="Farnholm ist gerade nicht erreichbar"
+        <lc-page-header lang="de" [headingLevel]="1" size="default" title="Farnholm ist gerade nicht erreichbar"
                         subtitle="Wir arbeiten daran. Versuch es in ein paar Minuten noch einmal." [noPaddingX]="true" />
-        <lc-page-header lang="en" [level]="2" size="secondary" title="Can't reach Farnholm right now"
+        <lc-page-header lang="en" [headingLevel]="2" size="secondary" title="Can't reach Farnholm right now"
                         subtitle="We're working on it. Try again in a few minutes." [noPaddingX]="true" />
       </div>
     `,
@@ -708,17 +708,17 @@ export const SecondaryLevels: Story = {
     docs: {
       description: {
         story:
-          '`size="secondary"` with `level` 1, 2 and 3 (`<h1>`, `<h2>`, `<h3>`): the same 20 px title. "Projektmitgliedereinstellungen" is 289.9 px wide at 20 px and fits a 360 px phone on one line; a longer word hyphenates in the page language.',
+          '`size="secondary"` with `headingLevel` 1, 2 and 3 (`<h1>`, `<h2>`, `<h3>`): the same 20 px title. "Projektmitgliedereinstellungen" is 289.9 px wide at 20 px and fits a 360 px phone on one line; a longer word hyphenates in the page language.',
       },
     },
   },
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 8px;">
-        <lc-page-header lang="en" [level]="1" size="secondary" title="Settings" />
-        <lc-page-header lang="de" [level]="2" size="secondary" title="Projektmitgliedereinstellungen"
+        <lc-page-header lang="en" [headingLevel]="1" size="secondary" title="Settings" />
+        <lc-page-header lang="de" [headingLevel]="2" size="secondary" title="Projektmitgliedereinstellungen"
                         subtitle="Wer gehört zu deinem Projektraum?" />
-        <lc-page-header lang="en" [level]="3" size="secondary" title="Notifications"
+        <lc-page-header lang="en" [headingLevel]="3" size="secondary" title="Notifications"
                         subtitle="Choose what we tell you about" />
       </div>
     `,
@@ -740,11 +740,11 @@ const textSizeArgType = {
 /** One language block: a greeting, a page title with one action, and the sign-in title. */
 const largeTextHeaders = (lang = 'en', greeting = '', title = '', action = '', auth = '') => `
   <div lang="${lang}">
-    <lc-page-header [level]="1" size="display" title="${greeting}" />
-    <lc-page-header [level]="2" size="default" title="${title}">
+    <lc-page-header [headingLevel]="1" size="display" title="${greeting}" />
+    <lc-page-header [headingLevel]="2" size="default" title="${title}">
       <lc-button slot="actions" variant="secondary" size="sm">${action}</lc-button>
     </lc-page-header>
-    <lc-page-header [level]="2" size="auth" title="${auth}" [noPaddingX]="true" />
+    <lc-page-header [headingLevel]="2" size="auth" title="${auth}" [noPaddingX]="true" />
   </div>`;
 
 /**
@@ -823,7 +823,7 @@ export const TitleAside: Story = {
           <lc-button slot="actions" variant="outline" size="sm">Teilen</lc-button>
           <lc-button slot="actions" variant="primary" size="sm">Neu</lc-button>
         </lc-page-header>
-        <lc-page-header title="Rechnungsübersicht" subtitle="title-suffix (inside the heading)" [level]="2">
+        <lc-page-header title="Rechnungsübersicht" subtitle="title-suffix (inside the heading)" [headingLevel]="2">
           <lc-chip slot="title-suffix" size="sm" tone="warning">Entwurf</lc-chip>
         </lc-page-header>
       </div>`,
@@ -913,7 +913,7 @@ export const OverlineAndTitleHooks: Story = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="max-width: 640px;">
-      <lc-page-header title="Kosten" subtitle="Dezember 2026" [level]="1" />
+      <lc-page-header title="Kosten" subtitle="Dezember 2026" [headingLevel]="1" />
       @if (failed()) {
         <div role="alert" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); background: var(--lc-surface);">
           <p style="margin: 0; flex: 1 1 14rem; color: var(--lc-ink);">Die Zahlen konnten nicht geladen werden.</p>

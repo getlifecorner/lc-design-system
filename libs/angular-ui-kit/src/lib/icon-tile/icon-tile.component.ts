@@ -18,14 +18,14 @@ export type IconTileAccent = 0 | 1 | 2 | 3 | 4 | 5 | 6;
  *
  * @example
  * ```html
- * <lc-icon-tile name="folder" [accent]="2" /> Projects
+ * <lc-icon-tile icon="folder" [accent]="2" /> Projects
  * ```
  */
 @Component({
   selector: 'lc-icon-tile',
   standalone: true,
   imports: [IconComponent],
-  template: `<lc-icon [name]="name()" [size]="size() === 'sm' ? 'xs' : 'sm'" [decorative]="true" />`,
+  template: `<lc-icon [name]="icon()" [size]="size() === 'sm' ? 'xs' : 'sm'" [decorative]="true" />`,
   styleUrl: './icon-tile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -37,7 +37,7 @@ export type IconTileAccent = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 })
 export class IconTileComponent {
   /** Name of the icon (as on `lc-icon`). */
-  readonly name = input.required<string>();
+  readonly icon = input.required<string>();
 
   /**
    * Area colour, 1 to 6; 0 is neutral.

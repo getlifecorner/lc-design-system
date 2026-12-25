@@ -13,7 +13,7 @@ import { DrawerComponent } from './drawer.component';
   imports: [DrawerComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-drawer [open]="true" [heading]="heading()" [hasOverlay]="false">
+    <lc-drawer [open]="true" [title]="heading()" [hasBackdrop]="false">
       @if (slot()) {
         <div drawer-header-end class="t-end"><a href="#verlauf">Frühere Gespräche</a><span>1.240 Tokens</span></div>
       }

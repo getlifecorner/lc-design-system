@@ -17,7 +17,7 @@ import { DrawerComponent } from './drawer.component';
   template: `
     <button type="button" class="opener">Öffnen</button>
     <button type="button" class="target">Filter</button>
-    <lc-drawer [open]="open()" heading="Filter" [returnFocusTo]="target()" (closed)="open.set(false)">
+    <lc-drawer [open]="open()" title="Filter" [returnFocusTo]="target()" (closed)="open.set(false)">
       <button type="button" class="inside">Anwenden</button>
     </lc-drawer>
   `,

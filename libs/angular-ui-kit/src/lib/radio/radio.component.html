@@ -1,8 +1,8 @@
-<label [attr.for]="id()" [class]="labelClasses()">
+<label [attr.for]="controlId()" [class]="labelClasses()">
   <input
     #radioInput
     type="radio"
-    [id]="id()"
+    [id]="controlId()"
     [name]="effectiveName()"
     [value]="value()"
     [checked]="checked()"
@@ -29,7 +29,7 @@
 </label>
 
 @if (helpTextId(); as helpId) {
-  <div [id]="helpId" class="radio-help-text">{{ helpText() }}</div>
+  <div [id]="helpId" class="radio-help-text">{{ helperText() }}</div>
 }
 
 @if (errorMessageId(); as errorId) {

@@ -42,8 +42,8 @@ import { audit, violations } from '../../testing/axe-jsdom';
       [rejectEmptyFiles]="rejectEmpty()"
       [showRestrictions]="restrictions()"
       [locale]="locale()"
-      (filesSelected)="selected = $event"
-      (fileRejected)="rejected.push($event)"
+      (filesSelect)="selected = $event"
+      (fileReject)="rejected.push($event)"
       (fileRetry)="retried.push($event)"
     />
   `,
@@ -267,21 +267,21 @@ describe('lc-file-upload file states (3.61)', () => {
       expect(list.querySelectorAll('li').length).toBe(0);
     });
 
-    it('the default shows nothing (as 3.60.1) but still emits fileRejected', () => {
+    it('the default shows nothing (as 3.60.1) but still emits fileReject', () => {
       pick(file('bericht.exe'));
       expect(el().querySelector('.file-upload__rejections')).toBeNull();
       expect(host.rejected.map((r) => r.code)).toEqual(['type']);
     });
 
-    it('maxFiles rejects files beyond the count, the selected ones included, with code count, before filesSelected', () => {
+    it('maxFiles rejects files beyond the count, the selected ones included, with code count, before filesSelect', () => {
       host.maxFiles.set(3);
       host.showRejections.set(true);
       fixture.detectChanges();
       pick(file('1.pdf'), file('2.pdf'));
       const order: string[] = [];
       const comp = host.upload();
-      comp.fileRejected.subscribe(() => order.push('rejected'));
-      comp.filesSelected.subscribe(() => order.push('selected'));
+      comp.fileReject.subscribe(() => order.push('rejected'));
+      comp.filesSelect.subscribe(() => order.push('selected'));
       pick(file('3.pdf'), file('4.pdf'), file('5.pdf'));
       expect(host.selected.map((f) => f.name)).toEqual(['1.pdf', '2.pdf', '3.pdf']);
       expect(host.rejected.map((r) => [r.file.name, r.code, r.reason])).toEqual([

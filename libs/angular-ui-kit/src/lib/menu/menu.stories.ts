@@ -42,7 +42,7 @@ const meta: Meta<MenuComponent> = {
         'Since 3.45: `{ item, checked }` when a `checkbox` / `radio` item is activated (click, Enter, Space); a radio emits only when it becomes checked. `itemClick` is not emitted for these items',
     },
     closed: { action: 'closed', description: 'Emitted when the menu is closed' },
-    isOpen: { description: 'Whether the menu is currently visible' },
+    open: { description: 'Whether the menu is currently visible' },
     position: {
       control: 'select',
       options: ['bottom-left', 'bottom-right', 'top-left', 'top-right', 'right-start', 'left-start'],
@@ -65,7 +65,7 @@ const meta: Meta<MenuComponent> = {
     items: {
       control: 'object',
       description:
-        '`MenuItem[]`. Since 3.43: an item with `children` is a section: its `label` is a heading (not focusable, not an action) and the children are its items, in a `role="group"` named by the heading; one level. `indentChildren: true` indents them one step (md 16, sm 12, lg 20 px); `dividerAfter` on a section follows the whole group. The arrow keys, Home and End run over the items of every section. Since 3.45: `type: \'checkbox\' | \'radio\'` with `checked` (controlled), `radioGroup` (the exclusive set) and `closeOnSelect` (`true`: the menu emits `closed` after the item acts). Since 3.48: `tooltip` (kit tooltip on hover and focus), `disabledReason` (a `disabled` item with a reason stays in the arrow order as `aria-disabled` and shows the reason), `emphasis` (bold label, visual only), `swatch` (a colour sample or two halves before the label, decorative); `dividerAfter` on a member draws between members of a section. Since 3.50: `current` (`aria-current`, a 3 px bar, semibold), `busy` (spinner, `aria-busy`, not activatable), `badgeTone` (the badge as an `lc-badge` variant), `attrs` (`id` and `data-*` only), `control` (inline control rows); a member with `children` is a section again, to any depth. Since 3.51: `partLabel` on the first entry of a `role="menu"` part after a control row names that part',
+        '`MenuItem[]`. Since 3.43: an item with `children` is a section: its `label` is a heading (not focusable, not an action) and the children are its items, in a `role="group"` named by the heading; one level. `indentChildren: true` indents them one step (md 16, sm 12, lg 20 px); `dividerAfter` on a section follows the whole group. The arrow keys, Home and End run over the items of every section. Since 3.45: `type: \'checkbox\' | \'radio\'` with `checked` (controlled), `radioGroup` (the exclusive set) and `closeOnSelect` (`true`: the menu emits `closed` after the item acts). Since 3.48: `tooltip` (kit tooltip on hover and focus), `disabledReason` (a `disabled` item with a reason stays in the arrow order as `aria-disabled` and shows the reason), `emphasis` (bold label, visual only), `swatch` (a colour sample or two halves before the label, decorative); `dividerAfter` on a member draws between members of a section. Since 3.50: `current` (`aria-current`, a 3 px bar, semibold), `loading` (spinner, `aria-busy`, not activatable), `badgeTone` (the badge as an `lc-badge` variant), `attrs` (`id` and `data-*` only), `control` (inline control rows); a member with `children` is a section again, to any depth. Since 3.51: `partLabel` on the first entry of a `role="menu"` part after a control row names that part',
       table: { defaultValue: { summary: '[]' } },
     },
     anchor: {
@@ -99,13 +99,8 @@ const meta: Meta<MenuComponent> = {
     inline: {
       control: 'boolean',
       description:
-        'Since 3.50: the menu in the page (an account panel): the panel always renders (also prerendered), no trigger slot, no overlay, no frame, the container\'s width; `isOpen`, `position`, `anchor`, `maxHeight`, `minWidth`, `maxWidth` and `closeOnSelect` are ignored and nothing closes it (`closed` is not emitted). `role="menu"`, roving tabindex and Arrow/Home/End stay. Top-level entries with `control` become control rows (`ng-template[lcMenuControl]`) between the menu parts, one Tab stop per part',
+        'Since 3.50: the menu in the page (an account panel): the panel always renders (also prerendered), no trigger slot, no overlay, no frame, the container\'s width; `open`, `position`, `anchor`, `maxHeight`, `minWidth`, `maxWidth` and `closeOnSelect` are ignored and nothing closes it (`closed` is not emitted). `role="menu"`, roving tabindex and Arrow/Home/End stay. Top-level entries with `control` become control rows (`ng-template[lcMenuControl]`) between the menu parts, one Tab stop per part',
       table: { defaultValue: { summary: 'false' } },
-    },
-    busyLabel: {
-      control: 'text',
-      description: 'Since 3.50: hidden text read after the label of a `busy` item. German: „Wird geladen“',
-      table: { defaultValue: { summary: "'Loading'" } },
     },
     returnFocusTo: {
       control: false,
@@ -154,7 +149,7 @@ type Story = StoryObj<MenuComponent>;
 
 export const Default: Story = {
   args: {
-    isOpen: true,
+    open: true,
     position: 'bottom-left',
     items: [
       { id: 'profile', label: 'Profile', icon: 'user' },
@@ -167,7 +162,7 @@ export const Default: Story = {
     props: args,
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 280px;">
-        <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
+        <lc-menu [items]="items" [open]="open" [position]="position">
           <lc-button trigger variant="outline">Account${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
@@ -177,7 +172,7 @@ export const Default: Story = {
 export const WithDividers: Story = {
   name: 'With Dividers & Danger',
   args: {
-    isOpen: true,
+    open: true,
     position: 'bottom-left',
     items: [
       { id: 'edit', label: 'Edit', icon: 'pencil' },
@@ -191,7 +186,7 @@ export const WithDividers: Story = {
     props: args,
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 300px;">
-        <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
+        <lc-menu [items]="items" [open]="open" [position]="position">
           <lc-button trigger variant="outline">Actions${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
@@ -201,7 +196,7 @@ export const WithDividers: Story = {
 export const WithDisabled: Story = {
   name: 'With Disabled Items',
   args: {
-    isOpen: true,
+    open: true,
     position: 'bottom-left',
     items: [
       { id: 'view', label: 'View Details', icon: 'eye' },
@@ -214,7 +209,7 @@ export const WithDisabled: Story = {
     props: args,
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 260px;">
-        <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
+        <lc-menu [items]="items" [open]="open" [position]="position">
           <lc-button trigger variant="outline">More${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
@@ -224,7 +219,7 @@ export const WithDisabled: Story = {
 export const FileMenu: Story = {
   name: 'File Context Menu',
   args: {
-    isOpen: true,
+    open: true,
     position: 'bottom-left',
     items: [
       { id: 'open', label: 'Open', icon: 'folder-open' },
@@ -237,7 +232,7 @@ export const FileMenu: Story = {
     props: args,
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 260px;">
-        <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
+        <lc-menu [items]="items" [open]="open" [position]="position">
           <lc-button trigger variant="outline" [iconOnly]="true" ariaLabel="More actions"><lc-icon name="dots-vertical" size="sm" [decorative]="true" /></lc-button>
         </lc-menu>
       </div>`,
@@ -247,7 +242,7 @@ export const FileMenu: Story = {
 export const CompactSize: Story = {
   name: 'Compact (sm)',
   args: {
-    isOpen: true,
+    open: true,
     position: 'bottom-left',
     size: 'sm',
     minWidth: '180px',
@@ -262,7 +257,7 @@ export const CompactSize: Story = {
     props: args,
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 220px;">
-        <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size" [minWidth]="minWidth">
+        <lc-menu [items]="items" [open]="open" [position]="position" [size]="size" [minWidth]="minWidth">
           <lc-button trigger variant="outline" size="sm">Edit${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
@@ -293,7 +288,7 @@ const VIEW_SECTIONS = [
 
 export const SectionsDe: Story = {
   name: 'Sections (DE)',
-  args: { isOpen: true, position: 'bottom-left', items: VIEW_SECTIONS },
+  args: { open: true, position: 'bottom-left', items: VIEW_SECTIONS },
   parameters: {
     docs: {
       description: {
@@ -306,7 +301,7 @@ export const SectionsDe: Story = {
     props: args,
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 20px; min-height: 320px;">
-        <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" (itemClick)="itemClick($event)" (closed)="closed()">
+        <lc-menu [items]="items" [open]="open" [position]="position" (itemClick)="itemClick($event)" (closed)="closed()">
           <lc-button trigger variant="outline">Ansicht${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
@@ -316,7 +311,7 @@ export const SectionsDe: Story = {
 export const LightPanelInDarkScope: Story = {
   name: 'Light Panel In Dark Scope',
   args: {
-    isOpen: true,
+    open: true,
     position: 'bottom-left',
     items: [
       { id: 'work', label: 'Arbeitsbereich', icon: 'briefcase' },
@@ -336,7 +331,7 @@ export const LightPanelInDarkScope: Story = {
     props: args,
     template: `
       <div lang="de" class="lc-theme-dark" style="width: 240px; height: 320px; padding: 16px; border-radius: var(--lc-radius-card); background: var(--lc-frame);">
-        <lc-menu class="lc-theme-light" [items]="items" [isOpen]="isOpen" [position]="position" (itemClick)="itemClick($event)" (closed)="closed()">
+        <lc-menu class="lc-theme-light" [items]="items" [open]="open" [position]="position" (itemClick)="itemClick($event)" (closed)="closed()">
           <lc-button trigger variant="outline" class="lc-theme-dark">Bereich${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
@@ -383,7 +378,7 @@ function applyToggle(items: readonly MenuItem[], { item, checked }: MenuItemTogg
     <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 600px;">
       <lc-menu
         [items]="items()"
-        [isOpen]="open()"
+        [open]="open()"
         position="bottom-left"
         maxWidth="min(18rem, calc(100vw - 2rem))"
         (itemToggle)="items.set(apply(items(), $event))"
@@ -468,7 +463,7 @@ const RAIL_ROWS = ['Eingang', 'Entwürfe', 'Gesendet', 'Archiv', 'Rechnungen 202
       </div>
       <lc-menu
         [items]="items"
-        [isOpen]="!!anchor()"
+        [open]="!!anchor()"
         [anchor]="anchor()"
         [ariaLabel]="'Aktionen für ' + openRow()"
         (itemClick)="close()"
@@ -537,7 +532,7 @@ export const AnchoredOverlay: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: `[anchor]` opens the panel in an overlay under `<body>`, so the 240 × 300 scrolling rail does not clip it. The rail is scrolled and the menu is open at the „⋯“ of „Rechnungen 2026“ (an element anchor: below it, 8 px apart, flipped above near the bottom). A right-click on a row opens it at the pointer (`{ x: clientX, y: clientY }`: below and after the point, flipped to stay 8 px inside the viewport); Shift+F10 or the Menu key on a focused row opens it at the row. The app owns `isOpen` and the anchor\'s `aria-expanded`; scrolling the rail, Escape or a click outside closes the menu, and the focus returns to the „⋯“ button (or the row). Tab closes it too and moves on from the „⋯“ button (or the row); Shift+Tab goes before it.',
+          'Since 3.48: `[anchor]` opens the panel in an overlay under `<body>`, so the 240 × 300 scrolling rail does not clip it. The rail is scrolled and the menu is open at the „⋯“ of „Rechnungen 2026“ (an element anchor: below it, 8 px apart, flipped above near the bottom). A right-click on a row opens it at the pointer (`{ x: clientX, y: clientY }`: below and after the point, flipped to stay 8 px inside the viewport); Shift+F10 or the Menu key on a focused row opens it at the row. The app owns `open` and the anchor\'s `aria-expanded`; scrolling the rail, Escape or a click outside closes the menu, and the focus returns to the „⋯“ button (or the row). Tab closes it too and moves on from the „⋯“ button (or the row); Shift+Tab goes before it.',
       },
     },
   },
@@ -578,9 +573,9 @@ const LONG_MENU: MenuItem[] = [
 
 export const LongMenuCapped: Story = {
   name: 'Long Menu Capped',
-  args: { isOpen: true, position: 'bottom-left', maxHeight: 'min(56vh, 420px)', items: LONG_MENU },
+  args: { open: true, position: 'bottom-left', maxHeight: 'min(56vh, 420px)', items: LONG_MENU },
   parameters: {
-    controls: { include: ['isOpen', 'position', 'maxHeight', 'size', 'items'] },
+    controls: { include: ['open', 'position', 'maxHeight', 'size', 'items'] },
     docs: {
       description: {
         story:
@@ -592,7 +587,7 @@ export const LongMenuCapped: Story = {
     props: args,
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 460px;">
-        <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size || 'md'" [maxHeight]="maxHeight" (itemClick)="itemClick($event)" (closed)="closed()">
+        <lc-menu [items]="items" [open]="open" [position]="position" [size]="size || 'md'" [maxHeight]="maxHeight" (itemClick)="itemClick($event)" (closed)="closed()">
           <lc-button trigger variant="outline">Weitere${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
@@ -615,7 +610,7 @@ export const LongMenuCapped: Story = {
       <span #t style="display: inline-block;">
         <lc-button variant="outline" ariaHasPopup="menu" [ariaExpanded]="open()" (clicked)="open.set(!open())">Weitere<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
       </span>
-      <lc-menu [items]="items" [isOpen]="open()" [anchor]="t" [position]="position()" size="sm" [maxHeight]="maxHeight()" (itemClick)="open.set(false)" (closed)="open.set(false)" />
+      <lc-menu [items]="items" [open]="open()" [anchor]="t" [position]="position()" size="sm" [maxHeight]="maxHeight()" (itemClick)="open.set(false)" (closed)="open.set(false)" />
     </div>
   `,
 })
@@ -684,7 +679,7 @@ const LOADED_ACTIONS: MenuItem[] = [
     <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 300px;">
       <lc-menu
         [items]="items()"
-        [isOpen]="open()"
+        [open]="open()"
         [loading]="loading()"
         loadingLabel="Wird geladen …"
         ariaLabel="Aktionen des Tickets"
@@ -772,9 +767,9 @@ const REASONS: MenuItem[] = [
 
 export const ReasonsAndEmphasisDe: Story = {
   name: 'Reasons And Emphasis (DE)',
-  args: { isOpen: true, position: 'bottom-left', ariaLabel: 'Was diese Liste anbietet', items: REASONS },
+  args: { open: true, position: 'bottom-left', ariaLabel: 'Was diese Liste anbietet', items: REASONS },
   parameters: {
-    controls: { include: ['isOpen', 'position', 'ariaLabel', 'size', 'items'] },
+    controls: { include: ['open', 'position', 'ariaLabel', 'size', 'items'] },
     docs: {
       description: {
         story:
@@ -786,7 +781,7 @@ export const ReasonsAndEmphasisDe: Story = {
     props: args,
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 440px;">
-        <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size || 'md'" [ariaLabel]="ariaLabel" (itemClick)="itemClick($event)" (closed)="closed()">
+        <lc-menu [items]="items" [open]="open" [position]="position" [size]="size || 'md'" [ariaLabel]="ariaLabel" (itemClick)="itemClick($event)" (closed)="closed()">
           <lc-button trigger variant="outline">Liste${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
@@ -828,7 +823,7 @@ const ACCOUNT: MenuItem[] = [
     <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 620px;">
       <lc-menu
         [items]="items()"
-        [isOpen]="open()"
+        [open]="open()"
         position="bottom-left"
         ariaLabel="Konto"
         maxWidth="min(18rem, calc(100vw - 2rem))"
@@ -935,7 +930,7 @@ const ACCOUNT_PANEL: MenuItem[] = [
           </div>
         </div>
         <ng-template lcMenuControl="density" let-labelId="labelId">
-          <lc-toggle-group [options]="densities" [(selected)]="density" size="sm" [ariaLabelledBy]="labelId" />
+          <lc-toggle-group [options]="densities" [(value)]="density" size="sm" [ariaLabelledBy]="labelId" />
         </ng-template>
         <ng-template lcMenuControl="sounds">
           <lc-switch ariaLabel="Töne" [checked]="sounds()" (checkedChange)="sounds.set($event)" />
@@ -981,7 +976,7 @@ export const AccountPanel: Story = {
 /** The item states of 3.50: current, busy, the six badge variants, attrs. */
 const STATES: MenuItem[] = [
   { id: 'objekttypen', label: 'Objekttypen', current: true, attrs: { id: 'menu-objekttypen', 'data-testid': 'objekttypen' } },
-  { id: 'zaehler', label: 'Zähler', busy: true, metadata: { badge: '4' } },
+  { id: 'zaehler', label: 'Zähler', loading: true, metadata: { badge: '4' } },
   { id: 'pruefungen', label: 'Prüfungen', badgeTone: 'warning', metadata: { badge: '12' }, dividerAfter: true },
   { id: 'default', label: 'Entwürfe', badgeTone: 'neutral', metadata: { badge: '3' } },
   { id: 'primary', label: 'Neu', badgeTone: 'primary', metadata: { badge: '5' } },
@@ -994,13 +989,13 @@ const STATES: MenuItem[] = [
 /** Since 3.50: current, busy and coloured badges in an open menu. */
 export const CurrentBusyAndBadges: Story = {
   name: 'Current, Busy And Badges',
-  args: { isOpen: true, position: 'bottom-left', ariaLabel: 'Stammdaten', items: STATES, busyLabel: 'Wird geladen' },
+  args: { open: true, position: 'bottom-left', ariaLabel: 'Stammdaten', items: STATES, loadingLabel: 'Wird geladen' },
   parameters: {
-    controls: { include: ['isOpen', 'position', 'ariaLabel', 'size', 'items', 'busyLabel'] },
+    controls: { include: ['open', 'position', 'ariaLabel', 'size', 'items', 'loadingLabel'] },
     docs: {
       description: {
         story:
-          'Since 3.50: „Objekttypen“ is `current`: `aria-current="true"`, a 3 px primary bar at its start, the selected fill (also on hover) and a semibold label, so the state never rests on colour alone (bar 5.41:1 light, 5.57:1 dark on the fill). „Zähler“ is `busy`: a 16 px spinner in the badge\'s place, `aria-busy`, `aria-disabled` and „Wird geladen“ (`busyLabel`) read after the label; it stays in the arrow order, a click, Enter or Space do nothing. The badges use `badgeTone` (`lc-badge` xs, rounded, 20 px high: default, primary, success, warning, error, info; text 4.6:1 or more on the panel); „Ohne Variante“ keeps the old badge. `attrs` puts `id="menu-objekttypen"` and `data-testid` on the first item (`id` and `data-*` only).',
+          'Since 3.50: „Objekttypen“ is `current`: `aria-current="true"`, a 3 px primary bar at its start, the selected fill (also on hover) and a semibold label, so the state never rests on colour alone (bar 5.41:1 light, 5.57:1 dark on the fill). „Zähler“ is `loading`: a 16 px spinner in the badge\'s place, `aria-busy`, `aria-disabled` and „Wird geladen“ (`busyLabel`) read after the label; it stays in the arrow order, a click, Enter or Space do nothing. The badges use `badgeTone` (`lc-badge` xs, rounded, 20 px high: default, primary, success, warning, error, info; text 4.6:1 or more on the panel); „Ohne Variante“ keeps the old badge. `attrs` puts `id="menu-objekttypen"` and `data-testid` on the first item (`id` and `data-*` only).',
       },
     },
   },
@@ -1008,7 +1003,7 @@ export const CurrentBusyAndBadges: Story = {
     props: args,
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 560px;">
-        <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size || 'md'" [ariaLabel]="ariaLabel" [busyLabel]="busyLabel" (itemClick)="itemClick($event)" (closed)="closed()">
+        <lc-menu [items]="items" [open]="open" [position]="position" [size]="size || 'md'" [ariaLabel]="ariaLabel" [loadingLabel]="loadingLabel" (itemClick)="itemClick($event)" (closed)="closed()">
           <lc-button trigger variant="outline">Stammdaten${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
@@ -1089,15 +1084,15 @@ const SIDE_ITEMS: MenuItem[] = [
     <div lang="de" style="display: flex; flex-direction: column; gap: 152px; padding-bottom: 152px;">
       <div style="display: flex;">
         <span #a><lc-button variant="outline">right-start</lc-button></span>
-        <lc-menu [items]="items" [isOpen]="open()" [anchor]="a" position="right-start" ariaLabel="Aktionen (right-start)" />
+        <lc-menu [items]="items" [open]="open()" [anchor]="a" position="right-start" ariaLabel="Aktionen (right-start)" />
       </div>
       <div style="display: flex; justify-content: center;">
         <span #b><lc-button variant="outline">left-start</lc-button></span>
-        <lc-menu [items]="items" [isOpen]="open()" [anchor]="b" position="left-start" ariaLabel="Aktionen (left-start)" />
+        <lc-menu [items]="items" [open]="open()" [anchor]="b" position="left-start" ariaLabel="Aktionen (left-start)" />
       </div>
       <div style="display: flex; justify-content: flex-end;">
         <span #c><lc-button variant="outline">right-start am Rand</lc-button></span>
-        <lc-menu [items]="items" [isOpen]="open()" [anchor]="c" position="right-start" ariaLabel="Aktionen (am Rand)" />
+        <lc-menu [items]="items" [open]="open()" [anchor]="c" position="right-start" ariaLabel="Aktionen (am Rand)" />
       </div>
     </div>
   `,
@@ -1148,7 +1143,7 @@ const POPUP_CONTROLS: MenuItem[] = [
     <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 440px;">
       <lc-menu
         [items]="items()"
-        [isOpen]="open()"
+        [open]="open()"
         [popupControls]="true"
         position="bottom-left"
         ariaLabel="Darstellung"
@@ -1160,7 +1155,7 @@ const POPUP_CONTROLS: MenuItem[] = [
       >
         <lc-button trigger variant="outline" (clicked)="open.set(!open())">Ansicht<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
         <ng-template lcMenuControl="density" let-labelId="labelId">
-          <lc-toggle-group [options]="densities" [(selected)]="density" size="sm" [ariaLabelledBy]="labelId" />
+          <lc-toggle-group [options]="densities" [(value)]="density" size="sm" [ariaLabelledBy]="labelId" />
         </ng-template>
         <ng-template lcMenuControl="sounds">
           <lc-switch ariaLabel="Töne" [checked]="sounds()" (checkedChange)="sounds.set($event)" />
@@ -1271,7 +1266,7 @@ export const LongWordLabel: Story = {
     },
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 320px;">
-        <lc-menu [items]="items" [isOpen]="true" position="bottom-left" ariaLabel="Konto" minWidth="320px" maxWidth="320px">
+        <lc-menu [items]="items" [open]="true" position="bottom-left" ariaLabel="Konto" minWidth="320px" maxWidth="320px">
           <lc-button trigger variant="outline">Konto${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,

@@ -18,7 +18,7 @@ import { AppPageComponent } from './app-page.component';
     <div class="lc-app-shell">
       <div class="lc-app-shell__header"><header class="t-header">Kopf</header></div>
       @if (page()) {
-        <lc-app-page [asideLabelledby]="labelledby()" [asideFill]="fill()" [style.--lc-app-page-aside-top]="hook()">
+        <lc-app-page [asideLabelledBy]="labelledby()" [asideFill]="fill()" [style.--lc-app-page-aside-top]="hook()">
           <h1>Fragen</h1>
           <h2 page-aside id="agent">Agent</h2>
           <div page-aside>Chat</div>

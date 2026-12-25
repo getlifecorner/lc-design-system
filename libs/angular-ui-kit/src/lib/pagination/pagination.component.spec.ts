@@ -419,10 +419,10 @@ describe('PaginationComponent', () => {
       fixture.componentRef.setInput('showInfo', true);
       fixture.componentRef.setInput('previousLabel', 'Zurück');
       fixture.componentRef.setInput('nextLabel', 'Weiter');
-      fixture.componentRef.setInput('previousAriaLabel', 'Vorherige Seite');
-      fixture.componentRef.setInput('nextAriaLabel', 'Nächste Seite');
+      fixture.componentRef.setInput('previousPageAriaLabel', 'Vorherige Seite');
+      fixture.componentRef.setInput('nextPageAriaLabel', 'Nächste Seite');
       fixture.componentRef.setInput('pageAriaLabel', 'Seite {page}');
-      fixture.componentRef.setInput('infoText', '{first}–{last} von {total}');
+      fixture.componentRef.setInput('infoLabel', '{first}–{last} von {total}');
       fixture.detectChanges();
     });
 
@@ -442,7 +442,7 @@ describe('PaginationComponent', () => {
       expect(pageButtons[1]?.nativeElement.getAttribute('aria-label')).toBe('Seite 2');
     });
 
-    it('should build the info line from the infoText template', () => {
+    it('should build the info line from the infoLabel template', () => {
       const info = fixture.debugElement.query(By.css('.lc-pagination__info'));
       expect(info.nativeElement.textContent.trim()).toBe('11–20 von 100');
     });

@@ -73,7 +73,7 @@ export class PaginationComponent {
    */
   readonly ariaLabel = input('Pagination');
   /**
-   * Shows the info line (see `infoText`).
+   * Shows the info line (see `infoLabel`).
    * @default false
    */
   readonly showInfo = input(false);
@@ -95,13 +95,13 @@ export class PaginationComponent {
    * (WCAG 2.5.3 Label in Name), e.g. `Vorherige Seite, Zurück`.
    * @default 'Previous page'
    */
-  readonly previousAriaLabel = input('Previous page');
+  readonly previousPageAriaLabel = input('Previous page');
   /**
    * Accessible name of the next button. `nextLabel` is appended when this
    * doesn't contain it (WCAG 2.5.3 Label in Name), e.g. `Nächste Seite, Weiter`.
    * @default 'Next page'
    */
-  readonly nextAriaLabel = input('Next page');
+  readonly nextPageAriaLabel = input('Next page');
   /**
    * Accessible name of a page button; `{page}` is replaced with the page number
    * @default 'Page {page}'
@@ -113,24 +113,24 @@ export class PaginationComponent {
    *
    * @default 'Showing {first} to {last} of {total} items'
    */
-  readonly infoText = input('Showing {first} to {last} of {total} items');
+  readonly infoLabel = input('Showing {first} to {last} of {total} items');
 
   /**
    * Since 4.0: the current page written out where the page numbers do not fit (below
    * 640 px): `{page}` is the current page, `{total}` the number of pages.
    * @default 'Page {page} of {total}'
    */
-  readonly pageOfText = input('Page {page} of {total}');
+  readonly pageOfLabel = input('Page {page} of {total}');
 
   readonly pageChange = output<number>();
 
   /** Name of the previous button: its label, then the visible text unless contained. */
   protected readonly previousButtonAriaLabel = computed(() =>
-    nameWithText(this.previousAriaLabel(), this.previousLabel()),
+    nameWithText(this.previousPageAriaLabel(), this.previousLabel()),
   );
 
   /** Name of the next button: its label, then the visible text unless contained. */
-  protected readonly nextButtonAriaLabel = computed(() => nameWithText(this.nextAriaLabel(), this.nextLabel()));
+  protected readonly nextButtonAriaLabel = computed(() => nameWithText(this.nextPageAriaLabel(), this.nextLabel()));
 
   // Computed properties
   totalPages = computed(() => {
@@ -232,15 +232,15 @@ export class PaginationComponent {
     }
   }
 
-  /** Resolved info line (`infoText` with placeholders filled in) */
+  /** Resolved info line (`infoLabel` with placeholders filled in) */
   readonly pageOfLine = computed(() =>
-    this.pageOfText()
+    this.pageOfLabel()
       .replace('{page}', String(this.currentPage()))
       .replace('{total}', String(this.totalPages())),
   );
 
   readonly infoLine = computed(() =>
-    this.infoText()
+    this.infoLabel()
       .replace('{first}', String(this.firstItemIndex()))
       .replace('{last}', String(this.lastItemIndex()))
       .replace('{total}', String(this.totalItems())),

@@ -47,14 +47,14 @@ const pair = (column = 'auto') => `
   <div style="display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap;">
     <figure style="margin: 0;">
       <div class="story-column" style="height: 480px; width: ${column};">
-        <lc-sidenav-placeholder [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [isOpen]="isOpen"
+        <lc-sidenav-placeholder [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [open]="open"
           [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize" />
       </div>
       <figcaption style="font-size: 12px; color: var(--lc-ink-3); margin-top: 8px;">lc-sidenav-placeholder</figcaption>
     </figure>
     <figure style="margin: 0;">
       <div class="story-column" style="height: 480px; width: ${column};">
-        <lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK} mode="docked" [mobileBreakpoint]="0" [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [isOpen]="isOpen"
+        <lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK} mode="docked" [mobileBreakpoint]="0" [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [open]="open"
           [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize" />
       </div>
       <figcaption style="font-size: 12px; color: var(--lc-ink-3); margin-top: 8px;">lc-sidenav</figcaption>
@@ -69,7 +69,7 @@ const meta: Meta<Args> = {
     items,
     activeRoute: '/',
     collapsed: false,
-    isOpen: true,
+    open: true,
     width: '320px',
     variant: 'default',
     theme: 'auto',
@@ -94,7 +94,7 @@ const meta: Meta<Args> = {
       description: 'The 66 px icon rail. One-way here (a `model` on `lc-sidenav`)',
       table: { defaultValue: { summary: 'false' } },
     },
-    isOpen: {
+    open: {
       control: 'boolean',
       description: 'Whether the docked rail is open; a closed one is 0 px wide',
       table: { defaultValue: { summary: 'false' } },
@@ -156,10 +156,10 @@ hidden below 1024 px, so on a phone the trigger never fires and the sidenav's Ja
 \`\`\`html
 <div shell-nav>
   @defer (on viewport) {
-    <lc-sidenav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
+    <lc-sidenav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0"
                 variant="transparent" ariaLabel="Hauptnavigation" [items]="nav" [activeRoute]="url()" />
   } @placeholder {
-    <lc-sidenav-placeholder [isOpen]="true" width="100%" variant="transparent" [items]="nav" [activeRoute]="url()" />
+    <lc-sidenav-placeholder [open]="true" width="100%" variant="transparent" [items]="nav" [activeRoute]="url()" />
   }
 </div>
 \`\`\`
@@ -226,10 +226,10 @@ const hookPair = (theme: string, caption: string, elementStyle = '') => `
   <figure style="margin: 0;">
     <div style="display: flex; gap: 12px;">
       <div style="height: 320px; width: 150px;">
-        <lc-sidenav-placeholder [items]="items" activeRoute="/" [isOpen]="true" width="100%" theme="${theme}"${elementStyle} />
+        <lc-sidenav-placeholder [items]="items" activeRoute="/" [open]="true" width="100%" theme="${theme}"${elementStyle} />
       </div>
       <div style="height: 320px; width: 150px;">
-        <lc-sidenav mode="docked" [mobileBreakpoint]="0" [items]="items" activeRoute="/" [isOpen]="true" width="100%" theme="${theme}"${elementStyle} />
+        <lc-sidenav mode="docked" [mobileBreakpoint]="0" [items]="items" activeRoute="/" [open]="true" width="100%" theme="${theme}"${elementStyle} />
       </div>
     </div>
     <figcaption style="font-size: 12px; color: var(--lc-ink-3); margin-top: 8px;">${caption}</figcaption>

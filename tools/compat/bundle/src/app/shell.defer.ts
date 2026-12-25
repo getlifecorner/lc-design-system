@@ -28,15 +28,15 @@ import { F1_ICON_NAMES, F1_NAV, F1_BOTTOM_NAV } from './f1-page';
       <lc-header shell-header variant="transparent" title="Produkt" titleTag="span" userMenuTrigger="avatar" userName="Johanna Apfelbaum" />
       <div shell-nav>
         @defer (on viewport) {
-          <lc-sidenav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
+          <lc-sidenav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
                       ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
         } @placeholder {
-          <lc-sidenav-placeholder [isOpen]="true" width="100%" variant="transparent" [items]="nav" activeRoute="/" />
+          <lc-sidenav-placeholder [open]="true" width="100%" variant="transparent" [items]="nav" activeRoute="/" />
         }
       </div>
       <lc-app-page>
         <lc-alert tone="info" title="Hinweis" [dismissible]="true">Text</lc-alert>
-        <lc-next-step-card cardTitle="Nächster Schritt" message="Weiter" primaryLabel="Los" />
+        <lc-next-step-card title="Nächster Schritt" message="Weiter" primaryLabel="Los" />
         <lc-button variant="primary">Speichern</lc-button>
         @for (name of icons; track name) {
           <lc-icon [name]="name" [ariaLabel]="name" />

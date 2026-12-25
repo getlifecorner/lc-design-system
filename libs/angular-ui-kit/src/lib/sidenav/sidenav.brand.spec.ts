@@ -47,7 +47,7 @@ describe('SidenavComponent text brand (019)', () => {
     return el;
   }
 
-  const docked = { mode: 'docked', isOpen: true, width: '240px', items };
+  const docked = { mode: 'docked', open: true, width: '240px', items };
 
   beforeEach(async () => {
     mobile = false;

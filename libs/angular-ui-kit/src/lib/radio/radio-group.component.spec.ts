@@ -13,7 +13,7 @@ import { RadioGroupComponent } from './radio-group.component';
     <lc-radio-group
       legend="Language"
       [legendHidden]="legendHidden()"
-      [helpText]="helpText()"
+      [helperText]="helperText()"
       [error]="error()"
       [required]="required()"
       [requiredIndicator]="requiredIndicator()"
@@ -29,7 +29,7 @@ import { RadioGroupComponent } from './radio-group.component';
 })
 class HostComponent {
   readonly legendHidden = signal(false);
-  readonly helpText = signal('');
+  readonly helperText = signal('');
   readonly error = signal('');
   readonly required = signal(false);
   readonly requiredIndicator = signal(true);
@@ -103,7 +103,7 @@ describe('RadioGroupComponent (lc-radio-group, AC-6)', () => {
     });
 
     it('links help text and error to the fieldset; the error marks every radio invalid', () => {
-      host.helpText.set('Applies to this device only.');
+      host.helperText.set('Applies to this device only.');
       host.error.set('Choose a language.');
       fixture.detectChanges();
       fixture.detectChanges();

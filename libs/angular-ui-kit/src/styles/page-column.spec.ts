@@ -20,7 +20,7 @@ const flat = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '').repla
 @Component({
   imports: [FooterComponent, HeaderComponent, HeroComponent],
   template: `
-    <lc-header [contentWidth]="width()" [showUserMenu]="false" homeHref="/" />
+    <lc-header [contentWidth]="width()" [showUserMenu]="false" brandHref="/" />
     <lc-hero title="More green for the roof." [contentWidth]="width()" />
     <lc-footer [contentWidth]="width()" copyright="© 2026 Farnholm" />
   `,
