@@ -283,11 +283,11 @@ export const ContactForm: Story = {
     template: `
       <div style="max-width: 480px; display: flex; flex-direction: column; gap: 16px;">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-          <lc-input label="First Name" placeholder="John" [required]="true"></lc-input>
-          <lc-input label="Last Name" placeholder="Doe" [required]="true"></lc-input>
+          <lc-input label="First Name" [required]="true"></lc-input>
+          <lc-input label="Last Name" [required]="true"></lc-input>
         </div>
-        <lc-input label="Email" type="email" placeholder="john@example.com" [required]="true" iconBefore="envelope"></lc-input>
-        <lc-input label="Phone" type="tel" placeholder="+1 (555) 000-0000" iconBefore="phone" helperText="Optional. For urgent inquiries only."></lc-input>
+        <lc-input label="Email" type="email" placeholder="name@example.com" [required]="true" iconBefore="envelope"></lc-input>
+        <lc-input label="Phone" type="tel" iconBefore="phone" helperText="Optional. For urgent inquiries only."></lc-input>
       </div>`,
   }),
 };
@@ -366,6 +366,7 @@ export const InvalidWithoutMessage: Story = {
  * (`#contact-email`, `#contact-message`) and focus them.
  */
 export const ErrorSummary: Story = {
+  parameters: { lang: 'de' },
   name: 'Error Summary',
   render: () => ({
     template: `
@@ -393,6 +394,7 @@ export const ErrorSummary: Story = {
 export const ErrorKeepsHeight: Story = {
   name: 'Error Keeps the Height',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

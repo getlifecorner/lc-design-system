@@ -142,8 +142,8 @@ const statValueStyle = 'font-size: var(--lc-heading); font-weight: var(--lc-font
 
 export const Default: Story = {
   args: {
-    label: 'PROJEKT ALPHA',
-    title: 'Ein Hero-Bereich für die wichtigste Aussage der Seite.',
+    label: 'Project',
+    title: 'Halmgrund green roof',
     color: 'primary',
     size: 'md',
     borderRadius: 'lg',
@@ -153,25 +153,25 @@ export const Default: Story = {
     template: `
       <lc-hero [label]="label" [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius">
         <p style="margin: 0;">
-          Ein bis zwei Sätze erläuternder Text unter der Überschrift. Der Hero trägt
-          die Kernaussage und eine Handvoll Kennzahlen im Footer-Slot.
+          A green roof for Halmgrund Housing. The substrate arrives on 24 November,
+          and the planting follows in the same week.
         </p>
         <div hero-footer>
           <div style="${footerStatStyle}">
-            <span style="${statLabelStyle}">STAND</span>
-            <span style="${statValueStyle}">Q2 · Phase zwei</span>
+            <span style="${statLabelStyle}">Status</span>
+            <span style="${statValueStyle}">Delayed</span>
           </div>
           <div style="${footerStatStyle}">
-            <span style="${statLabelStyle}">TEAM</span>
-            <span style="${statValueStyle}">4 Personen · 2 Standorte</span>
+            <span style="${statLabelStyle}">Lead</span>
+            <span style="${statValueStyle}">Jonas Weber</span>
           </div>
           <div style="${footerStatStyle}">
-            <span style="${statLabelStyle}">TESTABDECKUNG</span>
-            <span style="${statValueStyle}">1.200 Tests grün</span>
+            <span style="${statLabelStyle}">Progress</span>
+            <span style="${statValueStyle}">48%</span>
           </div>
           <div style="${footerStatStyle}">
-            <span style="${statLabelStyle}">STATUS</span>
-            <span style="${statValueStyle}">Im Plan · Review offen</span>
+            <span style="${statLabelStyle}">Due</span>
+            <span style="${statValueStyle}">11 December 2026</span>
           </div>
         </div>
       </lc-hero>`,
@@ -180,7 +180,7 @@ export const Default: Story = {
 
 export const Minimal: Story = {
   args: {
-    title: 'Willkommen',
+    title: 'Welcome, Marlene',
     color: 'neutral',
     size: 'sm',
     borderRadius: 'lg',
@@ -189,15 +189,15 @@ export const Minimal: Story = {
     props: args,
     template: `
       <lc-hero [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius">
-        <p style="margin: 0;">Ein einfacher Hero ohne Label und Footer.</p>
+        <p style="margin: 0;">Five projects and nine open tasks.</p>
       </lc-hero>`,
   }),
 };
 
 export const WithLabel: Story = {
   args: {
-    label: 'DASHBOARD',
-    title: 'Projektübersicht',
+    label: 'Overview',
+    title: 'Projects',
     color: 'secondary',
     size: 'md',
     borderRadius: 'lg',
@@ -206,15 +206,15 @@ export const WithLabel: Story = {
     props: args,
     template: `
       <lc-hero [label]="label" [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius">
-        <p style="margin: 0;">Alle wichtigen Metriken und Fortschritte auf einen Blick.</p>
+        <p style="margin: 0;">Progress, budget and dates of every project.</p>
       </lc-hero>`,
   }),
 };
 
 export const Large: Story = {
   args: {
-    label: 'RELEASE',
-    title: 'Version 3.0 ist da.',
+    label: 'Roof gardens and green courtyards',
+    title: 'More green for the roof.',
     color: 'accent-violet',
     size: 'lg',
     borderRadius: 'lg',
@@ -224,20 +224,20 @@ export const Large: Story = {
     template: `
       <lc-hero [label]="label" [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius">
         <p style="margin: 0;">
-          Highlights: Multi-Tenancy, neues Dashboard, verbesserte Performance und über 50 Bugfixes.
+          Farnholm plans, builds and looks after roof gardens and green courtyards.
         </p>
         <div hero-footer>
           <div style="${footerStatStyle}">
-            <span style="${statLabelStyle}">DATUM</span>
-            <span style="${statValueStyle}">6. Mai 2026</span>
+            <span style="${statLabelStyle}">Projects this year</span>
+            <span style="${statValueStyle}">5</span>
           </div>
           <div style="${footerStatStyle}">
-            <span style="${statLabelStyle}">NEUE FEATURES</span>
-            <span style="${statValueStyle}">12</span>
+            <span style="${statLabelStyle}">Services</span>
+            <span style="${statValueStyle}">6</span>
           </div>
           <div style="${footerStatStyle}">
-            <span style="${statLabelStyle}">BREAKING CHANGES</span>
-            <span style="${statValueStyle}">0</span>
+            <span style="${statLabelStyle}">Rating</span>
+            <span style="${statValueStyle}">4.5 of 5</span>
           </div>
         </div>
       </lc-hero>`,
@@ -246,7 +246,7 @@ export const Large: Story = {
 
 export const NoRadius: Story = {
   args: {
-    title: 'Full-Width Hero',
+    title: 'Full width',
     color: 'info',
     size: 'md',
     borderRadius: 'none',
@@ -255,7 +255,7 @@ export const NoRadius: Story = {
     props: args,
     template: `
       <lc-hero [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius">
-        <p style="margin: 0;">Ohne Radius eignet sich der Hero für Edge-to-Edge Layouts.</p>
+        <p style="margin: 0;">Without corners the band reaches both edges of the window.</p>
       </lc-hero>`,
   }),
 };
@@ -300,7 +300,7 @@ export const Slim: Story = {
     docs: { description: { story: 'Slim variant — a compact banner with reduced padding and smaller typography.' } },
   },
   args: {
-    label: 'DASHBOARD',
+    label: 'Overview',
     title: 'Quick Stats',
     color: 'primary',
     size: 'md',
@@ -321,7 +321,7 @@ export const Light: Story = {
     docs: { description: { story: 'Light variant — soft pastel gradient with dark text, ideal for less prominent headers.' } },
   },
   args: {
-    label: 'GETTING STARTED',
+    label: 'Getting started',
     title: 'Welcome to your workspace',
     color: 'primary',
     size: 'md',
@@ -398,7 +398,7 @@ export const WithMedia: Story = {
     },
   },
   args: {
-    label: 'MEDIA SLOT',
+    label: 'Media slot',
     title: 'Text on the left, a visual on the right',
     color: 'primary',
     size: 'md',
@@ -429,7 +429,7 @@ export const PageBand: Story = {
     },
   },
   args: {
-    label: 'THE WORKSPACE FOR PROJECTS',
+    label: 'The workspace for projects',
     title: 'Everything that keeps your projects running. Connected and at a glance.',
     color: 'primary',
     size: 'md',
@@ -460,7 +460,7 @@ export const BandLink: StoryObj<HeroComponent & { linkLabel: string }> = {
     docs: {
       description: {
         story:
-          'Since 3.13: one link button in the default body of a page band, for a start page with one action. `<a lcButton variant="primary" size="lg">` is a white button with dark text whose fill and white focus ring stay at 7.76:1 or more against the band, with the label at 12.23:1 on the button. The long German label wraps onto two lines at 360 px and stays on one from 1024 px; the link is 44 px high on one line. A flex row with `align-items: flex-start` keeps the link as wide as its label.',
+          'Since 3.13: one link button in the default body of a page band, for a start page with one action. `<a lcButton variant="primary" size="lg">` is a white button with dark text whose fill and white focus ring stay at 7.76:1 or more against the band, with the label at 12.23:1 on the button. The long label wraps onto two lines at 360 px and stays on one from 1024 px; the link is 44 px high on one line. A flex row with `align-items: flex-start` keeps the link as wide as its label.',
       },
     },
   },
@@ -468,12 +468,12 @@ export const BandLink: StoryObj<HeroComponent & { linkLabel: string }> = {
     linkLabel: {
       control: 'text',
       description: 'Label of the link button in the band body',
-      table: { defaultValue: { summary: 'Frag jetzt deinen frühen Zugang dazu an' } },
+      table: { defaultValue: { summary: 'Ask for your early access to the project space' } },
     },
   },
   args: {
     ...PageBand.args,
-    linkLabel: 'Frag jetzt deinen frühen Zugang dazu an',
+    linkLabel: 'Ask for your early access to the project space',
   },
   render: (args) => ({
     props: args,
@@ -482,7 +482,7 @@ export const BandLink: StoryObj<HeroComponent & { linkLabel: string }> = {
       <lc-hero [label]="label" [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius" [contentWidth]="contentWidth">
         <p style="margin: 0;">Shows you every day what matters, and why.</p>
         <div style="display: flex; align-items: flex-start; margin-top: 16px;">
-          <a lcButton variant="primary" size="lg" href="#fruehzugang">{{ linkLabel }}</a>
+          <a lcButton variant="primary" size="lg" href="#early-access">{{ linkLabel }}</a>
         </div>
         <div hero-media style="${mediaCardStyle}">
           <div style="${mediaRowStyle} width: 60%;"></div>
@@ -490,8 +490,8 @@ export const BandLink: StoryObj<HeroComponent & { linkLabel: string }> = {
           <div style="${mediaRowStyle} width: 80%;"></div>
         </div>
       </lc-hero>
-      <div id="fruehzugang" style="max-width: 1024px; margin: 0 auto; padding: 32px 48px; box-sizing: border-box;">
-        <p style="margin: 0;">Der Frühzugang: das Ziel des Links.</p>
+      <div id="early-access" style="max-width: 1024px; margin: 0 auto; padding: 32px 48px; box-sizing: border-box;">
+        <p style="margin: 0;">Early access: where the link leads.</p>
       </div>`,
   }),
 };
@@ -840,7 +840,7 @@ export const Fill: Story = {
 
 /** Every input the aurora stories bind (all bound, so a missing arg never reaches an input as `undefined`). */
 const auroraArgs = {
-  label: 'FARNHOLM',
+  label: 'Farnholm',
   title: 'Everything that keeps your projects running.',
   color: 'aurora' as HeroColor,
   size: 'lg' as const,
@@ -911,7 +911,7 @@ export const AuroraBand: Story = {
   },
   args: {
     ...auroraArgs,
-    label: 'OUR VISION',
+    label: 'Our vision',
     title: 'A calm place for everything your projects need.',
     size: 'md',
     borderRadius: 'lg',
@@ -944,7 +944,7 @@ export const AuroraSlim: Story = {
   },
   args: {
     ...auroraArgs,
-    label: 'EARLY ACCESS',
+    label: 'Early access',
     title: 'Early access is open.',
     size: 'md',
     borderRadius: 'lg',
@@ -969,7 +969,7 @@ export const AuroraLight: Story = {
   },
   args: {
     ...auroraArgs,
-    label: 'FARNHOLM',
+    label: 'Farnholm',
     size: 'md',
     borderRadius: 'lg',
     variant: 'light',
@@ -994,7 +994,7 @@ export const CurvedEdge: Story = {
   },
   args: {
     ...auroraArgs,
-    label: 'FARNHOLM',
+    label: 'Farnholm',
     title: 'Alles, was eure Projekte am Laufen hält.',
     grid: true,
     edge: 'curve',
@@ -1083,7 +1083,7 @@ export const PrimaryActionFocus: Story = {
     moduleMetadata: { imports: [ButtonComponent, ButtonLinkComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-hero title="Alles, was eure Projekte am Laufen hält." label="FARNHOLM" color="aurora" size="lg" [grid]="true" edge="curve" borderRadius="none">
+        <lc-hero title="Alles, was eure Projekte am Laufen hält." label="Farnholm" color="aurora" size="lg" [grid]="true" edge="curve" borderRadius="none">
           <p style="margin: 0 0 24px;">Du siehst, was wichtig ist. Aufgaben, Fristen und Kosten an einem Ort, mit Plan.</p>
           <a lcButton variant="primary" size="lg" href="#fruehzugang">Jetzt kostenlos den Frühzugang anfragen</a>
         </lc-hero>
@@ -1148,7 +1148,7 @@ export const FocusRingOnEveryVariant: Story = {
     moduleMetadata: { imports: [ButtonComponent, ButtonLinkComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-hero title="Jede Variante auf dem Band" label="FARNHOLM" color="aurora" size="md" [grid]="true" borderRadius="none">
+        <lc-hero title="Jede Variante auf dem Band" label="Farnholm" color="aurora" size="md" [grid]="true" borderRadius="none">
           <p style="margin: 0 0 24px;">Fokus mit der Tab-Taste: der Ring hält auf dem Band und auf der Füllung.</p>
           ${EVERY_VARIANT_ROW}
         </lc-hero>
@@ -1176,7 +1176,7 @@ export const FocusRingOnSurfaces: Story = {
     moduleMetadata: { imports: [ButtonComponent, ButtonLinkComponent, CardComponent, NextStepCardComponent] },
     template: `
       <div lang="de">
-        <lc-hero title="Ringe folgen der Fläche" label="FARNHOLM" color="accent-purple" size="md" borderRadius="none">
+        <lc-hero title="Ringe folgen der Fläche" label="Farnholm" color="accent-purple" size="md" borderRadius="none">
           <div class="lc-surface" style="display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; margin-bottom: 16px; border-radius: 12px; background: var(--lc-surface); color: var(--lc-ink); --lc-btn-overflow-wrap: anywhere;">
             <lc-button variant="primary">Übernehmen</lc-button>
             <lc-button variant="ghost">Später</lc-button>
@@ -1224,7 +1224,7 @@ export const SettledOnLoad: Story = {
     props: { chips: SETTLED_CHIPS },
     template: `
       <div lang="de">
-        <lc-hero title="Alles, was eure Projekte am Laufen hält." label="FARNHOLM" color="aurora" size="lg" borderRadius="none">
+        <lc-hero title="Alles, was eure Projekte am Laufen hält." label="Farnholm" color="aurora" size="lg" borderRadius="none">
           <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px;">
             @for (chip of chips; track chip) {
               <lc-chip variant="quiet" size="sm">{{ chip }}</lc-chip>
@@ -1280,7 +1280,7 @@ export const TextOnTheBand: Story = {
     moduleMetadata: { imports: [ButtonComponent, InputComponent, CardComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-hero title="Text auf dem Band" label="FARNHOLM" color="aurora" size="md" [grid]="true" borderRadius="none">
+        <lc-hero title="Text auf dem Band" label="Farnholm" color="aurora" size="md" [grid]="true" borderRadius="none">
           ${TEXT_ON_THE_BAND}
         </lc-hero>
         <lc-hero title="Auf einem hellen Band" variant="light" color="primary" size="md" [headingLevel]="2" borderRadius="none">
@@ -1331,7 +1331,7 @@ export const FieldsOnTheBand: Story = {
     },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-hero title="Felder auf dem Band" label="FARNHOLM" color="aurora" size="md" [grid]="true" borderRadius="none">
+        <lc-hero title="Felder auf dem Band" label="Farnholm" color="aurora" size="md" [grid]="true" borderRadius="none">
           ${FIELDS_ON_THE_BAND}
         </lc-hero>
         <lc-hero title="Auf einem hellen Band" variant="light" color="primary" size="md" [headingLevel]="2" borderRadius="none">
@@ -1380,7 +1380,7 @@ export const ControlsOnTheBand: Story = {
     },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-hero title="Steuerelemente auf dem Band" label="FARNHOLM" color="aurora" size="md" [grid]="true" borderRadius="none">
+        <lc-hero title="Steuerelemente auf dem Band" label="Farnholm" color="aurora" size="md" [grid]="true" borderRadius="none">
           ${CONTROLS_ON_THE_BAND}
         </lc-hero>
         <lc-hero title="Auf einem hellen Band" variant="light" color="primary" size="md" [headingLevel]="2" borderRadius="none">

@@ -42,6 +42,15 @@ export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
         max-width: 300px;
         word-wrap: break-word;
         box-shadow: 0 0 transparent;
+        position: relative;
+      }
+
+      /* 4.0 (WCAG 1.4.13): the 8 px between the element and its tooltip belong to the
+         tooltip, so the pointer can move onto it without closing it. */
+      :host::before {
+        content: '';
+        position: absolute;
+        inset: -8px;
       }
 
       .lc-tooltip-inner {
@@ -122,6 +131,9 @@ const CONTROL =
  * Escape (WCAG 1.4.13).
  *
  * The tooltip takes the `lang` of the host's closest `[lang]` (since 3.31).
+ *
+ * The pointer can move from the element onto the tooltip, which then stays
+ * (since 4.0, WCAG 1.4.13).
  *
  * Shows on hover and on keyboard focus of the host or of an element inside it
  * (since 3.32). On a wrapper such as `lc-button`, the tooltip describes and
@@ -222,8 +234,10 @@ export class TooltipDirective implements OnDestroy {
     this.showWithDelay();
   }
 
-  @HostListener('mouseleave')
-  onMouseLeave(): void {
+  /** Hides, unless the pointer moves onto the tooltip (since 4.0, WCAG 1.4.13). */
+  @HostListener('mouseleave', ['$event'])
+  onMouseLeave(event?: MouseEvent): void {
+    if (this.overlayRef?.overlayElement?.contains(event?.relatedTarget as Node | null)) return;
     this.hideWithDelay();
   }
 
@@ -287,6 +301,8 @@ export class TooltipDirective implements OnDestroy {
 
       const portal = new ComponentPortal(TooltipContentComponent, this.viewContainerRef);
       this.tooltipRef = this.overlayRef.attach(portal) as ComponentRef<TooltipContentComponent>;
+      // Until it has its place, the pane lies where a click may be meant for something else
+      this.overlayRef.overlayElement?.style.setProperty('pointer-events', 'none');
       this.tooltipRef.instance.content = this.lcTooltip();
       // Since 3.51: a separate description, read once per show as the text
       const description = this.tooltipDescription();
@@ -295,6 +311,11 @@ export class TooltipDirective implements OnDestroy {
       this.describedById = description ? this.descriptionId : this.tooltipId;
 
       const tooltipEl = this.tooltipRef.location.nativeElement as HTMLElement;
+      // Hovered, the tooltip stays (since 4.0); its listeners go with its element
+      this.renderer.listen(tooltipEl, 'mouseenter', () => this.clearTimeouts());
+      this.renderer.listen(tooltipEl, 'mouseleave', (event: MouseEvent) => {
+        if (!this.elementRef.nativeElement.contains(event.relatedTarget as Node | null)) this.hideWithDelay();
+      });
       // The id is what the described element's aria-describedby points at
       this.renderer.setAttribute(tooltipEl, 'id', this.tooltipId);
       // The overlay renders under <body>, outside the host's lang (WCAG 3.1.2):
@@ -391,6 +412,7 @@ export class TooltipDirective implements OnDestroy {
       this.overlayRef?.overlayElement?.style.removeProperty('translate');
       apply();
       this.clampToViewport();
+      this.overlayRef?.overlayElement?.style.removeProperty('pointer-events');
     };
 
     // Keep the tooltip element's position class in sync with the side the

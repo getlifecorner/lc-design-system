@@ -91,7 +91,7 @@ const meta: Meta<Args> = {
     },
     collapsed: {
       control: 'boolean',
-      description: 'The 56 px icon rail. One-way here (a `model` on `lc-sidenav`)',
+      description: 'The 66 px icon rail. One-way here (a `model` on `lc-sidenav`)',
       table: { defaultValue: { summary: 'false' } },
     },
     isOpen: {
@@ -189,18 +189,20 @@ type Story = StoryObj<Args>;
 
 /** The placeholder next to the sidenav it stands in for, with the same arguments: the same boxes. */
 export const NextToTheSidenav: Story = {
+  parameters: { lang: 'de' },
   name: 'Next to the sidenav',
   render: (args) => ({ props: args, template: pair() }),
 };
 
 /** The app shell's look: `variant="transparent"`, `width="100%"` in a 240 px column. */
 export const Transparent: Story = {
+  parameters: { lang: 'de' },
   name: 'Transparent',
   args: { variant: 'transparent', width: '100%' },
   render: (args) => ({ props: args, template: pair('240px') }),
 };
 
-/** The 56 px icon rail, side by side. */
+/** The 66 px icon rail, side by side. */
 export const Collapsed: Story = {
   name: 'Collapsed',
   args: { collapsed: true },
@@ -209,6 +211,7 @@ export const Collapsed: Story = {
 
 /** A section, a group expanded by `activeRoute` and the logo block. */
 export const SectionsGroupsAndLogo: Story = {
+  parameters: { lang: 'de' },
   name: 'Sections, groups and logo',
   args: { items: sectioned, activeRoute: '/costs/invoices', showLogo: true },
   render: (args) => ({ props: args, template: pair() }),
@@ -238,6 +241,7 @@ const hookPair = (theme: string, caption: string, elementStyle = '') => `
  */
 export const HooksOnAnAncestor: Story = {
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -267,6 +271,7 @@ export const ItemSizeSm: Story = {
   name: 'Item Size Sm',
   args: { items: sectioned, activeRoute: '/costs/invoices', itemSize: 'sm', width: '240px' },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

@@ -49,7 +49,7 @@
           (load)="onImageLoad(i)"
         />
         @if (last && hiddenCount() > 0) {
-          <span class="gallery__more" aria-hidden="true">+{{ hiddenCount() }}</span>
+          <span class="gallery__more">+{{ hiddenCount() }}</span>
         }
       </div>
       @if (showCaptions() && item.caption) {

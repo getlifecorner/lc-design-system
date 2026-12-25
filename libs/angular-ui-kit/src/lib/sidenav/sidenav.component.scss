@@ -1,4 +1,5 @@
 @use 'sass:string';
+@use '../../styles/mixins' as mix;
 @use 'sidenav-docked' as docked;
 
 /**
@@ -138,6 +139,7 @@
 @include docked.logo;
 
 .lc-sidenav__logo-link {
+  position: relative;
   display: flex;
   align-items: center;
   flex: 0 1 auto;
@@ -149,6 +151,8 @@
   border: none;
   padding: 0;
   cursor: pointer;
+
+  @include mix.touch-area;
 
   &:focus-visible {
     outline: 2px solid var(--lc-sidenav-focus-ring, var(--lc-focus));
@@ -183,6 +187,7 @@
 }
 
 .lc-sidenav__logo-toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -196,6 +201,8 @@
   flex-shrink: 0;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+
+  @include mix.touch-area;
 
   &:hover {
     background-color: var(--lc-sidenav-hover-bg, var(--_lc-sidenav-t-hover-bg));
@@ -427,7 +434,7 @@
   border: none;
   background: none;
   font-family: inherit;
-  text-align: left;
+  text-align: start;
 }
 
 @include docked.children;
@@ -1047,6 +1054,64 @@
   }
 }
 
+// Since 4.0 the ground of a row (hover, current page) and its focus ring run over
+// the whole row, also under its action: the button stands on the row's end, the
+// label and the count end before it. `--_row-end` is the item's own end padding.
+.lc-sidenav__nav-item-row {
+  --_row-end: var(--lc-sidenav-item-padding-x);
+}
+
+.lc-sidenav__nav-children .lc-sidenav__nav-item-row {
+  --_row-end: var(--lc-space-2-5);
+}
+
+.lc-sidenav--transparent .lc-sidenav__nav-item-row {
+  --_row-end: var(--lc-space-4);
+}
+
+.lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item-row:has(> .lc-sidenav__action-btn) {
+  position: relative;
+
+  > .lc-sidenav__nav-item {
+    padding-inline-end: calc(var(--_row-end) + 26px);
+  }
+
+  > .lc-sidenav__action-btn {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(var(--_row-end) - 6px);
+    margin-block: auto;
+
+    // On the row's own hover ground the button needs a stronger one.
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 12%, transparent);
+    }
+  }
+
+  // A group keeps its arrow at the row's end; the action stands directly before it.
+  > .lc-sidenav__nav-item--parent {
+    padding-inline-end: var(--_row-end);
+
+    > .lc-sidenav__nav-chevron {
+      margin-inline-start: calc(36px - var(--lc-space-3));
+    }
+
+    + .lc-sidenav__action-btn {
+      inset-inline-end: calc(var(--_row-end) + 20px);
+
+      &::before {
+        inset-inline: -12px -4px;
+      }
+    }
+  }
+
+  // The pointer on the action is on the row too.
+  &:hover > .lc-sidenav__nav-item:not(.lc-sidenav__nav-item--active, [aria-current='page'], .lc-sidenav__nav-item--busy, .lc-sidenav__nav-item--disabled) {
+    background-color: var(--lc-sidenav-hover-bg, var(--_lc-sidenav-t-hover-bg));
+    color: var(--lc-sidenav-fg-active, var(--_lc-sidenav-t-fg-active));
+  }
+}
+
 // Row 46: a `highlight` match, in the label's own ink (bold and underlined,
 // no fill to lose in forced colours).
 .lc-sidenav__mark {
@@ -1057,10 +1122,10 @@
   text-underline-offset: 0.15em;
 }
 
-// ── Sample Co seventh batch(3.50, request 071) ────────────
+// ── Content of the collapsed rail (3.50) ────────────
 // Row 74: the `[sidenav-rail-top]` slot, on the collapsed rail only (the
 // wrapper renders only there), between the brand and the items: centred on
-// the 56 px rail, its children at most 44 px wide (x 6 … 50). Written on one
+// the 66 px rail, its children at most 44 px wide (x 11 … 55). Written on one
 // line, so `:empty` draws no box without content.
 .lc-sidenav__rail-top {
   display: flex;

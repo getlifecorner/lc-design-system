@@ -204,7 +204,7 @@ export const GermanHeading: Story = {
       description: {
         story:
           'A long German heading wraps and is hyphenated at a syllable (`hyphens: auto` needs the `lang`) instead of running under the ' +
-          'close button; the header grows from 65 to 73 px for the second line. The close button is a 44 × 44 px tap target (since 3.19.1) ' +
+          'close button; the header grows with the second line. The close button is a 44 × 44 px tap target (since 3.19.1) ' +
           'in the old 32 px slot, 6 px from the heading. `closeAriaLabel` translates its name. The body is German too, so ' +
           '`lang="de"` on `lc-drawer` marks only German text (since 3.19.2).',
       },

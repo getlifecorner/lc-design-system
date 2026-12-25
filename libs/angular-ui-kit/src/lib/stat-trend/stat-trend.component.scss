@@ -195,6 +195,13 @@
     overflow-wrap: break-word;
   }
 
+  // A change with words ("+3,1 % zum Vormonat") takes a second line in its pill; on
+  // one line it ran out of the pill and the card.
+  .lc-stat-trend__change {
+    border-radius: var(--lc-radius-control);
+    white-space: normal;
+  }
+
   .lc-stat-trend__label {
     min-inline-size: 0;
     overflow-wrap: break-word;

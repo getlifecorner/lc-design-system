@@ -102,8 +102,9 @@ export const StackedBreakpoint: Story = {
 const projectTree: TreeNode[] = [
   {
     name: 'Farnholm',
+    expanded: true,
     children: [
-      { name: 'Projects', children: [{ name: 'Garden roof' }, { name: 'Atrium' }] },
+      { name: 'Projects', expanded: true, children: [{ name: 'Garden roof' }, { name: 'Atrium' }] },
       { name: 'Documents', children: [{ name: 'Contract.pdf' }, { name: 'Plans.pdf' }] },
       { name: 'Archive' },
     ],
@@ -121,7 +122,7 @@ export const TreeAndText: Story = {
       <div style="height: 320px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); overflow: hidden; background: var(--lc-surface);">
         <lc-split-pane [initialSize]="initialSize" [minSize]="minSize" [maxSize]="maxSize">
           <div slot="start" style="${paneStyle} padding: 12px 8px;">
-            <lc-tree-view [nodes]="nodes" [showToolbar]="false" />
+            <lc-tree-view [nodes]="nodes" [showToolbar]="false" [framed]="false" />
           </div>
           <div slot="end" style="${paneStyle}">
             <strong>Garden roof</strong>

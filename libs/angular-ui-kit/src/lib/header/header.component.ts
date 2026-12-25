@@ -137,8 +137,7 @@ export interface HeaderContextBadge {
  *   10 / 12, at least 44 × 44; not `link`, `iconOnly`, `inline` or the row
  *   shape). With `shortLabel` on both buttons (e.g. "EN" and "Frühzugang",
  *   shown below 768 px), logo `xs` and the two buttons share one row at 360 px
- *   at every density (7.58 px spare at comfortable, 23.58 cosy, 31.58
- *   compact); the header padding stays. At 320 px or 200 % text the end group
+ *   in both densities; the header padding stays. At 320 px or 200 % text the end group
  *   still takes a second row. From 480 px nothing changes.
  * - Nav spacing hooks (since 3.56): `--lc-header-nav-gap` (default
  *   `var(--lc-space-1)`, 4 px) between the nav links and
@@ -200,8 +199,8 @@ export interface HeaderContextBadge {
  *   logo="full"
  *   [title]="'Farnholm'"
  *   [subtitle]="'User Profile'"
- *   [userName]="'John Doe'"
- *   [userEmail]="'user@example.com'"
+ *   [userName]="'Marlene Lindqvist'"
+ *   [userEmail]="'marlene.lindqvist@example.com'"
  *   [showHamburger]="true"
  *   [sidenavOpen]="sidenavOpen"
  *   sidenavId="app-sidenav"
@@ -216,11 +215,11 @@ export interface HeaderContextBadge {
  * <!-- Your own lockup, light and dark (same ratio): the box is reserved before the files load -->
  * <lc-header
  *   logo="full"
- *   logoSrc="/assets/acme-logo.svg"
- *   logoDarkSrc="/assets/acme-logo-dark.svg"
+ *   logoSrc="/assets/farnholm-logo.svg"
+ *   logoDarkSrc="/assets/farnholm-logo-dark.svg"
  *   logoSrcWidth="400"
  *   logoSrcHeight="80"
- *   logoAlt="Acme"
+ *   logoAlt="Farnholm"
  * />
  *
  * <!-- App-controlled theme: the header only reports the click -->

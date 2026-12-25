@@ -226,8 +226,8 @@ export const Vertical: Story = {
           <div style="padding: 16px; max-width: 400px;">
             <h3 style="margin: 0 0 16px; font-size: 16px; font-weight: 600;">General Settings</h3>
             <div style="display: flex; flex-direction: column; gap: 12px;">
-              <lc-input label="Display Name" placeholder="Clara Bennett"></lc-input>
-              <lc-input label="Email" type="email" placeholder="john@example.com"></lc-input>
+              <lc-input label="Display Name" value="Clara Bennett"></lc-input>
+              <lc-input label="Email" type="email" value="clara.bennett@example.com"></lc-input>
             </div>
           </div>
         </lc-tab>

@@ -87,9 +87,9 @@ export const TwoSegments: Story = {
 export const CustomColors: Story = {
   args: {
     segments: [
-      { value: 40, label: 'Active', color: 'var(--lc-tone-success)' },
-      { value: 25, label: 'Idle', color: 'var(--lc-tone-warning)' },
-      { value: 20, label: 'Offline', color: 'var(--lc-tone-danger)' },
+      { value: 40, label: 'Active', color: 'var(--lc-signal-success)' },
+      { value: 25, label: 'Idle', color: 'var(--lc-signal-warning)' },
+      { value: 20, label: 'Offline', color: 'var(--lc-signal-danger)' },
       { value: 15, label: 'Unknown', color: 'var(--lc-signal-neutral)' },
     ],
     centerValue: '156',

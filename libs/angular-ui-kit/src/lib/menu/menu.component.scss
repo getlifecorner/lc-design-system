@@ -266,6 +266,7 @@
 
 .lc-menu__dropdown--inline .lc-menu__item {
   margin-inline: var(--lc-space-1);
+  width: calc(100% - 2 * var(--lc-space-1));
 }
 
 // ── 3.48(request 068) ──

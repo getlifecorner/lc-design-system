@@ -144,6 +144,7 @@ export const InCard: Story = {
 export const PrimaryTone: Story = {
   args: { iconTone: 'primary', messageSize: 'sm' },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

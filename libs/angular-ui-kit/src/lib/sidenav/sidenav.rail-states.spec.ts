@@ -429,15 +429,15 @@ describe('lc-sidenav rail states', () => {
       expect(el().querySelector('lc-menu')).toBeNull();
     });
 
-    it('context: the railItems entries by displayOrder, the rail’s current entry, the rail width (56)', () => {
-      expect(el().querySelector('.seen')?.textContent).toBe('r-start,stamm,system,leer,gesperrt|r-start|56');
+    it('context: the railItems entries by displayOrder, the rail’s current entry, the rail width (66)', () => {
+      expect(el().querySelector('.seen')?.textContent).toBe('r-start,stamm,system,leer,gesperrt|r-start|66');
       expect(el().querySelector('[aria-current="page"]')?.getAttribute('aria-label')).toBe('Übersicht');
     });
 
     it('without railItems: the items and the current link at any depth', () => {
       fixture.componentInstance.rail.set(null);
       fixture.detectChanges();
-      expect(el().querySelector('.seen')?.textContent).toBe('start,lang|start|56');
+      expect(el().querySelector('.seen')?.textContent).toBe('start,lang|start|66');
     });
 
     it('expanded: the items as before (no template)', () => {

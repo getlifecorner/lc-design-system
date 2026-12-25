@@ -52,6 +52,19 @@ describe('StackedBarChartComponent', () => {
       Array.from(fixture.nativeElement.querySelectorAll(sel) as NodeListOf<SVGTextElement>).map((t) => t.textContent!.trim());
     const segs = () => Array.from(fixture.nativeElement.querySelectorAll('.lc-stacked-bar-chart__segment') as NodeListOf<SVGRectElement>);
 
+    it('horizontal: long tick texts never touch, every second one keeps its text, counted from zero (4.0)', () => {
+      fixture.componentRef.setInput('categories', [{ label: 'Mo', values: [1_200_000, -3_400_000] }, { label: 'Tu', values: [2_900_000, -400_000] }]);
+      fixture.componentRef.setInput('orientation', 'horizontal');
+      fixture.componentRef.setInput('formatValue', (v: number) => `${v.toLocaleString('de-DE')} Tokens`);
+      fixture.componentRef.setInput('width', 360);
+      fixture.detectChanges();
+      expect(texts('.lc-stacked-bar-chart__grid-label').filter(Boolean)).toEqual(['-4.000.000 Tokens', '0 Tokens', '4.000.000 Tokens']);
+      expect(fixture.nativeElement.querySelectorAll('.lc-stacked-bar-chart__grid')).toHaveLength(5);
+      fixture.componentRef.setInput('width', 900);
+      fixture.detectChanges();
+      expect(texts('.lc-stacked-bar-chart__grid-label').filter(Boolean)).toHaveLength(5);
+    });
+
     it('puts grid and segments on one scale: the top tick equals the value at the plot top', () => {
       fixture.componentRef.setInput('categories', [{ label: 'A', values: [60, 30] }, { label: 'B', values: [50, 50] }]);
       fixture.componentRef.setInput('height', 200);

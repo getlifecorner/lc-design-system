@@ -167,7 +167,7 @@ export const InTheHero: Story = {
     props: { ...args, phone: PHONE, alt: PHONE_ALT },
     template: `
       <div lang="de">
-        <lc-hero label="FARNHOLM" title="Alles, was eure Projekte am Laufen hält." color="aurora" size="lg" borderRadius="none"
+        <lc-hero label="Farnholm" title="Alles, was eure Projekte am Laufen hält." color="aurora" size="lg" borderRadius="none"
           contentWidth="lg" grid edge="curve" style="--lc-hero-media-width: 34rem">
           <p style="margin: 0;">Du siehst, was wichtig ist. Aufgaben, Fristen und Kosten an einem Ort, mit Plan.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px;">

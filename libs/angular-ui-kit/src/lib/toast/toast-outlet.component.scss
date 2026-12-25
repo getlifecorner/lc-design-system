@@ -98,6 +98,8 @@
 // follows the last toast, and an empty region holds no toast, so it adds no
 // space (no state selector, the same layout in prerendered HTML).
 .lc-toast-outlet__region > lc-toast {
+  // Every toast of the stack fills it, so their edges line up.
+  width: 100%;
   margin-top: var(--lc-space-2);
 }
 

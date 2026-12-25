@@ -1,5 +1,5 @@
 <div class="lc-heatmap__frame">
-  <svg [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="effectiveAriaLabel()" class="lc-heatmap" [style.--_text-scale]="textScale() === 1 ? null : textScale()">
+  <svg [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="effectiveAriaLabel()" class="lc-heatmap" [style.max-inline-size.px]="cellSize() ? svgWidth() : null" [style.--_text-scale]="textScale() === 1 ? null : textScale()">
     <title>{{ effectiveAriaLabel() }}</title>
 
     @for (lbl of rowLabelItems(); track lbl.y) {

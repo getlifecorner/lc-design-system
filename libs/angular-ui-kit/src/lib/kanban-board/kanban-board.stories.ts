@@ -87,6 +87,7 @@ export const Default: Story = {
 export const DefaultDe: Story = {
   name: 'Default (DE)',
   parameters: {
+    lang: 'de',
     docs: { description: { story: 'The same board in German, with `priorityLabels`, `priorityAriaLabel` and `emptyColumnLabel` in the language of the page.' } },
   },
   args: {

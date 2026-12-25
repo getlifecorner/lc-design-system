@@ -1,15 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { GalleryComponent, GalleryItem } from './gallery.component';
 
-function generateItems(count: number, withCategories = false): GalleryItem[] {
-  const categories = ['Nature', 'Architecture', 'People', 'Abstract'];
-  return Array.from({ length: count }, (_, i) => ({
-    src: `https://picsum.photos/seed/${i + 1}/800/600`,
-    thumbnail: `https://picsum.photos/seed/${i + 1}/400/300`,
-    alt: `Photo ${i + 1}`,
-    caption: `Photo ${i + 1} — Sample image from Picsum`,
-    ...(withCategories ? { category: categories[i % categories.length] } : {}),
-  }));
+/** Drawings of the sample company's projects (served for the stories only). */
+const DRAWINGS = [
+  { file: 'before', caption: 'The roof before', category: 'Planning' },
+  { file: 'waterproofing', caption: 'Waterproofing', category: 'Building' },
+  { file: 'raised-beds', caption: 'Raised beds', category: 'Building' },
+  { file: 'grasses', caption: 'Grasses', category: 'Planting' },
+  { file: 'terrace', caption: 'Terrace', category: 'Building' },
+  { file: 'irrigation', caption: 'Irrigation', category: 'Planning' },
+];
+
+function drawings(count: number, withCategories = false): GalleryItem[] {
+  return Array.from({ length: count }, (_, i) => {
+    const { file, caption, category } = DRAWINGS[i % DRAWINGS.length];
+    const src = `/sample/sketch-${file}.svg`;
+    const name = i < DRAWINGS.length ? caption : `${caption}, view ${Math.floor(i / DRAWINGS.length) + 1}`;
+    return { src, thumbnail: src, alt: name, caption: name, ...(withCategories ? { category } : {}) };
+  });
 }
 
 const meta: Meta<GalleryComponent> = {
@@ -49,7 +57,7 @@ type Story = StoryObj<GalleryComponent>;
 
 export const Default: Story = {
   args: {
-    items: generateItems(9),
+    items: drawings(9),
     layout: 'grid',
     size: 'md',
     gap: 8,
@@ -60,7 +68,7 @@ export const Default: Story = {
 
 export const WithCaptions: Story = {
   args: {
-    items: generateItems(6),
+    items: drawings(6),
     layout: 'grid',
     size: 'md',
     showCaptions: true,
@@ -69,7 +77,7 @@ export const WithCaptions: Story = {
 
 export const WithCategories: Story = {
   args: {
-    items: generateItems(12, true),
+    items: drawings(12, true),
     layout: 'grid',
     size: 'md',
     showCaptions: true,
@@ -78,7 +86,7 @@ export const WithCategories: Story = {
 
 export const MasonryLayout: Story = {
   args: {
-    items: generateItems(12),
+    items: drawings(12),
     layout: 'masonry',
     size: 'md',
     showCaptions: true,
@@ -87,7 +95,7 @@ export const MasonryLayout: Story = {
 
 export const SmallThumbnails: Story = {
   args: {
-    items: generateItems(16),
+    items: drawings(16),
     layout: 'grid',
     size: 'sm',
     gap: 4,
@@ -96,7 +104,7 @@ export const SmallThumbnails: Story = {
 
 export const LargeThumbnails: Story = {
   args: {
-    items: generateItems(4),
+    items: drawings(4),
     layout: 'grid',
     size: 'lg',
     showCaptions: true,
@@ -108,7 +116,7 @@ export const LargeThumbnails: Story = {
 export const MaxVisible: Story = {
   name: 'Count of the rest (maxVisible)',
   args: {
-    items: generateItems(12),
+    items: drawings(12),
     layout: 'grid',
     columns: 3,
     gap: 12,
@@ -119,7 +127,7 @@ export const MaxVisible: Story = {
 
 export const CustomColumns: Story = {
   args: {
-    items: generateItems(10),
+    items: drawings(10),
     layout: 'grid',
     columns: 5,
     gap: 6,
@@ -128,7 +136,7 @@ export const CustomColumns: Story = {
 
 export const LightboxDisabled: Story = {
   args: {
-    items: generateItems(6),
+    items: drawings(6),
     layout: 'grid',
     size: 'md',
     enableLightbox: false,
@@ -146,7 +154,7 @@ export const KeyboardFocus: Story = {
     },
   },
   args: {
-    items: generateItems(4, true),
+    items: drawings(4, true),
     layout: 'grid',
     size: 'md',
     showCaptions: true,

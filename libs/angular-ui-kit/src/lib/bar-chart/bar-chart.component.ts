@@ -22,6 +22,7 @@ import {
   percentOf,
   readSvgTextFontPx,
   shortenToWidth,
+  thinTickLabels,
   tickBandEnd,
   tickBandStart,
   toFinite,
@@ -470,14 +471,9 @@ export class BarChartComponent {
   protected readonly gridLines = computed(() => {
     const labels = this.tickLabels();
     const ticks = this.scale().ticks.slice(0, labels.length);
-    // Horizontal, the tick labels stand side by side: where they would touch, only
-    // every second (third, …) keeps its text, counted from zero (since 4.0).
-    const step = this.isVertical() || labels.length < 2 ? 1 : labelStep(labels, this.plot().w / (labels.length - 1), this._tickFontPx());
-    const zero = Math.max(0, ticks.indexOf(0));
-    return ticks.map((tick, i) => ({
-      pos: this.valueToPos(tick),
-      label: (i - zero) % step === 0 ? labels[i] : '',
-    }));
+    // Horizontal, the tick labels stand side by side and must not touch (since 4.0).
+    const texts = this.isVertical() ? labels : thinTickLabels(labels, ticks, this.plot().w, this._tickFontPx());
+    return ticks.map((tick, i) => ({ pos: this.valueToPos(tick), label: texts[i] }));
   });
 
   protected readonly bars = computed(() => {

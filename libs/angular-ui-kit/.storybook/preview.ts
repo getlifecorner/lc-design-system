@@ -1,4 +1,4 @@
-import { applicationConfig, moduleMetadata } from '@storybook/angular';
+import { applicationConfig, componentWrapperDecorator, moduleMetadata } from '@storybook/angular';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, withRouterConfig } from '@angular/router';
@@ -143,6 +143,12 @@ const preview: Preview = {
       defaultTheme: 'dark',
       parentSelector: ':root',
     }),
+    // A story with German sample text says so with `parameters: { lang: 'de' }`: a screen
+    // reader pronounces it, the browser hyphenates it, and dates and numbers follow it.
+    (story, context) => {
+      const lang = context.parameters['lang'] as string | undefined;
+      return lang ? componentWrapperDecorator((html) => `<div lang="${lang}" style="display: contents">${html}</div>`)(story, context) : story();
+    },
   ],
   parameters: {
     layout: 'padded',

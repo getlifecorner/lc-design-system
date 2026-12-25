@@ -385,6 +385,7 @@ export const ErrorWithoutAlertRole: Story = {
 export const FilledStates: Story = {
   name: 'Filled States (DE)',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

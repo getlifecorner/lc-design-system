@@ -152,9 +152,10 @@
 }
 
 // Text link in the action slot: the one way forward when it is a
-// place, not a command, e.g. the address on a 503 / 429 page. A box of at least
-// 44 × 44 px (WCAG 2.5.8 without the inline exception), the text flush with the
-// body text, link colour, an underline at rest that thickens on hover (as
+// place, not a command, e.g. the address on a 503 / 429 page. A hit area of at
+// least 44 × 44 px (WCAG 2.5.8 without the inline exception) that takes no room
+// (since 4.0: the link stands as close to the text as a second line), the text
+// flush with the body text, link colour, an underline at rest that thickens on hover (as
 // `.btn.btn-inline`: not colour alone, 1.4.1) and the kit's focus ring. Long
 // addresses break anywhere instead of overflowing. `a[lcButton]` (`.btn`) keeps
 // its button look; `:where()` keeps the selector at (0,1,1), so it beats the
@@ -162,12 +163,12 @@
 $text-link: 'a:where(:not(.btn))';
 
 .lc-alert__action > #{$text-link} {
+  position: relative;
   display: flex;
   align-items: center;
   width: fit-content;
   max-width: 100%;
   min-width: var(--lc-touch);
-  min-height: var(--lc-touch);
   font-size: var(--lc-font-size-sm);
   font-weight: var(--lc-font-weight-semibold);
   line-height: var(--lc-line-height-normal);
@@ -178,6 +179,12 @@ $text-link: 'a:where(:not(.btn))';
   text-underline-offset: 0.15em;
   overflow-wrap: anywhere;
   border-radius: var(--lc-radius-badge);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+  }
 
   &:hover {
     color: var(--lc-mark-hover);

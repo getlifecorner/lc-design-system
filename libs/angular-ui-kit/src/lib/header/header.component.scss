@@ -205,7 +205,7 @@
 // lc-sidenav, the toggle should sit ON the sidenav's icon column, not float in
 // the header's padding. The host is therefore a fixed-width slot that starts
 // at the header's left edge (the negative margin cancels the header padding)
-// and centers the button, so the icon center lands at slot-width / 2 = 28px —
+// and centers the button, so the icon center lands at slot-width / 2 = 33px —
 // which is where lc-sidenav puts its icons in BOTH the expanded nav and the
 // collapsed rail. The slot is a constant on purpose: neither the toggle nor
 // the header content beside it may shift when the sidenav opens or closes.
@@ -230,12 +230,12 @@ $hamburger-box: 36px;
   //
   // The negative left margin does the alignment: it cancels the header padding
   // and offsets by half the slot, putting the glyph's CENTER at
-  // --lc-header-hamburger-slot / 2 = 28px — the sidenav icon column, in both
+  // --lc-header-hamburger-slot / 2 = 33px — the sidenav icon column, in both
   // the expanded and the collapsed state.
   width: $hamburger-box;
   height: $hamburger-box;
   margin-left: calc(
-    var(--lc-header-hamburger-slot, 56px) / 2 - var(--lc-header-padding-x) - #{$hamburger-box * 0.5}
+    var(--lc-header-hamburger-slot, 66px) / 2 - var(--lc-header-padding-x) - #{$hamburger-box * 0.5}
   );
   // Trade the row's flex gap for the (smaller) toggle-to-brand gap.
   margin-right: calc(var(--lc-header-hamburger-gap, 0.5rem) - var(--_lc-header-gap));
@@ -276,6 +276,16 @@ $hamburger-box: 36px;
   width: min-content;
   max-width: calc(100% - var(--_lc-header-gap));
   min-width: 0;
+  // 4.0: a logo as tall as the row, or two lines at 200 % text, keeps 5 px of air
+  // to the edges; the row grows with it. The default heights stay as they are.
+  padding-block: 5px;
+}
+
+// 4.0: a logo without a title has nothing to shorten, so it keeps its width and
+// the end group wraps before the two would meet.
+.lc-header__brand:has(> .lc-header__logo:only-child) {
+  flex-shrink: 0;
+  width: max-content;
 }
 
 // 4.0: a header without logo and title (the brand is in the side navigation)
@@ -290,8 +300,12 @@ $hamburger-box: 36px;
 }
 
 .lc-header__logo {
+  position: relative;
   display: flex;
   align-items: center;
+
+  @include mix.touch-area;
+
   text-decoration: none;
   color: var(--_lc-header-fg);
   flex-shrink: 0;
@@ -395,6 +409,11 @@ $hamburger-box: 36px;
   }
 }
 
+// Buttons with a label stand 8 px apart.
+.lc-header__end > :is(a.btn, lc-button):not(.btn-icon-only, :has(> .btn-icon-only)) + :is(a.btn, lc-button):not(.btn-icon-only, :has(> .btn-icon-only)) {
+  margin-inline-start: var(--lc-space-1);
+}
+
 // Phone end slot (3.56, request 077, G-OP17, D-4, D-5): below 480 px a header
 // with `[slot='end']` content narrows its row gaps to 8 px, and buttons and
 // button links in the slot become 44 px touch buttons (16 px label, padding
@@ -408,6 +427,8 @@ $hamburger-box: 36px;
     --_lc-header-gap: var(--lc-space-2);
   }
 
+  .lc-header > a.btn[slot='middle']:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row),
+  .lc-header > lc-button[slot='middle'] > .btn:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row),
   .lc-header__end > a.btn[slot='end']:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row),
   .lc-header__end > lc-button[slot='end'] > .btn:not(.btn-link, .btn-icon-only, .btn-inline, .btn-row) {
     min-height: var(--lc-touch);
@@ -623,6 +644,8 @@ $hamburger-box: 36px;
   color: var(--_lc-header-trigger-fg);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 
+  @include mix.touch-area;
+
   &:hover {
     background-color: var(--_lc-header-hover-bg);
     border-color: var(--_lc-header-fg-secondary);
@@ -636,10 +659,13 @@ $hamburger-box: 36px;
 
 // Avatar trigger: the initials avatar (32 px) in a 36 px round button, no
 // border, with the 44 px touch area; the button carries the accessible name.
+// The avatar grows with the text size, and the button with it (4.0): at 200 %
+// it stood 14 px over the edge of a fixed box.
 .lc-header__profile-trigger--avatar {
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: auto;
+  min-width: 36px;
+  height: auto;
   min-height: 36px;
   padding: 0;
   border: 0;
@@ -709,6 +735,8 @@ $hamburger-box: 36px;
 
 .lc-header__menu-user-info {
   flex: 1;
+  // One line (no name) stands beside the middle of the avatar.
+  align-self: center;
   min-width: 0;
 }
 

@@ -229,6 +229,22 @@ describe('ScatterPlotComponent', () => {
       expect(labels.join('|')).not.toMatch(/0000|9999|NaN/);
     });
 
+    it('long x ticks never touch: every second (third, …) keeps its text, counted from zero (4.0)', () => {
+      const direct = TestBed.createComponent(ScatterPlotComponent);
+      direct.componentRef.setInput('series', [{ label: 'A', data: [{ x: 0, y: 1 }, { x: 4_000_000, y: 2 }] }]);
+      direct.componentRef.setInput('formatValue', (v: number) => (v < 10 ? `${v}` : `${v.toLocaleString('de-DE')} Tokens`));
+      direct.componentRef.setInput('showYLabels', false);
+      direct.componentRef.setInput('width', 360);
+      direct.detectChanges();
+      const texts = () => Array.from(direct.nativeElement.querySelectorAll('.lc-scatter-plot__label') as NodeListOf<SVGTextElement>).map((t) => t.textContent!.trim());
+      const narrow = texts();
+      expect(narrow[0]).toBe('0');
+      expect(narrow.filter(Boolean).length).toBeLessThan(narrow.length);
+      direct.componentRef.setInput('width', 1600);
+      direct.detectChanges();
+      expect(texts().every(Boolean)).toBe(true);
+    });
+
     it('renders no NaN for empty series or NaN coordinates', () => {
       host.series.set([{ label: 'S', data: [] }, { label: 'T', data: [{ x: NaN, y: 1 }] }]);
       fixture.detectChanges();

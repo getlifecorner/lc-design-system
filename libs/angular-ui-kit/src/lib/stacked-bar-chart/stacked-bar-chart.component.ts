@@ -18,6 +18,7 @@ import {
   formatChartValue,
   niceScale,
   readSvgTextFontPx,
+  thinTickLabels,
   tickBandEnd,
   tickBandStart,
   toFinite,
@@ -343,7 +344,10 @@ export class StackedBarChartComponent {
 
   protected readonly gridLines = computed(() => {
     const labels = this.tickLabels();
-    return this.scale().ticks.slice(0, labels.length).map((tick, i) => ({ pos: this.valueToPos(tick), label: labels[i] }));
+    const ticks = this.scale().ticks.slice(0, labels.length);
+    // Horizontal, the tick labels stand side by side and must not touch (since 4.0).
+    const texts = this.isVertical() ? labels : thinTickLabels(labels, ticks, this.plot().w, this._tickFontPx());
+    return ticks.map((tick, i) => ({ pos: this.valueToPos(tick), label: texts[i] }));
   });
 
   protected readonly stacks = computed(() => {

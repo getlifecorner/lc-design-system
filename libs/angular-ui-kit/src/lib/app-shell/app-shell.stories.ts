@@ -80,7 +80,7 @@ const today = (end = '', shellAttrs = '', footer = '', headerAttrs = '', navAttr
                subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1"
                userName="Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
-               userEmail="marlene.lindqvist-sonnenberger@example.org"
+               userEmail="marlene.lindqvist-sonnenberger@example.com"
                userMenuAriaLabel="Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
                profileLabel="Einstellungen" logoutLabel="Abmelden" menuSize="md" />
     <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0"
@@ -154,7 +154,7 @@ A header on phones only (since 3.65 documented): project \`lc-header\` inside an
 **CSS hooks** (set them on \`lc-app-shell\` or any ancestor):
 | Hook | Default | What |
 |---|---|---|
-| \`--lc-app-shell-nav-width\` | \`264px\` (\`280px\` from 1920) | the nav column from 1024 px |
+| \`--lc-app-shell-nav-width\` | \`264px\` (\`280px\` from 1920) | the nav column from 1024 px; a larger text size widens it, up to 36 % of the window |
 | \`--lc-app-shell-bottom-clearance\` | the bar's height + 40 px + the inset, at least \`112px\` + the inset | the space kept free for the bottom bar below 1024 px |
 | \`--lc-app-shell-bg\` | \`var(--lc-sheet)\` | the page colour behind everything |
 | \`--lc-app-shell-bg-image\` | \`none\` | a layer over the page colour, e.g. a tint: \`linear-gradient(to bottom, var(--lc-sheet), var(--lc-sunken))\` |
@@ -211,6 +211,7 @@ type Story = StoryObj<AppShellComponent>;
 
 /** The overview on a desktop: transparent header, side navigation on the page, centred content, the members column docked right. */
 export const TodayDesktop: Story = {
+  parameters: { lang: 'de' },
   name: 'Overview (desktop, right column)',
   render: (args) => ({
     props: {
@@ -228,6 +229,7 @@ export const TodayPhone: Story = {
   name: 'Overview (phone, floating bar)',
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story: 'Open the story in the canvas (mobile viewport): the layout follows the viewport, so in the docs page it renders at the page width.',
@@ -239,6 +241,7 @@ export const TodayPhone: Story = {
 
 /** A content page without a right column (Projects, Settings), the bar's height kept free. */
 export const ContentPage: Story = {
+  parameters: { lang: 'de' },
   name: 'Content page (no right column)',
   render: (args) => ({
     props: { ...args, nav },
@@ -263,6 +266,7 @@ export const ContentPage: Story = {
 export const Print: Story = {
   name: 'Print',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -335,6 +339,7 @@ export const TodayLoading: StoryObj<AppShellComponent & { busy: boolean }> = {
     },
   },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -393,6 +398,7 @@ const DE = { overview: 'Übersicht', projects: 'Bauprojekt\u00ADübersicht', set
 export const LazySideNavigation: Story = {
   name: 'Lazy side navigation',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -443,7 +449,7 @@ const fullHeightTemplate = `
     <a class="skip-to-content" href="#main">Zum Inhalt springen</a>
     <lc-app-shell [navPlacement]="navPlacement" [style.--lc-app-shell-bg-image]="tint">
       <lc-header shell-header size="md" variant="transparent" [sticky]="false" [showLogo]="false" title="Übersicht" titleTag="span"
-                 userMenuTrigger="avatar" userAvatarColor="member-2" userName="Ben Ito" userEmail="ben.ito@example.org"
+                 userMenuTrigger="avatar" userAvatarColor="member-2" userName="Ben Ito" userEmail="ben.ito@example.com"
                  userMenuAriaLabel="Menü für Ben Ito" profileLabel="Einstellungen" logoutLabel="Abmelden" />
       <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" theme="dark"
                   brandName="Farnholm Projektraum" brandIcon="presentation-chart-line" brandAriaLabel="Farnholm Projektraum – Startseite"
@@ -506,6 +512,7 @@ export const FullHeightNav: Story = {
 export const FullHeightNavFooter: Story = {
   args: { navPlacement: 'full-height' },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -538,6 +545,7 @@ export const FullHeightNavFooter: Story = {
 export const ClosingBlock: Story = {
   name: 'Closing Block',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -566,6 +574,7 @@ export const ClosingBlock: Story = {
 
 export const TintedBackground: Story = {
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -955,7 +964,7 @@ const frameHeader = `
                subtitle="Team Dachgärten" homeAriaLabel="Produkt – Startseite"
                userMenuTrigger="avatar" userAvatarColor="member-1"
                userName="Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
-               userEmail="marlene.lindqvist-sonnenberger@example.org"
+               userEmail="marlene.lindqvist-sonnenberger@example.com"
                userMenuAriaLabel="Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth"
                profileLabel="Einstellungen" logoutLabel="Abmelden" menuSize="md" />`;
 
@@ -996,6 +1005,7 @@ export const ReservedAndNamedRightColumn: PageWidthStory = {
   args: { reserveAside: true, contentWidth: 'default' },
   argTypes: pageWidthArgTypes,
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -1122,7 +1132,7 @@ export const CollapsedRailDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53: `lc-sidenav [collapsed]="true"` in a 56 px nav column (`--lc-app-shell-nav-width: 56px`) with ten German areas and the brand as the rail toggle (`brandToggle`). The column scrolls (`overflow-y: auto`), which clipped the `::after` labels at the rail\'s edge, so hover and keyboard focus showed no name. The label is now a `popover` in the top layer, 8 px beside the item and centred on it, inside the viewport and above the page; the column still scrolls when the items exceed its height. The items keep their names (`aria-label`/`title`); the label is decorative (`aria-hidden`), and Escape dismisses it.',
+          'Since 3.53: `lc-sidenav [collapsed]="true"` in the shell (the nav column is as wide as the rail, 66 px) with ten German areas and the brand as the rail toggle (`brandToggle`). The column scrolls (`overflow-y: auto`), which clipped the `::after` labels at the rail\'s edge, so hover and keyboard focus showed no name. The label is now a `popover` in the top layer, 8 px beside the item and centred on it, inside the viewport and above the page; the column still scrolls when the items exceed its height. The items keep their names (`aria-label`/`title`); the label is decorative (`aria-hidden`), and Escape dismisses it.',
       },
     },
   },
@@ -1130,7 +1140,7 @@ export const CollapsedRailDe: Story = {
     props: { ...args, railNavDe },
     template: `
       <div lang="de">
-        <lc-app-shell [navPlacement]="navPlacement" style="--lc-app-shell-nav-width: 56px;">
+        <lc-app-shell [navPlacement]="navPlacement">
           <lc-header shell-header size="md" variant="transparent" [sticky]="false" [showLogo]="false" title="Übersicht" titleTag="span" />
           <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" [collapsed]="true"
                       brandName="Farnholm Projektraum" brandIcon="presentation-chart-line" [brandToggle]="true"
@@ -1785,7 +1795,7 @@ const accountCss = `
 
 const workspaceTemplate = (de: boolean) => `
   <div lang="${de ? 'de' : 'en'}">
-    <lc-app-shell [navPlacement]="navPlacement" [style.--lc-app-shell-nav-width]="collapsed ? '56px' : '264px'">
+    <lc-app-shell [navPlacement]="navPlacement">
       <lc-sidenav shell-nav mode="docked" [isOpen]="true" width="100%" [mobileBreakpoint]="0" itemSize="sm" [(collapsed)]="collapsed"
                   brandName="Farnholm" brandLetter="F" [showCollapseToggle]="true"
                   collapseAriaLabel="${de ? 'Navigation einklappen' : 'Collapse navigation'}" expandAriaLabel="${de ? 'Navigation ausklappen' : 'Expand navigation'}"
@@ -1819,7 +1829,7 @@ const workspaceArgTypes: WorkspaceMenuStory['argTypes'] = {
   },
   collapsed: {
     control: 'boolean',
-    description: "Story control: `collapsed` of `lc-sidenav`, with the shell's nav column at 56 px; the collapse button toggles it",
+    description: "Story control: `collapsed` of `lc-sidenav`, the shell's nav column then is 66 px wide; the collapse button toggles it",
     table: { defaultValue: { summary: 'false' } },
   },
 };
@@ -1853,7 +1863,7 @@ export const WorkspaceMenuCollapsedDe: WorkspaceMenuStory = {
     docs: {
       description: {
         story:
-          'Since 3.65: the same menu on the 56 px rail: 36 px icon rows, the collapse button, and the account button at the bottom edge, where only its avatar shows. Its menu opens upwards beside the rail. The names of the icons show on hover and focus.',
+          'Since 3.65: the same menu on the 66 px rail: 36 px icon rows, the collapse button, and the account button at the bottom edge, where only its avatar shows. Its menu opens upwards beside the rail. The names of the icons show on hover and focus.',
       },
     },
   },

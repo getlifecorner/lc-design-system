@@ -1,7 +1,5 @@
 // lc-toolbar — density-aware horizontal control strip, no Tailwind.
 
-@use '../../styles/mixins' as mix;
-
 .lc-toolbar {
   // Chrome reads the static `align="end"` of the host as `text-align`.
   text-align: start;
@@ -45,26 +43,6 @@
   &__main:empty,
   &__end:empty {
     display: none;
-  }
-
-  // ── Density variants (local override of the cascade tokens) ──────────────
-  &--density-compact {
-    --lc-gap: 0.5rem;
-    --lc-gap-sm: 0.375rem;
-    --lc-card-padding-sm: 0.375rem;
-    --lc-card-padding: 0.5rem;
-  }
-  &--density-cosy {
-    --lc-gap: 0.75rem;
-    --lc-gap-sm: 0.5rem;
-    --lc-card-padding-sm: 0.625rem;
-    --lc-card-padding: 0.875rem;
-  }
-  &--density-comfortable {
-    --lc-gap: 1rem;
-    --lc-gap-sm: 0.625rem;
-    --lc-card-padding-sm: 0.875rem;
-    --lc-card-padding: 1.25rem;
   }
 
   // ── Backgrounds ──────────────────────────────────────────────────────────
@@ -142,31 +120,11 @@
   }
 }
 
-// ── Narrow screens, large text (3.60.1, request 084) ────────────────────────
-// The `density` steps stop at their px value below 481 px, as the density
-// tokens do, so compact stays the narrowest at 200 % text.
-@media (max-width: 480.98px) {
-  .lc-toolbar--density-compact {
-    --lc-card-padding-sm: #{mix.capped(0.375rem)};
-    --lc-card-padding: #{mix.capped(0.5rem)};
-  }
-
-  .lc-toolbar--density-cosy {
-    --lc-card-padding-sm: #{mix.capped(0.625rem)};
-    --lc-card-padding: #{mix.capped(0.875rem)};
-  }
-
-  .lc-toolbar--density-comfortable {
-    --lc-card-padding-sm: #{mix.capped(0.875rem)};
-    --lc-card-padding: #{mix.capped(1.25rem)};
-  }
-}
-
 // ── inset=false (3.61, request 085 AC-17/18, ADR-0047) ──────────────────────
 // No inline padding, so the first control lines up with the page title and
 // the cards. The class is set only on an unpainted toolbar (transparent, no
 // `around` border): on paint the padding stays. Block padding unchanged.
-// Appended; (0,2,0) beats the base and the density rules.
+// Appended; (0,2,0) beats the base.
 .lc-toolbar.lc-toolbar--flush {
   padding-inline: 0;
 }

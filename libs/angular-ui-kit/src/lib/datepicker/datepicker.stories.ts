@@ -217,6 +217,7 @@ export const Sizes: Story = {
 export const FilledStates: Story = {
   name: 'Filled States (DE)',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

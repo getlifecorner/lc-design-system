@@ -63,8 +63,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
+    // px, like the icon in it: at 200 % text neither grows.
+    inline-size: 40px;
+    block-size: 40px;
     padding: var(--lc-space-2);
     border-radius: var(--lc-radius-badge);
     background-color: var(--lc-selected);
@@ -112,8 +113,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 2rem;
-    block-size: 2rem;
+    inline-size: 32px;
+    block-size: 32px;
     border-radius: var(--lc-radius-badge);
     background-color: var(--lc-selected);
     color: var(--lc-on-selected);

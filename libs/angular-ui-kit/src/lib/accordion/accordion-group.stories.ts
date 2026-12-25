@@ -148,12 +148,8 @@ export const FlatVariant: Story = {
         <lc-accordion-group>
           <lc-accordion title="Notifications" variant="flat" [expanded]="true">
             <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 0;">
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" checked /> Email notifications
-              </label>
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" /> Push notifications
-              </label>
+              <lc-checkbox label="Email notifications" [checked]="true" />
+              <lc-checkbox label="Push notifications" />
             </div>
           </lc-accordion>
           <lc-accordion title="Privacy" variant="flat">

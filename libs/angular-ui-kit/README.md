@@ -220,11 +220,11 @@ adapt to it. The documentation lists all properties under *Design Tokens*.
 
 ```html
 <lc-header
-  title="Acme"
-  [logoSrc]="'/assets/acme-logo.svg'"
-  [logoEmblemSrc]="'/assets/acme-emblem.svg'"
-  [logoDarkSrc]="'/assets/acme-logo-dark.svg'"
-  logoAlt="Acme Inc."
+  title="Farnholm"
+  [logoSrc]="'/assets/farnholm-logo.svg'"
+  [logoEmblemSrc]="'/assets/farnholm-emblem.svg'"
+  [logoDarkSrc]="'/assets/farnholm-logo-dark.svg'"
+  logoAlt="Farnholm"
 />
 ```
 

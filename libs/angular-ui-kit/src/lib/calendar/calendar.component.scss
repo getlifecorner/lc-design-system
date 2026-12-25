@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/tones';
 @use '../../styles/parts';
 
@@ -272,6 +273,7 @@ $event-tones: neutral primary success warning danger info;
 .lc-calendar__day-number {
   @extend %calendar-focus-ring;
   @include plain-button;
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -283,6 +285,8 @@ $event-tones: neutral primary success warning danger info;
   border-radius: var(--lc-radius-full);
   font-size: var(--lc-text-sm);
   font-variant-numeric: tabular-nums;
+
+  @include mix.touch-area;
 
   &:hover {
     background-color: var(--lc-selected);

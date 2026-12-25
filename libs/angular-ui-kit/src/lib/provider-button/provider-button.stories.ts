@@ -150,6 +150,7 @@ export const Default: Story = {
 
 /** The app passes Google's localized title; the sign-in page uses `continue` at `lg`, full width. */
 export const ContinueInGerman: Story = {
+  parameters: { lang: 'de' },
   name: 'Continue (German, lg, full width)',
   args: { text: 'continue', label: 'Weiter mit Google', size: 'lg', fullWidth: true },
   render: (args) => ({
@@ -219,6 +220,7 @@ export const SizesAndShapes: Story = {
 };
 
 export const Loading: Story = {
+  parameters: { lang: 'de' },
   args: { text: 'continue', label: 'Weiter mit Google', size: 'lg', loading: true },
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button', { name: /weiter mit google/i });
@@ -232,6 +234,7 @@ export const Disabled: Story = {
 
 /** Starting the provider is a form POST navigation (no script, no Google SDK). */
 export const InASignInForm: Story = {
+  parameters: { lang: 'de' },
   name: 'In a Sign-in Form (phone)',
   render: () => ({
     template: `

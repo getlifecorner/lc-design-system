@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 @use '../../styles/tones';
 
@@ -236,6 +237,7 @@
 }
 
 .lc-nc__item-title {
+  position: relative;
   min-block-size: 24px;
   padding: 0;
   border: none;
@@ -248,6 +250,8 @@
   color: var(--lc-ink);
   text-align: start;
   cursor: pointer;
+
+  @include mix.touch-area;
 
   &:focus-visible {
     outline: 2px solid var(--lc-focus);

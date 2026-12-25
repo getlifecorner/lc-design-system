@@ -188,15 +188,16 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    // px, like the icon in it: at 200 % text neither grows.
+    width: 36px;
+    height: 36px;
     border-radius: var(--lc-radius-control);
 
     // Compact chip for dense card headers. The inner icon already drops to
     // `xs` in the template, so the tile just needs to shrink.
     &--size-sm {
-      width: 1.75rem;
-      height: 1.75rem;
+      width: 28px;
+      height: 28px;
       border-radius: var(--lc-radius-badge);
     }
 

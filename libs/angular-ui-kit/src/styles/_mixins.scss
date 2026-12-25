@@ -40,6 +40,18 @@
   }
 }
 
+// A control that looks smaller takes taps on 44 × 44 px where people touch, through an
+// area that paints nothing and takes no room. The control has to be positioned.
+@mixin touch-area {
+  @media (max-width: 1023.98px), (pointer: coarse) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}
+
 // The content of a full-bleed part (header, hero, footer) on the column of
 // `lc-container`: the same sides at every width, and the same measure at most.
 @mixin page-column($max) {

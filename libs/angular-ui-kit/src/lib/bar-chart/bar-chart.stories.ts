@@ -139,17 +139,16 @@ export const SingleColor: Story = {
       { value: 78, label: 'Thu' },
       { value: 55, label: 'Fri' },
     ],
-    color: 'var(--lc-mark)',
   },
 };
 
 export const CustomColors: Story = {
   args: {
     data: [
-      { value: 85, label: 'Q1', color: 'var(--lc-tone-success)' },
-      { value: 60, label: 'Q2', color: 'var(--lc-tone-warning)' },
-      { value: 95, label: 'Q3', color: 'var(--lc-tone-info)' },
-      { value: 45, label: 'Q4', color: 'var(--lc-tone-danger)' },
+      { value: 85, label: 'Q1', color: 'var(--lc-signal-success)' },
+      { value: 60, label: 'Q2', color: 'var(--lc-signal-warning)' },
+      { value: 95, label: 'Q3', color: 'var(--lc-signal-info)' },
+      { value: 45, label: 'Q4', color: 'var(--lc-signal-danger)' },
     ],
     width: 300,
     height: 180,
@@ -219,7 +218,7 @@ export const Wide: Story = {
     ],
     width: 600,
     height: 250,
-    color: 'var(--lc-tone-info)',
+    color: 'var(--lc-signal-info)',
   },
 };
 
@@ -276,7 +275,6 @@ export const RankingInACard: Story = {
     data: RANKING_DE,
     orientation: 'horizontal',
     labelLayout: 'wrap',
-    color: 'var(--lc-mark)',
     ariaLabel: `Teuerste Services: ${RANKING_DE.map((i) => `${i.label} ${i.valueText}`).join(', ')}`,
   },
   render: (args) => ({
@@ -305,7 +303,6 @@ export const RankingInACardEnglish: Story = {
     data: RANKING_EN,
     orientation: 'horizontal',
     labelLayout: 'wrap',
-    color: 'var(--lc-mark)',
     formatValue: amountAndShare,
   },
   render: (args) => ({
@@ -338,7 +335,6 @@ export const RankingLongLabels: Story = {
     ],
     orientation: 'horizontal',
     labelLayout: 'wrap',
-    color: 'var(--lc-mark)',
   },
   render: (args) => ({
     props: args,
@@ -370,7 +366,6 @@ export const RankingNegativeValues: Story = {
     ],
     orientation: 'horizontal',
     labelLayout: 'wrap',
-    color: 'var(--lc-mark)',
   },
   render: (args) => ({
     props: args,
@@ -522,7 +517,7 @@ export const ActualsAndPlan: Story = {
       },
     },
   },
-  args: { data: YEAR_2025, color: 'var(--lc-mark)', labelLayout: 'thin' },
+  args: { data: YEAR_2025, labelLayout: 'thin' },
 };
 
 /** Actuals in one colour, the forecast of the months still open in the next palette colour; the legend names both, and the target. */
@@ -558,7 +553,6 @@ export const ActualsAndPlanDe: Story = {
   },
   args: {
     data: LAST_TWELVE_DE,
-    color: 'var(--lc-mark)',
     ariaLabel: LAST_TWELVE_NAME_DE,
     showLegend: true,
     valueLegend: 'Ist',
@@ -594,7 +588,6 @@ export const ActualsAndPlanHorizontal: Story = {
       { value: 41, label: '4714', target: 46 },
       { value: 0, noValue: true, label: '4715', target: 31 },
     ],
-    color: 'var(--lc-mark)',
     showLegend: true,
   },
   render: (args) => ({
@@ -652,7 +645,6 @@ export const ActualsAndPlanRowsDe: Story = {
       { value: 41200, label: 'Lager und Fuhrpark', target: 46500 },
       { value: 0, noValue: true, label: 'Ausbildung', target: 12000 },
     ],
-    color: 'var(--lc-mark)',
     formatValue: (value: number) => `${value.toLocaleString('de-DE')}${NBSP}€`,
   },
   render: (args) => ({
@@ -695,7 +687,6 @@ export const ActualsAndPlanNegative: Story = {
       { value: 6, label: 'Q3', target: -8 },
       { value: -9, label: 'Q4', target: 32 },
     ],
-    color: 'var(--lc-mark)',
   },
   render: (args) => ({
     props: args,

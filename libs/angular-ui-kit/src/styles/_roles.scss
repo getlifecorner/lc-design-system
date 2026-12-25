@@ -8,8 +8,9 @@ $areas: 1 2 3 4 5 6;
 $tones: success warning danger info pending;
 
 // How much chroma a dark shade of the brand keeps. A dark yellow or orange is a brown,
-// so between the hues 42 and 98 little of it is left and the shade is an anthracite.
-$calm: 'clamp(0.08, max((h - 98) / 30, (42 - h) / 12), 1)';
+// so between the hues 38 and 98 little of it is left and the shade is an anthracite.
+// Towards red it starts at once: half the chroma of an orange-red is a brown too.
+$calm: 'clamp(0.03, max((h - 98) / 30, (38 - h) / 2), 1)';
 
 // The soft ground and the line of each tone, mixed from the surface below them.
 // Included again wherever the surface or the ink changes (frame, band).

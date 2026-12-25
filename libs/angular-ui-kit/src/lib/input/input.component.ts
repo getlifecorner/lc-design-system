@@ -51,6 +51,10 @@ let nextUniqueId = 0;
   styleUrl: './input.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
+  host: {
+    // Since 4.0: a tap on the frame, beside the text or on an icon, puts the cursor into the field.
+    '(click)': 'onFrameClick($event)',
+  },
 })
 // `name` may be unset here (no attribute); Angular's type wants a string.
 export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
@@ -352,6 +356,13 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
       return;
     }
     this.inputElement()?.nativeElement.focus(options);
+  }
+
+  /** A click on the frame outside the field puts the cursor into it; one on the label does by itself. */
+  protected onFrameClick(event: MouseEvent): void {
+    const target = event.target as Element | null;
+    if (this.disabled() || !target?.closest('.input-container') || target.closest('.input-field, button, a')) return;
+    this.focus();
   }
 
   /**

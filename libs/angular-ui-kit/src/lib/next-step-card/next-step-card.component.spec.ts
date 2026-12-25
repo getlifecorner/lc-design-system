@@ -340,7 +340,8 @@ describe('NextStepCardComponent', () => {
 
     it('draws the icon as a tile in the tone with the on-tone ink (4.0)', () => {
       const tile = /\.lc-next-step-card__icon\s*{([^}]*)}/.exec(css)?.[1] ?? '';
-      expect(tile).toMatch(/inline-size:\s*2\.25rem/);
+      // px, as the icon in it: a box in rem grew at 200 % text and left the icon small.
+      expect(tile).toMatch(/inline-size:\s*36px/);
       expect(tile).toMatch(/background-color:\s*var\(--_tone-mark\)/);
       expect(tile).toMatch(/color:\s*var\(--lc-on-tone\)/);
     });
@@ -349,7 +350,7 @@ describe('NextStepCardComponent', () => {
       const narrow = block('@container lc-next-step-card (width < 30rem)');
       expect(narrow).toMatch(/\.lc-next-step-card__actions\s*{[^}]*flex:\s*1 1 100%/);
       expect(narrow).toMatch(/padding-inline-start:\s*var\(--_nsc-indent\)/);
-      expect(css).toMatch(/--_nsc-indent:\s*calc\(2\.25rem \+ var\(--lc-gap\)\)/);
+      expect(css).toMatch(/--_nsc-indent:\s*calc\(36px \+ var\(--lc-gap\)\)/);
     });
 
     it('keeps the title one line of semibold text, breaking only a long word', () => {

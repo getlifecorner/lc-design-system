@@ -87,7 +87,7 @@ export const CustomColors: Story = {
       { label: 'Open', value: 64 },
       { label: 'In progress', value: 41 },
       { label: 'Waiting for customer', value: 22 },
-      { label: 'Resolved', value: 18, color: 'var(--lc-tone-success)' },
+      { label: 'Resolved', value: 18, color: 'var(--lc-signal-success)' },
     ],
   },
   render: (args) => ({

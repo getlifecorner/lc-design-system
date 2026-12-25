@@ -159,6 +159,7 @@ export const LanguageSwitch: Story = {
 
 /** Secondary links at the end of a page: outline, large, full width on phones. */
 export const SecondaryLinks: Story = {
+  parameters: { lang: 'de' },
   render: () => ({
     template: `
       <div style="display: grid; gap: 12px; max-width: 360px;">
@@ -253,6 +254,7 @@ export const ShortLabel: Story = {
 
 /** `variant="link"` with `inline` reads as a link inside running text — underlined at rest since 3.6. */
 export const InlineInText: Story = {
+  parameters: { lang: 'de' },
   render: () => ({
     template: `
       <p style="max-width: 420px; line-height: 1.6;">
@@ -265,8 +267,8 @@ export const InlineInText: Story = {
 };
 
 const wrapCopy = {
-  en: { before: 'By signing in you accept the', link: 'privacy policy and the terms of use of the workspace app', after: 'for everyone in it.' },
-  de: { before: 'Mit der Anmeldung stimmst du der', link: 'Datenschutzerklärung und den Nutzungsbedingungen der Projektraum-App', after: 'für alle Mitglieder zu.' },
+  en: { lang: 'en', before: 'By signing in you accept the', link: 'privacy policy and the terms of use of the workspace app', after: 'for everyone in it.' },
+  de: { lang: 'de', before: 'Mit der Anmeldung stimmst du der', link: 'Datenschutzerklärung und den Nutzungsbedingungen der Projektraum-App', after: 'für alle Mitglieder zu.' },
 };
 
 /**
@@ -297,7 +299,7 @@ export const InlineLinkWrapping: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         @for (text of copy; track text.link) {
-          <div style="display: flex; flex-wrap: wrap; gap: 24px;">
+          <div [attr.lang]="text.lang" style="display: flex; flex-wrap: wrap; gap: 24px;">
             <p class="wrap-default" style="max-width: 312px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--lc-ink);">
               {{ text.before }} <a lcButton variant="link" [inline]="true" href="#datenschutz">{{ text.link }}</a> {{ text.after }}
             </p>
@@ -376,7 +378,7 @@ const textSizeArgType = {
 
 /** One block with the hook set: the link is alone on its line. */
 const overlongWordBlock = (lang = 'en', label = '') => `
-  <div lang="${lang}" style="--lc-btn-overflow-wrap: anywhere;">
+  <div lang="${lang}" style="--lc-btn-overflow-wrap: anywhere; hyphens: auto;">
     <a lcButton variant="secondary" size="lg" href="#privacy-statement">${label}</a>
   </div>`;
 

@@ -133,7 +133,7 @@ a checkbox wins over the group's.
     props: args,
     moduleMetadata: { imports: [CheckboxGroupComponent, CheckboxComponent] },
     template: `
-      <lc-checkbox-group lang="de" [legend]="legend" [legendHidden]="legendHidden" [helpText]="helpText" [error]="error"
+      <lc-checkbox-group [legend]="legend" [legendHidden]="legendHidden" [helpText]="helpText" [error]="error"
                          [required]="required" [requiredIndicator]="requiredIndicator"
                          [requiredAriaLabel]="requiredAriaLabel" [disabled]="disabled" [readonly]="readonly"
                          [orientation]="orientation" [size]="size" [(value)]="value">${CHILDREN}

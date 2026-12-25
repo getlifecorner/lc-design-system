@@ -1,4 +1,4 @@
-import { CHART_LABEL_GAP, CHART_TICK_FONT_PX, estimateTextWidth, labelStep, readSvgTextFontPx, shortenToWidth, SOFT_HYPHEN, tickBandEnd, tickBandStart } from './chart-text';
+import { CHART_LABEL_GAP, CHART_TICK_FONT_PX, estimateTextWidth, labelStep, readSvgTextFontPx, shortenToWidth, SOFT_HYPHEN, thinTickLabels, tickBandEnd, tickBandStart } from './chart-text';
 
 /** 3.63 (request 087, AC-10): the shared width estimate and the tick bands. */
 describe('chart-text', () => {
@@ -75,6 +75,24 @@ describe('chart-text', () => {
     it('leaves the ellipsis when nothing else fits, and cuts no surrogate pair', () => {
       expect(shortenToWidth('Dachgarten', 1, 11)).toBe('…');
       expect(shortenToWidth('🌱🌱🌱🌱', 30, 11)).toMatch(/^(🌱)*…$/u);
+    });
+  });
+
+  /** 4.0: value ticks side by side under a horizontal chart. */
+  describe('thinTickLabels', () => {
+    const TICKS = [-4e6, -2e6, 0, 2e6, 4e6];
+    const LABELS = ['−4.000.000 Tokens', '−2.000.000 Tokens', '0', '2.000.000 Tokens', '4.000.000 Tokens'];
+
+    it('keeps every text that has room', () => {
+      expect(thinTickLabels(LABELS, TICKS, 600, 11)).toEqual(LABELS);
+      expect(thinTickLabels([], [], 0, 11)).toEqual([]);
+      expect(thinTickLabels(['4.000.000 Tokens'], [4e6], 10, 11)).toEqual(['4.000.000 Tokens']);
+    });
+
+    it('keeps every second text, counted from zero, where they would touch', () => {
+      expect(thinTickLabels(LABELS, TICKS, 268, 11)).toEqual([LABELS[0], '', '0', '', LABELS[4]]);
+      // Zero is the second tick: it keeps its text.
+      expect(thinTickLabels(LABELS.slice(1), TICKS.slice(1), 200, 11)).toEqual(['', '0', '', LABELS[4]]);
     });
   });
 

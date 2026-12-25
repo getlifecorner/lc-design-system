@@ -575,6 +575,7 @@ export const DisplayWithOverline: Story = {
 
 /** Every other page title, on the responsive title scale, with an action. */
 export const TitleScale: Story = {
+  parameters: { lang: 'de' },
   name: 'Title scale (since 3.3)',
   render: () => ({
     template: `

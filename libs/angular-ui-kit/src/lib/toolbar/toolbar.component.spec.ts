@@ -48,7 +48,6 @@ describe('ToolbarComponent', () => {
 
     it('creates the toolbar with default classes', () => {
       expect(toolbarEl.classList).toContain('lc-toolbar');
-      expect(toolbarEl.classList).toContain('lc-toolbar--density-cosy');
       expect(toolbarEl.classList).toContain('lc-toolbar--bg-transparent');
       expect(toolbarEl.classList).toContain('lc-toolbar--border-none');
       expect(toolbarEl.classList).toContain('lc-toolbar--align-center');
@@ -56,13 +55,11 @@ describe('ToolbarComponent', () => {
       expect(toolbarEl.getAttribute('role')).toBe('toolbar');
     });
 
-    it('reflects density / background / border inputs', () => {
-      fixture.componentRef.setInput('density', 'compact');
+    it('reflects background / border inputs', () => {
       fixture.componentRef.setInput('background', 'surface');
       fixture.componentRef.setInput('border', 'bottom');
       fixture.detectChanges();
 
-      expect(toolbarEl.classList).toContain('lc-toolbar--density-compact');
       expect(toolbarEl.classList).toContain('lc-toolbar--bg-surface');
       expect(toolbarEl.classList).toContain('lc-toolbar--border-bottom');
     });

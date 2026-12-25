@@ -29,6 +29,7 @@ import { MarkdownComponent } from './markdown/markdown.component';
 import { NotificationCenterComponent } from './notification-center/notification-center.component';
 import { GalleryComponent } from './gallery/gallery.component';
 import { DocumentViewerComponent } from './document-viewer/document-viewer.component';
+import { DiffViewerComponent } from './diff-viewer/diff-viewer.component';
 import { DependencyViewerComponent } from './dependency-viewer/dependency-viewer.component';
 import { RichTextEditorComponent, type ToolbarAction } from './rich-text-editor/rich-text-editor.component';
 import { PasswordInputComponent } from './password-input/password-input.component';
@@ -550,6 +551,24 @@ describe('Translatable labels (i18n)', () => {
     set(f, { type: 'image', src: 'foto.png', zoomInAriaLabel: 'Vergrößern', imageTypeLabel: 'Bild' });
     expect(text(f.nativeElement, '.doc-viewer__badge')).toBe('Bild');
     expect(f.nativeElement.querySelector('[aria-label="Vergrößern"]')).toBeTruthy();
+  });
+
+  it('lc-document-viewer: what it says without a document and for an image that fails (4.0)', () => {
+    const f = create(DocumentViewerComponent, {});
+    expect(f.nativeElement.textContent).toContain('No source or content provided');
+    set(f, { type: 'image', src: 'foto.png', imageErrorLabel: 'Das Bild lässt sich nicht laden' });
+    f.nativeElement.querySelector('img')?.dispatchEvent(new Event('error'));
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Das Bild lässt sich nicht laden');
+    set(f, { type: 'text', src: '', noSourceLabel: 'Kein Dokument gewählt' });
+    expect(f.nativeElement.textContent).toContain('Kein Dokument gewählt');
+  });
+
+  it('lc-diff-viewer: the notice for texts over the limit (4.0)', () => {
+    const f = create(DiffViewerComponent, { oldText: 'a\nb\nc', newText: 'a', maxLines: 2 });
+    expect(text(f.nativeElement, '.lc-diff__too-large')).toBe('Diff too large to display (Original: 3 lines, Modified: 1 lines; limit 2 lines per side).');
+    set(f, { oldLabel: 'Vorher', newLabel: 'Nachher', tooLargeLabel: 'Zu lang für einen Vergleich: {old} hat {oldLines}, {new} {newLines} Zeilen, höchstens {max}.' });
+    expect(text(f.nativeElement, '.lc-diff__too-large')).toBe('Zu lang für einen Vergleich: Vorher hat 3, Nachher 1 Zeilen, höchstens 2.');
   });
 
   it('lc-dependency-viewer: zoom and detail labels', () => {

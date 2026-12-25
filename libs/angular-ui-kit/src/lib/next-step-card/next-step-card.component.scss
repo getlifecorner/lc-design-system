@@ -15,7 +15,7 @@
 // explanation is ink-2, and the actions stand at the end of the first line; on a
 // narrow card they move below the text, aligned with it.
 .lc-next-step-card {
-  --_nsc-indent: calc(2.25rem + var(--lc-gap));
+  --_nsc-indent: calc(36px + var(--lc-gap));
 
   display: flex;
   align-items: flex-start;
@@ -32,8 +32,9 @@
     flex: 0 0 auto;
     display: grid;
     place-items: center;
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
+    // px, like the icon in it: at 200 % text neither grows.
+    inline-size: 36px;
+    block-size: 36px;
     border-radius: var(--lc-radius-control);
     background-color: var(--_tone-mark);
     color: var(--lc-on-tone);
@@ -51,6 +52,9 @@
     font-weight: var(--lc-font-weight-semibold);
     line-height: var(--lc-line-height-normal);
     color: var(--lc-ink);
+    // A long (German) word gets a hyphen in the page's `lang`; without one it still breaks.
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
     overflow-wrap: anywhere;
 
     &:focus-visible {

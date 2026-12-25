@@ -75,8 +75,9 @@ export class HeatmapComponent {
   colLabels = input<string[]>([]);
 
   /**
-   * Cell size in pixels. Unset (4.0): the cells fill the width of the container,
-   * 12 to 48 px each, so the heatmap has no empty edge. A set size is kept, and the
+   * Cell size in pixels. Unset (4.0): the cells fill the width of the container, at
+   * least 12 px wide each, and are up to 40 px high; so the heatmap has no empty edge,
+   * and its text has the same size in every container. A set size is kept, and the
    * heatmap then shrinks with its container (since 3.65), its text keeping at least
    * 90 % of its size down to about 56 % of the width.
    * @default undefined
@@ -142,16 +143,16 @@ export class HeatmapComponent {
   private readonly LABEL_W = 60;
   private readonly LABEL_H = 20;
 
-  /** The cell size in px: the input, else the size that fills the measured width. */
-  protected readonly cell = computed(() => {
+  /** The width of a cell in px: the input, else what fills the measured width (640 px before it is measured). */
+  protected readonly cellW = computed(() => {
     const fixed = this.cellSize();
     if (fixed) return fixed;
-    const width = this._svgWidth();
-    const cols = this.cols();
-    if (!width || !cols) return 28;
-    const room = width - (this.rowLabels().length ? this.LABEL_W : 0);
-    return Math.max(12, Math.min(48, Math.floor(room / cols) - this.cellGap()));
+    const room = (this._svgWidth() || 640) - (this.rowLabels().length ? this.LABEL_W : 0);
+    return Math.max(12, Math.floor(room / Math.max(1, this.cols())) - this.cellGap());
   });
+
+  /** The height of a cell in px: a square, and in a wide container no higher than a row of a table. */
+  protected readonly cellH = computed(() => this.cellSize() || Math.min(this.cellW(), 40));
 
   /** The ramp of the scale: five steps from the lowest to the highest colour. */
   protected readonly scaleSteps = computed(() =>
@@ -159,7 +160,7 @@ export class HeatmapComponent {
   );
 
   /** Width of all cells with their gaps. */
-  private readonly cellsWidth = computed(() => this.cols() * (this.cell() + this.cellGap()));
+  private readonly cellsWidth = computed(() => this.cols() * (this.cellW() + this.cellGap()));
 
   /** Factor on font size and label room, so a shrunken heatmap stays readable (since 3.65). */
   protected readonly textScale = computed(() =>
@@ -192,7 +193,7 @@ export class HeatmapComponent {
   );
 
   protected readonly svgHeight = computed(() =>
-    this.offsetY() + this.rows() * (this.cell() + this.cellGap())
+    this.offsetY() + this.rows() * (this.cellH() + this.cellGap())
   );
 
   protected readonly viewBox = computed(() => `0 0 ${this.svgWidth()} ${this.svgHeight()}`);
@@ -202,7 +203,8 @@ export class HeatmapComponent {
 
   protected readonly cells = computed(() => {
     const d = this.cleanData();
-    const cs = this.cell();
+    const cw = this.cellW();
+    const ch = this.cellH();
     const cg = this.cellGap();
     const ox = this.offsetX();
     const oy = this.offsetY();
@@ -223,10 +225,10 @@ export class HeatmapComponent {
         const val = d[r][c];
         const t = (val - min) / range;
         result.push({
-          x: ox + c * (cs + cg),
-          y: oy + r * (cs + cg),
-          w: cs,
-          h: cs,
+          x: ox + c * (cw + cg),
+          y: oy + r * (ch + cg),
+          w: cw,
+          h: ch,
           value: val,
           valueText: fmt(val),
           fill: `color-mix(in srgb, ${hi} ${cleanNumber(t * 100)}%, ${lo})`,
@@ -243,7 +245,7 @@ export class HeatmapComponent {
   protected readonly rowLabelItems = computed(() => {
     const labels = this.rowLabels();
     if (!labels.length) return [];
-    const cs = this.cell();
+    const cs = this.cellH();
     const cg = this.cellGap();
     const oy = this.offsetY();
     return labels.map((l, i) => ({
@@ -256,7 +258,7 @@ export class HeatmapComponent {
   protected readonly colLabelItems = computed(() => {
     const labels = this.colLabels();
     if (!labels.length) return [];
-    const cs = this.cell();
+    const cs = this.cellW();
     const cg = this.cellGap();
     const ox = this.offsetX();
     return labels.map((l, i) => ({

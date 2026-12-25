@@ -189,7 +189,18 @@
 @include tones.each('.lc-switch', neutral primary success warning danger info);
 
 .lc-switch--checked .lc-switch-track {
-  background-color: var(--_tone-fill);
+  background-color: var(--_track, var(--_tone-fill));
+}
+
+// With a meaning the track has the signal colour, as the box of an icon has, and the
+// thumb the ink that reads on it: at least 3:1 to the page and to the thumb. The deeper
+// fill for white text is brown where it stands for a warning.
+.lc-switch--checked.lc-switch--success,
+.lc-switch--checked.lc-switch--warning,
+.lc-switch--checked.lc-switch--danger,
+.lc-switch--checked.lc-switch--info {
+  --_track: var(--_tone-mark);
+  --_thumb: var(--lc-on-tone);
 }
 
 .lc-switch--checked.lc-switch--primary {
@@ -222,8 +233,9 @@
 .lc-switch-loading-spinner {
   width: 60%;
   height: 60%;
-  border: 2px solid color-mix(in oklab, var(--lc-fill) 25%, transparent);
-  border-top-color: var(--lc-fill);
+  // The colour of the track, so it reads on the thumb.
+  border: 2px solid color-mix(in oklab, var(--_track, var(--lc-fill)) 25%, transparent);
+  border-top-color: var(--_track, var(--lc-fill));
   border-radius: var(--lc-radius-full);
   animation: spin 0.8s linear infinite;
 }

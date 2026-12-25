@@ -84,11 +84,11 @@ export default meta;
 type Story = StoryObj<TimelineComponent>;
 
 const sampleItems = [
-  { title: 'Projekt erstellt', description: 'Mika Jansen hat das Repository angelegt und CI/CD eingerichtet.', timestamp: '1. Mai 2026', tone: 'primary' as const },
-  { title: 'Design System v1.0', description: '25 Komponenten released.', timestamp: '3. Mai 2026', tone: 'success' as const, icon: 'check' },
-  { title: 'Beta-Feedback', description: 'Nutzertests abgeschlossen, 12 Issues gemeldet.', timestamp: '4. Mai 2026', tone: 'warning' as const, icon: 'exclamation-triangle' },
-  { title: 'Hotfix deployed', timestamp: '5. Mai 2026', tone: 'danger' as const },
-  { title: 'v1.1 Release', description: '5 neue Komponenten, alle Fixes integriert.', timestamp: '6. Mai 2026', tone: 'success' as const, icon: 'rocket-launch' },
+  { title: 'Invoice sent', description: 'INV-2026-0408 over €38,400.00 to Halmgrund Housing.', timestamp: '12 Oct 2026', tone: 'primary' as const },
+  { title: 'Invoice overdue', timestamp: '11 Nov 2026', tone: 'danger' as const },
+  { title: 'Waterproofing inspected', description: 'By Emil Sandoval, on site.', timestamp: '12 Nov 2026', tone: 'success' as const, icon: 'check' },
+  { title: 'Crane not booked yet', description: 'It is needed on Monday, 23 November.', timestamp: '17 Nov 2026', tone: 'warning' as const, icon: 'exclamation-triangle' },
+  { title: 'Substrate delivery', description: 'Between 10:00 and 12:00.', timestamp: '24 Nov 2026', tone: 'neutral' as const, icon: 'calendar' },
 ];
 
 export const Default: Story = {
@@ -122,6 +122,7 @@ export const MinimalItems: Story = {
 };
 
 export const EntryStates: Story = {
+  parameters: { lang: 'de' },
   name: 'Entry States',
   args: {
     items: [
@@ -140,6 +141,7 @@ export const EntryStates: Story = {
  * as free content, and a running step with a live meta slot.
  */
 export const Transcript: Story = {
+  parameters: { lang: 'de' },
   render: () => ({
     props: {
       items: [
@@ -199,6 +201,7 @@ export const Transcript: Story = {
 
 /** Since 3.3: an ordered list with headed events and machine-readable times. */
 export const HeadingsAndTimes: Story = {
+  parameters: { lang: 'de' },
   name: 'Headings and times (since 3.3)',
   args: {
     headingLevel: 3,
@@ -214,6 +217,7 @@ export const HeadingsAndTimes: Story = {
  * compound title and one untitled entry named by `ariaLabel`.
  */
 export const Selectable: Story = {
+  parameters: { lang: 'de' },
   args: {
     selectable: true,
     selectedId: 'h-2',

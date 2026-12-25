@@ -379,20 +379,33 @@ export const ProjectTable: Story = {
 
 // -- Advanced Feature Stories --
 
-const largeDataset = Array.from({ length: 50 }, (_, i) => ({
-  id: i + 1,
-  name: `User ${i + 1}`,
-  email: `user${i + 1}@example.com`,
-  department: ['Engineering', 'Marketing', 'Sales', 'HR', 'Finance'][i % 5],
-  salary: 50000 + Math.floor(Math.random() * 60000),
-}));
+const TIMED_TASKS = [
+  ['Have the roof load checked', 'Morgenbucht roof garden', 'Jonas Weber'],
+  ['Agree the planting plan', 'Morgenbucht roof garden', 'Aylin Demir'],
+  ['Order the raised beds', 'Morgenbucht roof garden', 'Ben Ito'],
+  ['Choose the lighting', 'Morgenbucht roof garden', 'Ben Ito'],
+  ['Survey the courtyard', 'Ostkai courtyard', 'Aylin Demir'],
+  ['Plan the irrigation', 'Ostkai courtyard', 'Emil Sandoval'],
+  ['Send the interim invoice', 'Ostkai courtyard', 'Nora Castellan'],
+  ['Offer a maintenance contract', 'Talbrück reading garden', 'Ravi Menon'],
+  ['Have the substrate delivered', 'Halmgrund green roof', 'Jonas Weber'],
+  ['Book the crane for Monday', 'Halmgrund green roof', 'Jonas Weber'],
+  ['Sign off the waterproofing', 'Halmgrund green roof', 'Emil Sandoval'],
+  ['Write the terrace proposal', 'Rotkessel terrace', 'Aylin Demir'],
+];
+
+/** Fifty time entries, the same in every run. */
+const largeDataset = Array.from({ length: 50 }, (_, i) => {
+  const [task, project, person] = TIMED_TASKS[(i * 5) % TIMED_TASKS.length];
+  return { id: i + 1, task, project, person, hours: [1.5, 3, 4, 2.5, 6, 7.5, 2][i % 7] };
+});
 
 const largeColumns = [
-  { key: 'id', label: 'ID', sortable: true },
-  { key: 'name', label: 'Name', sortable: true },
-  { key: 'email', label: 'Email' },
-  { key: 'department', label: 'Department', sortable: true },
-  { key: 'salary', label: 'Salary', sortable: true },
+  { key: 'id', label: 'No.', sortable: true },
+  { key: 'task', label: 'Task', sortable: true },
+  { key: 'project', label: 'Project', sortable: true },
+  { key: 'person', label: 'Person', sortable: true },
+  { key: 'hours', label: 'Hours', sortable: true, align: 'end' as const },
 ];
 
 export const WithPagination: Story = {
@@ -1152,11 +1165,11 @@ export const FullFeatured: Story = {
   },
   args: {
     columns: [
-      { key: 'id', label: 'ID', sortable: true, editable: false },
-      { key: 'name', label: 'Name', sortable: true, editable: true },
-      { key: 'email', label: 'Email', editable: true },
-      { key: 'department', label: 'Department', sortable: true, editable: true },
-      { key: 'salary', label: 'Salary', sortable: true, editable: true },
+      { key: 'id', label: 'No.', sortable: true, editable: false },
+      { key: 'task', label: 'Task', sortable: true, editable: true },
+      { key: 'project', label: 'Project', sortable: true },
+      { key: 'person', label: 'Person', sortable: true, editable: true },
+      { key: 'hours', label: 'Hours', sortable: true, editable: true, align: 'end' },
     ],
     data: largeDataset,
     paginate: true,
@@ -2500,7 +2513,7 @@ export const VarianceTable: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65: a sticky first column, `lc-target-bar` with one `max` for all rows, a `bar` column with a common zero line and a tone per row, and `lc-term-band` under the time scale of `lcTableHead`. Every drawing has its numbers beside it: the budget, the signed variance and the notice day are text. With `data-density="compact"` a row is 38 px high, as without the drawings. On a phone `--lc-term-band-min-width` keeps the time scale readable, and the table scrolls under the first column.',
+          'Since 3.65: a sticky first column, `lc-target-bar` with one `max` for all rows, a `bar` column with a common zero line and a tone per row, and `lc-term-band` under the time scale of `lcTableHead`. Every drawing has its numbers beside it: the budget, the signed variance and the notice day are text. A row is as high as without the drawings. On a phone `--lc-term-band-min-width` keeps the time scale readable, and the table scrolls under the first column.',
       },
     },
   },
@@ -2792,6 +2805,7 @@ export const InCard: Story = {
 export const TreeRowLinks: Story = {
   name: 'Tree row links (some rows)',
   parameters: {
+    lang: 'de',
     controls: { disable: true },
     docs: {
       description: {

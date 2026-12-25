@@ -2,11 +2,12 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { ToolbarComponent } from './toolbar.component';
 import { ButtonComponent } from '../button/button.component';
+import { InputComponent } from '../input/input.component';
 
 const meta: Meta<ToolbarComponent> = {
   title: 'Layout/Toolbar',
   component: ToolbarComponent,
-  decorators: [moduleMetadata({ imports: [ToolbarComponent, ButtonComponent] })],
+  decorators: [moduleMetadata({ imports: [ToolbarComponent, ButtonComponent, InputComponent] })],
   parameters: {
     docs: {
       description: {
@@ -38,11 +39,11 @@ the end slot pushes itself to the right edge — no manual \`lc-spacer\` needed.
 #### Density-awareness
 
 The toolbar reads \`--lc-gap-*\` and \`--lc-card-padding-*\` from the cascade.
-Wrapping any ancestor with \`data-density="compact|cosy|comfortable"\` automatically
-rescales gap and padding without changing the template.
+They are those of the density around it: \`data-lc-density="compact"\` or \`"roomy"\` on
+\`<html>\` or on any element around the toolbar.
 
-The local \`density\` input lets a single toolbar override the cascade — useful when one
-toolbar (e.g. inside a card) should be tighter than the surrounding page.
+For one toolbar with another density set the attribute on it:
+\`<lc-toolbar data-lc-density="compact">\`.
 
 ---
 
@@ -50,7 +51,6 @@ toolbar (e.g. inside a card) should be tighter than the surrounding page.
 
 | Input | Type | Default | Description |
 |-------|------|---------|-------------|
-| \`density\` | \`'compact' \\| 'cosy' \\| 'comfortable'\` | \`'cosy'\` | Local override of density tokens |
 | \`background\` | \`'transparent' \\| 'surface' \\| 'muted'\` | \`'transparent'\` | Fill color from theme tokens |
 | \`border\` | \`'none' \\| 'bottom' \\| 'top' \\| 'around'\` | \`'none'\` | Divider placement |
 | \`align\` | \`'start' \\| 'center' \\| 'end' \\| 'stretch' \\| 'baseline'\` | \`'center'\` | Cross-axis alignment of children |
@@ -83,12 +83,6 @@ toolbar (e.g. inside a card) should be tighter than the surrounding page.
     },
   },
   argTypes: {
-    density: {
-      control: 'inline-radio',
-      options: ['compact', 'cosy', 'comfortable'],
-      description: 'Visual density — controls local gap and padding tokens.',
-      table: { defaultValue: { summary: 'cosy' } },
-    },
     background: {
       control: 'inline-radio',
       options: ['transparent', 'surface', 'muted'],
@@ -133,7 +127,6 @@ type Story = StoryObj<ToolbarComponent>;
 export const Default: Story = {
   name: 'Default — title + actions',
   args: {
-    density: 'cosy',
     background: 'transparent',
     border: 'none',
     wrap: true,
@@ -153,7 +146,6 @@ export const Default: Story = {
     props: args,
     template: `
       <lc-toolbar
-        [density]="density"
         [background]="background"
         [border]="border"
         [wrap]="wrap"
@@ -170,7 +162,7 @@ export const Default: Story = {
 
 export const WithMiddleContent: Story = {
   name: 'With search / filter in middle',
-  args: { density: 'cosy', background: 'muted', border: 'around' },
+  args: { background: 'muted', border: 'around' },
   parameters: {
     docs: {
       description: {
@@ -183,12 +175,9 @@ export const WithMiddleContent: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <lc-toolbar [density]="density" [background]="background" [border]="border">
+      <lc-toolbar [background]="background" [border]="border">
         <strong slot="start">Users</strong>
-        <input
-          placeholder="Search users…"
-          style="flex:1;min-width:0;padding:.375rem .625rem;border:1px solid var(--lc-hairline);border-radius:.375rem;"
-        />
+        <lc-input size="sm" ariaLabel="Search users" placeholder="Search users" iconBefore="search" style="flex: 1; min-width: 0;" />
         <lc-button slot="end" variant="outline" size="sm">Filter</lc-button>
         <lc-button slot="end" variant="primary" size="sm">Add user</lc-button>
       </lc-toolbar>
@@ -198,7 +187,7 @@ export const WithMiddleContent: Story = {
 
 export const Compact: Story = {
   name: 'Compact — above a data table',
-  args: { density: 'compact', background: 'surface', border: 'bottom' },
+  args: { background: 'surface', border: 'bottom' },
   parameters: {
     docs: {
       description: {
@@ -211,7 +200,7 @@ export const Compact: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <lc-toolbar [density]="density" [background]="background" [border]="border">
+      <lc-toolbar [background]="background" [border]="border">
         <span slot="start">42 items</span>
         <span slot="end" aria-hidden="true" style="width: 1px; height: 20px; background: var(--lc-divider);"></span>
         <lc-button slot="end" variant="ghost" size="sm">Sort</lc-button>
@@ -242,7 +231,7 @@ export const Sticky: Story = {
         </lc-toolbar>
         <div style="padding:1rem;line-height:1.6">
           <p>Scroll this container — the toolbar above stays pinned.</p>
-          ${'<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>'.repeat(20)}
+          ${'<p>The terrace is ready for planting. The grasses arrive on Thursday, and the irrigation is tested the day before.</p>'.repeat(20)}
         </div>
       </div>
     `,
@@ -279,36 +268,28 @@ export const Borders: Story = {
 };
 
 export const DensityCascade: Story = {
-  name: 'Inherits ancestor [data-density]',
+  name: 'Density of the page',
   parameters: {
     docs: {
       description: {
         story:
-          'Setting `data-density` on any ancestor automatically rescales the toolbar — ' +
-          'no template changes required. The local `density` input always wins if set.',
+          'The toolbar takes the density around it, here `data-lc-density` on two boxes. The attribute on the toolbar itself sets it for this one bar.',
       },
     },
   },
   render: () => ({
     template: `
       <div data-lc-density="compact" style="border:1px dashed var(--lc-hairline);padding:1rem;margin-bottom:1rem;border-radius:.5rem">
-        <p style="margin:0 0 .5rem;font-family:system-ui;overflow-wrap:anywhere">data-density="compact" (ancestor)</p>
+        <p style="margin:0 0 .5rem;overflow-wrap:anywhere">data-lc-density="compact"</p>
         <lc-toolbar background="muted" border="around">
           <strong slot="start">Compact</strong>
           <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
-      <div data-lc-density="compact" style="border:1px dashed var(--lc-hairline);padding:1rem;margin-bottom:1rem;border-radius:.5rem">
-        <p style="margin:0 0 .5rem;font-family:system-ui;overflow-wrap:anywhere">data-density="cosy" (ancestor)</p>
-        <lc-toolbar background="muted" border="around">
-          <strong slot="start">Cosy</strong>
-          <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
-        </lc-toolbar>
-      </div>
       <div data-lc-density="roomy" style="border:1px dashed var(--lc-hairline);padding:1rem;border-radius:.5rem">
-        <p style="margin:0 0 .5rem;font-family:system-ui;overflow-wrap:anywhere">data-density="comfortable" (ancestor)</p>
+        <p style="margin:0 0 .5rem;overflow-wrap:anywhere">data-lc-density="roomy"</p>
         <lc-toolbar background="muted" border="around">
-          <strong slot="start">Comfortable</strong>
+          <strong slot="start">Roomy</strong>
           <lc-button slot="end" variant="outline" size="sm">Action</lc-button>
         </lc-toolbar>
       </div>
@@ -352,7 +333,7 @@ type StoryTextSize = '200%' | '100%';
 /** A compact bar above a list and a footer with two actions, in one language. */
 const actionBars = (lang: 'de' | 'en', count: string, tools: string[], cancel: string, save: string) => `
   <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
-    <lc-toolbar density="compact" background="surface" border="bottom">
+    <lc-toolbar background="surface" border="bottom">
       <span slot="start">${count}</span>
       ${tools.map((tool) => `<lc-button slot="end" variant="ghost" size="sm">${tool}</lc-button>`).join('\n      ')}
     </lc-toolbar>
@@ -403,7 +384,7 @@ export const ActionsLargeText: StoryObj<ToolbarComponent & { textSize: StoryText
 const flushBlock = (dir: 'ltr' | 'rtl', title: string, filter: string, add: string, card: string) => `
   <section dir="${dir}" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px dashed var(--lc-hairline);">
     <h2 style="margin: 0; font-size: 24px; line-height: 1.25; color: var(--lc-ink);">${title}</h2>
-    <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="none">
+    <lc-toolbar [inset]="inset" background="transparent" border="none">
       <lc-button slot="start" variant="outline" size="sm">${filter}</lc-button>
       <lc-button slot="end" variant="primary" size="sm">${add}</lc-button>
     </lc-toolbar>
@@ -412,13 +393,13 @@ const flushBlock = (dir: 'ltr' | 'rtl', title: string, filter: string, add: stri
 
 export const FlushWithPageTitle: Story = {
   name: 'Flush With Page Title',
-  args: { inset: false, density: 'cosy' },
+  args: { inset: false },
   parameters: {
-    controls: { include: ['inset', 'density'] },
+    controls: { include: ['inset'] },
     docs: {
       description: {
         story:
-          'Since 3.61: `[inset]="false"` on a transparent toolbar between a page title and cards: no inline padding at `compact`, `cosy` and `comfortable`, so the first button starts at the title\'s and the card\'s edge (14 px further out than before at `cosy`). The second block is `dir="rtl"`: the edges mirror. Block padding and gaps are unchanged; `inset` defaults to `true` (as before).',
+          'Since 3.61: `[inset]="false"` on a transparent toolbar between a page title and cards: no inline padding in either density, so the first button starts at the title\'s and the card\'s edge. The second block is `dir="rtl"`: the edges mirror. Block padding and gaps are unchanged; `inset` defaults to `true` (as before).',
       },
     },
   },
@@ -434,9 +415,9 @@ export const FlushWithPageTitle: Story = {
 
 export const FlushOnPaint: Story = {
   name: 'Flush On Paint',
-  args: { inset: false, density: 'cosy' },
+  args: { inset: false },
   parameters: {
-    controls: { include: ['inset', 'density'] },
+    controls: { include: ['inset'] },
     docs: {
       description: {
         story:
@@ -448,15 +429,15 @@ export const FlushOnPaint: Story = {
     props: args,
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
-        <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="none">
+        <lc-toolbar [inset]="inset" background="transparent" border="none">
           <lc-button slot="start" variant="outline" size="sm">Filter</lc-button>
           <lc-button slot="end" variant="primary" size="sm">Neue Frage</lc-button>
         </lc-toolbar>
-        <lc-toolbar [inset]="inset" [density]="density" background="muted" border="none">
+        <lc-toolbar [inset]="inset" background="muted" border="none">
           <lc-button slot="start" variant="outline" size="sm">Filter</lc-button>
           <lc-button slot="end" variant="primary" size="sm">Neue Frage</lc-button>
         </lc-toolbar>
-        <lc-toolbar [inset]="inset" [density]="density" background="transparent" border="around">
+        <lc-toolbar [inset]="inset" background="transparent" border="around">
           <lc-button slot="start" variant="outline" size="sm">Filter</lc-button>
           <lc-button slot="end" variant="primary" size="sm">Neue Frage</lc-button>
         </lc-toolbar>

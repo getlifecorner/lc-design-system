@@ -121,11 +121,12 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
 
     it('docks the side navigation from 1024 px in a 264 / 264 / 280 px column, sticky', () => {
       // 4.0: 240 / 248 px became 264 px, so three levels with a count fit; a collapsed nav gives its width back.
+      // The column grows with the text (at 200 % the labels were cut to two letters), up to 36 % of the window.
       expect(shellScss).toMatch(/@media \(min-width: 1024px\) \{[^]*grid-template-columns: var\(--_nav-width\) minmax\(0, 1fr\)/);
-      expect(shellScss).toMatch(/--_nav-width: var\(--lc-app-shell-nav-width, 264px\)/);
+      expect(shellScss).toMatch(/--_nav-width: var\(--lc-app-shell-nav-width, clamp\(264px, 16\.5rem, 36vw\)\)/);
       expect(shellScss).toMatch(/\.lc-app-shell:has\(> \.lc-app-shell__nav \.lc-sidenav--collapsed\) \{\s*--_nav-width: var\(--lc-app-shell-rail-width, 66px\);/);
-      expect(shellScss).toMatch(/@media \(min-width: 1440px\) \{[^}]*--lc-app-shell-nav-width, 264px/);
-      expect(shellScss).toMatch(/@media \(min-width: 1920px\) \{[^}]*--lc-app-shell-nav-width, 280px/);
+      expect(shellScss).toMatch(/@media \(min-width: 1440px\) \{[^}]*--lc-app-shell-nav-width, clamp\(264px, 16\.5rem, 36vw\)/);
+      expect(shellScss).toMatch(/@media \(min-width: 1920px\) \{[^}]*--lc-app-shell-nav-width, clamp\(280px, 17\.5rem, 36vw\)/);
       // 4.0: the header stays, so the nav stands below it, not under it.
       expect(shellScss).toMatch(/\.lc-app-shell__nav \{[^}]*position: sticky;[^}]*top: var\(--_head\);/s);
     });

@@ -94,6 +94,7 @@ export const FewPages: Story = {
 };
 
 export const Localized: Story = {
+  parameters: { lang: 'de' },
   name: 'Localized Labels',
   args: {
     currentPage: 2,

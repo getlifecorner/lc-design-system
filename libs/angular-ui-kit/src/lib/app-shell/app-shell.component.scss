@@ -21,7 +21,9 @@
 }
 
 .lc-app-shell {
-  --_nav-width: var(--lc-app-shell-nav-width, 264px);
+  // 264 px; from about 110 % text it grows with the text, up to 36 % of the window,
+  // so the labels keep their room.
+  --_nav-width: var(--lc-app-shell-nav-width, clamp(264px, 16.5rem, 36vw));
   // The bar's real height (AS-31): `--_lc-app-shell-bar` is the bar's content
   // height, set by the shell in the browser (72 px at 100 % text: 4 + 64 + 4).
   // Before JavaScript, and when the bar is no taller, this is 112 px plus the
@@ -285,13 +287,13 @@
 
 @media (min-width: 1440px) {
   .lc-app-shell:not(:has(> .lc-app-shell__nav .lc-sidenav--collapsed)) {
-    --_nav-width: var(--lc-app-shell-nav-width, 264px);
+    --_nav-width: var(--lc-app-shell-nav-width, clamp(264px, 16.5rem, 36vw));
   }
 }
 
 @media (min-width: 1920px) {
   .lc-app-shell:not(:has(> .lc-app-shell__nav .lc-sidenav--collapsed)) {
-    --_nav-width: var(--lc-app-shell-nav-width, 280px);
+    --_nav-width: var(--lc-app-shell-nav-width, clamp(280px, 17.5rem, 36vw));
   }
 }
 

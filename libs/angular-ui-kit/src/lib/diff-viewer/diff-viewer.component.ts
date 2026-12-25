@@ -181,6 +181,13 @@ export class DiffViewerComponent {
   readonly maxLines = input(20_000);
 
   /**
+   * The notice in place of a diff over `maxLines` (since 4.0). `{old}` and
+   * `{new}` are the labels, `{oldLines}` and `{newLines}` their lines, `{max}` the limit.
+   * @default 'Diff too large to display ({old}: {oldLines} lines, {new}: {newLines} lines; limit {max} lines per side).'
+   */
+  readonly tooLargeLabel = input('Diff too large to display ({old}: {oldLines} lines, {new}: {newLines} lines; limit {max} lines per side).');
+
+  /**
    * Accessible name of the scrollable diff (since 3.53). The inline body and
    * each side-by-side pane are named regions (`role="region"`) and tab stops,
    * so the keyboard can scroll long lines sideways (WCAG 2.1.1). Unset or `''`:
@@ -212,6 +219,13 @@ export class DiffViewerComponent {
   protected readonly tooLarge = computed(
     () => Math.max(this.oldLines().length, this.newLines().length) > this.maxLines(),
   );
+
+  protected readonly tooLargeText = computed(() => {
+    const values: Record<string, string | number> = {
+      old: this.oldLabel(), oldLines: this.oldLineCount(), new: this.newLabel(), newLines: this.newLineCount(), max: this.maxLines(),
+    };
+    return this.tooLargeLabel().replace(/\{(\w+)\}/g, (mark, name: string) => `${values[name] ?? mark}`);
+  });
 
   protected readonly diffLines = computed<DiffLine[]>(() => {
     if (this.tooLarge()) return [];

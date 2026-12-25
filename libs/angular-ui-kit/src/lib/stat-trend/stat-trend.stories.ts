@@ -18,7 +18,7 @@ const meta: Meta<StatTrendComponent> = {
     direction: {
       control: 'select',
       options: [undefined, 'up', 'down', 'neutral'],
-      description: 'Trend direction (arrow and, without `sentiment`, the colour). Auto-detected from `change` if not set.',
+      description: 'Trend direction (arrow and, without `tone`, the colour). Auto-detected from `change` if not set.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     tone: {
@@ -31,7 +31,7 @@ const meta: Meta<StatTrendComponent> = {
     labels: {
       control: 'object',
       description:
-        'Words of the screen-reader text when `sentiment` is set: `up`, `down`, `unchanged`, `positive`, `negative`, `neutral`. Missing keys fall back to English (up, down, unchanged, favourable, unfavourable, neutral).',
+        'Words of the screen-reader text when `tone` is set: `up`, `down`, `unchanged`, `positive`, `negative`, `neutral`. Missing keys fall back to English (up, down, unchanged, favourable, unfavourable, neutral).',
       table: { defaultValue: { summary: '{}' } },
     },
     sparklineAriaLabel: {
@@ -65,7 +65,7 @@ Stat trend component for displaying KPI values with change indicators.
 - Value display with label and optional icon
 - Change percentage with auto-detected trend direction (up/down/neutral)
 - Color-coded trend indicator (green for up, red for down)
-- \`sentiment\` colours by good or bad instead (costs rising = negative); the arrow keeps the direction and a screen-reader text names both
+- \`tone\` colours by good or bad instead (costs rising = \`danger\`); the arrow keeps the direction and a screen-reader text names both
 - Optional embedded sparkline chart
 - Configurable sparkline color theme
 - Since 3.60.1: from 125 % text size the change moves under the value where both don't fit, so a tile keeps its text inside a narrow card
@@ -296,8 +296,8 @@ const DE_LABELS: StatTrendLabels = {
 };
 
 /**
- * Costs: a rise in costs is bad, so `sentiment="negative"` colours "+3,1 %" in
- * the error colours while the arrow still points up. A screen reader hears
+ * Costs: a rise in costs is bad, so `tone="danger"` colours "+3,1 %" in the
+ * error colours while the arrow still points up. A screen reader hears
  * "+3,1 %, gestiegen, ungünstig" (German `labels`), and `sparklineAriaLabel`
  * (since 3.64) names the line in German.
  */
@@ -320,7 +320,7 @@ export const Costs: Story = {
             [label]="label"
             [value]="value"
             [change]="change"
-            [tone]="sentiment"
+            [tone]="tone"
             [labels]="labels"
             [sparklineData]="sparklineData"
             [sparklineAriaLabel]="sparklineAriaLabel"
@@ -342,7 +342,7 @@ export const Costs: Story = {
  * Herkunft anzeigen" passes axe `label-content-name-mismatch`. Rule: the name
  * holds the tile's visible text in order (label, value, change, then the
  * sparkline's name if there is one); other words ("Herkunft anzeigen", the
- * sentiment words) go before or after that run. A sparkline's name ("Sparkline:
+ * words of the tone) go before or after that run. A sparkline's name ("Sparkline:
  * 10 points, …") counts as content of the card and has to be repeated in the
  * name. Bind `[clickable]="true"`: a bare `clickable` attribute is an empty
  * string and leaves the card static.
@@ -355,7 +355,7 @@ export const InsideAClickableCard: Story = {
         story: `
 A KPI tile as a clickable card (\`role="button"\`, named by \`ariaLabel\`). The stat trend keeps a space between label, value and change in its text (since 3.22.1), so a name such as "Gesamtkosten Plan 2026: 571.000,00 €. Herkunft anzeigen" contains the visible text and passes WCAG 2.5.3 (axe \`label-content-name-mismatch\`).
 
-**Naming rule:** the \`ariaLabel\` holds the tile's visible text in order: label, value, change, then the sparkline's name if there is one. Other words, such as "Herkunft anzeigen" or the sentiment words ("gestiegen, ungünstig"), go before or after that run, not inside it.
+**Naming rule:** the \`ariaLabel\` holds the tile's visible text in order: label, value, change, then the sparkline's name if there is one. Other words, such as "Herkunft anzeigen" or the words of the tone ("gestiegen, ungünstig"), go before or after that run, not inside it.
 
 **Sparkline:** its generated name ("Sparkline: 10 points, min 20, max 42, last 42") counts as content of the card, so a tile with a sparkline repeats it in the card's name.
 
@@ -616,7 +616,7 @@ type StoryTextSize = '200%' | '100%';
 
 const LARGE_TEXT_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
 
-/** Two KPI tiles in cards: a short change and, with a sentiment, a long one. */
+/** Two KPI tiles in cards: a short change and, with a tone, a long one. */
 const largeTextTiles = (
   lang: 'de' | 'en',
   first: { label: string; value: string; change: string },

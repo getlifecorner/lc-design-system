@@ -19,9 +19,8 @@ export type StackJustify = 'start' | 'center' | 'end' | 'between' | 'around' | '
  * Features:
  * - Vertical and horizontal direction
  * - Configurable gap spacing (none, xs, sm, md, lg, xl) — defaults to `md`
- * - Density-aware: when any ancestor sets `data-density="compact|cosy|comfortable"`,
- *   the gap is driven by the `--lc-gap-*` tokens, so one attribute
- *   on the page root rescales the rhythm of every Stack inside.
+ * - Density-aware: the gap is a `--lc-gap-*` token, so `data-lc-density` on the page
+ *   root (or on any element around it) sets the rhythm of every stack inside.
  * - Alignment and justification options
  * - Optional wrapping and full-width modes
  * - Content projection via ng-content
@@ -29,7 +28,7 @@ export type StackJustify = 'start' | 'center' | 'end' | 'between' | 'around' | '
  * @example
  * ```html
  * <!-- Single setting on the page root rescales all stacks below -->
- * <main data-density="compact">
+ * <main data-lc-density="compact">
  *   <lc-stack gap="md">…</lc-stack>
  * </main>
  * ```
@@ -78,7 +77,7 @@ export class StackComponent {
     classes.push(`stack-${this.direction()}`);
     classes.push(`stack-direction-${this.direction()}`);
 
-    // Semantic gap class — drives density via [data-density] ancestor
+    // The gap's class: a token of the density around it
     classes.push(`stack-gap-${this.gap()}`);
 
     // Alignment

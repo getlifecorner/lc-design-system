@@ -32,9 +32,12 @@
   }
 }
 
+// The tick keeps its 3 px above and below the track and ends under the label; it ran
+// through the words.
 .lc-target-bar--labelled {
   block-size: auto;
-  row-gap: 0.125rem;
+  row-gap: 5px;
+  padding-block-end: 3px;
 }
 
 // The label of the target (4.0): small, the name in ink-2 and the value in ink, semibold.
@@ -87,6 +90,11 @@
 .lc-target-bar__marks {
   position: absolute;
   inset: 0;
+
+  .lc-target-bar--labelled > & {
+    inset-block-start: calc(1.125rem + 2px);
+    height: calc(100% - 1.125rem - 2px);
+  }
 }
 
 @include marks.tones('.lc-target-bar__tone');

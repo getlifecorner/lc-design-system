@@ -122,14 +122,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    // 4.0: an icon tile (40 px, corner 12 px), like the kit's other tiles.
-    width: 2.5rem;
-    height: 2.5rem;
+    // 4.0: an icon tile (40 px, corner 12 px), like the kit's other tiles; in px,
+    // like the icon in it: at 200 % text neither grows.
+    width: 40px;
+    height: 40px;
     border-radius: var(--lc-radius-control);
 
     &--size-sm {
-      width: 2rem;
-      height: 2rem;
+      width: 32px;
+      height: 32px;
       border-radius: var(--lc-radius-badge);
     }
 

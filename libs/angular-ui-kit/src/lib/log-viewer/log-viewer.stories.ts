@@ -410,6 +410,7 @@ export const TouchTargets: Story = {
     ...germanLogLabels,
   },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -430,6 +431,7 @@ export const OutputRegionFocus: Story = {
     showLineNumbers: false,
   },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

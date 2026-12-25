@@ -9,36 +9,36 @@ import { MarkdownComponent } from '../markdown/markdown.component';
 const now = new Date();
 const t = (min: number) => new Date(now.getTime() - min * 60000);
 
-// Neutral placeholder conversation — generic names and tasks only.
+// A conversation of the sample company (docs/sample-data.mdx).
 const conversationMessages: ChatMessage[] = [
-  { id: '1', role: 'system', content: 'Chat begonnen', timestamp: t(10) },
-  { id: '2', role: 'user', content: 'Hallo! Kannst du mir bei einer Aufgabe helfen?', name: 'Alex Example', timestamp: t(9) },
-  { id: '3', role: 'agent', content: 'Natürlich! Worum geht es genau?', name: 'Assistant', timestamp: t(8) },
-  { id: '4', role: 'user', content: 'Ich brauche eine kurze Zusammenfassung eines längeren Textes.', name: 'Alex Example', timestamp: t(7) },
-  { id: '5', role: 'agent', content: 'Gern! Ich fasse den Text in drei Absätzen zusammen: Ausgangslage, Kernaussagen und Fazit.\n\nSoll ich zusätzlich eine Stichpunktliste anhängen?', name: 'Assistant', timestamp: t(6) },
-  { id: '6', role: 'user', content: 'Nein, die Absätze reichen. Danke!', name: 'Alex Example', timestamp: t(5) },
+  { id: '1', role: 'system', content: 'Chat started', timestamp: t(10) },
+  { id: '2', role: 'user', content: 'What is still open for the Halmgrund green roof?', name: 'Ben Ito', timestamp: t(9) },
+  { id: '3', role: 'agent', content: 'Three tasks are open. The most urgent one is the crane for Monday.', name: 'Assistant', timestamp: t(8) },
+  { id: '4', role: 'user', content: 'When does the substrate arrive?', name: 'Ben Ito', timestamp: t(7) },
+  { id: '5', role: 'agent', content: 'On Tuesday, 24 November, between 10:00 and 12:00. The crane is on site from the day before.\n\nShall I send Jonas a reminder?', name: 'Assistant', timestamp: t(6) },
+  { id: '6', role: 'user', content: 'Yes, please. Thank you!', name: 'Ben Ito', timestamp: t(5) },
 ];
 
 const streamingMessages: ChatMessage[] = [
   ...conversationMessages,
-  { id: '7', role: 'agent', content: 'Ich erstelle jetzt die Zusammenfassung und gliedere sie in drei Absätze…', name: 'Assistant', timestamp: new Date(), streaming: true },
+  { id: '7', role: 'agent', content: 'I am writing the reminder for Jonas: the crane stands in the driveway from 7…', name: 'Assistant', timestamp: new Date(), streaming: true },
 ];
 
 const multiUserMessages: ChatMessage[] = [
-  { id: '1', role: 'user', content: 'Hallo zusammen, der Entwurf ist fertig!', name: 'Alex Example', timestamp: t(15) },
-  { id: '2', role: 'agent', content: 'Sieht gut aus! Ich habe die Notizen dazu zusammengestellt.', name: 'Assistant', timestamp: t(14) },
-  { id: '3', role: 'system', content: 'Sam Sample hat den Chat betreten', timestamp: t(13) },
-  { id: '4', role: 'user', content: 'Prima, ich übernehme die Durchsicht.', name: 'Sam Sample', timestamp: t(12) },
-  { id: '5', role: 'agent', content: 'Die Prüfung ist abgeschlossen. Alle Punkte sind erledigt.', name: 'Assistant', timestamp: t(11) },
+  { id: '1', role: 'user', content: 'The planting plan for the courtyard is ready.', name: 'Ben Ito', timestamp: t(15) },
+  { id: '2', role: 'agent', content: 'I have put the plan and the notes into the project folder.', name: 'Assistant', timestamp: t(14) },
+  { id: '3', role: 'system', content: 'Aylin Demir joined the chat', timestamp: t(13) },
+  { id: '4', role: 'user', content: 'Thanks, I will check it this afternoon.', name: 'Aylin Demir', timestamp: t(12) },
+  { id: '5', role: 'agent', content: 'The check is done. All points are settled.', name: 'Assistant', timestamp: t(11) },
 ];
 
 const statusMessages: ChatMessage[] = [
-  { id: '1', role: 'user', content: 'Lege bitte ein neues Dokument an.', name: 'Alex Example', timestamp: t(6) },
-  { id: '2', role: 'agent', content: 'Klar, ich lege das Dokument an und fülle die Standardabschnitte aus.', name: 'Assistant', timestamp: t(5) },
-  { id: '3', role: 'system', content: 'Einstellungen aktualisiert', tone: 'info', timestamp: t(4) },
-  { id: '4', role: 'agent', content: 'Dokument erstellt und gespeichert.', name: 'Assistant', tone: 'success', timestamp: t(3) },
-  { id: '5', role: 'agent', content: 'Limit erreicht — neuer Versuch in 5 s …', name: 'Assistant', tone: 'warning', timestamp: t(2) },
-  { id: '6', role: 'agent', content: 'Dienst nicht erreichbar — die Verbindung ist fehlgeschlagen.', name: 'Assistant', tone: 'danger', timestamp: t(1) },
+  { id: '1', role: 'user', content: 'Please create a proposal for the Rotkessel terrace.', name: 'Ben Ito', timestamp: t(6) },
+  { id: '2', role: 'agent', content: 'I am creating the document and filling in the standard sections.', name: 'Assistant', timestamp: t(5) },
+  { id: '3', role: 'system', content: 'Settings updated', tone: 'info', timestamp: t(4) },
+  { id: '4', role: 'agent', content: 'Document created and saved.', name: 'Assistant', tone: 'success', timestamp: t(3) },
+  { id: '5', role: 'agent', content: 'Limit reached. Next attempt in 5 s…', name: 'Assistant', tone: 'warning', timestamp: t(2) },
+  { id: '6', role: 'agent', content: 'The service is not available. The connection failed.', name: 'Assistant', tone: 'danger', timestamp: t(1) },
 ];
 
 const meta: Meta<ChatComponent> = {
@@ -217,9 +217,9 @@ export const UserAvatar: Story = {
     `,
     props: {
       messages: [
-        { id: '1', role: 'user', content: 'Nachricht mit Avatar-Bild.', name: 'Sam Sample', avatar: sampleAvatar, timestamp: t(5) },
-        { id: '2', role: 'agent', content: 'Alles klar, ich übernehme das.', name: 'Assistant', timestamp: t(4) },
-        { id: '3', role: 'user', content: 'Diese hier fällt auf ein Monogramm zurück (kein Bild).', name: 'Alex Example', timestamp: t(3) },
+        { id: '1', role: 'user', content: 'A message with a picture.', name: 'Clara Bennett', avatar: sampleAvatar, timestamp: t(5) },
+        { id: '2', role: 'agent', content: 'All right, I will take care of it.', name: 'Assistant', timestamp: t(4) },
+        { id: '3', role: 'user', content: 'Without a picture the initials stand in its place.', name: 'Ben Ito', timestamp: t(3) },
       ] as ChatMessage[],
     },
     moduleMetadata: { imports: [ChatComponent] },
@@ -294,7 +294,7 @@ export const MessageStatus: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Setze `status` auf einer `ChatMessage` (`info`, `success`, `warning`, `error`), um den Rail-Punkt semantisch einzufärben — z. B. für „Dienst nicht erreichbar" (`error`) oder „Dokument erstellt" (`success`). Unabhängig von `role`, voll abwärtskompatibel.',
+        story: 'The `tone` of a `ChatMessage` (`info`, `success`, `warning`, `danger`) colours its point on the rail and is read out before the text, for example `danger` for a service that can\'t be reached or `success` for a document that was created. It works with every `role`.',
       },
     },
   },
@@ -369,16 +369,15 @@ export const ReadingColumn: Story = {
 // --- File upload ---
 
 const fileUploadMessages: ChatMessage[] = [
-  { id: '1', role: 'user', content: 'Hier ist das aktuelle Bild:', name: 'Alex Example', timestamp: t(5),
+  { id: '1', role: 'user', content: 'Here is the drawing of the raised beds:', name: 'Ben Ito', timestamp: t(5),
     attachments: [
-      { id: 'a1', name: 'logo.png', type: 'image/png', size: 24_128,
-        url: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=300&h=200&fit=crop' },
+      { id: 'a1', name: 'raised-beds.svg', type: 'image/svg+xml', size: 5_536, url: '/sample/sketch-raised-beds.svg' },
     ],
   },
-  { id: '2', role: 'agent', content: 'Sieht gut aus! Anbei die Notizen als PDF.', name: 'Assistant', timestamp: t(4),
+  { id: '2', role: 'agent', content: 'Thank you. The notes are attached as a PDF.', name: 'Assistant', timestamp: t(4),
     attachments: [
-      { id: 'a2', name: 'notizen.pdf', type: 'application/pdf', size: 184_322 },
-      { id: 'a3', name: 'entwurf.docx', type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', size: 56_120 },
+      { id: 'a2', name: 'notes.pdf', type: 'application/pdf', size: 184_322 },
+      { id: 'a3', name: 'planting-plan.docx', type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', size: 56_120 },
     ],
   },
 ];
@@ -409,7 +408,7 @@ export const WithFileUpload: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Aktiviert den Datei-Upload-Button im Input-Bereich. Nutze `allowFileUpload`, `accept` und `maxFileSize`, um Dateitypen und -größen einzuschränken. Angehängte Dateien werden als Chips angezeigt und beim Senden via `messageSend` mitgegeben (`attachments`).',
+        story: '`allowFileUpload` shows the button for files beside the text field; `accept` and `maxFileSize` limit their type and size. Attached files are chips above the field, and `messageSend` passes them on (`attachments`).',
       },
     },
   },
@@ -417,41 +416,41 @@ export const WithFileUpload: Story = {
 
 // --- Rich content stories ---
 
-const docOld = `## Ziel\n\n_TBD_\n\n## Zielgruppe\n\n_TBD_`;
-const docNew = `## Ziel\n\nEin Beispieldokument zur Demonstration des Diff-Viewers.\n\n## Zielgruppe\n\nLeserinnen und Leser dieser Storybook-Story.`;
+const docOld = `## Goal\n\n_TBD_\n\n## For whom\n\n_TBD_`;
+const docNew = `## Goal\n\nMore green on the roof that needs little care.\n\n## For whom\n\nThe tenants of Halmgrund Housing.`;
 
 const diffMessages: ChatMessage[] = [
-  { id: '1', role: 'system', content: 'Bearbeitung gestartet', timestamp: t(5) },
-  { id: '2', role: 'user', content: 'Bitte fülle Ziel und Zielgruppe im Beispieldokument aus.', name: 'Alex Example', timestamp: t(4) },
+  { id: '1', role: 'system', content: 'Editing started', timestamp: t(5) },
+  { id: '2', role: 'user', content: 'Please fill in the goal and for whom it is.', name: 'Ben Ito', timestamp: t(4) },
   {
     id: '3', role: 'agent',
-    content: 'Ich habe Ziel und Zielgruppe in der Vorlage ausgefüllt:',
+    content: 'I have filled in both sections:',
     name: 'Assistant',
     timestamp: t(3),
     data: {
       diff: true,
-      diffLabel: 'Änderung: Ziel und Zielgruppe',
+      diffLabel: 'Change: goal and for whom',
       oldText: docOld,
       newText: docNew,
     },
   },
-  { id: '4', role: 'user', content: 'Passt! Kannst du noch eine Checkliste ergänzen?', name: 'Alex Example', timestamp: t(2) },
+  { id: '4', role: 'user', content: 'Good. Can you add a checklist?', name: 'Ben Ito', timestamp: t(2) },
   {
     id: '5', role: 'agent',
-    content: 'Checkliste hinzugefügt:',
+    content: 'Checklist added:',
     name: 'Assistant',
     timestamp: t(1),
     data: {
       diff: true,
-      diffLabel: 'Änderung: Checkliste',
+      diffLabel: 'Change: checklist',
       oldText: docNew,
-      newText: docNew + `\n\n## Checkliste\n\n- [ ] Erster Punkt\n- [ ] Zweiter Punkt\n- [ ] Dritter Punkt`,
+      newText: docNew + `\n\n## Checklist\n\n- [ ] Roof load checked\n- [ ] Waterproofing signed off\n- [ ] Crane booked`,
     },
   },
 ];
 
 const markdownMessages: ChatMessage[] = [
-  { id: '1', role: 'user', content: 'Zeig mir eine Übersicht als Tabelle.', name: 'Alex Example', timestamp: t(3) },
+  { id: '1', role: 'user', content: 'Show me the projects as a table.', name: 'Ben Ito', timestamp: t(3) },
   {
     id: '2', role: 'agent',
     content: '',
@@ -459,10 +458,10 @@ const markdownMessages: ChatMessage[] = [
     timestamp: t(2),
     data: {
       markdown: true,
-      markdownContent: `### Übersicht\n\n| Spalte A | Spalte B | Beschreibung |\n|----------|----------|-------------|\n| \`eins\` | \`/beispiel/a\` | Erster Eintrag |\n| \`zwei\` | \`/beispiel/b\` | Zweiter Eintrag |\n| \`drei\` | \`/beispiel/c\` | Dritter Eintrag |\n\n> **Hinweis:** Dies ist Platzhalter-Inhalt.\n\n- Punkt: **eins**\n- Format: \`text/plain\``,
+      markdownContent: `### Projects\n\n| Project | Lead | Progress |\n|---|---|---:|\n| Morgenbucht roof garden | Ben Ito | 72% |\n| Ostkai courtyard | Aylin Demir | 25% |\n| Halmgrund green roof | Jonas Weber | 48% |\n\n> **Note:** The Halmgrund green roof is delayed.\n\n- Next visit: **24 November**\n- Folder: \`projects/halmgrund\``,
     },
   },
-  { id: '3', role: 'user', content: 'Danke, kannst du den dritten Eintrag noch ergänzen?', name: 'Alex Example', timestamp: t(1) },
+  { id: '3', role: 'user', content: 'Thank you. Can you add the budgets?', name: 'Ben Ito', timestamp: t(1) },
 ];
 
 export const WithDiffViewer: Story = {
@@ -495,7 +494,7 @@ export const WithDiffViewer: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Agent-Nachrichten können einen eingebetteten Diff-Viewer enthalten, um Änderungen am Dokument direkt im Chat sichtbar zu machen. Nutze `data.diff`, `data.oldText` und `data.newText` auf der ChatMessage zusammen mit einem custom `#messageTemplate`. Since 3.53: `data.diffLabel` gibt jedem Diff über `regionLabel` einen eigenen Namen für seinen scrollbaren Bereich (Tab-Stopp).',
+        story: 'A message can show what changed in a document: `data.diff`, `data.oldText` and `data.newText` of the `ChatMessage`, drawn by an `lc-diff-viewer` in your own `#messageTemplate`. Since 3.53 `data.diffLabel` gives each diff its own name through `regionLabel`, for the scrollable area that is a tab stop.',
       },
     },
   },
@@ -523,7 +522,7 @@ export const WithMarkdown: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Agent-Nachrichten können Markdown rendern — Tabellen, Listen, Codeblöcke und mehr. Nutze `data.markdown` und `data.markdownContent` zusammen mit `#messageTemplate`.',
+        story: 'Messages of the assistant are drawn as Markdown by default (`renderMarkdown="agent"`). Here a `#messageTemplate` does it with an `lc-markdown` of its own, for tables, lists and code from another field of the message.',
       },
     },
   },
@@ -565,13 +564,13 @@ export const TouchTargets: Story = {
   render: () => ({
     template: `
       <div style="height: 420px;">
-        <lc-chat title="Assistent" [messages]="messages" [allowFileUpload]="true" accept="image/*,.pdf"></lc-chat>
+        <lc-chat title="Assistant" [messages]="messages" [allowFileUpload]="true" accept="image/*,.pdf"></lc-chat>
       </div>
     `,
     props: {
       messages: [
-        { id: 't1', role: 'user', content: 'Kannst du die Reisekosten für das dritte Quartal zusammenfassen?', name: 'Alex Example', timestamp: new Date(2026, 10, 3, 9, 15) },
-        { id: 't2', role: 'agent', content: 'Gern. Die Reisekosten liegen 4 % unter dem Budget.', name: 'Assistent', timestamp: new Date(2026, 10, 3, 9, 16) },
+        { id: 't1', role: 'user', content: 'Can you sum up the travel costs of the third quarter?', name: 'Ben Ito', timestamp: new Date(2026, 10, 3, 9, 15) },
+        { id: 't2', role: 'agent', content: 'The travel costs are 4% below the budget.', name: 'Assistant', timestamp: new Date(2026, 10, 3, 9, 16) },
       ] as ChatMessage[],
     },
     moduleMetadata: { imports: [ChatComponent] },
@@ -623,7 +622,7 @@ export const PendingAttachments: Story = {
     `,
     props: {
       messages: [
-        { id: 't1', role: 'user', content: 'Kannst du die Reisekosten für das dritte Quartal zusammenfassen?', name: 'Alex Example', timestamp: new Date(2026, 10, 3, 9, 15) },
+        { id: 't1', role: 'user', content: 'Kannst du die Reisekosten für das dritte Quartal zusammenfassen?', name: 'Ben Ito', timestamp: new Date(2026, 10, 3, 9, 15) },
         { id: 't2', role: 'agent', content: 'Gern. Die Reisekosten liegen 4 % unter dem Budget.', name: 'Assistent', timestamp: new Date(2026, 10, 3, 9, 16) },
       ] as ChatMessage[],
     },
@@ -664,7 +663,7 @@ export const PendingAttachmentsEnglish: Story = {
     `,
     props: {
       messages: [
-        { id: 't1', role: 'user', content: 'Can you sum up the travel expenses for the third quarter?', name: 'Alex Example', timestamp: new Date(2026, 10, 3, 9, 15) },
+        { id: 't1', role: 'user', content: 'Can you sum up the travel expenses for the third quarter?', name: 'Ben Ito', timestamp: new Date(2026, 10, 3, 9, 15) },
         { id: 't2', role: 'agent', content: 'Sure. Travel expenses are 4 % below budget.', name: 'Assistant', timestamp: new Date(2026, 10, 3, 9, 16) },
       ] as ChatMessage[],
     },

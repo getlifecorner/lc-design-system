@@ -105,7 +105,8 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  *
  * CSS hooks (set them on `lc-app-shell` or any ancestor):
  * - `--lc-app-shell-nav-width` — the nav column from 1024 px. Default
- *   `264px` (`280px` from 1920).
+ *   `264px` (`280px` from 1920); a larger text size widens it, up to 36 % of
+ *   the window.
  * - `--lc-app-shell-bottom-clearance` — the space kept free for the bottom
  *   bar below 1024 px. Default: the bar's height + 40 px + the inset, at
  *   least `112px` + the inset.

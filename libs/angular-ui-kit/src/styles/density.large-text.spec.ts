@@ -37,12 +37,6 @@ describe('insets at large text', () => {
     ['page-header/page-header.component.scss', '.lc-page-header--size-compact', '--lc-card-padding'],
     ['page-header/page-header.component.scss', '.lc-page-header--size-secondary', '--lc-card-padding'],
     ['page-header/page-header.component.scss', '.lc-page-header--size-comfortable', '--lc-card-padding'],
-    ['toolbar/toolbar.component.scss', '.lc-toolbar--density-compact', '--lc-card-padding-sm'],
-    ['toolbar/toolbar.component.scss', '.lc-toolbar--density-compact', '--lc-card-padding'],
-    ['toolbar/toolbar.component.scss', '.lc-toolbar--density-cosy', '--lc-card-padding-sm'],
-    ['toolbar/toolbar.component.scss', '.lc-toolbar--density-cosy', '--lc-card-padding'],
-    ['toolbar/toolbar.component.scss', '.lc-toolbar--density-comfortable', '--lc-card-padding-sm'],
-    ['toolbar/toolbar.component.scss', '.lc-toolbar--density-comfortable', '--lc-card-padding'],
   ])('%s %s stops its own %s at the px value of a 16 px root', (file, selector, name) => {
     const own = rem(valuesOf(file, selector)[name]);
     const capped = valuesOf(file, selector, PHONE)[name];
@@ -51,7 +45,7 @@ describe('insets at large text', () => {
 
   it('every component that sets a padding measure in rem stops it too', () => {
     const own = componentSheets.filter((file) => /--lc-(?:card|page)-padding[\w-]*:\s*[\d.]+rem/.test(readFileSync(join(LIB, file), 'utf8')));
-    expect(own).toEqual(['page-header/page-header.component.scss', 'toolbar/toolbar.component.scss']);
+    expect(own).toEqual(['page-header/page-header.component.scss']);
   });
 
   it('moves the actions of a narrow next-step card below its text, aligned with it', () => {
@@ -240,9 +234,10 @@ describe('rules for enlarged text only', () => {
     expect(valuesOf(file, '.lc-stat-trend__row')).toEqual({ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '0.25rem 0.5rem' });
     expect(valuesOf(file, '.lc-stat-trend', ENLARGED)).toEqual({ 'max-inline-size': '100%' });
     expect(valuesOf(file, '.lc-stat-trend__row', ENLARGED)).toEqual({ 'flex-wrap': 'wrap', 'row-gap': '0.25rem' });
-    for (const part of ['value', 'change']) {
-      expect(valuesOf(file, `.lc-stat-trend__${part}`, ENLARGED)).toEqual({ 'min-inline-size': '0', 'max-inline-size': '100%', 'overflow-wrap': 'break-word' });
-    }
+    const inside = { 'min-inline-size': '0', 'max-inline-size': '100%', 'overflow-wrap': 'break-word' };
+    expect(valuesOf(file, '.lc-stat-trend__value', ENLARGED)).toEqual(inside);
+    // A change with words takes a second line: on one line it left its pill and the card.
+    expect(valuesOf(file, '.lc-stat-trend__change', ENLARGED)).toEqual({ ...inside, 'white-space': 'normal', 'border-radius': 'var(--lc-radius-control)' });
     expect(valuesOf(file, '.lc-stat-trend__label', ENLARGED)).toEqual({ 'min-inline-size': '0', 'overflow-wrap': 'break-word', hyphens: 'auto' });
   });
 

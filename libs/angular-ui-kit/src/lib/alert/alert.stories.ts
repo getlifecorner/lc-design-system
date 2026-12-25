@@ -165,6 +165,7 @@ export const Dismissible: Story = {
 
 export const WithAction: Story = {
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -247,6 +248,7 @@ export const FormValidation: Story = {
 
 /** Since 3.3: two answers below the text — full width on a phone, side by side from 576 px. */
 export const StackedActions: Story = {
+  parameters: { lang: 'de' },
   name: 'Stacked actions (since 3.3)',
   decorators: [moduleMetadata({ imports: [ButtonComponent] })],
   render: () => ({
@@ -273,11 +275,12 @@ const SHORT_LINK = `<a slot="action" href="mailto:kontakt@beispiel.example">kont
 
 /**
  * Since 3.12: a text link as the one way forward, e.g. the address on a 503 /
- * 429 page. The box is at least 44 × 44 px with the text flush with the body;
- * link colour and an underline. From 576 px of alert width it sits right of the
+ * 429 page. It takes taps on at least 44 × 44 px, and since 4.0 the height of
+ * that area takes no room; link colour and an underline. From 576 px of alert width it sits right of the
  * text (up to half the row), below that it drops under the text.
  */
 export const LinkAction: Story = {
+  parameters: { lang: 'de' },
   name: 'Link Action',
   render: () => ({
     template: `
@@ -304,6 +307,7 @@ export const LinkAction: Story = {
  * short address stays short) and lines up with the text.
  */
 export const LinkActionStacked: Story = {
+  parameters: { lang: 'de' },
   name: 'Link Action, Stacked',
   render: () => ({
     template: `
@@ -582,19 +586,19 @@ export const BlockingQuestionDe: Story = {
 };
 
 /**
- * A fifth meaning through the hooks. The violet is the consumer's own value per
- * theme; the yellow is the kit's token.
+ * A fifth meaning through the hooks. The violet is an app's own value per theme;
+ * the amber is the kit's token.
  */
 const CUSTOM_COLOR_STYLES = `
   <style>
     ::ng-deep .story-alert-recording {
-      /* user-supplied colour: the consumer's own violet (light theme) through the hooks */
+      /* user-supplied colour: an app's own violet (light theme) through the hooks */
       --lc-alert-bg: color-mix(in srgb, #4e3f84 12%, transparent);
       --lc-alert-border: #4e3f84;
       --lc-alert-icon: #4e3f84;
     }
     ::ng-deep :root:not(.light) .story-alert-recording {
-      /* user-supplied colour: the consumer's own violet (dark theme) through the hooks */
+      /* user-supplied colour: an app's own violet (dark theme) through the hooks */
       --lc-alert-bg: color-mix(in srgb, #a38fc4 18%, transparent);
       --lc-alert-border: #a38fc4;
       --lc-alert-icon: #a38fc4;
@@ -613,7 +617,7 @@ export const CustomColorsDe: Story = {
     docs: {
       description: {
         story:
-          '`--lc-alert-bg`, `--lc-alert-border`, `--lc-alert-fg` and `--lc-alert-icon`, set on the alert or any ancestor, draw a meaning the four variants lack. Unset, each is the variant value. Since 4.0 `--lc-alert-icon` is the ground of the icon\'s box and `--lc-alert-on-icon` the icon on it. „In Aufnahme“ is the consumer\'s violet (light `#4e3f84` with a 12 % tint, dark `#a38fc4` with 18 %); „Mittel“ uses the new token `--lc-area-4` (light `#867200`, dark `#e8c547`) with its 16 % tint (`color-mix(in srgb, var(--lc-area-4) 16%, transparent)`). The text stays `--lc-ink`. In forced colours the 1 px border stays. No variant was added: the role and the icon come from the variant you pick.',
+          '`--lc-alert-bg`, `--lc-alert-border`, `--lc-alert-fg` and `--lc-alert-icon`, set on the alert or any ancestor, draw a meaning the four tones lack. Unset, each is the tone\'s value. Since 4.0 `--lc-alert-icon` is the ground of the icon\'s box and `--lc-alert-on-icon` the icon on it. „In Aufnahme“ is an app\'s own violet (light `#4e3f84` with a 12 % tint, dark `#a38fc4` with 18 %); „Mittel“ uses `--lc-area-4` (light `#b07700`, dark `#cb8d18`) with its 16 % tint (`color-mix(in srgb, var(--lc-area-4) 16%, transparent)`). The text stays `--lc-ink`. In forced colours the 1 px border stays. No tone was added: the role and the icon come from the tone you pick.',
       },
     },
   },
@@ -669,8 +673,8 @@ const FLOATING_STYLES = `
     ::ng-deep .story-float-page h1 { margin: 0 0 12px; font-size: var(--lc-font-size-2xl); }
     ::ng-deep .story-float-page p { margin: 0 0 16px; max-width: 40rem; }
     ::ng-deep .story-float-figure { height: 220px; margin: 0 0 16px; border-radius: var(--lc-radius-control);
-      background: repeating-linear-gradient(45deg, var(--lc-mark-hover) 0 8px, var(--lc-tone-warning) 8px 16px); }
-    ::ng-deep .story-float-band { height: 160px; margin: 0 0 16px; background: var(--lc-ink); }
+      background: url('/sample/sketch-grasses.svg') center / cover; }
+    ::ng-deep .story-float-band { height: 160px; margin: 0 0 16px; border-radius: var(--lc-radius-control); }
     ::ng-deep .story-float-table { width: 100%; border-collapse: collapse; }
     ::ng-deep .story-float-table td { padding: 12px 8px; border-bottom: 1px solid var(--lc-hairline); }
     ::ng-deep .story-float-stack { position: fixed; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
@@ -685,7 +689,7 @@ const floatingTemplate = (lang: 'en' | 'de') => `${FLOATING_STYLES}
     <h1>{{ t.h1 }}</h1>
     <p>{{ t.p }}</p>
     <div class="story-float-figure" aria-hidden="true"></div>
-    <div class="story-float-band" aria-hidden="true"></div>
+    <div class="story-float-band lc-band" aria-hidden="true"></div>
     <table class="story-float-table">
       <tbody>
         @for (row of t.rows; track row; let i = $index) {
@@ -695,7 +699,7 @@ const floatingTemplate = (lang: 'en' | 'de') => `${FLOATING_STYLES}
     </table>
     <p style="margin-top: 16px;">{{ t.p }}</p>
     <div class="story-float-stack">
-      <lc-alert [tone]="variant" [surface]="surface" [title]="t.title" [message]="t.message" [dismissible]="true" [closeAriaLabel]="t.close">
+      <lc-alert [tone]="tone" [surface]="surface" [title]="t.title" [message]="t.message" [dismissible]="true" [closeAriaLabel]="t.close">
         <lc-button slot="action" variant="outline" size="sm">{{ t.cancel }}</lc-button>
       </lc-alert>
       <lc-bottom-nav variant="floating" [fixed]="false" [ariaLabel]="t.navLabel" [items]="t.nav" activeRoute="/" />
@@ -710,7 +714,7 @@ export const FloatingOverAScrollingPage: Story = {
   args: { surface: 'solid', tone: 'info' },
   parameters: {
     layout: 'fullscreen',
-    controls: { include: ['surface', 'variant'] },
+    controls: { include: ['surface', 'tone'] },
     docs: { description: { story: FLOATING_DOCS } },
   },
   render: (args) => ({ props: { ...args, t: FLOATING_TEXTS.en }, template: floatingTemplate('en') }),
@@ -722,7 +726,7 @@ export const FloatingOverAScrollingPageDE: Story = {
   args: { surface: 'solid', tone: 'info' },
   parameters: {
     layout: 'fullscreen',
-    controls: { include: ['surface', 'variant'] },
+    controls: { include: ['surface', 'tone'] },
     docs: { description: { story: `${FLOATING_DOCS} German: „Frage läuft“, „Abbrechen“, the nav as in the app-shell stories.` } },
   },
   render: (args) => ({ props: { ...args, t: FLOATING_TEXTS.de }, template: floatingTemplate('de') }),
@@ -737,7 +741,7 @@ const SOLID_STYLES = `
     ::ng-deep .story-solid-panel--black { background: #000; }
     ::ng-deep .story-solid-panel--white { background: #fff; }
     ::ng-deep .story-solid-panel--stripes {
-      background: repeating-linear-gradient(45deg, var(--lc-mark-hover) 0 8px, var(--lc-tone-warning) 8px 16px);
+      background: repeating-linear-gradient(45deg, var(--lc-mark) 0 8px, var(--lc-surface) 8px 16px);
     }
     ::ng-deep .story-solid-hook-translucent {
       --lc-alert-bg: color-mix(in srgb, var(--lc-mark) 14%, transparent);

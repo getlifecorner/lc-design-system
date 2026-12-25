@@ -127,7 +127,7 @@ const meta: Meta<NextStepCardComponent> = {
       control: 'select',
       options: ['default', 'soft'],
       description:
-        'Since 3.3: `default` (surface, border, 4 px rail, 36 px tinted bubble) or `soft` (tinted fill per tone, radius 24 px / 28 px from 1024 px, no rail, border or shadow, a 48 px white bubble with a 1 px ring; 56 px from 1024 px, 60 px from 1440 px; title 20 / 24 / 28 px bold).',
+        'Since 3.3: `default` (a white card with a hairline and a filled icon tile in the tone) or `soft` (a tint of the tone, no line around it, a white icon tile).',
       table: { defaultValue: { summary: 'default' } },
     },
     titleTag: {
@@ -162,7 +162,7 @@ const meta: Meta<NextStepCardComponent> = {
       control: 'select',
       options: ['default', 'equal'],
       description:
-        'Since 3.16: `default` — filled primary, ghost secondary with a chevron, primary last. `equal` — two answers of the same weight, both `outline` in the primary tone at `actionSize`, primary first, no chevron. Use `actionSize="lg"` (dev warning otherwise). No effect on `[slot=\'actions\']`.',
+        'Since 3.16: `default`: a filled primary button after a quiet secondary one. `equal`: two answers of the same weight, both `outline` in the primary tone at `actionSize`, primary first. Use `actionSize="lg"` (dev warning otherwise). No effect on `[slot=\'actions\']`.',
       table: { defaultValue: { summary: 'default' } },
     },
     layout: {
@@ -201,49 +201,42 @@ const meta: Meta<NextStepCardComponent> = {
     docs: {
       description: {
         component: `
-Die eine Status- und Aktionsfläche einer Seite: „Wo steht das Ding, was ist der
-eine nächste Schritt?"
+The one place of a page that says where something stands and what comes next.
 
-**Key Features:**
-- Tonale Akzent-Kante (4 px links) + getönte Icon-Bubble — ausschließlich Token-Farben
-- Titel, Botschaft (String-Input oder Default-Slot für Markup)
-- Primäraktion mit Loading/Disabled (**disabled ⇒ \`primaryDisabledReason\` ist Pflicht**,
-  ohne Begründung gibt es eine Dev-Warnung), Ghost-Sekundäraktion mit Chevron,
-  oder externer Link (\`linkLabel\`/\`linkHref\`) statt Primärbutton
-- \`[slot='blockers']\`: Zeilenliste unter Subtle-Trenner (Punkt-Präfix) — jedes
-  projizierte Element mit \`slot="blockers"\` wird eine eigene Zeile
-- \`[slot='meta']\`: eine Fußzeile (Icon + Text)
-- \`[slot='actions']\`: ersetzt die Button-Inputs vollständig
-- \`[slot='body']\` (since 3.3): Inhalt unter der Botschaft ohne deren Textstile — Formularfelder,
-  Listen und Beschreibungslisten behalten ihr eigenes Aussehen
-- \`role="region"\` mit Titel als Label; \`announce\` meldet Titelwechsel via \`aria-live="polite"\`
-- **Schmales Layout (since 3.3):** unter 480 px Kartenbreite (Container Query auf dem Host)
-  steht das Icon neben dem Titel, Botschaft, Body, Blocker und Meta nutzen die volle Breite,
-  das Innen-Padding sinkt auf \`padding-md\`, und die Aktionen bekommen eine eigene Zeile, jede
-  gestreckt. Eine projizierte \`fullWidth\`-Aktion bekommt bei jeder Breite eine eigene Zeile.
-- **\`variant="soft"\` (since 3.3):** die getönte Karte des Inhaltslooks; \`actionsLayout="stacked"\`
-  für mehrere gleich breite Aktionen; \`titleTag\` für eine Überschrift; \`actionSize\` und
-  \`linkTarget\` für die eingebauten Aktionen.
+**Key features:**
+- A white card with a hairline and an icon tile in the tone; title, message and the actions in one line
+- The message as a string, or as markup in the default slot
+- A primary action with loading and disabled states (**\`primaryDisabled\` needs \`primaryDisabledReason\`**,
+  without one there is a dev warning), a quiet secondary action, or a link (\`linkLabel\`, \`linkHref\`) instead of
+  the primary button
+- \`[slot='blockers']\`: what still stands in the way, one line per projected element
+- \`[slot='meta']\`: one quiet line below the text, with an icon if you like
+- \`[slot='actions']\`: replaces the built-in buttons
+- \`[slot='body']\` (since 3.3): content below the message without its text styles, so form fields and lists keep
+  their own look
+- \`role="region"\` with the title as its name; \`announce\` reports a new title (\`aria-live="polite"\`)
+- **Narrow (since 3.3):** below 480 px of card width (a container query on the host) the actions move below the
+  text and line up with it. The card follows its own width, not the window's, so it works in a side column and in a
+  dialog. It takes the full width of its parent.
+- **\`variant="soft"\` (since 3.3):** the same card on a tint of its tone, without a line around it;
+  \`actionsLayout="stacked"\` for several actions of equal width; \`titleTag\` for a heading; \`actionSize\` and
+  \`linkTarget\` for the built-in actions
 - **\`actionsStyle="equal"\` (since 3.16):** a question with two answers of the same weight:
-  both built-in buttons \`outline\` in the primary tone at \`actionSize\` (use \`lg\`), the primary
-  first, no chevron. \`primaryClick\`, \`secondaryClick\`, \`primaryLoading\`, \`primaryDisabled\`
-  and \`announce\` work as before.
-- **\`layout="row"\` (since 3.65):** the soft card as one row, for a page whose content should
-  start high up: from 704 px of card width icon (40 px), title (18 px), message (14 px) and
-  actions share one row of 80.5 px with \`actionSize="lg"\`. A longer message wraps and the row
+  both built-in buttons \`outline\` in the primary tone at \`actionSize\` (use \`lg\`), the primary first.
+  \`primaryClick\`, \`secondaryClick\`, \`primaryLoading\`, \`primaryDisabled\` and \`announce\` work as usual.
+- **\`layout="row"\` (since 3.65):** the soft card as one row of 80 px, for a page whose content should
+  start high up, from 704 px of card width. A longer message wraps and the row
   grows. Narrower, and at 200 % text, the card looks as without the input.
+- **\`dismissible\` (since 4.0):** a quiet × that emits \`dismissed\`; the page hides the card.
 - **\`focusTitle()\` (since 3.33):** moves focus to the title (\`tabindex="-1"\`, out of the Tab order),
   e.g. after an action replaced the card's state, so focus doesn't fall back to the page
   (WCAG 2.4.3). Call it after the new state has rendered:
   \`afterNextRender(() => this.card().focusTitle(), { injector })\` with
   \`card = viewChild.required(NextStepCardComponent)\`. See *Focus After Action*.
-- Der Host ist ein Size-Container (\`container-type: inline-size\`) und nimmt die volle Breite
-  seines Elternelements ein.
 
-**Nutzungsregeln:**
-- Genau **eine** Karte pro Seite — sie ist die eine „nächster Schritt"-Fläche.
-- Blocker sind Zeilen **in** der Karte (\`[slot='blockers']\`), nie zusätzliche Banner
-  über oder unter der Karte.
+**Rules of use:**
+- One card per page: it is the page's one "next step".
+- Blockers are lines **in** the card (\`[slot='blockers']\`), never extra banners above or below it.
 `,
       },
     },
@@ -257,10 +250,10 @@ export const Default: Story = {
   args: {
     tone: 'warning',
     icon: 'clock',
-    cardTitle: 'Wartet auf Freigabe',
-    message: 'Der Entwurf ist vollständig: 8 Abschnitte, alle Prüfungen bestanden.',
-    primaryLabel: 'Freigeben',
-    secondaryLabel: 'Änderungen anfordern',
+    cardTitle: 'Waiting for approval',
+    message: 'The planting plan is complete and Aylin Demir has checked it.',
+    primaryLabel: 'Approve',
+    secondaryLabel: 'Request changes',
   },
   render: (args) => ({
     props: args,
@@ -279,11 +272,11 @@ export const AllTones: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <lc-next-step-card tone="neutral" icon="information-circle" cardTitle="Kein Handlungsbedarf" message="Alles läuft — es gibt gerade nichts zu tun." />
-        <lc-next-step-card tone="primary" icon="pencil" cardTitle="Entwurf fortsetzen" message="Zwei Abschnitte sind noch offen." primaryLabel="Weiter bearbeiten" />
-        <lc-next-step-card tone="success" icon="circle-check" cardTitle="Abgeschlossen" message="Alle Schritte sind erledigt." secondaryLabel="Zusammenfassung ansehen" />
-        <lc-next-step-card tone="warning" icon="clock" cardTitle="Wartet auf Freigabe" message="Der Entwurf ist fertig und kann geprüft werden." primaryLabel="Freigeben" secondaryLabel="Änderungen anfordern" />
-        <lc-next-step-card tone="info" icon="refresh" cardTitle="Verarbeitung läuft" message="Schritt 2 von 4 — das kann einige Minuten dauern." />
+        <lc-next-step-card tone="neutral" icon="information-circle" cardTitle="Nothing to do" message="Every project is on schedule." />
+        <lc-next-step-card tone="primary" icon="pencil" cardTitle="Continue the proposal" message="Two sections of the Rotkessel terrace proposal are open." primaryLabel="Continue" />
+        <lc-next-step-card tone="success" icon="circle-check" cardTitle="Talbrück reading garden is finished" message="All tasks are done." secondaryLabel="Open the summary" />
+        <lc-next-step-card tone="warning" icon="clock" cardTitle="Waiting for approval" message="The planting plan is ready for review." primaryLabel="Approve" secondaryLabel="Request changes" />
+        <lc-next-step-card tone="info" icon="refresh" cardTitle="Importing delivery notes" message="Step 2 of 4, this can take a few minutes." />
       </div>
     `,
   }),
@@ -293,13 +286,13 @@ export const WithBlockers: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="warning" icon="clock" cardTitle="Startet, sobald die Voraussetzungen erfüllt sind"
-        message="Zwei Punkte stehen noch aus."
-        primaryLabel="Starten" [primaryDisabled]="true"
-        primaryDisabledReason="Erst möglich, wenn beide Blocker gelöst sind"
+        tone="warning" icon="clock" cardTitle="Building can start soon"
+        message="Two things are missing."
+        primaryLabel="Start building" [primaryDisabled]="true"
+        primaryDisabledReason="Possible once both points are done"
       >
-        <span slot="blockers">Abschnitt B wartet auf eine Entscheidung.</span>
-        <span slot="blockers">Die Prüfung von Abschnitt C läuft noch.</span>
+        <span slot="blockers">The crane is not booked yet.</span>
+        <span slot="blockers">The waterproofing has not been signed off.</span>
       </lc-next-step-card>
     `,
   }),
@@ -309,13 +302,13 @@ export const WithMetaLine: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="warning" icon="clock" cardTitle="Wartet auf Freigabe"
-        message="Der Entwurf ist fertig — jedes Kriterium ist abgedeckt."
-        primaryLabel="Freigeben" secondaryLabel="Änderungen anfordern"
+        tone="warning" icon="clock" cardTitle="Waiting for approval"
+        message="The planting plan is ready for review."
+        primaryLabel="Approve" secondaryLabel="Request changes"
       >
         <span slot="meta">
           <lc-icon name="circle-check" size="xs" [decorative]="true" />
-          Konsistenzprüfung: keine offenen Befunde
+          The roof load was checked on 3 November
         </span>
       </lc-next-step-card>
     `,
@@ -356,12 +349,12 @@ export const CustomActionsSlot: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="primary" icon="help-circle" cardTitle="Eine Rückfrage ist offen"
-        message="Die Antwort entscheidet, wie es weitergeht."
+        tone="primary" icon="help-circle" cardTitle="A question is open"
+        message="Which lights should Ben order for the roof garden?"
       >
         <div slot="actions" style="display: flex; gap: 0.5rem;">
-          <lc-button variant="outline" size="sm">Option A</lc-button>
-          <lc-button variant="outline" size="sm">Option B</lc-button>
+          <lc-button variant="outline" size="sm">Path lights</lc-button>
+          <lc-button variant="outline" size="sm">Spotlights</lc-button>
         </div>
       </lc-next-step-card>
     `,
@@ -372,9 +365,9 @@ export const LoadingPrimary: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="primary" icon="pencil" cardTitle="Wird gestartet"
-        message="Die Aktion läuft bereits."
-        primaryLabel="Starten" [primaryLoading]="true"
+        tone="primary" icon="pencil" cardTitle="Sending the invoice"
+        message="Kontorhaus Ostkai receives it by email."
+        primaryLabel="Send" [primaryLoading]="true"
       />
     `,
   }),
@@ -382,14 +375,14 @@ export const LoadingPrimary: Story = {
 
 // ── 3.3 ────────────────────────────────────────────────────────────────────
 
-/** The soft card: tinted fill per tone, no rail, border or shadow, a white bubble with a ring. */
+/** The soft card: a tint of its tone, no line around it, a white icon tile. */
 export const Soft: Story = {
   args: {
     variant: 'soft',
     tone: 'primary',
     icon: 'plus',
-    cardTitle: 'Lade jemanden aus deinem Team ein',
-    message: 'Eine Person kann den Link 7 Tage lang nutzen.',
+    cardTitle: 'Invite someone from your team',
+    message: 'One person can use the link for 7 days.',
     titleTag: 'h2',
   },
   render: (args) => ({
@@ -399,7 +392,7 @@ export const Soft: Story = {
         [variant]="variant" [tone]="tone" [icon]="icon" [cardTitle]="cardTitle"
         [message]="message" [titleTag]="titleTag" [announce]="true"
       >
-        <lc-button slot="actions" variant="primary" size="lg" [fullWidth]="true">Einladen</lc-button>
+        <lc-button slot="actions" variant="primary" size="lg" [fullWidth]="true">Invite</lc-button>
       </lc-next-step-card>
     `,
   }),
@@ -410,14 +403,14 @@ export const SoftTones: Story = {
   render: () => ({
     template: `
       <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <lc-next-step-card variant="soft" tone="neutral" icon="check" cardTitle="Alles erledigt" />
-        <lc-next-step-card variant="soft" tone="primary" icon="clock" cardTitle="Deine Einladung ist unterwegs">
-          <span slot="meta">Gültig bis Mo., 19. Okt., 20:30 Uhr</span>
-          <lc-button slot="actions" variant="outline" size="lg">Einladung verwalten</lc-button>
+        <lc-next-step-card variant="soft" tone="neutral" icon="check" cardTitle="Everything is done" />
+        <lc-next-step-card variant="soft" tone="primary" icon="clock" cardTitle="Your invitation is on its way">
+          <span slot="meta">Valid until Tue 24 November, 20:30</span>
+          <lc-button slot="actions" variant="outline" size="lg">Manage the invitation</lc-button>
         </lc-next-step-card>
-        <lc-next-step-card variant="soft" tone="success" icon="check" cardTitle="Kalender ist verbunden" message="Er wird gelesen, aber nicht geändert." />
-        <lc-next-step-card variant="soft" tone="warning" icon="home" cardTitle="Du bist schon in einem Projektraum" message="Wenn du beitrittst, verlässt du deinen Projektraum." />
-        <lc-next-step-card variant="soft" tone="info" icon="arrow-path" cardTitle="Wird abgeglichen" message="Das dauert meist weniger als eine Minute." />
+        <lc-next-step-card variant="soft" tone="success" icon="check" cardTitle="The calendar is connected" message="The workspace reads it and never changes it." />
+        <lc-next-step-card variant="soft" tone="warning" icon="home" cardTitle="You are already in a workspace" message="If you join this one, you leave the other." />
+        <lc-next-step-card variant="soft" tone="info" icon="arrow-path" cardTitle="Reading the calendar" message="This usually takes less than a minute." />
       </div>
     `,
   }),
@@ -432,14 +425,14 @@ export const NarrowOnPhone: Story = {
     template: `
       <div style="display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start;">
         <div style="width: 312px;">
-          <lc-next-step-card variant="soft" tone="primary" icon="user" cardTitle="Aylin Demir möchte beitreten">
-            <span slot="meta">aylin.demir&#64;example.com · per E-Mail · heute 18:05</span>
-            <a lcButton slot="actions" variant="primary" size="lg" href="#">Anfrage prüfen</a>
+          <lc-next-step-card variant="soft" tone="primary" icon="user" cardTitle="Aylin Demir would like to join">
+            <span slot="meta">aylin.demir&#64;example.com · by email · today, 18:05</span>
+            <a lcButton slot="actions" variant="primary" size="lg" href="#">Review the request</a>
           </lc-next-step-card>
         </div>
         <div style="width: 312px;">
-          <lc-next-step-card tone="warning" icon="clock" cardTitle="Wartet auf Freigabe"
-            message="Der Entwurf ist vollständig." primaryLabel="Freigeben" secondaryLabel="Später" actionSize="lg" />
+          <lc-next-step-card tone="warning" icon="clock" cardTitle="Waiting for approval"
+            message="The planting plan is complete." primaryLabel="Approve" secondaryLabel="Later" actionSize="lg" />
         </div>
       </div>
     `,
@@ -451,9 +444,9 @@ export const StackedActions: Story = {
   render: () => ({
     template: `
       <div style="max-width: 440px;">
-        <lc-next-step-card variant="soft" tone="primary" icon="home" cardTitle="Noch kein Projektraum" actionsLayout="stacked">
-          <lc-button slot="actions" variant="primary" size="lg">Projektraum einrichten</lc-button>
-          <lc-button slot="actions" variant="outline" size="lg">Um eine Einladung bitten</lc-button>
+        <lc-next-step-card variant="soft" tone="primary" icon="home" cardTitle="No workspace yet" actionsLayout="stacked">
+          <lc-button slot="actions" variant="primary" size="lg">Set up a workspace</lc-button>
+          <lc-button slot="actions" variant="outline" size="lg">Ask for an invitation</lc-button>
         </lc-next-step-card>
       </div>
     `,
@@ -465,12 +458,9 @@ export const FormInBody: Story = {
   render: () => ({
     template: `
       <div style="max-width: 440px;">
-        <lc-next-step-card variant="soft" tone="primary" icon="home" cardTitle="Wie heißt euer Projektraum?">
-          <label slot="body" style="display: flex; flex-direction: column; gap: 0.25rem;">
-            Name
-            <input type="text" autocomplete="off" style="font: inherit; padding: 0.5rem;" />
-          </label>
-          <lc-button slot="actions" variant="primary" size="lg" [fullWidth]="true">Speichern</lc-button>
+        <lc-next-step-card variant="soft" tone="primary" icon="home" cardTitle="What is your workspace called?">
+          <lc-input slot="body" label="Name" autocomplete="off" />
+          <lc-button slot="actions" variant="primary" size="lg" [fullWidth]="true">Save</lc-button>
         </lc-next-step-card>
       </div>
     `,
@@ -482,10 +472,10 @@ export const LargeBuiltInActions: Story = {
   render: () => ({
     template: `
       <lc-next-step-card
-        tone="primary" icon="light-bulb" cardTitle="Neu: Pflegeverträge"
-        message="Pflegeverträge werden aus den Projekten übernommen."
-        linkLabel="Mehr erfahren" linkHref="/neu" linkTarget="_self"
-        secondaryLabel="Später" actionSize="lg"
+        tone="primary" icon="light-bulb" cardTitle="New: maintenance contracts"
+        message="They are taken over from your projects."
+        linkLabel="Read more" linkHref="/news" linkTarget="_self"
+        secondaryLabel="Later" actionSize="lg"
       />
     `,
   }),
@@ -669,18 +659,18 @@ const joinCard = (lang: 'de' | 'en', title: string, message: string, label: stri
  * px the gutter and the card padding keep their px value, so the field keeps
  * its width.
  */
-export const FieldLargeText: StoryObj<NextStepCardComponent & { textSize: StoryTextSize; density: 'compact' | 'cosy' | 'comfortable' }> = {
+export const FieldLargeText: StoryObj<NextStepCardComponent & { textSize: StoryTextSize; density: 'compact' | 'roomy' }> = {
   name: 'Form Field at 200 % Text (phone)',
   decorators: [moduleMetadata({ imports: [ContainerComponent, InputComponent, ButtonComponent] })],
-  args: { textSize: '200%', density: 'comfortable' },
+  args: { textSize: '200%', density: 'roomy' },
   argTypes: {
     textSize: textSizeArgType,
     density: {
       control: 'inline-radio',
-      options: ['compact', 'cosy', 'comfortable'],
+      options: ['compact', 'roomy'],
       description:
-        "`data-density` on the wrapper: gutter and card padding 12 / 16 / 24 px below 481 px, at both text sizes. Story only, not a component input",
-      table: { defaultValue: { summary: "'comfortable'" } },
+        "`data-lc-density` on the wrapper: gutter and card padding 17 or 22 px, at both text sizes. Story only, not a component input",
+      table: { defaultValue: { summary: "'roomy'" } },
     },
   },
   parameters: {
@@ -689,14 +679,14 @@ export const FieldLargeText: StoryObj<NextStepCardComponent & { textSize: StoryT
     docs: {
       description: {
         story:
-          'Since 3.60.1: an early-access sign-up, an `lc-input` in `[slot=body]` and an `lc-button` in `[slot=actions]` inside `lc-container size="sm"`, at 200 % root text in the `comfortable` density. Below 481 px the gutter and the card padding (24 px each) no longer grow with the text, so the field is 259 px wide at 360 px (was 163) and 219 px at 320 px (was 123). At 100 % (`textSize`) and from 481 px nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.60.1: an early-access sign-up, an `lc-input` in `[slot=body]` and an `lc-button` in `[slot=actions]` inside `lc-container size="sm"`, at 200 % root text in the `roomy` density. The gutter and the card padding (22 px each) keep their size, so the field keeps its width. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
   render: (args) => ({
     props: args,
     template: `
-      <div [attr.data-lc-story-text]="textSize" [attr.data-density]="density" style="background: var(--lc-sheet); padding: 24px 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word;">
+      <div [attr.data-lc-story-text]="textSize" [attr.data-lc-density]="density" style="background: var(--lc-sheet); padding: 24px 0; display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word;">
         ${joinCard('de', 'Frühzugang anfragen', 'Wir schreiben dir, sobald ein Platz frei ist.', 'E-Mail-Adresse', 'Eintragen')}
         ${joinCard('en', 'Request early access', 'We will write to you when there is a place.', 'Email address', 'Sign up')}
       </div>

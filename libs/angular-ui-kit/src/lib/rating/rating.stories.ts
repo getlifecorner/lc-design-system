@@ -66,15 +66,15 @@ export default meta;
 type Story = StoryObj<RatingComponent>;
 
 export const Default: Story = {
-  args: { max: 5, size: 'md', label: 'Bewertung', showValue: true, starAriaLabel: '{value} von {max} Sternen' },
+  args: { value: 4, max: 5, size: 'md', label: 'Rating', showValue: true },
 };
 
 export const Large: Story = {
-  args: { max: 5, size: 'lg', label: 'Qualität', showValue: true },
+  args: { value: 3, max: 5, size: 'lg', label: 'Quality', showValue: true },
 };
 
 export const Small: Story = {
-  args: { max: 5, size: 'sm' },
+  args: { value: 5, max: 5, size: 'sm' },
 };
 
 export const HalfStars: Story = {
@@ -118,11 +118,11 @@ export const WithCount: Story = {
 };
 
 export const Readonly: Story = {
-  args: { max: 5, size: 'md', readonly: true, showValue: true },
+  args: { value: 4, max: 5, size: 'md', readonly: true, showValue: true },
 };
 
 export const Disabled: Story = {
-  args: { max: 5, size: 'md', disabled: true },
+  args: { value: 2, max: 5, size: 'md', disabled: true },
 };
 
 export const TenStars: Story = {
@@ -134,7 +134,7 @@ export const TenStars: Story = {
       },
     },
   },
-  args: { max: 10, size: 'sm', showValue: true },
+  args: { value: 7, max: 10, size: 'sm', showValue: true },
 };
 
 export const Required: Story = {

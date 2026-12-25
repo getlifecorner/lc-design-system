@@ -155,8 +155,8 @@ class User:
         return 0 < age < 150
 
 # Create a user
-user = User(name="Alice", age=30)
-print(user.greet())  # Hello, Alice!
+user = User(name="Ben", age=30)
+print(user.greet())  # Hello, Ben!
 
 for i in range(5):
     if i % 2 == 0:

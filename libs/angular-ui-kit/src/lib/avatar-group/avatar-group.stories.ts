@@ -76,11 +76,11 @@ export const NoOverflow: Story = {
 export const WithImages: Story = {
   args: {
     avatars: [
-      { name: 'Marlene', src: 'https://i.pravatar.cc/100?img=1', alt: 'Marlene' },
-      { name: 'Ben', src: 'https://i.pravatar.cc/100?img=2', alt: 'Ben' },
-      { name: 'Aylin', src: 'https://i.pravatar.cc/100?img=3', alt: 'Aylin' },
-      { name: 'Jonas', src: 'https://i.pravatar.cc/100?img=4', alt: 'Jonas' },
-      { name: 'Nora', src: 'https://i.pravatar.cc/100?img=5', alt: 'Nora' },
+      { name: 'Marlene', src: '/sample/portrait.svg', alt: 'Marlene' },
+      { name: 'Ben', src: '/sample/portrait.svg', alt: 'Ben' },
+      { name: 'Aylin', src: '/sample/portrait.svg', alt: 'Aylin' },
+      { name: 'Jonas', src: '/sample/portrait.svg', alt: 'Jonas' },
+      { name: 'Nora', src: '/sample/portrait.svg', alt: 'Nora' },
     ],
     size: 'lg',
     max: 4,

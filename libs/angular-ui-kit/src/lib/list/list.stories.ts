@@ -489,6 +489,7 @@ export const LargeSize: Story = {
  * `color`.
  */
 export const MemberAvatars: Story = {
+  parameters: { lang: 'de' },
   name: 'Member Avatars (avatarColor)',
   args: {
     items: [
@@ -510,6 +511,7 @@ export const MemberAvatars: Story = {
 
 /** Since 3.3: large outline actions with a name per row („iPhone · Safari entfernen“). */
 export const RowActionsWithNames: Story = {
+  parameters: { lang: 'de' },
   name: 'Row actions with names (since 3.3)',
   args: {
     items: [

@@ -92,8 +92,9 @@
     border: 0;
   }
 
-  // 4.0: a hairline above the print line, with its own space.
-  &__bottom:not(:empty) {
+  // 4.0: a hairline between the links and the print line, with its own space. Without
+  // links (the compact footer) the footer's own top border is the only line.
+  &__sections + &__bottom:not(:empty) {
     padding-block-start: var(--lc-gap);
     border-top: 1px solid var(--lc-hairline);
   }
@@ -119,12 +120,6 @@
 
     .footer__bottom {
       justify-content: center;
-    }
-
-    // No second hairline: the compact footer has no link block above the print line.
-    .footer__bottom:not(:empty) {
-      padding-block-start: 0;
-      border-top: 0;
     }
   }
 
@@ -170,6 +165,12 @@
       .footer__bottom {
         flex: 0 1 auto;
         margin-inline-start: auto;
+      }
+
+      // Beside the links in one row: no line between them.
+      .footer__sections + .footer__bottom:not(:empty) {
+        padding-block-start: 0;
+        border-top: 0;
       }
     }
   }

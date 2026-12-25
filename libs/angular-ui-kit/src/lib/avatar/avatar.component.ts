@@ -116,8 +116,8 @@ export function avatarInitials(name: string | undefined): string {
  *
  * @example
  * ```html
- * <lc-avatar src="https://example.com/avatar.jpg" alt="John Doe" />
- * <lc-avatar name="John Doe" status="online" size="lg" />
+ * <lc-avatar src="https://example.com/avatar.jpg" alt="Marlene Lindqvist" />
+ * <lc-avatar name="Marlene Lindqvist" status="online" size="lg" />
  * <lc-avatar name="Ben Ito" color="member-2" [ring]="true" />
  * ```
  */

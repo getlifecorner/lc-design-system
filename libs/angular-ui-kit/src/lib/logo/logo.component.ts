@@ -74,10 +74,10 @@ const LOCKUP_SIZE = { width: 485, height: 100 } as const;
  * @example Custom brand logo
  * ```html
  * <lc-logo
- *   src="/assets/acme-logo.svg"
- *   emblemSrc="/assets/acme-emblem.svg"
- *   darkSrc="/assets/acme-logo-dark.svg"
- *   alt="Acme Inc.">
+ *   src="/assets/farnholm-logo.svg"
+ *   emblemSrc="/assets/farnholm-emblem.svg"
+ *   darkSrc="/assets/farnholm-logo-dark.svg"
+ *   alt="Farnholm">
  * </lc-logo>
  * ```
  */

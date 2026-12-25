@@ -28,6 +28,8 @@ const PATTERNS: Readonly<Record<string, RegExp>> = {
   N4b: /\b(?:on|as on) Today\b|\(Today\)|\bToday's\b|\bSpec (?:Author|driven|erstellen)\b|\bthe website\b|\b[Aa]gent [Rr]uns?\b/,
   N4c: /Verwaltung › KI|\bfür dich und KI\b|\bhealth (?:lock|sharing|question)\b|\baccount transactions\b/,
   N5: /life-cockpit/i,
+  // A picture from another server: someone else's content, and a request to them from every reader (4.0).
+  N6: /unsplash\.com|picsum\.photos|pravatar\.cc|randomuser\.me|placehold(?:er)?\.(?:co|com|it)\b|wikimedia\.org|\b(?:src|thumbnail|url)['"]?\s*[:=]\s*['"`]https?:\/\/(?!(?:[\w-]+\.)*(?:example\.(?:com|org)|farnholm\.example)\b)[^'"`]+\.(?:png|jpe?g|webp|gif|svg|avif)\b/,
   P1: /\b(?:LK|SI|ST|BA|AS|HV|WP|OP|KG|DS|CF|SS|WL|TD|CC|HS)-\d[0-9A-Za-z]*\b|\bG-[A-Z]*\d+\b|\b[DFKNOPQRSTX]-\d{1,3}[a-z]?\b|\bAC-\d+|\bADR-\d+|\bT\d{3}\b/,
   P2: /\brequests? 0\d{2}|\b(?:review|design|spec|finding|follow-ups?) (?:of )?0\d{2}\b|\b0\d{2}-[a-z]{1,2}\d+\b|\(0\d{2}(?=[ ,;:)])|\b0\d{2} (?:[A-Z]{1,2}-?\d|[CG]\b|§)/i,
   P3: /\bGap IDs?\b|\b[Gg]ap (?:G\b|row|register|list)|\brows? \d|-prove\b|designsprache|kit-gap|website-(?:home|screenshots|brief|one-pager)|\bconcept `|\bboards? t?\d|§ ?\d/,
@@ -124,6 +126,8 @@ describe('Neutral public texts', () => {
     ['N4b', "label: 'Agent Runs'"],
     ['N4c', 'as on the „Verwaltung › KI“ page'],
     ['N5', 'https://life-cockpit.de'],
+    ['N6', "src: 'https://picsum.photos/800/600',"],
+    ['N6', "{ name: 'Ben', src: 'https://cdn.company.com/ben.png' }"],
     ['P1', 'OP-3 at every size'],
     ['P2', 'Since 3.46 (066)'],
     ['P3', 'Gap ID of the row'],

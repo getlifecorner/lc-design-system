@@ -37,6 +37,15 @@ describe('parts on a dark ground of a light page', () => {
     expect(rule(sheet, '.lc-switch-thumb')).toContain('background-color: var(--_thumb, var(--lc-on-dark));');
   });
 
+  it('a switch with a meaning has the signal colour and the ink that reads on it, not the fill for white text', () => {
+    const sheet = css('switch/switch.component.scss');
+    const toned = ['success', 'warning', 'danger', 'info'].map((tone) => `.lc-switch--checked.lc-switch--${tone}`);
+    const body = rule(sheet, toned.join(',\n'));
+    expect(body).toContain('--_track: var(--_tone-mark);');
+    expect(body).toContain('--_thumb: var(--lc-on-tone);');
+    expect(rule(sheet, '.lc-switch--checked .lc-switch-track')).toContain('background-color: var(--_track, var(--_tone-fill));');
+  });
+
   it('hosts that carry the roles of a band or the frame leave the ground to their panel', () => {
     for (const file of ['hero/hero.component.scss', 'summary-band/summary-band.component.scss', 'sidenav/sidenav.component.scss', 'sidenav-placeholder/sidenav-placeholder.component.scss']) {
       const sheet = `\n${css(file)}`;

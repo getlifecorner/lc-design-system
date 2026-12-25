@@ -119,6 +119,8 @@
 
 .input-field {
   flex: 1;
+  // The whole height of the field takes the tap, not only the text line (4.0).
+  align-self: stretch;
   width: 100%;
   font-family: var(--lc-font-sans);
   font-weight: var(--lc-font-weight-normal);

@@ -54,9 +54,9 @@ const OWNS_ARROW_KEYS_SELECTOR = [
  * If only `[slot="start"]` and `[slot="end"]` are provided, the middle
  * automatically becomes a flexible spacer so actions push to the right.
  *
- * Padding, gap and divider styles are driven by `--lc-card-padding-*`
- * and `--lc-gap-*` tokens, so wrapping a `data-density` ancestor
- * automatically rescales the toolbar — no template changes needed.
+ * Padding and gaps are those of the density around it (since 4.0). For one bar with
+ * another density set `data-lc-density="compact"` or `"roomy"` on it, as on any
+ * element.
  *
  * Keyboard: the host carries `role="toolbar"`, and Left/Right (plus Home/End)
  * move focus between the toolbar's focusable controls, as the role promises.
@@ -64,11 +64,6 @@ const OWNS_ARROW_KEYS_SELECTOR = [
  * widgets (tablist, listbox, menu, …) that own them. Tab still reaches every
  * control — the projected content is arbitrary, so the toolbar deliberately
  * does not rewrite child `tabindex`es (roving tabindex).
- *
- * Naming note: `density` here is the toolbar's *local* rhythm override
- * (compact / cosy / comfortable — the same vocabulary as the page-level
- * `data-density` attribute), whereas `lc-page-header` calls its scale `size`.
- * Left as-is for API stability.
  *
  * @example
  * ```html
@@ -94,12 +89,6 @@ const OWNS_ARROW_KEYS_SELECTOR = [
 })
 export class ToolbarComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-
-    /**
-   * Gap and height of the items: `compact`, `cosy` or `comfortable`.
-   * @default 'cosy'
-   */
-  readonly density = input<'compact' | 'cosy' | 'comfortable'>('cosy');
 
     /**
    * Ground of the bar: `transparent`, `surface` or `muted`.
@@ -145,7 +134,6 @@ export class ToolbarComponent {
   protected readonly hostClasses = computed(() =>
     [
       'lc-toolbar',
-      `lc-toolbar--density-${this.density()}`,
       `lc-toolbar--bg-${this.background()}`,
       `lc-toolbar--border-${this.border()}`,
       `lc-toolbar--align-${this.align()}`,

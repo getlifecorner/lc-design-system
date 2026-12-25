@@ -79,7 +79,7 @@ export const MultipleSeries: Story = {
 export const Filled: Story = {
   args: {
     series: [
-      { label: 'Users', data: [100, 150, 130, 180, 220, 200, 260, 300], color: 'var(--lc-mark)' },
+      { label: 'Users', data: [100, 150, 130, 180, 220, 200, 260, 300], color: 'var(--lc-area-1)' },
     ],
     labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'],
     filled: true,
@@ -141,11 +141,11 @@ export const GapsAndForecast: Story = {
   args: {
     series: [
       { label: 'Plan', data: PLAN, color: 'var(--lc-signal-neutral)', dotted: true },
-      { label: 'Actual', data: [38, 41, 43, null, 45, null, 44, 49, 50, 52, null, null], color: 'var(--lc-mark)' },
+      { label: 'Actual', data: [38, 41, 43, null, 45, null, 44, 49, 50, 52, null, null], color: 'var(--lc-area-1)' },
       {
         label: 'Forecast',
         data: [null, null, null, null, null, null, null, null, null, 52, 54, 55],
-        color: 'var(--lc-mark)',
+        color: 'var(--lc-area-1)',
         dashed: true,
       },
     ],
@@ -170,11 +170,11 @@ export const GapsAndForecastDe: Story = {
   args: {
     series: [
       { label: 'Plan', data: PLAN, color: 'var(--lc-signal-neutral)', dotted: true },
-      { label: 'Ist', data: [38, 41, 43, 40, 45, 47, 44, 49, 50, 52, null, null], color: 'var(--lc-mark)' },
+      { label: 'Ist', data: [38, 41, 43, 40, 45, 47, 44, 49, 50, 52, null, null], color: 'var(--lc-area-1)' },
       {
         label: 'Prognose',
         data: [null, null, null, null, null, null, null, null, null, 52, 54, 55],
-        color: 'var(--lc-mark)',
+        color: 'var(--lc-area-1)',
         dashed: true,
       },
     ],

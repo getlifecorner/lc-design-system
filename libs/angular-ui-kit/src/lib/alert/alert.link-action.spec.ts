@@ -9,8 +9,9 @@ import { AlertActionsLayout, AlertComponent, AlertTone } from './alert.component
 /**
  * a text link in the action slot, the one way
  * forward on the life-os contact form's 503 / 429 pages. The slot is the 3.2
- * one; the link gets a 44 × 44 px box, link colour, an underline and the focus
- * ring, and drops below the text in a narrow inline alert. Sizes and contrast
+ * one; the link takes taps on 44 × 44 px, has the link colour, an underline and
+ * the focus ring, and drops below the text in a narrow inline alert. Since 4.0
+ * the height of that area takes no room, so the alert is as tight as its text. Sizes and contrast
  * are measured in the browser (build.md); this pins DOM order, roles and the
  * compiled rules.
  */
@@ -91,13 +92,19 @@ describe('AlertComponent 3.12: a text link in the action slot (G-CF8)', () => {
 
     const LINK = '.lc-alert__action > a:where(:not(.btn))';
 
-    it('gives a plain link a 44 × 44 px box, link colour and an underline; lcButton links are excluded', () => {
+    it('gives a plain link a 44 × 44 px target, link colour and an underline; lcButton links are excluded', () => {
       const rule = ruleFor(LINK);
       expect(rule).toMatch(/display:\s*flex/);
       expect(rule).toMatch(/width:\s*fit-content/);
       expect(rule).toMatch(/max-width:\s*100%/);
       expect(rule).toMatch(/min-width:\s*var\(--lc-touch\)/);
-      expect(rule).toMatch(/min-height:\s*var\(--lc-touch\)/);
+      // Since 4.0 the height comes from a `::before` over the link, not from a
+      // `min-height` that pushed the text above it away.
+      expect(rule).toMatch(/position:\s*relative/);
+      expect(rule).not.toMatch(/min-height/);
+      const target = ruleFor(`${LINK}::before`);
+      expect(target).toMatch(/position:\s*absolute/);
+      expect(target).toMatch(/inset:\s*min\(0px, \(100% - 44px\) \/ 2\)/);
       expect(rule).toMatch(/color:\s*var\(--lc-mark\)/);
       expect(rule).toMatch(/text-decoration-line:\s*underline/);
       expect(rule).toMatch(/text-decoration-thickness:\s*max\(1px, 0\.0625em\)/);

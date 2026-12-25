@@ -202,6 +202,7 @@ export const LinkButton: Story = {
 
 export const InlineLink: Story = {
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -238,6 +239,7 @@ export const InlineWithoutUnderline: Story = {
     },
   } as Meta<ButtonComponent>['argTypes'],
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -698,6 +700,7 @@ export const FullWidth: Story = {
 export const WrappingLabel: Story = {
   name: 'Wrapping Label',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

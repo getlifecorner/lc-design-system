@@ -52,7 +52,7 @@ const meta: Meta<SidenavComponent> = {
       description: 'Which side of the viewport the nav appears on',
     },
     isOpen: { description: 'Whether the sidenav is currently visible' },
-    collapsed: { description: 'Collapse to 56px icon-rail mode' },
+    collapsed: { description: 'Collapse to the 66 px icon rail' },
     activeRoute: {
       description:
         'The current route. Set: the first link whose `route` equals it is the current item (`aria-current="page"` and the current look), whatever the router matches. Empty: the link whose route equals the router URL\'s path, otherwise the longest route the path starts with (`/` only on `/`). Routes are compared as written, so give them as absolute paths (`\'/projects\'`)',
@@ -109,7 +109,7 @@ const meta: Meta<SidenavComponent> = {
       control: 'select',
       options: ['md', 'sm'],
       description:
-        "Height of the rows (since 3.65). `'md'`: 44 px. `'sm'`: 36 px with closer headings on the docked rail, from 1024 px window width with a mouse or trackpad; touch screens, smaller windows and the drawer keep 44 px",
+        "Height of the rows (since 3.65). `'md'`: the density's, 42 px. `'sm'`: 36 px with closer headings on the docked rail. Both from 1024 px window width with a mouse or trackpad; touch screens and smaller windows keep 44 px",
       table: { defaultValue: { summary: 'md' } },
     },
     items: {
@@ -283,7 +283,7 @@ Sidenav component for application navigation sidebar.
 **Key Features:**
 - **Drawer** (overlay) and **docked** (persistent) modes
 - **Responsive mobile mode** — docked automatically switches to drawer below \`mobileBreakpoint\` (default 768px); auto-closes after navigation
-- **Collapsed icon-rail** mode (56px narrow sidebar with icons only and hover tooltips); clicking a collapsible parent auto-expands the sidebar
+- **Collapsed icon-rail** mode (66 px wide, icons only, the names as tooltips); clicking a collapsible parent auto-expands the sidebar
 - **Integrated logo** area (\`showLogo\`) with full logo / emblem toggle and a dedicated collapse chevron in the brand row (docked + expanded). Click the logo or chevron to collapse/expand in sidebar-first layouts. Use \`logoSize\` (\`xs | sm | md | lg | xl\`) to scale the brand block — the area grows automatically to fit the logo.
 - **Hierarchical navigation** with collapsible groups (since 3.47: nested to any depth, 12 px more indent per level; see *Deep Tree*)
 - **Section headlines** for item grouping with optional action buttons (\`item.action\`)
@@ -293,9 +293,9 @@ Sidenav component for application navigation sidebar.
 - **Keyboard navigation** — Escape closes drawer mode
 - Configurable **width** and **position** (left/right)
 - Optional **backdrop overlay**
-- **Theme** input (\`auto\` | \`light\` | \`dark\`) — dark mode uses teal accent for active items
+- **Theme** input (\`auto\` | \`light\` | \`dark\`) for a rail that differs from the page
 - Accessible with ARIA \`navigation\` role; the current item has \`aria-current="page"\` and the selected tint's own ink (\`--lc-on-selected\`, AA)
-- Items at least 44 px high in every density
+- Items 42 px high with a mouse, 36 px inside a group, 44 px on a touch screen and below 1024 px window width
 - \`variant="transparent"\` — the side navigation on the page: no rail, 48 px pill items
 
 **Inputs:**
@@ -358,11 +358,11 @@ interface NavigationItem {
 
 Dark mode adds: \`--lc-sidenav-active-bg\`, \`--lc-sidenav-active-fg\`, \`--lc-sidenav-active-icon\`; the collapsed rail's badge ring is \`--lc-sidenav-badge-ring\` (default: the rail's background).
 
-Set them on \`lc-sidenav\` or any ancestor (since 3.15; until 3.14 only on the element): a value on the element wins over an ancestor's, and both win over \`theme="light"\` / \`"dark"\` (since 3.14), so a themed rail can be recoloured. A rule on a shared ancestor recolours \`lc-sidenav-placeholder\` the same way. Theme-stable hooks, read where used (set them on any ancestor): \`--lc-sidenav-active-indicator\` (the current item's 2 px bar, default \`var(--lc-mark)\`; on a \`theme="light"\` rail \`#208497\` on any page, the colour of its focus rings: 4.37:1 on the rail, 4.06:1 on the current item), \`--lc-sidenav-brand-tile-bg\` (default \`var(--lc-fill)\`) and \`--lc-sidenav-brand-tile-fg\` (default \`var(--lc-on-fill)\`). 3.47, read where used too: \`--lc-sidenav-focus-ring\` (every focus ring of the rail; default the theme accent, then \`--lc-mark\`), \`--lc-sidenav-muted-fg\` (\`muted\` items at rest; default \`--lc-sidenav-section-fg\`), \`--lc-sidenav-icon-size\` (item icons, images and spinners; default \`20px\`, the rail box 2 px more), \`--lc-sidenav-backdrop\` (the drawer's backdrop; default \`rgba(0, 0, 0, 0.5)\`), \`--lc-sidenav-brand-height\` (the brand block; default by \`logoSize\`: 56, 56, 64, 80, 112 px) and \`--lc-sidenav-brand-logo-filter\` (on \`brandLogoSrc\`; default \`none\`).
+Set them on \`lc-sidenav\` or any ancestor (since 3.15; until 3.14 only on the element): a value on the element wins over an ancestor's, and both win over \`theme="light"\` / \`"dark"\` (since 3.14), so a themed rail can be recoloured. A rule on a shared ancestor recolours \`lc-sidenav-placeholder\` the same way. Theme-stable hooks, read where used (set them on any ancestor): \`--lc-sidenav-active-indicator\` (a 2 px bar at the current item's start; since 4.0 \`transparent\` by default, because the tint marks the item), \`--lc-sidenav-brand-tile-bg\` (default \`var(--lc-fill)\`) and \`--lc-sidenav-brand-tile-fg\` (default \`var(--lc-on-fill)\`). 3.47, read where used too: \`--lc-sidenav-focus-ring\` (every focus ring of the rail; default the theme accent, then \`--lc-mark\`), \`--lc-sidenav-muted-fg\` (\`muted\` items at rest; default \`--lc-sidenav-section-fg\`), \`--lc-sidenav-icon-size\` (item icons, images and spinners; default \`20px\`, the rail box 2 px more), \`--lc-sidenav-backdrop\` (the drawer's backdrop; default \`rgba(0, 0, 0, 0.5)\`), \`--lc-sidenav-brand-height\` (the brand block; default by \`logoSize\`: 56, 56, 64, 80, 112 px) and \`--lc-sidenav-brand-logo-filter\` (on \`brandLogoSrc\`; default \`none\`).
 
-**Icon-column geometry:** \`--lc-sidenav-rail-width\` (56px), \`--lc-sidenav-nav-padding-x\` (8px),
-\`--lc-sidenav-item-padding-x\` (10px). Expanded and collapsed share the gutters, so the icon
-column sits at 28px in both states and the icons do not shift when toggling — which is what an
+**Icon-column geometry:** \`--lc-sidenav-rail-width\` (66px), \`--lc-sidenav-nav-padding-x\` (10px),
+\`--lc-sidenav-item-padding-x\` (13px). Expanded and collapsed share the gutters, so the icon
+column sits at 33px in both states and the icons do not shift when toggling — which is what an
 \`lc-header\` hamburger aligns to. When overriding, keep
 \`nav-padding-x + item-padding-x + icon-size / 2 == rail-width / 2\` and set the header's
 \`--lc-header-hamburger-slot\` to the same rail width.
@@ -466,7 +466,7 @@ export const FullApplication: Story = {
 export const CollapsedIconRail: Story = {
   name: 'Collapsed Icon Rail',
   parameters: {
-    docs: { description: { story: 'Collapsed mode shows only icons in a narrow 56px rail. Hover over an icon to see the label tooltip.' } },
+    docs: { description: { story: 'Collapsed mode shows only icons in a 66 px rail. Hover over an icon to see the label tooltip.' } },
   },
   args: {
     isOpen: true,
@@ -697,7 +697,7 @@ export const CollapsedRailBadges: Story = {
     docs: {
       description: {
         story:
-          'Badge rendering on the 56px icon rail, across variants and value widths. ' +
+          'Badge rendering on the 66 px icon rail, across variants and value widths. ' +
           'The badge sits on the item\'s top-right corner as a compact count bubble ' +
           'and keeps an opaque backdrop plus a ring in the rail color, so it stays ' +
           'readable where a wider value ("99+") reaches over the icon. Shown on both ' +
@@ -1065,6 +1065,7 @@ export const SidebarFirstProminentBrand: Story = {
 
 /** The side navigation on the page: no rail, 48 px pills, the current one on the selected tint. */
 export const TransparentOnThePage: Story = {
+  parameters: { lang: 'de' },
   name: 'Transparent (on the page)',
   args: {
     isOpen: true,
@@ -1120,6 +1121,7 @@ export const RouterMatched: Story = {
     ],
   },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -1374,7 +1376,7 @@ export const ActionItems: Story = {
   }),
 };
 
-/** Since 3.44: the row states on the 56 px rail. */
+/** Since 3.44: the row states on the 66 px rail. */
 export const CollapsedRailStates: Story = {
   name: 'Collapsed Rail States',
   parameters: {
@@ -1980,7 +1982,7 @@ export const CollapsedRailWithTopSlot: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: the collapsed rail keeps content of its own. `[sidenav-rail-top]` (here the area picker as a 44 px icon button) shows only on the docked, collapsed rail, centred between the brand and the items (x 5.5 … 49.5 on the 56 px rail, the brand\'s column); expanded and in the drawer the full `[sidenav-top]` picker shows instead. `railItems` is what the rail draws instead of `items`: „Übersicht“, one icon per area group and „System“, in the rail\'s look (tooltip, badge dot, current bar); „Stammdaten“ is current by `current: true` (an action entry is never current by a route, as in `items`; a link entry would be by `route` / `matchRoutes`). „Stammdaten“ and „Prüfungen“ are `kind: \'action\'` with `hasPopup: \'menu\'` (`aria-haspopup`, `aria-expanded` from `expandedActionId`): a press emits `railItemClick` with the element, and the page opens an `lc-menu` at a point 8 px beside the rail\'s edge, level with the item (`x` = the rail\'s right + 8, not the item\'s; nested sections, a current, a busy item, a warning badge) with `returnFocusTo` = the rail item, so Escape, Tab or a choice give the focus back. Expand the rail with the button at the bottom. At 360 px the open drawer shows `items`.',
+          'Since 3.50: the collapsed rail keeps content of its own. `[sidenav-rail-top]` (here the area picker as a 44 px icon button) shows only on the docked, collapsed rail, centred between the brand and the items (x 11 … 55 on the 66 px rail, the brand\'s column); expanded and in the drawer the full `[sidenav-top]` picker shows instead. `railItems` is what the rail draws instead of `items`: „Übersicht“, one icon per area group and „System“, in the rail\'s look (tooltip, badge dot, current bar); „Stammdaten“ is current by `current: true` (an action entry is never current by a route, as in `items`; a link entry would be by `route` / `matchRoutes`). „Stammdaten“ and „Prüfungen“ are `kind: \'action\'` with `hasPopup: \'menu\'` (`aria-haspopup`, `aria-expanded` from `expandedActionId`): a press emits `railItemClick` with the element, and the page opens an `lc-menu` at a point 8 px beside the rail\'s edge, level with the item (`x` = the rail\'s right + 8, not the item\'s; nested sections, a current, a busy item, a warning badge) with `returnFocusTo` = the rail item, so Escape, Tab or a choice give the focus back. Expand the rail with the button at the bottom. At 360 px the open drawer shows `items`.',
       },
     },
   },
@@ -2140,7 +2142,7 @@ const GROUP_RAIL_EN: NavigationItem[] = [
         <p role="status" style="margin: 0 0 12px; color: var(--lc-ink-2);">Last event: {{ last() }}</p>
         <div style="display: flex; height: 560px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
           <lc-sidenav [isOpen]="true" mode="docked" position="right" width="280px" [(collapsed)]="collapsed" [items]="itemsEn" [railItems]="railEn" [railGroupMenu]="true"
-                      activeRoute="/stamm/projektarten" ariaLabel="Areas" brandName="Farnholm" brandSubtitle="Einstellungen" brandLetter="F" [showCollapseToggle]="true"
+                      activeRoute="/stamm/projektarten" ariaLabel="Areas" brandName="Farnholm" brandSubtitle="Settings" brandLetter="F" [showCollapseToggle]="true"
                       collapseAriaLabel="Collapse navigation to the right" busyLabel="Loading" childrenLoadingLabel="Loading …" (itemClicked)="last.set($event.label)" />
           <div style="flex: 1; padding: 24px; color: var(--lc-ink-2);">Project types</div>
         </div>
@@ -2488,7 +2490,7 @@ export const ItemSizeSm: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65: `itemSize="sm"` beside the default. The rows, the foldable heading and the collapse button are 36 px high instead of 44, headings stand 12 px below the row above, and the empty content slot takes no space. This holds on the docked rail from 1024 px window width with a mouse or trackpad (`(pointer: fine)`); on touch screens, in smaller windows and in the drawer everything keeps 44 px. Every row kind and state is drawn as before: badge, hint, action button (28 px), action item, busy, disabled, muted, image. The collapsed rail and `theme="light"` follow; `variant="transparent"` takes the height and keeps its own spacing. At 200 % text the rows grow.',
+          'Since 3.65: `itemSize="sm"` beside the default. The rows, the foldable heading and the collapse button are 36 px high (42 px by default), headings stand 12 px below the row above, and the empty content slot takes no space. This holds on the docked rail from 1024 px window width with a mouse or trackpad (`(pointer: fine)`); on touch screens, in smaller windows and in the drawer everything keeps 44 px. Every row kind and state is drawn as before: badge, hint, action button (28 px), action item, busy, disabled, muted, image. The collapsed rail and `theme="light"` follow; `variant="transparent"` takes the height and keeps its own spacing. At 200 % text the rows grow.',
       },
     },
   },

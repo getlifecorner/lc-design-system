@@ -84,7 +84,7 @@ export const Default: Story = {
       <lc-button variant="primary" (click)="isOpen = true">Open Confirm</lc-button>
       <lc-confirm-dialog
         [open]="isOpen"
-        [tone]="variant"
+        [tone]="tone"
         [title]="title"
         [message]="message"
         (confirmed)="isOpen = false"
@@ -176,7 +176,7 @@ export const RealUse: Story = {
       <lc-button variant="primary" (click)="isOpen = true; busy = false">Open Confirm</lc-button>
       <lc-confirm-dialog
         [open]="isOpen"
-        [tone]="variant"
+        [tone]="tone"
         [title]="title"
         [message]="message"
         [closeAriaLabel]="closeAriaLabel"

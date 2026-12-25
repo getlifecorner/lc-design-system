@@ -183,25 +183,15 @@ export const SettingsPanel: Story = {
         <div style="display: flex; flex-direction: column; gap: 4px;">
           <lc-accordion title="Notifications" variant="flat" [expanded]="true">
             <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 0;">
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" checked /> Email notifications
-              </label>
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" checked /> Push notifications
-              </label>
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" /> Weekly digest
-              </label>
+              <lc-checkbox label="Email notifications" [checked]="true" />
+              <lc-checkbox label="Push notifications" [checked]="true" />
+              <lc-checkbox label="Weekly digest" />
             </div>
           </lc-accordion>
           <lc-accordion title="Privacy" variant="flat">
             <div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 0;">
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" checked /> Show profile publicly
-              </label>
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                <input type="checkbox" /> Allow search engines to index
-              </label>
+              <lc-checkbox label="Show profile publicly" [checked]="true" />
+              <lc-checkbox label="Allow search engines to index" />
             </div>
           </lc-accordion>
           <lc-accordion title="Danger Zone" variant="flat">

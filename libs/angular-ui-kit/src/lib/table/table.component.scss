@@ -1493,7 +1493,8 @@
       }
     }
 
-    tbody .lc-table__cell--phone-meta ~ .lc-table__cell--phone-meta::before {
+    // The dot ends the part before it, so a second line never starts with one.
+    tbody .lc-table__cell--phone-meta:has(~ .lc-table__cell--phone-meta)::after {
       content: '·';
       content: '·' / '';
       margin-inline: 0.3125rem;

@@ -133,11 +133,11 @@ export const Large: Story = {
         <div slot="body">
           <div style="display: flex; flex-direction: column; gap: 16px;">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-              <lc-input label="First Name" placeholder="John"></lc-input>
-              <lc-input label="Last Name" placeholder="Doe"></lc-input>
+              <lc-input label="First Name" value="Clara"></lc-input>
+              <lc-input label="Last Name" value="Bennett"></lc-input>
             </div>
-            <lc-input label="Email" type="email" placeholder="john@example.com" iconBefore="envelope"></lc-input>
-            <lc-input label="Job Title" placeholder="Software Engineer"></lc-input>
+            <lc-input label="Email" type="email" value="clara.bennett@example.com" iconBefore="envelope"></lc-input>
+            <lc-input label="Job Title" value="Gardener"></lc-input>
           </div>
         </div>
         <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
@@ -349,6 +349,7 @@ const TOOL_CHAT_DE: ChatMessage[] = [
 export const SheetWithChatDe: Story = {
   name: 'Sheet With Chat DE',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

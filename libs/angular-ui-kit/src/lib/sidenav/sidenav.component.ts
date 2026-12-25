@@ -128,7 +128,7 @@ function waitingItem(items: readonly NavigationItem[]): NavigationItem | null {
 /** Since 3.51: the rail group menu's default `maxWidth` (`--lc-sidenav-rail-menu-max-width`). */
 const RAIL_MENU_MAX_WIDTH = '20rem';
 /** Since 3.51: the rail width when it can't be read (the server; `--lc-sidenav-rail-width`). */
-const RAIL_WIDTH = 56;
+const RAIL_WIDTH = 66;
 
 /** A label split into marked and plain parts (since 3.47, `highlight`). */
 interface LabelPart {
@@ -142,7 +142,7 @@ interface LabelPart {
  * Features:
  * - Drawer (overlay) and docked (persistent) modes
  * - Responsive mobile mode — docked automatically switches to drawer below a configurable breakpoint
- * - Collapsed icon-rail mode (narrow 56px sidebar with icons only and hover tooltips)
+ * - Collapsed icon-rail mode (narrow 66px sidebar with icons only and hover tooltips)
  * - Integrated logo area with collapse-toggle (sidebar-first layouts)
  * - Text brand (`brandName`, `brandIcon`): an icon tile and the product name,
  *   one link to home (`brandHref`, else `routerLink="/"`), as high as the
@@ -167,15 +167,16 @@ interface LabelPart {
  *   `-badge-ring`) can be set on `lc-sidenav` or any ancestor (since 3.15); a
  *   value on the element wins over an ancestor's, and both win over `theme`
  *   (since 3.14). Set the same ones for `lc-sidenav-placeholder`, e.g. on a
- *   shared ancestor; `--lc-sidenav-active-indicator` (the current item's 2 px
- *   bar, default `--lc-mark`; on a `theme="light"` rail #208497 on
- *   any page, like its focus rings), `--lc-sidenav-brand-tile-bg` (default
+ *   shared ancestor; `--lc-sidenav-active-indicator` (a 2 px bar at the
+ *   current item's start; since 4.0 none by default, the tint marks the
+ *   item), `--lc-sidenav-brand-tile-bg` (default
  *   `--lc-fill`) and `--lc-sidenav-brand-tile-fg` (default
  *   `--lc-on-fill`) can be set on any ancestor
  * - `variant="transparent"`: no rail background or border, items as 48 px
  *   pills with 16 px labels, the current one on `--lc-selected`
- * - Items are at least 44 px high in every density (36 px with
- *   `itemSize="sm"` and a mouse, see below); the current item's ink is
+ * - Items are 42 px high with a mouse (46 px with the roomy density, 36 px in
+ *   a group and with `itemSize="sm"`, see below), 44 px on a touch screen and
+ *   below 1024 px window width; the current item's ink is
  *   `--lc-on-selected` (AA on the selected tint)
  * - Accessible: the inner `<nav>` is the navigation landmark; in drawer mode
  *   the panel is a modal dialog (`role="dialog"`, focus moved to the close
@@ -725,9 +726,9 @@ export class SidenavComponent implements OnDestroy {
   readonly variant = input<SidenavVariant>('default');
 
   /**
-   * Height of the rows (since 3.65). `'md'`: 44 px. `'sm'`: 36 px with closer
-   * headings on the docked rail, from 1024 px window width with a mouse or
-   * trackpad; touch screens, smaller windows and the drawer keep 44 px.
+   * Height of the rows (since 3.65). `'md'`: the density's, 42 px. `'sm'`: 36 px
+   * with closer headings on the docked rail. Both from 1024 px window width with
+   * a mouse or trackpad; touch screens and smaller windows keep 44 px.
    * @default 'md'
    */
   readonly itemSize = input<SidenavItemSize>('md');
@@ -1110,7 +1111,7 @@ export class SidenavComponent implements OnDestroy {
     });
 
     // Since 3.51: the rail width for the `lcSidenavRail` context, read once the
-    // template's rail has rendered (56 on the server).
+    // template's rail has rendered (66 on the server).
     afterRenderEffect(() => {
       if (!this.railTemplateOn()) return;
       untracked(() => {
@@ -1359,7 +1360,7 @@ export class SidenavComponent implements OnDestroy {
    * Computed inline styles for the sidenav
    */
   sidenavStyles = computed(() => ({
-    width: this.isMobile() ? this.width() : (this.collapsed() ? '56px' : this.width()),
+    width: this.isMobile() ? this.width() : (this.collapsed() ? '66px' : this.width()),
   }));
 
   /**
@@ -1642,7 +1643,7 @@ export class SidenavComponent implements OnDestroy {
     return getComputedStyle(this.host.nativeElement).getPropertyValue('--lc-sidenav-rail-menu-max-width').trim() || RAIL_MENU_MAX_WIDTH;
   }
 
-  /** Since 3.51: `--lc-sidenav-rail-width` in px (56 when it is not a px length). */
+  /** Since 3.51: `--lc-sidenav-rail-width` in px (66 when it is not a px length). */
   private readRailWidth(): number {
     if (typeof getComputedStyle !== 'function') return RAIL_WIDTH;
     const value = getComputedStyle(this.host.nativeElement).getPropertyValue('--lc-sidenav-rail-width').trim();

@@ -129,7 +129,7 @@ describe('DocumentViewerComponent', () => {
     host.src.set('/src/app.ts');
     fixture.detectChanges();
     const badge = fixture.nativeElement.querySelector('.doc-viewer__badge');
-    expect(badge.textContent.trim()).toBe('TYPESCRIPT');
+    expect(badge.textContent.trim()).toBe('TypeScript');
   });
 
   it('should use explicit type over auto-detection', () => {

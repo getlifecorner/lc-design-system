@@ -166,7 +166,7 @@ export interface ChatFileAttachEvent {
  *   hooks (set on `lc-chat` or higher; each default is the look before):
  *   `--lc-chat-content-h1-size` (1.25rem), `-h2-size` (1.125rem), `-h3-size`
  *   (1rem), `-h4-size` (0.9375rem, also h5, h6), `-heading-margin` (8px 0 4px),
- *   `-block-gap` (6px, below paragraphs, lists, tables), `-list-indent`
+ *   `-block-gap` (0.5rem, below paragraphs, lists, tables), `-list-indent`
  *   (1.25em), `-table-font-size` (`var(--lc-font-size-sm)`), `-table-cell-padding`
  *   (0.5rem 0.75rem).
  * - Since 3.62: the spacing hooks are read on `lc-chat` or any ancestor

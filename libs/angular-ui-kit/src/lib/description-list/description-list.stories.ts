@@ -198,6 +198,7 @@ export const DividerSeparator: Story = {
 
 /** Since 3.3: a long address wraps at a phone width; times carry `datetime`. */
 export const LongValuesAndTimes: Story = {
+  parameters: { lang: 'de' },
   name: 'Long values and times (since 3.3)',
   args: {
     items: [
@@ -280,6 +281,7 @@ export const ShortValuesAtPhoneWidth: Story = {
     size: 'md',
   },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

@@ -34,8 +34,9 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  // px, like the icon in it: at 200 % text neither grows.
+  width: 36px;
+  height: 36px;
   border-radius: var(--lc-radius-control);
   background-color: var(--_tone-mark);
   color: var(--lc-on-tone);

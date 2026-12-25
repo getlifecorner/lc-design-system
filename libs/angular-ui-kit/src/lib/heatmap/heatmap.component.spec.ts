@@ -119,7 +119,7 @@ describe('HeatmapComponent', () => {
       expect(svg().outerHTML).toBe(before);
     });
 
-    it('fills the measured width by default: the cells share it, from 12 to 48 px', () => {
+    it('fills the measured width by default: the cells share it, at least 12 px each', () => {
       fixture.componentRef.setInput('cellSize', undefined);
       fixture.detectChanges();
       measure(560);
@@ -127,6 +127,23 @@ describe('HeatmapComponent', () => {
       // (560 - 60) / 14 = 35 px per column: 33 px cells and a 2 px gap
       expect(Number(first.getAttribute('width'))).toBe(33);
       expect(svg().getAttribute('viewBox')?.split(' ')[2]).toBe(String(60 + 14 * 35));
+    });
+
+    it('draws nothing larger in a wide container: the cells get wider, up to 40 px high, the text stays (4.0)', () => {
+      fixture.componentRef.setInput('cellSize', undefined);
+      fixture.componentRef.setInput('data', [[1, 2, 3], [4, 5, 6]]);
+      fixture.detectChanges();
+      measure(1000);
+      const first = svg().querySelector('rect') as SVGRectElement;
+      expect([first.getAttribute('width'), first.getAttribute('height')]).toEqual(['311', '40']);
+      // One unit of the drawing is one px, but for the rest of the division.
+      expect(1000 / Number(svg().getAttribute('viewBox')?.split(' ')[2])).toBeCloseTo(1, 2);
+      expect(svg().style.maxInlineSize).toBe('');
+    });
+
+    it('with a cellSize the grid is no wider than its cells', () => {
+      measure(1000);
+      expect(svg().style.maxInlineSize).toBe(`${60 + 14 * 30}px`);
     });
 
     it('grows text and label room together, so the text stays at 90 %', () => {

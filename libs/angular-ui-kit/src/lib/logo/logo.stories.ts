@@ -253,8 +253,9 @@ export const CustomBrand: Story = {
   args: {
     variant: 'full',
     size: 'md',
-    src: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg',
-    alt: 'Acme Inc.',
+    src: '/sample/logo.svg',
+    darkSrc: '/sample/logo-dark.svg',
+    alt: 'Farnholm',
   },
   parameters: {
     docs: {
@@ -262,11 +263,11 @@ export const CustomBrand: Story = {
         story: `
 \`\`\`html
 <lc-logo
-  src="/assets/acme-logo.svg"
-  emblemSrc="/assets/acme-emblem.svg"
-  darkSrc="/assets/acme-logo-dark.svg"
-  darkEmblemSrc="/assets/acme-emblem-dark.svg"
-  alt="Acme Inc.">
+  src="/assets/farnholm-logo.svg"
+  emblemSrc="/assets/farnholm-emblem.svg"
+  darkSrc="/assets/farnholm-logo-dark.svg"
+  darkEmblemSrc="/assets/farnholm-emblem-dark.svg"
+  alt="Farnholm">
 </lc-logo>
 \`\`\`
 
@@ -293,7 +294,7 @@ export const CustomLockupWithSize: Story = {
     darkSrc: '/assets/lifecorner-logo-on-dark.svg',
     srcWidth: 485,
     srcHeight: 100,
-    alt: 'Acme Inc.',
+    alt: 'Farnholm',
   },
   parameters: {
     docs: {
@@ -303,11 +304,11 @@ The kit's own lockup files stand in for a brand file here, so the story works of
 
 \`\`\`html
 <lc-logo
-  src="/assets/acme-logo.svg"
-  darkSrc="/assets/acme-logo-dark.svg"
+  src="/assets/farnholm-logo.svg"
+  darkSrc="/assets/farnholm-logo-dark.svg"
   [srcWidth]="485"
   [srcHeight]="100"
-  alt="Acme Inc.">
+  alt="Farnholm">
 </lc-logo>
 \`\`\`
 `,
@@ -329,7 +330,7 @@ export const CustomEmblemWithSize: Story = {
     darkEmblemSrc: '/assets/lifecorner-emblem-on-dark.svg',
     emblemSrcWidth: 100,
     emblemSrcHeight: 100,
-    alt: 'Acme Inc.',
+    alt: 'Farnholm',
   },
   parameters: {
     docs: {
@@ -341,11 +342,11 @@ The kit's own emblem files stand in for a brand file here, so the story works of
 <lc-logo
   variant="emblem"
   size="lg"
-  emblemSrc="/assets/acme-emblem.svg"
-  darkEmblemSrc="/assets/acme-emblem-dark.svg"
+  emblemSrc="/assets/farnholm-emblem.svg"
+  darkEmblemSrc="/assets/farnholm-emblem-dark.svg"
   [emblemSrcWidth]="100"
   [emblemSrcHeight]="100"
-  alt="Acme Inc.">
+  alt="Farnholm">
 </lc-logo>
 \`\`\`
 `,

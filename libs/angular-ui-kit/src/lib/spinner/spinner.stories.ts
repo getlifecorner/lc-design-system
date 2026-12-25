@@ -48,7 +48,7 @@ export const Sizes: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: flex; align-items: center; gap: 32px;">
+      <div style="display: flex; align-items: flex-end; gap: 32px;">
         <div style="text-align: center;">
           <lc-spinner size="sm"></lc-spinner>
           <p style="margin: 8px 0 0; font-size: 12px; color: var(--lc-ink-2);">Small</p>

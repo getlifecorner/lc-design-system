@@ -57,7 +57,7 @@ Stack component for flexbox-based layout composition.
 export default meta;
 type Story = StoryObj<StackComponent>;
 
-const childStyle = 'padding: 12px 16px; background: var(--lc-sunken); color: var(--lc-ink); border-radius: 6px; font-size: 13px;';
+const childStyle = 'padding: 12px 16px; background: var(--lc-surface); border: 1px solid var(--lc-hairline); color: var(--lc-ink); border-radius: var(--lc-radius-control); font-size: 13px;';
 
 export const Vertical: Story = {
   name: 'Vertical (Default)',

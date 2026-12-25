@@ -103,7 +103,7 @@ export const WithInitials: Story = {
 
 export const WithImage: Story = {
   name: 'Image',
-  args: { src: 'https://i.pravatar.cc/150?u=a042581f4e29026704d', alt: 'Clara Bennett', name: 'Clara Bennett', size: 'md' },
+  args: { src: '/sample/portrait.svg', alt: 'Clara Bennett', name: 'Clara Bennett', size: 'md' },
 };
 
 export const OnlineStatus: Story = {

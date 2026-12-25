@@ -91,7 +91,7 @@ export class SidenavPlaceholderComponent {
   readonly activeRoute = input('');
 
   /**
-   * The 56 px icon rail. One-way here (a `model` on `lc-sidenav`).
+   * The 66 px icon rail. One-way here (a `model` on `lc-sidenav`).
    * @default false
    */
   readonly collapsed = input(false);
@@ -170,7 +170,7 @@ export class SidenavPlaceholderComponent {
   });
 
   /** The rail's width, as `lc-sidenav` sets it. @internal */
-  protected readonly railWidth = computed(() => (this.collapsed() ? '56px' : this.width()));
+  protected readonly railWidth = computed(() => (this.collapsed() ? '66px' : this.width()));
 
   constructor() {
     this.router?.events

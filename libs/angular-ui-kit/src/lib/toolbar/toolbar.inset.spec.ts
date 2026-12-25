@@ -24,12 +24,12 @@ describe('ToolbarComponent inset (3.61)', () => {
 
   it('defaults to true, documented with @default, and adds no class (as 3.60.1)', () => {
     expect(fixture.componentInstance.inset()).toBe(true);
-    expect(classes()).toBe('lc-toolbar lc-toolbar--align-center lc-toolbar--bg-transparent lc-toolbar--border-none lc-toolbar--density-cosy lc-toolbar--wrap');
+    expect(classes()).toBe('lc-toolbar lc-toolbar--align-center lc-toolbar--bg-transparent lc-toolbar--border-none lc-toolbar--wrap');
     expect(readFileSync(resolve(__dirname, 'toolbar.component.ts'), 'utf-8')).toMatch(/@default true\s*\*\/\s*readonly inset = input<boolean>\(true\);/);
   });
 
-  it.each(['compact', 'cosy', 'comfortable'])('false at %s: lc-toolbar--flush', (density) => {
-    set({ inset: false, density });
+  it('false: lc-toolbar--flush', () => {
+    set({ inset: false });
     expect(classes().split(' ')).toContain('lc-toolbar--flush');
   });
 
@@ -44,7 +44,7 @@ describe('ToolbarComponent inset (3.61)', () => {
     expect(classes().split(' ').includes('lc-toolbar--flush')).toBe(flush);
   });
 
-  it('CSS: the flush class sets padding-inline 0 only, after every density rule, and outweighs the base', () => {
+  it('CSS: the flush class sets padding-inline 0 only, after the base, and outweighs it', () => {
     const css = compile(resolve(__dirname, 'toolbar.component.scss'), { loadPaths: [resolve(__dirname, '../../styles')] }).css;
     const at = css.indexOf('.lc-toolbar.lc-toolbar--flush');
     expect(css.slice(at)).toMatch(/^\.lc-toolbar\.lc-toolbar--flush \{\s*padding-inline: 0;\s*\}\s*$/);

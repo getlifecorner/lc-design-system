@@ -26,11 +26,11 @@
   left: 50%;
   transform: translate(-50%, -50%);
   box-sizing: border-box;
-  // DS2.0: gradient panel with a teal-tinted border and deep elevation
+  // The sheet of lc-drawer: its surface, hairline, corner and shadow.
   background-color: var(--lc-surface);
 
-  border: 1px solid var(--lc-field-line);
-  border-radius: var(--lc-radius-card);
+  border: 1px solid var(--lc-hairline);
+  border-radius: var(--lc-radius-sheet);
   box-shadow: var(--lc-shadow-float);
   color: var(--lc-ink);
   z-index: 1000;
@@ -139,7 +139,7 @@
   max-height: 90vh;
   max-height: 90dvh;
   border-width: 1px 0 0;
-  border-radius: var(--lc-radius-card) var(--lc-radius-card) 0 0;
+  border-radius: var(--lc-radius-sheet) var(--lc-radius-sheet) 0 0;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   animation: modalSheetIn 0.2s ease-out;
 }

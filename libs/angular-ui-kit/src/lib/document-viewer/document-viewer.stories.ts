@@ -185,9 +185,9 @@ export const TextPreview: Story = {
 
 export const ImagePreview: Story = {
   args: {
-    src: 'https://picsum.photos/800/600',
+    src: '/sample/sketch-raised-beds.svg',
     type: 'image',
-    filename: 'sample-image.jpg',
+    filename: 'raised-beds.svg',
     height: '500px',
   },
 };
@@ -244,6 +244,7 @@ export const KeyboardFocus: Story = {
 export const ContentRegionDe: Story = {
   name: 'Content Region DE',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

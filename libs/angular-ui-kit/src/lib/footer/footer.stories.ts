@@ -82,35 +82,35 @@ type Story = StoryObj<FooterComponent>;
 
 const sampleSections = [
   {
-    title: 'Produkt',
+    title: 'Product',
     links: [
       { label: 'Features', href: '/features' },
-      { label: 'Preise', href: '/pricing' },
+      { label: 'Pricing', href: '/pricing' },
       { label: 'Changelog', href: '/changelog' },
     ],
   },
   {
-    title: 'Unternehmen',
+    title: 'Company',
     links: [
-      { label: 'Über uns', href: '/about' },
-      { label: 'Karriere', href: '/careers' },
+      { label: 'About us', href: '/about' },
+      { label: 'Careers', href: '/careers' },
       { label: 'Blog', href: '/blog' },
     ],
   },
   {
-    title: 'Ressourcen',
+    title: 'Resources',
     links: [
-      { label: 'Dokumentation', href: '/docs' },
-      { label: 'API Referenz', href: '/api', external: true },
+      { label: 'Documentation', href: '/docs' },
+      { label: 'API reference', href: '/api', external: true },
       { label: 'GitHub', href: 'https://github.com', external: true },
     ],
   },
   {
-    title: 'Rechtliches',
+    title: 'Legal',
     links: [
-      { label: 'Datenschutz', href: '/privacy' },
-      { label: 'Impressum', href: '/imprint' },
-      { label: 'AGB', href: '/terms' },
+      { label: 'Privacy', href: '/privacy' },
+      { label: 'Imprint', href: '/imprint' },
+      { label: 'Terms', href: '/terms' },
     ],
   },
 ];
@@ -125,7 +125,7 @@ export const Default: Story = {
     props: {
       ...args,
       sections: sampleSections,
-      copyright: '© 2026 Farnholm. Alle Rechte vorbehalten.',
+      copyright: '© 2026 Farnholm. All rights reserved.',
     },
     template: `<lc-footer [sections]="sections" [copyright]="copyright" [showBorder]="showBorder" [compact]="compact" [variant]="variant" />`,
   }),
@@ -139,7 +139,7 @@ export const Compact: Story = {
   render: (args) => ({
     props: {
       ...args,
-      copyright: '© 2026 Farnholm. Alle Rechte vorbehalten.',
+      copyright: '© 2026 Farnholm. All rights reserved.',
     },
     template: `<lc-footer [copyright]="copyright" [compact]="compact" [variant]="variant" />`,
   }),
@@ -182,7 +182,7 @@ export const Primary: Story = {
     props: {
       ...args,
       sections: sampleSections,
-      copyright: '© 2026 Farnholm. Alle Rechte vorbehalten.',
+      copyright: '© 2026 Farnholm. All rights reserved.',
     },
     template: `<lc-footer [sections]="sections" [copyright]="copyright" [variant]="variant" />`,
   }),
@@ -196,7 +196,7 @@ export const Dark: Story = {
     props: {
       ...args,
       sections: sampleSections,
-      copyright: '© 2026 Farnholm. Alle Rechte vorbehalten.',
+      copyright: '© 2026 Farnholm. All rights reserved.',
     },
     template: `<lc-footer [sections]="sections" [copyright]="copyright" [variant]="variant" />`,
   }),
@@ -219,6 +219,7 @@ export const Neutral: Story = {
 export const PublicSite: Story = {
   name: 'Public Site (heading level, current page, rel)',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

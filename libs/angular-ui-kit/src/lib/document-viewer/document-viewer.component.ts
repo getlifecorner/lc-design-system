@@ -77,6 +77,11 @@ const EXTENSION_LANGUAGE_MAP: Record<string, CodeBlockLanguage> = {
   bash: 'bash',
 };
 
+/** The languages as their names are written. */
+const LANGUAGE_NAMES: Readonly<Record<CodeBlockLanguage, string>> = {
+  typescript: 'TypeScript', javascript: 'JavaScript', html: 'HTML', css: 'CSS', scss: 'SCSS', json: 'JSON', bash: 'Bash', python: 'Python', java: 'Java', text: 'Text',
+};
+
 const TYPE_ICONS: Record<string, string> = {
   pdf: 'document-text',
   markdown: 'document-text',
@@ -308,6 +313,18 @@ export class DocumentViewerComponent implements OnDestroy {
   readonly loadErrorLabel = input('Failed to load document:');
 
   /**
+   * Shown when there is neither a `src` nor `content` (since 4.0).
+   * @default 'No source or content provided'
+   */
+  readonly noSourceLabel = input('No source or content provided');
+
+  /**
+   * Shown when an image can't be loaded (since 4.0).
+   * @default 'Failed to load image'
+   */
+  readonly imageErrorLabel = input('Failed to load image');
+
+  /**
    * Error shown when `src` is not an allowed URL (e.g. `javascript:`).
    * @default 'This document URL cannot be displayed'
    */
@@ -362,7 +379,7 @@ export class DocumentViewerComponent implements OnDestroy {
       case 'markdown': return this.markdownTypeLabel();
       case 'image': return this.imageTypeLabel();
       case 'text': return this.textTypeLabel();
-      case 'code': return this.resolvedLanguage().toUpperCase();
+      case 'code': return LANGUAGE_NAMES[this.resolvedLanguage()];
       default: return this.fileTypeLabel();
     }
   });
@@ -451,7 +468,7 @@ export class DocumentViewerComponent implements OnDestroy {
 
     if (!src) {
       this.loading.set(false);
-      this.error.set('No source or content provided');
+      this.error.set(this.noSourceLabel());
       return;
     }
 
@@ -542,7 +559,7 @@ export class DocumentViewerComponent implements OnDestroy {
 
   protected onImageError(): void {
     this.loading.set(false);
-    this.error.set('Failed to load image');
+    this.error.set(this.imageErrorLabel());
   }
 
   // ── Private helpers ──────────────────────────────────────────────────────
@@ -562,7 +579,7 @@ export class DocumentViewerComponent implements OnDestroy {
   private async fetchContent(url: string, controller: AbortController | null): Promise<void> {
     if (typeof fetch !== 'function') {
       this.loading.set(false);
-      this.error.set('Failed to load document: fetch is not available');
+      this.error.set(`${this.loadErrorLabel()} fetch is not available`);
       return;
     }
     try {

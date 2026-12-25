@@ -37,32 +37,32 @@ export default meta;
 type Story = StoryObj<SliderComponent>;
 
 export const Default: Story = {
-  args: { min: 0, max: 100, step: 1, label: 'Volume', showValue: true, disabled: false },
+  args: { value: 40, min: 0, max: 100, step: 1, label: 'Volume', showValue: true, disabled: false },
 };
 
 export const WithStep: Story = {
-  args: { min: 0, max: 100, step: 10, label: 'Brightness', showValue: true, showRange: true },
+  args: { value: 70, min: 0, max: 100, step: 10, label: 'Brightness', showValue: true, showRange: true },
 };
 
 /** Few steps read as dots on the track (since 4.0): the filled dots are the steps reached. */
 export const WithTicks: Story = {
-  args: { min: 1, max: 8, step: 1, label: 'Guests', showValue: true, ticks: true, showRange: true },
+  args: { value: 4, min: 1, max: 8, step: 1, label: 'Guests', showValue: true, ticks: true, showRange: true },
 };
 
 export const Disabled: Story = {
-  args: { min: 0, max: 100, step: 1, label: 'Locked', showValue: true, disabled: true },
+  args: { value: 55, min: 0, max: 100, step: 1, label: 'Locked', showValue: true, disabled: true },
 };
 
 // The label names the range input; the slider has no other name for it.
 export const NoLabel: Story = {
   name: 'Up To 50',
-  args: { min: 0, max: 50, step: 1, label: 'Seats', showValue: true },
+  args: { value: 20, min: 0, max: 50, step: 1, label: 'Seats', showValue: true },
 };
 
 export const NoValue: Story = {
-  args: { min: 0, max: 100, step: 1, label: 'Secret', showValue: false },
+  args: { value: 30, min: 0, max: 100, step: 1, label: 'Contrast', showValue: false },
 };
 
 export const OffsetRange: Story = {
-  args: { min: 10, max: 20, step: 0.5, label: 'Level', showValue: true },
+  args: { value: 14.5, min: 10, max: 20, step: 0.5, label: 'Level', showValue: true },
 };

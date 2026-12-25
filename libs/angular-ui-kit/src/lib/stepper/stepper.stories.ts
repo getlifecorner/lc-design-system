@@ -129,6 +129,7 @@ export const WithOptionalStep: Story = {
 
 export const Localized: Story = {
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -226,13 +227,13 @@ export const CheckoutFlow: Story = {
           <h3 style="margin: 0 0 16px; font-size: 16px; font-weight: 600;">Shipping Address</h3>
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-              <lc-input label="First Name" placeholder="John"></lc-input>
-              <lc-input label="Last Name" placeholder="Doe"></lc-input>
+              <lc-input label="First Name" value="Clara"></lc-input>
+              <lc-input label="Last Name" value="Bennett"></lc-input>
             </div>
-            <lc-input label="Street Address" placeholder="123 Main St"></lc-input>
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
-              <lc-input label="City" placeholder="San Francisco"></lc-input>
-              <lc-input label="ZIP" placeholder="94102"></lc-input>
+            <lc-input label="Street Address"></lc-input>
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px;">
+              <lc-input label="ZIP"></lc-input>
+              <lc-input label="City"></lc-input>
             </div>
           </div>
           <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px;">

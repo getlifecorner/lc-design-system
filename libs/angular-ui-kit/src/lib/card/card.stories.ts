@@ -690,6 +690,7 @@ export const RaisedAuthCard: Story = {
 
 /** Muted "coming soon" tiles: never clickable, no focus, icons decorative. */
 export const DashedComingSoon: Story = {
+  parameters: { lang: 'de' },
   name: 'Dashed – coming soon tiles (since 3.3)',
   render: () => ({
     template: `
@@ -1199,7 +1200,7 @@ export const HeaderActionWrap: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: `headerActionWrap` lets the head wrap. The title column asks for `--lc-card-header-title-min` (12rem); when the 220 px search doesn\'t fit beside that, it takes a line of its own under the title (12 px below, the head\'s full width) instead of pushing the title to about 40 px; on a wide card it stays on the title\'s line. CSS only, so it holds before JavaScript. The collapsible card\'s chevron follows the action onto its line. The last card is the default (no wrap) for comparison. German title with a count badge.',
+          'Since 3.50: `headerActionWrap` lets the head wrap. The title column asks for `--lc-card-header-title-min` (12rem); when the 220 px search doesn\'t fit beside that, it takes a line of its own under the title (12 px below, the head\'s full width) instead of pushing the title to about 40 px; on a wide card it stays on the title\'s line. CSS only, so it holds before JavaScript. The collapsible card\'s chevron follows the action onto its line. Without it the action keeps its width beside the title, which is right for a button. German titles with a count badge.',
       },
     },
   },
@@ -1213,10 +1214,6 @@ export const HeaderActionWrap: Story = {
         <lc-card variant="outlined" padding="lg" title="Feldgruppen" badge="42" [headerActionWrap]="true" [collapsible]="true">
           <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Feldgruppen durchsuchen" style="display: block; width: 220px; max-width: 100%;" />
           <p style="margin: 0;">42 Feldgruppen.</p>
-        </lc-card>
-        <lc-card variant="outlined" padding="lg" title="Objekttypen" badge="128">
-          <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Objekttypen durchsuchen (ohne Umbruch)" style="display: block; width: 220px; max-width: 100%;" />
-          <p style="margin: 0; overflow-wrap: anywhere;">Ohne headerActionWrap (wie bisher).</p>
         </lc-card>
       </div>`,
   }),
@@ -1368,7 +1365,7 @@ export const FocusClickableCardAfterClose: Story = {
 
 /** Root text size of a large-text story: `200%` is a phone set to large text (not browser zoom). */
 type StoryTextSize = '200%' | '100%';
-type StoryDensity = 'compact' | 'cosy' | 'comfortable';
+type StoryDensity = 'compact' | 'roomy';
 
 const textSizeArgType = {
   control: 'inline-radio',
@@ -1380,10 +1377,10 @@ const textSizeArgType = {
 
 const densityArgType = {
   control: 'inline-radio',
-  options: ['compact', 'cosy', 'comfortable'],
+  options: ['compact', 'roomy'],
   description:
-    "`data-lc-density` on the wrapper: gutter 12 / 16 / 24 px and card `lg` 16 / 24 / 32 px below 481 px, at both text sizes. Story only, not a component input",
-  table: { defaultValue: { summary: "'comfortable'" } },
+    "`data-lc-density` on the wrapper: the gutter is 17 or 22 px and the padding of an `lg` card 24 or 30 px, at both text sizes. Story only, not a component input",
+  table: { defaultValue: { summary: "'roomy'" } },
 } as const;
 
 const LARGE_TEXT_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
@@ -1416,7 +1413,7 @@ const pageCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: stri
 export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSize; density: StoryDensity }> = {
   name: 'Page Card at 200 % Text (phone)',
   decorators: [moduleMetadata({ imports: [ContainerComponent, PageHeaderComponent, TypographyComponent, ButtonComponent] })],
-  args: { textSize: '200%', density: 'comfortable' },
+  args: { textSize: '200%', density: 'roomy' },
   argTypes: { textSize: textSizeArgType, density: densityArgType },
   parameters: {
     layout: 'fullscreen',
@@ -1424,7 +1421,7 @@ export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSi
     docs: {
       description: {
         story:
-          "Since 3.60.1: two page cards after a form, `lc-container size=\"sm\"` around `lc-card padding=\"lg\"` with an `lc-page-header size=\"title\"`, at 200 % root text in the `comfortable` density. Below 481 px the gutter (24 px) and the card padding (32 px) no longer grow with the text, so the text column is 246 px wide at 360 px (was 134) and 206 px at 320 px (was 94), and „Nachricht gesendet“ stays inside the card in WebKit too. At 100 % (`textSize`) and from 481 px nothing changes. The button's side padding stops at 24 px too, so „Zur Startseite“ takes two lines at 360 px instead of three. The action block sets `--lc-btn-overflow-wrap: anywhere` and `hyphens: auto`, so a word wider than the label room breaks with a hyphen (320 px). German, then English. Open it in the canvas at 360 or 320 px.",
+          "Since 3.60.1: two page cards after a form, `lc-container size=\"sm\"` around `lc-card padding=\"lg\"` with an `lc-page-header size=\"title\"`, at 200 % root text in the `roomy` density. The gutter and the card padding keep their size, so the text column keeps its width, and „Nachricht gesendet“ stays inside the card in WebKit too. The button's side padding stops at 24 px too, so „Zur Startseite“ takes two lines at 360 px instead of three. The action block sets `--lc-btn-overflow-wrap: anywhere` and `hyphens: auto`, so a word wider than the label room breaks with a hyphen (320 px). German, then English. Open it in the canvas at 360 or 320 px.",
       },
     },
   },
@@ -1439,16 +1436,15 @@ export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSi
   }),
 };
 
-/** Card padding below 481 px per density step and `padding` (since 3.60.1), in px. */
+/** Card padding per density and `padding`, in px. */
 const DENSITY_PADDINGS = [
-  { density: 'compact', cards: [{ padding: 'lg', px: 16 }, { padding: 'md', px: 12 }, { padding: 'sm', px: 8 }, { padding: 'xs', px: 4 }] },
-  { density: 'cosy', cards: [{ padding: 'lg', px: 24 }, { padding: 'md', px: 16 }, { padding: 'sm', px: 12 }, { padding: 'xs', px: 8 }] },
-  { density: 'comfortable', cards: [{ padding: 'lg', px: 32 }, { padding: 'md', px: 24 }, { padding: 'sm', px: 16 }, { padding: 'xs', px: 12 }] },
+  { density: 'compact', cards: [{ padding: 'lg', px: 24 }, { padding: 'md', px: 17 }, { padding: 'sm', px: 12 }, { padding: 'xs', px: 8 }] },
+  { density: 'roomy', cards: [{ padding: 'lg', px: 30 }, { padding: 'md', px: 22 }, { padding: 'sm', px: 14 }, { padding: 'xs', px: 10 }] },
 ];
 
 /**
- * Since 3.60.1: every `padding` in the three densities. Below 481 px each step
- * stops at its px value, so the order holds at 200 % text.
+ * Every `padding` in both densities. The steps are px values, so they keep their
+ * order at 200 % text.
  */
 export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: StoryTextSize }> = {
   name: 'Paddings per Density at 200 % Text (phone)',
@@ -1461,7 +1457,7 @@ export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: Stor
     docs: {
       description: {
         story:
-          'Since 3.60.1: `padding` `lg`, `md`, `sm` and `xs` in an `lc-container` per `data-lc-density`, at 200 % root text. Below 481 px each step keeps the px value named in the card at every text size, so the steps keep their order; before, all of them doubled at 200 %. From 481 px the padding follows the text size as before; at 100 % text the values are the same at every width. Open it in the canvas at 360 px.',
+          '`padding` `lg`, `md`, `sm` and `xs` in an `lc-container` per `data-lc-density`, at 200 % root text. Each step keeps the px value named in the card at every text size (since 4.0 at every width), so the text column keeps its room. Open it in the canvas at 360 px.',
       },
     },
   },

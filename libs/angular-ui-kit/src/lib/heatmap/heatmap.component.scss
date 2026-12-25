@@ -1,6 +1,7 @@
 // Since 3.65 a heatmap wider than its container shrinks to fit; the template sets
 // `--_text-scale` below 90 % of its width, so its text stays readable.
-// Since 4.0 the cells fill the width of the container (see the component).
+// Since 4.0 the cells fill the width of the container; with a `cellSize` the grid is as
+// wide as its cells, never drawn larger.
 :host { display: block; min-inline-size: 0; }
 
 .lc-heatmap__frame {

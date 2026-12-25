@@ -3,6 +3,9 @@
 // the columns snap, one at a time, and the board scrolls sideways.
 :host {
   display: block;
+  // The words for screen readers in a card are absolute: they scroll with the board
+  // instead of making the page wider.
+  position: relative;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   @media (pointer: coarse) {

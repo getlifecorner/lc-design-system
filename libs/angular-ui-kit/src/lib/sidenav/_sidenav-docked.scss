@@ -48,10 +48,11 @@
     //
     // Invariant to keep when overriding:
     //   nav-padding-x + item-padding-x + icon-size/2 == rail-width / 2
-    //   (10px + 13px + 10px == 66px / 2 == 33px, since 4.0)
+    //   (10px + 13px + 10px == 66px / 2 == 33px, since 4.0; in px, as the rail and
+    //   the icons are: in rem the column would move at a larger text size)
     --lc-sidenav-rail-width: 66px;
-    --lc-sidenav-nav-padding-x: 0.625rem; // 10px
-    --lc-sidenav-item-padding-x: 0.8125rem; // 13px
+    --lc-sidenav-nav-padding-x: 10px;
+    --lc-sidenav-item-padding-x: 13px;
   }
 }
 
@@ -62,8 +63,8 @@
     --_lc-sidenav-t-fg: var(--lc-ink-2);
     --_lc-sidenav-t-border: var(--lc-hairline);
     --lc-sidenav-rail-width: 66px;
-    --lc-sidenav-nav-padding-x: 0.625rem;
-    --lc-sidenav-item-padding-x: 0.8125rem;
+    --lc-sidenav-nav-padding-x: 10px;
+    --lc-sidenav-item-padding-x: 13px;
   }
 }
 
@@ -472,7 +473,8 @@
   .lc-sidenav__nav,
   .lc-sidenav__nav--docked {
     gap: var(--lc-space-1);
-    padding: var(--lc-sidenav-transparent-padding, 3rem 1.5rem 1.5rem);
+    // The sides in px: at 200 % text the labels need that room more than the edge does.
+    padding: var(--lc-sidenav-transparent-padding, 3rem 24px 1.5rem);
   }
 
   .lc-sidenav__section-items,
@@ -501,7 +503,8 @@
   .lc-sidenav__nav,
   .lc-sidenav__nav--docked {
     gap: var(--lc-space-1);
-    padding: var(--lc-sidenav-transparent-padding, 3rem 1.5rem 1.5rem);
+    // The sides in px: at 200 % text the labels need that room more than the edge does.
+    padding: var(--lc-sidenav-transparent-padding, 3rem 24px 1.5rem);
   }
 
   .lc-sidenav__section-items,

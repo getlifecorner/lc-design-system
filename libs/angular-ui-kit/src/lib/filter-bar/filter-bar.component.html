@@ -1,6 +1,6 @@
 <div class="lc-filter-bar" [class]="sizeClass()">
   @for (filter of filters(); track filter.key) {
-    <div class="lc-filter-bar__item" [class.lc-filter-bar__item--search]="filter.type === 'search'">
+    <div class="lc-filter-bar__item" [class.lc-filter-bar__item--search]="filter.type === 'search'" [class.lc-filter-bar__item--toggle]="filter.type === 'toggle'">
       @if (filter.label) {
         @if (filter.type === 'search') {
           <label class="lc-filter-bar__label" [id]="labelId(filter.key)" [for]="fieldId(filter.key)">
@@ -28,6 +28,7 @@
         @case ('toggle') {
           <lc-toggle-group
             class="lc-filter-bar__toggle-group"
+            [fullWidth]="true"
             [size]="size() === 'sm' ? 'sm' : 'md'"
             [options]="filter.options ?? noOptions"
             [ariaLabelledBy]="filter.label ? labelId(filter.key) : undefined"

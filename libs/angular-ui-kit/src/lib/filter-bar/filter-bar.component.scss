@@ -53,6 +53,11 @@
       &--search {
         flex-basis: 100%;
       }
+
+      // Its words don't shrink: where they need more than a half line, it takes a whole one.
+      &--toggle {
+        min-width: min-content;
+      }
     }
 
     &__select,

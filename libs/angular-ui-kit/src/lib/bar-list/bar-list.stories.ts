@@ -87,10 +87,10 @@ export const FiltersDe: StoryObj<BarListComponent & { status: BarListItem[]; pri
       { label: 'Offen', value: 31, accent: 5 },
       { label: 'In Arbeit', value: 52, accent: 4 },
       { label: 'Wartet auf Kundschaft', value: 27, accent: 3 },
-      { label: 'Erledigt', value: 18, color: 'var(--lc-tone-success)' },
+      { label: 'Erledigt', value: 18, color: 'var(--lc-signal-success)' },
     ],
     priority: [
-      { label: 'Kritisch', value: 0, color: 'var(--lc-tone-danger)' },
+      { label: 'Kritisch', value: 0, color: 'var(--lc-signal-danger)' },
       { label: 'Hoch', value: 22, accent: 2 },
       { label: 'Mittel', value: 75, accent: 4 },
       { label: 'Niedrig', value: 31, accent: 0 },

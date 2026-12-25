@@ -20,6 +20,7 @@ import {
   observeSvgWidth,
   readSvgTextFontPx,
   shortenToWidth,
+  thinTickLabels,
   tickBandEnd,
   tickBandStart,
   toFinite,
@@ -301,7 +302,10 @@ export class ScatterPlotComponent {
   protected readonly gridLinesX = computed(() => {
     if (!this.showGrid()) return [];
     const fmt = this.formatValue();
-    return this.xScale().ticks.map((tick) => ({ x: this.toSx(tick), label: fmt(tick) }));
+    const ticks = this.xScale().ticks;
+    // The x ticks stand side by side and must not touch (since 4.0).
+    const texts = thinTickLabels(ticks.map((tick) => fmt(tick)), ticks, this.plotArea().w, this._tickFontPx());
+    return ticks.map((tick, i) => ({ x: this.toSx(tick), label: texts[i] }));
   });
 
   protected readonly gridLinesY = computed(() => {

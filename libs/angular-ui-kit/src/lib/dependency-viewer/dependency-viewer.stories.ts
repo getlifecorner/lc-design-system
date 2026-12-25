@@ -478,6 +478,7 @@ export const NodeStatuses: Story = {
     height: '360px',
   },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -811,6 +812,7 @@ export const PhoneWidthDe: Story = {
     dependenciesLabel: 'Abhängigkeiten:',
   },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

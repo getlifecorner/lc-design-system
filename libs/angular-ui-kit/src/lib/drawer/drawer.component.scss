@@ -68,13 +68,14 @@
     flex-shrink: 0;
   }
 
-  // A long (German) heading wraps and hyphenates instead of running under
-  // the close button.
+  // The title of a dialog. A long (German) one wraps and hyphenates instead of
+  // running under the close button.
   &__heading {
     margin: 0;
     min-width: 0;
-    font-size: var(--lc-font-size-base);
-    font-weight: 600;
+    font-size: var(--lc-font-size-lg);
+    font-weight: var(--lc-font-weight-semibold);
+    line-height: var(--lc-line-height-tight);
     color: var(--lc-ink);
     letter-spacing: -0.01em;
     overflow-wrap: break-word;

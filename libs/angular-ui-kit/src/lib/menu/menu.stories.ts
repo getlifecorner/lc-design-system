@@ -12,9 +12,14 @@ import {
 } from '@angular/core';
 import { MenuComponent, type MenuAnchor, type MenuItem, type MenuItemToggleEvent } from './menu.component';
 import { MenuControlDirective } from './menu-control.directive';
+import { ButtonComponent } from '../button/button.component';
+import { IconComponent } from '../icon/icon.component';
 import { ToggleGroupComponent } from '../toggle-group/toggle-group.component';
 import { SwitchComponent } from '../switch/switch.component';
 import { AvatarComponent } from '../avatar/avatar.component';
+
+/** The arrow of a button that opens a menu. */
+const CHEVRON = '<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" />';
 
 /**
  * Menus display a list of actions or options in a floating panel.
@@ -163,7 +168,7 @@ export const Default: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 280px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Account ▾</button>
+          <lc-button trigger variant="outline">Account${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -187,7 +192,7 @@ export const WithDividers: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 300px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">Actions ▾</button>
+          <lc-button trigger variant="outline">Actions${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -210,7 +215,7 @@ export const WithDisabled: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 260px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 8px 16px; border-radius: 6px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer;">More ▾</button>
+          <lc-button trigger variant="outline">More${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -233,7 +238,7 @@ export const FileMenu: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 260px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position">
-          <button trigger style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer; font-size: 18px;">⋮</button>
+          <lc-button trigger variant="outline" [iconOnly]="true" ariaLabel="More actions"><lc-icon name="dots-vertical" size="sm" [decorative]="true" /></lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -258,7 +263,7 @@ export const CompactSize: Story = {
     template: `
       <div style="position: relative; display: inline-block; padding: 20px; min-height: 220px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size" [minWidth]="minWidth">
-          <button trigger style="padding: 4px 8px; border-radius: 4px; border: 1px solid var(--lc-hairline); background: var(--lc-surface); color: var(--lc-ink); cursor: pointer; font-size: 14px;">Edit ▾</button>
+          <lc-button trigger variant="outline" size="sm">Edit${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -286,10 +291,6 @@ const VIEW_SECTIONS = [
   },
 ];
 
-/** A trigger drawn with the kit's tokens, so it follows a theme scope. */
-const TOKEN_TRIGGER =
-  'min-height: 44px; padding: 8px 12px; border-radius: var(--lc-radius-control); border: 1px solid var(--lc-field-line); background: var(--lc-surface); color: var(--lc-ink); font: inherit; cursor: pointer;';
-
 export const SectionsDe: Story = {
   name: 'Sections (DE)',
   args: { isOpen: true, position: 'bottom-left', items: VIEW_SECTIONS },
@@ -306,7 +307,7 @@ export const SectionsDe: Story = {
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 20px; min-height: 320px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" (itemClick)="itemClick($event)" (closed)="closed()">
-          <button trigger type="button" style="${TOKEN_TRIGGER}">Ansicht ▾</button>
+          <lc-button trigger variant="outline">Ansicht${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -327,7 +328,7 @@ export const LightPanelInDarkScope: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: theme scopes. The rail is `.lc-theme-dark` (in both page themes), the menu is `lc-menu class="lc-theme-light"`, so its panel takes the full light colour set (items `#111827` on `#fff`, as on a light page), and its trigger is `.lc-theme-dark` again, so it matches the rail. Scopes nest; they set the text colour and `color-scheme` but paint no background. In SCSS, `@include light-theme-tokens` / `dark-theme-tokens` give the same on a selector of your own.',
+          'Since 3.43: theme scopes. The rail is `.lc-theme-dark` (in both page themes), the menu is `lc-menu class="lc-theme-light"`, so its panel takes the full light colour set (dark ink on a white panel, as on a light page), and its trigger is `.lc-theme-dark` again, so it matches the rail. Scopes nest; they set the text colour and `color-scheme` but paint no background. In SCSS, `@include light-theme-tokens` / `dark-theme-tokens` give the same on a selector of your own.',
       },
     },
   },
@@ -336,7 +337,7 @@ export const LightPanelInDarkScope: Story = {
     template: `
       <div lang="de" class="lc-theme-dark" style="width: 240px; height: 320px; padding: 16px; border-radius: var(--lc-radius-card); background: var(--lc-frame);">
         <lc-menu class="lc-theme-light" [items]="items" [isOpen]="isOpen" [position]="position" (itemClick)="itemClick($event)" (closed)="closed()">
-          <button trigger type="button" class="lc-theme-dark" style="${TOKEN_TRIGGER}">Bereich ▾</button>
+          <lc-button trigger variant="outline" class="lc-theme-dark">Bereich${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -376,7 +377,7 @@ function applyToggle(items: readonly MenuItem[], { item, checked }: MenuItemTogg
 @Component({
   selector: 'lc-menu-column-choice-demo',
   standalone: true,
-  imports: [MenuComponent],
+  imports: [MenuComponent, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 600px;">
@@ -388,7 +389,7 @@ function applyToggle(items: readonly MenuItem[], { item, checked }: MenuItemTogg
         (itemToggle)="items.set(apply(items(), $event))"
         (closed)="open.set(false)"
       >
-        <button trigger type="button" style="${TOKEN_TRIGGER}" (click)="open.set(!open())">Spalten ein-/ausblenden ▾</button>
+        <lc-button trigger variant="outline" (clicked)="open.set(!open())">Spalten ein-/ausblenden<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
       </lc-menu>
     </div>
   `,
@@ -429,7 +430,7 @@ const RAIL_ROWS = ['Eingang', 'Entwürfe', 'Gesendet', 'Archiv', 'Rechnungen 202
 @Component({
   selector: 'lc-menu-anchored-demo',
   standalone: true,
-  imports: [MenuComponent],
+  imports: [MenuComponent, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- the menu inside the lang="de" wrapper: its overlay panel takes the host's lang -->
@@ -444,24 +445,25 @@ const RAIL_ROWS = ['Eingang', 'Entwürfe', 'Gesendet', 'Archiv', 'Rechnungen 202
             <li
               tabindex="0"
               [attr.data-row]="row"
-              style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding-inline: 12px 0;"
+              style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding-inline: 12px 4px;"
               (contextmenu)="openAtPoint($event, row)"
               (keydown)="onRowKeydown($event, row)"
             >
               <span>{{ row }}</span>
-              <button
-                type="button"
-                [attr.aria-label]="'Aktionen für ' + row"
-                aria-haspopup="menu"
-                [attr.aria-expanded]="openRow() === row ? 'true' : 'false'"
-                style="width: 44px; height: 44px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer;"
+              <lc-button
+                variant="ghost"
+                size="sm"
+                [iconOnly]="true"
+                [ariaLabel]="'Aktionen für ' + row"
+                ariaHasPopup="menu"
+                [ariaExpanded]="openRow() === row"
                 (click)="openAtElement($event, row)"
-              >⋯</button>
+              ><lc-icon name="dots" size="sm" [decorative]="true" /></lc-button>
             </li>
           }
         </ul>
         <p style="max-width: 32ch; margin: 0; color: var(--lc-ink-2);">
-          „⋯“ öffnet das Menü an der Schaltfläche, ein Rechtsklick (oder Umschalt+F10) auf eine Zeile an der Zeile.
+          Die Schaltfläche mit den drei Punkten öffnet das Menü an sich, ein Rechtsklick (oder Umschalt+F10) auf eine Zeile an der Zeile.
         </p>
       </div>
       <lc-menu
@@ -498,7 +500,9 @@ class MenuAnchoredDemoComponent {
   }
 
   protected openAtElement(event: MouseEvent, row: string): void {
-    this.open(event.currentTarget as HTMLElement, row);
+    // The menu anchors to the native button: the focus returns there.
+    const button = (event.currentTarget as HTMLElement).querySelector('button');
+    if (button) this.open(button, row);
   }
 
   protected openAtPoint(event: MouseEvent, row: string): void {
@@ -589,7 +593,7 @@ export const LongMenuCapped: Story = {
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 460px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size || 'md'" [maxHeight]="maxHeight" (itemClick)="itemClick($event)" (closed)="closed()">
-          <button trigger type="button" style="${TOKEN_TRIGGER}">Weitere ▾</button>
+          <lc-button trigger variant="outline">Weitere${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -604,11 +608,13 @@ export const LongMenuCapped: Story = {
 @Component({
   selector: 'lc-menu-room-demo',
   standalone: true,
-  imports: [MenuComponent],
+  imports: [MenuComponent, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" [style.padding-top]="'calc(' + top() + ' - 16px)'">
-      <button #t type="button" aria-haspopup="menu" [attr.aria-expanded]="open()" style="${TOKEN_TRIGGER}" (click)="open.set(!open())">Weitere ▾</button>
+      <span #t style="display: inline-block;">
+        <lc-button variant="outline" ariaHasPopup="menu" [ariaExpanded]="open()" (clicked)="open.set(!open())">Weitere<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
+      </span>
       <lc-menu [items]="items" [isOpen]="open()" [anchor]="t" [position]="position()" size="sm" [maxHeight]="maxHeight()" (itemClick)="open.set(false)" (closed)="open.set(false)" />
     </div>
   `,
@@ -672,7 +678,7 @@ const LOADED_ACTIONS: MenuItem[] = [
 @Component({
   selector: 'lc-menu-loading-demo',
   standalone: true,
-  imports: [MenuComponent],
+  imports: [MenuComponent, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 300px;">
@@ -686,9 +692,9 @@ const LOADED_ACTIONS: MenuItem[] = [
         (itemClick)="open.set(false)"
         (closed)="open.set(false)"
       >
-        <button trigger type="button" style="${TOKEN_TRIGGER}" (click)="toggle()">Aktionen ▾</button>
-        <div footer style="padding: 4px 16px 0; border-top: 1px solid var(--lc-divider);">
-          <button type="button" style="${TOKEN_TRIGGER} margin-top: 4px;" (click)="load()">Erneut laden</button>
+        <lc-button trigger variant="outline" (clicked)="toggle()">Aktionen<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
+        <div footer style="padding: 8px 12px 4px; border-top: 1px solid var(--lc-divider);">
+          <lc-button variant="outline" size="sm" (clicked)="load()">Erneut laden</lc-button>
         </div>
       </lc-menu>
     </div>
@@ -781,7 +787,7 @@ export const ReasonsAndEmphasisDe: Story = {
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 440px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size || 'md'" [ariaLabel]="ariaLabel" (itemClick)="itemClick($event)" (closed)="closed()">
-          <button trigger type="button" style="${TOKEN_TRIGGER}">Liste ▾</button>
+          <lc-button trigger variant="outline">Liste${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -816,7 +822,7 @@ const ACCOUNT: MenuItem[] = [
 @Component({
   selector: 'lc-menu-account-demo',
   standalone: true,
-  imports: [MenuComponent],
+  imports: [MenuComponent, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 620px;">
@@ -829,10 +835,10 @@ const ACCOUNT: MenuItem[] = [
         (itemToggle)="items.set(apply(items(), $event))"
         (closed)="open.set(false)"
       >
-        <button trigger type="button" style="${TOKEN_TRIGGER}" (click)="open.set(!open())">Marlene Lindqvist ▾</button>
+        <lc-button trigger variant="outline" (clicked)="open.set(!open())">Marlene Lindqvist<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
         <div header style="padding: 4px 16px 12px; border-bottom: 1px solid var(--lc-divider); margin-bottom: 8px;">
           <div style="font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">Marlene Lindqvist</div>
-          <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">erika.mustermann&#64;example.de</div>
+          <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">marlene.lindqvist&#64;example.com</div>
         </div>
       </lc-menu>
     </div>
@@ -925,7 +931,7 @@ const ACCOUNT_PANEL: MenuItem[] = [
           <lc-avatar name="Marlene Lindqvist" size="md" [decorative]="true" />
           <div style="min-width: 0;">
             <div style="font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">Marlene Lindqvist</div>
-            <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); overflow-wrap: anywhere;">erika.mustermann&#64;example.de</div>
+            <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); overflow-wrap: anywhere;">marlene.lindqvist&#64;example.com</div>
           </div>
         </div>
         <ng-template lcMenuControl="density" let-labelId="labelId">
@@ -1003,7 +1009,7 @@ export const CurrentBusyAndBadges: Story = {
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 560px;">
         <lc-menu [items]="items" [isOpen]="isOpen" [position]="position" [size]="size || 'md'" [ariaLabel]="ariaLabel" [busyLabel]="busyLabel" (itemClick)="itemClick($event)" (closed)="closed()">
-          <button trigger type="button" style="${TOKEN_TRIGGER}">Stammdaten ▾</button>
+          <lc-button trigger variant="outline">Stammdaten${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),
@@ -1077,20 +1083,20 @@ const SIDE_ITEMS: MenuItem[] = [
 @Component({
   selector: 'lc-menu-side-positions-demo',
   standalone: true,
-  imports: [MenuComponent],
+  imports: [MenuComponent, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="display: flex; flex-direction: column; gap: 152px; padding-bottom: 152px;">
       <div style="display: flex;">
-        <button #a type="button" style="${TOKEN_TRIGGER}">right-start</button>
+        <span #a><lc-button variant="outline">right-start</lc-button></span>
         <lc-menu [items]="items" [isOpen]="open()" [anchor]="a" position="right-start" ariaLabel="Aktionen (right-start)" />
       </div>
       <div style="display: flex; justify-content: center;">
-        <button #b type="button" style="${TOKEN_TRIGGER}">left-start</button>
+        <span #b><lc-button variant="outline">left-start</lc-button></span>
         <lc-menu [items]="items" [isOpen]="open()" [anchor]="b" position="left-start" ariaLabel="Aktionen (left-start)" />
       </div>
       <div style="display: flex; justify-content: flex-end;">
-        <button #c type="button" style="${TOKEN_TRIGGER}">right-start am Rand</button>
+        <span #c><lc-button variant="outline">right-start am Rand</lc-button></span>
         <lc-menu [items]="items" [isOpen]="open()" [anchor]="c" position="right-start" ariaLabel="Aktionen (am Rand)" />
       </div>
     </div>
@@ -1136,7 +1142,7 @@ const POPUP_CONTROLS: MenuItem[] = [
 @Component({
   selector: 'lc-menu-popup-controls-demo',
   standalone: true,
-  imports: [MenuComponent, MenuControlDirective, ToggleGroupComponent, SwitchComponent],
+  imports: [MenuComponent, MenuControlDirective, ToggleGroupComponent, SwitchComponent, ButtonComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 440px;">
@@ -1152,7 +1158,7 @@ const POPUP_CONTROLS: MenuItem[] = [
         (itemClick)="open.set(false)"
         (closed)="open.set(false)"
       >
-        <button trigger type="button" style="${TOKEN_TRIGGER}" (click)="open.set(!open())">Ansicht ▾</button>
+        <lc-button trigger variant="outline" (clicked)="open.set(!open())">Ansicht<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
         <ng-template lcMenuControl="density" let-labelId="labelId">
           <lc-toggle-group [options]="densities" [(selected)]="density" size="sm" [ariaLabelledBy]="labelId" />
         </ng-template>
@@ -1266,7 +1272,7 @@ export const LongWordLabel: Story = {
     template: `
       <div lang="de" style="position: relative; display: inline-block; padding: 16px 0; min-height: 320px;">
         <lc-menu [items]="items" [isOpen]="true" position="bottom-left" ariaLabel="Konto" minWidth="320px" maxWidth="320px">
-          <button trigger type="button" style="${TOKEN_TRIGGER}">Konto ▾</button>
+          <lc-button trigger variant="outline">Konto${CHEVRON}</lc-button>
         </lc-menu>
       </div>`,
   }),

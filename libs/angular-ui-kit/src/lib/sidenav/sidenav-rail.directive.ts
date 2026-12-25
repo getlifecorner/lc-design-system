@@ -11,7 +11,7 @@ export interface SidenavRailContext {
    * `null`: none.
    */
   current: NavigationItem | null;
-  /** The rail's width in px (the host's `--lc-sidenav-rail-width`; 56 on the server). */
+  /** The rail's width in px (the host's `--lc-sidenav-rail-width`; 66 on the server). */
   railWidth: number;
 }
 

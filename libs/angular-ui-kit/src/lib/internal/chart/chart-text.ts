@@ -126,6 +126,18 @@ export function labelStep(labels: readonly string[], slot: number, fontPx: numbe
 }
 
 /**
+ * The texts of value ticks that stand side by side under a plot of `width` px
+ * (since 4.0): where they would touch, only every second (third, …) keeps its
+ * text, counted from zero, and the others are `''`; their grid lines stay.
+ */
+export function thinTickLabels(labels: readonly string[], ticks: readonly number[], width: number, fontPx: number): string[] {
+  if (labels.length < 2) return [...labels];
+  const step = labelStep(labels, width / (labels.length - 1), fontPx);
+  const zero = Math.max(0, ticks.indexOf(0));
+  return labels.map((label, i) => ((i - zero) % step === 0 ? label : ''));
+}
+
+/**
  * The computed font size in px of an SVG `<text>` with `className` inside
  * `host`'s first `<svg>` (a temporary probe that carries the SVG's
  * encapsulation attribute, so it gets the component's label font), or

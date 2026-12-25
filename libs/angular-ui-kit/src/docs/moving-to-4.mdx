@@ -211,6 +211,10 @@ page need the space.
 | `lc-character` and the horizon (`horizon` on `lc-app-shell`, `.lc-horizon`) | Brand elements of one product. Take the files over from 3.65 if you use them |
 | `surface` on `lc-modal` and `lc-drawer` | Every dialog has the same surface |
 | `headStyle` on `lc-table`, `TableHeadStyle` | Every table head stands as it is written, as with `headStyle="sentence"` |
+| `width`, `height`, `showLabels` and `orientation` on `lc-funnel-chart` | Its steps are rows with a name, and it fills its container |
+| `density` on `lc-toolbar` | `data-lc-density` on the bar, where it needs another density than the page |
+| `layout` on `lc-copy-field`, `CopyFieldLayout` | The label stands above the field, as on every field |
+| `chipVariant` on a group of `lc-area-map` | The areas are cards |
 | Inputs that 3.x marked as deprecated | The replacement that their note named |
 
 ## 5. Look at the pages
@@ -220,7 +224,7 @@ These differences are meant, so expect them in a visual comparison:
 - Controls, rows and cards are lower: a table row has 42 px and a button 36 px, on touch screens 44 px. With
   `data-lc-density="roomy"` they are close to 3.x.
 - Cards have a hairline and a 20 px corner, and no shadow.
-- Messages have a box around the icon and a tinted ground.
+- Messages are cards with a hairline and a box in the colour of the tone around the icon. Their ground had a tint in 3.x.
 - No text stands in capitals: table heads, overlines and group labels show what you wrote. A label that you typed in
   capitals stays in capitals.
 - A `secondary` button is a light tint of the brand colour instead of grey.
@@ -238,7 +242,21 @@ These differences are meant, so expect them in a visual comparison:
   `--lc-list-row-padding-inline` that only served that purpose.
 - `lc-color-picker` has a palette of twelve colours instead of sixteen, starts with the brand colour `#1a6a79` instead of
   `#3b82f6`, and is as wide as its column. A page that relied on the old ones sets `swatches` and `value`.
-- The kit uses the system font. An app with its own font sets `--lc-font-sans`.
+- An `lc-list` writes its rows in the text of the density (14 px in the compact one, it was 16 px), a step below the title
+  of the card around it. `size="lg"` has 16 px.
+- The bars of an `lc-bar-chart` share one colour. Give them a `group` or a `color` where the colour says something. A
+  line marks its last point only, a funnel has a row per step, and a waterfall isn't green and red by itself.
+- An `lc-drawer` pads its body as a dialog does. The command sets `bodyPadding="none"`, because in 3.x the content had
+  its own padding; take both away where you can.
+- The collapsed side navigation is 66 px wide (56 px in 3.x), its rows have 42 px, and a tint marks the current item instead
+  of a bar. In `lc-app-shell` remove a `--lc-app-shell-nav-width` that the app set for the collapsed state: the page gets
+  that room by itself.
+- An `lc-waterfall-chart` with many steps or long names is a list of rows on a phone, with every name in full.
+  `layout="columns"` keeps the columns.
+- The paragraphs and lists of a message in `lc-chat` stand closer, and the text in `lc-rich-text-editor` has the look of
+  `lc-markdown`.
+- Badges are lower (22 px), the icon buttons of the header smaller (36 px), both with 44 px to touch where they are buttons.
+- The kit uses the system's fonts. An app with its own font sets `--lc-font-sans`, and `--lc-font-mono` for code.
 
 Stories and JSDoc still say since when something exists ("since 3.40"). Contrast values there are computed with the
 colours of 4.0. Heights and widths in such a note were measured with the version it names.

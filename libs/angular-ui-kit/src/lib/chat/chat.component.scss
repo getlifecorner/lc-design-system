@@ -683,10 +683,13 @@
   font-size: var(--lc-font-size-xs);
 
   &--file {
+    position: relative;
     padding: 0.25rem 0.5rem;
     background: color-mix(in srgb, currentColor 8%, transparent);
     border-radius: var(--lc-radius-control);
     max-width: 16rem;
+
+    @include mix.touch-area;
 
     &:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
   }

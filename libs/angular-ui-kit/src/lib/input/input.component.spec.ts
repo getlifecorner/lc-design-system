@@ -203,6 +203,35 @@ describe('InputComponent', () => {
     });
   });
 
+  // 4.0: on a touch screen the field is 44 px high and its text line 24 px.
+  describe('A tap on the frame', () => {
+    const click = (selector: string) => (fixture.nativeElement.querySelector(selector) as HTMLElement).click();
+    const isFocused = () => document.activeElement === fixture.nativeElement.querySelector('input');
+
+    beforeEach(() => document.body.append(fixture.nativeElement));
+    afterEach(() => fixture.nativeElement.remove());
+
+    it('puts the cursor into the field, also on an icon', () => {
+      fixture.componentRef.setInput('iconBefore', 'envelope');
+      fixture.componentRef.setInput('helperText', 'Help');
+      fixture.detectChanges();
+      click('.input-footer');
+      expect(isFocused()).toBe(false);
+      click('.input-container');
+      expect(isFocused()).toBe(true);
+      (document.activeElement as HTMLElement).blur();
+      click('.input-icon-before');
+      expect(isFocused()).toBe(true);
+    });
+
+    it('does nothing while the field is disabled', () => {
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      click('.input-container');
+      expect(isFocused()).toBe(false);
+    });
+  });
+
   describe('Value and disabled state (since 4.0: model and touch, no value accessor)', () => {
     it('writes typed text into the value model and emits touch on blur', () => {
       const onTouch = jest.fn();

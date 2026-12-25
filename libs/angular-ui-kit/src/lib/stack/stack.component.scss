@@ -1,7 +1,7 @@
 // lc-stack
 //
 // Pure CSS — no Tailwind dependency. Gap values come from the
-// --lc-gap-* tokens so an ancestor `data-density` rescales the
+// --lc-gap-* tokens so an ancestor `data-lc-density` rescales the
 // rhythm of every stack on the page.
 
 :host {

@@ -60,7 +60,7 @@ const TREND = { positive: 'success', negative: 'danger' };
 
 /** Interfaces of the kit whose properties changed. */
 const OBJECTS = {
-  AreaMapGroup: { statusVariant: { to: 'statusTone', values: STATUS }, chipVariant: { values: { default: 'soft' } } },
+  AreaMapGroup: { statusVariant: { to: 'statusTone', values: STATUS }, chipVariant: { gone: '' } },
   BottomNavBadge: { variant: tone() },
   CalendarEvent: { color: tone() },
   ChatMessage: { status: tone({ error: 'danger', default: undefined }) },
@@ -155,6 +155,7 @@ const COMPONENTS = {
   },
   'lc-command-palette': { inputs: { items: { objects: 'CommandPaletteItem' } } },
   'lc-confirm-dialog': { inputs: { variant: tone({ default: 'primary', destructive: 'danger' }) } },
+  'lc-copy-field': { inputs: { layout: DROPPED } },
   'lc-date-range-picker': { outputs: { rangeChange: 'valueChange' }, language: { unless: ['locale'], message: LOCALE } },
   'lc-dependency-viewer': { inputs: { nodes: { objects: 'DependencyNode' }, root: { objects: 'DependencyNode' } } },
   'lc-description-list': { inputs: { items: { objects: 'DescriptionListItem' } } },
@@ -168,6 +169,8 @@ const COMPONENTS = {
   'lc-drawer': { inputs: { surface: { gone: '' } }, add: { bodyPadding: 'none' } },
   'lc-error-display': { gone: ERROR_DISPLAY },
   'lc-field-group': { gone: FIELD_GROUP },
+  // The names are the rows now, and the chart is as wide as its container and as high as its rows.
+  'lc-funnel-chart': { inputs: { width: DROPPED, height: DROPPED, showLabels: DROPPED, orientation: DROPPED } },
   'lc-gantt-chart': {
     inputs: { tasks: { objects: 'GanttTask' } },
     language: { unless: ['locale', 'labels', 'labelsHeader'], message: LOCALE },
@@ -209,6 +212,8 @@ const COMPONENTS = {
     inputs: { actions: { objects: 'TableAction' }, headStyle: DROPPED },
     language: { when: ['treeColumn'], labels: { expandRowAriaLabel: 'Aufklappen:', collapseRowAriaLabel: 'Einklappen:' } },
   },
+  // The bar takes the density around it; the attribute sets it for one bar, as for any element.
+  'lc-toolbar': { inputs: { density: { split: { compact: { 'data-lc-density': 'compact' }, cosy: {}, comfortable: { 'data-lc-density': 'roomy' } } } } },
   'lc-textarea': { inputs: REQUIRED_LABEL },
   'lc-timeline': { inputs: { items: { objects: 'TimelineItem' } } },
   'lc-toggle-group': { inputs: { options: { objects: 'ToggleOption' }, touchTarget: DROPPED } },
@@ -272,6 +277,7 @@ const CHARACTER_EXPORTS = [
 const EXPORTS_GONE = {
   ...Object.fromEntries(CHARACTER_EXPORTS.map((name) => [name, CHARACTER])),
   AppShellHorizonPlacement: 'the horizon left the kit',
+  CopyFieldLayout: 'the label stands above the field, as on every field',
   ErrorDisplayComponent: ERROR_DISPLAY,
   ErrorSeverity: ERROR_DISPLAY,
   FieldGroupComponent: FIELD_GROUP,

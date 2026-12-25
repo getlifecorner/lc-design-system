@@ -222,6 +222,7 @@ export const ErrorsOnly: Story = {
 export const PriorityOnUnreadRows: Story = {
   name: 'Priority on Unread Rows (DE)',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -273,6 +274,7 @@ export const KeyboardFocus: Story = {
 export const TouchTargets: Story = {
   name: 'Touch Targets (DE)',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

@@ -135,6 +135,7 @@ export const ShortMonths: Story = {
     legend: true,
   },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story: 'Only five entries: June to December render neutral (no mark, the month in the secondary text colour, „Juni 2026“), without an error.',
@@ -146,6 +147,7 @@ export const ShortMonths: Story = {
 export const Keyboard: Story = {
   args: { year: 2026, months: year(true), stateLabels: GERMAN, locale: 'de', ariaLabel: 'Lieferscheine 2026', legend: true },
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:

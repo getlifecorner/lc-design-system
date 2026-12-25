@@ -76,6 +76,21 @@ describe('GalleryComponent', () => {
     expect(imgs[0].getAttribute('alt')).toBe('Image 1');
   });
 
+  it('counts the rest on the last tile, and the count is part of its name (4.0)', () => {
+    const gallery = TestBed.createComponent(GalleryComponent);
+    gallery.componentRef.setInput('items', MOCK_ITEMS);
+    gallery.componentRef.setInput('maxVisible', 2);
+    gallery.detectChanges();
+    const items = [...gallery.nativeElement.querySelectorAll('.gallery__item')] as HTMLElement[];
+    expect(items).toHaveLength(2);
+    // Its name comes from the content: the alternative text and the count.
+    expect(items[1].hasAttribute('aria-label')).toBe(false);
+    expect(items[1].querySelector('img')?.alt).toBe('Image 2');
+    expect(items[1].querySelector('.gallery__more')?.textContent).toBe('+2');
+    expect(items[1].querySelector('.gallery__more')?.hasAttribute('aria-hidden')).toBe(false);
+    expect(items[0].getAttribute('aria-label')).toBe('Image 1');
+  });
+
   // ── Captions ─────────────────────────────────────────────────────────
 
   it('should hide captions by default', () => {

@@ -628,7 +628,7 @@ export const AreaIcons: Story = {
     },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; color: var(--lc-ink);">
-        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px;">
+        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px;">
           @for (g of glyphs; track g.constant) {
             <li style="display: flex; align-items: center; gap: 8px;">
               <lc-icon [name]="g.name" [variant]="g.variant" size="sm" [ariaLabel]="g.label" />

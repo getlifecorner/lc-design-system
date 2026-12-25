@@ -254,7 +254,7 @@ AppHeaderComponent - Global application header for the app shell
 - Optional theme toggle button in header
 - Hamburger menu toggle for the sidebar — rendered in a fixed-width slot flush
   with the header's left edge so the icon centers on the sidenav icon column
-  (28px) in both the expanded and the collapsed state. The slot is constant,
+  (33px) in both the expanded and the collapsed state. The slot is constant,
   so nothing shifts when the sidenav toggles; override
   \`--lc-header-hamburger-slot\` only to match a custom \`--lc-sidenav-rail-width\`
 - \`theme\` input (\`auto\` | \`light\` | \`dark\`) with internal CSS tokens
@@ -332,7 +332,7 @@ export const AboveSidenav: Story = {
     docs: {
       description: {
         story:
-          'Header spanning above a docked sidenav. The hamburger sits in a fixed slot at the header\'s left edge, centered on the sidenav icon column (28px) — the same column in both the expanded nav and the collapsed rail. Toggle it: the sidenav changes width, but the hamburger, the header content beside it and the nav icons all stay exactly where they are.',
+          'Header spanning above a docked sidenav. The hamburger sits in a fixed slot at the header\'s left edge, centered on the sidenav icon column (33px) — the same column in both the expanded nav and the collapsed rail. Toggle it: the sidenav changes width, but the hamburger, the header content beside it and the nav icons all stay exactly where they are.',
       },
     },
   },
@@ -705,7 +705,7 @@ export const PublicSiteWithShortLabels: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: `size="sm"`, the logo lockup at `logoSize="xs"`, five anchor links and two `a[lcButton]` `size="lg"` in `[slot=\'end\']` with `shortLabel`: German first, English below. Below 768 px they read "EN" and "Frühzugang" ("DE" and "Join early"); the names stay "Open this page in English, EN" and "Frühzugang anfragen". Below 480 px the header uses 8 px gaps and the slot\'s buttons are 44 px touch buttons with a 16 px label, so at 360 px logo, "EN" and "Frühzugang" share the first row at every density (7.58 px to spare at comfortable, 23.58 cosy, 31.58 compact) and the nav takes the second row. From 480 px nothing changes; at 320 px or 200 % text the buttons move to a row of their own.',
+          'Since 3.56: `size="sm"`, the logo lockup at `logoSize="xs"`, five anchor links and two `a[lcButton]` `size="lg"` in `[slot=\'end\']` with `shortLabel`: German first, English below. Below 768 px they read "EN" and "Frühzugang" ("DE" and "Join early"); the names stay "Open this page in English, EN" and "Frühzugang anfragen". Below 480 px the header uses 8 px gaps and the slot\'s buttons are 44 px touch buttons with a 16 px label, so at 360 px logo, "EN" and "Frühzugang" share the first row in both densities and the nav takes the second row. From 480 px nothing changes; at 320 px or 200 % text the buttons move to a row of their own.',
       },
     },
   },
@@ -848,6 +848,7 @@ export const TranslatedLabels: Story = {
 export const AppShellPhone: Story = {
   name: 'App Shell on a Phone (transparent, avatar)',
   parameters: {
+    lang: 'de',
     docs: {
       description: {
         story:
@@ -866,7 +867,7 @@ export const AppShellPhone: Story = {
     userMenuTrigger: 'avatar',
     userAvatarColor: 'member-1',
     userName: 'Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth',
-    userEmail: 'marlene.lindqvist-sonnenberger@example.org',
+    userEmail: 'marlene.lindqvist-sonnenberger@example.com',
     userMenuAriaLabel: 'Menü für Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth',
     menuSize: 'md',
     profileLabel: 'Einstellungen',
@@ -1150,7 +1151,7 @@ export const SignedInLargeTextGerman: LargeTextStory = {
       <lc-header ${SAMPLE_MARK} size="sm" logoSize="sm" variant="transparent" [sticky]="false" title="Farnholm" titleTag="span"
                  subtitle="Kanzlei Lindenthal-Sonnenberger-Abendroth" homeAriaLabel="Farnholm – Startseite"
                  userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
-                 userEmail="marlene.lindqvist@example.org" userMenuAriaLabel="Menü für Marlene Lindqvist"
+                 userEmail="marlene.lindqvist@example.com" userMenuAriaLabel="Menü für Marlene Lindqvist"
                  menuSize="md" profileLabel="Einstellungen" logoutLabel="Abmelden" />`,
       'de',
     ),
@@ -1183,6 +1184,7 @@ export const SignedOutLargeText: LargeTextStory = {
 
 /** The same header from 1024 px: `size="md"`, the subtitle has room. */
 export const AppShellDesktop: Story = {
+  parameters: { lang: 'de' },
   name: 'App Shell on Desktop (transparent, avatar)',
   args: {
     title: 'Produkt',
@@ -1194,7 +1196,7 @@ export const AppShellDesktop: Story = {
     userMenuTrigger: 'avatar',
     userAvatarColor: 'member-2',
     userName: 'Ben Ito',
-    userEmail: 'ben.ito@example.org',
+    userEmail: 'ben.ito@example.com',
     userMenuAriaLabel: 'Menü für Ben Ito',
     menuSize: 'md',
     profileLabel: 'Einstellungen',
@@ -1283,7 +1285,7 @@ export const AvatarPersonFallback: Story = {
     userAvatarColor: 'member-2',
     userAvatarFallback: 'person',
     userName: '',
-    userEmail: 'r.berger@example.org',
+    userEmail: 'r.berger@example.com',
     userMenuAriaLabel: 'Benutzermenü',
     menuSize: 'md',
     profileLabel: 'Profil',
@@ -1328,7 +1330,7 @@ export const MiddleSlotAndMenuEntries: Story = {
   args: {
     title: 'Produkt',
     userName: 'Marlene Lindqvist',
-    userEmail: 'm.lindqvist@example.org',
+    userEmail: 'm.lindqvist@example.com',
     homeLink: true,
     userMenuItemClick: fn(),
     userMenuItems: [
@@ -1345,10 +1347,7 @@ export const MiddleSlotAndMenuEntries: Story = {
           userMenuTrigger="avatar" userMenuAriaLabel="Menü für Marlene Lindqvist" menuSize="md"
           profileLabel="Profil" logoutLabel="Abmelden" [homeLink]="homeLink" [userMenuItems]="userMenuItems"
           (userMenuItemClick)="userMenuItemClick($event)">
-          <button slot="middle" type="button" class="story-search-trigger"
-            style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--lc-field-line); border-radius: 12px; background: var(--lc-surface); color: var(--lc-ink-2); font: inherit; font-size: 14px;">
-            Suchen <kbd style="font: inherit; font-size: 12px;">⌘K</kbd>
-          </button>
+          <lc-button slot="middle" variant="outline">Suchen <kbd style="margin-inline-start: 4px; font: inherit; font-size: 12px; font-weight: 400; color: var(--lc-ink-3);">⌘K</kbd></lc-button>
         </lc-header>
         <lc-header ${SAMPLE_MARK} title="Produkt" titleTag="span" [sticky]="false" [homeLink]="false" logoAlt="Produkt" [showUserMenu]="false" />
       </div>`,
@@ -1437,7 +1436,7 @@ export const TabOrderOnTwoRows: Story = {
         </lc-header>
         <lc-header ${SAMPLE_LOGO} size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false"
                    homeHref="#start" [homeAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav">
-          <a slot="middle" lcButton variant="ghost" size="lg" href="#suche">Suchen</a>
+          <a slot="middle" lcButton variant="ghost" size="lg" href="#suche">Suche</a>
           <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
         </lc-header>
         <lc-header ${SAMPLE_MARK} size="sm" [sticky]="false" title="Farnholm" titleTag="span" contextPlacement="below"

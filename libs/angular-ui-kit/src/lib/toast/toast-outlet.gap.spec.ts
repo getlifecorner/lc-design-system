@@ -41,11 +41,12 @@ describe('ToastOutletComponent — stack gap', () => {
       [...body.matchAll(/(?:^|[\s;])([a-z-]+)\s*:/g)].map((m) => m[1]).filter((name) => pattern.test(name)).map((name) => `${selector} → ${name}`),
     );
 
-  const GAP_RULE = '\n.lc-toast-outlet__region > lc-toast {\n  margin-top: var(--lc-space-2);\n}\n';
+  // 4.0: a toast also fills its stack, so the edges of several toasts line up.
+  const GAP_RULE = '\n.lc-toast-outlet__region > lc-toast {\n  width: 100%;\n  margin-top: var(--lc-space-2);\n}\n';
 
   describe('CSS (compiled)', () => {
     it('AC-1, AC-2: every outlet toast keeps exactly var(--lc-space-2) above it, no literal', () => {
-      expect(rule('.lc-toast-outlet__region > lc-toast').trim()).toBe('margin-top: var(--lc-space-2);');
+      expect(rule('.lc-toast-outlet__region > lc-toast').trim()).toBe('width: 100%;\n  margin-top: var(--lc-space-2);');
       expect(css).toContain(GAP_RULE);
     });
 
