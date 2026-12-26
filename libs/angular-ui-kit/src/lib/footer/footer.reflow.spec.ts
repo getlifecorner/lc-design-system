@@ -35,7 +35,7 @@ describe('lc-footer sections reflow (3.11.1, G-36)', () => {
   it('AC-8: a word wider than its column breaks inside the word, in the sections only', () => {
     expect(sections).toContain('overflow-wrap: anywhere;');
     // Not on the footer or its bottom row: it would lower their min-content (3.11
-    // pitfall). (The bottom row's `--lc-btn-overflow-wrap` hook is 3.11's, for its links.)
+    // pitfall). (The bottom row's `--lc-button-overflow-wrap` hook is 3.11's, for its links.)
     expect(css.match(/\soverflow-wrap: anywhere;/g)).toHaveLength(1);
     expect(rule('.footer')).not.toContain('overflow-wrap');
   });

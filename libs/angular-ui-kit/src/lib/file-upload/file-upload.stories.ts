@@ -19,6 +19,8 @@ const meta: Meta<FileUploadComponent> = {
         component: `
 Drag & drop file upload component.
 
+Use it for files from the disk: a dropzone, a picker or an image field. A colour value is \`lc-color-picker\`.
+
 **Key Features:**
 - Drag & drop zone with visual feedback
 - Click to browse fallback
@@ -32,10 +34,10 @@ Drag & drop file upload component.
 **Checks and \`fileReject\` (since 3.24):** each picked or dropped file is checked for its
 type first (\`accept\`: extensions such as \`.csv\`, MIME types such as \`text/csv\`,
 wildcards such as \`image/*\`; case-insensitive), then for its size (\`maxSizeBytes\`).
-A file that fails emits one \`fileReject\` with \`{ file, reason, code }\`, before
-\`filesSelect\`: \`code\` is \`'type'\` or \`'size'\`, \`reason\` a fixed English text
-("File type not accepted", "File too large"). The kit shows no rejection message:
-show your own, translated from \`code\`.
+A file that fails emits one \`fileReject\` with \`{ file, reason, code, message }\`, before
+\`filesSelect\`: \`code\` is \`'type'\`, \`'empty'\`, \`'size'\` or \`'count'\` (since 3.61), \`reason\` a fixed English text
+("File type not accepted", "File too large"). The kit shows no rejection message unless \`showRejections\` is set:
+show your own, translated from \`code\`, or use \`message\`.
 
 **One file (\`multiple=false\`):** a new pick or drop replaces the selection with its
 first accepted file. If all its files are rejected (size or type), the selection is
@@ -396,7 +398,7 @@ export const RemoveTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: each remove button keeps its 20 px circle but takes taps on a 44 × 44 px area centred on it (WCAG 2.5.8); the rows stay 42 px high and the areas of neighbouring rows don\'t overlap. Each button is named after its file: `removeFileAriaLabel` plus the file name ("Remove file bericht-2026.csv"). The story drops three files and focuses the second remove button as Tab would (in the story view): the kit ring, 2 px `--lc-mark`, 2 px outside (6.30:1 light, 8.39:1 dark on the row), `Highlight` in forced colours.',
+          'Since 3.27: each remove button keeps its 20 px circle but takes taps on a 44 × 44 px area centred on it (WCAG 2.5.8); each file row is 54 px high at 1280 (8 px padding each side) and the areas of neighbouring rows don\'t overlap. Each button is named after its file: `removeFileAriaLabel` plus the file name ("Remove file bericht-2026.csv"). The story drops three files and focuses the second remove button as Tab would (in the story view): the kit ring, 2 px `--lc-mark`, 2 px outside (6.30:1 light, 8.39:1 dark on the row), `Highlight` in forced colours.',
       },
     },
   },
@@ -457,7 +459,7 @@ export const Image: Story = {
     docs: {
       description: {
         story:
-          'Since 3.49 (the logo in the settings): `variant="image"` shows the current image (`imageSrc`) in a 160 × 96 tile (`--lc-file-upload-image-width` / `-height`, `--lc-file-upload-image-radius`), `object-fit: contain` on the chosen ground, with „Replace image“ (outline, `lg`) and „Remove image“ (ghost) beside it; at 360 px they wrap under the tile. Choose opens the hidden native input (`accept` empty = `image/*`); a drop on the tile works too. The story plays the app: a chosen file is shown as an object URL, remove clears it (the focus moves to the choose button). The hint, accepted and max lines and the rejection describe the choose button. The kit never stores or uploads.',
+          'Since 3.49 (the logo in the settings): `variant="image"` shows the current image (`imageSrc`) in a 160 × 96 tile (`--lc-file-upload-image-width` / `-height`, `--lc-file-upload-image-radius`), `object-fit: contain` on the chosen ground, with „Replace image“ (outline, `md`) and „Remove image“ (ghost) beside it; at 360 px they wrap under the tile. Choose opens the hidden native input (`accept` empty = `image/*`); a drop on the tile works too. The story plays the app: a chosen file is shown as an object URL, remove clears it (the focus moves to the choose button). The hint, accepted and max lines and the rejection describe the choose button. The kit never stores or uploads.',
       },
     },
   },
@@ -549,7 +551,7 @@ export const ImageGerman: Story = {
     docs: {
       description: {
         story:
-          'Since 3.49: every text is an input; German at 360 px fits without clipping: „Bild auswählen“ (175.7 px), „Bild ersetzen“, „Bild entfernen“, „Kein Bild“. Empty field first (dashed tile, only „Bild auswählen“), then a filled one (`imageAlt="Firmenlogo"`). `accept=".svg,.png"`, `maxSizeBytes=87040` and `locale="de-DE"` give „Erlaubt: .svg,.png“ and „Höchstens: 85,0 KB“; with `imageHint` they describe the choose button.',
+          'Since 3.49: every text is an input; German at 360 px fits without clipping: „Bild auswählen“ (141 px), „Bild ersetzen“, „Bild entfernen“, „Kein Bild“. Empty field first (dashed tile, only „Bild auswählen“), then a filled one (`imageAlt="Firmenlogo"`). `accept=".svg,.png"`, `maxSizeBytes=87040` and `locale="de-DE"` give „Erlaubt: .svg,.png“ and „Höchstens: 85,0 KB“; with `imageHint` they describe the choose button.',
       },
     },
   },

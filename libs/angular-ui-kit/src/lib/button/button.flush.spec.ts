@@ -68,7 +68,7 @@ describe('flush link buttons (AS-26)', () => {
       // 3.63.1: the JSDoc gives an origin as a version only, so the sentence changed.
       expect(text).toMatch(/Ignored on other variants and with `iconOnly`\. @default false$/);
       // Rev. 1 (review 006 finding 1): the end-edge hook is documented on the input.
-      expect(text).toContain('`--lc-btn-flush-align: end` for the end edge of a row');
+      expect(text).toContain('`--lc-button-flush-align: end` for the end edge of a row');
     });
 
     it('AC-12: adds btn-flush to the <button> and to the anchor', () => {
@@ -104,18 +104,18 @@ describe('flush link buttons (AS-26)', () => {
       expect(body).not.toMatch(/padding(-block|-top|-bottom)?:/);
       expect(body).toMatch(/min-width:\s*var\(--lc-touch\);/);
       // 3.60 (request 083, D-9): the 44 px default now sits behind the opt-in hook
-      // `--lc-btn-flush-min-height` with a 24 px floor; unset it computes to 44 px as before.
-      expect(body).toMatch(/min-height:\s*max\(24px, var\(--lc-btn-flush-min-height, var\(--lc-touch\)\)\);/);
+      // `--lc-button-flush-min-height` with a 24 px floor; unset it computes to 44 px as before.
+      expect(body).toMatch(/min-height:\s*max\(24px, var\(--lc-button-flush-min-height, var\(--lc-touch\)\)\);/);
     });
 
-    it('AC-12: starts the label and every wrapped line at the edge; --lc-btn-flush-align (default start) picks the edge', () => {
+    it('AC-12: starts the label and every wrapped line at the edge; --lc-button-flush-align (default start) picks the edge', () => {
       const body = rule(flush);
       // Both declarations read the same hook, so `end` moves the box content and every line.
-      expect(body).toMatch(/justify-content:\s*var\(--lc-btn-flush-align, start\);/);
-      expect(body).toMatch(/text-align:\s*var\(--lc-btn-flush-align, start\);/);
+      expect(body).toMatch(/justify-content:\s*var\(--lc-button-flush-align, start\);/);
+      expect(body).toMatch(/text-align:\s*var\(--lc-button-flush-align, start\);/);
       expect(body).not.toMatch(/justify-content:\s*flex-start|text-align:\s*start/);
       // The hook is only read by the flush rule.
-      expect(css.match(/--lc-btn-flush-align/g)).toHaveLength(2);
+      expect(css.match(/--lc-button-flush-align/g)).toHaveLength(2);
     });
 
     it('AC-13: shapes the focus ring with the small radius; the ring itself is the shared one', () => {
@@ -140,10 +140,10 @@ describe('flush link buttons (AS-26)', () => {
 
 /**
  * 3.60 (request 083, AC-16, review r1 F-1): the documented equal-height values
- * for `--lc-btn-flush-min-height`. Since 4.0 a bordered button of a size is as
+ * for `--lc-button-flush-min-height`. Since 4.0 a bordered button of a size is as
  * high as the density says, so the hook takes the same token.
  */
-describe('--lc-btn-flush-min-height equal-height values (3.60, request 083)', () => {
+describe('--lc-button-flush-min-height equal-height values (3.60, request 083)', () => {
   const flush = '.btn-link.btn-flush:not(.btn-icon-only, .btn-inline)';
   const docs = [
     readFileSync(resolve(__dirname, 'button.component.ts'), 'utf8'),
@@ -158,7 +158,7 @@ describe('--lc-btn-flush-min-height equal-height values (3.60, request 083)', ()
   ])('%s: the documented hook value equals the bordered button height', (size, value, height) => {
     // 4.0: the size rule sets this height itself, above the 24 px floor of the flush rule.
     expect(rule(`.btn-${size}`)).toContain(`min-height: ${height};`);
-    expect(rule(flush)).toContain('min-height: max(24px, var(--lc-btn-flush-min-height,');
+    expect(rule(flush)).toContain('min-height: max(24px, var(--lc-button-flush-min-height,');
     for (const doc of docs) expect(doc).toContain('`' + value + '`');
   });
 
@@ -167,9 +167,9 @@ describe('--lc-btn-flush-min-height equal-height values (3.60, request 083)', ()
     const body = story.slice(start, story.indexOf('export const', start + 10));
     const rows = body.match(/<div style="display: flex; flex-wrap: wrap;[^"]*"/g) ?? [];
     expect(rows).toHaveLength(3);
-    expect(rows[0]).not.toContain('--lc-btn-flush-min-height');
-    expect(rows[1]).toContain('--lc-btn-flush-min-height: var(--lc-control-height-sm);');
-    expect(rows[2]).toContain('--lc-btn-flush-min-height: 0;');
+    expect(rows[0]).not.toContain('--lc-button-flush-min-height');
+    expect(rows[1]).toContain('--lc-button-flush-min-height: var(--lc-control-height-sm);');
+    expect(rows[2]).toContain('--lc-button-flush-min-height: 0;');
     expect(body).not.toContain('2.21875rem');
   });
 });

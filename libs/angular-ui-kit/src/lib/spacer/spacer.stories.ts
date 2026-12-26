@@ -15,6 +15,7 @@ const meta: Meta<SpacerComponent> = {
       control: 'select',
       options: ['auto', 'xs', 'sm', 'md', 'lg', 'xl'],
       description: 'auto = flex-grow (fills available space), fixed sizes add specific gaps',
+      table: { defaultValue: { summary: 'auto' } },
     },
   },
 
@@ -23,6 +24,8 @@ const meta: Meta<SpacerComponent> = {
       description: {
         component: `
 Spacer component for adding vertical or flexible spacing.
+
+Use for one fixed gap in a flow; gaps between the items of a row or column are \`lc-stack\` with \`gap\`.
 
 **Key Features:**
 - Fixed, density-aware spacing sizes (xs, sm, md, lg, xl)

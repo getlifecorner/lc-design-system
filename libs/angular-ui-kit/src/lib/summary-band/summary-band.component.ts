@@ -11,8 +11,9 @@ export interface SummaryBandFigure {
 }
 
 /**
- * Size of the value on `lc-summary-band`: `'md'` (28 px) for a sentence such as
- * a greeting, `'lg'` (44 px, 36 px in a narrow band) for one number.
+ * Size of the value on `lc-summary-band`: `'md'` (24 px, 28 px from 640 px band
+ * width) for a sentence such as a greeting, `'lg'` (36 px, 44 px from 640 px band
+ * width) for one number.
  */
 export type SummaryBandValueSize = 'md' | 'lg';
 

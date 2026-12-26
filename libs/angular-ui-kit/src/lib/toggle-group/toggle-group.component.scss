@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 
 // lc-toggle-group: one tinted ground, the current option a plate on it.
@@ -25,7 +26,7 @@
     }
 
     &--disabled {
-      opacity: 0.5;
+      opacity: var(--lc-disabled-opacity);
       cursor: not-allowed;
     }
   }
@@ -37,6 +38,10 @@
     width: 0.5em;
     height: 0.5em;
     border-radius: 50%;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+    }
 
     &--warning {
       background-color: var(--lc-signal-warning);
@@ -68,5 +73,16 @@
     min-height: calc(var(--lc-control-height-lg) - 6px);
     padding: 0 1rem;
     font-size: var(--lc-font-size-base);
+  }
+}
+
+// Enlarged text: the options take a second row instead of running out of the page.
+@include mix.enlarged-text {
+  :host {
+    max-inline-size: 100%;
+  }
+
+  .lc-toggle-group {
+    flex-wrap: wrap;
   }
 }

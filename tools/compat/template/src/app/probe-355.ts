@@ -17,7 +17,7 @@ import { StepsComponent, type StepsStep } from '@lifecorner/angular-ui-kit/steps
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de">
-      <lc-hero id="compat-hero-355" title="Alles, was deine Familie am Laufen hält." color="aurora" grid edge="curve" size="lg" borderRadius="none">
+      <lc-hero id="compat-hero-355" title="Alles, was deine Familie am Laufen hält." color="aurora" showGrid edge="curve" size="lg" borderRadius="none">
         <p>Du siehst, was wichtig ist.</p>
         <lc-device-frame-notes hero-media id="compat-frame-notes-355">
           <lc-device-frame size="sm" notch>

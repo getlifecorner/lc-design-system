@@ -3,6 +3,7 @@ import { TypographyComponent } from './typography.component';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { valuesOf } from '../../testing/css-rules';
 
 type Variant =
   | 'h1'
@@ -336,6 +337,21 @@ describe('TypographyComponent', () => {
     it('should use the font-family token instead of a literal font', () => {
       expect(scss).not.toContain('Open Sans');
       expect(scss).toMatch(/font-family:\s*var\(--lc-font-sans/);
+    });
+
+    it('gives the heading variants the values of the plain heading elements (4.0)', () => {
+      for (const tag of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']) {
+        const element = valuesOf('styles/_typography.scss', tag);
+        expect(Object.keys(element)).toEqual(expect.arrayContaining(['font-size', 'line-height', 'font-weight']));
+        expect([tag, valuesOf('typography/typography.component.scss', `${tag}.typography-${tag}`)]).toEqual([tag, element]);
+      }
+    });
+
+    it('makes every variant a block, so that alignment, ellipsis and gap work on a span too (4.0)', () => {
+      const sheet = 'typography/typography.component.scss';
+      expect(valuesOf(sheet, 'lc-typography')).toEqual({ display: 'block' });
+      expect(valuesOf(sheet, 'lc-typography > .typography')).toEqual({ display: 'block' });
+      expect(scss).not.toMatch(/^:host/m);
     });
   });
 });

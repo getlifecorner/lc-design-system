@@ -10,8 +10,10 @@ export type DeviceFrameDevice = 'phone' | 'laptop' | 'browser';
 export type DeviceFrameSize = 'sm' | 'md' | 'lg';
 
 /**
- * A phone bezel (since 3.39) or a laptop (since 3.40) around projected media:
+ * A phone bezel (since 3.39), a laptop (since 3.40) or a browser window (since 4.0) around projected media:
  * app screenshots on a website, a `<video>` of a flow, any element.
+ *
+ * Use for a screenshot in a device frame; with notes beside it, `lc-device-frame-notes`.
  *
  * Features:
  * - The host is the frame: dark glass in both themes (the grounds of the dark theme)

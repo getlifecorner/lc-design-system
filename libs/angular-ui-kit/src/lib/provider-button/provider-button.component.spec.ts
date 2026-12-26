@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import { compile } from 'sass';
 import {
   ProviderButtonTheme,
   ProviderButtonComponent,
@@ -139,12 +140,59 @@ describe('ProviderButtonComponent (lc-provider-button)', () => {
       host.loading.set(true);
       fixture.detectChanges();
       expect(button().getAttribute('aria-busy')).toBe('true');
-      expect(button().disabled).toBe(true);
+      // 4.0: marked, not natively disabled, so the focus stays on the button.
+      expect(button().disabled).toBe(false);
+      expect(button().getAttribute('aria-disabled')).toBe('true');
       const spinner = element.querySelector('.lc-provider-button__spinner');
       expect(spinner?.getAttribute('aria-hidden')).toBe('true');
       expect(spinner?.previousElementSibling?.classList).toContain('lc-provider-button__label');
       button().dispatchEvent(new MouseEvent('click'));
       expect(host.clicks).toBe(0);
+    });
+
+    it('keeps the focus while loading, and is natively disabled only by `disabled`', () => {
+      const { fixture, host, button, element } = setup();
+      document.body.appendChild(element);
+      button().focus();
+      host.loading.set(true);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(button());
+      host.disabled.set(true);
+      fixture.detectChanges();
+      expect(button().disabled).toBe(true);
+      expect(button().hasAttribute('aria-disabled')).toBe(false);
+      element.remove();
+    });
+
+    it('cancels and stops the click while loading: no form submit, no click on the host', () => {
+      const { fixture, host, button, hostEl } = setup();
+      const hostClicks = jest.fn();
+      hostEl().addEventListener('click', hostClicks);
+      host.type.set('submit');
+      host.loading.set(true);
+      fixture.detectChanges();
+      const blocked = new MouseEvent('click', { bubbles: true, cancelable: true });
+      button().dispatchEvent(blocked);
+      expect(blocked.defaultPrevented).toBe(true);
+      expect(hostClicks).not.toHaveBeenCalled();
+      host.loading.set(false);
+      fixture.detectChanges();
+      const passed = new MouseEvent('click', { bubbles: true, cancelable: true });
+      button().dispatchEvent(passed);
+      expect(passed.defaultPrevented).toBe(false);
+      expect(hostClicks).toHaveBeenCalledTimes(1);
+      expect(host.clicks).toBe(1);
+    });
+
+    it('shows the spinner around the logo of an icon-only button', () => {
+      const { fixture, host, element } = setup();
+      host.iconOnly.set(true);
+      host.loading.set(true);
+      fixture.detectChanges();
+      const spinner = element.querySelector('.lc-provider-button__spinner');
+      expect(spinner?.previousElementSibling?.classList).toContain('lc-provider-button__logo');
+      const css = compile(resolve(__dirname, 'provider-button.component.scss')).css.replace(/\s+/g, ' ');
+      expect(css).toContain('.lc-provider-button--icon-only .lc-provider-button__spinner { position: absolute; inset: 4px; width: auto; height: auto; }');
     });
   });
 
@@ -237,6 +285,8 @@ describe('ProviderButtonComponent (lc-provider-button)', () => {
     it('is 40 px (md) or as high as a large button (lg), and labels may wrap', () => {
       expect(scss).toMatch(/--lc-provider-button-height: 2\.5rem;/);
       expect(scss).toMatch(/--lc-provider-button-height: var\(--lc-control-height-lg\);/);
+      // One 20 px line, the 2 px border and this padding add up to that height.
+      expect(scss).toMatch(/--lc-provider-button-padding-block: calc\(\(var\(--lc-control-height-lg\) - 22px\) \/ 2\);/);
       expect(scss).toMatch(/white-space: normal;/);
     });
 

@@ -5,6 +5,9 @@ export type SpacerSize = 'auto' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 /**
  * Spacer component for adding vertical or flexible spacing.
  *
+ * Use for one fixed gap in a flow; gaps between the items of a row or column are
+ * `lc-stack` with `gap`.
+ *
  * Features:
  * - Fixed, density-aware spacing sizes (xs, sm, md, lg, xl)
  * - Auto (flex-grow) mode for filling available space

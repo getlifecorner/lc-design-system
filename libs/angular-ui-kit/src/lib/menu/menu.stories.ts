@@ -42,7 +42,7 @@ const meta: Meta<MenuComponent> = {
         'Since 3.45: `{ item, checked }` when a `checkbox` / `radio` item is activated (click, Enter, Space); a radio emits only when it becomes checked. `itemClick` is not emitted for these items',
     },
     closed: { action: 'closed', description: 'Emitted when the menu is closed' },
-    open: { description: 'Whether the menu is currently visible' },
+    open: { description: 'Whether the menu is currently visible', table: { defaultValue: { summary: 'false' } } },
     position: {
       control: 'select',
       options: ['bottom-left', 'bottom-right', 'top-left', 'top-right', 'right-start', 'left-start'],
@@ -50,7 +50,7 @@ const meta: Meta<MenuComponent> = {
         'Anchor position relative to the trigger element (`MenuPosition`). Since 3.51: `right-start` / `left-start` open the panel beside the anchor or trigger, 8 px apart, top edges aligned; `right` and `left` are physical in LTR and RTL. With an element `anchor` the panel flips to the other side when there is no room and shifts inside the 8 px viewport margin; with `maxHeight="room"` it is the viewport less 32 px high',
       table: { defaultValue: { summary: "'bottom-right'" } },
     },
-    minWidth: { description: 'Minimum width of the menu panel (CSS value)' },
+    minWidth: { description: 'Minimum width of the menu panel (CSS value)', table: { defaultValue: { summary: '220px' } } },
     maxWidth: {
       control: 'text',
       description:
@@ -61,6 +61,7 @@ const meta: Meta<MenuComponent> = {
       control: 'select',
       options: ['sm', 'md', 'lg'],
       description: 'Size of menu items — sm is compact, md is default, lg is spacious',
+      table: { defaultValue: { summary: 'md' } },
     },
     items: {
       control: 'object',
@@ -77,7 +78,7 @@ const meta: Meta<MenuComponent> = {
     maxHeight: {
       control: 'text',
       description:
-        'Since 3.48: caps the panel height (CSS length, e.g. `min(56vh, 420px)`); the items scroll inside, header and footer stay, the keyboard-focused item is scrolled into view. Empty: no cap (overlay: the viewport less 16 px). Since 3.49: `room` sizes the panel to the room between its origin and the viewport edge on the side it opens to (8 px gap, 8 px margin), at least 3 items plus header and footer; `position`\'s side is kept while its room holds min(240 px, the whole panel), else the side with more room opens',
+        'Since 3.48: caps the panel height (CSS length, e.g. `min(56vh, 420px)`); the items scroll inside, header and footer stay, the keyboard-focused item is scrolled into view. Empty: no cap (overlay: the viewport less 32 px at an element, 16 px at a point). Since 3.49: `room` sizes the panel to the room between its origin and the viewport edge on the side it opens to (8 px gap, 8 px margin), at least 3 items plus header and footer; `position`\'s side is kept while its room holds min(240 px, the whole panel), else the side with more room opens',
       table: { defaultValue: { summary: "''" } },
     },
     loading: {
@@ -127,6 +128,8 @@ const meta: Meta<MenuComponent> = {
       description: {
         component: `
 Menu Component - Dropdown menu for navigation and actions
+
+Use for a fixed list of actions or toggles from a trigger; free content is \`lc-popover\`, a search over many commands is \`lc-command-palette\`.
 
 **Key Features:**
 - Customizable menu items with icons
@@ -293,7 +296,7 @@ export const SectionsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: `MenuItem.children` makes an item a section. „Diese Ansicht“ and „Exportieren“ are headings (13 px semibold in the secondary ink), not focusable and not actions; each names a `role="group"` around its items. `dividerAfter` on „Diese Ansicht“ draws the divider after the whole group; `indentChildren` on „Exportieren“ indents its items one step (16 px at md). The arrow keys, Home and End run over the items of both sections and skip the headings and the disabled „Als PDF-Datei“. Items keep 44 px; a label wider than the panel wraps.',
+          'Since 3.43: `MenuItem.children` makes an item a section. „Diese Ansicht“ and „Exportieren“ are headings (13 px semibold in the secondary ink), not focusable and not actions; each names a `role="group"` around its items. `dividerAfter` on „Diese Ansicht“ draws the divider after the whole group; `indentChildren` on „Exportieren“ indents its items one step (16 px at md). The arrow keys, Home and End run over the items of both sections and skip the headings and the disabled „Als PDF-Datei“. Items keep the control height (36 px with a mouse, 44 px on a touch device); a label wider than the panel wraps.',
       },
     },
   },
@@ -401,7 +404,7 @@ export const ColumnChoice: Story = {
     docs: {
       description: {
         story:
-          'Since 3.45: `type: \'checkbox\'` items are `menuitemcheckbox`es with `aria-checked` and a check mark; the „Zeilenhöhe“ section is a radio set (`type: \'radio\'`, `radioGroup`), a `role="group"` named by its heading, with a dot. Click, Enter or Space emits `itemToggle` with the new state (not `itemClick`); the menu stays open and the focus stays on the item. The app owns `checked` (and unchecks the rest of a radio set). Every item gets the 20 px indicator slot, so the labels share an edge; the long German label hyphenates. md rows are 44 px.',
+          'Since 3.45: `type: \'checkbox\'` items are `menuitemcheckbox`es with `aria-checked` and a check mark; the „Zeilenhöhe“ section is a radio set (`type: \'radio\'`, `radioGroup`), a `role="group"` named by its heading, with a dot. Click, Enter or Space emits `itemToggle` with the new state (not `itemClick`); the menu stays open and the focus stays on the item. The app owns `checked` (and unchecks the rest of a radio set). Every item gets the 20 px indicator slot, so the labels share an edge; the long German label hyphenates. md rows are 36 px with a mouse, 44 px on a touch device.',
       },
     },
   },
@@ -579,7 +582,7 @@ export const LongMenuCapped: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: „Weitere“ on a ticket has 26 entries. `maxHeight="min(56vh, 420px)"` caps the panel (358.4 px at 360 × 640) and its items scroll inside (`overscroll-behavior: contain`); the arrow keys scroll the focused item fully into view, its 2 px ring stays inside the list. No cap by default.',
+          'Since 3.48: „Weitere“ on a ticket has 26 entries. `maxHeight="min(56vh, 420px)"` caps the panel (at 360 × 640 about 7 of the 26 entries fit) and its items scroll inside (`overscroll-behavior: contain`); the arrow keys scroll the focused item fully into view, its 2 px ring stays inside the list. No cap by default.',
       },
     },
   },
@@ -634,7 +637,7 @@ export const LongMenuRoom: Story = {
     docs: {
       description: {
         story:
-          'Since 3.49 (the catalog row menu): `maxHeight="room"` sizes the panel to the room between the anchor and the viewport edge on the side it opens to, less the 8 px gap and the viewport margin (16 px at the bottom of an overlay, 8 px elsewhere). The „Weitere“ button sits at a third of the viewport; at 1280 × 1150 the 26 entries (`size="sm"`) get 702 px, 20 visible instead of 10 behind a 420 px cap, and the rest scroll inside (`overscroll-behavior: contain`, the focused item is scrolled into view). At least 3 items plus header and footer, so a short window scrolls. Measured on open, on resize and when the items change. The button toggles the menu.',
+          'Since 3.49 (the catalog row menu): `maxHeight="room"` sizes the panel to the room between the anchor and the viewport edge on the side it opens to, less the 8 px gap and the viewport margin (16 px at the bottom of an overlay, 8 px elsewhere). The „Weitere“ button sits at a third of the viewport; at 1280 × 1150 the 26 entries (`size="sm"`) get 710 px, 22 visible instead of 11 behind a 420 px cap, and the rest scroll inside (`overscroll-behavior: contain`, the focused item is scrolled into view). At least 3 items plus header and footer, so a short window scrolls. Measured on open, on resize and when the items change. The button toggles the menu.',
       },
     },
   },
@@ -653,7 +656,7 @@ export const LongMenuRoomFlipsUp: Story = {
     docs: {
       description: {
         story:
-          'Since 3.49: the room also picks the side. `position="bottom-left"` asks for below; the button sits at three quarters of the viewport, so at 1280 × 1150 the room below is 219.5 px, under min(240 px, the whole panel), and the panel opens above with the larger room (846 px, 24 of 26 entries visible), its bottom 8 px over the button. While the preferred side holds 240 px (or the whole panel) it is kept.',
+          'Since 3.49: the room also picks the side. `position="bottom-left"` asks for below; the button sits at three quarters of the viewport, so at 1280 × 1150 the room below is 219.5 px, under min(240 px, the whole panel), and the panel opens above with the larger room (842 px, all 26 entries visible), its bottom 8 px over the button. While the preferred side holds 240 px (or the whole panel) it is kept.',
       },
     },
   },
@@ -667,7 +670,7 @@ export const LongMenuRoomFlipsUp: Story = {
 const LOADED_ACTIONS: MenuItem[] = [
   { id: 'assign', label: 'Mir zuweisen' },
   { id: 'close', label: 'Schließen' },
-  { id: 'rich', label: 'Im Rich Client öffnen', disabled: true, disabledReason: 'Öffnet … im Rich Client' },
+  { id: 'rich', label: 'In der Desktop-App öffnen', disabled: true, disabledReason: 'Öffnet … in der Desktop-App' },
 ];
 
 @Component({
@@ -750,7 +753,7 @@ export const LoadingItems: Story = {
 const REASONS: MenuItem[] = [
   { id: 'open', label: 'Öffnen', emphasis: true },
   { id: 'edit', label: 'Bearbeiten', tooltip: 'Öffnet das Formular in diesem Fenster' },
-  { id: 'rich', label: 'Im Rich Client bearbeiten', disabled: true, disabledReason: 'Öffnet … im Rich Client' },
+  { id: 'rich', label: 'In der Desktop-App bearbeiten', disabled: true, disabledReason: 'Öffnet … in der Desktop-App' },
   {
     id: 'status',
     label: 'Status setzen',
@@ -773,7 +776,7 @@ export const ReasonsAndEmphasisDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: `ariaLabel` names the `role="menu"` („Was diese Liste anbietet“). „Öffnen“ and „In Arbeit“ have `emphasis` (bold: the default member; visual only, the label carries the meaning). „Bearbeiten“ has a `tooltip`; „Im Rich Client bearbeiten“ is `disabled` with a `disabledReason`: it stays in the arrow order (`aria-disabled`), its content is dimmed (the focus ring is not), and the reason shows on hover and keyboard focus (`aria-describedby`); activating it does nothing. „Exportieren“ is disabled without a reason and is skipped, as before. `dividerAfter` on „In Arbeit“ draws the break inside the „Status setzen“ section.',
+          'Since 3.48: `ariaLabel` names the `role="menu"` („Was diese Liste anbietet“). „Öffnen“ and „In Arbeit“ have `emphasis` (bold: the default member; visual only, the label carries the meaning). „Bearbeiten“ has a `tooltip`; „In der Desktop-App bearbeiten“ is `disabled` with a `disabledReason`: it stays in the arrow order (`aria-disabled`), its content is dimmed (the focus ring is not), and the reason shows on hover and keyboard focus (`aria-describedby`); activating it does nothing. „Exportieren“ is disabled without a reason and is skipped, as before. `dividerAfter` on „In Arbeit“ draws the break inside the „Status setzen“ section.',
       },
     },
   },
@@ -995,7 +998,7 @@ export const CurrentBusyAndBadges: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: „Objekttypen“ is `current`: `aria-current="true"`, a 3 px primary bar at its start, the selected fill (also on hover) and a semibold label, so the state never rests on colour alone (bar 5.41:1 light, 5.57:1 dark on the fill). „Zähler“ is `loading`: a 16 px spinner in the badge\'s place, `aria-busy`, `aria-disabled` and „Wird geladen“ (`busyLabel`) read after the label; it stays in the arrow order, a click, Enter or Space do nothing. The badges use `badgeTone` (`lc-badge` xs, rounded, 20 px high: default, primary, success, warning, error, info; text 4.6:1 or more on the panel); „Ohne Variante“ keeps the old badge. `attrs` puts `id="menu-objekttypen"` and `data-testid` on the first item (`id` and `data-*` only).',
+          'Since 3.50: „Objekttypen“ is `current`: `aria-current="true"`, the selected fill (also on hover) and a semibold label, so the state never rests on colour alone. „Zähler“ is `loading`: a 16 px spinner in the badge\'s place, `aria-busy`, `aria-disabled` and „Wird geladen“ (`loadingLabel`) read after the label; it stays in the arrow order, a click, Enter or Space do nothing. The badges use `badgeTone` (`lc-badge` xs, rounded, 20 px high: neutral, primary, success, warning, danger, info; text 4.6:1 or more on the panel); „Ohne Variante“ keeps the old badge. `attrs` puts `id="menu-objekttypen"` and `data-testid` on the first item (`id` and `data-*` only).',
       },
     },
   },
@@ -1047,7 +1050,7 @@ export const NestedSections: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: a member with `children` is a section again, to any depth: a `role="group"` named by its heading, inside the parent\'s group. „Stammdaten“ is level 1, „Objekte“ level 2 and „Felder“ level 3; heading and items move one step per level: items at 12 / 28 / 44 px in md, 12 / 24 / 36 in sm, 20 / 40 / 60 in lg. The arrow keys run over the items of every level in visual order. Shown as inline menus in panel boxes (sm, md, lg) so they sit side by side; a popup draws the same.',
+          'Since 3.50: a member with `children` is a section again, to any depth: a `role="group"` named by its heading, inside the parent\'s group. „Stammdaten“ is level 1, „Objekte“ level 2 and „Felder“ level 3; heading and items move one step per level: items at 28 / 44 / 60 px in md, 24 / 36 / 48 in sm, 40 / 60 / 80 in lg. The arrow keys run over the items of every level in visual order. Shown as inline menus in panel boxes (sm, md, lg) so they sit side by side; a popup draws the same.',
       },
     },
   },

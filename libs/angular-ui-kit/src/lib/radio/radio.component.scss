@@ -1,3 +1,5 @@
+@use '../../styles/parts';
+
 // Radio Component Styles
 // Following design tokens and ensuring Tailwind reset doesn't interfere
 
@@ -16,20 +18,34 @@
   color: var(--lc-ink);
   transition: opacity 150ms ease-in-out;
 
-  &:hover:not(.radio-disabled) {
+  // The pointer darkens the line of an empty circle, as of a field and lc-checkbox's box.
+  &:hover:not(.radio-disabled):not(.radio-checked):not(.radio-error) {
     .radio-circle {
-      border-color: var(--lc-mark);
-      background-color: var(--lc-mark);
+      border-color: var(--lc-ink-2);
     }
   }
 
   &.radio-disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
 
     .radio-circle {
       background-color: var(--lc-sunken);
       border-color: var(--lc-hairline);
+    }
+  }
+
+  // As lc-checkbox: the chosen option of a locked group still reads as chosen.
+  &.radio-disabled.radio-checked {
+    opacity: 1;
+
+    .radio-label-text {
+      opacity: var(--lc-disabled-opacity);
+    }
+
+    .radio-circle {
+      @include parts.chosen;
+      opacity: 0.75;
     }
   }
 
@@ -70,21 +86,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  // 3.3: the circle is the control's boundary, 3:1 against the page
-  // (WCAG 1.4.11); neutral-400 was 2.5:1 on white.
-  border: 2px solid var(--lc-field-line);
-  border-radius: 50%;
-  background-color: var(--lc-field);
+  // The line is the control's boundary, 3:1 against the page (WCAG 1.4.11).
+  @include parts.tick-box(50%);
   transition-property: color, background-color, border-color, box-shadow;
   transition-duration: 150ms;
   transition-timing-function: ease-in-out;
-  box-sizing: border-box;
 
-  // primary-fill / on-primary keep the dot legible in both themes
-  // (primary-500 + white is ~1.9:1 in dark)
   .radio-checked & {
-    background-color: var(--lc-fill);
-    border-color: var(--lc-fill);
+    @include parts.chosen;
   }
 
   .radio-error & {
@@ -123,7 +132,7 @@
   line-height: 1.25rem;
   color: var(--lc-ink-2);
   margin-top: 0.25rem;
-  margin-left: calc(var(--radio-size) + 0.5rem);
+  margin-inline-start: calc(var(--radio-size) + 0.5rem);
 }
 
 .radio-error-message {
@@ -131,7 +140,7 @@
   line-height: 1.25rem;
   color: var(--lc-tone-danger);
   margin-top: 0.25rem;
-  margin-left: calc(var(--radio-size) + 0.5rem);
+  margin-inline-start: calc(var(--radio-size) + 0.5rem);
 }
 
 // Size variants. 3.42 (as lc-checkbox): the size is set on the label's

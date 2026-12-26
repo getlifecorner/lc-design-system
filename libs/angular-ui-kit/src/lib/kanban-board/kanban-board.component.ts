@@ -10,6 +10,7 @@ import {
   signal,
   output,
 } from '@angular/core';
+import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { AvatarComponent, type AvatarColor } from '@lifecorner/angular-ui-kit/avatar';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_ARROW_DOWN, ICON_ARROW_UP, ICON_EXCLAMATION_CIRCLE, ICON_MINUS } from '@lifecorner/angular-ui-kit/icons';
@@ -48,6 +49,8 @@ export interface KanbanMoveEvent {
 
 /**
  * Board of columns with cards that move by drag and drop or by keyboard.
+ *
+ * Use for cards that move between status columns by drag and drop or keyboard; pairing items with one slot each is `lc-assignment`.
  *
  * Since 4.0 the columns share the width of the board. The hook
  * `--lc-kanban-column-width` (default `280px`) is the width a column keeps
@@ -210,7 +213,7 @@ export class KanbanBoardComponent {
 
     let toColumnId: string | undefined;
     let toIndex: number | undefined;
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowLeft':
         if (colIdx > 0) { toColumnId = cols[colIdx - 1].id; toIndex = cols[colIdx - 1].cards.length; }
         break;

@@ -52,6 +52,8 @@ export type FooterHeadingLevel = 2 | 3 | 4 | 5 | 6;
  * Footer component for the foot of a page: link groups in sections, a copyright
  * line, or one row of links as a legal footer.
  *
+ * Use for the link sections and copyright line at the end of a website; the phone navigation of an app is lc-bottom-nav.
+ *
  * Features:
  * - Multi-section navigation with link groups, inside a labelled `<nav>`
  *   (`navAriaLabel`)
@@ -124,7 +126,8 @@ export class FooterComponent {
   readonly contentWidth = input<FooterContentWidth>('full');
 
   /**
-   * Color variant
+   * Colour of the footer: `default`, `primary` (the brand band), `dark` (a dark
+   * ground) or `neutral` (the sunken ground).
    * @default 'default'
    */
   variant = input<FooterVariant>('default');

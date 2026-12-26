@@ -48,6 +48,9 @@ export type ModalBodyPadding = 'default' | 'none';
 /**
  * Modal dialog component for focused user interactions.
  *
+ * Use it for a focused decision that interrupts: a form in the centre, or a
+ * sheet on phones. For a panel beside the page, use `lc-drawer`.
+ *
  * Features:
  * - Size presets (sm, md, lg, xl, full)
  * - Placement: centred, or a bottom sheet on phones (`placement="auto"`)
@@ -62,7 +65,7 @@ export type ModalBodyPadding = 'default' | 'none';
  * - Optional close button
  * - Accessible with ARIA dialog role
  * - `bodyPadding="none"` lets a chat or a list fill the body edge
- *   to edge on `--lc-surface` (a sheet with a chat: set the chat's `--lc-chat-messages-pad-inline` and `-input-area-pad` to
+ *   to edge on `--lc-surface` (a sheet with a chat: set the chat's `--lc-chat-messages-padding-inline` and `-input-area-pad` to
  *   `var(--lc-card-padding)`, the head's inline edge)
  *
  * @example
@@ -95,7 +98,8 @@ export class ModalComponent implements OnDestroy {
   open = input<boolean>(false);
 
   /**
-   * Modal size
+   * Width preset: `sm` 400 px, `md` 600 px, `lg` 800 px, `xl` 1200 px (at most
+   * 90 % of the viewport width), or `full` (the whole screen).
    * @default 'md'
    */
   size = input<ModalSize>('md');
@@ -132,20 +136,26 @@ export class ModalComponent implements OnDestroy {
 
   /**
    * ARIA label for accessibility
+   * @default undefined
    */
   ariaLabel = input<string>();
 
   /**
    * ARIA labelledby ID
+   * @default undefined
    */
   ariaLabelledBy = input<string>();
 
   /**
    * ARIA describedby ID
+   * @default undefined
    */
   ariaDescribedBy = input<string>();
 
-  /** Accessible name of the close button (`showCloseButton`). */
+  /**
+   * Accessible name of the close button (`showCloseButton`).
+   * @default 'Close modal'
+   */
   closeAriaLabel = input('Close modal');
 
   /**
@@ -182,17 +192,18 @@ export class ModalComponent implements OnDestroy {
   readonly initialFocus = input<HTMLElement | string | null>(null);
 
   /**
-   * Emitted when modal opens
+   * Emitted by `openModal()`. An `open` that the page sets emits nothing.
    */
   readonly opened = output<void>();
 
   /**
-   * Emitted when modal closes
+   * The dialog closed itself: ×, the backdrop, Escape or `closeModal()`. An
+   * `open` that the page sets to `false` emits nothing.
    */
   readonly closed = output<void>();
 
   /**
-   * Two-way binding for open state
+   * The open state for `[(open)]`, emitted together with `opened` and `closed`.
    */
   readonly openChange = output<boolean>();
 

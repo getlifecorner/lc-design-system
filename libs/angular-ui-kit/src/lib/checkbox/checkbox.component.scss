@@ -1,3 +1,5 @@
+@use '../../styles/parts';
+
 // Checkbox Component Styles
 // Following design tokens and ensuring Tailwind reset doesn't interfere
 
@@ -16,16 +18,17 @@
   color: var(--lc-ink);
   transition: opacity 150ms ease-in-out;
 
-  &:hover:not(.checkbox-disabled):not(.checkbox-checked):not(.checkbox-indeterminate):not(.checkbox-readonly) {
+  // The pointer darkens the line of an empty box, as of a field. The box stays empty:
+  // a filled one reads as chosen, and after a tap the hover stays.
+  &:hover:not(.checkbox-disabled):not(.checkbox-checked):not(.checkbox-indeterminate):not(.checkbox-error):not(.checkbox-readonly) {
     .checkbox-box {
-      border-color: var(--lc-mark);
-      background-color: var(--lc-mark);
+      border-color: var(--lc-ink-2);
     }
   }
 
   &.checkbox-disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
 
     .checkbox-box {
       background-color: var(--lc-sunken);
@@ -34,19 +37,17 @@
   }
 
   // 3.42: a disabled checked or indeterminate box keeps its fill, so it
-  // still reads as "on": only the text is dimmed (.5) and the box a little (.75);
-  // the check is 3.63:1 (light) / 4.67:1 (dark) on the fill (was 1.02:1).
+  // still reads as "on": the text is dimmed, the box only a little (.75).
   &.checkbox-disabled.checkbox-checked,
   &.checkbox-disabled.checkbox-indeterminate {
     opacity: 1;
 
     .checkbox-label-text {
-      opacity: 0.5;
+      opacity: var(--lc-disabled-opacity);
     }
 
     .checkbox-box {
-      background-color: var(--lc-fill);
-      border-color: var(--lc-fill);
+      @include parts.chosen;
       opacity: 0.75;
     }
   }
@@ -104,25 +105,16 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  // 3.42: the box is the control's boundary, 3:1 against the page
-  // (WCAG 1.4.11) as lc-radio's circle; neutral-400 was 2.31:1 (light).
-  border: 2px solid var(--lc-field-line);
-  // The radius scale starts at 10px (--lc-radius-badge), which rounds a 16–20px
-  // box into a circle and makes it indistinguishable from a radio. A literal
-  // small radius keeps it recognisably square.
-  border-radius: var(--lc-radius-mark);
-  background-color: var(--lc-field);
+  // The line is the control's boundary, 3:1 against the page (WCAG 1.4.11). The small
+  // radius keeps the box square beside a radio.
+  @include parts.tick-box;
   transition-property: color, background-color, border-color, box-shadow;
   transition-duration: 150ms;
   transition-timing-function: ease-in-out;
-  box-sizing: border-box;
 
-  // primary-fill / on-primary keep the check legible in both themes
-  // (primary-500 + white is ~1.9:1 in dark)
   .checkbox-checked &,
   .checkbox-indeterminate & {
-    background-color: var(--lc-fill);
-    border-color: var(--lc-fill);
+    @include parts.chosen;
   }
 
   .checkbox-error & {
@@ -161,7 +153,7 @@
   line-height: 1.25rem;
   color: var(--lc-ink-2);
   margin-top: 0.25rem;
-  margin-left: calc(var(--checkbox-size) + 0.5rem);
+  margin-inline-start: calc(var(--checkbox-size) + 0.5rem);
 }
 
 .checkbox-error-message {
@@ -169,7 +161,7 @@
   line-height: 1.25rem;
   color: var(--lc-tone-danger);
   margin-top: 0.25rem;
-  margin-left: calc(var(--checkbox-size) + 0.5rem);
+  margin-inline-start: calc(var(--checkbox-size) + 0.5rem);
 }
 
 // Size variants. 3.42: the size is set on the label's following
@@ -275,7 +267,7 @@
 
 // Since 3.64: below 1024 px the label row (box and text) is at least 44 px
 // high, its content centred, so every size is a 44 px target. The help and error
-// text move up into the row's spare height, 5 px under the text (4 from 1024 px);
+// text move up into the row's spare height, just under the text;
 // the positioned label stays on top and keeps the taps.
 @media (max-width: 1023.98px) {
   .checkbox-label {

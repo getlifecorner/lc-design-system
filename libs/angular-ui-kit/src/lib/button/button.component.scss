@@ -22,12 +22,12 @@
   transition-property: color, background-color, border-color, box-shadow;
   transition-duration: var(--lc-duration);
   transition-timing-function: var(--lc-ease);
-  // Labels wrap instead of overflowing (WCAG 1.4.4, 1.4.10). `--lc-btn-overflow-wrap:
+  // Labels wrap instead of overflowing (WCAG 1.4.4, 1.4.10). `--lc-button-overflow-wrap:
   // anywhere` on a wrapping row also breaks a single word that is wider than its line;
   // not the default, because in a row that doesn't wrap the button would then shrink.
   white-space: normal;
   text-align: center;
-  overflow-wrap: var(--lc-btn-overflow-wrap, break-word);
+  overflow-wrap: var(--lc-button-overflow-wrap, break-word);
   user-select: none;
 
   @include mix.focus-ring;
@@ -36,12 +36,12 @@
   // tooltip of `disabledReason` can appear.
   &:disabled,
   &.btn-loading {
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
     cursor: not-allowed;
     pointer-events: auto;
   }
 
-  // At 50 % the focus ring fades too: a focused loading button is opaque, the spinner
+  // The dimming takes the focus ring too: a focused loading button is opaque, the spinner
   // says that it is busy.
   &.btn-loading:focus-visible {
     opacity: 1;
@@ -176,7 +176,7 @@ a.btn {
   --_line: var(--lc-field-line);
 }
 
-// Amber carries dark text: white on it has 1.7:1.
+// Amber carries dark text: white on it has 1.6:1.
 .btn-tone-warning {
   --_fill: var(--lc-attention);
   --_on-fill: var(--lc-on-attention);
@@ -215,9 +215,9 @@ a.btn {
 
 // ── Sizes: the heights of the fields beside them, from the density ──────
 
-@mixin size($height, $inline, $max, $font) {
+@mixin size($height, $inline, $max, $font, $block: 0.25rem) {
   min-height: $height;
-  padding: 0.25rem calc(#{$height} * #{$inline});
+  padding: $block calc(#{$height} * #{$inline});
   font-size: $font;
 
   // On a phone the side padding stops at its value at a 16 px root, so larger text
@@ -233,8 +233,9 @@ a.btn {
   }
 }
 
+// 3 px above and below: with 4 px the 15 px line and the border would make it 25 px high.
 .btn-xs {
-  @include size(var(--lc-control-height-xs), 0.33, 12px, var(--lc-font-size-xs));
+  @include size(var(--lc-control-height-xs), 0.33, 12px, var(--lc-font-size-xs), 0.1875rem);
 }
 
 .btn-sm {
@@ -279,10 +280,10 @@ a.btn {
 }
 
 // In running text the link differs from the copy by an underline, not by colour alone
-// (WCAG 1.4.1). `--lc-btn-inline-text-decoration: none` for a use that isn't text, such
+// (WCAG 1.4.1). `--lc-button-inline-text-decoration: none` for a use that isn't text, such
 // as a linked figure in a table cell; hover then underlines.
 .btn.btn-inline {
-  text-decoration: var(--lc-btn-inline-text-decoration, underline);
+  text-decoration: var(--lc-button-inline-text-decoration, underline);
   text-decoration-thickness: max(1px, 0.0625em);
   text-underline-offset: 0.15em;
   transition-property: color, background-color, border-color, box-shadow;
@@ -294,14 +295,14 @@ a.btn {
 
 // Flush link: a link button that starts at the content's edge, e.g. "Send again" below a
 // paragraph. Only the padding at the sides goes; the target stays at least 44 × 44 px.
-// `--lc-btn-flush-align` (`start` | `end`) picks the edge. `--lc-btn-flush-min-height`
+// `--lc-button-flush-align` (`start` | `end`) picks the edge. `--lc-button-flush-min-height`
 // lowers the height, never below 24 px (WCAG 2.5.8). Not with `inline`.
 .btn-link.btn-flush:not(.btn-icon-only, .btn-inline) {
   padding-inline: 0;
   min-width: var(--lc-touch);
-  min-height: max(24px, var(--lc-btn-flush-min-height, var(--lc-touch)));
-  justify-content: var(--lc-btn-flush-align, start);
-  text-align: var(--lc-btn-flush-align, start);
+  min-height: max(24px, var(--lc-button-flush-min-height, var(--lc-touch)));
+  justify-content: var(--lc-button-flush-align, start);
+  text-align: var(--lc-button-flush-align, start);
   border-radius: var(--lc-radius-badge);
 }
 

@@ -34,6 +34,8 @@ interface FunnelRow {
  * of the first step at the end. Between two rows the rate to the next step is
  * written in small type.
  *
+ * Use for steps of one process where each is part of the step before and the rate between steps matters; unrelated names are `lc-bar-list`.
+ *
  * - The bars share one scale, from 0 to the largest step.
  * - On phones the name and the figures sit above the bar, so nothing is cut.
  * - The steps form a list; `ariaLabel` replaces the generated summary.

@@ -279,7 +279,7 @@ describe('EmailInputComponent bound to a FormControl', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 3.3: input purpose, requiredIndicator, the icon opt-out, read-only values
+// 3.3: input purpose, showRequiredIndicator, the icon opt-out, read-only values
 // that wrap.
 // ---------------------------------------------------------------------------
 describe('EmailInputComponent 3.3 (input purpose and state)', () => {
@@ -335,7 +335,7 @@ describe('EmailInputComponent 3.3 (input purpose and state)', () => {
 
   it('keeps required semantics without the asterisk', () => {
     fixture.componentRef.setInput('required', true);
-    fixture.componentRef.setInput('requiredIndicator', false);
+    fixture.componentRef.setInput('showRequiredIndicator', false);
     fixture.detectChanges();
     expect(el().querySelector('.required-indicator')).toBeNull();
     expect(field().required).toBe(true);

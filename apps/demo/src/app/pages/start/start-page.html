@@ -1,10 +1,10 @@
-<lc-hero class="hero" [title]="lang.text(company.startLine)" [label]="t().overline" color="aurora" size="lg" borderRadius="none" contentWidth="xl" [grid]="true">
+<lc-hero class="hero" [title]="lang.text(company.startLine)" [label]="t().overline" color="aurora" size="lg" borderRadius="none" contentWidth="xl" [showGrid]="true">
   <p class="lead">{{ lang.text(company.oneLine) }} {{ t().heroText }}</p>
   <lc-stack orientation="horizontal" gap="sm" [wrap]="true">
     <a lcButton variant="primary" size="lg" hitArea="touch" routerLink="/overview">{{ t().open }}<lc-icon name="arrow-right" size="sm" [decorative]="true" /></a>
     <lc-button variant="outline" size="lg" hitArea="touch" ariaHasPopup="dialog" (clicked)="signInOpen.set(true)">{{ t().signIn }}</lc-button>
   </lc-stack>
-  <div class="crew"><lc-avatar-group [avatars]="crew()" [maxItems]="5" size="sm" [ring]="true" /><p>{{ t().crew }}</p></div>
+  <div class="crew"><lc-avatar-group [avatars]="crew()" [maxItems]="5" size="sm" [showRing]="true" /><p>{{ t().crew }}</p></div>
   <lc-device-frame hero-media device="browser" size="lg" [address]="company.web" role="img" [attr.aria-label]="t().preview">
     <demo-workspace-preview />
   </lc-device-frame>

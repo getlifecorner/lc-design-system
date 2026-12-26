@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { compile } from 'sass';
 
 /**
- * The button hook --lc-btn-overflow-wrap (3.11, AS-30; WCAG 1.4.10). The
+ * The button hook --lc-button-overflow-wrap (3.11, AS-30; WCAG 1.4.10). The
  * default stays `break-word`, because `anywhere` lets a one-word button in a
  * non-wrapping row shrink with its neighbours ("Bearbeiten" 116.7 → 93.8 px).
  * The kit sets `anywhere` only in the wrapping rows it owns, where a link or
@@ -25,10 +25,10 @@ function stylesheets(): string[] {
   return (readdirSync(lib, { recursive: true }) as string[]).filter((f) => f.endsWith('.scss')).sort();
 }
 
-describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
+describe('--lc-button-overflow-wrap (3.11, AS-30)', () => {
   it('lc-button and a[lcButton] read the hook, default break-word (min-content unchanged)', () => {
     const css = compiled('button/button.component.scss');
-    expect(rule(css, '.btn')).toMatch(/overflow-wrap:\s*var\(--lc-btn-overflow-wrap, break-word\);/);
+    expect(rule(css, '.btn')).toMatch(/overflow-wrap:\s*var\(--lc-button-overflow-wrap, break-word\);/);
     // The only overflow-wrap of the button stylesheet, so no variant overrides it.
     expect(css.match(/overflow-wrap:/g)).toHaveLength(1);
   });
@@ -40,7 +40,7 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
   // joins below 12rem, where a word at 200 % text is wider than the footer.
   it('is set to anywhere in exactly six places: the footer links, the page-header actions, the narrow card actions, the narrow alert actions (3.13.1), the hero body and footer slot (3.56), the narrow equal-inline card footer (3.65)', () => {
     const setters = stylesheets()
-      .filter((f) => /--lc-btn-overflow-wrap:\s*anywhere/.test(readFileSync(join(lib, f), 'utf-8')))
+      .filter((f) => /--lc-button-overflow-wrap:\s*anywhere/.test(readFileSync(join(lib, f), 'utf-8')))
       .map((f) => f.split('\\').join('/'));
     expect(setters).toEqual([
       'alert/alert.component.scss',
@@ -55,25 +55,25 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
   it('lc-footer: the wrapping bottom row (links and copyright)', () => {
     const bottom = rule(compiled('footer/footer.component.scss'), '.footer__bottom');
     expect(bottom).toMatch(/flex-wrap:\s*wrap/);
-    expect(bottom).toMatch(/--lc-btn-overflow-wrap:\s*anywhere/);
+    expect(bottom).toMatch(/--lc-button-overflow-wrap:\s*anywhere/);
   });
 
   it('lc-page-header: the wrapping actions, never wider than the row', () => {
     const actions = rule(compiled('page-header/page-header.component.scss'), '.lc-page-header__actions');
     expect(actions).toMatch(/flex-wrap:\s*wrap/);
     expect(actions).toMatch(/max-width:\s*100%/);
-    expect(actions).toMatch(/--lc-btn-overflow-wrap:\s*anywhere/);
+    expect(actions).toMatch(/--lc-button-overflow-wrap:\s*anywhere/);
   });
 
   it('lc-next-step-card: only the narrow actions, not the wide card', () => {
     const css = compiled('next-step-card/next-step-card.component.scss');
     const narrowAt = css.indexOf('@container lc-next-step-card (width < 30rem)');
     expect(narrowAt).toBeGreaterThan(-1);
-    const hookAt = css.indexOf('--lc-btn-overflow-wrap: anywhere');
+    const hookAt = css.indexOf('--lc-button-overflow-wrap: anywhere');
     expect(hookAt).toBeGreaterThan(narrowAt);
-    expect(css.indexOf('--lc-btn-overflow-wrap', hookAt + 1)).toBe(-1);
+    expect(css.indexOf('--lc-button-overflow-wrap', hookAt + 1)).toBe(-1);
     expect(css.slice(narrowAt, css.indexOf('\n@', narrowAt + 1))).toMatch(
-      /\.lc-next-step-card__actions\s*{[^}]*--lc-btn-overflow-wrap:\s*anywhere/,
+      /\.lc-next-step-card__actions\s*{[^}]*--lc-button-overflow-wrap:\s*anywhere/,
     );
   });
 
@@ -81,11 +81,11 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
     const css = compiled('alert/alert.component.scss');
     const narrowAt = css.indexOf('@container lc-alert (width < 16rem)');
     expect(narrowAt).toBeGreaterThan(-1);
-    const hookAt = css.indexOf('--lc-btn-overflow-wrap: anywhere');
+    const hookAt = css.indexOf('--lc-button-overflow-wrap: anywhere');
     expect(hookAt).toBeGreaterThan(narrowAt);
-    expect(css.indexOf('--lc-btn-overflow-wrap', hookAt + 1)).toBe(-1);
+    expect(css.indexOf('--lc-button-overflow-wrap', hookAt + 1)).toBe(-1);
     expect(css.slice(narrowAt, css.indexOf('\n@', narrowAt + 1))).toMatch(
-      /\.lc-alert__action\s*{[^}]*--lc-btn-overflow-wrap:\s*anywhere/,
+      /\.lc-alert__action\s*{[^}]*--lc-button-overflow-wrap:\s*anywhere/,
     );
   });
 
@@ -96,10 +96,10 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
     const css = compiled('hero/hero.component.scss');
     const body = rule(css, '.hero__body');
     const footer = rule(css, ':host ::ng-deep [hero-footer]');
-    expect(body).toMatch(/--lc-btn-overflow-wrap:\s*anywhere;/);
-    expect(footer).toMatch(/--lc-btn-overflow-wrap:\s*anywhere;/);
-    expect(rule(css, '.hero__media')).not.toMatch(/--lc-btn-overflow-wrap/);
-    expect(css.match(/--lc-btn-overflow-wrap/g)).toHaveLength(2);
+    expect(body).toMatch(/--lc-button-overflow-wrap:\s*anywhere;/);
+    expect(footer).toMatch(/--lc-button-overflow-wrap:\s*anywhere;/);
+    expect(rule(css, '.hero__media')).not.toMatch(/--lc-button-overflow-wrap/);
+    expect(css.match(/--lc-button-overflow-wrap/g)).toHaveLength(2);
     // No hyphenation for the slots: it would change the wrapping at 100 %.
     expect(body + footer).not.toMatch(/hyphens/);
   });
@@ -107,7 +107,7 @@ describe('--lc-btn-overflow-wrap (3.11, AS-30)', () => {
   // 3.56 (request 077 E-1): the list names the hero, so the sentence changed.
   it.each(['button.component.ts', 'button-link.component.ts'])('documents the hook in the class JSDoc of %s', (file) => {
     const source = readFileSync(resolve(__dirname, file), 'utf-8').replace(/\s*\n\s*\*\s*/g, ' ');
-    expect(source).toContain('`--lc-btn-overflow-wrap: anywhere` on a wrapping row of');
-    expect(source).toContain('`--lc-btn-overflow-wrap: anywhere`');
+    expect(source).toContain('`--lc-button-overflow-wrap: anywhere` on a wrapping row of');
+    expect(source).toContain('`--lc-button-overflow-wrap: anywhere`');
   });
 });

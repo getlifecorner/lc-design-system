@@ -12,15 +12,17 @@ const meta: Meta<SplitPaneComponent> = {
   title: 'Layout/Split Pane',
   component: SplitPaneComponent,
   argTypes: {
-    initialSize: { description: 'Initial start-pane width in px (restored on double-click)' },
-    minSize: { description: 'Minimum start-pane width in px' },
+    initialSize: { description: 'Initial start-pane width in px (restored on double-click)', table: { defaultValue: { summary: '320' } } },
+    minSize: { description: 'Minimum start-pane width in px', table: { defaultValue: { summary: '0' } } },
     maxSize: {
       description: "Maximum start-pane width: px number or percentage string like '55%'",
+      table: { defaultValue: { summary: 'null' } },
     },
-    step: { description: 'Keyboard resize step in px (←/→ on the focused separator)' },
-    storageKey: { description: 'Persists the width to localStorage under this key' },
+    step: { description: 'Keyboard resize step in px (←/→ on the focused separator)', table: { defaultValue: { summary: '16' } } },
+    storageKey: { description: 'Persists the width to localStorage under this key', table: { defaultValue: { summary: 'undefined' } } },
     stackBelow: {
       description: 'Viewport width in px below which panes stack and the resizer disables',
+      table: { defaultValue: { summary: '0' } },
     },
   },
   parameters: {

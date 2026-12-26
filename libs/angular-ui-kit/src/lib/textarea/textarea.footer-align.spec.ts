@@ -63,7 +63,7 @@ describe('TextareaComponent footer alignment', () => {
     expect(flat.match(/[^}]*lc-textarea-messages[^{]*\{/g)?.map((s) => s.trim())).toEqual(['.lc-textarea-messages {']);
     expect(flat).not.toContain('--with-count');
     // The counter keeps the size the message column takes.
-    expect(flat).toMatch(/\.lc-textarea-char-count, \.lc-textarea-character-count \{ font-size: var\(--lc-font-size-xs\);/);
+    expect(flat).toMatch(/\.lc-textarea-char-count, \.lc-textarea-character-count \{ direction: ltr; font-size: var\(--lc-font-size-xs\);/);
     expect(flat).toContain('.lc-textarea-footer { display: flex; justify-content: space-between; align-items: flex-start;');
   });
 

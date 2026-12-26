@@ -3,7 +3,7 @@
     <lc-gantt-chart [tasks]="schedule()" [dependencies]="links()" [today]="today" [todayLabel]="kit().gantt.today" [locale]="lang.locale()" [labelsHeader]="t().task" [labelWidth]="240" />
   </lc-card>
 
-  <lc-card class="demo-span-8" variant="outlined" [title]="t().order" [headingLevel]="2">
+  <lc-card class="demo-span-12" variant="outlined" [title]="t().order" [headingLevel]="2">
     <lc-dependency-viewer
       [root]="graph()"
       layout="layered"
@@ -21,9 +21,5 @@
       [dependsOnLabel]="kit().graph.dependsOn"
       [dependenciesLabel]="kit().graph.dependencies"
     />
-  </lc-card>
-
-  <lc-card class="demo-span-4" variant="outlined" [title]="t().areas" [headingLevel]="2">
-    <lc-area-map [groups]="areas()" [layerTitle]="lang.text(project().name)" [layerText]="t().areasText" [ariaLabel]="kit().areaMap.name" />
   </lc-card>
 </div>

@@ -63,10 +63,10 @@ describe('secondary entries', () => {
   const publicEntries = entries.filter((e) => !e.startsWith('internal/'));
 
   // 4.0: + summary-band, icon-tile, action-bar, bar-list, tone, internal/forms, internal/surface;
-  // - character, character-svg, tokens, callout (lc-alert), disclosure (lc-accordion), pie-chart.
-  it('has one entry per folder: 123 public and 9 internal', () => {
-    expect(publicEntries).toHaveLength(123);
-    for (const gone of ['character', 'character-svg', 'tokens', 'callout', 'disclosure']) expect(publicEntries).not.toContain(gone);
+  // - character, character-svg, tokens, area-map, callout (lc-alert), disclosure (lc-accordion), pie-chart.
+  it('has one entry per folder: 122 public and 9 internal', () => {
+    expect(publicEntries).toHaveLength(122);
+    for (const gone of ['character', 'character-svg', 'tokens', 'area-map', 'callout', 'disclosure']) expect(publicEntries).not.toContain(gone);
     expect(entries.filter((e) => e.startsWith('internal/'))).toEqual([
       'internal/a11y',
       'internal/chart',

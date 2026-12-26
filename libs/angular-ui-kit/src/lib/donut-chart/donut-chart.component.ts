@@ -21,6 +21,8 @@ export type DonutChartLegendAlign = 'center' | 'start';
 /**
  * Donut chart component for proportional data with center content.
  *
+ * Use for one total with a figure in its center; a row of parts across the page is `lc-stacked-bar-chart` with `variant="band"`.
+ *
  * Features:
  * - Color-coded ring segments
  * - Configurable ring thickness; `thickness="1"` is a pie without a hole
@@ -46,7 +48,7 @@ export class DonutChartComponent {
   segments = input.required<DonutSegment[]>();
 
   /**
-   * Size preset.
+   * Size preset: the ring is 96 (`sm`), 140 (`md`) or 200 (`lg`) px across.
    * @default 'md'
    */
   size = input<DonutChartSize>('md');
@@ -77,7 +79,7 @@ export class DonutChartComponent {
   centerValue = input<string>('');
 
   /**
-   * Show legend below the chart.
+   * Shows a legend below the chart.
    * @default false
    */
   showLegend = input<boolean>(false);

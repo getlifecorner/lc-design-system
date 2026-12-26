@@ -221,7 +221,7 @@ describe('RichTextEditorComponent', () => {
       expect(css).toContain(`${rich} ${element}, ${preview} ${element} { ${look} }`);
       expect(markdown).toContain(`.lc-markdown ${element} { ${look} }`);
     }
-    expect(css).toContain(`${rich} a, ${preview} a { color: var(--lc-markdown-link-color, var(--lc-mark)); text-decoration: var(--lc-markdown-link-decoration, underline);`);
+    expect(css).toContain(`${rich} a, ${preview} a { color: var(--lc-markdown-link-fg, var(--lc-mark)); text-decoration: var(--lc-markdown-link-text-decoration, underline);`);
   });
 
   // 4.0: an edit in the rich mode turned a numbered list into one with dashes.

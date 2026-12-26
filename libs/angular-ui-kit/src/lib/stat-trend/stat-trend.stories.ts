@@ -25,13 +25,13 @@ const meta: Meta<StatTrendComponent> = {
       control: 'select',
       options: [undefined, 'success', 'danger', 'neutral'],
       description:
-        'Whether the change is good or bad, independent of its direction (a rise in costs is negative). Colours the change and the default sparkline; the arrow keeps the direction. Adds a screen-reader text ", up, unfavourable".',
+        'Whether the change is good or bad, independent of its direction (a rise in costs is bad). Colours the change and the default sparkline; the arrow keeps the direction. Adds a screen-reader text ", up, unfavourable".',
       table: { defaultValue: { summary: 'undefined' } },
     },
     labels: {
       control: 'object',
       description:
-        'Words of the screen-reader text when `tone` is set: `up`, `down`, `unchanged`, `positive`, `negative`, `neutral`. Missing keys fall back to English (up, down, unchanged, favourable, unfavourable, neutral).',
+        'Words of the screen-reader text when `tone` is set: `up`, `down`, `unchanged`, `success`, `danger`, `neutral`. Missing keys fall back to English (up, down, unchanged, favourable, unfavourable, neutral).',
       table: { defaultValue: { summary: '{}' } },
     },
     sparklineAriaLabel: {
@@ -40,7 +40,7 @@ const meta: Meta<StatTrendComponent> = {
         'Accessible name and tooltip of the sparkline (since 3.64), for example `Last 6 months: min 2, max 4, last 4`. Empty: the generated English summary.',
       table: { defaultValue: { summary: "''" } },
     },
-    iconPlacement: {
+    iconPosition: {
       control: 'select',
       options: ['end', 'after-label'],
       description:
@@ -61,6 +61,8 @@ const meta: Meta<StatTrendComponent> = {
         component: `
 Stat trend component for displaying KPI values with change indicators.
 
+Use for each figure of a grid with a change, for pages with more than four figures; the one main number of a page is \`lc-summary-band\`.
+
 **Key Features:**
 - Value display with label and optional icon
 - Change percentage with auto-detected trend direction (up/down/neutral)
@@ -69,10 +71,10 @@ Stat trend component for displaying KPI values with change indicators.
 - Optional embedded sparkline chart
 - Configurable sparkline color theme
 - Since 3.60.1: from 125 % text size the change moves under the value where both don't fit, so a tile keeps its text inside a narrow card
-- Since 3.52: header arrangement. \`fullWidth\` fills the container, \`iconPlacement="after-label"\` puts the icon 8 px after the label, and the \`[stat-trend-end]\` slot takes one element (a state \`lc-badge\`) at the end of the header, vertically centred on the label row
+- Since 3.52: header arrangement. \`fullWidth\` fills the container, \`iconPosition="after-label"\` puts the icon 8 px after the label, and the \`[stat-trend-end]\` slot takes one element (a state \`lc-badge\`) at the end of the header, vertically centred on the label row
 
 **Header slot \`[stat-trend-end]\` (since 3.52):**
-- Order is always label, icon, slot: the slot is the last item at the end edge, \`iconPlacement\` moves only the icon (\`end\` = just before the slot, \`after-label\` = after the label). Reading and focus order equal the visual order.
+- Order is always label, icon, slot: the slot is the last item at the end edge, \`iconPosition\` moves only the icon (\`end\` = just before the slot, \`after-label\` = after the label). Reading and focus order equal the visual order.
 - The slot renders only with a \`label\` or \`icon\`: the header needs one, and a state badge without a label has no context.
 - When label, icon and slot don't fit on one row, the slot moves to a second header row at the start; the label hyphenates only when it alone is wider than its row (set \`lang\`). A long badge text needs \`lc-badge [wrap]="true"\`.
 - Start the slot's text with a space (\`&ngsp;\` or the text on its own line), also inside an \`lc-badge\`: axe's WCAG 2.5.3 check joins the label and the slot text without one ("MaßnahmenTeilweise"). In a clickable \`lc-card\`, the card's \`ariaLabel\` holds the badge text in order ("Offene Maßnahmen: Teilweise umgesetzt, 27") and the slot holds no control.
@@ -129,7 +131,7 @@ export const ValueOnly: Story = {
 
 /**
  * Since 3.44: with neither `label` nor `icon` there is no header row: no
- * element and no 4 px gap, so the value row starts at the top.
+ * element and no gap, so the value row starts at the top.
  */
 export const WithoutHeader: Story = {
   name: 'Without Header',
@@ -137,7 +139,7 @@ export const WithoutHeader: Story = {
     docs: {
       description: {
         story:
-          'Value and change only (left): no header element and no gap above the value row, so the tile is as high as its row. Right, for comparison, the same tile with a `label`. Before 3.44 the left tile rendered an empty header and a 4 px gap.',
+          'Value and change only (left): no header element and no gap above the value row, so the tile is as high as its row. Right, for comparison, the same tile with a `label`. Before 3.44 the left tile rendered an empty header and a gap.',
       },
     },
   },
@@ -480,7 +482,7 @@ export const KpiTile: Story = {
     docs: {
       description: {
         story: `
-Since 3.52: KPI tiles with \`fullWidth\`, so the header reaches the card's end edge, and a state \`lc-badge\` in the \`[stat-trend-end]\` slot. Tiles A and C put the icon after the label (\`iconPlacement="after-label"\`), tile B keeps it at the end, just before the badge.
+Since 3.52: KPI tiles with \`fullWidth\`, so the header reaches the card's end edge, and a state \`lc-badge\` in the \`[stat-trend-end]\` slot. Tiles A and C put the icon after the label (\`iconPosition="after-label"\`), tile B keeps it at the end, just before the badge.
 
 At 360 px and in the three columns at 1024 px, "OFFENE MASSNAHMEN", the icon and "Teilweise umgesetzt" don't fit on one row, so the badge moves to a second header row at the start (header 48 px); at 1280 px each header is one row with the badge at the card's end edge, centred on the label. Tile A is a clickable card named "Offene Maßnahmen: Teilweise umgesetzt, 27": the badge text is part of the name, in order, and its text starts with a space (\`&ngsp;\`), so axe's WCAG 2.5.3 check reads two words.
 `,
@@ -498,8 +500,8 @@ At 360 px and in the three columns at 1024 px, "OFFENE MASSNAHMEN", the icon and
           [clickable]="true"
           ariaLabel="Offene Maßnahmen: Teilweise umgesetzt, 27"
         >
-          <lc-stat-trend label="Offene Maßnahmen" value="27" icon="info-circle" iconPlacement="after-label" [fullWidth]="true">
-            <lc-badge stat-trend-end tone="warning" size="sm" [rounded]="true" [wrap]="true">&ngsp;Teilweise umgesetzt</lc-badge>
+          <lc-stat-trend label="Offene Maßnahmen" value="27" icon="info-circle" iconPosition="after-label" [fullWidth]="true">
+            <lc-badge stat-trend-end tone="warning" [rounded]="true" [wrap]="true">&ngsp;Teilweise umgesetzt</lc-badge>
           </lc-stat-trend>
         </lc-card>
 
@@ -513,13 +515,13 @@ At 360 px and in the three columns at 1024 px, "OFFENE MASSNAHMEN", the icon and
             icon="chart-bar"
             [fullWidth]="true"
           >
-            <lc-badge stat-trend-end tone="success" size="sm" [rounded]="true">&ngsp;Im Plan</lc-badge>
+            <lc-badge stat-trend-end tone="success" [rounded]="true">&ngsp;Im Plan</lc-badge>
           </lc-stat-trend>
         </lc-card>
 
         <lc-card variant="outlined" padding="md" borderRadius="md">
-          <lc-stat-trend label="Budgetabweichung" value="−3,4 %" icon="info-circle" iconPlacement="after-label" [fullWidth]="true">
-            <lc-badge stat-trend-end tone="danger" size="sm" [rounded]="true">&ngsp;Kritisch</lc-badge>
+          <lc-stat-trend label="Budgetabweichung" value="−3,4 %" icon="info-circle" iconPosition="after-label" [fullWidth]="true">
+            <lc-badge stat-trend-end tone="danger" [rounded]="true">&ngsp;Kritisch</lc-badge>
           </lc-stat-trend>
         </lc-card>
       </div>
@@ -530,19 +532,19 @@ At 360 px and in the three columns at 1024 px, "OFFENE MASSNAHMEN", the icon and
   }),
 };
 
-/** One *Header Arrangement* card: `fullWidth`, `iconPlacement`, slot. */
+/** One *Header Arrangement* card: `fullWidth`, `iconPosition`, slot. */
 const arrangementCard = (attrs: string, slot: boolean) => `
         <lc-card variant="outlined" padding="md" borderRadius="md">
           <lc-stat-trend label="Revenue" value="$42,350" change="+12.5%" icon="currency-dollar" [sparklineData]="data" ${attrs}>${
             slot ? `
-            <lc-badge stat-trend-end tone="success" size="sm" [rounded]="true">&ngsp;On track</lc-badge>
+            <lc-badge stat-trend-end tone="success" [rounded]="true">&ngsp;On track</lc-badge>
           ` : ''
           }</lc-stat-trend>
         </lc-card>`;
 
 /**
  * Header arrangement (since 3.52): the combinations of `fullWidth`,
- * `iconPlacement` and the `[stat-trend-end]` slot in a 400 px column.
+ * `iconPosition` and the `[stat-trend-end]` slot in a 400 px column.
  */
 export const HeaderArrangement: Story = {
   name: 'Header Arrangement',
@@ -555,7 +557,7 @@ Since 3.52: six cards in a 400 px column, top to bottom.
 
 1. Default: the header is as wide as the tile's content (unchanged).
 2. \`fullWidth\`: the icon sits at the card's end edge.
-3. \`fullWidth\` + \`iconPlacement="after-label"\`: the icon 8 px after the label.
+3. \`fullWidth\` + \`iconPosition="after-label"\`: the icon 8 px after the label.
 4. \`fullWidth\` + slot: the icon 8 px before the badge, both at the end edge.
 5. \`fullWidth\` + \`after-label\` + slot: the icon after the label, the badge at the end edge.
 6. Slot without \`fullWidth\`: label, icon and badge as wide as their content; free space only when the value row or the sparkline is wider.
@@ -571,9 +573,9 @@ The order is always label, icon, slot. The value and the change keep their size 
       <div style="display: flex; flex-direction: column; gap: 1rem; max-width: 400px;">${[
         arrangementCard('', false),
         arrangementCard('[fullWidth]="true"', false),
-        arrangementCard('[fullWidth]="true" iconPlacement="after-label"', false),
+        arrangementCard('[fullWidth]="true" iconPosition="after-label"', false),
         arrangementCard('[fullWidth]="true"', true),
-        arrangementCard('[fullWidth]="true" iconPlacement="after-label"', true),
+        arrangementCard('[fullWidth]="true" iconPosition="after-label"', true),
         arrangementCard('', true),
       ].join('')}
       </div>
@@ -592,7 +594,7 @@ export const HeaderRtl: Story = {
     docs: {
       description: {
         story:
-          'Since 3.52: cards 4 and 5 of *Header Arrangement* in `dir="rtl"`. The header mirrors: the label starts at the right edge, the badge sits at the left edge, and with `iconPlacement="after-label"` the icon follows the label to its left. All new rules use logical properties.',
+          'Since 3.52: cards 4 and 5 of *Header Arrangement* in `dir="rtl"`. The header mirrors: the label starts at the right edge, the badge sits at the left edge, and with `iconPosition="after-label"` the icon follows the label to its left. All new rules use logical properties.',
       },
     },
   },
@@ -601,7 +603,7 @@ export const HeaderRtl: Story = {
     template: `
       <div dir="rtl" style="display: flex; flex-direction: column; gap: 1rem; max-width: 400px;">${[
         arrangementCard('[fullWidth]="true"', true),
-        arrangementCard('[fullWidth]="true" iconPlacement="after-label"', true),
+        arrangementCard('[fullWidth]="true" iconPosition="after-label"', true),
       ].join('')}
       </div>
     `,
@@ -656,7 +658,7 @@ export const LargeText: StoryObj<StatTrendComponent & { textSize: StoryTextSize 
     docs: {
       description: {
         story:
-          "Since 3.60.1: tiles with an `icon` and a sparkline in cards at 200 % root text. From 125 % text size (a 20 px root), at every width, the change moves under the value where both don't fit, a long change wraps inside its pill, and a long `label` hyphenates in the page's `lang`. Before, value or change ended up to 143 px past the card. At 100 % (`textSize`) nothing changes. A value wider than its tile breaks between two digits, so use a compact value („48,2 Mio. €“) for long numbers. German, then English. Open it in the canvas at 360 or 320 px.",
+          "Since 3.60.1: tiles with an `icon` and a sparkline in cards at 200 % root text. From 125 % text size (a 20 px root), at every width, the change moves under the value where both don't fit, a long change wraps inside its pill, and a long `label` hyphenates in the page's `lang`. Before, value or change could run past the card. At 100 % (`textSize`) nothing changes. A value wider than its tile breaks between two digits, so use a compact value („48,2 Mio. €“) for long numbers. German, then English. Open it in the canvas at 360 or 320 px.",
       },
     },
   },

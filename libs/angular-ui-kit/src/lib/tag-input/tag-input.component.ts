@@ -17,6 +17,8 @@ import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, 
  * A field for a list of short texts: Enter or a comma adds a tag, Backspace in
  * the empty field removes the last one, `suggestions` complete it.
  *
+ * Use for free words typed with Enter or a comma. Tags from a list of known values are `lc-combobox` with `multiple`; shown tags are `lc-chip`.
+ *
  * Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
  * (since 4.0 as a `FormValueControl`).
  *
@@ -96,7 +98,7 @@ export class TagInputComponent implements FormValueControl<string[]> {
 
   /**
    * Whether a value is required (since 4.0): sets `aria-required="true"` on the
-   * input and, with `label` and `requiredIndicator`, a `*` after the label.
+   * input and, with `label` and `showRequiredIndicator`, a `*` after the label.
    * Under `[formField]` the schema's required rule sets it instead.
    * @default false
    */
@@ -107,15 +109,24 @@ export class TagInputComponent implements FormValueControl<string[]> {
    * without `label` or without `required`.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
-  /** Placeholder once `maxTags` is reached; `{max}` is replaced by the limit. */
+  /**
+   * Placeholder once `maxTags` is reached; `{max}` is replaced by the limit.
+   * @default 'Maximum of {max} tags reached'
+   */
   readonly maxTagsReachedLabel = input('Maximum of {max} tags reached');
 
-  /** Accessible name prefix of a tag's remove button, followed by the tag. */
+  /**
+   * Accessible name prefix of a tag's remove button, followed by the tag.
+   * @default 'Remove'
+   */
   readonly removeAriaLabel = input('Remove');
 
-  /** Accessible name of the suggestion list when neither `label` nor `ariaLabel` is set. */
+  /**
+   * Accessible name of the suggestion list when neither `label` nor `ariaLabel` is set.
+   * @default 'Suggestions'
+   */
   readonly suggestionsAriaLabel = input('Suggestions');
 
   /**

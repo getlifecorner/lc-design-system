@@ -13,7 +13,7 @@
   display: block;
 }
 
-// The runs share the width up to the segment cap (24 px: ten runs are 240 px),
+// The runs share the width up to the segment cap (24 px: ten runs need 258 px),
 // and narrower strips shrink them, so more runs never overflow. 2 px between the
 // bars; every bar stands on the same baseline.
 .lc-state-strip__row {
@@ -178,22 +178,11 @@
 // Forced colours: the bars keep their heights in the text colour (pending in
 // GrayText), the ring is the system focus colour, the caption gets a border.
 @media (forced-colors: active) {
-  .lc-state-strip__mark {
-    forced-color-adjust: none;
-    background-color: CanvasText;
-  }
-
-  .lc-state-strip__mark--neutral {
-    background-color: GrayText;
-  }
-
+  // The segments and the legend keep their colours: one system colour for all of them
+  // left only the words.
+  .lc-state-strip__mark,
   .lc-state-strip__dot {
     forced-color-adjust: none;
-    background-color: CanvasText;
-  }
-
-  .lc-state-strip__dot--neutral {
-    background-color: GrayText;
   }
 
   .lc-state-strip__cell:focus-visible {

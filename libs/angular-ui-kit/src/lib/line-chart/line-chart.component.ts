@@ -65,6 +65,8 @@ let nextClipId = 0;
 /**
  * Line chart component for visualizing data trends.
  *
+ * Use for a trend the reader reads from axes; a trend without axes is `lc-sparkline`, how an amount changes over time is `lc-area-chart`.
+ *
  * Features:
  * - Multiple data series support
  * - Smooth or linear curve interpolation
@@ -171,7 +173,7 @@ export class LineChartComponent {
   filled = input<boolean>(false);
 
   /**
-   * Show legend.
+   * Shows a legend below the chart, for a chart with several series.
    * @default false
    */
   showLegend = input<boolean>(false);

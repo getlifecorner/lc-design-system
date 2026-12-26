@@ -13,6 +13,8 @@ const meta: Meta<BadgeComponent> = {
 The Badge component displays a short, fixed fact or state on something: a status, a count or a category. It is not interactive.
 Use it for statuses, counts, notifications, and metadata. For a value the user can remove, pick or filter by, use \`lc-chip\`.
 
+Use for a read-only status word or count. A tag the reader removes or clicks is \`lc-chip\`; a state without words is \`lc-status-dot\`.
+
 **Key Features:**
 - 7 tones: neutral, primary, success, warning, danger, info, pending
 - 4 sizes (xs, sm, md, lg)
@@ -41,7 +43,7 @@ Apps can still restyle a badge through \`--lc-badge-bg\`,
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Badge size',
+      description: 'Height of the badge: `xs` 18 px, `sm` 20 px, `md` 22 px or `lg` 28 px. The text grows with it',
       table: { defaultValue: { summary: 'md' } },
     },
     rounded: {
@@ -366,7 +368,7 @@ export const WrapLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          'A centred column like a title, with the root text at 200 %. "Frühzugang nur auf Einladung" wraps onto two or three centred lines and stays inside the 288 px column at 320 px; with `rounded` its radius is 28 px, not a half circle. The short label with and without `wrap` side by side look the same. The dot badge keeps its dot on the first line. German, then English. Open it in the canvas at 360 or 320 px.',
+          'A centred column like a title, with the root text at 200 %. "Frühzugang nur auf Einladung" wraps onto two or three centred lines and stays inside the 288 px column at 320 px; with `rounded` its radius is 22 px, not a half circle. The short label with and without `wrap` side by side look the same. The dot badge keeps its dot on the first line. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -400,13 +402,13 @@ export const MixedLabel: Story = {
       <div lang="de" style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px;">
         <lc-badge tone="info" size="md" [rounded]="true" [dot]="true">Ortstermin läuft in <strong>Projekt Hof Nord</strong></lc-badge>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-          <lc-badge tone="success" size="sm" [rounded]="true">
+          <lc-badge tone="success" [rounded]="true">
             @if (seal) {
               <lc-icon [name]="seal" size="xs" [decorative]="true" style="margin-inline-end: var(--lc-space-1);" />
             }
             <span>Geladen</span>
           </lc-badge>
-          <lc-badge tone="warning" size="sm" [rounded]="true"><lc-icon name="clock" size="xs" [decorative]="true" style="margin-inline-end: var(--lc-space-1);" /><span>Entwurf</span></lc-badge>
+          <lc-badge tone="warning" [rounded]="true"><lc-icon name="clock" size="xs" [decorative]="true" style="margin-inline-end: var(--lc-space-1);" /><span>Entwurf</span></lc-badge>
         </div>
       </div>`,
   }),

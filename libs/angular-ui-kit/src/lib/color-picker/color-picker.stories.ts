@@ -64,12 +64,14 @@ const meta: Meta<ColorPickerComponent> = {
         component: `
 Color picker component for selecting colors from swatches or custom input.
 
+Use it for a colour value with swatches and a hex input. Files from the disk are \`lc-file-upload\`.
+
 **Key Features:**
 - A palette of round swatches (a radiogroup: Arrow keys / Home / End move the selection); each swatch has a name (since 4.0)
 - Any other colour through the colour dialog of the browser, labelled by \`label\`
 - A field for the hex value: \`#1a6a79\`, \`1a6a79\` or \`#abc\`; an unfinished value goes back to the colour in use
 - \`[showInput]="false"\` shows the palette alone; its last dot, a colour wheel, opens the dialog
-- The picker fills its column as every field does. A swatch takes the pointer on 30 px, on a phone and on a touch screen on 44 px
+- The picker fills its column as every field does. A swatch takes the pointer on 30 px; below 1024 px and on a touch screen it is 44 px
 - Disabled state support
 - Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,

@@ -232,7 +232,7 @@ describe('TableComponent 3.19 styles', () => {
       expect(ring).toMatch(/outline: 2px solid var\(--lc-focus\);/);
       expect(ring).toMatch(/outline-offset: 2px;/);
       expect(rule('.lc-table-pagination__btn:hover:not(:disabled)')).toMatch(/background-color: var\(--lc-hover\);/);
-      expect(rule('.lc-table-pagination__btn:disabled')).toMatch(/opacity: 0\.4;/);
+      expect(rule('.lc-table-pagination__btn:disabled')).toMatch(/opacity: var\(--lc-disabled-opacity\);/);
     });
   });
 });

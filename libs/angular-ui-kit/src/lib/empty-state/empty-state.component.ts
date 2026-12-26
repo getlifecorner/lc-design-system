@@ -8,9 +8,8 @@ export type EmptyStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
  * Look of `lc-empty-state`'s icon (since 3.15).
- * - `neutral`: the bare 40 px icon in `--lc-ink-3`
- * - `primary`: a 24 px icon in `--lc-mark-hover` on a 48 px
- *   `--lc-selected` circle
+ * - `neutral`: a 24 px icon in `--lc-ink-2` on a 48 px sunken tile
+ * - `primary`: the same tile in `--lc-selected`, the icon in `--lc-mark-hover`
  */
 export type EmptyStateIconTone = 'neutral' | 'primary';
 
@@ -24,6 +23,8 @@ export type EmptyStateMessageSize = 'sm' | 'md';
 
 /**
  * Empty state component for "no data" placeholder displays.
+ *
+ * Use for a list, table or area with no data yet; the status of a whole page with its next step is `lc-next-step-card`.
  *
  * Features:
  * - Compact (sm) and page-level (md, lg) size modes
@@ -60,21 +61,21 @@ export type EmptyStateMessageSize = 'sm' | 'md';
 })
 export class EmptyStateComponent {
   /**
-   * Size variant
-   * - `sm`: compact inline (inside cards), no padding
-   * - `md`: standard centered block (default)
-   * - `lg`: large page-level with extra padding
+   * Block padding: `sm` 8 px (compact, inside cards), `md` 32 px (default),
+   * `lg` 64 px with a larger heading (20 px). The text scale is `messageSize`.
    * @default 'md'
    */
   readonly size = input<EmptyStateSize>('md');
 
   /**
    * Tabler icon name to display above the heading
+   * @default undefined
    */
   readonly icon = input<string>();
 
   /**
    * Bold heading text
+   * @default undefined
    */
   readonly title = input<string>();
 
@@ -88,13 +89,13 @@ export class EmptyStateComponent {
 
   /**
    * Description text
+   * @default undefined
    */
   readonly message = input<string>();
 
   /**
-   * `'neutral'`: the bare 40 px icon in `--lc-ink-3`. `'primary'`:
-   * a 24 px icon in `--lc-mark-hover` on a 48 px `--lc-selected`
-   * circle. Decorative in both tones.
+   * `'neutral'`: a 24 px icon in `--lc-ink-2` on a 48 px sunken tile. `'primary'`:
+   * the same tile in `--lc-selected`, the icon in `--lc-mark-hover`. Decorative in both tones.
    * @default 'neutral'
    */
   readonly iconTone = input<EmptyStateIconTone>('neutral');

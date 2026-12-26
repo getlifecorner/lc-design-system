@@ -49,7 +49,7 @@
 .lc-stat-trend__value {
   color: var(--lc-ink);
   font-size: var(--lc-font-size-2xl);
-  font-weight: 700;
+  font-weight: var(--lc-font-weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
@@ -63,7 +63,7 @@
   flex-shrink: 0;
   white-space: nowrap;
   font-size: var(--lc-font-size-sm);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   border-radius: var(--lc-radius-full);
   padding: 0.0625rem 0.5rem;
@@ -133,12 +133,12 @@
   display: flex;
 }
 
-// `iconPlacement="after-label"`: the icon 8 px (the header gap) after the label.
+// `iconPosition="after-label"`: the icon 8 px (the header gap) after the label.
 :host(.lc-stat-trend--icon-after-label) .lc-stat-trend__header-icon {
   margin-inline-end: auto;
 }
 
-// The slot element as a flex box: no inline strut (an lc-badge host 24 px, not 25).
+// The slot element as a flex box: no inline strut, so it is as high as its content (an lc-badge: 22 px).
 .lc-stat-trend__header > ::ng-deep [stat-trend-end] {
   display: flex;
 }
@@ -167,7 +167,7 @@
 }
 
 // Since 3.64: in a wide tile the change wraps under the value when both don't
-// fit on one row (at 360 px it ran 15 px past a dashboard tile); a row that
+// fit on one row (without it, a long change ran past a dashboard tile at 360 px); a row that
 // fits stays as before.
 :host(.lc-stat-trend--full-width) .lc-stat-trend__row {
   flex-wrap: wrap;
@@ -176,7 +176,7 @@
 
 // 3.60.1 (WCAG 1.4.4): from a 20 px root, at every width, the
 // change wraps under the value, and value, change and label stay inside the tile
-// (at 200 % text they ended up to 143 px past a card). Nothing here applies at
+// (without it, at 200 % text, they ran past a card). Nothing here applies at
 // 100 % text. A value wider than the tile breaks between two digits.
 @include mix.enlarged-text {
   .lc-stat-trend {

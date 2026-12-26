@@ -48,8 +48,8 @@ describe('lc-table — TableAction.size (3.37)', () => {
 
   it('without size every action is xs, as in 3.36', () => {
     render([
-      { key: 'origin', label: 'Herkunft', icon: 'information-circle' },
-      { key: 'details', icon: 'chevron-right', tooltip: 'Details' },
+      { id: 'origin', label: 'Herkunft', icon: 'information-circle' },
+      { id: 'details', icon: 'chevron-right', tooltip: 'Details' },
     ]);
     expect(buttons()).toHaveLength(4);
     for (const button of buttons()) {
@@ -60,8 +60,8 @@ describe('lc-table — TableAction.size (3.37)', () => {
 
   it.each(['xs', 'sm', 'md', 'lg'] as const)('size %s renders the lc-button at that size, the icon stays sm (20 px)', (size) => {
     render([
-      { key: 'origin', label: 'Herkunft', icon: 'information-circle', size, ariaLabel: (row) => `Herkunft von ${row['name']}` },
-      { key: 'details', icon: 'chevron-right', tooltip: 'Details', size },
+      { id: 'origin', label: 'Herkunft', icon: 'information-circle', size, ariaLabel: (row) => `Herkunft von ${row['name']}` },
+      { id: 'details', icon: 'chevron-right', tooltip: 'Details', size },
     ]);
     const [origin, details] = buttons();
     expect(origin.classList.contains(`btn-${size}`)).toBe(true);
@@ -78,8 +78,8 @@ describe('lc-table — TableAction.size (3.37)', () => {
 
   it('sizes are per action: a mixed list keeps each own size', () => {
     render([
-      { key: 'origin', label: 'Herkunft', size: 'lg' },
-      { key: 'details', label: 'Details' },
+      { id: 'origin', label: 'Herkunft', size: 'lg' },
+      { id: 'details', label: 'Details' },
     ]);
     const [origin, details] = buttons();
     expect(origin.classList.contains('btn-lg')).toBe(true);
@@ -87,7 +87,7 @@ describe('lc-table — TableAction.size (3.37)', () => {
   });
 
   it('a click on an lg action emits actionClick and never rowClick', () => {
-    render([{ key: 'origin', label: 'Herkunft', size: 'lg' }]);
+    render([{ id: 'origin', label: 'Herkunft', size: 'lg' }]);
     buttons()[1].click();
     fixture.detectChanges();
     expect(fixture.componentInstance.clicks).toEqual(['origin']);

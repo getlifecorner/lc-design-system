@@ -21,7 +21,7 @@ import { FORM_FIELD, transformedValue, type FormValueControl } from '@angular/fo
 import { OverlayModule } from '@angular/cdk/overlay';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CALENDAR } from '@lifecorner/angular-ui-kit/icons';
-import { injectLang, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang, openPanelLang, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { DatepickerValidator } from './datepicker-validator';
 
@@ -168,6 +168,9 @@ interface MonthCell {
 /**
  * Datepicker component for date selection with calendar overlay.
  *
+ * Use for one date or one month (`granularity="month"`). A start and an end
+ * date is `lc-date-range-picker`; a visible calendar with events is `lc-calendar`.
+ *
  * Features:
  * - Calendar popup with month and year navigation
  * - Month granularity (since 3.29): `granularity="month"` picks a month in a
@@ -233,17 +236,20 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   private readonly timeList = viewChild<ElementRef<HTMLElement>>('timeList');
 
   /**
-   * Visual variant of the datepicker
+   * Look of the field: `outline` (a 1 px border) or `filled` (a sunken fill with the same field boundary)
+   * @default 'outline'
    */
   readonly variant = input<'outline' | 'filled'>('outline');
 
   /**
-   * Size of the datepicker
+   * Height of the field: `xs` 24 px, `sm` 32 px, `md` 36 px, `lg` 44 px; below 1024 px and on a touch screen every size is at least 44 px
+   * @default 'md'
    */
   readonly size = input<'xs' | 'sm' | 'md' | 'lg'>('md');
 
   /**
    * Whether the datepicker is disabled
+   * @default false
    */
   readonly disabled = input<boolean>(false);
 
@@ -281,16 +287,19 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
 
   /**
    * Whether the datepicker is required
+   * @default false
    */
   readonly required = input<boolean>(false);
 
   /**
    * Whether the datepicker is readonly
+   * @default false
    */
   readonly readonly = input<boolean>(false);
 
   /**
    * Placeholder text
+   * @default 'Select a date'
    */
   readonly placeholder = input<string>('Select a date');
 
@@ -326,21 +335,25 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
 
   /**
    * Minimum selectable date (compared by calendar day, time of day is ignored)
+   * @default undefined
    */
   readonly minDate = input<Date | undefined>(undefined);
 
   /**
    * Maximum selectable date (compared by calendar day, time of day is ignored)
+   * @default undefined
    */
   readonly maxDate = input<Date | undefined>(undefined);
 
   /**
    * Array of disabled dates
+   * @default []
    */
   readonly disabledDates = input<Date[]>([]);
 
   /**
    * Whether to disable weekends
+   * @default false
    */
   readonly disableWeekends = input<boolean>(false);
 
@@ -360,22 +373,40 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
    */
   readonly firstDayOfWeek = input(1);
 
-  /** Accessible name of the clear button. */
+  /**
+   * Accessible name of the clear button.
+   * @default 'Clear date'
+   */
   readonly clearAriaLabel = input('Clear date');
 
-  /** Accessible name of the calendar dialog. */
+  /**
+   * Accessible name of the calendar dialog.
+   * @default 'Choose date'
+   */
   readonly dialogAriaLabel = input('Choose date');
 
-  /** Accessible name of the previous-month button. */
+  /**
+   * Accessible name of the previous-month button.
+   * @default 'Previous month'
+   */
   readonly previousMonthAriaLabel = input('Previous month');
 
-  /** Accessible name of the next-month button. */
+  /**
+   * Accessible name of the next-month button.
+   * @default 'Next month'
+   */
   readonly nextMonthAriaLabel = input('Next month');
 
-  /** Label of the "go to today" button. */
+  /**
+   * Label of the "go to today" button.
+   * @default 'Today'
+   */
   readonly todayLabel = input('Today');
 
-  /** Appended to the selected day's accessible name (`…, selected`). */
+  /**
+   * Appended to the selected day's accessible name (`…, selected`).
+   * @default 'selected'
+   */
   readonly selectedAriaLabel = input('selected');
 
   /**
@@ -1043,7 +1074,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
     const year = this.currentYear();
     const at = year * 12 + month;
     let target: number | null;
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowLeft':
         target = this.nextEnabledMonth(at, -1);
         break;
@@ -1153,7 +1184,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
     const currentDate = this.selectedDate() || new Date();
     let newDate: Date | null = null;
 
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'Escape':
         this.close();
         event.preventDefault();

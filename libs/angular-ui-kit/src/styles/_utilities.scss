@@ -25,12 +25,12 @@
 
 // Skip to content link: the first focusable element of a page,
 // `<a class="skip-to-content" href="#main">`. Moved out of view until it gets the
-// focus, then shown at the top left above everything. At least 44 px high; the
+// focus, then shown at the top, at the start of the line, above everything. At least 44 px high; the
 // focus ring is inset in the ink colour, so it shows on the fill.
 .skip-to-content {
   position: absolute;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 1100;
   display: inline-flex;
   align-items: center;
@@ -41,7 +41,7 @@
   font-weight: var(--lc-font-weight-semibold);
   line-height: var(--lc-line-height-tight);
   text-decoration: none;
-  border-radius: 0 0 var(--lc-radius-badge) 0;
+  border-end-end-radius: var(--lc-radius-badge);
   transform: translateY(-100%);
   transition: transform var(--lc-duration) ease;
 
@@ -135,7 +135,7 @@
 
 // Disabled state utility
 .disabled {
-  opacity: 0.5;
+  opacity: var(--lc-disabled-opacity);
   cursor: not-allowed;
   pointer-events: none;
 }

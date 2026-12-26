@@ -5,6 +5,8 @@ export type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg';
 /**
  * Spinner component for loading state indication.
  *
+ * Use for a wait with no bar to fill and no known shape; when the shape is known use `lc-skeleton`.
+ *
  * Features:
  * - Animated spinning indicator
  * - Size variants (sm, md, lg) and, since 3.42, `xs`: a 16 px inline spinner
@@ -30,7 +32,7 @@ export type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg';
 })
 export class SpinnerComponent {
   /**
-   * Size of the spinner. `xs` (since 3.42): 16 px, inline (`display:
+   * Size of the spinner: `sm` 20 px, `md` 32 px, `lg` 40 px. `xs` (since 3.42): 16 px, inline (`display:
    * inline-flex`, `vertical-align: middle`), no padding, for a list row, a tab
    * or a button-sized slot; a `message` sits beside it.
    * @default 'md'
@@ -39,10 +41,14 @@ export class SpinnerComponent {
 
   /**
    * Optional loading message displayed below the spinner
+   * @default undefined
    */
   readonly message = input<string>();
 
-  /** Screen-reader text while no visible `message` is set. */
+  /**
+   * Screen-reader text while no visible `message` is set.
+   * @default 'Loading'
+   */
   readonly loadingLabel = input('Loading');
 
   protected readonly hostClasses = computed(() => `spinner spinner--${this.size()}`);

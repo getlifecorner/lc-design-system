@@ -8,6 +8,8 @@ export type ContainerSpacing = SectionSpacing;
 /**
  * Container component for responsive max-width content layout.
  *
+ * Use for a max-width wrapper of content; the main column of an app page inside lc-app-shell is lc-app-page.
+ *
  * Features:
  * - Max-width presets (sm, md, lg, xl, xxl, full)
  * - Optional horizontal padding removal

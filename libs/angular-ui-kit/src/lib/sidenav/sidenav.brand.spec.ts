@@ -234,7 +234,7 @@ describe('SidenavComponent text brand (019)', () => {
       expect(tile).toContain('width: 32px');
       // The hooks are read, never declared on `:host`, so ancestor values reach
       // the rail; the read falls back to the theme's private variable.
-      expect(ruleOf(css, '.lc-sidenav__brand')).toContain('color: var(--lc-sidenav-fg-active, var(--_lc-sidenav-t-fg-active))');
+      expect(ruleOf(css, '.lc-sidenav__brand')).toContain('color: var(--lc-sidenav-strong-fg, var(--_lc-sidenav-t-strong-fg))');
       expect(css).toMatch(
         /\n\.lc-sidenav__brand:focus-visible \{\s*outline: 2px solid var\(--lc-sidenav-focus-ring, var\(--lc-focus\)\);\s*outline-offset: 2px;/,
       );
@@ -295,7 +295,7 @@ describe('SidenavComponent text brand (019)', () => {
 
     it('sets only private variables on the host, which each public hook reads first', () => {
       const host = ruleOf(css, ':host');
-      for (const hook of ['bg', 'fg', 'fg-active', 'border', 'hover-bg', 'section-fg', 'active-bg', 'active-fg', 'active-icon']) {
+      for (const hook of ['bg', 'fg', 'strong-fg', 'border', 'hover-bg', 'section-fg', 'active-bg', 'active-fg', 'active-icon']) {
         expect(host).toContain(`--_lc-sidenav-t-${hook}: var(--`);
         expect(host).not.toContain(`--lc-sidenav-${hook}:`);
         expect(css).toContain(`var(--lc-sidenav-${hook}, var(--_lc-sidenav-t-${hook}`);

@@ -20,7 +20,7 @@
 
 .lc-donut-chart__center-value {
   font-size: var(--lc-font-size-xl);
-  font-weight: 700;
+  font-weight: var(--lc-font-weight-bold);
   fill: var(--lc-ink);
 
 }
@@ -28,7 +28,7 @@
 .lc-donut-chart__center-label {
   font-size: var(--lc-font-size-2xs);
   fill: var(--lc-ink-3);
-  font-weight: 500;
+  font-weight: var(--lc-font-weight-medium);
 }
 
 .lc-donut-chart__legend {
@@ -57,6 +57,11 @@
   height: 0.5rem;
   border-radius: 50%;
   flex-shrink: 0;
+
+  // Forced colours paint every ground in the page's own, and the dot would vanish.
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+  }
 }
 
 .lc-donut-chart__legend-label {
@@ -66,5 +71,5 @@
 
 .lc-donut-chart__legend-pct {
   color: var(--lc-ink-3);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
 }

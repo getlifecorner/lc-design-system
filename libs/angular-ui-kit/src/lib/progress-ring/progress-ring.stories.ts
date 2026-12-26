@@ -12,7 +12,7 @@ const meta: Meta<ProgressRingComponent> = {
       description: 'Colour of the arc. Since 3.53: `neutral` for a share that is neither good nor bad (`--lc-field-line`)',
       table: { defaultValue: { summary: 'primary' } },
     },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'] },
+    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'], description: 'Size of the ring: xs 32, sm 48, md 64 or lg 96 px.', table: { defaultValue: { summary: 'md' } } },
     showValue: { control: 'boolean', description: 'Show the percentage text in the centre', table: { defaultValue: { summary: 'true' } } },
     ariaLabel: { control: 'text', description: 'Accessible name of the progressbar', table: { defaultValue: { summary: 'Progress' } } },
   },
@@ -22,6 +22,8 @@ const meta: Meta<ProgressRingComponent> = {
       description: {
         component: `
 Progress ring component for circular progress indication.
+
+Use for a percentage in a square cell; a reading on a scale with its ends shown is \`lc-gauge\`, a line in a row is \`lc-progress-bar\`.
 
 **Key Features:**
 - Circular SVG progress arc (0–100%)

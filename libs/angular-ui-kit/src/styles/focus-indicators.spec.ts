@@ -43,6 +43,9 @@ const NO_RING: Readonly<Record<string, string>> = {
 /** A text field shows the focus after a click too; so do the boxes of `radio` and `checkbox`. */
 const RING_AFTER_CLICK = ['checkbox', 'color-picker', 'datepicker', 'password-input', 'radio', 'select', 'textarea', 'verification-code-input', 'index'];
 
+/** `--lc-disabled-opacity`; WCAG 1.4.11 leaves a locked control out. */
+const DISABLED = 0.6;
+
 const files = [...componentSheets, 'styles/index.scss'];
 const isForced = (rule: CssRule): boolean => rule.at.includes('forced-colors');
 
@@ -64,6 +67,14 @@ const focusRules: FocusRule[] = files.flatMap((file) =>
     ),
 );
 const isRing = (value: string | undefined): value is string => value !== undefined && !/^(?:none|0)$/.test(value);
+
+/** Classes, attributes and pseudo-classes count before elements: enough to order two selectors of one sheet. */
+const weightOf = (selector: string): number => {
+  const flat = selector.replace(/:(?:not|is|has)\(([^()]*)\)/g, (_, list: string) => list.split(',')[0]);
+  const classes = flat.match(/\.[\w-]+|\[[^\]]*\]|(?<!:):[\w-]+/g) ?? [];
+  const elements = flat.match(/(?:^|[\s>+~])[a-z][\w-]*|::[\w-]+/g) ?? [];
+  return classes.length * 100 + elements.length;
+};
 const forced = (file: string, selector: string): Record<string, string> => valuesOf(file, selector, /forced-colors/);
 
 describe('focus indicators', () => {
@@ -104,6 +115,29 @@ describe('focus indicators', () => {
     }
   });
 
+  // The edge of a chosen segment is a box-shadow too, so the heavier or the later rule takes the other away.
+  it('made of a shadow win over the edge of a chosen element', () => {
+    const pairs = focusRules
+      .filter(({ selector }) => NO_RING[selector] === 'shadow' && selector.endsWith(':focus-visible'))
+      .flatMap(({ file, selector }) => {
+        const element = selector.replace(/:focus-visible$/, '');
+        const shadows = rulesOf(file)
+          .filter(({ at, body }) => at === '' && isRing(body['box-shadow']))
+          .flatMap(({ selectors }) => selectors);
+        return shadows
+          .filter((other) => !other.includes(':focus') && other.startsWith(element) && /^(?:--|[.:[])/.test(other.slice(element.length)))
+          .map((other) => ({
+            chosen: other,
+            wins:
+              shadows.includes(`${other}:focus-visible`) ||
+              weightOf(selector) > weightOf(other) ||
+              (weightOf(selector) === weightOf(other) && shadows.indexOf(selector) > shadows.indexOf(other)),
+          }));
+      });
+    expect(pairs.map(({ chosen }) => chosen)).toEqual(expect.arrayContaining(['.lc-calendar__view-toggle button.active', '.lc-nc__filter--active']));
+    expect(pairs.filter(({ wins }) => !wins).map(({ chosen }) => chosen)).toEqual([]);
+  });
+
   it('come with the keyboard only, except in fields and on the skip link', () => {
     const clicked = focusRules.filter(({ selector, body }) => /:focus(?!-)/.test(selector.replace(/:not\([^)]*\)/g, '')) && isRing(body['outline']));
     expect([...new Set(clicked.map(({ sheet }) => sheet))].sort()).toEqual([...RING_AFTER_CLICK].sort());
@@ -115,7 +149,8 @@ describe('focus indicators', () => {
     const dimmed = focusRules
       .filter(({ selector, body }) => selector.endsWith(':focus-visible') && isRing(body['outline']))
       .map(({ file, sheet, selector, body }) => {
-        const rest = Number(valuesOf(file, selector.replace(/:focus-visible$/, ''))['opacity'] ?? 1);
+        const opacity = valuesOf(file, selector.replace(/:focus-visible$/, ''))['opacity'] ?? '1';
+        const rest = opacity === 'var(--lc-disabled-opacity)' ? DISABLED : Number(opacity);
         return { name: `${sheet} ${selector}`, rest, focused: body['opacity'] };
       })
       // 0 is a button that appears with the focus in its row.
@@ -147,6 +182,7 @@ describe('the border of a field', () => {
     ['search-input/search-input.component.scss', '.search-input'],
     ['tag-input/tag-input.component.scss', '.lc-tag-input__container'],
     ['date-range-picker/date-range-picker.component.scss', '.lc-drp__field'],
+    ['choice-prompt/choice-prompt.component.scss', '.lc-choice-prompt__input'],
   ];
 
   // The hover rule is the more specific one: without the exclusion a focused or wrong

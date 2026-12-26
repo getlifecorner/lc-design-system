@@ -7,7 +7,7 @@
 .lc-waterfall-chart__grid-label { font-size: var(--lc-font-size-3xs); fill: var(--lc-ink-2); }
 .lc-waterfall-chart__connector { stroke: var(--lc-hairline); stroke-width: 1; }
 .lc-waterfall-chart__bar { transition: opacity 0.15s ease; &:hover { opacity: 0.8; } }
-.lc-waterfall-chart__value { font-size: var(--lc-text-sm); font-weight: 600; font-variant-numeric: tabular-nums; fill: var(--lc-ink); }
+.lc-waterfall-chart__value { font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); font-variant-numeric: tabular-nums; fill: var(--lc-ink); }
 .lc-waterfall-chart__label { font-size: var(--lc-font-size-2xs); fill: var(--lc-ink-2); }
 
 // 4.0: a row per step, the look of the rows of lc-bar-chart: name and value on one
@@ -37,12 +37,12 @@
 
 .lc-waterfall-chart__amount {
   margin-inline-start: auto;
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   color: var(--lc-ink);
 }
 
-.lc-waterfall-chart__row--total .lc-waterfall-chart__name { font-weight: 600; }
+.lc-waterfall-chart__row--total .lc-waterfall-chart__name { font-weight: var(--lc-font-weight-semibold); }
 
 .lc-waterfall-chart__track {
   flex: 0 0 100%;

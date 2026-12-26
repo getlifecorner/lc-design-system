@@ -147,7 +147,7 @@ describe('TableComponent column alignment (3.17)', () => {
     });
 
     it('sits next to an actions column that keeps its own alignment class', async () => {
-      const actions: TableAction[] = [{ key: 'more', icon: 'chevron-right', tooltip: 'Mehr' }];
+      const actions: TableAction[] = [{ id: 'more', icon: 'chevron-right', tooltip: 'Mehr' }];
       await render([{ key: 'source', label: 'Quelle' }, { key: 'amount', label: 'Betrag', align: 'end' }], {
         actions,
         actionsLabel: 'Aktionen',

@@ -6,9 +6,9 @@ import { compile } from 'sass';
 describe('lc-chip remove hit area (3.45)', () => {
   const css = compile(resolve(__dirname, 'chip.component.scss')).css;
 
-  it('the × button is the positioning box of a 24 px area (14 px glyph + 2 × 5 px)', () => {
+  it('the × button is the positioning box of a 24 px area at any font size (1em glyph)', () => {
     expect(css).toMatch(/\n\.lc-chip__delete \{[^}]*flex-shrink: 0;\s*position: relative;/);
-    expect(css).toMatch(/\n\.lc-chip__delete::before \{\s*content: "";\s*position: absolute;\s*inset: -5px;\s*\}/);
+    expect(css).toMatch(/\n\.lc-chip__delete::before \{\s*content: "";\s*position: absolute;\s*inset: calc\(\(1em - 24px\) \/ 2\);\s*\}/);
   });
 
   it('the sm chip is 28 px high (4.0); the exception is documented on `removable`', () => {

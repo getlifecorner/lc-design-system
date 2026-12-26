@@ -50,28 +50,28 @@
   &.lc-select--xs {
     height: var(--lc-control-height-xs);
     padding: var(--lc-control-padding-xs);
-    padding-right: var(--lc-space-8);
+    padding-inline-end: var(--lc-space-8);
     font-size: var(--lc-field-text-xs);
   }
 
   &.lc-select--sm {
     height: var(--lc-control-height-sm);
     padding: var(--lc-control-padding-sm);
-    padding-right: var(--lc-space-9);
+    padding-inline-end: var(--lc-space-9);
     font-size: var(--lc-field-text-sm);
   }
 
   &.lc-select--md {
     height: var(--lc-control-height);
     padding: var(--lc-control-padding);
-    padding-right: var(--lc-space-10);
+    padding-inline-end: var(--lc-space-10);
     font-size: var(--lc-field-text);
   }
 
   &.lc-select--lg {
     height: var(--lc-control-height-lg);
     padding: var(--lc-control-padding-lg);
-    padding-right: var(--lc-space-12);
+    padding-inline-end: var(--lc-space-12);
     font-size: var(--lc-field-text-lg);
 
     // 3.37: with a clear button the
@@ -80,7 +80,7 @@
     // (76 px at 100 %). Also with `--lc-select-clear-display: none`, because
     // the button is still in the DOM.
     &:has(.lc-select__clear) {
-      padding-right: calc(
+      padding-inline-end: calc(
         var(--lc-space-3) + 1.25rem + var(--lc-space-1) + max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem) + 1.5rem +
           max(0px, (44px - 1.5rem) / 2)
       );
@@ -97,15 +97,15 @@
   &.lc-select--sm,
   &.lc-select--md {
     &:has(.lc-select__clear) {
-      padding-right: calc(var(--lc-space-3) + 1.25rem + var(--lc-space-1) + 1.5rem - 0.125rem + var(--lc-space-1));
+      padding-inline-end: calc(var(--lc-space-3) + 1.25rem + var(--lc-space-1) + 1.5rem - 0.125rem + var(--lc-space-1));
     }
   }
 
   // Variant styles
   // Request 044 (F-31): the filled field keeps the 3:1 field boundary of the
   // outline variant (it was transparent at rest and --lc-hairline on hover,
-  // 1.23:1 light, 1.29:1 dark). Rest 4.39:1 light, 7.02:1 dark on the sunken
-  // fill; hover 6.86:1 light, 8.17:1 dark on the hover fill.
+  // 1.23:1 light, 1.29:1 dark). Rest at least 3:1 in both themes;
+  // hover at least 4.5:1 in both themes.
   &.lc-select--filled {
     background-color: var(--lc-sunken);
     border-color: var(--lc-field-line);
@@ -134,10 +134,7 @@
   }
 
   &.lc-select--disabled {
-    background-color: var(--lc-sunken);
-    border-color: var(--lc-hairline);
-    cursor: not-allowed;
-    opacity: 0.6;
+    @include mix.field-locked;
   }
 }
 
@@ -154,7 +151,7 @@
 
 .lc-select__icons {
   position: absolute;
-  right: var(--lc-space-3);
+  inset-inline-end: var(--lc-space-3);
   display: flex;
   align-items: center;
   gap: var(--lc-space-1);
@@ -238,7 +235,7 @@
 // box). 44 is CSS px, not the rem touch token: at 200 % text the box is 48 px
 // and both terms fall back to today's −2 px margin and no extra area.
 .lc-select--lg .lc-select__clear {
-  margin-right: max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem);
+  margin-inline-end: max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem);
 
   &::before {
     content: '';
@@ -259,10 +256,10 @@
 }
 
 // Dropdown Panel
+// In the flow of its pane, so the overlay knows how high it is and opens it above the
+// field where the window has no room below.
 .lc-select__dropdown {
-  position: absolute;
-  z-index: 1000;
-  margin-top: var(--lc-space-1);
+  flex: 1 1 auto;
   @include parts.panel;
   // 3.33 (request 052, 050-n4): at least as wide as the field (read at every
   // opening) and 200 px, at most the viewport minus 16 px; wider content
@@ -351,7 +348,7 @@
   transition-property: color, background-color, border-color, box-shadow;
   transition-duration: var(--lc-duration);
   transition-timing-function: var(--lc-ease);
-  text-align: left;
+  text-align: start;
   width: 100%;
 
   &:hover:not(.lc-select__option--disabled) {
@@ -370,7 +367,6 @@
   &.lc-select__option--disabled {
     color: var(--lc-ink-off);
     cursor: not-allowed;
-    opacity: 0.5;
   }
 }
 
@@ -420,17 +416,19 @@
 .lc-select__check {
   width: 1rem;
   height: 1rem;
-  margin-left: var(--lc-space-2);
+  margin-inline-start: var(--lc-space-2);
   flex-shrink: 0;
   color: var(--lc-mark);
 }
 
 .lc-select__checkbox {
-  margin-right: var(--lc-space-2);
+  flex: none;
+  margin-inline-end: var(--lc-space-2);
   width: 1rem;
   height: 1rem;
   // Visual only — the option row handles the click and carries aria-selected.
   pointer-events: none;
+  @include parts.native-tick-box;
 }
 
 .lc-select__empty {
@@ -479,7 +477,7 @@
 // focus ring stay 24 px.
 @media (max-width: 1023.98px) {
   .lc-select--md .lc-select__clear {
-    margin-right: max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem);
+    margin-inline-end: max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem);
 
     &::before {
       content: '';
@@ -489,7 +487,7 @@
   }
 
   .lc-select.lc-select--md:has(.lc-select__clear) {
-    padding-right: calc(
+    padding-inline-end: calc(
       var(--lc-space-3) + 1.25rem + var(--lc-space-1) + max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem) + 1.5rem +
         max(0px, (44px - 1.5rem) / 2)
     );

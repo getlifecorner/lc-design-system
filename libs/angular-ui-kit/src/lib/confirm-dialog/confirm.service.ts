@@ -27,7 +27,7 @@ export interface ConfirmOptions {
   closeAriaLabel?: string;
   /** Size of both buttons (since 3.3): `lg` for a 44 px touch target. */
   actionSize?: ConfirmDialogButtonSize;
-  /** `center`, `auto` (a bottom sheet below 640 px) or `sheet` (since 3.3). */
+  /** `center`, `auto` (a bottom sheet below 640 px), `sheet` (since 3.3) or `top` (since 3.44). */
   placement?: ModalPlacement;
   /**
    * Element that gets the focus back after the dialog closed (since 3.34); see

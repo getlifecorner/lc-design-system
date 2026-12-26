@@ -77,6 +77,9 @@
   // The smallest target to touch
   --lc-touch: 2.75rem; // 44px
 
+  // How far a locked control steps back
+  --lc-disabled-opacity: 0.6;
+
   // Motion
   --lc-duration: 150ms;
   --lc-ease: ease-in-out;

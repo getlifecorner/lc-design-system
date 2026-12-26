@@ -19,6 +19,8 @@ export type SparklineTone = Exclude<Tone, 'pending'>;
 /**
  * Sparkline component for compact inline trend visualization.
  *
+ * Use for a trend in a sentence, a card header or a table cell, with no axes; a trend the reader reads from axes is `lc-line-chart`.
+ *
  * Features:
  * - Linear or smooth curve interpolation
  * - Optional area fill below the line

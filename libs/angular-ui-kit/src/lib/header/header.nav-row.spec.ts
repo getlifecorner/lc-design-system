@@ -174,7 +174,7 @@ describe('lc-header nav on two rows (3.59, request 082 C)', () => {
       const media = css.indexOf('\n@media (max-width: 1023.98px) {');
       expect(media).toBeGreaterThan(-1);
       expect(rule('  .lc-header--has-nav .lc-header__nav', media)).toBe(
-        'order: 1; flex-basis: 100%; margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--lc-space-3)));',
+        'order: 1; flex-basis: 100%; margin-inline-start: calc(-1 * var(--lc-header-nav-link-padding-inline, var(--lc-space-3)));',
       );
       expect(rule('  .lc-header--has-nav .lc-header__nav--inline', media)).toBe('display: none;');
       expect(rule('  .lc-header--has-nav .lc-header__nav--row', media)).toBe('display: flex;');

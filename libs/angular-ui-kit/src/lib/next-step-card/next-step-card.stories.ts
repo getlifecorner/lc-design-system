@@ -122,7 +122,7 @@ const meta: Meta<NextStepCardComponent> = {
     }),
   ],
   argTypes: {
-    tone: { control: 'select', options: ['neutral', 'primary', 'success', 'warning', 'info'] },
+    tone: { control: 'select', options: ['neutral', 'primary', 'success', 'warning', 'info'], description: 'Tone of the icon tile, and of the card tint on `soft`. Colours come exclusively from the semantic roles of the tone.', table: { defaultValue: { summary: 'neutral' } } },
     variant: {
       control: 'select',
       options: ['default', 'soft'],
@@ -141,7 +141,7 @@ const meta: Meta<NextStepCardComponent> = {
       control: 'select',
       options: ['inline', 'stacked'],
       description:
-        'Since 3.3: `inline` — side by side at the end of the card, below 480 px card width in their own row and stretched. `stacked` — always in their own row, one per line at equal width, 8 px apart.',
+        'Since 3.3: `inline` — side by side at the end of the card, below 480 px card width in their own row, aligned with the text. `stacked` — always in their own row, one per line at equal width, 8 px apart.',
       table: { defaultValue: { summary: 'inline' } },
     },
     actionSize: {
@@ -169,11 +169,11 @@ const meta: Meta<NextStepCardComponent> = {
       control: 'select',
       options: ['default', 'row'],
       description:
-        'Since 3.65: arrangement of the soft card. `row`: from a card width of 704 px (44rem) icon, text and actions stand in one row about 80 px high; narrower, the card looks like `default`. Works with `variant="soft"`.',
+        'Since 3.65 for the soft card, since 4.0 for both variants. `row`: from a card width of 704 px (44rem), icon, text and actions stand in one row at least 80 px high; narrower, the card looks like `default`.',
       table: { defaultValue: { summary: 'default' } },
     },
-    primaryLoading: { control: 'boolean' },
-    primaryDisabled: { control: 'boolean' },
+    primaryLoading: { control: 'boolean', description: 'Shows a spinner on the primary action.', table: { defaultValue: { summary: 'false' } } },
+    primaryDisabled: { control: 'boolean', description: 'Disables the primary action. A disabled primary REQUIRES `primaryDisabledReason`; disabled without a reason logs a dev warning.', table: { defaultValue: { summary: 'false' } } },
     secondaryDisabled: {
       control: 'boolean',
       description:
@@ -185,7 +185,7 @@ const meta: Meta<NextStepCardComponent> = {
       description: 'Since 3.61: why the secondary action is disabled, reachable on the button like the primary\'s reason (`lc-button` `disabledReason`).',
       table: { defaultValue: { summary: "''" } },
     },
-    announce: { control: 'boolean' },
+    announce: { control: 'boolean', description: 'Announce title changes to screen readers via `aria-live="polite"` — for cards whose state advances in place.', table: { defaultValue: { summary: 'false' } } },
     dismissible: {
       control: 'boolean',
       description: 'Since 4.0: shows the quiet ✕ that emits `dismissed`.',
@@ -201,7 +201,9 @@ const meta: Meta<NextStepCardComponent> = {
     docs: {
       description: {
         component: `
-The one place of a page that says where something stands and what comes next.
+Next-step card: the one place of a page that says where something stands and what comes next.
+
+Use for the status of a page and its one next step; a message that reports one event is \`lc-alert\`, a region with no data yet is \`lc-empty-state\`.
 
 **Key features:**
 - A white card with a hairline and an icon tile in the tone; title, message and the actions in one line
@@ -224,7 +226,7 @@ The one place of a page that says where something stands and what comes next.
 - **\`actionsStyle="equal"\` (since 3.16):** a question with two answers of the same weight:
   both built-in buttons \`outline\` in the primary tone at \`actionSize\` (use \`lg\`), the primary first.
   \`primaryClick\`, \`secondaryClick\`, \`primaryLoading\`, \`primaryDisabled\` and \`announce\` work as usual.
-- **\`layout="row"\` (since 3.65):** the soft card as one row of 80 px, for a page whose content should
+- **\`layout="row"\` (since 3.65; since 4.0 for both variants):** the card as one row at least 80 px high, for a page whose content should
   start high up, from 704 px of card width. A longer message wraps and the row
   grows. Narrower, and at 200 % text, the card looks as without the input.
 - **\`dismissible\` (since 4.0):** a quiet × that emits \`dismissed\`; the page hides the card.

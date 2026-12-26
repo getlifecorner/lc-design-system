@@ -100,7 +100,10 @@ export function avatarInitials(name: string | undefined): string {
 }
 
 /**
- * Avatar component for circular user representation.
+ * Avatar component for a person's photo or initials, round or square.
+ *
+ * Use for one person (a photo or initials); a category or an area is
+ * `lc-icon-tile`, several people overlapping are `lc-avatar-group`.
  *
  * Features:
  * - Image display with fallback to initials
@@ -108,7 +111,7 @@ export function avatarInitials(name: string | undefined): string {
  * - Status indicator (online, offline, busy, away)
  * - Multiple size variants (xs, sm, md, lg, xl)
  * - Member colours (`color`: `member-1` … `member-6`) with white initials
- * - `ring`: a gap in the page colour around the avatar, for stacks and for
+ * - `showRing`: a gap in the page colour around the avatar, for stacks and for
  *   avatars on images or tints
  * - Accessible with alt text support
  * - `fallback="person"`: a person symbol on a neutral disc instead of "?" when
@@ -118,7 +121,7 @@ export function avatarInitials(name: string | undefined): string {
  * ```html
  * <lc-avatar src="https://example.com/avatar.jpg" alt="Marlene Lindqvist" />
  * <lc-avatar name="Marlene Lindqvist" status="online" size="lg" />
- * <lc-avatar name="Ben Ito" color="member-2" [ring]="true" />
+ * <lc-avatar name="Ben Ito" color="member-2" [showRing]="true" />
  * ```
  */
 @Component({
@@ -188,10 +191,10 @@ export class AvatarComponent {
   /**
    * Background of the initials: `default` (neutral) or a member colour
    * `member-1` … `member-6` with white initials. For an app's own identity
-   * colours (since 3.45) set `--lc-avatar-bg` and `--lc-avatar-color` on the
+   * colours (since 3.45) set `--lc-avatar-bg` and `--lc-avatar-fg` on the
    * avatar or an ancestor; they replace the disc and initials colour of any
    * `color` (not of the `person` fallback). Defaults: neutral
-   * `--lc-hover` / `--lc-ink-2`, member
+   * `--lc-hairline` / `--lc-ink`, member
    * `--lc-member-N` / `--lc-on-member`. Pick a pair at 4.5:1 or more.
    * @default 'default'
    */
@@ -205,7 +208,7 @@ export class AvatarComponent {
    *
    * @default false
    */
-  ring = input<boolean>(false);
+  showRing = input<boolean>(false);
 
   /**
    * Hide the avatar from assistive technology (no `img` role, no label), for
@@ -280,7 +283,7 @@ export class AvatarComponent {
       classes.push('lc-avatar--member', `lc-avatar--${this.color()}`);
     }
 
-    if (this.ring()) {
+    if (this.showRing()) {
       classes.push('lc-avatar--ring');
     }
 

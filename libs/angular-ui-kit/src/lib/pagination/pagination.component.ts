@@ -13,6 +13,9 @@ export type PaginationSize = 'sm' | 'md' | 'lg';
 /**
  * Pagination component for navigating through pages of content.
  *
+ * Use for paging with page numbers and a total; a table that loads the next rows
+ * on scroll uses `lc-table` with `loadOnScroll`.
+ *
  * Features:
  * - Configurable page size
  * - Previous/Next navigation
@@ -58,7 +61,8 @@ export class PaginationComponent {
    */
   readonly pageSize = input(10);
   /**
-   * Size of the page buttons.
+   * Size of the page buttons, as high as a button of that size: `sm` 32 px, `md` 36 px,
+   * `lg` 44 px. Below 1024 px and on a touch screen at least 44 px.
    * @default 'md'
    */
   readonly size = input<PaginationSize>('md');

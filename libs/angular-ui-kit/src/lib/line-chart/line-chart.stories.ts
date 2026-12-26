@@ -14,6 +14,8 @@ const meta: Meta<LineChartComponent> = {
         component: `
 Line chart component for visualizing data trends.
 
+Use for a trend the reader reads from axes; a trend without axes is \`lc-sparkline\`, how an amount changes over time is \`lc-area-chart\`.
+
 **Key Features:**
 - Multiple data series support
 - Smooth or linear curve interpolation
@@ -134,7 +136,7 @@ export const GapsAndForecast: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: `null` is no value. *Actual* has gaps in April, June, November and December: the line breaks there, and May, alone between two gaps, is still a dot. *Forecast* is `dashed` (6/4 px, butt caps, in its colour, also in the legend) and starts at October with the last actual value, so it joins the actuals. The scale and the generated summary skip the gaps ("8 points, 4 with no value, 38 to 52"). The legend names every series, so the dash is not the only cue. Since 3.45: *Plan* is `dotted` (2 px dots every 4 px, also in the legend), so Plan, Actual and Forecast differ by more than colour: dotted, solid, dashed.',
+          'Since 3.43: `null` is no value. *Actual* has gaps in April, June, November and December: the line breaks there, and May, alone between two gaps, is still a dot. *Forecast* is `dashed` (6/4 px, butt caps, in its colour, also in the legend) and starts at October with the last actual value, so it joins the actuals. The scale and the generated summary skip the gaps ("8 points, 4 with no value, 38 to 52"). The legend names every series, so the dash is not the only cue. Since 3.45: *Plan* is `dotted` (2 px dots every 4 px in the plot, 3 px every 6 px in the legend), so Plan, Actual and Forecast differ by more than colour: dotted, solid, dashed.',
       },
     },
   },

@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 :host {
   display: block;
 }
@@ -29,7 +31,7 @@
     font-weight: var(--lc-font-weight-semibold);
     line-height: 1.45;
     color: var(--lc-ink);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 
@@ -46,7 +48,7 @@
     &:disabled,
     &[aria-disabled='true'] {
       cursor: not-allowed;
-      opacity: 0.55;
+      opacity: var(--lc-disabled-opacity);
     }
 
     // The recommended answer carries the primary accent.
@@ -101,8 +103,8 @@
     }
   }
 
-  // Since 3.64 the link ink (6.21:1 light, 10.81:1 dark on the surface);
-  // --lc-mark measured 4.37:1 on the light surface.
+  // The link ink is 5.96:1 light and 8.75:1 dark on the surface; on hover
+  // it is 8.35:1 light.
   &__custom-toggle {
     padding: 0;
     background: none;
@@ -126,7 +128,7 @@
 
     &:disabled {
       cursor: not-allowed;
-      opacity: 0.55;
+      opacity: var(--lc-disabled-opacity);
     }
   }
 
@@ -153,7 +155,7 @@
 
     &:disabled {
       cursor: not-allowed;
-      opacity: 0.55;
+      opacity: var(--lc-disabled-opacity);
     }
   }
 
@@ -163,29 +165,35 @@
     gap: var(--lc-gap-sm);
   }
 
+  // The frame of the other fields, as high as the button beside it.
   &__input {
     flex: 1 1 12rem;
     min-width: 0;
-    padding: 0.375rem 0.625rem;
-    background: var(--lc-surface);
-    border: 1px solid var(--lc-hairline);
+    min-block-size: var(--lc-control-height-sm);
+    padding: 0 0.625rem;
+    background-color: var(--lc-field);
+    border: 1px solid var(--lc-field-line);
     border-radius: var(--lc-radius-control);
     font-family: inherit;
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-field-text-sm);
     color: var(--lc-ink);
 
     &::placeholder {
       color: var(--lc-ink-3);
     }
 
+    &:hover:not(:focus):not(:disabled) {
+      border-color: var(--lc-ink-2);
+    }
+
     &:focus-visible {
+      border-color: var(--lc-mark);
       outline: 2px solid var(--lc-focus);
-      outline-offset: -1px;
+      outline-offset: 0;
     }
 
     &:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
+      @include mix.field-locked;
     }
   }
 
@@ -206,8 +214,9 @@
     }
 
     .lc-choice-prompt__input {
-      padding: 0.25rem 0.5rem;
-      font-size: var(--lc-font-size-xs);
+      min-block-size: var(--lc-control-height-xs);
+      padding: 0 0.5rem;
+      font-size: var(--lc-field-text-xs);
     }
   }
 }
@@ -236,5 +245,16 @@
 @keyframes lc-choice-prompt-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+// Enlarged text: the badge of an option goes below its label.
+@include mix.enlarged-text {
+  .lc-choice-prompt__option {
+    max-inline-size: 100%;
+  }
+
+  .lc-choice-prompt__option-main {
+    flex-wrap: wrap;
   }
 }

@@ -42,9 +42,9 @@ export type ChatMessageTone = Extract<Tone, 'info' | 'success' | 'warning' | 'da
 
 /**
  * Controls which messages are rendered as Markdown via `<lc-markdown>`.
- * - `false` (default): plain text rendering (legacy behavior)
+ * - `'agent'` (default): only agent messages are rendered as Markdown
+ * - `false`: plain text for every role
  * - `true` / `'all'`: render every role as Markdown
- * - `'agent'`: only agent messages are rendered as Markdown (recommended)
  */
 export type ChatRenderMarkdown = boolean | 'agent' | 'all';
 
@@ -113,6 +113,9 @@ export interface ChatFileAttachEvent {
 /**
  * Chat component for conversational user interfaces.
  *
+ * Use for a conversation with a composer; `lc-markdown` only renders the body of
+ * one message.
+ *
  * Compact, document-style layout: agent/system turns flow as full-width text on
  * a left timeline rail, while user turns render as right-aligned, accent-tinted
  * bubbles (no name label) with the timestamp on a muted line beneath. Spacing is
@@ -146,7 +149,7 @@ export interface ChatFileAttachEvent {
  *   and stop 44 px targets; `characterCountFrom` sets where the counter starts,
  *   and the counter groups digits by `locale` („3.612 von 4.000“). Markdown
  *   hooks (set on `lc-chat` or higher; each default is the look before):
- *   `--lc-chat-content-h1-size` (1.25rem), `-h2-size` (1.125rem), `-h3-size`
+ *   `--lc-chat-content-h1-font-size` (1.25rem), `-h2-size` (1.125rem), `-h3-size`
  *   (1rem), `-h4-size` (0.9375rem, also h5, h6), `-heading-margin` (8px 0 4px),
  *   `-block-gap` (0.5rem, below paragraphs, lists, tables), `-list-indent`
  *   (1.25em), `-table-font-size` (`var(--lc-font-size-sm)`), `-table-cell-padding`

@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 .gallery {
   width: 100%;
@@ -30,12 +31,8 @@
       color: var(--lc-mark);
     }
 
-    // The fill pair: white on --lc-fill keeps 4.5:1 in both themes; the rim
-    // keeps 3:1 against the page.
     &--active {
-      background: var(--lc-fill);
-      border-color: var(--lc-mark);
-      color: var(--lc-on-fill);
+      @include parts.chosen;
 
       &:hover {
         background: var(--lc-fill-hover);
@@ -247,18 +244,23 @@
       outline-offset: 2px;
     }
 
+    // The arrows point to the image they lead to.
+    &:dir(rtl) lc-icon {
+      transform: scaleX(-1);
+    }
+
     &--prev {
-      left: 1rem;
+      inset-inline-start: 1rem;
     }
 
     &--next {
-      right: 1rem;
+      inset-inline-end: 1rem;
     }
   }
 
   // Since 3.64 the zoom changes the image's layout size, not a `transform`, so
   // the box scrolls to every edge (a scaled image was cut off on the left and at
-  // the top, 162 and 122 px at 200 %). `zoom` scales the vw/vh limits as well;
+  // the top). `zoom` scales the vw/vh limits as well;
   // `margin: auto` centres a smaller image. Browsers without CSS `zoom` (Firefox
   // before 126) keep the size.
   &__lightbox-content {

@@ -43,6 +43,8 @@ const LABEL_FONT_PX = 11;
 /**
  * Radar chart component for multi-axis data comparison.
  *
+ * Use to compare a few things over the same axes; two measures of the same things, one dot each, is `lc-scatter-plot`.
+ *
  * Features:
  * - Several series over each other
  * - As many rings as you give it
@@ -114,13 +116,13 @@ export class RadarChartComponent {
    */
   readonly showLabels = input<boolean>(true);
   /**
-   * Opacity of the areas (0–1). Without it the chart chooses (since 4.0): a light wash of 0.14,
-   * which series over each other share, so they don't mix to grey.
+   * Opacity of the areas (0–1). Without it the chart chooses (since 4.0): a light wash, 0.14 for
+   * one series and shared by several, so series over each other don't mix to grey.
    * @default chosen by the chart
    */
   readonly fillOpacity = input<number | undefined>(undefined);
   /**
-   * Show a legend below the chart.
+   * Shows a legend below the chart, for a chart with several series.
    * @default false
    */
   readonly showLegend = input<boolean>(false);

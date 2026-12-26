@@ -273,9 +273,9 @@ How a page shows a toast (since 3.17). Checked against \`toast.service.ts\`, \`t
 
 **4. Behaviour.** At most 5 toasts are shown in total; a sixth removes the oldest. The timers run only in the browser (none on the server). A toast never takes focus. The toasts of a stack are 8 px (\`--lc-space-2\`) apart, within a live region and across the two, with no extra space for an empty region or after the last toast; the stack keeps its 16 px padding. See the *Stack Spacing* story.
 
-**5. Announcement.** Each position has two live regions that exist from the start, before any toast: \`aria-live="polite"\` for success and info, \`aria-live="assertive"\` for warning and error, both \`aria-atomic="false"\`. A new toast is read **once**, when it is inserted: its message, then the action label and the close button's name (the icons are hidden). Closing a toast is not announced, and a new toast doesn't repeat the older ones. A standalone \`<lc-toast>\` (\`announce\` true, outside the outlet) is its own \`role="status"\` (success, info) or \`role="alert"\` (warning, error).
+**5. Announcement.** Each position has two live regions that exist from the start, before any toast: \`aria-live="polite"\` for success and info, \`aria-live="assertive"\` for warning and danger, both \`aria-atomic="false"\`. A new toast is read **once**, when it is inserted: its message, then the action label and the close button's name (the icons are hidden). Closing a toast is not announced, and a new toast doesn't repeat the older ones. A standalone \`<lc-toast>\` (\`announce\` true, outside the outlet) is its own \`role="status"\` (success, info) or \`role="alert"\` (warning, danger).
 
-**6. Guidance.** Use \`duration: 0\` for errors and for toasts with an action (WCAG 2.2.1: 3 s is too short to read and act). Keyboard users reach an action only by tabbing to the outlet, so offer the same action elsewhere on the page too. A lasting state (a failed load the user must fix) belongs in an \`lc-alert\` on the page, not in a toast.
+**6. Guidance.** Use \`duration: 0\` for danger toasts and for toasts with an action (WCAG 2.2.1: 3 s is too short to read and act). Keyboard users reach an action only by tabbing to the outlet, so offer the same action elsewhere on the page too. A lasting state (a failed load the user must fix) belongs in an \`lc-alert\` on the page, not in a toast.
 
 **7. Offsets (since 3.28).** With \`lc-app-shell\` in the app (before or after the outlet), the \`top-*\` stacks start below the shell's header and the \`bottom-*\` stacks end 16 px above its bottom bar; from 1024 px, where the bar is hidden, above the safe-area inset. Without a shell both offsets are \`0px\`, as before. Two hooks override them; set them on \`lc-toast-outlet\` or any ancestor (\`:root\`), as lengths (\`0px\`, not \`0\`), per breakpoint in your own media queries:
 
@@ -335,7 +335,7 @@ export const ServiceCall: Story = {
       description: {
         story:
           'What a page calls (since 3.17): „Speichern“ shows a success toast for the default 3000 ms (read politely), ' +
-          '„Laden fehlgeschlagen“ an error that stays (`duration: 0`, read assertively), and „Mit Rückgängig“ an info toast with an action that stays. ' +
+          '„Laden fehlgeschlagen“ a danger toast that stays (`duration: 0`, read assertively), and „Mit Rückgängig“ an info toast with an action that stays. ' +
           'The outlet names every close button „Benachrichtigung schließen“. The code shows the shell and a page.',
       },
       source: { code: SERVICE_CALL_SNIPPET, language: 'typescript' },
@@ -371,7 +371,7 @@ export const BottomStackOrder: Story = {
     docs: {
       description: {
         story:
-          'Since 3.33: a `bottom-center` stack shows the newest toast nearest the edge. Warning, Error and Success are shown in this order, so from the edge up they read Success, Error, Warning; at 200 % text the stack scrolls and the newest toast with its close button is in view at rest. The DOM keeps both live regions (assertive for Warning and Error, polite for Success) and the order the toasts were shown in, so announcements are unchanged; only the visual order changed (it was Warning, Error, Success from the edge).',
+          'Since 3.33: a `bottom-center` stack shows the newest toast nearest the edge. Warning, Danger and Success are shown in this order, so from the edge up they read Success, Danger, Warning; at 200 % text the stack scrolls and the newest toast with its close button is in view at rest. The DOM keeps both live regions (assertive for Warning and Danger, polite for Success) and the order the toasts were shown in, so announcements are unchanged; only the visual order changed (it was Warning, Danger, Success from the edge).',
       },
       story: { inline: false, height: '480px' },
     },
@@ -389,7 +389,7 @@ export const StackSpacing: Story = {
     docs: {
       description: {
         story:
-          'Toasts in a stack are 8 px (`--lc-space-2`) apart, within a live region and across the two (assertive: the error; polite: the success and the info toast), with no extra space for an empty region or after the last toast. The German info toast wraps to 3 lines at 360 px and to 2 from 1024 px; the gap stays 8 px. For bottom stacks, see *Bottom Stack Order*.',
+          'Toasts in a stack are 8 px (`--lc-space-2`) apart, within a live region and across the two (assertive: the danger toast; polite: the success and the info toast), with no extra space for an empty region or after the last toast. The German info toast wraps to 3 lines at 360 px and to 2 from 1024 px; the gap stays 8 px. For bottom stacks, see *Bottom Stack Order*.',
       },
       story: { inline: false, height: '480px' },
     },

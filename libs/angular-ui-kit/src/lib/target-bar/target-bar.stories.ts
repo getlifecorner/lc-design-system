@@ -17,6 +17,8 @@ const meta: Meta<TargetBarComponent> = {
         component: `
 Target bar (bullet chart): a value, a forecast and a target on one scale. Since 3.65.
 
+Use for a value, a forecast and a target on one scale; completion from zero to 100 percent is \`lc-progress-bar\`.
+
 **Key Features:**
 - Solid up to \`value\`, lighter with stripes up to \`forecast\`, a tick at \`target\`
 - A line under the track from the target to the furthest value: "over target" is never told by the tone alone
@@ -37,7 +39,7 @@ It is one image whose name lists every number („Actual 60, Forecast 104, Targe
       description: 'Where the lighter part ends: the expected total, not an addition to `value`',
       table: { defaultValue: { summary: 'undefined' } },
     },
-    target: { control: 'number', description: 'Position of the tick', table: { defaultValue: { summary: 'undefined' } } },
+    target: { control: 'number', description: 'The target: the value of the tick on the scale, for example the budget. No tick without it', table: { defaultValue: { summary: 'undefined' } } },
     max: {
       control: 'number',
       description: 'End of the scale. Unset: the largest number × 1.05. Give bars that are compared the same `max`',

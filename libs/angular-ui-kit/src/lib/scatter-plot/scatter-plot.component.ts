@@ -71,6 +71,8 @@ const within = (a: Box, b: Box) => a.x1 >= b.x1 && a.x2 <= b.x2 && a.y1 >= b.y1 
  * Scatter plot for visualizing correlations between two variables. It fills its
  * container (since 4.0) at a fixed `height`.
  *
+ * Use for two measures of the same things, one dot each; a count over two categories as a grid is `lc-heatmap`.
+ *
  * Features:
  * - Multiple data series with automatic color assignment
  * - Variable dot sizes for bubble-chart style (`size` on data points)
@@ -146,7 +148,7 @@ export class ScatterPlotComponent {
    */
   readonly showYLabels = input(true);
   /**
-   * Show a legend below the chart.
+   * Shows a legend below the chart, for a chart with several series.
    * @default false
    */
   readonly showLegend = input(false);

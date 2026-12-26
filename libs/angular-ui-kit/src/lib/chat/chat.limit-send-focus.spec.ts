@@ -190,10 +190,10 @@ describe('lc-chat maxLength, sendDisabled and focusInput (3.53)', () => {
   it('pins the counter look of design §3 (12 px tabular, auto margin, warning at the limit)', () => {
     const css = compile(resolve(__dirname, 'chat.component.scss')).css.replace(/\s+/g, ' ');
     expect(css).toContain(
-      '.lc-chat__counter { order: 2; align-self: center; margin-inline-start: auto; font-size: var(--lc-font-size-xs); line-height: var(--lc-line-height-normal); font-variant-numeric: tabular-nums; color: var(--lc-ink-2); white-space: nowrap; }',
+      '.lc-chat__counter { direction: ltr; order: 2; align-self: center; margin-inline-start: auto; font-size: var(--lc-font-size-xs); line-height: var(--lc-line-height-normal); font-variant-numeric: tabular-nums; color: var(--lc-ink-2); white-space: nowrap; }',
     );
     expect(css).toContain('.lc-chat__counter--limit { color: var(--lc-tone-warning); font-weight: var(--lc-font-weight-semibold); }');
-    expect(css).toContain('.lc-chat__counter + .lc-chat__send-btn { margin-left: 0; }');
+    expect(css).toContain('.lc-chat__counter + .lc-chat__send-btn { margin-inline-start: 0; }');
   });
 });
 

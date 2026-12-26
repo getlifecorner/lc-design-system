@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 @use '../../styles/prose';
 
 .lc-markdown {
@@ -49,7 +50,7 @@
     th, td {
       padding: 0.5rem 0.75rem;
       border-bottom: 1px solid var(--lc-hairline);
-      text-align: left;
+      text-align: start;
       vertical-align: top;
     }
 
@@ -64,10 +65,11 @@
     }
   }
 
-  // Column alignment from the table delimiter row.
-  &__cell--left { text-align: left; }
-  &__cell--center { text-align: center; }
-  &__cell--right { text-align: right; }
+  // Column alignment from the table delimiter row. Nested under the root, so it
+  // outranks the `start` of every cell.
+  & &__cell--left { text-align: left; }
+  & &__cell--center { text-align: center; }
+  & &__cell--right { text-align: right; }
 
   // Task list — the checkbox is a styled span (the sanitizer strips <input>),
   // with accessible state carried by role/aria on the element.
@@ -80,31 +82,18 @@
 
   &__checkbox {
     flex: 0 0 auto;
-    box-sizing: border-box;
     width: 1.05em;
     height: 1.05em;
     margin-top: 0.18em;
-    border: 1.5px solid var(--lc-field-line);
-    border-radius: var(--lc-radius-mark);
-    background-color: var(--lc-surface);
     position: relative;
+    @include parts.tick-box;
   }
 
   &__checkbox--checked {
-    background-color: var(--lc-mark);
-    border-color: var(--lc-mark);
+    @include parts.chosen;
 
-    // Checkmark
-    &::after {
-      content: '';
-      position: absolute;
-      left: 0.32em;
-      top: 0.12em;
-      width: 0.28em;
-      height: 0.55em;
-      border: solid var(--lc-on-fill);
-      border-width: 0 2px 2px 0;
-      transform: rotate(45deg);
+    &::before {
+      @include parts.tick;
     }
   }
 
@@ -120,7 +109,7 @@
   & &__anchor {
     color: var(--lc-ink-3);
     text-decoration: none;
-    margin-right: 0.25em;
+    margin-inline-start: 0.35em;
     opacity: 0;
     transition: opacity 0.15s ease;
   }
@@ -241,10 +230,10 @@
     line-height: 1.25;
   }
 
-  h1 { font-size: var(--lc-chat-content-h1-size, 1.25rem); }
-  h2 { font-size: var(--lc-chat-content-h2-size, 1.125rem); }
-  h3 { font-size: var(--lc-chat-content-h3-size, 1rem); }
-  h4, h5, h6 { font-size: var(--lc-chat-content-h4-size, 0.9375rem); }
+  h1 { font-size: var(--lc-chat-content-h1-font-size, 1.25rem); }
+  h2 { font-size: var(--lc-chat-content-h2-font-size, 1.125rem); }
+  h3 { font-size: var(--lc-chat-content-h3-font-size, 1rem); }
+  h4, h5, h6 { font-size: var(--lc-chat-content-h4-font-size, 0.9375rem); }
 
   li {
     margin: 0;
@@ -252,7 +241,7 @@
   }
 
   ul, ol {
-    padding-left: var(--lc-chat-content-list-indent, 1.25em);
+    padding-inline-start: var(--lc-chat-content-list-indent, 1.25em);
   }
 
   .lc-markdown__table {

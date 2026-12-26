@@ -29,12 +29,17 @@ describe('parts on a dark ground of a light page', () => {
     }
     // A light part comes first, so a band in it still counts as dark.
     expect(sheet.indexOf('.lc-theme-light')).toBeLessThan(sheet.indexOf('.lc-band'));
+    // A bright band has dark text: the light source again, after the rule of the band.
+    const bright = sheet.indexOf(':host-context(:root .lc-band--bright) .lc-logo--dark-src');
+    expect(bright).toBeGreaterThan(sheet.indexOf(':host-context(:root .lc-band) .lc-logo--dark-src'));
+    expect(sheet.slice(sheet.indexOf('{', bright), sheet.indexOf('}', bright))).toContain('display: none');
   });
 
   it('the thumb of lc-switch takes the colour that stands on the primary fill, which is white on a band', () => {
     const sheet = css('switch/switch.component.scss');
     expect(rule(sheet, '.lc-switch--checked.lc-switch--primary')).toContain('--_thumb: var(--lc-on-fill);');
-    expect(rule(sheet, '.lc-switch-thumb')).toContain('background-color: var(--_thumb, var(--lc-on-dark));');
+    expect(rule(sheet, '.lc-switch--checked')).toContain('--_thumb: var(--lc-on-dark);');
+    expect(rule(sheet, '.lc-switch-thumb')).toContain('background-color: var(--_thumb, var(--_line, var(--lc-field-line)));');
   });
 
   it('a switch with a meaning has the signal colour and the ink that reads on it, not the fill for white text', () => {

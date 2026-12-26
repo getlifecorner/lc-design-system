@@ -45,6 +45,11 @@
 .lc-radar-chart__legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: var(--lc-text-sm); }
 .lc-radar-chart__legend-dot {
   width: 10px; height: 10px; border-radius: var(--lc-radius-full); flex-shrink: 0;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+  }
+
   &--0 { background-color: var(--lc-area-1); }
   &--1 { background-color: var(--lc-area-2); }
   &--2 { background-color: var(--lc-area-3); }

@@ -231,22 +231,22 @@ test('every library component with an API yields props for get-documentation', (
   }
 });
 
-test('3.61 (request 085, ST-4, AC-34): ListItem prints busy, disabledReason and tooltip from ItemRowState, with their JSDoc', () => {
+test('3.61 (request 085, ST-4, AC-34): ListItem prints loading, disabledReason and tooltip from ItemRowState, with their JSDoc', () => {
   const resolveInterface = kitInterfaceResolver(LIB);
   const path = join(LIB, 'list/list.component.ts');
   const api = extractComponentApi(readFileSync(path, 'utf-8'), path, { resolveInterface });
   const listItem = api.types.find((t) => t.startsWith('export interface ListItem '));
   assert.ok(listItem, 'ListItem printed');
   const inherited = listItem.slice(listItem.indexOf('// from ItemRowState'));
-  assert.match(inherited, /\/\*\* The row's action is running: spinner, `aria-busy`, activation ignored, focus kept\. \*\/\n\s+busy\?: boolean;/);
+  assert.match(inherited, /\/\*\* The row's action is running: spinner, `aria-busy`, activation ignored, focus kept\. \*\/\n\s+loading\?: boolean;/);
   assert.match(inherited, /\/\*\* Why the row is disabled[^*]*\*\/\n\s+disabledReason\?: string;/);
   assert.match(inherited, /\/\*\* The row's tooltip \(hover and keyboard focus\)\. \*\/\n\s+tooltip\?: string;/);
   // declared by ListItem itself: not repeated
   assert.equal((listItem.match(/\n\s+disabled\?: boolean;/g) ?? []).length, 1);
   assert.match(listItem, /\n}$/);
-  // busyLabel names the item flag
-  const busyLabel = api.classes.flatMap((c) => c.inputs).find((p) => p.name === 'busyLabel');
-  assert.match(busyLabel.description, /ListItem\.busy/);
+  // loadingLabel names the item flag
+  const loadingLabel = api.classes.flatMap((c) => c.inputs).find((p) => p.name === 'loadingLabel');
+  assert.match(loadingLabel.description, /ListItem\.loading/);
 });
 
 test('3.61 (AC-34): without a resolver, or for a base outside the kit, the printed interface is unchanged', () => {

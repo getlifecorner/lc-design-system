@@ -142,6 +142,22 @@ describe('HeroComponent', () => {
       const host = fixture.debugElement.query(By.css('lc-hero')).nativeElement as HTMLElement;
       expect(host.className).not.toMatch(/lc-hero--accent-/);
     });
+
+    // A dark shade of an orange or an amber is a brown.
+    it('is a bright band with a warning and the accents 2 and 4, and with nothing else', () => {
+      const bright = (color: HeroColor, accent: IconTileAccent, variant: HeroVariant = 'default'): boolean => {
+        const made = TestBed.createComponent(TestHostComponent);
+        Object.assign(made.componentInstance, { color, accent, variant });
+        made.detectChanges();
+        return (made.debugElement.query(By.css('lc-hero')).nativeElement as HTMLElement).classList.contains('lc-band--bright');
+      };
+      expect(colors.filter((color) => bright(color, 0))).toEqual(['warning']);
+      expect(([1, 2, 3, 4, 5, 6] as const).filter((accent) => bright('primary', accent))).toEqual([2, 4]);
+      // The accent wins over the colour, and a light hero is no band.
+      expect(bright('warning', 1)).toBe(false);
+      expect(bright('warning', 0, 'slim')).toBe(true);
+      expect(bright('warning', 2, 'light')).toBe(false);
+    });
   });
 
   describe('Size', () => {

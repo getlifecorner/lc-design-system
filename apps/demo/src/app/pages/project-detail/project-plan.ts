@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { AreaMapComponent, type AreaMapGroup } from '@lifecorner/angular-ui-kit/area-map';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { DependencyViewerComponent, type DependencyNode, type DependencyNodeTone } from '@lifecorner/angular-ui-kit/dependency-viewer';
 import { GanttChartComponent, type GanttDependency, type GanttTask } from '@lifecorner/angular-ui-kit/gantt-chart';
@@ -8,10 +7,10 @@ import { LangService } from '../../i18n/lang.service';
 
 const NODE_TONE: Readonly<Record<TaskStatus, DependencyNodeTone>> = { done: 'success', progress: 'info', review: 'warning', todo: 'neutral' };
 
-/** The second tab: when, what depends on what, and the areas. */
+/** The second tab: when, and what depends on what. */
 @Component({
   selector: 'demo-project-plan',
-  imports: [AreaMapComponent, CardComponent, DependencyViewerComponent, GanttChartComponent],
+  imports: [CardComponent, DependencyViewerComponent, GanttChartComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './project-plan.html',
 })
@@ -40,15 +39,6 @@ export class ProjectPlan {
         id, label: this.lang.text(title), description: assignee, tone: NODE_TONE[status], dependsOn: plan.after ? [{ id: plan.after }] : [],
       })),
       { id: 'end', label: this.lang.text(this.project().name), description: this.lang.day(this.project().due), tone: 'primary' as const, dependsOn: list.filter(({ id }) => !waitedFor.has(id)).map(({ id }) => ({ id })) },
-    ];
-  });
-
-  protected readonly areas = computed((): AreaMapGroup[] => {
-    const t = this.t();
-    return [
-      { status: t.areasPlanted, statusTone: 'success', areas: [t.area1, t.area2] },
-      { status: t.areasWork, statusTone: 'warning', areas: [t.area3, t.area4] },
-      { status: t.areasPlanned, statusTone: 'neutral', areas: [t.area5] },
     ];
   });
 }

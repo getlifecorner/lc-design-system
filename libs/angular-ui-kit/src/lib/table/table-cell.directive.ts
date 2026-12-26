@@ -20,7 +20,10 @@ import { Directive, input, TemplateRef, inject } from '@angular/core';
   standalone: true,
 })
 export class TableCellDirective {
-  /** The column key this template applies to */
+  /**
+   * The column key this template applies to
+   * @default ''
+   */
   readonly columnKey = input('', { alias: 'lcTableCell' });
 
   public template = inject(TemplateRef<{ $implicit: Record<string, unknown> }>);

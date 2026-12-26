@@ -205,8 +205,11 @@ function highlightLines(code: string, language: string): CodeLine[] {
 /**
  * Code block component for displaying syntax-highlighted source code.
  *
+ * Use for source text the reader reads and copies; streaming lines filtered by
+ * level are `lc-log-viewer`, a file the reader opens is `lc-document-viewer`.
+ *
  * Features:
- * - Syntax highlighting for 10+ languages (TypeScript, Python, Java, etc.)
+ * - Syntax highlighting for nine languages (TypeScript, JavaScript, HTML, CSS, SCSS, JSON, Bash, Python, Java)
  * - Optional line numbers
  * - Copy-to-clipboard button
  * - Optional header with filename and language label
@@ -233,7 +236,9 @@ export class CodeBlockComponent {
   code = input.required<string>();
 
   /**
-   * Language label
+   * Language of the highlighting (`typescript`, `javascript`, `html`, `css`, `scss`,
+   * `json`, `bash`, `python`, `java`; `text` for none). Also the header label and,
+   * without a `filename`, the name of the region.
    * @default 'text'
    */
   language = input<CodeBlockLanguage>('text');

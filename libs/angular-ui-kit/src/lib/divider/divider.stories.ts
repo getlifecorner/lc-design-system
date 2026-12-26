@@ -21,10 +21,10 @@ A simple divider for visually separating content sections.
     },
   },
   argTypes: {
-    orientation: { control: 'select', options: ['horizontal', 'vertical'] },
-    variant: { control: 'select', options: ['solid', 'dashed', 'dotted'] },
-    spacing: { control: 'select', options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'] },
-    label: { control: 'text' },
+    orientation: { control: 'select', options: ['horizontal', 'vertical'], description: 'Orientation of the divider line.', table: { defaultValue: { summary: 'horizontal' } } },
+    variant: { control: 'select', options: ['solid', 'dashed', 'dotted'], description: 'Line style: `solid` (default), `dashed` or `dotted`.', table: { defaultValue: { summary: 'solid' } } },
+    spacing: { control: 'select', options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'], description: 'Space above and below a horizontal line (left and right of a vertical one): `none`, `xs` 4 px, `sm` 8 px, `md` 16 px (default), `lg` 24 px, `xl` 32 px.', table: { defaultValue: { summary: 'md' } } },
+    label: { control: 'text', description: 'Optional text label in the middle of a horizontal line (e.g. "OR", "Section"); not drawn on a vertical divider.', table: { defaultValue: { summary: 'undefined' } } },
   },
 };
 

@@ -60,7 +60,7 @@
 
 .lc-action-bar__message--danger {
   color: var(--lc-tone-danger);
-  font-weight: 640;
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 .lc-action-bar__actions {

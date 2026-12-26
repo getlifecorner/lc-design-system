@@ -165,8 +165,8 @@ const entries = subpaths.map((k) => k.slice(2));
 const publicEntries = entries.filter((e) => !e.startsWith('internal/'));
 numbers.entries = { total: entries.length, public: publicEntries.length, internal: entries.length - publicEntries.length };
 // 131 since 4.0: + summary-band, icon-tile, action-bar, bar-list, tone, internal/forms;
-// - character, character-svg, tokens, callout, disclosure, pie-chart, error-display, field-group, stage-list.
-check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 132 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
+// - area-map, character, character-svg, tokens, callout, disclosure, pie-chart, error-display, field-group, stage-list.
+check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 131 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
 const declaredIn = [];
 const entryExports = exportsOf(subpaths.map((k) => join(next.root, next.pkg.exports[k].types)), declaredIn);
 const unresolved = subpaths.filter((_, i) => !entryExports[i]);
@@ -293,6 +293,18 @@ function usePrimaryEntry(dir) {
     const path = join(dir, 'src/app', file);
     writeFileSync(path, readFileSync(path, 'utf8').replace(/from '@lifecorner\/angular-ui-kit\/[^']+'/g, `from '${PKG}'`));
   }
+}
+
+/** The app is written with the names of 4.0; the package of 3.4.1 has other ones for three of them. */
+function useNamesOf3(dir) {
+  const path = join(dir, 'src/app/shell.ts');
+  writeFileSync(
+    path,
+    readFileSync(path, 'utf8')
+      .replace(/(<lc-sidenav\b[^>]*?)\[open\]=/, '$1[isOpen]=')
+      .replace(/(<lc-alert\b[^>]*?)tone=/, '$1variant=')
+      .replace(/(<lc-next-step-card\b[^>]*?)title=/, '$1cardTitle='),
+  );
 }
 
 function build(dir, label, configuration, outputPath) {
@@ -480,6 +492,7 @@ try {
   console.log('\nBuilding the fixture on 3.4.1 (primary entry) …');
   const before = app('341', { tarball: old.tarball });
   usePrimaryEntry(before);
+  useNamesOf3(before);
   const old341 = build(before, 'prod', 'production', 'dist/prod');
   check('AC-17', '3.4.1 baseline build (primary entry)', old341.code === 0);
   if (old341.code === 0) {

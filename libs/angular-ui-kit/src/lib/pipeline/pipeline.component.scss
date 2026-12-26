@@ -132,7 +132,7 @@
     .lc-pipeline__connector {
       position: absolute;
       top: calc(var(--lc-pipeline-node-size) / 2);
-      left: calc(var(--lc-pipeline-node-size) / 2);
+      inset-inline-start: calc(var(--lc-pipeline-node-size) / 2);
       width: calc(100% + var(--lc-pipeline-gap));
       height: var(--lc-pipeline-line-weight);
       transform: translateY(-50%);
@@ -158,7 +158,7 @@
     }
   }
 
-  // Five steps and more on a phone have about 50 px each: the small size and
+  // Five steps and more on a phone have about 67 px each: the small size and
   // hyphens keep "Planung" and "Angebot" in one piece.
   @media (max-width: 30rem) {
     &--horizontal:has(.lc-pipeline__step:nth-child(5)) .lc-pipeline__label {
@@ -187,12 +187,16 @@
 
     .lc-pipeline__connector {
       position: absolute;
-      left: calc(var(--lc-pipeline-node-size) / 2);
+      inset-inline-start: calc(var(--lc-pipeline-node-size) / 2);
       top: var(--lc-pipeline-node-size);
       width: var(--lc-pipeline-line-weight);
       height: calc(100% - var(--lc-pipeline-node-size));
       transform: translateX(-50%);
       background-color: var(--lc-pipeline-line);
+
+      &:dir(rtl) {
+        transform: translateX(50%);
+      }
     }
 
     .lc-pipeline__step--last .lc-pipeline__connector {
@@ -210,8 +214,7 @@
   &__step--complete {
     .lc-pipeline__node {
       background-color: var(--lc-mark);
-      // The surface knocks the check out of the fill: white was 1.89:1 on the
-      // dark theme's primary-500; the surface is 9.12:1 (light unchanged, white).
+      // The surface knocks the check out of the fill: white was too faint on the dark theme's primary-500; the surface gives the check enough contrast (light unchanged, white).
       color: var(--lc-surface);
     }
     .lc-pipeline__connector {
@@ -300,16 +303,20 @@
     }
 
     .lc-pipeline__connector {
-      left: calc(var(--lc-pipeline-node-size) / 2);
+      inset-inline-start: calc(var(--lc-pipeline-node-size) / 2);
       top: var(--lc-pipeline-node-size);
       width: var(--lc-pipeline-line-weight);
       height: calc(100% - var(--lc-pipeline-node-size));
       transform: translateX(-50%);
+
+      &:dir(rtl) {
+        transform: translateX(50%);
+      }
     }
 
     .lc-pipeline__text {
       margin-top: 0;
-      padding-right: 0;
+      padding-inline-end: 0;
       padding-top: calc((var(--lc-pipeline-node-size) - 1.25rem) / 2);
     }
   }
@@ -317,12 +324,30 @@
 
 // ── Forced colours (3.63, review 087 r1-3) ────────────────────────────────
 // The connectors are background fills, which forced colours paint as Canvas:
-// they vanished. They keep their line in CanvasText; nodes, check and the
-// dashed border still carry each state. Three classes: beats the status and
+// they vanished. They keep their line in CanvasText; the nodes and the check
+// still carry each state. Three classes: beats the status and
 // orientation rules (two classes) that set the connector's fill.
 @media (forced-colors: active) {
   .lc-pipeline .lc-pipeline__step .lc-pipeline__connector {
     forced-color-adjust: none;
     background-color: CanvasText;
+  }
+
+  // The steps as in lc-stepper: a line around each, a full one when it is done, the
+  // highlight around the current one.
+  .lc-pipeline .lc-pipeline__node {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .lc-pipeline .lc-pipeline__step--complete .lc-pipeline__node {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    color: Canvas;
+  }
+
+  .lc-pipeline .lc-pipeline__step--current .lc-pipeline__node {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

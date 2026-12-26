@@ -7,12 +7,12 @@ const meta: Meta<AvatarGroupComponent> = {
   argTypes: {
     avatars: {
       description:
-      'Avatars to show (`AvatarGroupItem[]`: `name`, `src`, `alt`, `color` — `default` or a member colour `member-1` … `member-6`). Since 3.48: `bg` / `fg` set the item\'s identity colours (`--lc-avatar-bg` / `--lc-avatar-color` on that avatar; any colour or `var()`), pick a 4.5:1 pair',
+      'Avatars to show (`AvatarGroupItem[]`: `name`, `src`, `alt`, `color` — `default` or a member colour `member-1` … `member-6`). Since 3.48: `bg` / `fg` set the item\'s identity colours (`--lc-avatar-bg` / `--lc-avatar-fg` on that avatar; any colour or `var()`), pick a 4.5:1 pair',
       table: { defaultValue: { summary: '[]' } },
     },
     size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], description: 'Size of every avatar', table: { defaultValue: { summary: 'md' } } },
     maxItems: { control: 'number', description: 'Maximum visible avatars before the "+N" count', table: { defaultValue: { summary: '5' } } },
-    ring: {
+    showRing: {
       control: 'boolean',
       description:
       'Separate the avatars with a ring in the page colour (`--lc-avatar-ring-color`, default `--lc-sheet`) instead of the 2 px surface border; later avatars sit on top',
@@ -31,13 +31,15 @@ const meta: Meta<AvatarGroupComponent> = {
         component: `
 Avatar group component for displaying multiple user avatars.
 
+Use for several people overlapping, with a maximum and an overflow count (\`maxItems\`); one person is \`lc-avatar\`.
+
 **Key Features:**
 - Overlapping avatar display with configurable max visible count
 - Overflow indicator showing remaining count
-- Shared size variant across all avatars (xs, sm, md, lg)
+- Shared size variant across all avatars (xs, sm, md, lg, xl)
 - Automatic truncation after \`maxItems\`
 - Member colours per item (\`color\`), later avatars on top
-- \`ring\` + \`overlap="4px"\`: the member row of a compact member row
+- \`showRing\` + \`overlap="4px"\`: a compact member row
 `,
       },
     },
@@ -96,7 +98,7 @@ export const MemberRow: Story = {
       { name: 'Aylin Demir', color: 'member-3' },
     ],
     size: 'sm',
-    ring: true,
+    showRing: true,
     overlap: '4px',
   },
 };
@@ -108,7 +110,7 @@ export const IdentityColours: Story = {
     docs: {
       description: {
         story:
-        'Since 3.48: `AvatarGroupItem.bg` / `fg` give each avatar its identity colour (set as `--lc-avatar-bg` / `--lc-avatar-color` on that avatar), so presence wears the same tone as the person\'s chip. The demo pairs are theme-independent: white on #0f5e74 (7.31:1), #9a4a14 (6.24:1) and #4b3f8f (8.73:1); the fourth avatar keeps a member colour.',
+        'Since 3.48: `AvatarGroupItem.bg` / `fg` give each avatar its identity colour (set as `--lc-avatar-bg` / `--lc-avatar-fg` on that avatar), so presence wears the same tone as the person\'s chip. The demo pairs are theme-independent: white on #0f5e74 (7.31:1), #9a4a14 (6.24:1) and #4b3f8f (8.73:1); the fourth avatar keeps a member colour.',
       },
     },
   },
@@ -120,7 +122,7 @@ export const IdentityColours: Story = {
       { name: 'Ada Morgen', color: 'member-2' },
     ],
     size: 'md',
-    ring: true,
+    showRing: true,
   },
 };
 

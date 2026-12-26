@@ -16,12 +16,14 @@ export type ChipSize = 'sm' | 'md' | 'lg';
  * Chip component for a value the user can remove, pick or filter by: a filter,
  * a selection or a chosen option.
  *
+ * Use for a tag the reader removes, clicks or filters by; a read-only status word is `lc-badge`, a tag typed in a form is `lc-tag-input`.
+ *
  * Features:
  * - `tone` says what it means, `variant` is its form (soft, emphasis, quiet)
  * - Multiple size options (sm, md, lg)
  * - Optional leading icon
  * - Removable with a labelled close button and `removed` event
- * - Clickable variant that renders as a button and emits `chipClick`;
+ * - Clickable variant that renders as a button and emits `clicked`;
  *   clickable + removable renders two sibling buttons (activate / remove) so
  *   no interactive control is ever nested in another
  * - Disabled state support
@@ -37,7 +39,7 @@ export type ChipSize = 'sm' | 'md' | 'lg';
  *   Tag Name
  * </lc-chip>
  *
- * <lc-chip [clickable]="true" (chipClick)="onNavigate()">
+ * <lc-chip [clickable]="true" (clicked)="onNavigate()">
  *   Linked item
  * </lc-chip>
  * ```
@@ -67,7 +69,7 @@ export class ChipComponent {
   variant = input<ChipVariant>('soft');
 
   /**
-   * Size of the chip
+   * Height of the chip: `sm` 28, `md` 32 or `lg` 40 px.
    * @default 'md'
    */
   size = input<ChipSize>('md');
@@ -81,7 +83,7 @@ export class ChipComponent {
   /**
    * Whether the chip can be removed. The remove × has a 24 × 24 px hit area
    * (since 3.45, WCAG 2.5.8) without changing the chip's size. Target size:
-   * chips stay 24 / 32 / 40 px high (sm / md / lg) and meet WCAG 2.5.8 (24 px);
+   * chips stay 28 / 32 / 40 px high (sm / md / lg) and meet WCAG 2.5.8 (24 px);
    * a 44 px area would overlap the next row in a wrapping group. For
    * touch-first rows use `size="lg"` and a row gap of at least 4 px.
    * @default false
@@ -119,7 +121,7 @@ export class ChipComponent {
   readonly removed = output<void>();
 
   /** Emitted when a clickable chip is activated (click, Enter or Space). */
-  readonly chipClick = output<void>();
+  readonly clicked = output<void>();
 
   /**
    * Computed CSS classes for the chip
@@ -154,7 +156,7 @@ export class ChipComponent {
    */
   onChipClick(): void {
     if (!this.disabled()) {
-      this.chipClick.emit();
+      this.clicked.emit();
     }
   }
 

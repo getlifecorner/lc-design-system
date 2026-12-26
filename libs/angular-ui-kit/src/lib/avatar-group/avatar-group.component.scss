@@ -13,17 +13,19 @@
 
   &__item,
   &__overflow {
-    margin-left: calc(-1 * var(--lc-avatar-group-overlap, var(--_overlap)));
+    margin-inline-start: calc(-1 * var(--lc-avatar-group-overlap, var(--_overlap)));
     border: var(--_border) solid var(--lc-surface);
     border-radius: 50%;
     position: relative;
 
     &:first-child {
-      margin-left: 0;
+      margin-inline-start: 0;
     }
   }
 
   &__overflow {
+    // "+2" keeps its sign in front in every language.
+    direction: ltr;
     display: inline-flex;
     align-items: center;
     justify-content: center;

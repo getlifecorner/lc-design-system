@@ -104,6 +104,8 @@ const MAX_LABEL_SHARE = 0.4;
 /**
  * Bar chart component for comparing categorical data.
  *
+ * Use when the scale, the grid or a target is the point, with one value per category; names that are the reading are `lc-bar-list`.
+ *
  * Features:
  * - Vertical and horizontal orientation
  * - Per-bar or uniform color support

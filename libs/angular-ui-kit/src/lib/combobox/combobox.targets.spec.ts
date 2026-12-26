@@ -162,7 +162,7 @@ describe('lc-combobox 3.30 styles (request 047)', () => {
   it('AC-3: lg moves the clear 12 px from the input and gives it a 44 × 44 hit area to the inner border edge', () => {
     expect(rule('.lc-combobox--lg .lc-combobox__clear')).toContain('margin-inline-start: 0.625rem');
     expect(rule('.lc-combobox--lg .lc-combobox__clear::before')).toMatch(
-      /content: "";\n\s*position: absolute;\n\s*inset: -0\.625rem -0\.375rem -0\.625rem -0\.875rem;/,
+      /content: "";\n\s*position: absolute;\n\s*inset-block: -0\.625rem;\n\s*inset-inline: -0\.875rem -0\.375rem;/,
     );
     // Changed in 3.64 (request 089, review r3 A-8): md has the same hit area, but only
     // below 1024 px (pinned in touch-targets-364.spec.ts); xs and sm have none.

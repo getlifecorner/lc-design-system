@@ -26,7 +26,7 @@ const meta: Meta<SkeletonComponent> = {
       table: { defaultValue: { summary: "'0.875rem' for line, '40px' for circle, '100px' for rect" } },
     },
     borderRadius: {
-      description: 'Custom border radius for the rect variant',
+      description: 'Border radius (CSS value). Default: `0.25rem` for line, `50%` for circle, `0.5rem` for rect',
       table: { defaultValue: { summary: "'0.25rem' for line, '50%' for circle, '0.5rem' for rect" } },
     },
   },
@@ -37,8 +37,10 @@ const meta: Meta<SkeletonComponent> = {
         component: `
 Skeleton loader component for placeholder loading states.
 
+Use when the shape of the coming content is known; a wait without a known shape is \`lc-spinner\`.
+
 **Key Features:**
-- Variant shapes (text, rect, circle)
+- Variant shapes (line for text, rect, circle)
 - Shimmer animation effect; a static fill under \`prefers-reduced-motion: reduce\` (since 3.3)
 - Custom width, height, and border radius
 - Composable for building complex loading layouts

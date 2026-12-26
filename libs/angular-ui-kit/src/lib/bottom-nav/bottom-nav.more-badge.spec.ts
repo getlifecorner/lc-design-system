@@ -112,7 +112,7 @@ describe('BottomNavComponent moreBadge (3.31, request 050)', () => {
         entries()[0].querySelector('.lc-bottom-nav__badge lc-badge .lc-badge')?.className,
       );
       expect(lcBadge?.querySelector('.lc-badge')?.classList).toContain('lc-badge--primary');
-      expect(lcBadge?.querySelector('.lc-badge')?.classList).toContain('lc-badge--xs');
+      expect(lcBadge?.querySelector('.lc-badge')?.classList).toContain('lc-badge--sm');
       expect(lcBadge?.querySelector('.lc-badge')?.classList).toContain('lc-badge--rounded');
       expect(shape(more())).toBe(shape(entries()[0]));
     });

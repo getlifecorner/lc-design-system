@@ -44,21 +44,23 @@ const meta: Meta<SidenavComponent> = {
       control: 'select',
       options: ['drawer', 'docked'],
       description: 'Docked stays visible, drawer overlays content',
+      table: { defaultValue: { summary: 'drawer' } },
     },
     position: {
       control: 'select',
       options: ['left', 'right'],
       description: 'Which side of the viewport the nav appears on',
+      table: { defaultValue: { summary: 'left' } },
     },
-    open: { description: 'Whether the sidenav is currently visible' },
-    collapsed: { description: 'Collapse to the 66 px icon rail' },
+    open: { description: 'Whether the sidenav is currently visible', table: { defaultValue: { summary: 'false' } } },
+    collapsed: { description: 'Collapse to the 66 px icon rail', table: { defaultValue: { summary: 'false' } } },
     activeRoute: {
       description:
         'The current route. Set: the first link whose `route` equals it is the current item (`aria-current="page"` and the current look), whatever the router matches. Empty: the link whose route equals the router URL\'s path, otherwise the longest route the path starts with (`/` only on `/`). Routes are compared as written, so give them as absolute paths (`\'/projects\'`)',
       table: { defaultValue: { summary: "''" } },
     },
-    width: { description: 'Custom width (CSS value, e.g. "280px")' },
-    showLogo: { description: 'Show the logo at the top of the sidenav (for sidebar-first layouts)' },
+    width: { description: 'Custom width (CSS value, e.g. "280px")', table: { defaultValue: { summary: '320px' } } },
+    showLogo: { description: 'Show the logo at the top of the sidenav (for sidebar-first layouts)', table: { defaultValue: { summary: 'false' } } },
     logoSize: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
@@ -91,11 +93,13 @@ const meta: Meta<SidenavComponent> = {
     mobileBreakpoint: {
       control: 'number',
       description: 'Viewport width (px) below which docked mode switches to drawer',
+      table: { defaultValue: { summary: '768' } },
     },
     theme: {
       control: 'select',
       options: ['auto', 'light', 'dark'],
       description: 'Theme variant — sets internal tokens (--lc-sidenav-bg, --lc-sidenav-fg, etc.)',
+      table: { defaultValue: { summary: 'auto' } },
     },
     variant: {
       control: 'select',
@@ -114,7 +118,7 @@ const meta: Meta<SidenavComponent> = {
     items: {
       control: 'object',
       description:
-        'Navigation items (`NavigationItem[]`): `id`, `icon`, `label`, `route`, `displayOrder`; optional `children` (collapsible group), `isSection` (section headline), `collapsible` (since 3.45, on a section: a disclosure heading, see `collapsedSections`), `badge { value, variant?, ariaLabel?, tooltip? }` (since 3.45: on the rail a value longer than 2 characters shows as a dot), `action { icon, ariaLabel? }` (emits `itemActionClick`), `requiredRole` (for the app\'s own filtering). Since 3.44: `kind` (`link` | `action`), `current`, `hasChildren`, `childrenLoading`, `hint`, `matchRoutes`, `iconUrl`, `muted`, and the row states `loading`, `disabled`, `disabledReason`, `tooltip`',
+        'Navigation items (`NavigationItem[]`): `id`, `icon`, `label`, `route`, `displayOrder`; optional `children` (collapsible group), `isSection` (section headline), `collapsible` (since 3.45, on a section: a disclosure heading, see `collapsedSections`), `badge { value, tone?, ariaLabel?, tooltip? }` (since 3.45: on the rail a value longer than 2 characters shows as a dot), `action { icon, ariaLabel? }` (emits `itemActionClick`), `requiredRole` (for the app\'s own filtering). Since 3.44: `kind` (`link` | `action`), `current`, `hasChildren`, `childrenLoading`, `hint`, `matchRoutes`, `iconUrl`, `muted`, and the row states `loading`, `disabled`, `disabledReason`, `tooltip`',
       table: { defaultValue: { summary: '[]' } },
     },
     collapsedSections: {
@@ -225,7 +229,7 @@ const meta: Meta<SidenavComponent> = {
     brandToggle: {
       control: 'boolean',
       description:
-        'Since 3.50: docked, the brand is a `<button>` that collapses and expands the rail, whatever it shows; named „{brand}, {what a press does}“ (`collapseAriaLabel` / `expandAriaLabel`), 44 px, the brand\'s focus ring, the focus stays on it. Drawer: as `brandLink` says',
+        'Since 3.50: docked, the brand is a `<button>` that collapses and expands the rail, whatever it shows; named „{brand}, {what a press does}“ (`collapseAriaLabel` / `expandAriaLabel`), at least 44 px high, the brand\'s focus ring, the focus stays on it. Drawer: as `brandLink` says',
       table: { defaultValue: { summary: 'false' } },
     },
     railItems: {
@@ -278,16 +282,17 @@ const meta: Meta<SidenavComponent> = {
       description: {
         component: `
 Sidenav component for application navigation sidebar.
+Use for the sidebar navigation of an app from 1024 px; the destinations on a phone are \`lc-bottom-nav\`.
 
 **Key Features:**
 - **Drawer** (overlay) and **docked** (persistent) modes
 - **Responsive mobile mode** — docked automatically switches to drawer below \`mobileBreakpoint\` (default 768px); auto-closes after navigation
 - **Collapsed icon-rail** mode (66 px wide, icons only, the names as tooltips); clicking a collapsible parent auto-expands the sidebar
 - **Integrated logo** area (\`showLogo\`) with full logo / emblem toggle and a dedicated collapse chevron in the brand row (docked + expanded). Click the logo or chevron to collapse/expand in sidebar-first layouts. Use \`logoSize\` (\`xs | sm | md | lg | xl\`) to scale the brand block — the area grows automatically to fit the logo.
-- **Hierarchical navigation** with collapsible groups (since 3.47: nested to any depth, 12 px more indent per level; see *Deep Tree*)
+- **Hierarchical navigation** with collapsible groups (since 3.47: nested to any depth, 26 px more indent per level; see *Deep Tree*)
 - **Section headlines** for item grouping with optional action buttons (\`item.action\`)
 - **Action buttons** on any item — hover-reveal icon buttons that emit \`itemActionClick\`
-- **Badges** on items (\`item.badge\`) for counts or status indicators with color variants, read after the label with \`badgeAriaLabel\` (on the collapsed rail the label and the badge text name the item)
+- **Badges** on items (\`item.badge\`) for counts or status indicators with tones, read after the label with \`badgeAriaLabel\` (on the collapsed rail the label and the badge text name the item)
 - **One current item** — the link for \`activeRoute\` (or, without it, the one the router's URL matches) gets \`aria-current="page"\` and the current look, every other link neither; the current item keeps its color on hover
 - **Keyboard navigation** — Escape closes drawer mode
 - Configurable **width** and **position** (left/right)
@@ -310,7 +315,7 @@ Sidenav component for application navigation sidebar.
 | \`mobileBreakpoint\` | \`number\` | \`768\` | Viewport width (px) below which docked → drawer |
 | \`items\` | \`NavigationItem[]\` | \`[]\` | Navigation items |
 | \`activeRoute\` | \`string\` | \`''\` | The current route. Set: the first link (display order) whose \`route\` equals it is the current item — it alone gets \`aria-current="page"\` and the current look, whatever the router matches. Empty: the sidenav follows the router — the link whose route equals the URL's path, otherwise the one with the longest route the path starts with (\`/projects\` on \`/projects/members\`; \`/\` only on \`/\`). Routes are compared as written, so give them as absolute paths (\`'/projects'\`) |
-| \`hasBackdrop\` | \`boolean\` | \`true\` | Show backdrop in drawer mode |
+| \`showBackdrop\` | \`boolean\` | \`true\` | Show backdrop in drawer mode |
 | \`ariaLabel\` | \`string\` | \`'Side navigation'\` | ARIA label |
 | \`theme\` | \`'auto' \\| 'light' \\| 'dark'\` | \`'auto'\` | Theme variant |
 | \`variant\` | \`'default' \\| 'transparent'\` | \`'default'\` | Rail surface, or none with pill items (docked) |
@@ -348,18 +353,18 @@ interface NavigationItem {
   isSection?: boolean;           // renders as section headline
   children?: NavigationItem[];   // nested items
   action?: { icon: string; ariaLabel?: string };  // hover-reveal button
-  badge?: { value: string | number; variant?: BadgeVariant };  // count badge
+  badge?: { value: string | number; tone?: Tone };  // count badge
 }
 \`\`\`
 
-**Theming tokens:** \`--lc-sidenav-bg\`, \`--lc-sidenav-fg\`, \`--lc-sidenav-fg-active\`, \`--lc-sidenav-border\`, \`--lc-sidenav-hover-bg\`, \`--lc-sidenav-section-fg\`
+**Theming tokens:** \`--lc-sidenav-bg\`, \`--lc-sidenav-fg\`, \`--lc-sidenav-strong-fg\`, \`--lc-sidenav-border\`, \`--lc-sidenav-hover-bg\`, \`--lc-sidenav-section-fg\`
 
 Dark mode adds: \`--lc-sidenav-active-bg\`, \`--lc-sidenav-active-fg\`, \`--lc-sidenav-active-icon\`; the collapsed rail's badge ring is \`--lc-sidenav-badge-ring\` (default: the rail's background).
 
-Set them on \`lc-sidenav\` or any ancestor (since 3.15; until 3.14 only on the element): a value on the element wins over an ancestor's, and both win over \`theme="light"\` / \`"dark"\` (since 3.14), so a themed rail can be recoloured. A rule on a shared ancestor recolours \`lc-sidenav-placeholder\` the same way. Theme-stable hooks, read where used (set them on any ancestor): \`--lc-sidenav-active-indicator\` (a 2 px bar at the current item's start; since 4.0 \`transparent\` by default, because the tint marks the item), \`--lc-sidenav-brand-tile-bg\` (default \`var(--lc-fill)\`) and \`--lc-sidenav-brand-tile-fg\` (default \`var(--lc-on-fill)\`). 3.47, read where used too: \`--lc-sidenav-focus-ring\` (every focus ring of the rail; default the theme accent, then \`--lc-mark\`), \`--lc-sidenav-muted-fg\` (\`muted\` items at rest; default \`--lc-sidenav-section-fg\`), \`--lc-sidenav-icon-size\` (item icons, images and spinners; default \`20px\`, the rail box 2 px more), \`--lc-sidenav-backdrop\` (the drawer's backdrop; default \`rgba(0, 0, 0, 0.5)\`), \`--lc-sidenav-brand-height\` (the brand block; default by \`logoSize\`: 56, 56, 64, 80, 112 px) and \`--lc-sidenav-brand-logo-filter\` (on \`brandLogoSrc\`; default \`none\`).
+Set them on \`lc-sidenav\` or any ancestor (since 3.15; until 3.14 only on the element): a value on the element wins over an ancestor's, and both win over \`theme="light"\` / \`"dark"\` (since 3.14), so a themed rail can be recoloured. A rule on a shared ancestor recolours \`lc-sidenav-placeholder\` the same way. Theme-stable hooks, read where used (set them on any ancestor): \`--lc-sidenav-active-indicator\` (a 2 px bar at the current item's start; since 4.0 \`transparent\` by default, because the tint marks the item), \`--lc-sidenav-brand-tile-bg\` (default \`var(--lc-fill)\`) and \`--lc-sidenav-brand-tile-fg\` (default \`var(--lc-on-fill)\`). 3.47, read where used too: \`--lc-sidenav-focus-ring\` (every focus ring of the rail; default \`--lc-focus\`), \`--lc-sidenav-muted-fg\` (\`muted\` items at rest; default \`--lc-sidenav-section-fg\`), \`--lc-sidenav-icon-size\` (item icons, images and spinners; default \`20px\`, the rail box 2 px more), \`--lc-sidenav-backdrop\` (the drawer's backdrop; default \`--lc-scrim\`), \`--lc-sidenav-brand-height\` (the brand block; default by \`logoSize\`: 56, 56, 64, 80, 112 px) and \`--lc-sidenav-brand-logo-filter\` (on \`brandLogoSrc\`; default \`none\`).
 
-**Icon-column geometry:** \`--lc-sidenav-rail-width\` (66px), \`--lc-sidenav-nav-padding-x\` (10px),
-\`--lc-sidenav-item-padding-x\` (13px). Expanded and collapsed share the gutters, so the icon
+**Icon-column geometry:** \`--lc-sidenav-rail-width\` (66px), \`--lc-sidenav-nav-padding-inline\` (10px),
+\`--lc-sidenav-item-padding-inline\` (13px). Expanded and collapsed share the gutters, so the icon
 column sits at 33px in both states and the icons do not shift when toggling — which is what an
 \`lc-header\` hamburger aligns to. When overriding, keep
 \`nav-padding-x + item-padding-x + icon-size / 2 == rail-width / 2\` and set the header's
@@ -616,7 +621,7 @@ export const WithBadges: Story = {
     docs: {
       description: {
         story:
-          'Navigation items can display a badge with a count or label on the right side. Badges support all color variants. Screen readers hear the label and then the badge through `badgeAriaLabel` (default `{value}`, since 3.31): "Tasks 12", "Messages New"; the badge itself is hidden from them.',
+          'Navigation items can display a badge with a count or label on the right side. Badges support all tones. Screen readers hear the label and then the badge through `badgeAriaLabel` (default `{value}`, since 3.31): "Tasks 12", "Messages New"; the badge itself is hidden from them.',
       },
     },
   },
@@ -1241,7 +1246,7 @@ export const TextBrandDrawerGerman: Story = {
     docs: {
       description: {
         story:
-          'In the drawer the brand and the 44 px close button share the 64 px block (brand first in the DOM, then close, then the items; focus starts on close). A click on the brand closes the drawer on a phone, as the items do.',
+          'In the drawer the brand and the 40 px close button share the 64 px block (brand first in the DOM, then close, then the items; focus starts on close). A click on the brand closes the drawer on a phone, as the items do.',
       },
     },
   },
@@ -1392,7 +1397,7 @@ export const CollapsedRailStates: Story = {
         { id: 'start', icon: 'home', label: 'Start', route: '/start', displayOrder: 1 },
         { id: 'reports', icon: 'chart-bar', label: 'Berichte', route: '/berichte', loading: true, displayOrder: 2 },
         { id: 'views', icon: 'eye', label: 'Darstellungen', route: '/darstellungen', disabled: true, disabledReason: 'Kein Recht für diesen Bereich', displayOrder: 3 },
-        { id: 'kst', icon: 'building-bank', label: 'Kostenstellen', route: '/kostenstellen', hint: 'Rich Client', displayOrder: 4 },
+        { id: 'kst', icon: 'building-bank', label: 'Kostenstellen', route: '/kostenstellen', hint: 'Desktop-App', displayOrder: 4 },
         { id: 'inc', icon: 'bell', label: 'Incidents', route: '/incidents', badge: { value: '56/60', tone: 'primary', ariaLabel: '56 von 60 geladen' }, displayOrder: 5 },
       ],
     },
@@ -1474,7 +1479,7 @@ export const HintsAndReasonsGerman: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: a right-aligned `hint` beside the label (12 px, the section ink at rest, the item ink on hover and when current): „Rich Client“ beside Kostenstellen and its badge; „Editor im Rich Client“ shrinks first with an ellipsis (full text in `title`) next to a badge and a chevron, which never move out. Two `disabled` items with a `disabledReason` stay in place, dimmed, focusable, and show „Kein Recht für diesen Bereich“ as the tooltip on hover and focus (`aria-describedby`). „Verträge“ is `muted`: quieter at rest, still a link. Open drawer at 360 px.',
+          'Since 3.44: a right-aligned `hint` beside the label (12 px, the section ink at rest, the item ink on hover and when current): „Desktop-App“ beside Kostenstellen and its badge; „Editor in der Desktop-App“ shrinks first with an ellipsis (full text in `title`) next to a badge and a chevron, which never move out. Two `disabled` items with a `disabledReason` stay in place, dimmed, focusable, and show „Kein Recht für diesen Bereich“ as the tooltip on hover and focus (`aria-describedby`). „Verträge“ is `muted`: quieter at rest, still a link. Open drawer at 360 px.',
       },
     },
   },
@@ -1482,9 +1487,9 @@ export const HintsAndReasonsGerman: Story = {
     props: {
       status: '',
       items: [
-        { id: 'kst', icon: 'building-bank', label: 'Kostenstellen', route: '/kostenstellen', hint: 'Rich Client', badge: { value: 3 }, displayOrder: 1 },
+        { id: 'kst', icon: 'building-bank', label: 'Kostenstellen', route: '/kostenstellen', hint: 'Desktop-App', badge: { value: 3 }, displayOrder: 1 },
         {
-          id: 'nav', icon: 'settings', label: 'Navigation', route: '', hint: 'Editor im Rich Client', badge: { value: 3 }, displayOrder: 2,
+          id: 'nav', icon: 'settings', label: 'Navigation', route: '', hint: 'Editor in der Desktop-App', badge: { value: 3 }, displayOrder: 2,
           children: [{ id: 'nav-1', icon: 'file', label: 'Menüs', route: '/navigation/menues', displayOrder: 1 }],
         },
         { id: 'lv', icon: 'arrow-path', label: 'Leistungsverrechnung', route: '/leistungsverrechnung', hint: 'kein Recht', disabled: true, disabledReason: 'Kein Recht für diesen Bereich', displayOrder: 3 },
@@ -1670,7 +1675,7 @@ export const TopSlot: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: `[sidenav-top]` content sits between the brand and the items: an `lc-select` „Bereich“ and an `lc-search-input` „Navigation durchsuchen“, on the nav gutter (8 px), 8 px apart, 16 px above the items; it scrolls with the items, is hidden on the collapsed rail, and is inside the drawer (at 360 px: brand, ×, slot, items in this tab order). Without content nothing is drawn. The search is bound to `highlight`: every „rech“ in a label is marked (bold, underlined, in the label’s ink). The long label „Rechnungseingangsprüfung Lieferantenstammdaten“ ends in „…“ and gets its full text as `title` when the pointer enters it. The brand links to `brandRoute="/start"`. The drawer’s backdrop is `--lc-sidenav-backdrop: color-mix(in srgb, var(--lc-fill-active) 60%, transparent)`. Docked from 768 px, the open drawer below.',
+          'Since 3.47: `[sidenav-top]` content sits between the brand and the items: an `lc-select` „Bereich“ and an `lc-search-input` „Navigation durchsuchen“, on the nav gutter (10 px), 8 px apart, 17 px above the items; it scrolls with the items, is hidden on the collapsed rail, and is inside the drawer (at 360 px: brand, ×, slot, items in this tab order). Without content nothing is drawn. The search is bound to `highlight`: every „rech“ in a label is marked (bold, underlined, in the label’s ink). The long label „Rechnungseingangsprüfung Lieferantenstammdaten“ ends in „…“ and gets its full text as `title` when the pointer enters it. The brand links to `brandRoute="/start"`. The drawer’s backdrop is `--lc-sidenav-backdrop: color-mix(in srgb, var(--lc-fill-active) 60%, transparent)`. Docked from 768 px, the open drawer below.',
       },
     },
   },
@@ -1865,7 +1870,7 @@ export const DeepTree: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: `children` nest to any depth, drawn by one recursive template: Workflows › Eingangsrechnungen › Prüfung › Freigabe › „Rechnungsfreigabe Kostenstelle 4711“ (level 5, current; every group above it is open and marked). Each level indents 12 px more (the first 16); each group folds on its own with the same disclosure button (`aria-expanded`). „Archiv“ (level 4) loads its children on demand: open it, „Wird geladen …“ shows, its three years arrive after 600 ms. „Ausgangsrechnungen“ starts open through `[(expandedGroups)]` (the backend’s open folders); the line on the right shows the open ids as the sidenav reports them. Folding „Prüfung“ keeps it folded when the archive loads (an `items` update). The `action` button („…“) now renders at every level, 44 × 44 px to hit: `itemActionClick` gives `{ item, event, element }`. Since 3.48: the story opens an `lc-menu` (Umbenennen, Verschieben, Löschen) in an overlay at `element` (`[anchor]`); `action.hasPopup: \'menu\'` renders `aria-haspopup="menu"` and `aria-expanded` on the button (also prerendered), and `[expandedActionId]` marks the open one `"true"` (it stays visible); the menu returns the focus to the button when it closes. A row action shows on hover, on keyboard focus, while `aria-expanded="true"` and always on touch screens (`hover: none`). The status line sits above the frame, so it shows at 360 px.',
+          'Since 3.47: `children` nest to any depth, drawn by one recursive template: Workflows › Eingangsrechnungen › Prüfung › Freigabe › „Rechnungsfreigabe Kostenstelle 4711“ (level 5, current; every group above it is open and marked). Each level indents 26 px more (the first step 30 px); each group folds on its own with the same disclosure button (`aria-expanded`). „Archiv“ (level 4) loads its children on demand: open it, „Wird geladen …“ shows, its three years arrive after 600 ms. „Ausgangsrechnungen“ starts open through `[(expandedGroups)]` (the backend’s open folders); the line on the right shows the open ids as the sidenav reports them. Folding „Prüfung“ keeps it folded when the archive loads (an `items` update). The `action` button („…“) now renders at every level, 44 × 44 px to hit: `itemActionClick` gives `{ item, event, element }`. Since 3.48: the story opens an `lc-menu` (Umbenennen, Verschieben, Löschen) in an overlay at `element` (`[anchor]`); `action.hasPopup: \'menu\'` renders `aria-haspopup="menu"` and `aria-expanded` on the button (also prerendered), and `[expandedActionId]` marks the open one `"true"` (it stays visible); the menu returns the focus to the button when it closes. A row action shows on hover, on keyboard focus, while `aria-expanded="true"` and always on touch screens (`hover: none`). The status line sits above the frame, so it shows at 360 px.',
       },
     },
   },
@@ -1997,7 +2002,7 @@ export const BrandToggle: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: `brandToggle`: in docked mode the brand is one `<button>` that collapses and expands the rail, whatever it shows (here the letter „F“). Its name says the brand and what a press does: „Farnholm Einstellungen, Navigation nach links einklappen“ expanded, „Farnholm Einstellungen, Navigation ausklappen“ collapsed (`collapseAriaLabel` / `expandAriaLabel`). 44 px target, the brand\'s hover fill and focus ring, the name as a tooltip on the rail; the focus stays on the same button across both states. `showCollapseToggle` works beside it. In drawer mode the brand stays as `brandLink` says. Left expanded, right collapsed.',
+          'Since 3.50: `brandToggle`: in docked mode the brand is one `<button>` that collapses and expands the rail, whatever it shows (here the letter „F“). Its name says the brand and what a press does: „Farnholm Einstellungen, Navigation nach links einklappen“ expanded, „Farnholm Einstellungen, Navigation ausklappen“ collapsed (`collapseAriaLabel` / `expandAriaLabel`). A target of at least 44 px, the brand\'s hover fill and focus ring, the name as a tooltip on the rail; the focus stays on the same button across both states. `showCollapseToggle` works beside it. In drawer mode the brand stays as `brandLink` says. Left expanded, right collapsed.',
       },
     },
   },
@@ -2053,7 +2058,7 @@ export const CutLabelWithTooltip: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: a label cut by its ellipsis shows its full text. On a row with a kit `tooltip` (and a `disabledReason`) the tooltip reads „{label} · {tooltip}“ while the label is cut, checked when the pointer enters the row or the row takes the keyboard focus („Rechnungsfreigabe Kostenstelle 4711 · Wird im Rich Client bearbeitet“); a row without a tooltip keeps the `title` with the full label (since 3.47); a label that fits shows the tooltip alone. 240 px wide, German labels. Since 3.51: the row\'s description is the tooltip text alone („Wird im Rich Client bearbeitet“, the tooltip\'s `tooltipDescription`), so the label is heard once.',
+          'Since 3.50: a label cut by its ellipsis shows its full text. On a row with a kit `tooltip` (and a `disabledReason`) the tooltip reads „{label} · {tooltip}“ while the label is cut, checked when the pointer enters the row or the row takes the keyboard focus („Rechnungsfreigabe Kostenstelle 4711 · Wird in der Desktop-App bearbeitet“); a row without a tooltip keeps the `title` with the full label (since 3.47); a label that fits shows the tooltip alone. 240 px wide, German labels. Since 3.51: the row\'s description is the tooltip text alone („Wird in der Desktop-App bearbeitet“, the tooltip\'s `tooltipDescription`), so the label is heard once.',
       },
     },
   },
@@ -2062,7 +2067,7 @@ export const CutLabelWithTooltip: Story = {
       status: '',
       items: [
         { id: 'fit', icon: 'home', label: 'Übersicht', route: '/start', tooltip: 'Startseite des Bereichs', displayOrder: 1 },
-        { id: 'cut-tip', icon: 'file', label: 'Rechnungsfreigabe Kostenstelle 4711', route: '/rechnungsfreigabe', tooltip: 'Wird im Rich Client bearbeitet', displayOrder: 2 },
+        { id: 'cut-tip', icon: 'file', label: 'Rechnungsfreigabe Kostenstelle 4711', route: '/rechnungsfreigabe', tooltip: 'Wird in der Desktop-App bearbeitet', displayOrder: 2 },
         { id: 'cut-reason', icon: 'file', label: 'Lieferantenstammdatenpflege Nord', route: '/lieferanten', disabled: true, disabledReason: 'Kein Recht für diesen Bereich', displayOrder: 3 },
         { id: 'cut-plain', icon: 'file', label: 'Rechnungseingangsprüfung Lieferanten', route: '/eingang', displayOrder: 4 },
       ],
@@ -2262,7 +2267,7 @@ export const RailTemplate: Story = {
     docs: {
       description: {
         story:
-          'Since 3.51: an `ng-template lcSidenavRail` draws the docked, collapsed rail\'s navigation instead of `railItems` (set here too: the template wins), inside the rail\'s `<nav>` „Bereiche“. Three app buttons carry `lc-sidenav__rail-item`: 44 × 44, centred on the brand and collapse column (x 22.5), 2 px apart, the rail\'s ink, hover fill, focus ring, the current look on „Einkauf München“ (`aria-current="page"`) and the label tooltip from `data-tooltip`. Their names start with the visible initials („EM, Einkauf München“, WCAG 2.5.3). The template gets the rail\'s entries, its current entry and the rail width (`let-railWidth`, the line beside the rail). Expanded and in the drawer (360 px) the `items` show as before.',
+          'Since 3.51: an `ng-template lcSidenavRail` draws the docked, collapsed rail\'s navigation instead of `railItems` (set here too: the template wins), inside the rail\'s `<nav>` „Bereiche“. Three app buttons carry `lc-sidenav__rail-item`: 44 × 44, centred on the brand and collapse column (10.5 px into the 66 px rail), 2 px apart, the rail\'s ink, hover fill, focus ring, the current look on „Einkauf München“ (`aria-current="page"`) and the label tooltip from `data-tooltip`. Their names start with the visible initials („EM, Einkauf München“, WCAG 2.5.3). The template gets the rail\'s entries, its current entry and the rail width (`let-railWidth`, the line beside the rail). Expanded and in the drawer (360 px) the `items` show as before.',
       },
     },
   },
@@ -2331,7 +2336,7 @@ const ACCOUNT_BUTTON = `
   </button>`;
 
 const ACCOUNT_STYLES = `
-  .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px var(--lc-sidenav-item-padding-x); border: 0; border-radius: var(--lc-radius-control); background: none; color: inherit; font: inherit; font-size: var(--lc-font-size-sm); text-align: start; cursor: pointer; }
+  .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px var(--lc-sidenav-item-padding-inline); border: 0; border-radius: var(--lc-radius-control); background: none; color: inherit; font: inherit; font-size: var(--lc-font-size-sm); text-align: start; cursor: pointer; }
   .story-account:hover { background: var(--lc-hover); }
   .story-account:focus-visible, .story-help:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 2px; }
   .story-account__avatar { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--lc-member-1); color: var(--lc-on-member); font-size: 11px; font-weight: 600; }
@@ -2488,7 +2493,7 @@ export const ItemSizeSm: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65: `itemSize="sm"` beside the default. The rows, the foldable heading and the collapse button are 36 px high (42 px by default), headings stand 12 px below the row above, and the empty content slot takes no space. This holds on the docked rail from 1024 px window width with a mouse or trackpad (`(pointer: fine)`); on touch screens, in smaller windows and in the drawer everything keeps 44 px. Every row kind and state is drawn as before: badge, hint, action button (28 px), action item, busy, disabled, muted, image. The collapsed rail and `theme="light"` follow; `variant="transparent"` takes the height and keeps its own spacing. At 200 % text the rows grow.',
+          'Since 3.65: `itemSize="sm"` beside the default. The rows, the foldable heading and the collapse button are 36 px high (42 px by default), headings stand 4 px below the row above, and the empty content slot takes no space. This holds on the docked rail from 1024 px window width with a mouse or trackpad (`(pointer: fine)`); on touch screens, in smaller windows and in the drawer everything keeps 44 px. Every row kind and state is drawn as before: badge, hint, action button (28 px), action item, busy, disabled, muted, image. The collapsed rail and `theme="light"` follow; `variant="transparent"` takes the height and keeps its own spacing. At 200 % text the rows grow.',
       },
     },
   },

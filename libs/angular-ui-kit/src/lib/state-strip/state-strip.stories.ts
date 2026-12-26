@@ -27,6 +27,8 @@ const meta: Meta<StateStripComponent> = {
         component: `
 The states of the last runs at a glance (since 3.36): one segment per run, oldest first.
 
+Use it for the last runs of one process, one bar each, unnamed by date. The months of one year are \`lc-month-grid\`.
+
 **Key Features:**
 - The state is the height and the colour: success a full bar, warning 60 %, danger 35 %, pending a flat stub on the
   baseline, in the kit's state inks (3:1 on every page and surface in both themes). Since 4.0 a legend (dot, word, count)
@@ -36,7 +38,7 @@ The states of the last runs at a glance (since 3.36): one segment per run, oldes
 - The strip is named by \`ariaLabel\` and the count per state („Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen“);
   the state words come from \`stateLabels\` (English defaults)
 - Hover or focus shows the run's name below the strip; Escape hides it
-- Ten runs are 240 px wide; more runs share a narrower strip and never overflow. Without segments nothing renders
+- Ten runs need at least 258 px; more runs share a narrower strip and never overflow. Without segments nothing renders
 - The segments are in the prerendered HTML. CSS hooks \`--lc-state-strip-height\` (2rem),
   \`--lc-state-strip-segment-max-width\` (1.5rem)
 - Since 3.37: the pointer uses the whole strip (one layer picks the run under it, a finger slides along it), so dense
@@ -89,7 +91,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'Nine succeeded runs and one failed one, oldest first. The strip is named „Last 10 load runs, 9 succeeded, 1 failed“; each run is a grid cell („Oct 9, 6:00, failed“). Ten runs are 240 × 32 px.',
+          'Nine succeeded runs and one failed one, oldest first. The strip is named „Last 10 load runs, 9 succeeded, 1 failed“; each run is a grid cell („Oct 9, 6:00, failed“). Ten runs take at least 258 × 32 px.',
       },
     },
   },
@@ -188,7 +190,7 @@ export const ManySegments: Story = {
     docs: {
       description: {
         story:
-          'More runs than fit at 24 px share the strip: 30 and 60 runs at 360 px make narrower cells (marks inset by at most a quarter of a cell), and nothing overflows the 328 px column. Since 3.37: from 13 runs in 328 px the cells are narrower than the 24 px target of WCAG 2.5.8 (10.92 and 5.45 px here), so they are no pointer targets. The pointer uses the whole strip (328 × 32 px), like a slider track: one transparent layer over the row, hidden from screen readers, picks the run under the pointer and shows it in the caption with the hover fill; a pressed finger slides along the strip (vertical scrolling and zoom stay), and lifting it, or a click, focuses that run. The keyboard keeps the grid: one Tab stop, the arrows, Home and End.',
+          'More runs than fit at 24 px share the strip: 30 and 60 runs at 360 px make narrower cells (marks inset by at most a quarter of a cell), and nothing overflows the 328 px column. Since 3.37: from 13 runs in 328 px the cells are narrower than the 24 px target of WCAG 2.5.8 (9 and 3.5 px here), so they are no pointer targets. The pointer uses the whole strip (328 × 32 px), like a slider track: one transparent layer over the row, hidden from screen readers, picks the run under the pointer and shows it in the caption with the hover fill; a pressed finger slides along the strip (vertical scrolling and zoom stay), and lifting it, or a click, focuses that run. The keyboard keeps the grid: one Tab stop, the arrows, Home and End.',
       },
     },
   },

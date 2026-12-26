@@ -31,7 +31,7 @@
 // Ink comes from the template per cell (surface on strong cells, primary text on weak ones).
 .lc-heatmap__cell-value {
   font-size: calc(var(--lc-font-size-2xs) * var(--_text-scale, 1));
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }

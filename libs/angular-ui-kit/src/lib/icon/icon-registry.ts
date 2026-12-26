@@ -118,8 +118,8 @@ export function provideLcIcons(icons: readonly LcIconDefinition[], options: LcIc
 /**
  * The glyphs a kit component renders itself (chevrons, close, status icons),
  * for its `viewProviders`. Sets no `unregistered` mode and does not count as
- * the app registering glyphs. Not documented for apps; use
- * {@link provideLcIcons}.
+ * the app registering glyphs. Internal: no stable API, it may change in any
+ * version. Apps use {@link provideLcIcons}.
  */
 export function ɵprovideKitIcons(icons: readonly LcIconDefinition[]): Provider {
   const glyphs = glyphMap(icons);

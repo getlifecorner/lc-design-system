@@ -50,6 +50,8 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  * first, with the DOCUMENT scrolling (not an inner container), so the iOS
  * status-bar tap, address-bar collapse and pull-to-refresh keep working.
  *
+ * Use for the frame of an app where the document scrolls; a full-height page with a scrolling body under a pinned header is `lc-page-layout`.
+ *
  * Slots (content projection by attribute):
  * - `[shell-header]` — the `lc-header`; stays at the top from 1024 px. Gets the
  *   top, left and right safe-area insets.

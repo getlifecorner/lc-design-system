@@ -157,6 +157,8 @@ const meta: Meta<TableComponent> = {
         component: `
 The Table component displays structured data in rows and columns with advanced data management capabilities.
 
+Use for rows with columns to compare, sort, filter or select; one name per item is \`lc-list\`, a few names with one number each \`lc-bar-list\`.
+
 **Key Features:**
 - 3 visual variants (default, striped, bordered)
 - 3 sizes (sm, md, lg)
@@ -189,18 +191,18 @@ The Table component displays structured data in rows and columns with advanced d
     variant: {
       control: 'select',
       options: ['default', 'striped', 'bordered'],
-      description: 'Visual style',
+      description: 'Visual style: `default`, `striped` (every second row on the field ground) or `bordered` (a frame and a rule between the cells)',
       table: { defaultValue: { summary: 'default' } },
     },
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Row density',
+      description: 'Row height and padding: `sm` 34 px, `md` 42 px (default) and `lg` 56 px with a mouse; a touch device makes every row taller. A row with two-line cells grows',
       table: { defaultValue: { summary: 'md' } },
     },
-    hoverable: { control: 'boolean', description: 'Highlight rows on hover' },
-    paginate: { control: 'boolean', description: 'Enable pagination' },
-    pageSize: { control: 'number', description: 'Rows per page' },
+    hoverable: { control: 'boolean', description: 'Highlight rows on hover', table: { defaultValue: { summary: 'false' } } },
+    paginate: { control: 'boolean', description: 'Enable pagination', table: { defaultValue: { summary: 'false' } } },
+    pageSize: { control: 'number', description: 'Rows per page', table: { defaultValue: { summary: '10' } } },
     pageSizeLabel: {
       control: 'text',
       description: "Pagination: the text after the number in each page-size option (`10 / page`); German '/ Seite' (since 3.19)",
@@ -226,7 +228,7 @@ The Table component displays structured data in rows and columns with advanced d
       description: 'Since 4.0: with `loadOnScroll`, the button for the next rows; it moves the focus to the first new one',
       table: { defaultValue: { summary: "'Load more'" } },
     },
-    selectable: { control: 'boolean', description: 'Enable row selection checkboxes' },
+    selectable: { control: 'boolean', description: 'Enable row selection checkboxes', table: { defaultValue: { summary: 'false' } } },
     framed: {
       control: 'boolean',
       description: 'Since 4.0: the table as a card, with caption, selection bar and pagination inside. Not set, it has no frame in a card, a drawer, a dialog or a popover (see *In a card*)',
@@ -247,8 +249,8 @@ The Table component displays structured data in rows and columns with advanced d
       description: 'Since 4.0: the shortcut from a selected row to the selection bar, shown while it has the focus',
       table: { defaultValue: { summary: "'Go to the actions'" } },
     },
-    filterable: { control: 'boolean', description: 'Enable per-column text filters' },
-    editable: { control: 'boolean', description: 'Enable inline cell editing (double-click)' },
+    filterable: { control: 'boolean', description: 'Enable per-column text filters', table: { defaultValue: { summary: 'false' } } },
+    editable: { control: 'boolean', description: 'Enable inline cell editing (double-click)', table: { defaultValue: { summary: 'false' } } },
     clickable: {
       control: 'boolean',
       description:
@@ -437,7 +439,7 @@ export const PaginationSizes: Story = {
     docs: {
       description: {
         story:
-          'The pagination follows `size` (since 3.19): previous and next are 32, 40 or 44 px squares beside a page-size select of the same height, ' +
+          'The pagination follows `size` (since 3.19): previous and next are 32, 36 or 44 px squares beside a page-size select of the same height, ' +
           'each with a 44 px tap area and a focus ring. The page-size select has no clear (×) control, because a page size cannot be empty. ' +
           'The option text comes from `pageSizeLabel` (default `/ page`).',
       },
@@ -474,7 +476,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the first row\'s selection checkbox is focused as Tab would focus it (in the story view). The checkboxes show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--lc-mark`, 2 px outside (6.30:1 light, 6.87:1 dark on the table), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the first row\'s selection checkbox is focused as Tab would focus it (in the story view). The checkboxes show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--lc-mark`, 2 px outside (at least 3:1 in both themes on the table), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -498,7 +500,7 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: the selection column is 44 px wide at every width (was 40, squeezed to 32 at 360 px), and the whole cell is the checkbox\'s hit area: 44 × 45.5 px in `md`. `size="sm"` rows are 37–38 px, so the cell area is 44 × 37 px there: below 44 px high, WCAG 2.5.8 met by size (at least 24 px), because the row height is the density the consumer chose. The box stays 16 px and keeps its name and ring; a click anywhere in the cell toggles it and never reaches a clickable row.',
+          'Since 3.27.1: the selection column is 44 px wide at every width (was 40, squeezed to 32 at 360 px), and the whole cell is the checkbox\'s hit area: 44 × 42 px in `md`. `size="sm"` rows are 34 px, so the cell area is 44 × 34 px there: below 44 px high, WCAG 2.5.8 met by size (at least 24 px), because the row height is the density the consumer chose. The box stays 16 px and keeps its name and ring; a click anywhere in the cell toggles it and never reaches a clickable row.',
       },
     },
   },
@@ -539,8 +541,8 @@ export const WithRowActions: Story = {
         { name: 'Jonas Weber', email: 'jonas.weber@example.com', status: 'Ausstehend' },
       ],
       actions: [
-        { key: 'approve', label: 'Freigeben', icon: 'check', variant: 'primary' as const, hidden: (row: Record<string, unknown>) => row['status'] === 'Freigegeben' },
-        { key: 'reject', label: 'Ablehnen', icon: 'x-mark', tone: 'danger', hidden: (row: Record<string, unknown>) => row['status'] === 'Freigegeben' },
+        { id: 'approve', label: 'Freigeben', icon: 'check', variant: 'primary' as const, hidden: (row: Record<string, unknown>) => row['status'] === 'Freigegeben' },
+        { id: 'reject', label: 'Ablehnen', icon: 'x-mark', tone: 'danger', hidden: (row: Record<string, unknown>) => row['status'] === 'Freigegeben' },
       ],
       lastEvent: 'Keine Aktion',
       onRowClick(row: Record<string, unknown>) {
@@ -593,8 +595,8 @@ export const WithIconOnlyActions: Story = {
         { name: 'Jonas Weber', email: 'jonas.weber@example.com', status: 'Ausstehend' },
       ],
       actions: [
-        { key: 'approve', icon: 'check', variant: 'ghost' as const, tooltip: 'Freigeben' },
-        { key: 'reject', icon: 'x-mark', variant: 'ghost' as const, tooltip: 'Ablehnen' },
+        { id: 'approve', icon: 'check', variant: 'ghost' as const, tooltip: 'Freigeben' },
+        { id: 'reject', icon: 'x-mark', variant: 'ghost' as const, tooltip: 'Ablehnen' },
       ],
     },
     template: `
@@ -890,7 +892,7 @@ export const WithBadgesAndAvatars: Story = {
         </ng-template>
 
         <ng-template lcTableCell="status" let-row>
-          <lc-badge [tone]="statusTone(row.status)" size="sm">
+          <lc-badge [tone]="statusTone(row.status)">
             {{ statusLabel(row.status) }}
           </lc-badge>
         </ng-template>
@@ -1027,7 +1029,7 @@ export const EnterpriseUsers: Story = {
         </ng-template>
 
         <ng-template lcTableCell="status" let-row>
-          <lc-badge [tone]="statusTone(row.status)" size="sm">{{ statusLabel(row.status) }}</lc-badge>
+          <lc-badge [tone]="statusTone(row.status)">{{ statusLabel(row.status) }}</lc-badge>
         </ng-template>
 
         <ng-template lcTableCell="trend" let-row>
@@ -1102,14 +1104,14 @@ export const TreeGroupedRows: Story = {
         <ng-template lcTableCell="name" let-row>
           <span style="display:inline-flex; align-items:center; gap:8px;">
             <span>{{ row.name }}</span>
-            <lc-badge [tone]="row.kind === 'group' ? 'primary' : 'neutral'" size="sm">
+            <lc-badge [tone]="row.kind === 'group' ? 'primary' : 'neutral'">
               {{ row.kind === 'group' ? 'Group' : 'Item' }}
             </lc-badge>
           </span>
         </ng-template>
 
         <ng-template lcTableCell="status" let-row>
-          <lc-badge [tone]="statusTone(row.status)" size="sm">{{ row.status }}</lc-badge>
+          <lc-badge [tone]="statusTone(row.status)">{{ row.status }}</lc-badge>
         </ng-template>
       </lc-table>
     `,
@@ -1217,7 +1219,7 @@ const transactionTemplate = (extra: string) => `
       (actionClick)="actionClick($event)"
     >
       <ng-template lcTableCell="status" let-row>
-        <lc-badge [tone]="row.status === 'Gebucht' ? 'success' : 'warning'" size="sm">{{ row.status }}</lc-badge>
+        <lc-badge [tone]="row.status === 'Gebucht' ? 'success' : 'warning'">{{ row.status }}</lc-badge>
       </ng-template>
       <ng-template lcTableCell="amount" let-row>
         <lc-money [amountMinor]="row.amount" currency="EUR" locale="de-DE" />
@@ -1523,7 +1525,7 @@ export const ActionSizes: Story = {
     docs: {
       description: {
         story:
-          'Since 3.37: `TableAction.size` sets the kit size of a row action\'s `lc-button`; without it the action stays `xs` (24 px). `sm` is 32 px high, `lg` 44 px; to touch all are at least 44 px. The icon stays 20 px in every size, and text, alignment, the name per row and the row-click isolation are as before. The kit does not switch sizes per breakpoint: pass `lg` below 1024 px and `sm` from 1024 px yourself. Below: one table with `sm`, one with `lg`; „Herkunft“ with an icon and a label, „Details“ icon-only. The `lg` table shows only the „Service“ column, so its actions are in view on a phone (since 3.45; a wider table scrolls inside its wrapper as before).',
+          'Since 3.37: `TableAction.size` sets the kit size of a row action\'s `lc-button`; without it the action stays `xs` (24 px). `sm` is 32 px high, `lg` 44 px; on a touch device all are at least 44 px high. The icon stays 20 px in every size, and text, alignment, the name per row and the row-click isolation are as before. The kit does not switch sizes per breakpoint: pass `lg` below 1024 px and `sm` from 1024 px yourself. Below: one table with `sm`, one with `lg`; „Herkunft“ with an icon and a label, „Details“ icon-only. The `lg` table shows only the „Service“ column, so its actions are in view on a phone (since 3.45; a wider table scrolls inside its wrapper as before).',
       },
     },
   },
@@ -1697,9 +1699,9 @@ const HIDDEN_HEAD_FIXTURE = {
     { id: 3, position: 'Einmalige Beratung', kostenstelle: '4720 Projekte', betrag: '2.960,00 €' },
   ],
   actions: [
-    { key: 'explain', label: 'Erklären', variant: 'ghost' },
-    { key: 'once', label: 'Als einmalig kennzeichnen', variant: 'ghost' },
-    { key: 'withdraw', label: 'Zurückziehen', variant: 'ghost' },
+    { id: 'explain', label: 'Erklären', variant: 'ghost' },
+    { id: 'once', label: 'Als einmalig kennzeichnen', variant: 'ghost' },
+    { id: 'withdraw', label: 'Zurückziehen', variant: 'ghost' },
   ] as TableAction[],
 };
 
@@ -1902,8 +1904,8 @@ const RTL_HEAD_FIXTURE = {
     { id: 3, name: 'استشارة', status: 'مغلق', amount: '2,960.00' },
   ],
   actions: [
-    { key: 'explain', label: 'شرح', variant: 'ghost' },
-    { key: 'withdraw', label: 'سحب', variant: 'ghost' },
+    { id: 'explain', label: 'شرح', variant: 'ghost' },
+    { id: 'withdraw', label: 'سحب', variant: 'ghost' },
   ] as TableAction[],
 };
 
@@ -1991,7 +1993,7 @@ export const SentenceHeadDe: Story = {
     docs: {
       description: {
         story:
-          'A long label in the head wraps to two or three balanced lines („Abweichung vom Budget in €“, the unit stays with its word) instead of widening its column, so ten columns of whole-euro figures fit a 976 px card at 1280 px without a horizontal scroll (`size="sm"`). Below the card width the table scrolls.',
+          'A long label in the head wraps to two or three balanced lines („Abweichung vom Budget in €“, the unit stays with its word) instead of widening its column, so ten columns of whole-euro figures fit the card at 1280 px without a horizontal scroll (`size="sm"`). Below the card width the table scrolls.',
       },
     },
   },
@@ -2056,7 +2058,7 @@ class TableRowActionLoadingDemoComponent {
   ];
   protected readonly actions: TableAction[] = [
     {
-      key: 'upload',
+      id: 'upload',
       label: 'Hochladen',
       icon: 'upload',
       ariaLabel: (row) => `Hochladen: ${row['name']}`,
@@ -2080,7 +2082,7 @@ export const RowActionLoading: Story = {
     docs: {
       description: {
         story:
-          'Since 3.58: `TableAction.loading`, `true` or a function of the row like `disabled`, gives that row\'s action `lc-button`\'s loading state. „Hochladen“ in the row *Plan* shows the kit spinner in place of its icon and label and keeps its width (109.31 px, like *Ist*), so the column does not jump. It stays in the Tab order with `aria-disabled="true"` and `aria-busy="true"`, keeps the focus while the run starts and ends, and ignores click, Enter and Space: no `actionClick`, no `rowClick`. Its name stays the row\'s `ariaLabel` („Hochladen: Plan“). The table announces nothing: the page announces the run in its own `role="status"`. `focusAction(\'plan\', \'upload\')` moves the focus to that button after the next render, e.g. when the upload dialog closes (WCAG 2.4.3); it needs `idKey` and does nothing for a row that isn\'t rendered.',
+          'Since 3.58: `TableAction.loading`, `true` or a function of the row like `disabled`, gives that row\'s action `lc-button`\'s loading state. „Hochladen“ in the row *Plan* shows the kit spinner in place of its icon and label and keeps its width (109 px, like *Ist*), so the column does not jump. It stays in the Tab order with `aria-disabled="true"` and `aria-busy="true"`, keeps the focus while the run starts and ends, and ignores click, Enter and Space: no `actionClick`, no `rowClick`. Its name stays the row\'s `ariaLabel` („Hochladen: Plan“). The table announces nothing: the page announces the run in its own `role="status"`. `focusAction(\'plan\', \'upload\')` moves the focus to that button after the next render, e.g. when the upload dialog closes (WCAG 2.4.3); it needs `idKey` and does nothing for a row that isn\'t rendered.',
       },
     },
   },
@@ -2099,7 +2101,7 @@ export const RowActionLoadingIconOnly: Story = {
     docs: {
       description: {
         story:
-          'Since 3.58: `loading` on a label-only action („Upload“) and an icon-only action („Refresh“, named „Refresh: Plan“) in the row *Plan*. Both keep their size: the label-only button is as wide as the one in *Actuals* (59.94 × 25 px), the icon-only box stays 20 × 20 px with the spinner centred in it (before 3.58, lc-button\'s own spinner was squeezed in beside the icon).',
+          'Since 3.58: `loading` on a label-only action („Upload“) and an icon-only action („Refresh“, named „Refresh: Plan“) in the row *Plan*. Both keep their size: the label-only button is as wide as the one in *Actuals* (59.8 × 25 px), the icon-only box stays 24 × 24 px with the spinner centred in it (before 3.58, lc-button\'s own spinner was squeezed in beside the icon).',
       },
     },
   },
@@ -2117,9 +2119,9 @@ export const RowActionLoadingIconOnly: Story = {
         { id: 'forecast', name: 'Forecast', status: 'Ready' },
       ],
       actions: [
-        { key: 'upload', label: 'Upload', loading: (row: Record<string, unknown>) => row['id'] === 'plan' },
+        { id: 'upload', label: 'Upload', loading: (row: Record<string, unknown>) => row['id'] === 'plan' },
         {
-          key: 'refresh',
+          id: 'refresh',
           icon: 'arrow-path',
           tooltip: 'Refresh',
           ariaLabel: (row: Record<string, unknown>) => `Refresh: ${row['name']}`,
@@ -2202,7 +2204,7 @@ export const CurrentRowDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.61: a link from „Verträge“ opens „Kosten“ on one supplier. `idKey="key"` and `currentRowKey="100620"` mark that row: `aria-current="true"` on its `<tr>` (a screen reader says „aktuell“) and a 3 px bar at its start edge in `--lc-mark`, at least 5.41:1 (light) and 5.57:1 (dark) on every row ground: plain, striped, hover and selected. The bar is an inset shadow on the first cell (here the select cell), so no column moves. It is not selection: select a row and the mark stays. The buttons move it without rebuilding the rows. At 360 px the table scrolls sideways and the bar moves with the first cell.',
+          'Since 3.61: a link from „Verträge“ opens „Kosten“ on one supplier. `idKey="key"` and `currentRowKey="100620"` mark that row: `aria-current="true"` on its `<tr>` (a screen reader says „aktuell“) and a 3 px bar at its start edge in `--lc-mark`, at least 3:1 in both themes on every row ground: plain, striped, hover and selected. The bar is an inset shadow on the first cell (here the select cell), so no column moves. It is not selection: select a row and the mark stays. The buttons move it without rebuilding the rows. At 360 px the table scrolls sideways and the bar moves with the first cell.',
       },
     },
   },
@@ -2344,7 +2346,7 @@ export const StickyFirstColumnTree: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65: the first column is the tree column, with its chevrons and indents, and it is 200 px wide (`width`) where the window has room, 143 px at 360 px. Above 60 % of the visible width a sticky column would scroll with the others.',
+          'Since 3.65: the first column is the tree column, with its chevrons and indents, and it is 200 px wide (`width`) where the window has room, 153 px at 360 px. Above 60 % of the visible width a sticky column would scroll with the others.',
       },
     },
   },

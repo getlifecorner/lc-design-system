@@ -43,7 +43,7 @@ describe('AppPageComponent — paddingX and paddingTop (020)', () => {
     const padX = [...defaults.matchAll(/--_pad-x: ([^;]+);/g)].map((m) => m[1]);
     const padTop = [...defaults.matchAll(/--_pad-top: ([^;]+);/g)].map((m) => m[1]);
     expect(padX.length).toBeGreaterThan(0);
-    expect(padX.every((v) => v === 'var(--lc-app-page-padding-x, var(--lc-page-padding))')).toBe(true);
+    expect(padX.every((v) => v === 'var(--lc-app-page-padding-inline, var(--lc-page-padding))')).toBe(true);
     // The top stands 4 px lower than the sides: the first line sits under the header's edge.
     expect(padTop.length).toBeGreaterThan(0);
     expect(padTop.every((v) => v.startsWith('var(--lc-app-page-padding-top, '))).toBe(true);
@@ -61,14 +61,14 @@ describe('AppPageComponent — paddingX and paddingTop (020)', () => {
 
   it('AC-2: paddingX="header" uses lc-header\'s padding (same vars, same 768 px step), behind the hook', () => {
     const header = compile(resolve(__dirname, '../header/header.component.scss')).css;
-    const wide = header.match(/--lc-header-padding-x: (var\(--lc-card-padding-lg\));/)?.[1];
-    const narrow = header.match(/@media \(max-width: 768px\) \{\s*\.lc-header \{\s*--lc-header-padding-x: (var\([^;]+\));/)?.[1] ?? '';
+    const wide = header.match(/--lc-header-padding-inline: (var\(--lc-card-padding-lg\));/)?.[1];
+    const narrow = header.match(/@media \(max-width: 768px\) \{\s*\.lc-header \{\s*--lc-header-padding-inline: (var\([^;]+\));/)?.[1] ?? '';
     expect(wide).toBe('var(--lc-card-padding-lg)');
     // 4.0: on a phone the header lines up with the page below it, in both densities.
     expect(narrow).toBe('var(--lc-page-padding)');
-    expect(css).toContain(`\n.lc-app-page.lc-app-page--pad-x-header {\n  --_pad-x: var(--lc-app-page-padding-x, ${wide});`);
+    expect(css).toContain(`\n.lc-app-page.lc-app-page--pad-x-header {\n  --_pad-x: var(--lc-app-page-padding-inline, ${wide});`);
     expect(css).toMatch(
-      new RegExp(`@media \\(max-width: 768px\\) \\{\\s*\\.lc-app-page\\.lc-app-page--pad-x-header \\{\\s*--_pad-x: var\\(--lc-app-page-padding-x, ${narrow.replace(/[()]/g, '\\$&')}\\);`),
+      new RegExp(`@media \\(max-width: 768px\\) \\{\\s*\\.lc-app-page\\.lc-app-page--pad-x-header \\{\\s*--_pad-x: var\\(--lc-app-page-padding-inline, ${narrow.replace(/[()]/g, '\\$&')}\\);`),
     );
   });
 
@@ -83,9 +83,9 @@ describe('AppPageComponent — paddingX and paddingTop (020)', () => {
 
   it('AC-1: documents the four hooks, their defaults and the per-breakpoint route', () => {
     const doc = source.match(/\/\*\*([^]*?)\*\/\s*@Component/)?.[1] ?? '';
-    for (const hook of ['--lc-app-page-padding-x', '--lc-app-page-padding-top', '--lc-app-page-gap', '--lc-app-page-aside-width']) {
+    for (const hook of ['--lc-app-page-padding-inline', '--lc-app-page-padding-top', '--lc-app-page-gap', '--lc-app-page-aside-width']) {
       expect(doc).toContain(`\`${hook}\``);
     }
-    expect(doc).toContain('@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-x: 32px } }');
+    expect(doc).toContain('@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-inline: 32px } }');
   });
 });

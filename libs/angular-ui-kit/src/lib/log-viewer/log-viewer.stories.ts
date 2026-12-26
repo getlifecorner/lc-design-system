@@ -16,6 +16,8 @@ virtualized rendering, ANSI color support, auto-scroll, level filtering,
 and search. Supports a "log" variant (on the surface of a card) and a
 "terminal" variant (on the ground of a code block).
 
+Use for lines that stream or are filtered by level and searched. Source text the reader copies is \`lc-code-block\`.
+
 - The virtual window is sized from the *measured* scroll area, so any
   \`height\` (\`400px\`, \`50vh\`, \`100%\` in a flex parent) renders correctly.
   Row height comes from \`--lc-log-viewer-line-height\` (22px).
@@ -40,13 +42,15 @@ and search. Supports a "log" variant (on the surface of a card) and a
     variant: {
       control: 'select',
       options: ['log', 'terminal'],
+      description: "Visual variant: `log` (the page's surface) or `terminal` (the code surface).",
+      table: { defaultValue: { summary: 'log' } },
     },
-    height: { control: 'text' },
-    autoScroll: { control: 'boolean' },
-    showTimestamps: { control: 'boolean' },
-    showLineNumbers: { control: 'boolean' },
-    ansiColors: { control: 'boolean' },
-    clickableLines: { control: 'boolean' },
+    height: { control: 'text', description: 'Height of the scroll container (any CSS length).', table: { defaultValue: { summary: '400px' } } },
+    autoScroll: { control: 'boolean', description: 'Follow new lines: scroll to the bottom whenever the visible line count changes — but only while the reader is already at the bottom, so scrolling up to inspect older output is never fought.', table: { defaultValue: { summary: 'true' } } },
+    showTimestamps: { control: 'boolean', description: 'Show the timestamp column.', table: { defaultValue: { summary: 'true' } } },
+    showLineNumbers: { control: 'boolean', description: 'Show a line-number column.', table: { defaultValue: { summary: 'false' } } },
+    ansiColors: { control: 'boolean', description: 'Parse ANSI colour codes in the text.', table: { defaultValue: { summary: 'true' } } },
+    clickableLines: { control: 'boolean', description: 'Render lines as interactive rows (`role="button"`, focusable, Enter/Space emit `lineClick`). Set this whenever you bind `(lineClick)` so keyboard users can activate a line too; a plain click emits either way.', table: { defaultValue: { summary: 'false' } } },
   },
 };
 
@@ -257,7 +261,7 @@ export const TextHierarchy: Story = {
     docs: {
       description: {
         story:
-          'Since 3.22.4 no opacity dims text. Three steps: the message in the primary text, line number, time and source (and the debug message) in `--lc-ink-2`, and on debug lines the meta, the debug level, the line count and the search placeholder in `--lc-ink-3`; the terminal uses `--lc-code-ink-2` and `--lc-code-ink-3`. Every step reaches 4.5:1 on its line, also on the warn and error tints and under hover (debug level was 2.53 in light). The level pills keep their size but get a 40 px tall hit area (WCAG 2.5.8). The German labels wrap the pills to two lines at 360 px. Since 3.25: every built-in string is German here; Tab shows a 2 px `--lc-mark` ring on the tool buttons (at full opacity), a clickable line (inset) and the jump pill ("Zum Ende springen", after scrolling up): 6.30:1 light and 6.87:1 dark on the toolbar, at least 5.28:1 on the line tints; `Highlight` in forced colours.',
+          'Since 3.22.4 no opacity dims text. Three steps: the message in the primary text, line number, time and source (and the debug message) in `--lc-ink-2`, and on debug lines the meta, the debug level, the line count and the search placeholder in `--lc-ink-3`; the terminal uses `--lc-code-ink-2` and `--lc-code-ink-3`. Every step reaches 4.5:1 on its line, also on the warn and error tints and under hover (debug level was 2.53 in light). The level pills keep their size but get a 40 px tall hit area (WCAG 2.5.8). The German labels wrap the pills to two lines at 360 px. Since 3.25: every built-in string is German here; Tab shows a 2 px `--lc-focus` ring on the tool buttons (at full opacity), a clickable line (inset) and the jump pill ("Zum Ende springen", after scrolling up): 6.30:1 light and 6.87:1 dark on the toolbar, at least 5.28:1 on the line tints; `Highlight` in forced colours.',
       },
     },
   },
@@ -350,7 +354,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'The error level pill is focused as Tab would focus it (in the story view). The level pills show the kit ring: 2 px `--lc-mark`, 2 px outside (6.30:1 light, 6.87:1 dark on the toolbar), `Highlight` in forced colours; a pressed pill keeps its inset ring. A mouse click shows none (`:focus-visible`). No timestamps, so the shot is stable.',
+          'The error level pill is focused as Tab would focus it (in the story view). The level pills show the kit ring: 2 px `--lc-focus`, 2 px outside (6.30:1 light, 6.87:1 dark on the toolbar), `Highlight` in forced colours; a pressed pill keeps its inset ring. A mouse click shows none (`:focus-visible`). No timestamps, so the shot is stable.',
       },
     },
   },
@@ -414,7 +418,7 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: every built-in text German. The level pills ("3 Fehler", "5 Warnungen", 15 px high, 26 when the label wraps) have a 44 × 44 px hit area each, without paint: half of each 4 px gap, so neighbouring pills touch without overlapping, and at least 44 px wide. The pill looks as before; the 2.5.8 spacing exception of 3.23 is no longer needed. The toolbar is 45 px high (was 41): 8 px padding holds the hit areas. The line count is not a target. Fixed times, so the shot is stable.',
+          'Since 3.27.1: every built-in text German. The level pills ("3 Fehler", "5 Warnungen", 22 px high, taller when the label wraps) have a 44 × 44 px hit area each, without paint: half of each 4 px gap, so neighbouring pills touch without overlapping, and at least 44 px wide. The pill looks as before; the 2.5.8 spacing exception of 3.23 is no longer needed. The toolbar is 45 px high (was 41): 8 px padding holds the hit areas. The line count is not a target. Fixed times, so the shot is stable.',
       },
     },
   },
@@ -435,7 +439,7 @@ export const OutputRegionFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: the log output is focused as Tab would focus it (in the story view). It is the viewer\'s one keyboard stop after the toolbar (`tabindex="0"`, `role="log"`, named by `outputAriaLabel`), so the arrow and page keys scroll it (axe `scrollable-region-focusable`); until 3.27 the whole viewer was the stop. It draws the kit ring inset, because the viewer clips: 2 px `--lc-mark` (6.30:1 light, 6.87:1 dark on the surface; the terminal has its own light ring), `Highlight` in forced colours. With `clickableLines` the lines are the stops and the output adds none. `/`, `g` and `G` work from any control inside.',
+          'Since 3.27.1: the log output is focused as Tab would focus it (in the story view). It is the viewer\'s one keyboard stop after the toolbar (`tabindex="0"`, `role="log"`, named by `outputAriaLabel`), so the arrow and page keys scroll it (axe `scrollable-region-focusable`); until 3.27 the whole viewer was the stop. It draws the kit ring inset, because the viewer clips: 2 px `--lc-focus` (6.30:1 light, 6.87:1 dark on the surface; the terminal has its own light ring), `Highlight` in forced colours. With `clickableLines` the lines are the stops and the output adds none. `/`, `g` and `G` work from any control inside.',
       },
     },
   },

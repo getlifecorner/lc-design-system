@@ -32,6 +32,8 @@ const meta: Meta<WaterfallChartComponent> = {
         component: `
 Waterfall chart component for visualizing cumulative value changes.
 
+Use when values add up from a start to an end through up and down steps; a value that stands on its own is \`lc-bar-chart\`.
+
 **Key Features:**
 - Increase, decrease, and total bar types
 - Connector lines between bars
@@ -169,7 +171,7 @@ export const NineCauses: Story = {
     docs: {
       description: {
         story:
-          'Since 4.0: the causes of *German Cause Names* in a fluid chart. On a wide page they are columns. On a phone a column would have 30 px, its name two or three letters and its value would stand on the next one, so each step is a row: the full name, the value, and a bar that starts where the one before it ended. Below, `layout="rows"` in a card at every width.',
+          'Since 4.0: the causes of *German Cause Names* in a fluid chart. On a wide page they are columns. On a phone a column would be too narrow for its name, and its value would stand on the next one, so each step is a row: the full name, the value, and a bar that starts where the one before it ended. Below, `layout="rows"` in a card at every width.',
       },
     },
   },

@@ -21,6 +21,8 @@ export type SwitchTone = Exclude<Tone, 'pending'>;
 /**
  * Switch component for boolean toggle functionality.
  *
+ * Use for a setting that takes effect at once. A choice applied on submit (consent, terms) is `lc-checkbox`.
+ *
  * Features:
  * - A tone for the switch that is on (`tone`)
  * - Size options (sm, md, lg)
@@ -29,8 +31,8 @@ export type SwitchTone = Exclude<Tone, 'pending'>;
  * - Rows of a settings list: text at the start, switch at the end (`fullWidth`, since 4.0)
  * - Help text below the label, linked by `aria-describedby` (`helperText`, since 3.16)
  * - `describedBy`: ids of a reason outside the switch, after the help text (since 3.61)
- * - Rows with a label or help text are at least 44 px high
- *   (`--lc-switch-min-height`, default `var(--lc-touch)`; `0`
+ * - Rows with a label or help text are at least 42 px high with a mouse and 44 px on a touch screen
+ *   (`--lc-switch-min-height`, default `var(--lc-row-height)`, `var(--lc-touch)` on a touch screen; `0`
  *   restores the 3.15 rows of 21/24/28 px)
  * - Keyboard toggle support
  * - Disabled and required states
@@ -60,7 +62,7 @@ export class SwitchComponent implements FormCheckboxControl {
   readonly tone = input<SwitchTone>('primary');
 
   /**
-   * Size of the switch.
+   * Size of the track: `sm` 40 × 20 px, `md` 40 × 24 px or `lg` 56 × 28 px (the thumb is 16, 20 or 24 px).
    * @default 'md'
    */
   readonly size = input<'sm' | 'md' | 'lg'>('md');
@@ -149,7 +151,7 @@ export class SwitchComponent implements FormCheckboxControl {
 
   /**
    * Description below the label, linked to the switch by `aria-describedby`
-   * (read after the name and state). Wraps; 14 px secondary text. A tap on it
+   * (read after the name and state). Wraps; 13 px secondary text (14 px roomy). A tap on it
    * toggles the switch like the label. Empty renders no element and no
    * `aria-describedby` (since 3.15).
    * @default undefined

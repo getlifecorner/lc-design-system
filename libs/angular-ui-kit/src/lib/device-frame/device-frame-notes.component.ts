@@ -7,6 +7,8 @@ export type DeviceFrameNotesSide = 'start' | 'end';
  * One `lc-device-frame` with notes on its edge (since 3.55), such as example
  * notes beside the phone in a website hero.
  *
+ * Use for a device frame with notes beside it; a frame without notes is `lc-device-frame`.
+ *
  * Features:
  * - Where there is room, the notes column sits beside the frame and overlaps
  *   its side bezel (and a laptop's base overhang), never its screen: 2 px of

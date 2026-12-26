@@ -3,7 +3,7 @@
   <!-- A label without a control: a <div contenteditable> can't be its target. It names the surface through
        aria-labelledby, and a click focuses the surface. No whitespace before the * (its margin is the gap). -->
   <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control, @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- pointer shortcut; the surface is the keyboard target and is named by aria-labelledby -->
-  <label class="lc-rich-text-editor__label" [id]="labelId" (click)="focus()">{{ label() }}@if (required() && requiredIndicator()) {<span class="lc-rich-text-editor__required" aria-hidden="true">*</span>}</label>
+  <label class="lc-rich-text-editor__label" [id]="labelId" (click)="focus()">{{ label() }}@if (required() && showRequiredIndicator()) {<span class="lc-rich-text-editor__required" aria-hidden="true">*</span>}</label>
 }
 <div
   class="lc-rich-text-editor"

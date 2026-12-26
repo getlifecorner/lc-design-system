@@ -8,6 +8,8 @@ export type StackJustify = 'start' | 'center' | 'end' | 'between' | 'around' | '
 /**
  * Stack component for flexbox-based layout composition.
  *
+ * Use for a row or column of items without toolbar keys. A row of controls above content with toolbar keys is `lc-toolbar`.
+ *
  * Features:
  * - Vertical and horizontal direction
  * - Configurable gap spacing (none, xs, sm, md, lg, xl) — defaults to `md`
@@ -40,7 +42,7 @@ export class StackComponent {
    */
   orientation = input<StackOrientation>('vertical');
   /**
-   * Spacing between children: the `--lc-gap-*` scale (`none`, `xs` … `xl`; `md` is `--lc-gap`).
+   * Spacing between children: the `--lc-gap-*` scale (`none`, `xs` … `xl`; `md` is `--lc-gap`). Compact density: 0, 4, 7, 14, 24 and 32 px.
    * @default 'md'
    */
   gap = input<StackGap>('md');

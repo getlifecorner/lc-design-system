@@ -19,11 +19,13 @@ const meta: Meta<CheckboxGroupComponent> = {
     docs: {
       description: {
         component: `
-\`lc-checkbox-group\` — a multiple choice: a group of \`lc-checkbox\`es as a native \`<fieldset>\`
-named by its \`<legend>\`, with one help text below the legend and one error below the checkboxes
-(both linked by \`aria-describedby\`; the error is announced once). The group passes its \`size\`,
+\`lc-checkbox-group\`: a multiple choice, a group of \`lc-checkbox\`es named by its \`<legend>\`.
+It has one help text below the legend and one error below the checkboxes, both linked by
+\`aria-describedby\`; the error is announced once. The group passes its \`size\`,
 \`disabled\` and invalid state to every checkbox inside and holds the \`value\`s of the checked
 ones: \`[(value)]\` or a form control on the group (\`[formControl]\`, \`formControlName\`, \`ngModel\`).
+
+Use when all options fit on screen and should be seen at once. A long list searched in a panel is \`lc-select\` with \`multiple\`.
 
 \`\`\`html
 <lc-checkbox-group legend="Roles" helperText="More than one role is possible." [required]="true"
@@ -41,9 +43,9 @@ ones: \`[(value)]\` or a form control on the group (\`[formControl]\`, \`formCon
 checkbox means "this box must be checked". Validate the value (e.g. \`Validators.required\`)
 and set \`error\`. A checkbox's own \`required\` (e.g. "accept the terms") keeps its own \`*\`.
 
-**Touch targets:** in a group, \`size="lg"\` rows are 44 px high and the whole row is the target;
-rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing. A \`size\` bound on
-a checkbox wins over the group's.
+**Touch targets:** in a group, \`size="lg"\` rows are 44 px high, and below 1024 px every size is at least
+44 px high. The whole row is the target. Rows sit 7 px apart (\`--lc-gap-sm\`, 10 px in the roomy density).
+A \`size\` bound on a checkbox wins over the group's.
         `,
       },
     },
@@ -75,7 +77,7 @@ a checkbox wins over the group's.
       description: 'The group needs an answer: `*` after the legend and `requiredAriaLabel` in its name; the checkboxes stay optional',
       table: { defaultValue: { summary: 'false' } },
     },
-    requiredIndicator: {
+    showRequiredIndicator: {
       control: 'boolean',
       description: 'Shows the `*` marker (and its spoken label) after the legend of a required group',
       table: { defaultValue: { summary: 'true' } },
@@ -105,7 +107,7 @@ a checkbox wins over the group's.
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Size of every checkbox in the group; a `size` bound on a checkbox wins. `lg` rows are 44 px touch targets',
+      description: 'Size of every checkbox in the group: `xs` 16 px, `sm` 18 px, `md` 20 px or `lg` 24 px box. A `size` bound on a checkbox wins. `lg` rows are 44 px touch targets',
       table: { defaultValue: { summary: 'md' } },
     },
     value: {
@@ -121,7 +123,7 @@ a checkbox wins over the group's.
     helperText: 'More than one role is possible.',
     error: '',
     required: false,
-    requiredIndicator: true,
+    showRequiredIndicator: true,
     requiredAriaLabel: 'required',
     disabled: false,
     readonly: false,
@@ -134,7 +136,7 @@ a checkbox wins over the group's.
     moduleMetadata: { imports: [CheckboxGroupComponent, CheckboxComponent] },
     template: `
       <lc-checkbox-group [legend]="legend" [legendHidden]="legendHidden" [helperText]="helperText" [error]="error"
-                         [required]="required" [requiredIndicator]="requiredIndicator"
+                         [required]="required" [showRequiredIndicator]="showRequiredIndicator"
                          [requiredAriaLabel]="requiredAriaLabel" [disabled]="disabled" [readonly]="readonly"
                          [orientation]="orientation" [size]="size" [(value)]="value">${CHILDREN}
       </lc-checkbox-group>
@@ -226,7 +228,7 @@ export const Horizontal: Story = {
 export const PhoneLarge: Story = {
   name: 'Phone (lg)',
   parameters: {
-    docs: { description: { story: '`size="lg"` at 360 px: every row is a 44 px touch target, 8 px apart.' } },
+    docs: { description: { story: '`size="lg"` at 360 px: every row is a 44 px touch target, 7 px apart.' } },
   },
   args: { size: 'lg', required: true },
 };

@@ -13,6 +13,8 @@ const meta: Meta<DrawerComponent> = {
       description: {
         component: `
 The Drawer component slides a panel from the side of the screen.
+
+Use it for a panel at the left or right edge beside the page (navigation, detail, filters). For a decision that interrupts, use \`lc-modal\`.
 Use it for secondary navigation, detail panels, filters, and forms.
 
 **Key Features:**
@@ -35,13 +37,13 @@ Use it for secondary navigation, detail panels, filters, and forms.
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg', 'xl'],
-      description: 'Panel width',
+      description: 'Panel width: `sm` 320 px, `md` 400 px, `lg` 520 px, `xl` 640 px. Up to 640 px of screen width the panel takes the full width.',
       table: { defaultValue: { summary: 'md' } },
     },
-    open: { control: 'boolean', description: 'Controls visibility' },
-    hasBackdrop: {
+    open: { control: 'boolean', description: 'Controls visibility', table: { defaultValue: { summary: 'false' } } },
+    showBackdrop: {
       control: 'boolean',
-      description: 'Since 4.0: with an overlay the drawer is modal (dialog, page inert, scroll locked); without it a panel beside the page that keeps both',
+      description: 'Since 4.0: with an overlay the drawer is modal (dialog, focus trapped, page behind it covered, scroll locked); without one it is a region beside the page, with neither trap nor lock.',
       table: { defaultValue: { summary: 'true' } },
     },
     panelRole: {
@@ -57,7 +59,7 @@ Use it for secondary navigation, detail panels, filters, and forms.
         "Since 4.0: `'default'` sets the content on the edge of the heading (`--lc-card-padding`), with a gap between its blocks; without a heading it starts below the ×. `'none'` removes both, so a list or a chat fills the body edge to edge.",
       table: { defaultValue: { summary: "'default'" } },
     },
-    title: { control: 'text', description: 'Drawer heading text' },
+    title: { control: 'text', description: 'Drawer heading text', table: { defaultValue: { summary: "''" } } },
     ariaLabel: {
       control: 'text',
       description: 'Accessible name of the panel; needed without a heading (the close button then floats at the top end)',
@@ -139,7 +141,7 @@ export const FilterPanel: Story = {
     props: args,
     template: `
       <lc-drawer [open]="open" [position]="position" [size]="size" [title]="title">
-        <lc-input label="Search" placeholder="Title or customer" iconBefore="search"></lc-input>
+        <lc-input label="Search" placeholder="Title or customer" iconStart="search"></lc-input>
         <lc-select label="Status" placeholder="All statuses" [options]="[{value:'progress', label:'In progress'}, {value:'review', label:'In review'}, {value:'done', label:'Done'}]"></lc-select>
         <lc-select label="Responsible" placeholder="Everyone" [options]="[{value:'bi', label:'Ben Ito'}, {value:'ad', label:'Aylin Demir'}, {value:'jw', label:'Jonas Weber'}]"></lc-select>
         <div style="display: flex; gap: var(--lc-gap-sm);">
@@ -281,7 +283,7 @@ export const HeaderEndDe: Story = {
         </div>
         <p style="margin: 0; color: var(--lc-ink-2);">Stelle eine Frage zu den Kosten deiner Projekte.</p>
       </lc-drawer>
-      <lc-drawer lang="de" [open]="open" position="left" size="sm" title="" ariaLabel="Schnellzugriff" [hasBackdrop]="false" [closeAriaLabel]="closeAriaLabel">
+      <lc-drawer lang="de" [open]="open" position="left" size="sm" title="" ariaLabel="Schnellzugriff" [showBackdrop]="false" [closeAriaLabel]="closeAriaLabel">
         <div drawer-header-end>Nicht gezeigt</div>
         <p style="margin: 0; color: var(--lc-ink-2);">Ohne Überschrift: kein Kopf, × oben am Ende.</p>
       </lc-drawer>`,
@@ -300,7 +302,7 @@ export const ToolDrawerWithChat: Story = {
     docs: {
       description: {
         story:
-          '`bodyPadding="none"` lets the chat (no border, no own header) fill the body. `--lc-drawer-header-padding-inline: 16px` on the drawer moves the heading, the `[drawer-header-end]` figure and × to a 16 px edge, and the chat sets `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` to the same 16 px, so head, messages and composer share one text edge. Focus trap, Escape and the return focus are as before.',
+          '`bodyPadding="none"` lets the chat (no border, no own header) fill the body. `--lc-drawer-header-padding-inline: 16px` on the drawer moves the heading, the `[drawer-header-end]` figure and × to a 16 px edge, and the chat sets `--lc-chat-messages-padding-inline` and `--lc-chat-input-area-padding` to the same 16 px, so head, messages and composer share one text edge. Focus trap, Escape and the return focus are as before.',
       },
     },
   },
@@ -313,7 +315,7 @@ export const ToolDrawerWithChat: Story = {
         <span drawer-header-end style="font-size: 13px; color: var(--lc-ink-2); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
         <lc-chat [messages]="messages" [showHeader]="false" placeholder="Frage eingeben …" inputLabel="Frage"
           sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
-          style="display: block; height: 100%; --lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 12px 16px;"></lc-chat>
+          style="display: block; height: 100%; --lc-chat-messages-padding-inline: 16px; --lc-chat-input-area-padding: 12px 16px;"></lc-chat>
       </lc-drawer>`,
   }),
 };
@@ -321,13 +323,13 @@ export const ToolDrawerWithChat: Story = {
 /** Since 4.0: a panel beside the page, no overlay: the page stays usable and its scroll is not locked. */
 export const BesidePage: Story = {
   name: 'Beside the page (no overlay)',
-  args: { open: true, position: 'right', size: 'sm', title: 'Filters', hasBackdrop: false },
+  args: { open: true, position: 'right', size: 'sm', title: 'Filters', showBackdrop: false },
   render: (args) => ({
     props: args,
     template: `
       <div style="display: flex; min-height: 320px; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card); overflow: hidden;">
         <p style="flex: 1; margin: 0; padding: var(--lc-card-padding); color: var(--lc-ink-2);">The list stays usable while the panel is open.</p>
-        <lc-drawer [open]="open" [position]="position" [size]="size" [title]="title" [hasBackdrop]="hasBackdrop" [panelRole]="panelRole">
+        <lc-drawer [open]="open" [position]="position" [size]="size" [title]="title" [showBackdrop]="showBackdrop" [panelRole]="panelRole">
           <lc-checkbox label="Open only" />
           <lc-checkbox label="Assigned to me" />
         </lc-drawer>

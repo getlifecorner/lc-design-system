@@ -66,6 +66,13 @@ describe('contrast of the roles', () => {
       expectAll(4.5, pairs(page, ['on-member'], [1, 2, 3, 4, 5, 6].map((n) => `member-${n}`)));
     });
 
+    // The edge in the mark shows the shape (`chosen-state.spec.ts`); the fill stays a colour
+    // beside it. A navy or a black brand colour was 1.04:1 and 1.3:1 to the dark page.
+    it('a full ground stands out from the page and from a card', () => {
+      expectAll(1.95, pairs(page, ['fill'], ['sheet']));
+      expectAll(1.5, pairs(page, ['fill'], ['surface']));
+    });
+
     it('an icon on a full signal or area reaches 3:1', () => {
       expectAll(3, pairs(page, ['on-tone'], ['mark', ...SIGNALS]));
       expectAll(3, pairs(page, ['on-area'], ['area-0', ...AREAS]));

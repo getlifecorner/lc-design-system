@@ -105,8 +105,10 @@ describe('MarkdownComponent', () => {
     fixture.componentRef.setInput('content', '# Title');
     fixture.componentRef.setInput('showHeadingAnchors', true);
     fixture.detectChanges();
-    const anchor = fixture.nativeElement.querySelector('.lc-markdown__anchor');
-    expect(anchor).toBeTruthy();
+    const heading = (fixture.nativeElement as HTMLElement).querySelector('h1');
+    // The text comes first, so a heading lines up with the paragraphs.
+    expect(heading?.firstChild?.textContent).toBe('Title');
+    expect((heading?.lastChild as HTMLElement).className).toBe('lc-markdown__anchor');
   });
 
   // ── Safety ─────────────────────────────────────────────────────────────

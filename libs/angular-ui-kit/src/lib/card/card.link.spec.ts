@@ -26,7 +26,7 @@ import { audit, axe, computedName, violations } from '../../testing/axe-jsdom';
       [href]="href()"
       [route]="route()"
       [queryParams]="queryParams()"
-      (cardClick)="clicks = clicks + 1"
+      (clicked)="clicks = clicks + 1"
     >
       <p class="body">Geladen</p>
       <button type="button" class="action">Aktion</button>
@@ -238,7 +238,7 @@ describe('lc-card link mode (3.24)', () => {
   });
 
   describe('AC-3: one navigation, the link\'s own', () => {
-    it('never emits cardClick or prevents a click or Enter on an href card', () => {
+    it('never emits clicked or prevents a click or Enter on an href card', () => {
       host.clickable.set(true);
       host.href.set('#/quellen/projekte');
       fixture.detectChanges();
@@ -285,7 +285,7 @@ describe('lc-card link mode (3.24)', () => {
       expect(host.clicks).toBe(0);
     });
 
-    it('still emits cardClick on a clickable card without a link', () => {
+    it('still emits clicked on a clickable card without a link', () => {
       host.clickable.set(true);
       fixture.detectChanges();
       card().click();
@@ -356,7 +356,8 @@ describe('lc-card link mode (3.24)', () => {
       expect(body('.card-clickable:hover, .card-linked:hover')).toMatch(
         /background-color:\s*var\(--lc-hover\);\s*border-color:\s*var\(--lc-field-line\)/,
       );
-      expect(body('.card-clickable:active, .card-linked:active')).toMatch(/transform:\s*scale\(0\.98\)/);
+      // 4.0: the pressed look of the kit, in place of a card that shrinks with its text.
+      expect(body('.card-clickable:active, .card-linked:active')).toMatch(/background-color:\s*var\(--lc-selected\)/);
     });
 
     it('keeps the hover rule before.card-selected, as in 3.23.1', () => {

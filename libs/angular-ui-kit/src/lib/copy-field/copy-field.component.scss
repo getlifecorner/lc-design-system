@@ -6,7 +6,7 @@
 }
 
 // 4.0: the same geometry as lc-input (label above, the field's border and height), with
-// the copy button at its end inside the border. A long value scrolls in the field.
+// the copy button at its end inside the border. A long value ends in an ellipsis.
 .lc-copy-field {
   position: relative;
   display: flex;
@@ -25,7 +25,8 @@
     align-items: center;
     gap: var(--lc-space-1);
     block-size: var(--lc-control-height);
-    padding: 0 var(--lc-space-1) 0 var(--lc-space-3);
+    padding-block: 0;
+    padding-inline: calc(var(--lc-control-height) * 0.42) var(--lc-space-1);
     border: 1px solid var(--lc-field-line);
     border-radius: var(--lc-radius-control);
     background-color: var(--lc-field);

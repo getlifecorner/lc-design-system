@@ -14,6 +14,8 @@ const meta: Meta<RichTextEditorComponent> = {
         component: `
 A full-featured Rich Text Editor with built-in Markdown support and live preview.
 
+Use it for Markdown the reader writes, with a toolbar or a preview. Plain multi-line text without formatting goes in \`lc-textarea\`.
+
 **Key Features:**
 - 3 editing modes: Rich (WYSIWYG), Markdown (raw), and Split (side-by-side)
 - Customizable toolbar with formatting actions (bold, italic, headings, lists, code, links, etc.)
@@ -49,17 +51,17 @@ A full-featured Rich Text Editor with built-in Markdown support and live preview
       description: 'A line under the field that helps to fill it (since 4.0); an error message takes its place',
       table: { defaultValue: { summary: "''" } },
     },
-    requiredIndicator: {
+    showRequiredIndicator: {
       control: 'boolean',
       description: 'Whether a required field shows the `*` after its label (since 4.0)',
       table: { defaultValue: { summary: 'true' } },
     },
-    placeholder: { control: 'text', description: 'Placeholder text' },
-    minHeight: { control: 'number', description: 'Minimum height in px' },
-    maxHeight: { control: 'number', description: 'Maximum height (0 = unlimited)' },
-    disabled: { control: 'boolean', description: 'Disable the editor' },
-    readonly: { control: 'boolean', description: 'Make the editor readonly' },
-    showWordCount: { control: 'boolean', description: 'Show word/character count footer' },
+    placeholder: { control: 'text', description: 'Placeholder text', table: { defaultValue: { summary: 'Start typing...' } } },
+    minHeight: { control: 'number', description: 'Minimum height in px', table: { defaultValue: { summary: '200' } } },
+    maxHeight: { control: 'number', description: 'Maximum height (0 = unlimited)', table: { defaultValue: { summary: '0' } } },
+    disabled: { control: 'boolean', description: 'Disable the editor', table: { defaultValue: { summary: 'false' } } },
+    readonly: { control: 'boolean', description: 'Make the editor readonly', table: { defaultValue: { summary: 'false' } } },
+    showWordCount: { control: 'boolean', description: 'Show word/character count footer', table: { defaultValue: { summary: 'true' } } },
     linkPromptLabel: {
       control: 'text',
       description: "Text of the dialog that asks for a link's address in the rich-text mode (since 3.64)",
@@ -240,7 +242,7 @@ export const Disabled: Story = {
     docs: {
       description: {
         story:
-          'Disabled state prevents all interaction. Since 3.65 the content and the counts stay readable: the tertiary ink on the second surface, 5.43:1 in light and 7.08:1 in dark (a 0.6 opacity took them below 4.5:1), and the three mode buttons are natively disabled like the toolbar, so no Tab stop is left.',
+          'Disabled state prevents all interaction. Since 3.65 the content and the counts stay readable: the tertiary ink on the second surface, at least 4.5:1 in both themes (a 0.6 opacity took them below 4.5:1), and the three mode buttons are natively disabled like the toolbar, so no Tab stop is left.',
       },
     },
   },
@@ -283,7 +285,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the editing surface is focused as Tab would focus it (in the story view). The frame shows the field ring, as lc-input does: border and a 2 px outline in `--lc-mark` (5.95:1 light, 8.74:1 dark on the page), `Highlight` in forced colours. The toolbar and mode buttons have the kit ring too (2 px, 2 px outside; 5.85:1 / 8.39:1 on the toolbar). A mouse click on a button shows none (`:focus-visible`).',
+          'Since 3.27: the editing surface is focused as Tab would focus it (in the story view). The frame shows the field ring, as lc-input does: border and a 2 px outline in `--lc-mark` (at least 4.5:1 in both themes on the page), `Highlight` in forced colours. The toolbar and mode buttons have the kit ring too (2 px, 2 px outside; 5.85:1 / 8.39:1 on the toolbar). A mouse click on a button shows none (`:focus-visible`).',
       },
     },
   },
@@ -307,7 +309,7 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: every built-in text German. The 14 toolbar buttons and the mode buttons are 44 px high to touch and 32 px beside a mouse (38 px in the roomy density), WCAG 2.5.8: the buttons sit 2 px apart, so a hit area alone would overlap the neighbour. The German modes fit at 320 px. The frame is the field boundary `--lc-field-line`: 4.01:1 in light and 5.80:1 in dark on the page (before, a hairline below 3:1). The pressed mode uses the fill pair: 6.21:1 in both themes (was 4.36 light, 1.89 dark). Since 3.64 the link dialog (`linkPromptLabel`) and the sample texts of the Markdown toolbar (`insertTexts`) are German too: „Fett“ without a selection inserts `**fetter Text**`.',
+          'Since 3.27.1: every built-in text German. The 14 toolbar buttons and the mode buttons are 44 px high to touch and 32 px beside a mouse (38 px in the roomy density), WCAG 2.5.8: the buttons sit 2 px apart, so a hit area alone would overlap the neighbour. The German modes fit at 320 px. The frame is the field boundary `--lc-field-line`: at least 3:1 in both themes on the page (before, a hairline below 3:1). A pressed mark uses the selected pair: 5.46:1 light and 5.50:1 dark on its tint. Since 3.64 the link dialog (`linkPromptLabel`) and the sample texts of the Markdown toolbar (`insertTexts`) are German too: „Fett“ without a selection inserts `**fetter Text**`.',
       },
     },
   },

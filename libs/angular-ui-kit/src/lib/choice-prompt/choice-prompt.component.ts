@@ -44,6 +44,9 @@ export type ChoicePromptSize = 'sm' | 'md';
  * recommendation) plus an optional free-text answer — no modal, directly in
  * the flow.
  *
+ * Use it for an inline decision with a recommendation and an optional free
+ * answer. A form question is `lc-radio-group`.
+ *
  * Features:
  * - Options as buttons; `recommended` carries the badge and is sorted first
  * - Free-text lane behind a toggle link (`allowCustom`), submit via button or
@@ -133,7 +136,8 @@ export class ChoicePromptComponent {
   secondaryActions = input<ChoicePromptSecondaryAction[]>([]);
 
   /**
-   * `sm` for dense lists (inbox rows).
+   * `sm`: the dense variant for list rows (smaller text and padding; the
+   * targets stay 44 px high below 1024 px). `md`: the default.
    * @default 'md'
    */
   size = input<ChoicePromptSize>('md');
@@ -154,7 +158,7 @@ export class ChoicePromptComponent {
   decided = output<ChoicePromptDecision>();
 
   /** Fires with the id of a clicked secondary action. */
-  secondaryAction = output<string>();
+  secondaryActionClick = output<string>();
 
   /** Whether the free-text lane is open. */
   protected customOpen = signal(false);
@@ -249,7 +253,7 @@ export class ChoicePromptComponent {
 
   protected triggerSecondary(action: ChoicePromptSecondaryAction): void {
     if (this.locked()) return;
-    this.secondaryAction.emit(action.id);
+    this.secondaryActionClick.emit(action.id);
   }
 
   private restoreFocus(): void {

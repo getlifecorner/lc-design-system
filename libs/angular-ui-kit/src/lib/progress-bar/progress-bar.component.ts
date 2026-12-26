@@ -12,6 +12,8 @@ export type ProgressBarSize = 'xs' | 'sm' | 'md' | 'lg';
  * A line that shows progress from 0 to 100 %. `lc-progress-ring` shows the same as a
  * ring.
  *
+ * Use for completion from zero to 100 percent in a row or card footer; a percentage in a square cell is `lc-progress-ring`, a value against a target `lc-target-bar`.
+ *
  * Features:
  * - `tone` says what the value means, `accent` gives it the colour of an area
  * - Four heights (2, 4, 8 and 12 px), or `--lc-progress-bar-height`
@@ -89,8 +91,8 @@ export class ProgressBarComponent {
   /**
    * Progress of unknown length: no value (`aria-valuenow` is absent) and no
    * label; a 40 % segment moves across the track. With reduced motion nothing
-   * moves: the bar is striped over its full width, so it reads as busy and not as
-   * a value.
+   * moves: the 40 % segment stands still in the middle of the track, softened, so
+   * it reads as busy and not as a value.
    * @default false
    */
   readonly indeterminate = input<boolean>(false);

@@ -11,6 +11,8 @@ const meta: Meta<ModalComponent> = {
       description: {
         component: `
 The Modal component displays content in a focused overlay dialog.
+
+Use it for a focused decision that interrupts: a form in the centre, or a sheet on phones. For a panel beside the page, use \`lc-drawer\`.
 Use it for forms and other interactions that need the user's full attention. For a yes-or-no confirmation use \`lc-confirm-dialog\`, which is built for it.
 
 **Key Features:**
@@ -40,10 +42,10 @@ Click the **Open Modal** button in each story to see the modal in action.
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg', 'xl', 'full'],
-      description: 'Modal width',
+      description: 'Width preset: `sm` 400 px, `md` 600 px, `lg` 800 px, `xl` 1200 px (at most 90 % of the viewport width), `full` the whole screen.',
       table: { defaultValue: { summary: 'md' } },
     },
-    open: { control: 'boolean', description: 'Controls visibility' },
+    open: { control: 'boolean', description: 'Controls visibility', table: { defaultValue: { summary: 'false' } } },
     placement: {
       control: 'inline-radio',
       options: ['center', 'auto', 'sheet', 'top'],
@@ -136,7 +138,7 @@ export const Large: Story = {
               <lc-input label="First Name" value="Clara"></lc-input>
               <lc-input label="Last Name" value="Bennett"></lc-input>
             </div>
-            <lc-input label="Email" type="email" value="clara.bennett@example.com" iconBefore="envelope"></lc-input>
+            <lc-input label="Email" type="email" value="clara.bennett@example.com" iconStart="envelope"></lc-input>
             <lc-input label="Job Title" value="Gardener"></lc-input>
           </div>
         </div>
@@ -353,7 +355,7 @@ export const SheetWithChatDe: Story = {
     docs: {
       description: {
         story:
-          '`placement="sheet"` with `bodyPadding="none"`: the chat (no border, no own header) fills the body edge to edge on `--lc-surface`. Its `--lc-chat-messages-pad-inline` and `--lc-chat-input-area-pad` take `var(--lc-card-padding)`, the head\'s inline edge, so head, messages and composer share one edge. The footer, the 90 dvh limit, the focus trap and the return focus are as before.',
+          '`placement="sheet"` with `bodyPadding="none"`: the chat (no border, no own header) fills the body edge to edge on `--lc-surface`. Its `--lc-chat-messages-padding-inline` and `--lc-chat-input-area-padding` take `var(--lc-card-padding)`, the head\'s inline edge, so head, messages and composer share one edge. The footer, the 90 dvh limit, the focus trap and the return focus are as before.',
       },
     },
   },
@@ -369,7 +371,7 @@ export const SheetWithChatDe: Story = {
         <div slot="body" style="display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto;">
           <lc-chat [messages]="messages" [showHeader]="false" placeholder="Frage eingeben …" inputLabel="Frage"
             sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
-            style="display: block; height: 50dvh; --lc-chat-messages-pad-inline: var(--lc-card-padding); --lc-chat-input-area-pad: 12px var(--lc-card-padding);"></lc-chat>
+            style="display: block; height: 50dvh; --lc-chat-messages-padding-inline: var(--lc-card-padding); --lc-chat-input-area-padding: 12px var(--lc-card-padding);"></lc-chat>
         </div>
       </lc-modal>`,
   }),

@@ -69,7 +69,7 @@
 .lc-radio-group__options {
   display: flex;
 
-  // 8 px between rows: 44 px rows (size lg) stay apart, smaller rows still
+  // 7 px between rows: 44 px rows (size lg) stay apart, smaller rows still
   // meet the 24 px target spacing of WCAG 2.5.8.
   &--vertical {
     flex-direction: column;

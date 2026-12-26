@@ -15,8 +15,9 @@ const meta: Meta<ContainerComponent> = {
       options: ['sm', 'md', 'lg', 'xl', 'xxl', 'full'],
       description:
         'Maximum width — sm (640px), md (768px), lg (1024px), xl (1280px), xxl (1536px), full (100%)',
+      table: { defaultValue: { summary: 'lg' } },
     },
-    noPaddingX: { description: 'Removes horizontal padding' },
+    noPaddingX: { description: 'Removes horizontal padding', table: { defaultValue: { summary: 'false' } } },
     spacing: {
       control: 'select',
       options: ['none', 'sm', 'md', 'lg', 'xl'],
@@ -30,6 +31,8 @@ const meta: Meta<ContainerComponent> = {
       description: {
         component: `
 Container component for responsive max-width content layout.
+
+Use for a max-width wrapper of content; the main column of an app page inside lc-app-shell is lc-app-page.
 
 **Key Features:**
 - Max-width presets (sm, md, lg, xl, xxl, full)

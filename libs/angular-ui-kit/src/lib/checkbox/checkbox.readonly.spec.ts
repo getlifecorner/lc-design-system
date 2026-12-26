@@ -209,21 +209,20 @@ describe('lc-checkbox read-only and styles', () => {
       ]);
     });
 
-    it('AC-1: a disabled checked or indeterminate box keeps the fill (text .5, box .75)', () => {
+    it('AC-1: a disabled checked or indeterminate box keeps the fill (text dimmed, box .75)', () => {
       const rule = SCSS.match(
         /&\.checkbox-disabled\.checkbox-checked,\s*&\.checkbox-disabled\.checkbox-indeterminate \{([^]*?)\n {2}\}/,
       );
       expect(rule).not.toBeNull();
       const body = (rule as RegExpMatchArray)[1];
       expect(body).toMatch(/^\s*opacity: 1;/);
-      expect(body).toMatch(/\.checkbox-label-text \{\s*opacity: 0\.5;\s*\}/);
-      expect(body).toMatch(
-        /\.checkbox-box \{\s*background-color: var\(--lc-fill\);\s*border-color: var\(--lc-fill\);\s*opacity: 0\.75;\s*\}/,
-      );
+      expect(body).toMatch(/\.checkbox-label-text \{\s*opacity: var\(--lc-disabled-opacity\);\s*\}/);
+      expect(body).toMatch(/\.checkbox-box \{\s*@include parts\.chosen;\s*opacity: 0\.75;\s*\}/);
     });
 
     it('The box border is --lc-field-line; the error border --lc-tone-danger', () => {
-      expect(SCSS).toMatch(/\.checkbox-box \{[^}]*border: 2px solid var\(--lc-field-line\);/);
+      // 4.0: the line of every box to tick (`styles/chosen-state.spec.ts`).
+      expect(SCSS).toMatch(/\.checkbox-box \{[^}]*@include parts\.tick-box;/);
       expect(SCSS).not.toMatch(/var\(--lc-ink-3\)/);
       expect(SCSS).toMatch(/\.checkbox-error & \{\s*border-color: var\(--lc-tone-danger\);/);
     });

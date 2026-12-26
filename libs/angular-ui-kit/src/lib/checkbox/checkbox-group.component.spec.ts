@@ -17,7 +17,7 @@ import { CheckboxGroupComponent, CheckboxGroupOrientation } from './checkbox-gro
       [helperText]="helperText()"
       [error]="error()"
       [required]="required()"
-      [requiredIndicator]="requiredIndicator()"
+      [showRequiredIndicator]="showRequiredIndicator()"
       [requiredAriaLabel]="requiredAriaLabel()"
       [disabled]="disabled()"
       [orientation]="orientation()"
@@ -36,7 +36,7 @@ class HostComponent {
   readonly helperText = signal('');
   readonly error = signal('');
   readonly required = signal(false);
-  readonly requiredIndicator = signal(true);
+  readonly showRequiredIndicator = signal(true);
   readonly requiredAriaLabel = signal('Pflichtfeld');
   readonly disabled = signal(false);
   readonly orientation = signal<CheckboxGroupOrientation>('vertical');
@@ -169,7 +169,7 @@ describe('CheckboxGroupComponent (lc-checkbox-group)', () => {
       expect(computedName(el(), fieldset())).toBe('Rollen Pflichtfeld');
       expect(inputs().some((i) => i.required || i.hasAttribute('aria-required'))).toBe(false);
       expect(labels().some((l) => l.classList.contains('checkbox-required'))).toBe(false);
-      host.requiredIndicator.set(false);
+      host.showRequiredIndicator.set(false);
       render();
       expect(fieldset().querySelector('.lc-checkbox-group__required')).toBeNull();
       expect(fieldset().querySelector('.lc-checkbox-group__required-text')).toBeNull();

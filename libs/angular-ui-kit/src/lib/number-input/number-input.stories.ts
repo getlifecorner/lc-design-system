@@ -9,12 +9,12 @@ const meta: Meta<NumberInputComponent> = {
   title: 'Form/Number Input',
   component: NumberInputComponent,
   argTypes: {
-    min: { control: 'number' },
-    max: { control: 'number' },
-    step: { control: 'number' },
-    disabled: { control: 'boolean' },
-    helperText: { control: 'text' },
-    error: { control: 'text' },
+    min: { control: 'number', description: 'Minimum value, as a number or (since 4.0) as decimal text: a signal form passes the bound of a text field as text, see `valueType="string"`.', table: { defaultValue: { summary: 'undefined' } } },
+    max: { control: 'number', description: 'Maximum value, as a number or (since 4.0) as decimal text, like `min`.', table: { defaultValue: { summary: 'undefined' } } },
+    step: { control: 'number', description: 'Step of the buttons and the arrow keys. Its decimals are the least the field shows at rest (since 4.0), so amounts line up: `0.01` shows 24.5 as „24,50“, `1` as „24,5“.', table: { defaultValue: { summary: '1' } } },
+    disabled: { control: 'boolean', description: 'Disabled state', table: { defaultValue: { summary: 'false' } } },
+    helperText: { control: 'text', description: 'Helper text shown below the control (linked via `aria-describedby`).', table: { defaultValue: { summary: 'undefined' } } },
+    error: { control: 'text', description: 'Error message shown below the control; marks the field `aria-invalid`.', table: { defaultValue: { summary: 'undefined' } } },
     invalid: {
       control: 'boolean',
       description:
@@ -32,7 +32,7 @@ const meta: Meta<NumberInputComponent> = {
       description: 'Since 4.0: a value is needed: `aria-required="true"` and a `*` after the label. A signal form sets it',
       table: { defaultValue: { summary: 'false' } },
     },
-    ariaLabel: { control: 'text' },
+    ariaLabel: { control: 'text', description: 'Accessible name for the field when no visible `label` is rendered.', table: { defaultValue: { summary: 'undefined' } } },
     locale: {
       control: 'text',
       description:
@@ -53,7 +53,7 @@ const meta: Meta<NumberInputComponent> = {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
       description:
-        'Since 3.29: height of the field and the steppers: `xs` 24, `sm` 32, `md` 40 (as before), `lg` 44 px (touch targets). The value box is 3 / 3.5 / 4 / 4.5 rem wide; since 3.43: the CSS hook `--lc-number-input-value-width` widens it for a longer value.',
+        'Since 3.29: height of the field and the steppers: `xs` 24, `sm` 32, `md` 36, `lg` 44 px (touch targets). The value box is 3 / 3.5 / 4 / 4.5 rem wide; since 3.43: the CSS hook `--lc-number-input-value-width` widens it for a longer value.',
       table: { defaultValue: { summary: 'md' } },
     },
     valueType: {
@@ -66,7 +66,7 @@ const meta: Meta<NumberInputComponent> = {
     showSteppers: {
       control: 'boolean',
       description:
-        'Since 3.47: draws the − and + buttons. `false`: only the value box (and the `suffix`) in the field, as high as with steppers (xs 24, sm 32, md 40, lg 44 px inside the border), for a typed amount where a step of 1 means nothing. ArrowUp/ArrowDown still step by `step`. Size the box with `--lc-number-input-value-width`',
+        'Since 3.47: draws the − and + buttons. `false`: only the value box (and the `suffix`) in the field, as high as with steppers (xs 24, sm 32, md 36, lg 44 px, the border included), for a typed amount where a step of 1 means nothing. ArrowUp/ArrowDown still step by `step`. Size the box with `--lc-number-input-value-width`',
       table: { defaultValue: { summary: 'true' } },
     },
   },
@@ -76,6 +76,8 @@ const meta: Meta<NumberInputComponent> = {
       description: {
         component: `
 Number input component with increment/decrement controls.
+
+Use for an exact number the reader types, with steppers and locale; an approximate value inside a range is \`lc-slider\`.
 
 **Key Features:**
 - Increment and decrement buttons (ArrowUp / ArrowDown on the field do the same)
@@ -195,7 +197,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the increment button is focused as Tab would focus it (in the story view). The steppers show the kit ring inside their edge, because the field clips: 2 px `--lc-mark`, 2 px inset (6.30:1 light, 8.39:1 dark on the field), so it is clear which control has focus; the field keeps its own focus border. `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the increment button is focused as Tab would focus it (in the story view). The steppers show the kit ring inside their edge, because the field clips: 2 px `--lc-mark`, 2 px inset (6.3:1 light, 8.4:1 dark on the field), so it is clear which control has focus; the field keeps its own focus border. `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -237,7 +239,7 @@ export const Sizes: Story = {
     docs: {
       description: {
         story:
-          'Since 3.29: `size` sets the height of the field and the steppers as in `lc-input`: `xs` 24, `sm` 32, `md` 40 (the default, unchanged), `lg` 44 px, the touch size (field and both steppers at least 44 × 44 px). First row English with a point, second row German (`locale="de-DE"`) with a comma.',
+          'Since 3.29: `size` sets the height of the field and the steppers as in `lc-input`: `xs` 24, `sm` 32, `md` 36 (the default), `lg` 44 px, the touch size (field and both steppers at least 44 × 44 px). First row English with a point, second row German (`locale="de-DE"`) with a comma.',
       },
     },
   },
@@ -334,7 +336,7 @@ export const AmountWithoutSteppers: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: an amount the user types, up to the remaining amount, in a bottom sheet at 360 px. `[showSteppers]="false"`: no − and + (a step of 1 means nothing for euros), the field is the value box and the unit, 44 px high inside its border (`size="lg"`). `locale="de-DE"`, `suffix="€"` (read „Euro“), `valueType="string"` (`"2960.00"` stays exact), `min` 0, `max` 2960 (blur clamps), `step` 0.01 (decimal keyboard; ArrowUp/ArrowDown still step by it). The wrapper sets `--lc-number-input-value-width: calc(7ch + 0.5rem)`, so „2960,00“ fits. The field shows no digit grouping (since 3.29): „2960,00“, not „2.960,00“.',
+          'Since 3.47: an amount the user types, up to the remaining amount, in a bottom sheet at 360 px. `[showSteppers]="false"`: no − and + (a step of 1 means nothing for euros), the field is the value box and the unit, 48 px high inside its border (`size="lg"`, touch size below 1024 px). `locale="de-DE"`, `suffix="€"` (read „Euro“), `valueType="string"` (`"2960.00"` stays exact), `min` 0, `max` 2960 (blur clamps), `step` 0.01 (decimal keyboard; ArrowUp/ArrowDown still step by it). The wrapper sets `--lc-number-input-value-width: calc(7ch + 0.5rem)`, so „2960,00“ fits. The field shows no digit grouping (since 3.29): „2960,00“, not „2.960,00“.',
       },
     },
   },
@@ -359,7 +361,7 @@ export const SizesWithoutSteppers: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: `[showSteppers]="false"` in every size. The field keeps the height it has with steppers: `xs` 24, `sm` 32, `md` 40, `lg` 44 px inside the 1 px border (26, 34, 42, 46 outside); the value box keeps its width (3, since 3.5, 4, 4.5 rem, or the hook).',
+          'Since 3.47: `[showSteppers]="false"` in every size. The field keeps the height it has with steppers: `xs` 24, `sm` 32, `md` 36, `lg` 44 px, the border included; the value box keeps its width (3, 3.5, 4, 4.5 rem, or the hook).',
       },
     },
   },

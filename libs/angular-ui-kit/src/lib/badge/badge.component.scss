@@ -17,34 +17,35 @@
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
 
-  // Size variants
+  // Sizes: 18, 20, 22 and 28 px high with 11, 12, 13 and 14 px text. The least
+  // width is the height, so a single digit is a circle with `rounded`.
   &--xs {
-    padding: 0.125rem 0.375rem;
+    padding: 0 0.3125rem;
+    font-size: var(--lc-font-size-2xs);
+    min-width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  &--sm {
+    padding: 0 0.375rem;
     font-size: var(--lc-font-size-xs);
     min-width: 1.25rem;
     height: 1.25rem;
   }
 
-  &--sm {
-    padding: 0.25rem 0.5rem;
-    font-size: var(--lc-font-size-sm);
-    min-width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  // The default: 22 px high, 13 px medium text, the corner of the badge radius.
+  // The default: a badge in a row of 42 px beside 14 px text.
   &--md {
-    padding: 0.125rem 0.5rem;
+    padding: 0 0.5rem;
     font-size: var(--lc-text-sm);
     min-width: 1.375rem;
     height: 1.375rem;
   }
 
   &--lg {
-    padding: 0.5rem 0.75rem;
-    font-size: var(--lc-font-size-base);
-    min-width: 2rem;
-    height: 2rem;
+    padding: 0 0.625rem;
+    font-size: var(--lc-text);
+    min-width: 1.75rem;
+    height: 1.75rem;
   }
 
   // The tone gives the ground, the label and the border. --lc-badge-bg / -fg /
@@ -71,7 +72,7 @@
   }
 
   // On the first line's centre, not the badge's: (1.25 - 0.5) / 2 = 0.375em,
-  // the same 10.5 px top as without `wrap` on one line.
+  // where it stands on one line without `wrap`.
   &--wrap &__dot {
     align-self: flex-start;
     margin-top: calc((var(--lc-line-height-tight) - 0.5) * 0.5em);
@@ -84,9 +85,13 @@
     flex-shrink: 0;
     width: 0.5em;
     height: 0.5em;
-    margin-right: 0.4em;
+    margin-inline-end: 0.4em;
     border-radius: var(--lc-radius-full);
     background-color: currentColor;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+    }
   }
 }
 
@@ -95,14 +100,14 @@
 // Wrap mode per size (0,2,0, so `height: auto` beats the size rule): the
 // one-line height becomes the minimum, and the block padding centres one
 // 1.25 line box in it (minus the 1 px borders), so a label that fits is as
-// tall as before (md: 4.25 + 17.5 + 4.25 + 2 = 28 px). With `rounded`, the
-// radius is half that height: the same pill on one line, and no half-circle
-// ends clipping a second line.
+// tall as without `wrap` (md: 1.875 + 16.25 + 1.875 + 2 = 22 px). With
+// `rounded`, the radius is half that height: the same pill on one line, and no
+// half-circle ends clipping a second line.
 $_badge-wrap-heights: (
-  xs: 1.25rem,
-  sm: 1.5rem,
+  xs: 1.125rem,
+  sm: 1.25rem,
   md: 1.375rem,
-  lg: 2rem,
+  lg: 1.75rem,
 );
 
 @each $size, $height in $_badge-wrap-heights {
@@ -119,9 +124,9 @@ $_badge-wrap-heights: (
 
 // Icon and gap (3.44). `--lc-badge-gap` is read, never
 // declared, so a value on the badge, its host or any ancestor wins: the space
-// between the dot, the icon, projected elements and the label. Default 0 (as
-// before) and 0.4em with an icon (xs 4.8, sm/md 5.6, lg 6.4 px), where the
-// dot's own margin gives way to the gap.
+// between the dot, the icon, projected elements and the label. Default 0, and
+// 0.4em with an icon (4.4 to 5.6 px), where the dot's own margin gives way to
+// the gap.
 .lc-badge {
   gap: var(--lc-badge-gap, 0);
 }
@@ -130,7 +135,7 @@ $_badge-wrap-heights: (
   gap: var(--lc-badge-gap, 0.4em);
 
   .lc-badge__dot {
-    margin-right: 0;
+    margin-inline-end: 0;
   }
 }
 
@@ -191,16 +196,6 @@ $_badge-wrap-heights: (
   text-overflow: ellipsis;
   padding-block: 0.2em;
   margin-block: -0.2em;
-}
-
-// Responsive behavior
-@media (max-width: 640px) {
-  .lc-badge {
-    // Ensure touch-friendly spacing on mobile
-    &--lg {
-      padding: 0.5rem 0.875rem;
-    }
-  }
 }
 
 // Print styles

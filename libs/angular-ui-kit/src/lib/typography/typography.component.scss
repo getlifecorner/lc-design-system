@@ -5,7 +5,11 @@
 // rules (`lc-typography h1.typography-h1`, 0,1,2) by specificity alone — no
 // importance flags, which previously made the `weight` input a no-op.
 
-:host {
+// Every variant is a block, the `span` of caption and overline too: an inline box
+// can't be aligned, shortened or given a gap. (`:host` would match nothing without
+// encapsulation.)
+lc-typography,
+lc-typography > .typography {
   display: block;
 }
 
@@ -13,96 +17,86 @@
   margin: 0;
   font-family: var(--lc-font-sans);
   color: var(--lc-ink);
-  transition: color 150ms ease-in-out;
+  transition: color var(--lc-duration) var(--lc-ease);
 }
 
-// Heading variants based on lc-design.md
+// Heading variants: the sizes of the elements in styles/_typography.scss, so a
+// heading looks the same with and without this component. h1 and h3 to h6 follow
+// the density.
 lc-typography h1.typography-h1,
 h1.typography-h1 {
-  font-size: var(--lc-font-size-7xl); // 72px
-  line-height: 5rem; // 80px
-  font-weight: 700; // Bold
-  letter-spacing: -0.02em;
+  font-size: var(--lc-title);
+  line-height: var(--lc-title-line-height);
+  font-weight: var(--lc-font-weight-bold);
+  letter-spacing: var(--lc-title-letter-spacing);
 }
 
 lc-typography h2.typography-h2,
 h2.typography-h2 {
-  font-size: var(--lc-font-size-5xl); // 48px
-  line-height: 4.5rem; // 72px
-  font-weight: 700; // Bold
-  letter-spacing: -0.01em;
+  font-size: var(--lc-font-size-xl);
+  line-height: var(--lc-line-height-tight);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 lc-typography h3.typography-h3,
 h3.typography-h3 {
-  font-size: var(--lc-font-size-4xl); // 40px
-  line-height: 4rem; // 64px
-  font-weight: 600; // Semibold
-  letter-spacing: -0.01em;
+  font-size: var(--lc-heading);
+  line-height: var(--lc-line-height-tight);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 lc-typography h4.typography-h4,
-h4.typography-h4 {
-  font-size: var(--lc-font-size-3xl); // 32px
-  line-height: 3.5rem; // 56px
-  font-weight: 600; // Semibold
-}
-
+h4.typography-h4,
 lc-typography h5.typography-h5,
-h5.typography-h5 {
-  font-size: var(--lc-font-size-2xl); // 24px
-  line-height: 3rem; // 48px
-  font-weight: 600; // Semibold
-}
-
+h5.typography-h5,
 lc-typography h6.typography-h6,
 h6.typography-h6 {
-  font-size: var(--lc-font-size-base); // 16px
-  line-height: 2rem; // 32px
-  font-weight: 600; // Semibold
+  font-size: var(--lc-text);
+  line-height: var(--lc-line-height-normal);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 // Body variants
 lc-typography p.typography-body1,
 p.typography-body1,
 .typography-body1 {
-  font-size: var(--lc-font-size-base); // 16px (P in lc-design.md)
-  line-height: 1.5rem; // 24px
-  font-weight: 400; // Regular
+  font-size: var(--lc-font-size-base);
+  line-height: var(--lc-line-height-normal);
+  font-weight: var(--lc-font-weight-normal);
 }
 
 lc-typography p.typography-body2,
 p.typography-body2,
 .typography-body2 {
-  font-size: var(--lc-font-size-sm); // 14px (P Small in lc-design.md)
-  line-height: 1.25rem; // 20px, 1.43 for running text
-  font-weight: 400; // Regular
+  font-size: var(--lc-text);
+  line-height: var(--lc-line-height-normal);
+  font-weight: var(--lc-font-weight-normal);
 }
 
 // Subtitle variants
 lc-typography p.typography-subtitle1,
 p.typography-subtitle1,
 .typography-subtitle1 {
-  font-size: var(--lc-font-size-lg); // 18px
-  line-height: 1.75rem; // 28px
-  font-weight: 600; // Semibold
+  font-size: var(--lc-font-size-lg);
+  line-height: var(--lc-line-height-normal);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 lc-typography p.typography-subtitle2,
 p.typography-subtitle2,
 .typography-subtitle2 {
-  font-size: var(--lc-font-size-sm); // 14px
-  line-height: 1.25rem; // 20px
-  font-weight: 600; // Semibold
+  font-size: var(--lc-text);
+  line-height: var(--lc-line-height-normal);
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 // Caption variant (small helper text)
 lc-typography span.typography-caption,
 span.typography-caption,
 .typography-caption {
-  font-size: var(--lc-font-size-xs); // 12px
-  line-height: 1rem; // 16px
-  font-weight: 400; // Regular
+  font-size: var(--lc-font-size-xs);
+  line-height: var(--lc-line-height-normal);
+  font-weight: var(--lc-font-weight-normal);
 }
 
 // Overline variant: the small line above a title, as .lc-overline
@@ -148,19 +142,19 @@ span.typography-overline,
 
 // Font weights (override the variant's default weight)
 .typography.lc-typography--weight-regular {
-  font-weight: 400;
+  font-weight: var(--lc-font-weight-normal);
 }
 
 .typography.lc-typography--weight-medium {
-  font-weight: 500;
+  font-weight: var(--lc-font-weight-medium);
 }
 
 .typography.lc-typography--weight-semibold {
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 .typography.lc-typography--weight-bold {
-  font-weight: 700;
+  font-weight: var(--lc-font-weight-bold);
 }
 
 // Text alignment

@@ -18,7 +18,7 @@ import { LABEL_IN_NAME, axe, installFakeCanvas, outcome } from '../../testing/ax
       [clickable]="clickable"
       [selected]="selected"
       [ariaLabel]="ariaLabel"
-      (cardClick)="onCardClick($event)"
+      (clicked)="onCardClick($event)"
     >
       <ng-content></ng-content>
     </lc-card>
@@ -175,7 +175,7 @@ describe('CardComponent', () => {
       expect(cardElement.classList.contains('card-clickable')).toBe(true);
     });
 
-    it('should emit cardClick event when clickable card is clicked', () => {
+    it('should emit clicked event when clickable card is clicked', () => {
       component.clickable = true;
       fixture.detectChanges();
 
@@ -186,7 +186,7 @@ describe('CardComponent', () => {
       expect(component.clickCount).toBe(1);
     });
 
-    it('should not emit cardClick event when non-clickable card is clicked', () => {
+    it('should not emit clicked event when non-clickable card is clicked', () => {
       component.clickable = false;
       fixture.detectChanges();
 
@@ -534,11 +534,10 @@ describe('CardComponent', () => {
         expect(outlined).not.toMatch(/box-shadow/);
       });
 
-      it('draws the muted tile on the sunken ground, without a border, in secondary ink', () => {
+      it('draws the muted tile on the sunken ground, with the hairline of the other cards, in secondary ink', () => {
         const muted = rule('.card-muted');
         expect(muted).toMatch(/background-color:\s*var\(--lc-sunken\)/);
-        expect(muted).toMatch(/border:\s*0/);
-        expect(muted).not.toMatch(/border:\s*1px dashed/);
+        expect(muted).toMatch(/border:\s*1px solid var\(--lc-hairline\)/);
         expect(muted).toMatch(/color:\s*var\(--lc-ink-2\)/);
         expect(css).toMatch(/\.card-muted lc-icon\s*{[^}]*--lc-ink-3/);
       });

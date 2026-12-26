@@ -253,7 +253,7 @@ describe('PageHeaderComponent', () => {
         expect(o).toMatch(/letter-spacing:\s*var\(--lc-overline-letter-spacing\)/);
         expect(o).toMatch(/font-size:\s*var\(--lc-overline\)/);
         // 3.44 (request 064, AC-8): the overline hook comes first, the old ink is its fallback.
-        expect(o).toMatch(/color:\s*var\(--lc-page-header-overline-color, var\(--lc-mark/);
+        expect(o).toMatch(/color:\s*var\(--lc-page-header-overline-fg, var\(--lc-mark/);
       });
 
       it('hyphenates a long title in the page language instead of cutting a word without a hyphen', () => {
@@ -281,7 +281,7 @@ describe('PageHeaderComponent', () => {
         expect(actions).toMatch(/flex:\s*0 0 auto/);
         expect(actions).toMatch(/flex-wrap:\s*wrap/);
         expect(actions).toMatch(/max-width:\s*100%/);
-        expect(actions).toMatch(/--lc-btn-overflow-wrap:\s*anywhere/);
+        expect(actions).toMatch(/--lc-button-overflow-wrap:\s*anywhere/);
       });
 
       it.each([

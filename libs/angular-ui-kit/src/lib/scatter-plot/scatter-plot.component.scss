@@ -38,7 +38,7 @@
 .lc-scatter-plot__axis-label {
   font-size: var(--lc-font-size-2xs);
   fill: var(--lc-ink-2);
-  font-weight: 500;
+  font-weight: var(--lc-font-weight-medium);
 }
 
 // The names beside the dots (4.0): the pointer passes through to the dots.
@@ -132,6 +132,10 @@
   height: 10px;
   border-radius: 50%;
   flex-shrink: 0;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+  }
 }
 
 .lc-scatter-plot__legend-label {

@@ -66,7 +66,7 @@
     color: var(--lc-ink-2);
     border-radius: var(--lc-radius-full);
     font-size: var(--lc-font-size-xs);
-    font-weight: 500;
+    font-weight: var(--lc-font-weight-medium);
     white-space: nowrap;
     user-select: none;
 
@@ -265,7 +265,7 @@
 
   &__unsupported-title {
     font-size: var(--lc-font-size-lg);
-    font-weight: 600;
+    font-weight: var(--lc-font-weight-semibold);
     color: var(--lc-ink-2);
 
   }
@@ -285,11 +285,10 @@
     border: 1px solid var(--lc-mark);
     border-radius: var(--lc-radius-badge);
     background: transparent;
-    // The link ink (6.21:1 light, 10.81 dark) and the fill pair on hover (6.21
-    // in both): primary-500 was 4.37 in light, white on it 1.89 in dark.
+    // On hover the fill with white text; the line in the mark stays around it.
     color: var(--lc-mark);
     font-size: var(--lc-font-size-sm);
-    font-weight: 500;
+    font-weight: var(--lc-font-weight-medium);
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 

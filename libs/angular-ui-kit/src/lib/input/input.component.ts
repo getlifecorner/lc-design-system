@@ -30,6 +30,8 @@ let nextUniqueId = 0;
 /**
  * Input component for single-line text form data entry.
  *
+ * Use for a value stored in a form; a search that filters while typing is `lc-search-input`, a password `lc-password-input`, a number `lc-number-input`.
+ *
  * Features:
  * - Type variants (text, email, tel, url); passwords and numbers: `lc-password-input`, `lc-number-input`
  * - Size presets (xs, sm, md, lg)
@@ -64,6 +66,7 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   // Input Properties
   /**
    * Input label (displayed above input)
+   * @default undefined
    */
   readonly label = input<string>();
 
@@ -83,7 +86,8 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   readonly type = input<InputType>('text');
 
   /**
-   * Size of the input
+   * Height of the field: `xs` 24, `sm` 32, `md` 36 or `lg` 44 px. On a phone or a
+   * touch screen every size is at least 44 px high (`lg` 48 px).
    * @default 'md'
    */
   readonly size = input<'xs' | 'sm' | 'md' | 'lg'>('md');
@@ -123,7 +127,7 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    * for forms where every field is required.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
   /**
    * Error message to display (if validation fails). While it is set, the field
@@ -169,23 +173,27 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
 
   /**
    * Helper text to display below input
+   * @default undefined
    */
   readonly helperText = input<string>();
 
   /**
    * Icon to display before input text (Tabler icon name)
    * @example 'envelope'
+   * @default undefined
    */
-  readonly iconBefore = input<string>();
+  readonly iconStart = input<string>();
 
   /**
    * Icon to display after input text (Tabler icon name)
    * @example 'eye'
+   * @default undefined
    */
-  readonly iconAfter = input<string>();
+  readonly iconEnd = input<string>();
 
   /**
    * Maximum number of characters
+   * @default undefined
    */
   readonly maxLength = input<number>();
 
@@ -205,11 +213,13 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   /**
    * Remaining characters from which the count is announced (the visible count
    * is always shown). Unset = the last 10 % of `maxLength` (at least 1).
+   * @default undefined
    */
   readonly characterCountAnnounceThreshold = input<number>();
 
   /**
    * ARIA label for accessibility
+   * @default undefined
    */
   readonly ariaLabel = input<string>();
 
@@ -218,22 +228,33 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    * password managers fill the field: `name`, `email`, `username`,
    * `username webauthn` (offers passkeys in the field), `current-password`,
    * `new-password`, `one-time-code`, `tel`, `off` … Unset = no attribute.
+   * @default undefined
    */
   readonly autocomplete = input<string>();
 
-  /** Native `name` of the inner `<input>` (form posts, password managers). Unset = no attribute. */
+  /**
+   * Native `name` of the inner `<input>` (form posts, password managers). Unset = no attribute.
+   * @default undefined
+   */
   readonly name = input<string>();
 
   /**
    * Native `autocapitalize` for on-screen keyboards: `off` for addresses,
    * user names and codes, `words` for names. Unset = no attribute.
+   * @default undefined
    */
   readonly autocapitalize = input<InputAutocapitalize>();
 
-  /** Native `spellcheck`: `false` for names, addresses and codes. Unset = no attribute. */
+  /**
+   * Native `spellcheck`: `false` for names, addresses and codes. Unset = no attribute.
+   * @default undefined
+   */
   readonly spellcheck = input<boolean>();
 
-  /** Native `enterkeyhint`: the label of the on-screen keyboard's Enter key. Unset = no attribute. */
+  /**
+   * Native `enterkeyhint`: the label of the on-screen keyboard's Enter key. Unset = no attribute.
+   * @default undefined
+   */
   readonly enterkeyhint = input<InputEnterKeyHint>();
 
   /**
@@ -272,6 +293,7 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    * Current value (two-way bindable: `[value]` / `[(value)]`). Emits
    * `valueChange` whenever the user changes it (once per keystroke) and on
    * `clear()`; a value written by a bound form does not emit (since 4.0).
+   * @default ''
    */
   readonly value = model<string>('');
 

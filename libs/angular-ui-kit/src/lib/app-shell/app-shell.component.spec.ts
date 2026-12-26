@@ -208,11 +208,11 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
     it('caps the content at contentMaxWidth (880 px by default)', () => {
       const { el, fixture } = render();
       const page = q(el, '.lc-app-page');
-      expect(page.style.getPropertyValue('--lc-app-page-content-max')).toBe('880px');
+      expect(page.style.getPropertyValue('--lc-app-page-content-max-width')).toBe('880px');
       fixture.componentInstance.contentMaxWidth.set('none');
       fixture.detectChanges();
-      expect(page.style.getPropertyValue('--lc-app-page-content-max')).toBe('none');
-      expect(pageScss).toMatch(/max-width: var\(--lc-app-page-content-max, 880px\)/);
+      expect(page.style.getPropertyValue('--lc-app-page-content-max-width')).toBe('none');
+      expect(pageScss).toMatch(/max-width: var\(--lc-app-page-content-max-width, 880px\)/);
     });
 
     it('shows the right column from 1280 px at 360 / 400 / 460 px, hidden below', () => {
@@ -229,7 +229,7 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
     });
 
     it('takes the side padding from the density (--lc-page-padding), the hook first', () => {
-      expect(pageScss).toMatch(/--_pad-x: var\(--lc-app-page-padding-x, var\(--lc-page-padding\)\);/);
+      expect(pageScss).toMatch(/--_pad-x: var\(--lc-app-page-padding-inline, var\(--lc-page-padding\)\);/);
     });
   });
 

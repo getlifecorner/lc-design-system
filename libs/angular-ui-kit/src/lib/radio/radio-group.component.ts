@@ -14,9 +14,11 @@ export type RadioGroupOrientation = 'vertical' | 'horizontal';
  * invalid state, and holds the selected value (`[(value)]`, `[formField]`,
  * `[formControl]` or `[(ngModel)]` on the group; since 4.0 as a `FormValueControl`).
  *
+ * Use for a form question with a legend, help text and an error. A row of segments that switches a view is `lc-toggle-group`, an inline decision `lc-choice-prompt`.
+ *
  * @example
  * ```html
- * <lc-radio-group legend="Sprache" [legendHidden]="true" [(value)]="locale">
+ * <lc-radio-group legend="Sprache"[legendHidden]="true" [(value)]="locale">
  *   <lc-radio value="device" label="Wie dieses Gerät" size="lg" />
  *   <lc-radio value="en" label="English" size="lg" lang="en" />
  *   <lc-radio value="de" label="Deutsch" size="lg" lang="de" />
@@ -32,13 +34,22 @@ export type RadioGroupOrientation = 'vertical' | 'horizontal';
   providers: [{ provide: RADIO_GROUP, useExisting: forwardRef(() => RadioGroupComponent) }],
 })
 export class RadioGroupComponent implements RadioGroupContext, FormValueControl<string> {
-  /** The group's question, rendered as the `<legend>` (its accessible name). */
+  /**
+   * The group's question, rendered as the `<legend>` (its accessible name).
+   * @default ''
+   */
   readonly legend = input<string>('');
 
-  /** Hide the legend visually; screen readers still read it. */
+  /**
+   * Hide the legend visually; screen readers still read it.
+   * @default false
+   */
   readonly legendHidden = input<boolean>(false);
 
-  /** The `name` of every radio in the group. Unset = a generated one. */
+  /**
+   * The `name` of every radio in the group. Unset = a generated one.
+   * @default ''
+   */
   readonly name = input<string>('');
 
   /**
@@ -55,11 +66,17 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
    */
   readonly error = input<string>();
 
-  /** Every radio is `required`. */
+  /**
+   * Every radio is `required`.
+   * @default false
+   */
   readonly required = input<boolean>(false);
 
-  /** Show `*` after the legend of a required group. */
-  readonly requiredIndicator = input<boolean>(true);
+  /**
+   * Show `*` after the legend of a required group.
+   * @default true
+   */
+  readonly showRequiredIndicator = input<boolean>(true);
 
   /**
    * Visually hidden text after the `*` of a required group, part of the legend
@@ -69,10 +86,16 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
    */
   readonly requiredAriaLabel = input('required');
 
-  /** Disables every radio. */
+  /**
+   * Disables every radio.
+   * @default false
+   */
   readonly disabled = input<boolean>(false);
 
-  /** `vertical` (default) or `horizontal` (wraps). */
+  /**
+   * `vertical` (default) or `horizontal` (wraps).
+   * @default 'vertical'
+   */
   readonly orientation = input<RadioGroupOrientation>('vertical');
 
   /**

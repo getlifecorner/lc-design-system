@@ -298,7 +298,7 @@ describe('PasswordInputComponent', () => {
 
 // ---------------------------------------------------------------------------
 // 3.3: input purpose (no keyboard help on a shown password), NIST rules: helper
-// text, minLength, length-only meter, 44 px toggle, field border, requiredIndicator.
+// text, minLength, length-only meter, 44 px toggle, field border, showRequiredIndicator.
 // ---------------------------------------------------------------------------
 describe('PasswordInputComponent 3.3 (input purpose and state)', () => {
   let fixture: ComponentFixture<PasswordInputComponent>;
@@ -420,7 +420,7 @@ describe('PasswordInputComponent 3.3 (input purpose and state)', () => {
     });
   });
 
-  describe('field border and requiredIndicator', () => {
+  describe('field border and showRequiredIndicator', () => {
     it('draws the field boundary with --lc-field-line', () => {
       const scss = readFileSync(resolve(__dirname, 'password-input.component.scss'), 'utf-8');
       const inputRule = scss.match(/\.lc-input \{([^}]*)/)?.[1] ?? '';
@@ -429,7 +429,7 @@ describe('PasswordInputComponent 3.3 (input purpose and state)', () => {
 
     it('keeps required semantics without the asterisk', () => {
       fixture.componentRef.setInput('required', true);
-      fixture.componentRef.setInput('requiredIndicator', false);
+      fixture.componentRef.setInput('showRequiredIndicator', false);
       fixture.detectChanges();
       expect(el().querySelector('.lc-required')).toBeNull();
       expect(field().required).toBe(true);

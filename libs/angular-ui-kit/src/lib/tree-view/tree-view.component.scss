@@ -2,7 +2,7 @@
 @use '../../styles/parts';
 @use '../../styles/tones';
 
-// A navigation tree on a card: 36 px rows with the chevron column fixed, guide lines
+// A navigation tree on a card: 42 px rows with the chevron column fixed, guide lines
 // between the ancestors, counts in tabular figures, and a calm selected row.
 :host {
   display: block;
@@ -60,7 +60,7 @@ $tile-size: 24px;
     align-items: center;
     box-sizing: border-box;
     min-width: 0;
-    height: var(--lc-tree-view-row-height, 36px);
+    height: var(--lc-tree-view-row-height, var(--lc-row-height));
     padding-inline-end: 12px;
     cursor: pointer;
     user-select: none;
@@ -154,11 +154,17 @@ $tile-size: 24px;
     cursor: pointer;
     transition: transform var(--lc-duration, 150ms) var(--lc-ease, ease);
 
+    // A step above the hovered row it stands in.
     &:hover {
-      background: var(--lc-sunken);
+      background: var(--lc-selected);
     }
 
-    &--expanded {
+    &:dir(rtl) {
+      transform: scaleX(-1);
+    }
+
+    &--expanded,
+    &--expanded:dir(rtl) {
       transform: rotate(90deg);
     }
   }
@@ -229,6 +235,10 @@ $tile-size: 24px;
     height: 8px;
     border-radius: 50%;
     background: var(--lc-tree-view-node-color, var(--lc-ink-3));
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+    }
   }
 
   &__status {
@@ -279,7 +289,8 @@ $tile-size: 24px;
 }
 
 // Since 3.64: below 1024 px a row is 44 px high unless `--lc-tree-view-row-height`
-// says otherwise (36 from 1024 px), and the toolbar buttons are 44 px targets.
+// says otherwise (from 1024 px the row height of the density), and the toolbar buttons
+// are 44 px targets.
 // The 20 px chevron stays: a tap on its row toggles the folder too.
 @media (max-width: 1023.98px) {
   .lc-tree-view__toolbar {
@@ -287,11 +298,11 @@ $tile-size: 24px;
   }
 
   .lc-tree-view__tool-btn {
-    min-block-size: 44px;
+    min-block-size: var(--lc-touch);
   }
 
   .lc-tree-view__item {
-    height: var(--lc-tree-view-row-height, 44px);
+    height: var(--lc-tree-view-row-height, var(--lc-touch));
   }
 }
 

@@ -3,7 +3,7 @@
   @if (label()) {
     <!-- No whitespace before the *: the gap is its margin, and it never wraps onto a line alone -->
     <label [id]="inputId + '-label'" [attr.for]="wrapsReadonlyValue() ? null : inputId" class="input-label">
-      {{ label() }}@if (required() && requiredIndicator()) {<span class="required-indicator" aria-hidden="true">*</span>}
+      {{ label() }}@if (required() && showRequiredIndicator()) {<span class="required-indicator" aria-hidden="true">*</span>}
     </label>
   }
 
@@ -20,9 +20,9 @@
     [class.input-readonly-wrap]="wrapsReadonlyValue()"
   >
     <!-- Icon Before -->
-    @if (iconBefore()) {
+    @if (iconStart()) {
       <span class="input-icon input-icon-before" aria-hidden="true">
-        <lc-icon [name]="iconBefore()!" size="sm" [decorative]="true" />
+        <lc-icon [name]="iconStart()!" size="sm" [decorative]="true" />
       </span>
     }
 
@@ -72,9 +72,9 @@
     />
 
     <!-- Icon After -->
-    @if (iconAfter()) {
+    @if (iconEnd()) {
       <span class="input-icon input-icon-after" aria-hidden="true">
-        <lc-icon [name]="iconAfter()!" size="sm" [decorative]="true" />
+        <lc-icon [name]="iconEnd()!" size="sm" [decorative]="true" />
       </span>
     }
   </div>

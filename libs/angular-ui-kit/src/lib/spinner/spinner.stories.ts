@@ -24,10 +24,10 @@ Use it for a wait without a known shape or length: an async action or a request 
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
       description:
-        'Spinner size. `xs` (since 3.42): 16 px, inline (`inline-flex`, `vertical-align: middle`), no padding, the message beside it; for a 44 px row, a tab or a button-sized slot',
+        'Spinner size: `sm` 20 px, `md` 32 px, `lg` 40 px. `xs` (since 3.42): 16 px, inline (`inline-flex`, `vertical-align: middle`), no padding, the message beside it; for a 44 px row, a tab or a button-sized slot',
       table: { defaultValue: { summary: 'md' } },
     },
-    message: { control: 'text', description: 'Loading message displayed below the spinner' },
+    message: { control: 'text', description: 'Loading message displayed below the spinner', table: { defaultValue: { summary: 'undefined' } } },
   },
 };
 
@@ -44,7 +44,7 @@ export const WithMessage: Story = {
 
 export const Sizes: Story = {
   parameters: {
-    docs: { description: { story: 'Use `sm` inline with text, `md` for sections, and `lg` for full-page loading.' } },
+    docs: { description: { story: 'Use `xs` inline with text, `sm` in a card, `md` for sections, and `lg` for full-page loading.' } },
   },
   render: () => ({
     template: `

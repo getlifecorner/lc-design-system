@@ -57,7 +57,7 @@ export class RadioGroupRegistry {
  *
  * Features:
  * - Single selection within a named radio group
- * - Multiple size variants (sm, md, lg)
+ * - Four sizes (xs, sm, md, lg)
  * - Validation error display with error text, or the invalid state without one (since 4.0)
  * - Help text support
  * - Full accessibility with ARIA attributes
@@ -131,7 +131,7 @@ export class RadioComponent {
   readonly helperText = input<string>();
 
   /**
-   * Size of the circle and label. `lg` rows are 44 px high (touch target).
+   * Size of the circle and label: `xs` 16 px, `sm` 18 px, `md` 20 px or `lg` 24 px. `lg` rows are 44 px high. Below 1024 px every row is at least 44 px high.
    * @default 'md'
    */
   readonly size = input<RadioSize>('md');
@@ -170,6 +170,7 @@ export class RadioComponent {
    * Checked state (two-way bindable). Emits `checkedChange` whenever it
    * changes: on user selection, when a sibling of the same group is selected,
    * and when the group's value changes.
+   * @default false
    */
   readonly checked = model<boolean>(false);
 

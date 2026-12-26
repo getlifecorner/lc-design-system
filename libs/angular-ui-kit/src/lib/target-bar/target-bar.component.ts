@@ -18,6 +18,8 @@ const given = (value: number | null | undefined): number | undefined =>
  * Target bar (bullet chart): a value, a forecast and a target on one scale,
  * for example budget, actuals and forecast of a cost centre. Since 3.65.
  *
+ * Use for a value, a forecast and a target on one scale; completion from zero to 100 percent is `lc-progress-bar`.
+ *
  * Features:
  * - A solid part up to `value` and a lighter, striped part up to `forecast`
  * - A tick at `target`; past it a line under the track, so "over target" is
@@ -63,7 +65,7 @@ export class TargetBarComponent {
   forecast = input<number | undefined>(undefined);
 
   /**
-   * Position of the tick.
+   * The target: the value of the tick on the scale, for example the budget. No tick without it.
    * @default undefined
    */
   target = input<number | undefined>(undefined);

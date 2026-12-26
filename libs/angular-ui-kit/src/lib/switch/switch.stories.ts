@@ -27,7 +27,7 @@ const meta: Meta<SwitchComponent> = {
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Controls the dimensions of the switch track and thumb',
+      description: 'Size of the track: `sm` 40 × 20 px, `md` 40 × 24 px or `lg` 56 × 28 px (the thumb is 16, 20 or 24 px)',
       table: { defaultValue: { summary: "'md'" } },
     },
     labelPosition: {
@@ -50,7 +50,7 @@ const meta: Meta<SwitchComponent> = {
     helperText: {
       control: 'text',
       description:
-        'Description below the label, linked to the switch by `aria-describedby` (read after name and state). Wraps; 14 px secondary text; a tap on it toggles too. Empty renders no element.',
+        'Description below the label, linked to the switch by `aria-describedby` (read after name and state). Wraps; 13 px secondary text (14 px roomy); a tap on it toggles too. Empty renders no element.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     ariaDescribedBy: {
@@ -66,6 +66,8 @@ const meta: Meta<SwitchComponent> = {
         component: `
 Switch component for boolean toggle functionality.
 
+Use for a setting that takes effect at once. A choice applied on submit (consent, terms) is \`lc-checkbox\`.
+
 **Key Features:**
 - Tones (primary, neutral, success, warning, danger, info)
 - Size options (sm, md, lg)
@@ -73,8 +75,8 @@ Switch component for boolean toggle functionality.
 - Configurable label side (start/end, mirrored in RTL)
 - Rows of a settings list: text at the start, switch at the end (\`fullWidth\`, since 4.0)
 - Help text below the label (\`helperText\`), linked by \`aria-describedby\`
-- Rows with a label or help text are at least 44 px high. The CSS hook
-  \`--lc-switch-min-height\` (default \`var(--lc-touch)\`, 44 px) is read
+- Rows with a label or help text are at least 42 px high with a mouse and 44 px on a touch screen. The CSS hook
+  \`--lc-switch-min-height\` (default \`var(--lc-row-height)\`, or \`var(--lc-touch)\` on a touch screen) is read
   where it is used, so an ancestor can set it; \`0\` restores the 3.15 rows (21/24/28 px).
 - Keyboard toggle support
 - Disabled and required states
@@ -197,8 +199,8 @@ const sizeRow = (size: string, position: string, label: string, help: string) =>
   <lc-switch size="${size}" labelPosition="${position}" label="${label}"${help ? ` helperText="${help}"` : ''} />`;
 
 /**
- * Since 3.16: every row with a label is at least 44 px high, with or without
- * help text, in `sm`, `md` and `lg` and both label positions. The track sits on
+ * Since 3.16: every row with a label is at least 42 px high with a pointer (44 px on
+ * touch), with or without help text, in `sm`, `md` and `lg` and both label positions. The track sits on
  * the label's first line.
  */
 export const HelpTextSizesAndPositions: Story = {
@@ -269,7 +271,7 @@ export const LabelSide: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: `labelPosition=\"end\"` (the default) draws the label after the track, at its inline end; `\"start\"` before it. The DOM order is the side (end: button, then label; start: label, then button), so a screen reader reads them in the order shown. Before 3.60, `right` drew the label on the left (`row-reverse`); to keep that look set `labelPosition=\"start\"`. The label still toggles, rows with a label stay at least 44 px high, and help text follows its label. In `dir=\"rtl\"` (lower block) everything mirrors and the checked thumb sits at the track's inline end (since 3.59: 22 px outside the track). In forced colours the track has a `CanvasText` border and a `CanvasText` thumb, checked `Highlight` / `HighlightText` (since 3.59: invisible).",
+          "Since 3.60: `labelPosition=\"end\"` (the default) draws the label after the track, at its inline end; `\"start\"` before it. The DOM order is the side (end: button, then label; start: label, then button), so a screen reader reads them in the order shown. Before 3.60, `right` drew the label on the left (`row-reverse`); to keep that look set `labelPosition=\"start\"`. The label still toggles, rows with a label keep their minimum height (42 px with a mouse, 44 px on touch), and help text follows its label. In `dir=\"rtl\"` (lower block) everything mirrors and the checked thumb sits at the track's inline end (since 3.59: 22 px outside the track). In forced colours the track has a `CanvasText` border and a `CanvasText` thumb, checked `Highlight` / `HighlightText` (since 3.59: invisible).",
       },
     },
   },

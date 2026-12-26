@@ -368,7 +368,7 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
     });
 
     it('disabled content is dimmed, not the control; GrayText in forced colours', () => {
-      expect(rule('.lc-sidenav__nav-item--disabled > *')).toBe('opacity: 0.5;');
+      expect(rule('.lc-sidenav__nav-item--disabled > *')).toBe('opacity: var(--lc-disabled-opacity);');
       expect(css).toMatch(/@media \(forced-colors: active\) \{[^@]*\.lc-sidenav__nav-item--disabled > \* \{\s*color: GrayText;\s*opacity: 1;/);
     });
   });

@@ -50,7 +50,7 @@ describe('lc-badge icon and gap (3.44)', () => {
   it('reads --lc-badge-gap (never declared): 0 by default, 0.4em with an icon, where the dot margin gives way', () => {
     expect(rules('.lc-badge')).toContain('gap: var(--lc-badge-gap, 0);');
     expect(rules('.lc-badge--has-icon')).toBe('gap: var(--lc-badge-gap, 0.4em);');
-    expect(rules('.lc-badge--has-icon .lc-badge__dot')).toBe('margin-right: 0;');
+    expect(rules('.lc-badge--has-icon .lc-badge__dot')).toBe('margin-inline-end: 0;');
     expect(css).not.toMatch(/--lc-badge-gap:/);
   });
 

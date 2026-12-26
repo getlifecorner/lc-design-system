@@ -99,7 +99,7 @@ describe('AvatarComponent — person fallback', () => {
   });
 
   it('keeps the status dot and the ring', () => {
-    set({ fallback: 'person', status: 'online', ring: true });
+    set({ fallback: 'person', status: 'online', showRing: true });
     expect(root().classList).toContain('lc-avatar--with-status');
     expect(root().classList).toContain('lc-avatar--ring');
     expect(host.querySelector('.lc-avatar__status--online')).toBeTruthy();
@@ -114,7 +114,7 @@ describe('AvatarComponent — person fallback', () => {
     });
 
     it('outlines the disc in forced colours without changing its size', () => {
-      expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-avatar--person \{\s*box-sizing: border-box;\s*border: 1px solid CanvasText;/);
+      expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-avatar:not\(:has\(> \.lc-avatar__image\)\) \{\s*box-sizing: border-box;\s*border: 1px solid CanvasText;/);
     });
   });
 });

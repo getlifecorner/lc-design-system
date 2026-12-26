@@ -174,6 +174,8 @@ const meta: Meta<CommandPaletteComponent> = {
         component: `
 A command palette (since 3.45): a search field over grouped results in a top-anchored dialog. It shows what the app passes and fetches nothing: filter local groups on \`queryChange\`, start a server search on the debounced \`searchChange\`, and pass a group with \`loading\`, \`error\` or \`emptyMessage\` meanwhile.
 
+Use for a search over many commands and results in a dialog; a fixed short list from a trigger is \`lc-menu\`.
+
 - Below 640 px a sheet from the top edge with a Cancel button; from 640 px a centred panel (\`--lc-command-palette-width\`, default \`40rem\`; \`--lc-command-palette-max-height\`, default \`32rem\`).
 - Keys: ArrowUp/Down over every group (disabled options skipped, wrapping), Home/End, PageUp/Down, Enter selects, Escape clears the query first and then closes. The listbox scrolls: the cursor stays on its option (and in place) while results arrive; a group's first option brings its heading into view; the pointer only highlights.
 - An APG combobox with a grouped listbox (\`role="group"\` named by the heading); each option is named by all its visible text (label, description, hint or reason, shortcut); one polite status says „Searching…“ or the number of results.

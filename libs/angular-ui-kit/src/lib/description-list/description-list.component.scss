@@ -73,7 +73,7 @@ $_share: 1000000;
     flex: 0 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
-    text-align: right;
+    text-align: end;
     color: var(--lc-ink);
     font-weight: var(--lc-font-weight-medium);
     font-variant-numeric: tabular-nums;
@@ -103,7 +103,7 @@ $_share: 1000000;
 
   // Muted qualifier appended after the value (same line, wraps if needed).
   &__value-suffix {
-    margin-left: 0.375rem;
+    margin-inline-start: 0.375rem;
     color: var(--lc-ink-3);
     font-weight: var(--lc-font-weight-normal);
   }
@@ -188,7 +188,7 @@ $_share: 1000000;
   }
 
   &--stacked &__value {
-    text-align: left;
+    text-align: start;
   }
 
   // ── size ───────────────────────────────────────────────────────────────────
@@ -207,8 +207,8 @@ $_share: 1000000;
 
 // ── clickable row target ────────────────────────────────────────────
 // A clickable row in the rows layout is at least 44 px tall: the padding grows
-// until one line plus both paddings reach --lc-touch (md 38 → 45,
-// sm 27 → 45). Non-clickable rows and the stacked layout (62 / 48) keep their
+// until one line plus both paddings reach --lc-touch (md 38 → 44,
+// sm 27 → 44). Non-clickable rows and the stacked layout (62 / 48) keep their
 // padding. 0,3,0 and 0,4,0 beat `.lc-dl--sm .lc-dl__row`. Without `lh`
 // support the declaration drops and the row keeps its old padding.
 .lc-dl--rows .lc-dl__row.lc-dl__row--clickable {
@@ -235,12 +235,12 @@ $_share: 1000000;
 }
 
 // ── badge value (3.36) ──────────────────────────
-// The badge's block margins take its box (24 px, sm list 20 px) down to the
-// value's line, so a badge row is 38.5 px (md), not 41. Another value stands
+// The badge's block margins take its box (22 px, sm list 20 px) down to the
+// value's line, so a badge doesn't make its row taller. Another value stands
 // 6 px before it.
 lc-badge.lc-dl__badge {
   display: inline-flex;
-  margin-block: calc((1lh - 1.5rem) / 2);
+  margin-block: calc((1lh - 1.375rem) / 2);
 }
 
 .lc-dl--sm lc-badge.lc-dl__badge {
@@ -269,8 +269,7 @@ lc-badge.lc-dl__badge {
 
 // ── total item (3.36) ─────────────────────────
 // A ledger sum: a rule above and a double rule below in --lc-field-line,
-// the only border token with 3:1 on every surface (4.39 light, 5.56 dark;
-// --lc-field-line 1.45 / 1.85). In the rows layout with a row separator
+// the border token with 3:1 on every surface. In the rows layout with a row separator
 // the rule above sits on the previous row's line (−1 px), and the double rule
 // also ends a last row. The value is `strong` (emphasis ignored), the term
 // semibold in the primary ink.
@@ -370,7 +369,7 @@ lc-badge.lc-dl__badge {
 
 // ── term lines ───────────────────────────────────────────────────────────────
 // Muted lines under the term, inside the dt: 12/16 at 400 in the tertiary ink
-// (5.84:1 light / 7.31:1 dark on the page; also in `sm`, where the term is
+// (at least 4.5:1 in both themes on the page; also in `sm`, where the term is
 // 12 px: weight and colour mark it). Blocks, so the row's first baseline stays
 // the term's and the value keeps the first line; they wrap in the term share.
 // Before the icon rules, which carry no colour.

@@ -17,7 +17,7 @@ import {
     <lc-description-list
       [items]="items()"
       [layout]="layout()"
-      [leaders]="leaders()"
+      [showLeaders]="leaders()"
       [separator]="separator()"
       [clickable]="clickable()"
       (itemClick)="onItemClick($event)"

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { compile } from 'sass';
 import { ComboboxComponent } from './combobox.component';
 
-/** `required` and `requiredIndicator` (3.53). */
+/** `required` and `showRequiredIndicator` (3.53). */
 describe('ComboboxComponent required (3.53, AC-11)', () => {
   let fixture: ComponentFixture<ComboboxComponent>;
 
@@ -25,7 +25,7 @@ describe('ComboboxComponent required (3.53, AC-11)', () => {
 
   it('defaults to not required, with the indicator on', () => {
     expect(fixture.componentInstance.required()).toBe(false);
-    expect(fixture.componentInstance.requiredIndicator()).toBe(true);
+    expect(fixture.componentInstance.showRequiredIndicator()).toBe(true);
   });
 
   it('keeps the default label byte-equal and sets no aria-required (DOM as 3.52)', () => {
@@ -47,10 +47,10 @@ describe('ComboboxComponent required (3.53, AC-11)', () => {
     expect(input().hasAttribute('required')).toBe(false);
   });
 
-  it('requiredIndicator false: aria-required only', () => {
+  it('showRequiredIndicator false: aria-required only', () => {
     setInput('label', 'Kostenstelle');
     setInput('required', true);
-    setInput('requiredIndicator', false);
+    setInput('showRequiredIndicator', false);
     expect(mark()).toBeNull();
     expect(label()?.textContent).toBe('Kostenstelle');
     expect(input().getAttribute('aria-required')).toBe('true');

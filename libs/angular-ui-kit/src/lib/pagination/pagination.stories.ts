@@ -15,15 +15,16 @@ const meta: Meta<PaginationComponent> = {
   },
   argTypes: {
     pageChange: { action: 'pageChange', description: 'Emitted with the new page number when navigation occurs' },
-    currentPage: { description: 'The currently active page (1-based)' },
-    totalItems: { description: 'Total number of items across all pages' },
-    pageSize: { description: 'Number of items displayed per page' },
+    currentPage: { description: 'The currently active page (1-based)', table: { defaultValue: { summary: '1' } } },
+    totalItems: { description: 'Total number of items across all pages', table: { defaultValue: { summary: '0' } } },
+    pageSize: { description: 'Number of items displayed per page', table: { defaultValue: { summary: '10' } } },
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Controls button dimensions and spacing',
+      description: 'Size of the page buttons, as high as a button of that size: `sm` 32 px, `md` 36 px, `lg` 44 px. Below 1024 px and on a touch screen at least 44 px',
+      table: { defaultValue: { summary: 'md' } },
     },
-    showInfo: { description: 'Show "Showing X-Y of Z items" text' },
+    showInfo: { description: 'Show "Showing X-Y of Z items" text', table: { defaultValue: { summary: 'false' } } },
     previousLabel: { description: 'Visible text of the previous button', table: { defaultValue: { summary: 'Previous' } } },
     nextLabel: { description: 'Visible text of the next button', table: { defaultValue: { summary: 'Next' } } },
     previousPageAriaLabel: { description: 'Accessible name of the previous button; `previousLabel` is appended unless contained', table: { defaultValue: { summary: 'Previous page' } } },
@@ -44,6 +45,8 @@ const meta: Meta<PaginationComponent> = {
       description: {
         component: `
 Pagination component for navigating through pages of content.
+
+Use for paging with page numbers and a total; a table that loads the next rows on scroll uses \`lc-table\` with \`loadOnScroll\`.
 
 **Key Features:**
 - Configurable page size

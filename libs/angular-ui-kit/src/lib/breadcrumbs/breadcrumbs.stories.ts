@@ -10,11 +10,12 @@ const meta: Meta<BreadcrumbsComponent> = {
   title: 'Navigation/Breadcrumbs',
   component: BreadcrumbsComponent,
   argTypes: {
-    items: { description: 'Array of breadcrumb items with label and optional url' },
+    items: { description: 'Array of breadcrumb items with label and optional url', table: { defaultValue: { summary: '[]' } } },
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
       description: 'Controls font size and spacing',
+      table: { defaultValue: { summary: 'md' } },
     },
     separator: { description: 'Character(s) used between items. Since 4.0 a small chevron (`›`) by default.', table: { defaultValue: { summary: '›' } } },
   },
@@ -24,6 +25,8 @@ const meta: Meta<BreadcrumbsComponent> = {
       description: {
         component: `
 Breadcrumbs component for hierarchical navigation.
+
+Use for the place in a hierarchy; paging through a long list is \`lc-pagination\`.
 
 **Key Features:**
 - Configurable separator character

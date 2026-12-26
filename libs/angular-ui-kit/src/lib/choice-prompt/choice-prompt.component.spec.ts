@@ -23,7 +23,7 @@ import {
       [size]="size"
       ariaLabel="Wie soll es weitergehen?"
       (decided)="decisions.push($event)"
-      (secondaryAction)="secondaryIds.push($event)"
+      (secondaryActionClick)="secondaryIds.push($event)"
     />
   `,
 })

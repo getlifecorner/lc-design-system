@@ -23,6 +23,8 @@ const meta: Meta<FunnelChartComponent> = {
         component: `
 How many things reach each step of a process: one row per step, the name above a thick bar on a track, the number and the share of the first step at the end. Since 4.0.
 
+Use for steps of one process where each is part of the step before and the rate between steps matters; unrelated names are \`lc-bar-list\`.
+
 **Key Features:**
 - The bars share one scale, from 0 to the largest step
 - Between two rows the rate to the next step, small (\`rateLabel\` sets the words)

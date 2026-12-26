@@ -167,7 +167,7 @@ describe('lc-command-palette 3.48 (request 068)', () => {
   });
 
   describe('AC-2: badge', () => {
-    it('draws an lc-badge xs after the hint, before the shortcut, in the option’s name', () => {
+    it('draws an lc-badge sm after the hint, before the shortcut, in the option’s name', () => {
       const tickets = option('Offene Tickets');
       const badge = tickets.querySelector('.lc-command-palette__badge') as HTMLElement;
       expect(badge.localName).toBe('lc-badge');
@@ -182,7 +182,7 @@ describe('lc-command-palette 3.48 (request 068)', () => {
     it('never shrinks; a disabled row’s badge takes the disabled ink', () => {
       const css = compile(resolve(__dirname, 'command-palette.component.scss')).css.replace(/\s+/g, ' ');
       expect(css).toContain('.lc-command-palette__badge { display: inline-flex; flex-shrink: 0; white-space: nowrap; }');
-      expect(css).toContain('.lc-command-palette__option--disabled .lc-command-palette__badge .lc-badge { --_lc-badge-fg: var(--lc-ink-off); }');
+      expect(css).toContain('.lc-command-palette__option--disabled .lc-command-palette__badge .lc-badge { --_tone: var(--lc-ink-off); }');
     });
 
     it('axe: no violations; label-in-name passes on every option with a badge', async () => {

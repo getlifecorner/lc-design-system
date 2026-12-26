@@ -16,27 +16,28 @@ const meta: Meta<PasswordInputComponent> = {
     strengthChange: { action: 'strengthChange', description: 'Emitted when the password strength level changes' },
     label: { control: 'text', description: "Label above the input; `''` shows none (since 4.0), name the field with `ariaLabel` then", table: { defaultValue: { summary: 'Password' } } },
     ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
-    placeholder: { description: 'Placeholder text' },
-    showStrengthMeter: { description: 'Shows a colored bar indicating password strength' },
-    showRequirements: { description: 'Shows a checklist of password requirements' },
-    disabled: { description: 'Prevents interaction' },
-    required: { description: 'Marks the field as required' },
-    error: { description: 'Custom error message to display' },
+    placeholder: { description: 'Placeholder text', table: { defaultValue: { summary: 'Enter password' } } },
+    showStrengthMeter: { description: 'Shows a colored bar indicating password strength', table: { defaultValue: { summary: 'false' } } },
+    showRequirements: { description: 'Shows a checklist of password requirements', table: { defaultValue: { summary: 'false' } } },
+    disabled: { description: 'Prevents interaction', table: { defaultValue: { summary: 'false' } } },
+    required: { description: 'Marks the field as required', table: { defaultValue: { summary: 'false' } } },
+    error: { description: 'Custom error message to display', table: { defaultValue: { summary: 'undefined' } } },
     invalid: {
       control: 'boolean',
       description:
         'Since 3.42: marks the field invalid without a message (error border, `aria-invalid="true"`, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
       table: { defaultValue: { summary: 'false' } },
     },
-    requiredIndicator: {
+    showRequiredIndicator: {
       control: 'boolean',
       description: 'Shows the `*` of a required field; `false` keeps `required` / `aria-required` without it',
       table: { defaultValue: { summary: 'true' } },
     },
-    helperText: { control: 'text', description: 'Help below the field (e.g. the password rule), linked by aria-describedby; the error replaces it' },
+    helperText: { control: 'text', description: 'Help below the field (e.g. the password rule), linked by aria-describedby; the error replaces it', table: { defaultValue: { summary: 'undefined' } } },
     minLength: {
       control: 'number',
       description: 'Native `minlength` and the length rule of checklist and meter. Unset = no attribute, rule of 8',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     strengthMode: {
       control: 'select',
@@ -48,8 +49,9 @@ const meta: Meta<PasswordInputComponent> = {
     autocomplete: {
       control: 'text',
       description: 'Native `autocomplete`: `current-password` (sign-in) or `new-password` (registration, change). Unset = no attribute',
+      table: { defaultValue: { summary: 'undefined' } },
     },
-    name: { control: 'text', description: 'Native `name` of the inner input. Unset = no attribute' },
+    name: { control: 'text', description: 'Native `name` of the inner input. Unset = no attribute', table: { defaultValue: { summary: 'undefined' } } },
     autocapitalize: {
       control: 'select',
       options: ['off', 'none', 'on', 'sentences', 'words', 'characters'],
@@ -65,6 +67,7 @@ const meta: Meta<PasswordInputComponent> = {
       control: 'select',
       options: [undefined, 'enter', 'done', 'go', 'next', 'previous', 'search', 'send'],
       description: 'Native `enterkeyhint` (label of the on-screen Enter key). Unset = no attribute',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     showPasswordAriaLabel: { control: 'text', description: 'Accessible name of the toggle while hidden', table: { defaultValue: { summary: 'Show password' } } },
     hidePasswordAriaLabel: { control: 'text', description: 'Accessible name of the toggle while shown', table: { defaultValue: { summary: 'Hide password' } } },
@@ -76,12 +79,14 @@ const meta: Meta<PasswordInputComponent> = {
         component: `
 Password Input Component with Show/Hide Toggle and Strength Meter
 
+Use for every password field (show and hide, strength meter); \`lc-input\` has no password type.
+
 **Key Features:**
 - Show/Hide password toggle (eye icon)
 - Real-time password strength indicator (Weak/Fair/Good/Strong)
 - Visual strength meter bar with color coding
 - Validation feedback (length, uppercase, lowercase, digit, symbol)
-- Accessible ARIA attributes; a 44 px visibility toggle
+- Accessible ARIA attributes; a visibility toggle as high as the field (44 px on touch)
 - NIST-style rules: \`helperText\` for the rule, \`minLength\`, a length-only meter
   (\`strengthMode="length"\`) or no meter at all
 - Password managers: \`autocomplete\` (\`current-password\` / \`new-password\`) and \`name\`;

@@ -68,7 +68,7 @@ describe('AppPageComponent — reserveAside and contentWidth (3.28, AS-35, AS-36
     it('renders the 3.27.2 DOM without the new inputs: classes, style, one anchor', () => {
       const { page } = render();
       expect(markup(page)).toBe(
-        '<div class="lc-app-page" style="--lc-app-page-content-max: 880px;">' +
+        '<div class="lc-app-page" style="--lc-app-page-content-max-width: 880px;">' +
           '<main tabindex="-1" class="lc-app-page__main" id="main"><div class="lc-app-page__content"><h1>Konten</h1><div page-wide="" class="t-wide">Tabelle</div></div></main>' +
           '<!--container--></div>',
       );
@@ -81,7 +81,7 @@ describe('AppPageComponent — reserveAside and contentWidth (3.28, AS-35, AS-36
       expect(el.querySelectorAll('aside')).toHaveLength(1);
       expect(el.querySelector('aside')?.getAttribute('aria-labelledby')).toBe('members');
       expect(reservedDiv(el)).toBeNull();
-      expect(page.getAttribute('style')).toBe('--lc-app-page-content-max: 880px;');
+      expect(page.getAttribute('style')).toBe('--lc-app-page-content-max-width: 880px;');
     });
   });
 
@@ -124,7 +124,7 @@ describe('AppPageComponent — reserveAside and contentWidth (3.28, AS-35, AS-36
       expect(css).not.toMatch(/__aside--reserved/);
       expect(css).toMatch(/(^|\n)\.lc-app-page__aside \{\s*display: none;/);
       expect(css).toMatch(/@media \(min-width: 1280px\) \{[^@]*\.lc-app-page--aside \{\s*grid-template-columns: minmax\(0, 1fr\) var\(--_aside-width\);/);
-      expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-app-page__aside \{\s*background: none;\s*border-image: none;\s*border-left-color: CanvasText;/);
+      expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-app-page__aside \{\s*background: none;\s*border-image: none;\s*border-inline-start-color: CanvasText;/);
       // 4.0: the header is part of the frame, so the shell paints nothing for the column.
       const shell = readFileSync(resolve(__dirname, 'app-shell.component.scss'), 'utf-8');
       expect(shell).not.toMatch(/:has\(\.lc-app-page__aside\)/);
@@ -170,13 +170,13 @@ describe('AppPageComponent — reserveAside and contentWidth (3.28, AS-35, AS-36
         h.max.set(max);
       });
       expect(page.style.getPropertyValue('--_lc-app-page-wide-max')).toBe(wideMax);
-      expect(page.style.getPropertyValue('--lc-app-page-content-max')).toBe(max);
+      expect(page.style.getPropertyValue('--lc-app-page-content-max-width')).toBe(max);
     });
 
     it('AC-16: "default" never sets the wide cap', () => {
       const { page } = render((h) => h.max.set('1000px'));
       expect(page.style.getPropertyValue('--_lc-app-page-wide-max')).toBe('');
-      expect(page.getAttribute('style')).toBe('--lc-app-page-content-max: 1000px;');
+      expect(page.getAttribute('style')).toBe('--lc-app-page-content-max-width: 1000px;');
     });
 
     it('AC-13, AC-14, AC-16: only [page-wide] children of a wide page widen, from 1280 px, up to 928 px', () => {
@@ -188,7 +188,7 @@ describe('AppPageComponent — reserveAside and contentWidth (3.28, AS-35, AS-36
       // The only [page-wide] rule, so below 1280 px wide renders like default.
       expect(css.match(/\[page-wide\]/g)).toHaveLength(1);
       // The content cap is unchanged.
-      expect(css).toMatch(/max-width: var\(--lc-app-page-content-max, 880px\);/);
+      expect(css).toMatch(/max-width: var\(--lc-app-page-content-max-width, 880px\);/);
     });
   });
 });

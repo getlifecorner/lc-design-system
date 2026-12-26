@@ -87,6 +87,8 @@ const meta: Meta<NotificationCenterComponent> = {
         component: `
 A list of notifications: as a card of its own, or inside a drawer or a popover.
 
+Use for a persistent list of notifications the reader comes back to; one ephemeral message is \`lc-toast\`.
+
 - The tile's colour says what a notification means (\`tone\`), its icon what it is about (\`icon\`, else the icon of the tone).
 - Unread rows have a dot on the tile and a semibold title; the count stands beside the heading.
 - Sorted by priority (urgent, high, medium, low), then by time. \`groupByCategory\` puts them under their categories.
@@ -157,7 +159,7 @@ export const InDrawer: Story = {
     props: args,
     template: `
       <lc-drawer [open]="true" position="right" size="md" title="Notifications" bodyPadding="none">
-        <lc-badge drawer-header-end tone="warning" size="sm">2 new</lc-badge>
+        <lc-badge drawer-header-end tone="warning">2 new</lc-badge>
         <lc-notification-center [notifications]="notifications" title="" [showSearch]="false" [showFilter]="false" maxHeight="none" />
       </lc-drawer>`,
   }),

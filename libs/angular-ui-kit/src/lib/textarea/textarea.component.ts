@@ -22,6 +22,8 @@ let nextUniqueId = 0;
 /**
  * Textarea component for multi-line text input.
  *
+ * Use for plain multi-line text; text the reader sees formatted (Markdown with a toolbar or a preview) goes in `lc-rich-text-editor`.
+ *
  * Features:
  * - Variant styles (outline, filled)
  * - Size presets (xs, sm, md, lg)
@@ -34,11 +36,12 @@ let nextUniqueId = 0;
  *   prerendered into the native `<textarea>`
  * - `focus()` (since 3.35): moves the focus into the native `<textarea>` when a
  *   form opens or after a rejected save (WCAG 2.4.3)
- * - Since 3.48: CSS hooks `--lc-textarea-padding` (default per size: xs 8/12,
- *   sm 10/14, md 12/16, lg 14/20 px) and `--lc-textarea-min-height` (4/5/6/7
- *   rem; one line 0). A one-line md field at 36 px beside a button:
- *   `--lc-textarea-padding: 5px 12px`. The line is `--lc-line-height-normal` (1.5,
- *   defined by the theme since 3.48)
+ * - Since 3.48: CSS hooks `--lc-textarea-padding` (default per size: xs 4/8,
+ *   sm 6/12, md 8/15, lg 10/20 px) and `--lc-textarea-min-height` (4/5/6/7
+ *   rem; one line 0). The line is `--lc-line-height-normal` (1.5, defined by the
+ *   theme since 3.48)
+ * - Since 4.0 a one-line field is as high as an input of its size, so it lines up
+ *   with a button of the same size beside it
  *
  * @example
  * ```html
@@ -131,7 +134,7 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
    * for forms where every field is required.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
   /**
    * Id of the native `<textarea>`. The label's `for`, the error
@@ -196,8 +199,7 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
 
   /**
    * Number of visible text rows. `1` is the one-line mode (since 3.43, e.g. a
-   * chat composer beside a send button): the field is one line plus padding (md
-   * 50 px), with no 4–7 rem floor; with `autoResize` it grows to `maxRows`,
+   * chat composer beside a send button): the field is as high as an input (36 px at md), with no 4–7 rem floor; with `autoResize` it grows to `maxRows`,
    * then scrolls, and the prerendered `<textarea>` already has `rows="1"`.
    * @default 3
    */
@@ -438,7 +440,7 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
 
     // Since 3.43: the field is `border-box` and `scrollHeight` excludes the
     // border, so the content height and the `maxRows` cap add it (a one-line
-    // field is 24 + 24 + 2 = 50 px at md, capped at 146 px with 5 rows). The
+    // field is one line plus its padding, and the cap is `maxRows`). The
     // `minRows` floor keeps its 3.42 value, so fields at rest keep their
     // height.
     const style = getComputedStyle(textarea);

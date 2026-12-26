@@ -83,7 +83,7 @@ describe('DescriptionListComponent — item icon (3.46)', () => {
       // 3.54: an empty lc-dl__badge-space
       // after the value replaces the badge's 6 px margin, so a wrapped badge starts flush.
       expect(ddHtml(dds()[0], false)).toBe(
-        '<dd class="lc-dl__value lc-dl__value--default"><span class="lc-dl__badge-value">1</span><span class="lc-dl__badge-space"></span><lc-badge class="lc-dl__badge lc-dl__badge--after-value"><span class="lc-badge lc-badge--rounded lc-badge--sm lc-badge--success"><span class="lc-badge__label"> Freigegeben</span></span></lc-badge></dd>',
+        '<dd class="lc-dl__value lc-dl__value--default"><span class="lc-dl__badge-value">1</span><span class="lc-dl__badge-space"></span><lc-badge class="lc-dl__badge lc-dl__badge--after-value"><span class="lc-badge lc-badge--md lc-badge--rounded lc-badge--success"><span class="lc-badge__label"> Freigegeben</span></span></lc-badge></dd>',
       );
     });
 

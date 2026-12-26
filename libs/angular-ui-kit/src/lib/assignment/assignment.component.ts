@@ -177,6 +177,8 @@ let nextId = 0;
  * an imported table to the fields of a template. A slot holds one item; an item
  * can fill several slots.
  *
+ * Use to pair a pool of items with one slot each, such as table columns to fields. Cards that move between status columns are `lc-kanban-board`.
+ *
  * One card (since 4.0): the pool is its head and shows the items no slot holds
  * yet, so it gets shorter with every step; "Show all" brings back the ones in
  * use. Below it stands one row per slot, in groups if the slots have a `group`.

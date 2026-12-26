@@ -42,7 +42,7 @@ svg.lc-bar-chart {
 
 .lc-bar-chart__value {
   font-size: var(--lc-text-sm);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   fill: var(--lc-ink);
 }

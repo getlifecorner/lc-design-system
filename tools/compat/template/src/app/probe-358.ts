@@ -29,7 +29,7 @@ export class Probe358 {
   ];
   protected readonly actions: TableAction[] = [
     {
-      key: 'upload',
+      id: 'upload',
       label: 'Hochladen',
       icon: 'upload',
       ariaLabel: (row) => `Hochladen: ${row['name']}`,

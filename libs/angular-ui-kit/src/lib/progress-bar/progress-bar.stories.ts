@@ -10,13 +10,15 @@ const meta: Meta<ProgressBarComponent> = {
         component: `
 Progress bar for displaying completion status.
 
+Use for completion from zero to 100 percent in a row or card footer; a percentage in a square cell is \`lc-progress-ring\`, a value against a target \`lc-target-bar\`.
+
 **Key Features:**
-- 6 color themes
-- 4 size options (xs, sm, md, lg)
+- Six tones (primary, neutral, success, warning, danger, info), or an area colour with \`accent\`
+- Four heights: xs 2, sm 4, md 8, lg 12 px
 - Optional percentage label
-- Indeterminate mode with animation; a static striped bar under reduced motion (since 3.17)
+- Indeterminate mode with animation; under reduced motion the segment stands still, softened (since 4.0)
 - System colours under \`forced-colors: active\` (since 3.17)
-- Full ARIA support
+- \`role="progressbar"\` with \`aria-valuenow\` and a name
 
 The bar is a visual aid: the text next to it carries the meaning. Write the status as text („Katalog wird geladen …“) and announce changes from a live region (\`role="status"\`); screen readers don't announce a progress bar's changes by themselves. Give \`ariaLabel\` the same words as the status.
         `,
@@ -44,7 +46,7 @@ The bar is a visual aid: the text next to it carries the meaning. Write the stat
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Height of the linear bar, size of the circle',
+      description: 'Height of the bar: xs 2, sm 4, md 8 or lg 12 px',
       table: { defaultValue: { summary: 'md' } },
     },
     showValue: {
@@ -55,7 +57,7 @@ The bar is a visual aid: the text next to it carries the meaning. Write the stat
     indeterminate: {
       control: 'boolean',
       description:
-        'Progress of unknown length: no value, no label. Moves a 40 % segment (linear) or spins (circle); under `prefers-reduced-motion: reduce` a full-width striped fill or a dashed ring that stays still (since 3.17)',
+        'Progress of unknown length: no value, no label. Moves a 40 % segment across the track; under `prefers-reduced-motion: reduce` the segment stands still in the middle, softened (since 4.0)',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -139,10 +141,9 @@ export const Indeterminate: Story = {
     docs: {
       description: {
         story:
-          'With motion, a 40 % segment moves across the track (the circle spins). ' +
-          'Under `prefers-reduced-motion: reduce` nothing moves (since 3.17): the fill spans the whole track in 45° stripes, so it reads as busy, not as a value; ' +
-          'the circle shows a ring of 12 dashes. Under `forced-colors: active` the fill is `Highlight`, the track has a 1 px `CanvasText` outline ' +
-          '(the circle\'s track is `GrayText`), and the stripes stay. Role and `aria-*` are the same in every case: no `aria-valuenow`.',
+          'With motion, a 40 % segment moves across the track. ' +
+          'Under `prefers-reduced-motion: reduce` nothing moves (since 4.0): the same segment stands still in the middle of the track, softened to half its colour, so it reads as busy, not as a value. ' +
+          'Under `forced-colors: active` the fill is `Highlight` and the track has a 1 px `CanvasText` outline. Role and `aria-*` are the same in every case: no `aria-valuenow`.',
       },
     },
   },
@@ -156,7 +157,7 @@ export const IndeterminateSizes: Story = {
     docs: {
       description: {
         story:
-          'All four sizes with `[indeterminate]="true"`. Under reduced motion (as in these screenshots) the stripes stay at sm, md and lg; at xs (2 px) they read as a dashed line. ' +
+          'All four sizes with `[indeterminate]="true"`. Under reduced motion (as in these screenshots) each bar shows its 40 % segment standing still in the middle, softened. ' +
           'Under forced colours every bar keeps a visible track and a `Highlight` fill.',
       },
     },

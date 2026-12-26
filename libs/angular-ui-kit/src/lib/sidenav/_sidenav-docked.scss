@@ -30,7 +30,7 @@
     // `theme="auto"`: the app shell's frame.
     --_lc-sidenav-t-bg: var(--lc-frame);
     --_lc-sidenav-t-fg: var(--lc-ink-2);
-    --_lc-sidenav-t-fg-active: var(--lc-ink);
+    --_lc-sidenav-t-strong-fg: var(--lc-ink);
     --_lc-sidenav-t-border: var(--lc-hairline);
     --_lc-sidenav-t-hover-bg: var(--lc-hover);
     --_lc-sidenav-t-section-fg: var(--lc-ink-3);
@@ -51,8 +51,8 @@
     //   (10px + 13px + 10px == 66px / 2 == 33px, since 4.0; in px, as the rail and
     //   the icons are: in rem the column would move at a larger text size)
     --lc-sidenav-rail-width: 66px;
-    --lc-sidenav-nav-padding-x: 10px;
-    --lc-sidenav-item-padding-x: 13px;
+    --lc-sidenav-nav-padding-inline: 10px;
+    --lc-sidenav-item-padding-inline: 13px;
   }
 }
 
@@ -63,8 +63,8 @@
     --_lc-sidenav-t-fg: var(--lc-ink-2);
     --_lc-sidenav-t-border: var(--lc-hairline);
     --lc-sidenav-rail-width: 66px;
-    --lc-sidenav-nav-padding-x: 10px;
-    --lc-sidenav-item-padding-x: 13px;
+    --lc-sidenav-nav-padding-inline: 10px;
+    --lc-sidenav-item-padding-inline: 13px;
   }
 }
 
@@ -102,12 +102,12 @@
   &--docked {
     position: static;
     height: 100%;
-    border-right: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border)));
+    border-inline-end: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border)));
 
     &:not(.lc-sidenav--open) {
       width: 0 !important;
       overflow: hidden;
-      border-right: none;
+      border-inline-end: none;
     }
   }
 }
@@ -119,14 +119,14 @@
     z-index: auto;
     height: 100%;
     box-shadow: none;
-    border-right: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border)));
+    border-inline-end: 1px solid var(--lc-sidenav-edge, var(--lc-sidenav-border, var(--_lc-sidenav-t-border)));
     transform: translateX(0);
     transition: width 0.3s ease, transform 0.3s ease;
 
     &:not(.lc-sidenav--open) {
       width: 0 !important;
       overflow: hidden;
-      border-right: none;
+      border-inline-end: none;
     }
   }
 }
@@ -149,7 +149,7 @@
   }
 
   .lc-sidenav__nav {
-    padding: 0.5rem var(--lc-sidenav-nav-padding-x);
+    padding: 0.5rem var(--lc-sidenav-nav-padding-inline);
     gap: 0.125rem;
   }
 }
@@ -157,7 +157,7 @@
 // Inside `.lc-sidenav--collapsed .lc-sidenav__nav-item`.
 @mixin collapsed-item {
   justify-content: center;
-  padding: 0.625rem var(--lc-sidenav-item-padding-x);
+  padding: 0.625rem var(--lc-sidenav-item-padding-inline);
   gap: 0;
   border-radius: var(--lc-radius-control);
   position: relative;
@@ -233,7 +233,7 @@
     // Horizontal gutter is shared with the collapsed rail (see the geometry
     // block on .lc-sidenav) so the icon column never moves; vertical padding
     // stays on the density scale.
-    padding: var(--lc-card-padding) var(--lc-sidenav-nav-padding-x);
+    padding: var(--lc-card-padding) var(--lc-sidenav-nav-padding-inline);
     padding-top: 4rem; // Space for close button in drawer mode
 
     // Docked mode: no close button, start from top
@@ -257,17 +257,17 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-right: 0;
+    padding-inline-end: 0;
     margin-bottom: var(--lc-space-1);
   }
 
   .lc-sidenav__section-title {
     // Same inset as a nav item's content, so the headline shares its left edge
-    // with the item icons below it (the relationship the old fixed 12px had).
-    padding: 0 var(--lc-sidenav-item-padding-x);
+    // with the item icons below it.
+    padding: 0 var(--lc-sidenav-item-padding-inline);
     margin-bottom: 0;
     font-size: var(--lc-text-sm);
-    font-weight: 600;
+    font-weight: var(--lc-font-weight-semibold);
     color: var(--lc-sidenav-section-fg, var(--_lc-sidenav-t-section-fg));
     line-height: 28px;
   }
@@ -305,7 +305,7 @@
 
   // The font size sets the heading's em margins; the line height its 28 px.
   .lc-sidenav__section-title {
-    padding: 0 var(--lc-sidenav-item-padding-x);
+    padding: 0 var(--lc-sidenav-item-padding-inline);
     margin-bottom: 0;
     font-size: var(--lc-text-sm);
     line-height: 28px;
@@ -342,7 +342,7 @@
   // a touch screen. Items inside a group are 36 px with a mouse.
   min-height: var(--_lc-sidenav-item-height, var(--lc-nav-item-height));
   box-sizing: border-box;
-  padding: var(--lc-space-1) var(--lc-sidenav-item-padding-x);
+  padding: var(--lc-space-1) var(--lc-sidenav-item-padding-inline);
 }
 
 // The public hook `--lc-sidenav-icon-size` (default
@@ -367,7 +367,7 @@
   }
 }
 
-// Every deeper level indents another 12 px.
+// Every deeper level indents another 26 px (the first step 30 px).
 @mixin children {
   // Since 4.0 a line shows how far a group reaches, at every level: it starts
   // under the middle of the group's icon.
@@ -377,7 +377,7 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
-    margin-inline-start: calc(var(--lc-sidenav-item-padding-x) + var(--lc-sidenav-icon-size, 20px) * 0.5);
+    margin-inline-start: calc(var(--lc-sidenav-item-padding-inline) + var(--lc-sidenav-icon-size, 20px) * 0.5);
     padding-inline-start: var(--lc-space-1-5);
     border-inline-start: 1px solid var(--lc-sidenav-guide, color-mix(in srgb, currentColor 32%, transparent));
     color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
@@ -467,7 +467,7 @@
     --lc-sidenav-bg: transparent;
     --lc-sidenav-badge-ring: var(--lc-sheet);
     background-color: transparent;
-    border-right: 0;
+    border-inline-end: 0;
   }
 
   .lc-sidenav__nav,
@@ -497,7 +497,7 @@
   &.lc-sidenav--docked {
     --lc-sidenav-bg: transparent;
     background-color: transparent;
-    border-right: 0;
+    border-inline-end: 0;
   }
 
   .lc-sidenav__nav,
@@ -577,8 +577,8 @@
 }
 
 // What only lc-sidenav draws: the loading row, foldable headings, the row
-// action's hit area (28 × 36, so it stays off the rows above and below), the
-// collapse button (36 × 36 on the icon column) and an app's rail item.
+// action's hit area (44 × 44: the 28 px button and an 8 px ring), the
+// collapse button (44 × 44 on the icon column) and an app's rail item.
 @mixin items-sm-rest {
   @include items-sm-query {
     .lc-sidenav--docked.lc-sidenav--items-sm {
@@ -605,7 +605,7 @@
       }
 
       &:not(.lc-sidenav--collapsed) .lc-sidenav__collapse-row {
-        padding-inline: calc(var(--lc-sidenav-nav-padding-x) + 2px);
+        padding-inline: calc(var(--lc-sidenav-nav-padding-inline) + 2px);
       }
 
       &.lc-sidenav--transparent:not(.lc-sidenav--collapsed) .lc-sidenav__collapse-row {

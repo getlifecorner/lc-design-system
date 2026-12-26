@@ -29,14 +29,16 @@ const meta: Meta<AnyDatepicker> = {
     variant: {
       control: 'select',
       options: ['outline', 'filled'],
-      description: 'Visual style of the input field',
+      description: 'Look of the field: `outline` (a 1 px border) or `filled` (a sunken fill with the same field boundary)',
+      table: { defaultValue: { summary: 'outline' } },
     },
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Input field size',
+      description: 'Height of the field: `xs` 24 px, `sm` 32 px, `md` 36 px (the default), `lg` 44 px; below 1024 px and on a touch screen every size is at least 44 px',
+      table: { defaultValue: { summary: 'md' } },
     },
-    placeholder: { description: 'Placeholder text when no date is selected' },
+    placeholder: { description: 'Placeholder text when no date is selected', table: { defaultValue: { summary: 'Select a date' } } },
     format: {
       description: 'How the field writes and reads a date, with `YYYY`, `MM` and `DD`, e.g. `YYYY-MM-DD`. Empty follows the language of the field (since 4.0, see *Written like the language*)',
       table: { defaultValue: { summary: "''" } },
@@ -47,10 +49,10 @@ const meta: Meta<AnyDatepicker> = {
         'Since 4.0: error text below the input, in place of the helper text. It marks the field invalid (error border, `aria-invalid="true"`); for the state without a text use `invalid`. A set `error` wins over the message of a bound form',
       table: { defaultValue: { summary: 'undefined' } },
     },
-    disabled: { description: 'Prevents interaction' },
-    readonly: { description: 'Shows value but prevents editing' },
-    required: { description: 'Marks the field as required' },
-    disableWeekends: { description: 'Prevents selecting Saturday/Sunday' },
+    disabled: { description: 'Prevents interaction', table: { defaultValue: { summary: 'false' } } },
+    readonly: { description: 'Shows value but prevents editing', table: { defaultValue: { summary: 'false' } } },
+    required: { description: 'Marks the field as required', table: { defaultValue: { summary: 'false' } } },
+    disableWeekends: { description: 'Prevents selecting Saturday/Sunday', table: { defaultValue: { summary: 'false' } } },
     locale: {
       control: 'text',
       description:
@@ -123,6 +125,8 @@ const meta: Meta<AnyDatepicker> = {
       description: {
         component: `
 Datepicker component for date selection with calendar overlay.
+
+Use for one date or one month (\`granularity="month"\`). A start and an end date is \`lc-date-range-picker\`; a visible calendar with events is \`lc-calendar\`.
 
 **Key Features:**
 - Calendar popup with month and year navigation
@@ -222,7 +226,7 @@ export const FilledStates: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.2: `variant="filled"` in every size, with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--lc-hairline` under the pointer, below 3:1): `--lc-field-line` at rest, 4.01:1 light and 5.80:1 dark on the page, 3.94:1 / 5.57:1 on its own sunken fill; `--lc-ink-2` on hover, 7.07:1 light and 6.10:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. A filled error field now shows its `--lc-tone-danger` border (it was transparent: the filled rule came after the error rule), also on focus; disabled shows the muted `--lc-hairline` of the outline variant; read-only keeps the boundary with no hover change.',
+          'Since 3.27.2: `variant="filled"` in every size, with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--lc-hairline` under the pointer, below 3:1): `--lc-field-line` at rest, 4.01:1 light and 5.80:1 dark on the page, 3.94:1 / 5.57:1 on its own sunken fill; `--lc-ink-2` on hover, 7.07:1 light and 6.10:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/36/44) do not change. A filled error field now shows its `--lc-tone-danger` border (it was transparent: the filled rule came after the error rule), also on focus; disabled shows the muted `--lc-hairline` of the outline variant; read-only keeps the boundary with no hover change.',
       },
     },
   },
@@ -253,7 +257,7 @@ export const Month: Story = {
     docs: {
       description: {
         story:
-          'Since 3.29 ("Gilt ab"): `granularity="month" format="YYYY-MM"` picks a month, so the day does not seem to matter. The panel (opened here) has the same 310 px width as the day calendar: the year with previous/next-year buttons, a "This month" quick action that shows the current year, and twelve months in a 3 × 4 grid, every target at least 44 px high. Choosing July 2026 emits `valueChange` with 1 July 2026 (local midnight); the field shows "2026-07"; typing "2026-07" commits too. Keyboard: ArrowDown, Enter or Space on the closed field open the panel with focus in the grid (ArrowDown also from the open field); arrows move by month and row, PageUp/PageDown by year, Home/End to the first/last month, Enter/Space select, Escape closes, focus returns to the field. Each month is named with its year ("July 2026"); the selected one is `aria-selected` and has an inset ring (its fill alone is 2.78:1 on the dark surface), the current month is `aria-current="date"`.',
+          'Since 3.29 ("Gilt ab"): `granularity="month" format="YYYY-MM"` picks a month, so the day does not seem to matter. The panel (opened here) has the same 312 px width as the day calendar: the year with previous/next-year buttons, a "This month" quick action that shows the current year, and twelve months in a 3 × 4 grid, every target at least 44 px high. Choosing July 2026 emits `valueChange` with 1 July 2026 (local midnight); the field shows "2026-07"; typing "2026-07" commits too. Keyboard: ArrowDown, Enter or Space on the closed field open the panel with focus in the grid (ArrowDown also from the open field); arrows move by month and row, PageUp/PageDown by year, Home/End to the first/last month, Enter/Space select, Escape closes, focus returns to the field. Each month is named with its year ("July 2026"); the selected one is `aria-selected` and has an inset ring (its fill alone is 2.78:1 on the dark surface), the current month is `aria-current="date"`.',
       },
     },
   },
@@ -335,7 +339,7 @@ export const WithLabel: Story = {
     docs: {
       description: {
         story:
-          'Since 3.30: `label="Start date"` renders a visible `<label for>` above the field, styled like the labels of lc-combobox and lc-number-input (14 px, medium, `--lc-ink`: 16.53:1 light, 12.83:1 dark on the page; 6 px above the field). It names the field in day and month mode, so `ariaLabel` is not used while it is set. A click on it focuses the field and opens the calendar. With the default `\'\'` there is no label element and the field renders as before.',
+          'Since 3.30: `label="Start date"` renders a visible `<label for>` above the field, styled like the labels of lc-combobox and lc-number-input (13 px at compact, 14 px roomy, medium, in the label ink: at least 4.5:1 in both themes on the page; 6 px above the field). It names the field in day and month mode, so `ariaLabel` is not used while it is set. A click on it focuses the field and opens the calendar. With the default `\'\'` there is no label element and the field renders as before.',
       },
     },
   },
@@ -355,7 +359,7 @@ export const LabelDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.30: the field „Gilt ab“ (`granularity="month"`) and „Buchungsdatum“ (day mode) with visible German labels; at 360 px „Gilt ab“ is one 21 px line over a 328 px field. In the two-column row of `size="sm"` fields (158 px each at 360 px), „Leistungsverrechnungsschlüssel ab“ breaks with a hyphen over two lines (42 px) instead of overflowing. The clear buttons are named „Monat löschen“ and „Datum löschen“. The open panel of „Buchungsdatum“ has German texts only (since 3.30.1): „Heute“, the dialog „Datum wählen“, „Vorheriger Monat“ and „Nächster Monat“, and the selected day is named „Mittwoch, 4. November 2026, ausgewählt“. The open panel is marked `lang="de"` (since 3.30.2). Since 3.33 the other panels are German too: „Gilt ab“ passes „Monat wählen“, „Vorheriges Jahr“, „Nächstes Jahr“, „Dieser Monat“ and „ausgewählt“, and both sm fields „Heute“, „Datum wählen“, „Vorheriger Monat“, „Nächster Monat“ and „ausgewählt“.',
+          'Since 3.30: the field „Gilt ab“ (`granularity="month"`) and „Buchungsdatum“ (day mode) with visible German labels; at 360 px „Gilt ab“ is one 19.5 px line over a 328 px field. In the two-column row of `size="sm"` fields (158 px each at 360 px), „Leistungsverrechnungsschlüssel ab“ breaks with a hyphen over two lines (39 px) instead of overflowing. The clear buttons are named „Monat löschen“ and „Datum löschen“. The open panel of „Buchungsdatum“ has German texts only (since 3.30.1): „Heute“, the dialog „Datum wählen“, „Vorheriger Monat“ and „Nächster Monat“, and the selected day is named „Mittwoch, 4. November 2026, ausgewählt“. The open panel is marked `lang="de"` (since 3.30.2). Since 3.33 the other panels are German too: „Gilt ab“ passes „Monat wählen“, „Vorheriges Jahr“, „Nächstes Jahr“, „Dieser Monat“ and „ausgewählt“, and both sm fields „Heute“, „Datum wählen“, „Vorheriger Monat“, „Nächster Monat“ and „ausgewählt“.',
       },
     },
   },
@@ -444,7 +448,7 @@ export const ClearTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.30 (WCAG 2.5.8): the clear button is a 24 × 24 px box in every size (it was 20 × 20); the glyph (16 px), the 20 px hover fill and the focus ring stay where they were, and the field heights stay 24/32/40/44 px. In md and lg a transparent hit area makes it 44 × 44 px: it reaches 18 px towards the text and ends at the calendar icon (at md 2 px past the 40 px frame). After a clear, focus returns to the field. Day fields xs to lg, month fields md and lg.',
+          'Since 3.30 (WCAG 2.5.8): the clear button is a 24 × 24 px box in every size (it was 20 × 20); the glyph (16 px), the 20 px hover fill and the focus ring stay where they were, and the field heights stay 24/32/36/44 px. In md and lg a transparent hit area makes it 44 × 44 px: it reaches 18 px towards the text and ends at the calendar icon (at md 4 px past the 36 px frame). After a clear, focus returns to the field. Day fields xs to lg, month fields md and lg.',
       },
     },
   },
@@ -469,7 +473,7 @@ export const DayPanel: Story = {
     docs: {
       description: {
         story:
-          'Since 3.30: the selected day has the inset 2 px `--lc-mark` ring of the month cells: 6.30:1 on the light panel, 6.87:1 on the dark one, where the fill alone stays below 3:1; its text stays 6.21:1 on the fill. Below 1024 px every target is 44 px: the month buttons 44 × 44, "Today" 44 high and the days 44 × 44 without gaps, so the panel is 342 × 448 px at 360 px and is pushed into the viewport, at x 10 with its right edge 8 px from the viewport edge (since 3.33: every push keeps 8 px from all edges; at 320 px the days are 38.56 px). From 1024 px the panel keeps its 310 × 395 px. The wrapper puts the field at x 24, as in lc-app-page. Without `locale`, each day is named with its long English date ("Wednesday, July 15, 2026, selected"), so the visible number is part of the name (WCAG 2.5.3, 3.30.1).',
+          'Since 3.30: the selected day has the inset 2 px `--lc-mark` ring of the month cells: 6.31:1 on the light panel, 6.88:1 on the dark one, where the dark fill alone stays below 3:1; its text stays 6.21:1 on the fill. Below 1024 px every target is 44 px: the month buttons 44 × 44, "Today" 44 high and the days 44 × 44 without gaps, so the panel is 344 × 447 px at 360 px and is pushed into the viewport, at x 8 with its right edge 8 px from the viewport edge (since 3.33: every push keeps 8 px from all edges; at 320 px the days are 38.56 px). From 1024 px the panel keeps its 312 × 392 px. The wrapper puts the field at x 24, as in lc-app-page. Without `locale`, each day is named with its long English date ("Wednesday, July 15, 2026, selected"), so the visible number is part of the name (WCAG 2.5.3, 3.30.1).',
       },
     },
   },

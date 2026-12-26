@@ -91,7 +91,7 @@ export const en = {
     },
     team: 'Team', hours: 'Hours per phase', hoursTotal: '{n} hours', hour: '{n} hours', steps: 'How it runs',
     step1: 'Look at the place', step1Text: 'We check load, water and light.', step2: 'Plan the planting', step2Text: 'You choose from two drafts.', step3: 'Build and plant', step3Text: 'With one person to talk to.',
-    schedule: 'Schedule', task: 'Task', order: 'What depends on what', waits: 'needs before', areas: 'Areas', areasText: 'Every area with its state', areasPlanted: 'Planted', areasWork: 'In progress', areasPlanned: 'Planned',
+    schedule: 'Schedule', task: 'Task', order: 'What depends on what', waits: 'needs before', areas: 'Areas',
     area1: 'Herb beds', area2: 'Lawn', area3: 'Terrace', area4: 'Raised beds', area5: 'Seats',
     files: 'Files', plans: 'Plans', notes: 'Delivery notes', plan3: 'planting-plan-v3.md', plan2: 'planting-plan-v2.md', upload: 'Add files', uploadHint: 'Drop PDF files or pictures here, or choose them', uploadNote: 'This demo only lists them, nothing is sent.', uploaded: 'Added in this browser. Its content is not read.',
     sketches: 'Sketches', sketch1: 'The roof as it was', sketch2: 'The new waterproofing', sketch3: 'Raised beds', sketch4: 'Grasses', sketch5: 'The terrace', sketch6: 'Irrigation',

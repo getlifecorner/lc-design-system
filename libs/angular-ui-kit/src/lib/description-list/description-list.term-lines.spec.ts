@@ -101,7 +101,7 @@ describe('DescriptionListComponent — termLines (3.60)', () => {
         SOURCE,
         { term: 'Gesamt', termLines: ['alle Quellen'], value: '3', total: true },
       ],
-      { clickable: true, leaders: true, totalAriaLabel: 'Summe' },
+      { clickable: true, showLeaders: true, totalAriaLabel: 'Summe' },
     );
     const buttons = [...el.querySelectorAll<HTMLElement>('button.lc-dl__action')];
     expect(buttons).toHaveLength(2);
@@ -111,7 +111,7 @@ describe('DescriptionListComponent — termLines (3.60)', () => {
   });
 
   it('axe passes (rows, clickable, leaders)', async () => {
-    const el = render([SOURCE, { term: 'Anteil', termLines: ['Sekundärquelle'], value: '12 %' }], { clickable: true, leaders: true });
+    const el = render([SOURCE, { term: 'Anteil', termLines: ['Sekundärquelle'], value: '12 %' }], { clickable: true, showLeaders: true });
     document.body.appendChild(el);
     expect(violations(await audit(el))).toEqual([]);
     el.remove();

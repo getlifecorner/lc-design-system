@@ -77,10 +77,19 @@ describe('lc-badge wrap (3.11)', () => {
       const base = rule('.lc-badge');
       expect(base).toMatch(/white-space:\s*nowrap/);
       expect(base).toMatch(/line-height:\s*1;/);
-      expect(rule('.lc-badge--xs')).toMatch(/height:\s*1\.25rem/);
-      expect(rule('.lc-badge--sm')).toMatch(/height:\s*1\.5rem/);
-      expect(rule('.lc-badge--md')).toMatch(/height:\s*1\.375rem/);
-      expect(rule('.lc-badge--lg')).toMatch(/height:\s*2rem/);
+      // 4.0: four ascending steps, the text one step per size (3.x: 20, 24, 28, 32 px).
+      const sizes = [
+        ['xs', '1.125rem', 'var(--lc-font-size-2xs)'],
+        ['sm', '1.25rem', 'var(--lc-font-size-xs)'],
+        ['md', '1.375rem', 'var(--lc-text-sm)'],
+        ['lg', '1.75rem', 'var(--lc-text)'],
+      ];
+      for (const [size, height, text] of sizes) {
+        const sized = rule(`.lc-badge--${size}`);
+        expect(sized).toContain(`\n  height: ${height};`);
+        expect(sized).toContain(`min-width: ${height};`);
+        expect(sized).toContain(`font-size: ${text};`);
+      }
       expect(rule('.lc-badge--rounded')).toMatch(/border-radius:\s*var\(--lc-radius-full\)/);
     });
 
@@ -131,10 +140,10 @@ describe('lc-badge wrap (3.11)', () => {
     });
 
     it.each([
-      ['xs', '1.25rem', '0.625rem'],
-      ['sm', '1.5rem', '0.75rem'],
+      ['xs', '1.125rem', '0.5625rem'],
+      ['sm', '1.25rem', '0.625rem'],
       ['md', '1.375rem', '0.6875rem'],
-      ['lg', '2rem', '1rem'],
+      ['lg', '1.75rem', '0.875rem'],
     ])('size %s: min-height %s instead of height, padding for one line of that height, radius half the height with rounded', (size, height, radius) => {
       // Two classes (0,2,0), so `height: auto` beats `.lc-badge--<size>`.
       const sized = rule(`.lc-badge--wrap.lc-badge--${size}`);

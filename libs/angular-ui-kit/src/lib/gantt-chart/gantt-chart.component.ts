@@ -26,7 +26,9 @@ export type GanttTaskTone = Exclude<Tone, 'pending'>;
 export interface GanttTask {
   id: string;
   title: string;
+  /** Where the bar begins. A day without a time (`2026-11-16`) is that day in the visitor's time zone. */
   start: Date | string;
+  /** Where the bar ends: a day without a time is where that day begins. */
   end: Date | string;
   progress?: number;
   /** What the bar says. @default 'primary' */
@@ -63,8 +65,24 @@ interface DepLine {
   y2: number;
 }
 
+/** `YYYY-MM-DD` is that day in the visitor's time zone, as in `lc-calendar`, not midnight in UTC. */
+function toDate(value: Date | string): Date {
+  if (value instanceof Date) return value;
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])) : new Date(value);
+}
+
+/** The days between two dates by the visitor's clock: the night it changes is as long as any other. */
+function daysBetween(from: Date, to: Date): number {
+  const change = (from.getTimezoneOffset() - to.getTimezoneOffset()) * 60_000;
+  return (to.getTime() - from.getTime() + change) / 86_400_000;
+}
+
 /**
  * Gantt chart component for project timeline visualization.
+ *
+ * Use for many tasks with their own rows, dependencies and a line for today; one
+ * term inside a table row is `lc-term-band`.
  *
  * Features:
  * - Task bars with progress indicators
@@ -176,8 +194,8 @@ export class GanttChartComponent {
     this.tasks().map(t => ({
       id: t.id,
       title: t.title,
-      start: t.start instanceof Date ? t.start : new Date(t.start),
-      end: t.end instanceof Date ? t.end : new Date(t.end),
+      start: toDate(t.start),
+      end: toDate(t.end),
       progress: t.progress ?? 0,
       tone: t.tone ?? 'primary',
       group: t.group ?? '',
@@ -205,7 +223,7 @@ export class GanttChartComponent {
   protected readonly totalDays = computed(() => {
     const start = this.timelineStart();
     const end = this.timelineEnd();
-    return Math.ceil((end.getTime() - start.getTime()) / 86400000) + 1;
+    return Math.ceil(daysBetween(start, end)) + 1;
   });
 
   private readonly timeline = viewChild.required<ElementRef<HTMLElement>>('timeline');
@@ -225,7 +243,7 @@ export class GanttChartComponent {
     });
   }
 
-  private readonly now = computed(() => this.startOfDay(this.today() ?? new Date()).getTime());
+  private readonly now = computed(() => this.startOfDay(this.today() ?? new Date()));
 
   protected readonly timelineWidth = computed(() => this.totalDays() * this.columnWidth());
 
@@ -241,7 +259,7 @@ export class GanttChartComponent {
         left: i * dw,
         label: d.getDate(),
         isWeekend: d.getDay() === 0 || d.getDay() === 6,
-        isToday: d.getTime() === this.now(),
+        isToday: d.getTime() === this.now().getTime(),
         monthLabel: d.getDate() === 1 ? d.toLocaleDateString(this.lang(), { month: 'short' }) : null,
       };
     });
@@ -292,14 +310,14 @@ export class GanttChartComponent {
   protected readonly barInset = computed(() => Math.max(4, Math.round(this.rowHeight() * 0.2)));
 
   protected readonly bars = computed((): BarLayout[] => {
-    const start = this.timelineStart().getTime();
+    const start = this.timelineStart();
     const dw = this.columnWidth();
     const out: BarLayout[] = [];
     for (const row of this.rows()) {
       if (row.kind !== 'task') continue;
       const t = row.bar;
-      const dayOffset = (t.start.getTime() - start) / 86400000;
-      const duration = Math.max((t.end.getTime() - t.start.getTime()) / 86400000, 1);
+      const dayOffset = daysBetween(start, t.start);
+      const duration = Math.max(daysBetween(t.start, t.end), 1);
       out.push({
         task: t,
         left: dayOffset * dw,
@@ -333,8 +351,7 @@ export class GanttChartComponent {
 
   protected readonly todayLeft = computed(() => {
     if (!this.showToday()) return -1;
-    const start = this.timelineStart().getTime();
-    const dayOffset = (this.now() - start) / 86400000;
+    const dayOffset = daysBetween(this.timelineStart(), this.now());
     if (dayOffset < 0 || dayOffset > this.totalDays()) return -1;
     return dayOffset * this.columnWidth();
   });

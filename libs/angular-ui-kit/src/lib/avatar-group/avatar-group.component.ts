@@ -22,20 +22,23 @@ export interface AvatarGroupItem {
    * `fg` at 4.5:1 or more.
    */
   bg?: string;
-  /** Since 3.48: the initials' colour, set as `--lc-avatar-color` on that avatar. */
+  /** Since 3.48: the initials' colour, set as `--lc-avatar-fg` on that avatar. */
   fg?: string;
 }
 
 /**
  * Avatar group component for displaying multiple user avatars.
  *
+ * Use for several people overlapping, with a maximum and an overflow count
+ * (`maxItems`); one person is `lc-avatar`.
+ *
  * Features:
  * - Overlapping avatar display with configurable max visible count
  * - Overflow indicator showing remaining count
- * - Shared size variant across all avatars (xs, sm, md, lg)
+ * - Shared size variant across all avatars (xs, sm, md, lg, xl)
  * - Automatic truncation after `maxItems`
  * - Member colours per item (`color`), later avatars on top
- * - `ring`: each avatar gets a ring in the page colour instead of the surface
+ * - `showRing`: each avatar gets a ring in the page colour instead of the surface
  * border; with `overlap="4px"` it makes a compact member row
  *
  * @example
@@ -43,7 +46,7 @@ export interface AvatarGroupItem {
  * <lc-avatar-group [avatars]="users" [maxItems]="5" size="md" />
  * <lc-avatar-group
  *   [avatars]="[{ name: 'Marlene Lindqvist', color: 'member-1' }, { name: 'Ben Ito', color: 'member-2' }]"
- *   [ring]="true"
+ *   [showRing]="true"
  *   overlap="4px"
  * />
  * ```
@@ -78,7 +81,7 @@ export class AvatarGroupComponent {
    * 2 px surface border. Later avatars sit on top.
    * @default false
    */
-  ring = input<boolean>(false);
+  showRing = input<boolean>(false);
 
   /**
    * How far each avatar overlaps the previous one, as a CSS length (e.g.
@@ -102,7 +105,7 @@ export class AvatarGroupComponent {
 
   protected groupClasses = computed(() => {
     const classes = ['avatar-group', `avatar-group--${this.size()}`];
-    if (this.ring()) classes.push('avatar-group--ring');
+    if (this.showRing()) classes.push('avatar-group--ring');
     return classes.join(' ');
   });
 }

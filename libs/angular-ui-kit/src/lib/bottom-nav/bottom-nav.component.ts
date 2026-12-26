@@ -47,9 +47,11 @@ interface BottomNavEntry {
  * Bottom navigation bar for phones and tablets: the app's main destinations as
  * links in the thumb zone.
  *
+ * Use for the main destinations of an app on phones, in the thumb zone; the links at the end of a website are `lc-footer`.
+ *
  * - Renders `<nav aria-label><ul><li><a routerLink>` — links, not tabs — with
  *   `aria-current="page"` on the current destination.
- * - Items are at least 48 px high and 64 px wide: a 24 px icon over a 12 px
+ * - Items are at least 64 px high and 64 px wide: a 24 px icon over a 12 px
  *   label that is always visible and wraps at large text sizes.
  * - Label budget: labels never leave their column, so neighbours never
  *   overlap, and a current label is as wide as before (its emphasis is
@@ -70,9 +72,9 @@ interface BottomNavEntry {
  *   without `moreRoute` the entry is a button that emits `moreClick`.
  * - `showMore`: "More" on request, also when every destination fits (fixed
  *   slots); it takes one of the `maxItems` entries.
- * - Tapping the current item emits `reselect` (scroll the page to the top).
- * - `variant="floating"`: an inset pill 16 px from the sides and 16 px above
- *   the safe-area inset, radius 28 px, elevated. `docked` (default) spans the
+ * - Tapping the current item emits `itemReselect` (scroll the page to the top).
+ * - `variant="floating"`: an inset pill 10 px from the sides and above the
+ *   safe-area inset, radius 20 px (`--lc-bottom-nav-radius`), elevated. `docked` (default) spans the
  *   bottom edge with a top border and pads the safe-area inset.
  * - Fixed to the viewport by default (`fixed`), below menus and dialogs
  *   (`z-index` 900). Reserve space for it at the end of the page (see
@@ -90,7 +92,7 @@ interface BottomNavEntry {
  *     { id: 'projects', label: 'Projekte', icon: 'folder', route: '/projects' }
  *   ]"
  *   [activeRoute]="router.url"
- *   (reselect)="scrollToTop()"
+ *   (itemReselect)="scrollToTop()"
  * />
  * ```
  */
@@ -212,7 +214,7 @@ export class BottomNavComponent {
   readonly badgeAriaLabel = input('{value} new');
 
   /** The current item was tapped again (e.g. scroll the page to the top). */
-  readonly reselect = output<BottomNavItem>();
+  readonly itemReselect = output<BottomNavItem>();
 
   /** The "More" entry was tapped while it has no `moreRoute`. */
   readonly moreClick = output<void>();
@@ -266,7 +268,7 @@ export class BottomNavComponent {
 
   protected onItemClick(entry: BottomNavEntry): void {
     if (entry.current && !entry.more) {
-      this.reselect.emit(entry.item);
+      this.itemReselect.emit(entry.item);
     }
   }
 

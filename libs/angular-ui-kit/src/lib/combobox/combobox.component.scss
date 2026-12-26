@@ -47,7 +47,7 @@
 
   // 3.35: the 2 px ring of select, datepicker and textarea, so a
   // `focus()` from code shows the same indicator as Tab; the 20 % halo
-  // measured 1.28:1 light, 1.50:1 dark.
+  // alone is too faint for WCAG 1.4.11, so it is not the indicator.
   &:focus-within {
     border-color: var(--lc-mark);
     outline: 2px solid var(--lc-focus);
@@ -59,7 +59,7 @@
     border-color: var(--lc-tone-danger);
 
     // The border keeps its colour on focus, so a 2 px outline in it marks
-    // focus (F-15, lc-input's error pattern): the 20 % halo measured 1.45:1.
+    // focus (F-15, lc-input's error pattern): the 20 % halo alone is too faint for WCAG 1.4.11.
     &:focus-within {
       outline: 2px solid var(--lc-tone-danger);
       outline-offset: 0;
@@ -67,14 +67,9 @@
     }
   }
 
-  .lc-combobox--disabled & {
-    opacity: 0.6;
-    cursor: not-allowed;
-    background-color: var(--lc-sunken);
-
-    &:hover {
-      border-color: var(--lc-hairline);
-    }
+  .lc-combobox--disabled &,
+  .lc-combobox--disabled &:hover {
+    @include mix.field-locked;
   }
 }
 
@@ -170,7 +165,8 @@
   &::before {
     content: '';
     position: absolute;
-    inset: -0.625rem -0.375rem -0.625rem -0.875rem;
+    inset-block: -0.625rem;
+    inset-inline: -0.875rem -0.375rem;
   }
 }
 
@@ -212,7 +208,7 @@
   }
 
   &--disabled {
-    opacity: 0.5;
+    color: var(--lc-ink-off);
     cursor: not-allowed;
   }
 
@@ -274,7 +270,8 @@
   .lc-combobox--md .lc-combobox__clear::before {
     content: '';
     position: absolute;
-    inset: -0.625rem -0.375rem -0.625rem -0.875rem;
+    inset-block: -0.625rem;
+    inset-inline: -0.875rem -0.375rem;
   }
 }
 
@@ -293,6 +290,6 @@
 @media (max-width: 1023.98px) {
   .lc-combobox__option {
     box-sizing: border-box;
-    min-block-size: 44px;
+    min-block-size: var(--lc-touch);
   }
 }

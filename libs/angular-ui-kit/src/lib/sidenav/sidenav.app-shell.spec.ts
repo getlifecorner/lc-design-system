@@ -123,7 +123,7 @@ describe('SidenavComponent — app shell (AS-4, LK-8)', () => {
 
     it('drops background and border only when docked (a drawer keeps its surface)', () => {
       const block = scss.match(/\.lc-sidenav--transparent \{([^]*?)\n\}/)?.[1] ?? '';
-      expect(block).toMatch(/&\.lc-sidenav--docked \{[^}]*--lc-sidenav-bg: transparent;[^}]*border-right: 0;/s);
+      expect(block).toMatch(/&\.lc-sidenav--docked \{[^}]*--lc-sidenav-bg: transparent;[^}]*border-inline-end: 0;/s);
     });
 
     it('draws 48 px pill items with 16 px labels and no inset bar on the current one', () => {

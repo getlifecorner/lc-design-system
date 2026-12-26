@@ -16,8 +16,11 @@ export interface FoundationProfile {
   own?: Record<string, string>;
   /** Read the tokens inside the frame (header, side navigation). */
   inFrame?: boolean;
-  /** Read the tokens inside a band (`.lc-band`: `lc-summary-band`, `lc-hero`, a dark footer). */
-  inBand?: boolean;
+  /**
+   * Read the tokens inside a band (`.lc-band`: `lc-summary-band`, `lc-hero`, a dark footer);
+   * `'bright'` with `.lc-band--bright` beside it.
+   */
+  inBand?: boolean | 'bright';
 }
 
 /** Linear-light sRGB, not clipped, plus alpha. */
@@ -40,6 +43,7 @@ const root = block(':root');
 const lightFrame = block(":root[data-lc-frame=light]");
 const inFrame = block('.lc-app-shell__nav');
 const inBand = block('.lc-band');
+const brightBand = block('.lc-band--bright');
 
 /** Splits at the top-level occurrences of `separator`. */
 function split(text: string, separator: RegExp): string[] {
@@ -116,12 +120,12 @@ export class Foundation {
 
   constructor(private readonly profile: FoundationProfile) {
     this.page = { ...root, ...(profile.frame === 'light' ? lightFrame : {}), ...(profile.brand ? { '--lc-brand': profile.brand } : {}) };
-    this.tokens = { ...this.page, ...(profile.inFrame ? inFrame : {}), ...(profile.inBand ? inBand : {}), ...profile.own };
+    this.tokens = { ...this.page, ...(profile.inFrame ? inFrame : {}), ...(profile.inBand ? inBand : {}), ...(profile.inBand === 'bright' ? brightBand : {}), ...profile.own };
   }
 
-  /** The band and the frame are dark in both themes, except the light frame. */
+  /** The band and the frame are dark in both themes, except the light frame; a bright band is light in both. */
   private get scheme(): 'light' | 'dark' {
-    if (this.profile.inBand) return 'dark';
+    if (this.profile.inBand) return this.profile.inBand === 'bright' ? 'light' : 'dark';
     return this.profile.inFrame && this.profile.frame !== 'light' ? 'dark' : this.profile.theme;
   }
 

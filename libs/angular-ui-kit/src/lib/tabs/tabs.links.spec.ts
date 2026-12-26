@@ -191,29 +191,29 @@ describe('lc-tabs links mode (3.44)', () => {
         return forced.slice(forced.indexOf('{', start) + 1, forced.indexOf('}', start)).trim().replace(/\s+/g, ' ');
       };
       expect(fill('.lc-tabs__list .lc-tabs__tab')).toBe('border-bottom-color: Canvas;');
-      expect(fill('.lc-tabs__list.lc-tabs--vertical .lc-tabs__tab')).toBe('border-right-color: Canvas;');
+      expect(fill('.lc-tabs__list.lc-tabs--vertical .lc-tabs__tab')).toBe('border-inline-end-color: Canvas;');
       expect(fill('.lc-tabs__list.lc-tabs--horizontal .lc-tabs__tab--selected')).toBe('border-bottom-color: CanvasText;');
-      expect(fill('.lc-tabs__list.lc-tabs--vertical .lc-tabs__tab--selected')).toBe('border-right-color: CanvasText;');
+      expect(fill('.lc-tabs__list.lc-tabs--vertical .lc-tabs__tab--selected')).toBe('border-inline-end-color: CanvasText;');
       // The selected rules come after the rest rules of the same or lower weight.
       expect(forced.indexOf('.lc-tabs--horizontal .lc-tabs__tab--selected')).toBeGreaterThan(forced.indexOf('.lc-tabs--vertical .lc-tabs__tab {'));
     });
 
-    it('vertical: the selected tab draws its right line; no later normal rule hides it (review 064 r2, finding 10)', () => {
+    it('vertical: the selected tab draws its line at the end; no later normal rule hides it (review 064 r2, finding 10)', () => {
       const rest = css.indexOf('\n.lc-tabs--vertical .lc-tabs__tab {');
       const selected = css.indexOf('\n.lc-tabs--vertical .lc-tabs__tab--selected {');
       expect(rest).toBeGreaterThan(-1);
       expect(selected).toBeGreaterThan(rest);
       expect(css.lastIndexOf('\n.lc-tabs--vertical .lc-tabs__tab--selected {')).toBe(selected);
-      expect(rule('.lc-tabs--vertical .lc-tabs__tab')).toMatch(/^border-bottom: none; border-right: 2px solid transparent;/);
-      expect(rule('.lc-tabs--vertical .lc-tabs__tab--selected')).toBe('border-right: 2px solid var(--lc-mark);');
-      // After the selected rule, only the forced-colours block may set a right border
+      expect(rule('.lc-tabs--vertical .lc-tabs__tab')).toMatch(/^border-bottom: none; border-inline-end: 2px solid transparent;/);
+      expect(rule('.lc-tabs--vertical .lc-tabs__tab--selected')).toBe('border-inline-end: 2px solid var(--lc-mark);');
+      // After the selected rule, only the forced-colours block may set an end border
       // (3.45, 065 AC-46: and the container query that stacks vertical tabs below
       // 31rem, where the line moves to the inline start on purpose).
       const after = css
         .slice(css.indexOf('}', selected) + 1)
         .replace(/@container lc-tabs \(width < 31rem\) \{[^]*$/, '')
         .replace(/@media \(forced-colors: active\) \{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
-      expect(after).not.toMatch(/border-right/);
+      expect(after).not.toMatch(/border-(right|inline-end)/);
       // Horizontal: the underline is unchanged.
       expect(css.slice(css.indexOf('\n.lc-tabs__tab--selected {'))).toMatch(/^\n\.lc-tabs__tab--selected \{[^}]*border-bottom-color: var\(--lc-mark\);/);
     });

@@ -48,13 +48,17 @@ const LOGOS: Record<ProviderButtonProvider, string> = {
 };
 
 /**
- * "Sign in with Google" button drawn to Google's branding guidelines
- * (https://developers.google.com/identity/branding-guidelines, last updated
- * 2026-07-07): the standard "G" (self-hosted, no request to Google), Google
- * Sans Medium 14/20 (the app self-hosts the font: SIL OFL 1.1, see the docs),
- * padding 12 · logo · 10 · text · 12, and Google's light,
- * dark and neutral colours. No Google script is loaded; the button starts the
- * app's own redirect (often a form POST, hence `type="submit"`).
+ * "Sign in with Google" button, drawn to Google's branding guidelines.
+ *
+ * Use for a Google sign-in drawn to Google's guidelines; any other button is
+ * `lc-button`.
+ *
+ * Source: https://developers.google.com/identity/branding-guidelines, last
+ * updated 2026-07-07. The standard "G" (self-hosted, no request to Google),
+ * Google Sans Medium 14/20 (the app self-hosts the font: SIL OFL 1.1, see the
+ * docs), padding 12 · logo · 10 · text · 12, and Google's light, dark and
+ * neutral colours. No Google script is loaded; the button starts the app's own
+ * redirect (often a form POST, hence `type="submit"`).
  *
  * @example
  * ```html
@@ -105,7 +109,7 @@ export class ProviderButtonComponent {
   readonly size = input<ProviderButtonSize>('md');
 
   /**
-   * `pill` is fully round, `rectangular` has the card radius.
+   * `pill` is fully round, `rectangular` has 4 px corners (Google's).
    * @default 'pill'
    */
   readonly shape = input<ProviderButtonShape>('pill');
@@ -123,7 +127,8 @@ export class ProviderButtonComponent {
   readonly iconOnly = input<boolean>(false);
 
   /**
-   * Busy: a spinner, `aria-busy`, and the button ignores activation but keeps focus.
+   * Busy: a spinner after the title (around the logo of an icon-only button), `aria-busy`,
+   * and the button ignores activation, a form submit too, but keeps focus.
    * @default false
    */
   readonly loading = input<boolean>(false);
@@ -149,8 +154,6 @@ export class ProviderButtonComponent {
     () => this.label() || DEFAULT_TITLES[this.provider()][this.text()],
   );
 
-  protected readonly isDisabled = computed(() => this.disabled() || this.loading());
-
   protected readonly classes = computed(() => {
     const classes = [
       'lc-provider-button',
@@ -165,9 +168,17 @@ export class ProviderButtonComponent {
     return classes.join(' ');
   });
 
-  protected handleClick(): void {
-    if (!this.isDisabled()) {
-      this.clicked.emit();
+  /**
+   * While loading (and not natively disabled) the event is cancelled and stopped, so a
+   * form isn't submitted and a `(click)` on the host doesn't fire.
+   */
+  protected handleClick(event: Event): void {
+    if (this.disabled()) return;
+    if (this.loading()) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
     }
+    this.clicked.emit();
   }
 }

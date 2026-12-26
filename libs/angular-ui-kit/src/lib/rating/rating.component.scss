@@ -131,7 +131,7 @@
   }
 
   &--disabled {
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
     pointer-events: none;
   }
 
@@ -167,5 +167,16 @@
       min-inline-size: 24px;
       min-block-size: 44px;
     }
+  }
+}
+
+// Enlarged text: value and count go below the stars.
+@include mix.enlarged-text {
+  .rating {
+    flex-wrap: wrap;
+  }
+
+  .rating__value {
+    white-space: normal;
   }
 }

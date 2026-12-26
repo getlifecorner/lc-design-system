@@ -26,15 +26,15 @@ describe('lc-chat padding hooks and connector without avatars (086)', () => {
   /** The 3.61 value of each hook, now its fallback. */
   const HOOKS: Record<string, string> = {
     '--lc-chat-thread-gap': 'var(--lc-space-3)',
-    '--lc-chat-messages-pad-block': 'var(--lc-space-4)',
-    '--lc-chat-messages-pad-inline': 'var(--lc-space-3)',
-    '--lc-chat-bubble-font': 'var(--lc-font-size-sm)',
-    '--lc-chat-bubble-line': 'var(--lc-line-height-normal)',
-    '--lc-chat-bubble-pad-block': 'var(--lc-space-2)',
-    '--lc-chat-bubble-pad-inline': 'var(--lc-space-3)',
-    '--lc-chat-header-pad-block': 'var(--lc-space-2)',
-    '--lc-chat-input-area-pad': 'var(--lc-space-3)',
-    '--lc-chat-composer-pad': 'var(--lc-space-2)',
+    '--lc-chat-messages-padding-block': 'var(--lc-space-4)',
+    '--lc-chat-messages-padding-inline': 'var(--lc-space-3)',
+    '--lc-chat-bubble-font-size': 'var(--lc-font-size-sm)',
+    '--lc-chat-bubble-line-height': 'var(--lc-line-height-normal)',
+    '--lc-chat-bubble-padding-block': 'var(--lc-space-2)',
+    '--lc-chat-bubble-padding-inline': 'var(--lc-space-3)',
+    '--lc-chat-header-padding-block': 'var(--lc-space-2)',
+    '--lc-chat-input-area-padding': 'var(--lc-space-3)',
+    '--lc-chat-composer-padding': 'var(--lc-space-2)',
   };
 
   it('AC-13: the kit declares none of the spacing hooks, so lc-chat or an ancestor sets them', () => {
@@ -53,9 +53,9 @@ describe('lc-chat padding hooks and connector without avatars (086)', () => {
       for (const use of uses) expect(use.startsWith(`var(${hook}, ${fallback})`)).toBe(true);
     }
     expect(body('.lc-chat__messages')).toContain(
-      'padding-block: var(--lc-chat-messages-pad-block, var(--lc-space-4)); padding-inline: var(--lc-chat-messages-pad-inline, var(--lc-space-3));'
+      'padding-block: var(--lc-chat-messages-padding-block, var(--lc-space-4)); padding-inline: var(--lc-chat-messages-padding-inline, var(--lc-space-3));'
     );
-    expect(body('.lc-chat__input-area')).toContain('padding: var(--lc-chat-input-area-pad, var(--lc-space-3));');
+    expect(body('.lc-chat__input-area')).toContain('padding: var(--lc-chat-input-area-padding, var(--lc-space-3));');
   });
 
   it('AC-14: the no-avatars rule hides only the connector', () => {

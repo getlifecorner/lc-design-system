@@ -27,7 +27,10 @@ import type { TableColumn } from './table.component';
   standalone: true,
 })
 export class TableHeadDirective {
-  /** The column key this template applies to; the template gets the column as `$implicit` */
+  /**
+   * The column key this template applies to; the template gets the column as `$implicit`
+   * @default ''
+   */
   readonly columnKey = input('', { alias: 'lcTableHead' });
 
   public template = inject(TemplateRef<{ $implicit: TableColumn }>);

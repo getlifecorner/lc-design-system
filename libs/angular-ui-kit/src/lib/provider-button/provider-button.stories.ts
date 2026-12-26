@@ -9,10 +9,11 @@ const meta: Meta<ProviderButtonComponent> = {
     docs: {
       description: {
         component: `
-\`lc-provider-button\` — "Sign in with Google" drawn to **Google's branding guidelines**
-(source: https://developers.google.com/identity/branding-guidelines, last updated
-2026-07-07, checked 2026-10-15). Apple's button follows as \`provider="apple"\`
-without an API change.
+\`lc-provider-button\`: the "Sign in with Google" button, drawn to **Google's branding guidelines**.
+
+Use for a Google sign-in drawn to Google's guidelines; any other button is \`lc-button\`.
+
+Source: https://developers.google.com/identity/branding-guidelines (last updated 2026-07-07, checked 2026-10-15). Apple's button follows as \`provider="apple"\` without an API change.
 
 \`\`\`html
 <form method="post" action="/v1/auth/providers/google/start">
@@ -40,7 +41,7 @@ without an API change.
   \`@font-face { font-family: 'Google Sans'; font-weight: 500; src: url('/fonts/google-sans-500.woff2') format('woff2'); }\`.
   The Roboto / Arial fallback only covers the moment before the font has loaded; a button
   that stays in it does not match the guideline.
-- **Spacing:** 12 px · logo · 10 px · title · 12 px. \`md\` is Google's 40 px; \`lg\` is 44 px (52 roomy),
+- **Spacing:** 12 px · logo · 10 px · title · 12 px. \`md\` is Google's 40 px; \`lg\` is 44 px (52 roomy, 48 on a touch screen),
   the height of \`lc-button size="lg"\`, so it lines up with the form's other buttons.
 - **Title:** "Sign in with Google", "Sign up with Google" or "Continue with Google" (\`text\`),
   localized by the app through \`label\` — Google's German title for \`continue\` is
@@ -51,8 +52,8 @@ without an API change.
   the button boundary; \`label\` becomes its accessible name.
 
 **Accessibility:** native \`<button>\`; the visible title is the accessible name; the kit focus
-ring; \`loading\` sets \`aria-busy\` and blocks clicks; long or enlarged titles wrap (WCAG 1.4.4,
-1.4.10); \`lg\` meets the 44 px touch target. Google's light stroke \`#747775\` is 4.5:1 on white, the dark stroke \`#8E918F\` 5.8:1 on \`#131314\`.
+ring; \`loading\` sets \`aria-busy\`, blocks clicks and submits, and keeps the focus on the button;
+long or enlarged titles wrap (WCAG 1.4.4, 1.4.10); \`lg\` meets the 44 px touch target. Google's light stroke \`#747775\` is 4.5:1 on white, the dark stroke \`#8E918F\` 5.8:1 on \`#131314\`.
         `,
       },
     },
@@ -86,7 +87,7 @@ ring; \`loading\` sets \`aria-busy\` and blocks clicks; long or enlarged titles 
     size: {
       control: 'select',
       options: ['md', 'lg'],
-      description: '`md` 40 px (Google’s standard), `lg` 44 px, in the roomy density 52 px (same as `lc-button size="lg"`, touch target)',
+      description: '`md` 40 px (Google’s standard), `lg` 44 px, 52 px in the roomy density and 48 px on a touch screen (the height of `lc-button size="lg"`)',
       table: { defaultValue: { summary: 'md' } },
     },
     shape: {
@@ -107,7 +108,7 @@ ring; \`loading\` sets \`aria-busy\` and blocks clicks; long or enlarged titles 
     },
     loading: {
       control: 'boolean',
-      description: 'Busy: spinner after the title, `aria-busy`, clicks blocked',
+      description: 'Busy: a spinner after the title, or around the logo of an icon-only button, and `aria-busy`. Clicks and submits are blocked, the button keeps its focus',
       table: { defaultValue: { summary: 'false' } },
     },
     disabled: {
@@ -173,15 +174,15 @@ export const Appearances: Story = {
     template: `
       <div style="display: grid; gap: 16px; max-width: 360px">
         <!-- user-supplied colour: Google's light page (#ffffff) -->
-        <div style="padding: 16px; background: #ffffff; border-radius: 12px">
+        <div style="padding: 16px; background: #ffffff; color-scheme: light; border-radius: 12px">
           <lc-provider-button theme="light" text="continue" size="lg" [fullWidth]="true" />
         </div>
         <!-- user-supplied colour: Google's dark page (#131314) -->
-        <div style="padding: 16px; background: #131314; border-radius: 12px">
+        <div style="padding: 16px; background: #131314; color-scheme: dark; border-radius: 12px">
           <lc-provider-button theme="dark" text="continue" size="lg" [fullWidth]="true" />
         </div>
         <!-- user-supplied colour: Google's light page (#ffffff) -->
-        <div style="padding: 16px; background: #ffffff; border-radius: 12px">
+        <div style="padding: 16px; background: #ffffff; color-scheme: light; border-radius: 12px">
           <lc-provider-button theme="neutral" text="continue" size="lg" [fullWidth]="true" />
         </div>
       </div>
@@ -225,6 +226,17 @@ export const Loading: Story = {
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button', { name: /weiter mit google/i });
     await expect(button.getAttribute('aria-busy')).toBe('true');
+  },
+};
+
+/** Without a title the spinner turns around the logo. */
+export const LoadingIconOnly: Story = {
+  parameters: { lang: 'de' },
+  args: { text: 'continue', label: 'Weiter mit Google', size: 'lg', iconOnly: true, loading: true },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Weiter mit Google' });
+    await expect(button.getAttribute('aria-busy')).toBe('true');
+    await expect(button.getAttribute('aria-disabled')).toBe('true');
   },
 };
 

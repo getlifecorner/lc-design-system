@@ -93,15 +93,18 @@ everything on it follows:
 
 `lc-hero`, `lc-summary-band`, `lc-footer` and the frame of `lc-app-shell` do this by themselves.
 
+On a ground in amber or orange add `lc-band--bright`: the text on it is dark. `lc-hero` does that by itself for
+`color="warning"` and for `accent` 2 and 4; in 3.x its text was white on a darker shade.
+
 ### Merged components
 
 | 3.x | 4.0 | Good to know |
 |---|---|---|
-| `lc-callout` | `lc-alert` | `icon` takes an icon of your own, such as `light-bulb` for a tip |
-| `lc-disclosure`, `lc-disclosure-group` | `lc-accordion`, `lc-accordion-group` | A native `<details>`: it opens without JavaScript, and the page search finds closed text |
-| `lc-progress-bar variant="circular"` | `lc-progress-ring` | |
+| `lc-callout` | `lc-alert` | `icon` takes an icon of your own, such as `light-bulb` for a tip. `dismissAriaLabel` is `closeAriaLabel` |
+| `lc-disclosure`, `lc-disclosure-group` | `lc-accordion`, `lc-accordion-group` | A native `<details>`: it opens without JavaScript, and the page search finds closed text. `summary` is `title`, `open` is `expanded` |
+| `lc-progress-bar variant="circular"` | `lc-progress-ring` | `color` is `tone`, `showLabel` is `showValue` |
 | `lc-pie-chart` | `lc-donut-chart` | `[thickness]="1"` closes the hole, `PieSegment` is `DonutSegment` |
-| `lc-stage-list` | `lc-bar-list layout="stacked"` | By hand: `stages` is `items`, `hint` is `description`, `clickable` with `(stageClick)` is `selectable` with `[(selected)]` |
+| `lc-stage-list` | `lc-bar-list layout="stacked"` | By hand: `stages` is `items`, `hint` is `description`, `showBar` is `showBars`, `clickable` with `(stageClick)` is `selectable` with `[(selected)]` |
 | `lc-field-group` | `lc-description-list` | By hand: `label` and `value` are `term` and `value` of an item. Content of your own stands in an `lc-card` |
 | `lc-error-display` | `lc-alert` | By hand, see below |
 
@@ -136,6 +139,27 @@ A message that leaves by itself is a toast (`ToastService`).
 | `<lc-list actionVariant="danger">` | `<lc-list actionVariant="primary" actionTone="danger">` |
 | `<lc-chat [bordered]="false">` | `<lc-chat [framed]="false">`; in a card or a drawer nothing at all |
 
+### One name for one thing
+
+3.x had several names for the same thing, depending on the component. Now there is one:
+
+| What | 4.0 | Names in 3.x |
+|---|---|---|
+| The line below a field | `helperText` | `helpText`, `hint` |
+| The text of a field with an error | `error` | `errorMessage` |
+| The text of a list without entries | `emptyMessage` | `emptyText`, `noOptionsLabel`, `noDataLabel` |
+| A heading and its level | `title`, `headingLevel` | `heading`, `cardTitle`, `summary`, `level`, `titleTag` |
+| Something is being loaded | `loading`, `loadingLabel` | `busy`, `busyLabel` |
+| A panel is open | `open` | `isOpen` |
+| A part is shown | Names with `show`, such as `showLegend` and `showRequiredIndicator` | `legend`, `requiredIndicator`, `ring`, `leaders` |
+| A name for screen readers | Names with `AriaLabel`, such as `nextPageAriaLabel` | `nextAriaLabel`, `zoomInLabel`, `stopLabel` |
+| The start and the end of a line | `start`, `end` | `left` and `right`, `leading` and `trailing`, `iconBefore` and `iconAfter` |
+| A part tells what happened | Present: `(cardMove)`, `(tagAdd)`, `(optionCreate)` | `(cardMoved)`, `(tagAdded)`, `(created)` |
+| The component tells what happened to itself | Past: `(opened)`, `(closed)`, `(clicked)`, `(removed)` | `(modalOpened)`, `(modalClosed)`, `(cardClick)`, `(remove)` |
+| A CSS hook | `--lc-<component>-<part>-<property>` | `--lc-btn-…`, `…-size`, `…-pad`, `…-padding-x` |
+
+The command writes the new names. [Section 6](#6-every-name-that-changed) lists all of them by component.
+
 ### Forms
 
 The field components are built for Signal Forms. Bind them with `[formField]`: the label, the errors, `disabled`,
@@ -156,9 +180,19 @@ Every field has its value in `value` (`checked` on `lc-checkbox` and `lc-switch`
 |---|---|---|
 | `lc-rating`, `lc-color-picker` | `(ratingChange)`, `(colorChange)` | `(valueChange)` |
 | `lc-date-range-picker`, `lc-rich-text-editor` | `(rangeChange)`, `(contentChange)` | `(valueChange)` |
-| `lc-combobox` | `[(selectedValue)]`; a form held the option object | `[(value)]`; a form holds the option's `value`, with `multiple` a list of them. `(optionSelected)` gives the object |
+| `lc-combobox` | `[(selectedValue)]`; a form held the option object | `[(value)]`; a form holds the option's `value`, with `multiple` a list of them. `(optionSelect)` gives the object |
 | `lc-radio` | `formControlName` on every radio | The binding sits on `lc-radio-group` |
-| `lc-verification-code-input` | `autoSubmit` (had no effect) | Gone, `(complete)` reports the full code |
+| `lc-verification-code-input` | `autoSubmit` (had no effect), `(complete)` | Gone, `(completed)` reports the full code |
+
+An error is its text. `lc-select`, `lc-textarea`, `lc-datepicker`, `lc-checkbox` and `lc-radio` had a flag `error` and an
+`errorMessage` beside it. Now `error` takes the text, as on every other field, and an empty one means that there is no
+error:
+
+```html
+<lc-select label="Project" [options]="projects" [error]="failed() ? 'Choose a project' : ''" />
+```
+
+`[invalid]="true"` marks a field without a text. As long as an error shows, the helper text gives way to it.
 
 Three things to know with `[formControl]` and `formControlName`:
 
@@ -209,12 +243,12 @@ page need the space.
 | 3.x | Instead |
 |---|---|
 | `lc-character` and the horizon (`horizon` on `lc-app-shell`, `.lc-horizon`) | Brand elements of one product. Take the files over from 3.65 if you use them |
+| `lc-area-map` | An `lc-card` for each state with its `lc-chip`s. Or take the files over from 3.65 |
 | `surface` on `lc-modal` and `lc-drawer` | Every dialog has the same surface |
 | `headStyle` on `lc-table`, `TableHeadStyle` | Every table head stands as it is written, as with `headStyle="sentence"` |
 | `width`, `height`, `showLabels` and `orientation` on `lc-funnel-chart` | Its steps are rows with a name, and it fills its container |
 | `density` on `lc-toolbar` | `data-lc-density` on the bar, where it needs another density than the page |
 | `layout` on `lc-copy-field`, `CopyFieldLayout` | The label stands above the field, as on every field |
-| `chipVariant` on a group of `lc-area-map` | The areas are cards |
 | Inputs that 3.x marked as deprecated | The replacement that their note named |
 
 ## 5. Look at the pages
@@ -256,6 +290,10 @@ These differences are meant, so expect them in a visual comparison:
 - The paragraphs and lists of a message in `lc-chat` stand closer, and the text in `lc-rich-text-editor` has the look of
   `lc-markdown`.
 - Badges are lower (22 px), the icon buttons of the header smaller (36 px), both with 44 px to touch where they are buttons.
+- `lc-typography` has the sizes of the headings around it, 23 px for `h1` in the compact profile and 32 px in the roomy one.
+  In 3.x it had 72 px. The one large line of a website is the class `lc-display`.
+- `lc-hero` in `color="warning"` or with `accent` 2 or 4 is a bright band with dark text.
+- What is locked stands at 60 % opacity, in every component. An entry of a list that can't be chosen is grey instead.
 - The kit uses the system's fonts. An app with its own font sets `--lc-font-sans`, and `--lc-font-mono` for code.
 
 Stories and JSDoc still say since when something exists ("since 3.40"). Contrast values there are computed with the
@@ -263,3 +301,156 @@ colours of 4.0. Heights and widths in such a note were measured with the version
 
 Check by hand: pages with many colours of your own, sticky heads and bars under a header, texts that just fitted
 before, and one form from the first field to the error message.
+
+## 6. Every name that changed
+
+The command writes these names. The list is for code that it can't see, such as a computed value, and for looking one
+up. Where a row says that a name is `tone` now, its words changed too: `error` is `danger`, and `default` and
+`secondary` are `neutral`.
+
+### Inputs and events
+
+| Component | Inputs | Events |
+|---|---|---|
+| `lc-accordion` | `chevronPosition="leading"` → `chevronPosition="start"`<br />`chevronPosition="trailing"` → `chevronPosition="end"` |  |
+| `lc-accordion-group` | `multi` → `multiple` |  |
+| `lc-alert` | `variant` → `tone`<br />`surface="tint"` → `surface="card"` |  |
+| `lc-app-page` | `asideLabelledby` → `asideLabelledBy`<br />`busy` → `loading` |  |
+| `lc-app-shell` | `horizon` → gone<br />`horizonPlacement` → gone |  |
+| `lc-avatar` | `ring` → `showRing` |  |
+| `lc-avatar-group` | `max` → `maxItems`<br />`ring` → `showRing` |  |
+| `lc-badge` | `variant` → `tone` |  |
+| `lc-bar-chart` | `noDataLabel` → `emptyMessage`<br />`targetLegend` → `targetLabel` |  |
+| `lc-bottom-nav` |  | `(reselect)` → `(itemReselect)` |
+| `lc-button`, `a[lcButton]` | `variant="danger"`, `"warning"`, `"info"` → `tone` with the same value<br />`variant="inverse"` → `variant="primary"`<br />`variant="inverse-outline"` → `variant="outline"`<br />`variant="inverse-ghost"` → `variant="ghost"` |  |
+| `lc-card` | `badgeVariant` → `badgeTone`<br />`variant="elevated"`, `"raised"` → `variant="outlined"`<br />`variant="dashed"` → `variant="muted"` | `(cardClick)` → `(clicked)` |
+| `lc-chat` | `isStreaming` → `streaming`<br />`maxFileSize` → `maxSizeBytes`<br />`stopLabel` → `stopAriaLabel`<br />`bordered` → `framed` |  |
+| `lc-checkbox` | `errorMessage` → `error`<br />`[error]="true"` alone → `[invalid]="true"`<br />`helpText` → `helperText`<br />`id` → `controlId` |  |
+| `lc-checkbox-group` | `helpText` → `helperText`<br />`requiredIndicator` → `showRequiredIndicator` |  |
+| `lc-chip` | `variant="error"` → `tone="danger"`<br />`variant="default"` → leave it out<br />the other `variant` values → `tone` with the same value | `(chipClick)` → `(clicked)`<br />`(remove)` → `(removed)` |
+| `lc-choice-prompt` | `busy` → `loading`<br />`promptLabel` → `ariaLabel` | `(secondaryAction)` → `(secondaryActionClick)` |
+| `lc-color-picker` |  | `(colorChange)` → `(valueChange)` |
+| `lc-combobox` | `requiredIndicator` → `showRequiredIndicator`<br />`selectedValue` → `value` | `(created)` → `(optionCreate)`<br />`(optionSelected)` → `(optionSelect)`<br />`(selectedValueChange)` → `(valueChange)` |
+| `lc-confirm-dialog` | `buttonSize` → `actionSize`<br />`variant` → `tone`<br />`variant="default"` → `tone="primary"`<br />`variant="destructive"` → `tone="danger"` |  |
+| `lc-container` | `noPadding` → `noPaddingX`<br />`paddingY` → `spacing="md"` |  |
+| `lc-copy-field` | `layout` → gone |  |
+| `lc-date-range-picker` |  | `(rangeChange)` → `(valueChange)` |
+| `lc-datepicker` | `errorMessage` → `error`<br />`[error]="true"` alone → `[invalid]="true"` | `(dateChange)` → `(valueChange)`<br />`(stringValueChange)` → `(valueChange)` |
+| `lc-dependency-viewer` | `resetZoomLabel` → `resetZoomAriaLabel`<br />`zoomInLabel` → `zoomInAriaLabel`<br />`zoomOutLabel` → `zoomOutAriaLabel`<br />`autoFit` → `fitMode="contain"` |  |
+| `lc-description-list` | `leaders` → `showLeaders` |  |
+| `lc-drawer` | `closeOnOverlayClick` → `closeOnBackdropClick`<br />`hasOverlay` → `showBackdrop`<br />`heading` → `title`<br />`surface` → gone |  |
+| `lc-email-input` | `requiredIndicator` → `showRequiredIndicator` | `(blurred)` → `(touch)`<br />`(enterPressed)` → `(enterPress)` |
+| `lc-empty-state` | `heading` → `title` |  |
+| `lc-file-upload` | `typeRejectedLabel` → `rejectionLabels.type`<br />`sizeRejectedLabel` → `rejectionLabels.size` | `(fileRejected)` → `(fileReject)`<br />`(filesSelected)` → `(filesSelect)`<br />`(imageRemoved)` → `(imageRemove)` |
+| `lc-funnel-chart` | `width` → gone<br />`height` → gone<br />`showLabels` → gone<br />`orientation` → gone |  |
+| `lc-gauge` | `color` → `tone` |  |
+| `lc-header` | `homeAriaLabel` → `brandAriaLabel`<br />`homeHref` → `brandHref`<br />`homeLink` → `brandLink` |  |
+| `lc-hero` | `grid` → `showGrid`<br />`color="secondary"` → `color="neutral"`<br />`color="accent-orange"` → `color="primary"` `[accent]="2"`<br />`color="accent-purple"`, `"accent-violet"` → `color="primary"` `[accent]="3"` |  |
+| `lc-input` | `charCountAnnounceThreshold` → `characterCountAnnounceThreshold`<br />`charCountRemainingLabel` → `characterCountRemainingLabel`<br />`iconAfter` → `iconEnd`<br />`iconBefore` → `iconStart`<br />`requiredIndicator` → `showRequiredIndicator`<br />`showCharCount` → `showCharacterCount`<br />`requiredAriaLabel` → gone | `(blurred)` → `(touch)`<br />`(enterPressed)` → `(enterPress)` |
+| `lc-kanban-board` |  | `(cardMoved)` → `(cardMove)` |
+| `lc-list` | `busyLabel` → `loadingLabel`<br />`actionVariant="danger"`, `"warning"`, `"info"` → `actionTone` with the same value<br />`actionVariant="inverse"` → `actionVariant="primary"`<br />`actionVariant="inverse-outline"` → `actionVariant="outline"`<br />`actionVariant="inverse-ghost"` → `actionVariant="ghost"` |  |
+| `lc-log-viewer` | `searchQuery` → `query` |  |
+| `lc-logo` | `colorMode` → `theme` |  |
+| `lc-menu` | `isOpen` → `open`<br />`busyLabel` → `loadingLabel` |  |
+| `lc-modal` | `surface` → gone | `(backdropClicked)` → `(backdropClick)`<br />`(modalClosed)` → `(closed)`<br />`(modalOpened)` → `(opened)` |
+| `lc-month-grid` | `legend` → `showLegend` |  |
+| `lc-next-step-card` | `cardTitle` → `title`<br />`titleTag="h2"`, `"h3"` → `[headingLevel]="2"`, `"3"`<br />`titleTag="div"` → leave it out |  |
+| `lc-notification-center` | `dateLocale` → `locale`<br />`showTimestamp` → `showTimestamps`<br />`lowPriorityLabel` → `priorityLabels.low`<br />`highPriorityLabel` → `priorityLabels.high`<br />`urgentPriorityLabel` → `priorityLabels.urgent` | `(notificationAction)` → `(notificationActionClick)` |
+| `lc-number-input` |  | `(stringValueChange)` → `(valueChange)` |
+| `lc-page-header` | `level` → `headingLevel`<br />`size="title"` → `size="default"` |  |
+| `lc-pagination` | `infoText` → `infoLabel`<br />`nextAriaLabel` → `nextPageAriaLabel`<br />`previousAriaLabel` → `previousPageAriaLabel` |  |
+| `lc-password-input` | `requiredIndicator` → `showRequiredIndicator` |  |
+| `lc-progress-bar` | `showLabel` → `showValue`<br />`color` → `tone`<br />`variant="circular"` → the component `lc-progress-ring` |  |
+| `lc-progress-ring` | `color` → `tone`<br />`showLabel` → `showValue` |  |
+| `lc-provider-button` | `appearance` → `theme` |  |
+| `lc-radar-chart` | `size` → `height` |  |
+| `lc-radio` | `errorMessage` → `error`<br />`[error]="true"` alone → `[invalid]="true"`<br />`helpText` → `helperText`<br />`id` → `controlId` |  |
+| `lc-radio-group` | `helpText` → `helperText`<br />`requiredIndicator` → `showRequiredIndicator` |  |
+| `lc-rating` |  | `(ratingChange)` → `(valueChange)` |
+| `lc-rich-text-editor` | `requiredIndicator` → `showRequiredIndicator` | `(contentChange)` → `(valueChange)` |
+| `lc-search-input` | `inputId` → `controlId` |  |
+| `lc-section` | `background="gray"`, `"secondary"` → `background="sunken"`<br />`background="primary"` → `background="selected"`<br />`noPaddingY` → `spacing="none"` |  |
+| `lc-select` | `errorMessage` → `error`<br />`[error]="true"` alone → `[invalid]="true"`<br />`noOptionsLabel` → `emptyMessage`<br />`requiredIndicator` → `showRequiredIndicator` | `(selectionChange)` → `(valueChange)` |
+| `lc-sidenav` | `busyLabel` → `loadingLabel`<br />`hasOverlay` → `showBackdrop`<br />`isOpen` → `open` | `(expandRequested)` → `(expandRequest)`<br />`(itemClicked)` → `(itemClick)`<br />`(itemAction)` → `(itemActionClick)`, the item is `$event.item` |
+| `lc-sidenav-placeholder` | `isOpen` → `open` |  |
+| `lc-sparkline` | `color` → `tone`<br />`curve="linear"` → `[smooth]="false"`<br />`curve="smooth"` → leave it out |  |
+| `lc-split-button` | `variant="danger"`, `"warning"`, `"info"` → `tone` with the same value<br />`variant="inverse"` → `variant="primary"`<br />`variant="inverse-outline"` → `variant="outline"`<br />`variant="inverse-ghost"` → `variant="ghost"` |  |
+| `lc-split-pane` | `separatorLabel` → `separatorAriaLabel` |  |
+| `lc-stack` | `direction` → `orientation` |  |
+| `lc-stat-trend` | `iconPlacement` → `iconPosition`<br />`sentiment` → `tone`<br />`sentiment="positive"` → `tone="success"`<br />`sentiment="negative"` → `tone="danger"`<br />`sparklineColor` → `sparklineTone` |  |
+| `lc-status-dot` | `tone="done"` → `tone="success"`<br />`tone="run"` → `tone="primary"`<br />`tone="wait"` → `tone="warning"`<br />`tone="blocked"`, `"critical"` → `tone="danger"`<br />`tone="open"`, `"low"` → `tone="neutral"` |  |
+| `lc-stepper` |  | `(stepChange)` → `(activeStepChange)` |
+| `lc-switch` | `describedBy` → `ariaDescribedBy`<br />`helpText` → `helperText`<br />`variant` → `tone`<br />`labelPosition="left"` → `labelPosition="start"`<br />`labelPosition="right"` → `labelPosition="end"` |  |
+| `lc-tab` | `badgeVariant` → `badgeTone` |  |
+| `lc-table` | `emptyText` → `emptyMessage`<br />`headStyle` → gone | `(sort)` → `(sortChange)` |
+| `lc-tabs` | `selectedIndexInput` → `selectedIndex` |  |
+| `lc-tag-input` | `removeTagAriaLabel` → `removeAriaLabel`<br />`requiredIndicator` → `showRequiredIndicator` | `(tagAdded)` → `(tagAdd)`<br />`(tagRemoved)` → `(tagRemove)` |
+| `lc-target-bar` | `emptyText` → `emptyMessage` |  |
+| `lc-textarea` | `errorMessage` → `error`<br />`[error]="true"` alone → `[invalid]="true"`<br />`requiredIndicator` → `showRequiredIndicator`<br />`requiredAriaLabel` → gone |  |
+| `lc-timeline` | `scrollLabel` → `regionLabel` |  |
+| `lc-toggle-group` | `selected` → `value`<br />`touchTarget` → gone | `(selectedChange)` → `(valueChange)`<br />`(selectionChange)` → `(valueChange)` |
+| `lc-toolbar` | `density="compact"` → `data-lc-density="compact"`<br />`density="cosy"` → leave it out<br />`density="comfortable"` → `data-lc-density="roomy"` |  |
+| `lc-typography` | `noWrap` → `truncate`<br />`color="error"` → `color="danger"`<br />`align="left"` → `align="start"`<br />`align="right"` → `align="end"` |  |
+| `lc-verification-code-input` | `hint` → `helperText`<br />`requiredIndicator` → `showRequiredIndicator`<br />`autoSubmit` → gone | `(complete)` → `(completed)` |
+| `th[lcSortableHead]` | `busy` → `loading` |  |
+
+### Fields of items
+
+| Type | Fields |
+|---|---|
+| `BottomNavBadge`, `HeaderContextBadge`, the `badge` of a navigation item, `Toast`, `ToastOptions` | `variant` → `tone` |
+| `BreadcrumbItem` | `url` → `href` |
+| `CalendarEvent`, `GanttTask` | `color` → `tone` |
+| `ChatMessage` | `status` → `tone`<br />`status: 'default'` → leave it out |
+| `ChoicePromptDecision` | `optionId` → `value` |
+| `ChoicePromptOption` | `id` → `value` |
+| `CommandPaletteGroup` | `emptyText` → `emptyMessage` |
+| `CommandPaletteItem` | `badgeVariant` → `badgeTone` |
+| `ConfirmOptions` | `variant` → `tone`<br />`variant: 'default'` → `tone: 'primary'`<br />`variant: 'destructive'` → `tone: 'danger'`<br />`buttonSize` → `actionSize` |
+| `DependencyNode` | `status` → `tone`<br />`status: 'active'` → `tone: 'primary'` |
+| `DescriptionListItem` | `badgeVariant` → `badgeTone`<br />`statusTone: 'done'` → `statusTone: 'success'`<br />`statusTone: 'run'` → `statusTone: 'primary'`<br />`statusTone: 'wait'` → `statusTone: 'warning'`<br />`statusTone: 'blocked'`, `'critical'` → `statusTone: 'danger'`<br />`statusTone: 'open'`, `'low'` → `statusTone: 'neutral'` |
+| `ItemRowState`, `NavigationItem` | `busy` → `loading` |
+| `KanbanCard` | `priority: 'critical'` → `priority: 'urgent'` |
+| `ListItem` | `badgeVariant` → `badgeTone`<br />`busy` → `loading` |
+| `MenuItem` | `variant` → `tone`<br />`badgeVariant` → `badgeTone`<br />`busy` → `loading` |
+| `Notification` | `type` → `tone`<br />`priority: 'normal'` → `priority: 'medium'` |
+| `StateStripSegment` | `state` → `tone` |
+| `StateStripLabels` | `error` → `danger` |
+| `StatTrendLabels` | `positive` → `success`<br />`negative` → `danger` |
+| `TableAction` | `key` → `id`<br />`variant` as on `lc-button` |
+| `TimelineItem` | `badgeVariant` → `badgeTone`<br />`color` → `tone`<br />`state: 'running'` → `tone: 'primary', running: true`<br />`state: 'failed'` → `tone: 'danger'`<br />`state: 'success'` → `tone: 'success'`<br />`state: 'pending'` → `tone: 'neutral'` |
+| `ToggleOption` | `dot: 'error'` → `dot: 'danger'` |
+
+### Types
+
+- For a meaning: `AlertVariant` → `AlertTone` · `BadgeVariant` → `BadgeTone` · `ChatMessageStatus` → `ChatMessageTone` · `ConfirmDialogVariant` → `ConfirmDialogTone` · `DependencyNodeStatus` → `DependencyNodeTone` · `GaugeColor` → `GaugeTone` · `NotificationType` → `NotificationTone` · `ProgressBarColor` → `ProgressBarTone` · `ProgressBarFillColor` → `ProgressBarTone` · `ProgressRingColor` → `ProgressRingTone` · `ProgressRingFillColor` → `ProgressRingTone` · `SparklineColor` → `SparklineTone` · `StatTrendSentiment` → `StatTrendTone` · `StateStripState` → `StateStripTone` · `ToastVariant` → `ToastTone`
+- Of merged components: `CalloutComponent` → `AlertComponent` · `CalloutVariant` → `AlertTone` · `DisclosureComponent` → `AccordionComponent` · `DisclosureGroupComponent` → `AccordionGroupComponent` · `DisclosureGroupVariant` → `AccordionGroupVariant` · `DisclosureHeadingLevel` → `AccordionHeadingLevel` · `DisclosureSize` → `AccordionSize` · `DisclosureVariant` → `AccordionVariant` · `PieChartComponent` → `DonutChartComponent` · `PieChartSize` → `DonutChartSize` · `PieSegment` → `DonutSegment`
+- Others: `MarkdownLinkClick` → `MarkdownLinkClickEvent` · `MonthGridClick` → `MonthGridClickEvent` · `ProviderButtonAppearance` → `ProviderButtonTheme` · `StackDirection` → `StackOrientation` · `StatTrendIconPlacement` → `StatTrendIconPosition` · `StepsItem` → `StepsStep` · `ToastConfig` → `ToastOptions` · `ɵavatarInitials` → `avatarInitials`
+- Values: a `StepState` is `pending`, `current` or `complete` (`active` and `completed` in 3.x); an
+  `AccordionChevronPosition` is `start` or `end` (`leading` and `trailing` in 3.x)
+- Gone with their inputs: `AppShellHorizonPlacement`, `CopyFieldLayout`, `DrawerSurface`, `ModalSurface`,
+  `NextStepCardTitleTag`, `ProgressBarVariant`, `SparklineCurve`, `TableHeadStyle`, `TimelineItemState`
+
+### CSS hooks
+
+A hook is called `--lc-<component>-<part>-<property>`. The property is `bg`, `fg` for the colour of a text, or the
+CSS name written out, such as `font-size` or `padding-inline`.
+
+| Component | Hooks |
+|---|---|
+| `lc-app-page` | `--lc-app-page-content-max` → `--lc-app-page-content-max-width`<br />`--lc-app-page-padding-x` → `--lc-app-page-padding-inline` |
+| `lc-avatar` | `--lc-avatar-color` → `--lc-avatar-fg` |
+| `lc-button` | `--lc-btn-flush-align` → `--lc-button-flush-align`<br />`--lc-btn-flush-min-height` → `--lc-button-flush-min-height`<br />`--lc-btn-inline-text-decoration` → `--lc-button-inline-text-decoration`<br />`--lc-btn-overflow-wrap` → `--lc-button-overflow-wrap` |
+| `lc-card` | `--lc-card-title-size` → `--lc-card-title-font-size`<br />`--lc-card-subtitle-size` → `--lc-card-subtitle-font-size`<br />`--lc-card-header-title-min` → `--lc-card-header-title-min-width` |
+| `lc-chat` | `--lc-chat-bubble-font` → `--lc-chat-bubble-font-size`<br />`--lc-chat-bubble-line` → `--lc-chat-bubble-line-height`<br />`--lc-chat-composer-pad` → `--lc-chat-composer-padding`<br />`--lc-chat-input-area-pad` → `--lc-chat-input-area-padding`<br />`--lc-chat-bubble-pad-block` → `--lc-chat-bubble-padding-block`<br />`--lc-chat-bubble-pad-inline` → `--lc-chat-bubble-padding-inline`<br />`--lc-chat-header-pad-block` → `--lc-chat-header-padding-block`<br />`--lc-chat-messages-pad-block` → `--lc-chat-messages-padding-block`<br />`--lc-chat-messages-pad-inline` → `--lc-chat-messages-padding-inline`<br />`--lc-chat-content-h1-size` → `--lc-chat-content-h1-font-size`<br />`--lc-chat-content-h2-size` → `--lc-chat-content-h2-font-size`<br />`--lc-chat-content-h3-size` → `--lc-chat-content-h3-font-size`<br />`--lc-chat-content-h4-size` → `--lc-chat-content-h4-font-size` |
+| `lc-header` | `--lc-header-fg-secondary` → `--lc-header-muted-fg`<br />`--lc-header-subtitle-transform` → `--lc-header-subtitle-text-transform`<br />`--lc-header-padding-x` → `--lc-header-padding-inline`<br />`--lc-header-nav-link-padding-x` → `--lc-header-nav-link-padding-inline` |
+| `lc-markdown` | `--lc-markdown-link-color` → `--lc-markdown-link-fg`<br />`--lc-markdown-link-hover-color` → `--lc-markdown-link-hover-fg`<br />`--lc-markdown-link-decoration` → `--lc-markdown-link-text-decoration`<br />`--lc-markdown-h1` → `--lc-markdown-h1-font-size`<br />`--lc-markdown-h2` → `--lc-markdown-h2-font-size`<br />`--lc-markdown-h3` → `--lc-markdown-h3-font-size`<br />`--lc-markdown-h4` → `--lc-markdown-h4-font-size`<br />`--lc-markdown-h5` → `--lc-markdown-h5-font-size`<br />`--lc-markdown-h6` → `--lc-markdown-h6-font-size` |
+| `lc-page-header` | `--lc-page-header-overline-color` → `--lc-page-header-overline-fg` |
+| `lc-sidenav` | `--lc-sidenav-fg-active` → `--lc-sidenav-strong-fg`<br />`--lc-sidenav-item-padding-x` → `--lc-sidenav-item-padding-inline`<br />`--lc-sidenav-nav-padding-x` → `--lc-sidenav-nav-padding-inline` |
+
+### Class names
+
+For styles and tests that read the classes of the kit: `lc-disclosure-group` → `lc-accordion-group` · `lc-disclosure__summary` → `lc-accordion__header` · `lc-disclosure__heading` → `lc-accordion__title` · `lc-disclosure__chevron` → `lc-accordion__icon` · `lc-disclosure__body` → `lc-accordion__body` · `lc-disclosure` → `lc-accordion` · `lc-callout__dismiss` → `lc-alert__close` · `lc-callout` → `lc-alert` · `lc-alert--error` → `lc-alert--danger` · `lc-badge--default` → `lc-badge--neutral` · `lc-badge--error` → `lc-badge--danger` · `lc-toast--error` → `lc-toast--danger` · `lc-switch--secondary` → `lc-switch--neutral` · `lc-list__badge--default` → `lc-list__badge--neutral` · `lc-table__bar-fill--error` → `lc-table__bar-fill--danger` · `timeline__marker--error` → `timeline__marker--danger` · `lc-pie-chart__svg` → `lc-donut-chart__svg` · `lc-pie-chart__segment` → `lc-donut-chart__segment` · `lc-pie-chart__legend` → `lc-donut-chart__legend` · `lc-pie-chart` → `lc-donut-chart` · `lc-stepper__step--active` → `lc-stepper__step--current` · `lc-stepper__step--completed` → `lc-stepper__step--complete` · `lc-stepper__connector--completed` → `lc-stepper__connector--complete` · `lc-switch-wrapper--label-left` → `lc-switch-wrapper--label-start` · `lc-switch-wrapper--label-right` → `lc-switch-wrapper--label-end` · `lc-typography--align-left` → `lc-typography--align-start` · `lc-typography--align-right` → `lc-typography--align-end`
+
+Three classes the command leaves alone, because a class of your own may have the same name: `card-elevated` and
+`card-raised` are `card-outlined`, and `card-dashed` is `card-muted`.

@@ -310,9 +310,12 @@ describe('StepperComponent narrow form', () => {
     expect(narrow).toMatch(/__step::after \{[^}]*block-size: 6px;/);
     expect(narrow).toMatch(/__connector \{\s*display: none;/);
     // Only for the horizontal form.
-    for (const selector of narrow.match(/[^{}]+(?=\{)/g)?.slice(1) ?? []) {
+    const selectors = (narrow.match(/[^{}]+(?=\{)/g)?.slice(1) ?? []).filter((selector) => !selector.trim().startsWith('@'));
+    for (const selector of selectors) {
       for (const part of selector.split(/,\n/)) expect(part.trim()).toMatch(/^\.lc-stepper--horizontal/);
     }
+    // Forced colours take a ground away: there the three states are full, highlighted and empty.
+    expect(narrow).toMatch(/@media \(forced-colors: active\) \{[^@]*__step::after \{\s*forced-color-adjust: none;[^}]*background-color: Canvas;/);
   });
 
   it('hides the labels of the steps visually only (the buttons keep their names)', () => {

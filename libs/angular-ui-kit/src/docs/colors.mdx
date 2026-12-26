@@ -25,13 +25,17 @@ page that needs another colour uses a [band](#frame-and-band).
   <Ink token="ink">Titles and body text</Ink>
   <Ink token="ink-2">Secondary text and small links</Ink>
   <Ink token="ink-3">Notes, dates and placeholders</Ink>
-  <Ink token="ink-off">Text of a disabled control</Ink>
+  <Ink token="ink-off">An entry that can't be chosen: an option, a day, a tab</Ink>
   <Ink token="mark">Links, the current entry, icons in the brand colour</Ink>
 </Themes>
 
 `--lc-ink`, `--lc-ink-2`, `--lc-ink-3` and `--lc-mark` reach 4.5:1 on every ground below. `--lc-ink-off` is only for
-disabled controls. A link in running text stays underlined: colour alone doesn't mark it (WCAG 1.4.1).
+an entry that can't be chosen. A link in running text stays underlined: colour alone doesn't mark it (WCAG 1.4.1).
 `--lc-mark-hover` is the hovered link.
+
+A disabled control keeps its colours and steps back as a whole, with `opacity: var(--lc-disabled-opacity)` (0.6). A
+disabled field also takes the quiet ground `--lc-sunken` and the thin line `--lc-hairline`. Its label and its help
+text stay as they are. Don't use `--lc-ink-off` and the opacity together: that dims twice.
 
 ## Grounds and lines
 
@@ -125,12 +129,12 @@ The six colours for people are on [their own page](?path=/story/design-tokens-me
 
 **The frame** is the header and the side navigation. `data-lc-frame` on `<html>` picks a dark shade of the
 brand colour (`brand`) or a light one (`light`). Below `lc-app-shell` this needs nothing; a shell of your own
-puts the class `lc-frame` on its header and navigation. A yellow or orange brand gets an anthracite, because a
-dark shade of these hues would be a brown.
+puts the class `lc-frame` on its header and navigation. A yellow, orange or grey brand gets a slate in the frame
+and on a band, because a dark shade of these hues would be a brown.
 
 **A band** is a coloured area with light text: a hero, the head of an overview, the end of a website. Put the
 class `lc-band` on it. It is dark in both themes, and its colour is the brand colour or `--lc-band-color`.
-Both classes paint the ground and set the text colour; a `background` of your own replaces the ground.
+`lc-frame` and `lc-band` paint the ground and set the text colour; a `background` of your own replaces the ground.
 
 <div className="lc-band" style={{ margin: '16px 0 32px', padding: 24, borderRadius: 'var(--lc-radius-card)', fontFamily: 'var(--lc-font-sans)' }}>
   <div style={{ fontSize: 18, fontWeight: 700 }}>Good morning, Marlene</div>
@@ -144,8 +148,21 @@ Both classes paint the ground and set the text colour; a `background` of your ow
 </section>
 ```
 
-Inside the frame and inside a band the roles have other values: `--lc-ink` is white on a band, and the main
-button is white with text in the band's colour. A component therefore needs no variant for a dark ground. A part that has the page's ground again,
+**A bright band** is for an amber or an orange, such as a warning or the area colours 2 and 4: put `lc-band--bright`
+beside `lc-band`. The colour keeps its strength, and the text and the main button are dark, in both themes.
+`lc-hero` does this by itself for `color="warning"` and for `accent` 2 and 4.
+
+<div className="lc-band lc-band--bright" style={{ '--lc-band-color': 'var(--lc-area-4)', margin: '16px 0 32px', padding: 24, borderRadius: 'var(--lc-radius-card)', fontFamily: 'var(--lc-font-sans)' }}>
+  <div style={{ fontSize: 18, fontWeight: 700 }}>Two deadlines end today</div>
+  <div style={{ marginTop: 4, fontSize: 14, color: 'var(--lc-ink-2)' }}>Ostkai courtyard and Rotkessel terrace</div>
+</div>
+
+```html
+<section class="lc-band lc-band--bright" style="--lc-band-color: var(--lc-area-4)">…</section>
+```
+
+Inside the frame and inside a band the roles have other values: `--lc-ink` is white on a dark band, and the main
+button is white with text in the band's colour. A component therefore needs no variant for a coloured ground. A part that has the page's ground again,
 such as a menu that opens in the header, gets the class `lc-surface`; `lc-card` does this by itself.
 
 | Token | Use |

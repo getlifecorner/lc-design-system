@@ -16,7 +16,7 @@ import { RadioGroupComponent } from './radio-group.component';
       [helperText]="helperText()"
       [error]="error()"
       [required]="required()"
-      [requiredIndicator]="requiredIndicator()"
+      [showRequiredIndicator]="showRequiredIndicator()"
       [disabled]="disabled()"
       [orientation]="orientation()"
       [(value)]="value"
@@ -32,7 +32,7 @@ class HostComponent {
   readonly helperText = signal('');
   readonly error = signal('');
   readonly required = signal(false);
-  readonly requiredIndicator = signal(true);
+  readonly showRequiredIndicator = signal(true);
   readonly disabled = signal(false);
   readonly orientation = signal<'vertical' | 'horizontal'>('vertical');
   readonly value = signal('device');
@@ -118,13 +118,13 @@ describe('RadioGroupComponent (lc-radio-group, AC-6)', () => {
       expect(fieldset().hasAttribute('aria-describedby')).toBe(false);
     });
 
-    it('required: every radio is required; the legend shows * unless requiredIndicator is off', () => {
+    it('required: every radio is required; the legend shows * unless showRequiredIndicator is off', () => {
       host.required.set(true);
       fixture.detectChanges();
       fixture.detectChanges();
       expect(radios().every((r) => r.required)).toBe(true);
       expect(el().querySelector('legend .lc-radio-group__required')).toBeTruthy();
-      host.requiredIndicator.set(false);
+      host.showRequiredIndicator.set(false);
       fixture.detectChanges();
       expect(el().querySelector('legend .lc-radio-group__required')).toBeNull();
       expect(radios().every((r) => r.required)).toBe(true);
@@ -189,7 +189,8 @@ describe('RadioGroupComponent (lc-radio-group, AC-6)', () => {
     });
 
     it('draws the circle with --lc-field-line (≥ 3:1, SI-8)', () => {
-      expect(scss).toMatch(/\.radio-circle \{[^}]*border: 2px solid var\(--lc-field-line\);/);
+      // 4.0: the line of every box to tick (`styles/chosen-state.spec.ts`).
+      expect(scss).toMatch(/\.radio-circle \{[^}]*@include parts\.tick-box\(50%\);/);
     });
   });
 });

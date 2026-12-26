@@ -196,8 +196,9 @@ describe('ListComponent link row styles (3.16)', () => {
     expect(link).toContain('min-height: var(--lc-control-height)');
     expect(link).toContain('color: inherit');
     expect(link).toContain('text-decoration: none');
-    expect(rule('.lc-list__item--link:hover')).toContain('background-color: var(--lc-hover)');
-    expect(rule('.lc-list__item--link:active')).toContain('background-color: var(--lc-sunken)');
+    // A busy row does nothing, so it doesn't answer the pointer.
+    expect(rule('.lc-list__item--link:hover:not(.lc-list__item--busy)')).toContain('background-color: var(--lc-hover)');
+    expect(rule('.lc-list__item--link:active:not(.lc-list__item--busy)')).toContain('background-color: var(--lc-selected)');
   });
 
   it('draws the row focus ring as a Highlight outline in forced colours', () => {
@@ -205,6 +206,6 @@ describe('ListComponent link row styles (3.16)', () => {
   });
 
   it('gives card link rows the hover fill of a flat card, no shadow', () => {
-    expect(css).toMatch(/\.lc-list--card \.lc-list__item--link:hover:not\(\.lc-list__item--disabled\) \{[^}]*background: var\(--lc-hover\)/);
+    expect(css).toMatch(/\.lc-list--card \.lc-list__item--link:hover:not\(\.lc-list__item--disabled, \.lc-list__item--busy\) \{[^}]*background: var\(--lc-hover\)/);
   });
 });

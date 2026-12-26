@@ -14,14 +14,14 @@ const meta: Meta<DiffViewerComponent> = {
     mode: {
       control: 'radio',
       options: ['side-by-side', 'inline'],
-      description: 'Display mode for the diff',
+      description: '`side-by-side` (two columns, default) or `inline` (one column with the removed and the added lines)',
       table: { defaultValue: { summary: 'side-by-side' } },
     },
     showLineNumbers: { control: 'boolean', description: 'Show line numbers alongside the diff', table: { defaultValue: { summary: 'true' } } },
     contextLines: { control: 'number', description: 'Number of surrounding unchanged lines to show (Infinity = all)', table: { defaultValue: { summary: 'Infinity' } } },
     maxLines: { control: 'number', description: 'Per-side line cap; above it a "diff too large" notice is shown instead of a diff', table: { defaultValue: { summary: '20000' } } },
-    oldLabel: { control: 'text', description: 'Label for the old/before panel', table: { defaultValue: { summary: "'Original'" } } },
-    newLabel: { control: 'text', description: 'Label for the new/after panel', table: { defaultValue: { summary: "'Modified'" } } },
+    oldLabel: { control: 'text', description: 'Heading of the old side (default `Original`)', table: { defaultValue: { summary: "'Original'" } } },
+    newLabel: { control: 'text', description: 'Heading of the new side (default `Modified`)', table: { defaultValue: { summary: "'Modified'" } } },
     regionLabel: {
       control: 'text',
       description:
@@ -134,7 +134,7 @@ export const ContextLines: Story = {
 
 export const Identical: Story = {
   parameters: {
-    docs: { description: { story: 'When both texts are identical, a clean “no changes” message is shown.' } },
+    docs: { description: { story: 'When both texts are identical, no line is marked: every line is unchanged and the counts read +0 and −0. The diff shows no message of its own.' } },
   },
   args: {
     oldText: 'Same content\non both sides',

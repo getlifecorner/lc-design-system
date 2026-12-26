@@ -117,7 +117,7 @@ describe('lc-switch label side (3.60)', () => {
     it('track: CanvasText border in place of 1 px padding (box unchanged), Canvas fill; thumb CanvasText', () => {
       expect(rule('.lc-switch-track')).toContain('padding: 2px;');
       expect(fcRule('.lc-switch-wrapper .lc-switch .lc-switch-track')).toBe(
-        'forced-color-adjust: none; border: 1px solid CanvasText; padding: 1px; background-color: Canvas;',
+        'forced-color-adjust: none; border: 1px solid CanvasText; padding: 1px; background-color: Canvas; box-shadow: none;',
       );
       expect(fcRule('.lc-switch-wrapper .lc-switch .lc-switch-thumb')).toBe(
         'forced-color-adjust: none; background-color: CanvasText; box-shadow: none;',
@@ -125,7 +125,7 @@ describe('lc-switch label side (3.60)', () => {
     });
 
     it('checked: Highlight track, HighlightText thumb; disabled (last, wins over checked): GrayText', () => {
-      expect(fcRule('.lc-switch-wrapper .lc-switch.lc-switch--checked .lc-switch-track')).toBe('border-color: Highlight; background-color: Highlight;');
+      expect(fcRule('.lc-switch-wrapper .lc-switch.lc-switch--checked .lc-switch-track')).toBe('border-color: Highlight; background-color: Highlight; box-shadow: none;');
       expect(fcRule('.lc-switch-wrapper .lc-switch.lc-switch--checked .lc-switch-thumb')).toBe('background-color: HighlightText;');
       expect(fcRule('.lc-switch-wrapper .lc-switch.lc-switch--disabled .lc-switch-track')).toBe('border-color: GrayText; background-color: Canvas;');
       expect(fcRule('.lc-switch-wrapper .lc-switch.lc-switch--disabled .lc-switch-thumb')).toBe('background-color: GrayText;');
@@ -139,7 +139,7 @@ describe('lc-switch label side (3.60)', () => {
       const classes = (sel: string): number => (sel.match(/[.[:]/g) ?? []).length + sel.split(/\s+/).length;
       const colourRules = [...css.matchAll(/\n([^{}\n@]+\.lc-switch-track) \{[^}]*background-color:/g)]
         .map(([, sel]) => sel.trim())
-        .filter((sel) => !sel.startsWith('.lc-switch-wrapper') && !sel.includes('--error'));
+        .filter((sel) => !sel.startsWith('.lc-switch-wrapper'));
       expect(colourRules.length).toBeGreaterThanOrEqual(1);
       const strongest = Math.max(...colourRules.map(classes));
       expect(classes('.lc-switch-wrapper .lc-switch .lc-switch-track')).toBeGreaterThanOrEqual(strongest);

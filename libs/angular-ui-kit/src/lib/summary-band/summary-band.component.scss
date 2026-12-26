@@ -71,7 +71,7 @@
 
 .lc-summary-band__value {
   display: block;
-  font-size: var(--lc-summary-band-value-size, 1.5rem);
+  font-size: var(--lc-summary-band-value-font-size, 1.5rem);
   font-weight: var(--lc-font-weight-bold);
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -80,7 +80,7 @@
 }
 
 .lc-summary-band__value--lg {
-  font-size: var(--lc-summary-band-value-size, 2.25rem);
+  font-size: var(--lc-summary-band-value-font-size, 2.25rem);
 }
 
 .lc-summary-band__progress {
@@ -155,11 +155,11 @@
   }
 
   .lc-summary-band__value {
-    font-size: var(--lc-summary-band-value-size, 1.75rem);
+    font-size: var(--lc-summary-band-value-font-size, 1.75rem);
   }
 
   .lc-summary-band__value--lg {
-    font-size: var(--lc-summary-band-value-size, 2.75rem);
+    font-size: var(--lc-summary-band-value-font-size, 2.75rem);
   }
 
   .lc-summary-band__box:not(.lc-summary-band__box--split) {

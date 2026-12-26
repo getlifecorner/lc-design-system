@@ -23,7 +23,7 @@ import { ICON_MAIL } from '@lifecorner/angular-ui-kit/icons';
  * Features:
  * - Address check with the rules of Angular's `Validators.email` (since 4.0: the
  *   length limits and the dot rules, so `a..b@example.com` is refused)
- * - Real-time validation feedback on input
+ * - Validation on blur, or as the user types with `validateOnInput`
  * - Valid/invalid visual indicators
  * - Size presets (xs, sm, md, lg)
  * - Helper text and error message display
@@ -97,6 +97,7 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
 
   /**
    * Custom error message (overrides validation error)
+   * @default undefined
    */
   readonly error = input<string>();
 
@@ -136,6 +137,7 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
 
   /**
    * Helper text to display below input
+   * @default undefined
    */
   readonly helperText = input<string>();
 
@@ -147,6 +149,7 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
 
   /**
    * ARIA label for accessibility
+   * @default undefined
    */
   readonly ariaLabel = input<string>();
 
@@ -154,24 +157,37 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
    * Native `autocomplete` (input purpose, WCAG 1.3.5): `email` (registration),
    * `username` (the address as the sign-in name), `username webauthn` (sign-in:
    * the browser offers passkeys in this field). Unset = no attribute.
+   * @default undefined
    */
   readonly autocomplete = input<string>();
 
-  /** Native `name` of the inner input. Unset = no attribute. */
+  /**
+   * Native `name` of the inner input. Unset = no attribute.
+   * @default undefined
+   */
   readonly name = input<string>();
 
-  /** Native `autocapitalize` (`off` keeps keyboards from capitalising the address). Unset = no attribute. */
+  /**
+   * Native `autocapitalize` (`off` keeps keyboards from capitalising the address). Unset = no attribute.
+   * @default undefined
+   */
   readonly autocapitalize = input<InputAutocapitalize>();
 
-  /** Native `spellcheck`. Unset = no attribute. */
+  /**
+   * Native `spellcheck`. Unset = no attribute.
+   * @default undefined
+   */
   readonly spellcheck = input<boolean>();
 
-  /** Native `enterkeyhint`: the label of the on-screen keyboard's Enter key. Unset = no attribute. */
+  /**
+   * Native `enterkeyhint`: the label of the on-screen keyboard's Enter key. Unset = no attribute.
+   * @default undefined
+   */
   readonly enterkeyhint = input<InputEnterKeyHint>();
 
   /**
    * Show the leading mail icon. `false` gives the address the icon's width
-   * (about 36 px) — long addresses fit on a phone.
+   * (about 40 px) — long addresses fit on a phone.
    * @default true
    */
   readonly showIcon = input<boolean>(true);
@@ -188,12 +204,18 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
    * Show the `*` of a `required` field; `false` keeps the required semantics without it.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
-  /** Error shown for an empty `required` field. */
+  /**
+   * Error shown for an empty `required` field.
+   * @default 'Email address is required'
+   */
   readonly requiredMessage = input('Email address is required');
 
-  /** Error shown for a malformed address. */
+  /**
+   * Error shown for a malformed address.
+   * @default 'Please enter a valid email address'
+   */
   readonly invalidMessage = input('Please enter a valid email address');
 
   // Output Events

@@ -11,13 +11,14 @@ const meta: Meta<RadioComponent> = {
   title: 'Form/Radio',
   component: RadioComponent,
   argTypes: {
-    label: { description: 'Display text next to the radio button' },
-    name: { description: 'Groups radios together — only one in a group can be selected' },
-    value: { description: 'The value submitted when this radio is selected' },
+    label: { description: 'Display text next to the radio button', table: { defaultValue: { summary: "''" } } },
+    name: { description: 'Groups radios together — only one in a group can be selected', table: { defaultValue: { summary: "''" } } },
+    value: { description: 'The value submitted when this radio is selected', table: { defaultValue: { summary: "''" } } },
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Controls radio button and label size',
+      description: 'Size of the circle and label: `xs` 16 px, `sm` 18 px, `md` 20 px or `lg` 24 px. `lg` rows are 44 px high',
+      table: { defaultValue: { summary: 'md' } },
     },
     helperText: {
       description: 'Additional context displayed below the label. Since 4.0 an error text replaces it',
@@ -34,9 +35,9 @@ const meta: Meta<RadioComponent> = {
         'Since 4.0: marks the radio invalid without a text (`aria-invalid="true"`), the helper text stays. Inside a group the group\'s `invalid` marks it too',
       table: { defaultValue: { summary: 'false' } },
     },
-    required: { description: 'Marks the field as required' },
-    disabled: { control: 'boolean', description: 'Prevents interaction' },
-    checked: { control: 'boolean', description: 'Checked state (two-way bindable via [(checked)])' },
+    required: { description: 'Marks the field as required', table: { defaultValue: { summary: 'false' } } },
+    disabled: { control: 'boolean', description: 'Prevents interaction', table: { defaultValue: { summary: 'false' } } },
+    checked: { control: 'boolean', description: 'Checked state (two-way bindable via [(checked)])', table: { defaultValue: { summary: 'false' } } },
   },
 
   parameters: {
@@ -47,11 +48,11 @@ Radio button component for single-option selection within a group.
 
 **Key Features:**
 - Single selection within a named radio group
-- Multiple size variants (sm, md, lg)
+- Four sizes (xs, sm, md, lg)
 - Validation error display with error message
 - Help text support
 - Full accessibility with ARIA attributes
-- Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
+- Forms: put \`[formField]\`, \`[formControl]\` or \`[(ngModel)]\` on the \`lc-radio-group\`, not on a radio (since 4.0)
 `,
       },
     },

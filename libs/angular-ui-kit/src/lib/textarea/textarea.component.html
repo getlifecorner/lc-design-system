@@ -2,7 +2,7 @@
   @if (label()) {
     <!-- No whitespace before the *: the gap is its margin, and it never wraps onto a line alone -->
     <label [for]="textareaId" class="lc-textarea-label">
-      {{ label() }}@if (required() && requiredIndicator()) {<span class="lc-textarea-required-indicator" aria-hidden="true">*</span>}
+      {{ label() }}@if (required() && showRequiredIndicator()) {<span class="lc-textarea-required-indicator" aria-hidden="true">*</span>}
     </label>
   }
 

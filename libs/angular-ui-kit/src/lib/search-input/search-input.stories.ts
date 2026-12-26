@@ -92,6 +92,8 @@ const meta: Meta<SearchInputComponent> = {
         component: `
 Specialized search input with built-in magnifying glass icon, clear button, and debounced output.
 
+Use for a search that filters while the reader types (debounce, clear button, Escape); a value that is stored goes in \`lc-input\`.
+
 **Key Features:**
 - Search icon prefix
 - Clear button appears when input has a value
@@ -105,12 +107,12 @@ Specialized search input with built-in magnifying glass icon, clear button, and 
     },
   },
   argTypes: {
-    placeholder: { control: 'text' },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
-    debounceMs: { control: { type: 'number', min: 0, max: 1000 } },
-    disabled: { control: 'boolean' },
-    value: { control: 'text', description: 'Current query (two-way bindable via [(value)])' },
-    ariaLabel: { control: 'text', description: 'Accessible name (default "Search")' },
+    placeholder: { control: 'text', description: 'Placeholder text.', table: { defaultValue: { summary: 'Search…' } } },
+    size: { control: 'select', options: ['sm', 'md', 'lg'], description: 'Size variant.', table: { defaultValue: { summary: 'md' } } },
+    debounceMs: { control: { type: 'number', min: 0, max: 1000 }, description: 'Debounce delay in milliseconds. 0 means no debounce.', table: { defaultValue: { summary: '300' } } },
+    disabled: { control: 'boolean', description: 'Whether the search input is disabled.', table: { defaultValue: { summary: 'false' } } },
+    value: { control: 'text', description: 'Current query (two-way bindable via [(value)])', table: { defaultValue: { summary: "''" } } },
+    ariaLabel: { control: 'text', description: 'Accessible name (default "Search")', table: { defaultValue: { summary: 'undefined' } } },
     inputRole: {
       control: 'select',
       options: [null, 'combobox'],

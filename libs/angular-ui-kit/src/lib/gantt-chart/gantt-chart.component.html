@@ -20,7 +20,7 @@
       <div class="lc-gantt__month-row" [style.width.px]="timelineWidth()">
         @for (mh of monthHeaders(); track mh.label + mh.left) {
           <div class="lc-gantt__month-cell" [style.left.px]="mh.left" [style.width.px]="mh.width">
-            {{ mh.label }}
+            <span class="lc-gantt__month-label">{{ mh.label }}</span>
           </div>
         }
       </div>

@@ -29,7 +29,7 @@ Use it once per page, right below the title. Buttons on it are \`variant="outlin
   argTypes: {
     label: { control: 'text', description: 'Small line above the value: what the number is, or a date', table: { defaultValue: { summary: 'undefined' } } },
     value: { control: 'text', description: 'The number or the sentence the band is about, already formatted', table: { defaultValue: { summary: '(required)' } } },
-    valueSize: { control: 'inline-radio', options: ['md', 'lg'], description: '`md` (28 px) for a sentence, `lg` (44 px, 36 px in a narrow band) for one number', table: { defaultValue: { summary: "'md'" } } },
+    valueSize: { control: 'inline-radio', options: ['md', 'lg'], description: '`md` (24 px, 28 px from 640 px band width) for a sentence, `lg` (36 px, 44 px from 640 px band width) for one number', table: { defaultValue: { summary: "'md'" } } },
     note: { control: 'text', description: 'One line below the value and the bar', table: { defaultValue: { summary: 'undefined' } } },
     progress: { control: { type: 'range', min: 0, max: 100 }, description: 'A share from 0 to 100 as a bar. Say the same in `note`', table: { defaultValue: { summary: 'undefined' } } },
     progressAriaLabel: { control: 'text', description: 'Accessible name of the bar; without it the bar is hidden from assistive technology', table: { defaultValue: { summary: 'undefined' } } },

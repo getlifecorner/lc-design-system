@@ -205,10 +205,10 @@ export const RichHeaderList: Story = {
     template: `
       <div style="max-width: 600px;">
         <lc-accordion-group [multiple]="false">
-          <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
+          <lc-accordion variant="flat" chevronPosition="start" [lazy]="true">
             <ng-template lcAccordionHeader>
               <span style="font-weight: 600;">Item One</span>&ngsp;
-              <lc-badge tone="success" size="sm">Complete</lc-badge>&ngsp;
+              <lc-badge tone="success">Complete</lc-badge>&ngsp;
               <span style="color: var(--lc-ink-3); font-weight: 400;">Meta · detail · info</span>&ngsp;
               <span style="margin-left: auto; color: var(--lc-ink-3); font-weight: 400; font-variant-numeric: tabular-nums;">12:04</span>
             </ng-template>
@@ -217,10 +217,10 @@ export const RichHeaderList: Story = {
             </ng-template>
           </lc-accordion>
 
-          <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
+          <lc-accordion variant="flat" chevronPosition="start" [lazy]="true">
             <ng-template lcAccordionHeader>
               <span style="font-weight: 600;">Item Two</span>&ngsp;
-              <lc-badge tone="info" size="sm">Running</lc-badge>&ngsp;
+              <lc-badge tone="info">Running</lc-badge>&ngsp;
               <span style="color: var(--lc-ink-3); font-weight: 400;">Meta · detail · info</span>&ngsp;
               <span style="margin-left: auto; color: var(--lc-ink-3); font-weight: 400; font-variant-numeric: tabular-nums;">12:07</span>
             </ng-template>
@@ -229,10 +229,10 @@ export const RichHeaderList: Story = {
             </ng-template>
           </lc-accordion>
 
-          <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
+          <lc-accordion variant="flat" chevronPosition="start" [lazy]="true">
             <ng-template lcAccordionHeader>
               <span style="font-weight: 600;">Item Three</span>&ngsp;
-              <lc-badge tone="danger" size="sm">Failed</lc-badge>&ngsp;
+              <lc-badge tone="danger">Failed</lc-badge>&ngsp;
               <span style="color: var(--lc-ink-3); font-weight: 400;">Meta · detail · info</span>&ngsp;
               <span style="margin-left: auto; color: var(--lc-ink-3); font-weight: 400; font-variant-numeric: tabular-nums;">12:09</span>
             </ng-template>

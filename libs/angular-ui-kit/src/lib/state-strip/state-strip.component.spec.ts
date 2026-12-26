@@ -215,10 +215,10 @@ describe('StateStripComponent (3.36)', () => {
       expect(geometry('neutral').ink).toBe('var(--lc-field-line)');
     });
 
-    it('forced colours: marks in CanvasText (neutral GrayText), the ring in Highlight; no motion anywhere', () => {
+    it('forced colours: the marks keep the colours the legend names (4.0), the ring in Highlight; no motion anywhere', () => {
       const forced = css.match(/@media \(forced-colors: active\) \{([\s\S]*)\}\s*$/)?.[1] ?? '';
-      expect(forced).toMatch(/\.lc-state-strip__mark \{\s*forced-color-adjust: none;\s*background-color: CanvasText;\s*\}/);
-      expect(forced).toMatch(/\.lc-state-strip__mark--neutral \{\s*background-color: GrayText;\s*\}/);
+      expect(forced).toMatch(/\.lc-state-strip__mark,\s*\.lc-state-strip__dot \{\s*forced-color-adjust: none;\s*\}/);
+      expect(forced).not.toMatch(/background-color/);
       expect(forced).toMatch(/\.lc-state-strip__cell:focus-visible \{\s*outline-color: Highlight;\s*\}/);
       expect(css).not.toMatch(/transition|animation/);
     });

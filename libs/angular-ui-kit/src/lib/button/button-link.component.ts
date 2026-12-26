@@ -22,7 +22,7 @@ import type { ButtonFullWidth, ButtonHitArea, ButtonSize, ButtonTone, ButtonVari
  * Same forms, tones, sizes and modifiers as `lc-button` (it shares its stylesheet). A
  * link can't be disabled or busy: render plain text or an `lc-button` for that. An
  * `iconOnly` link needs an `aria-label`.
- * Labels wrap instead of overflowing. `--lc-btn-overflow-wrap: anywhere` on a wrapping
+ * Labels wrap instead of overflowing. `--lc-button-overflow-wrap: anywhere` on a wrapping
  * row of links also breaks a single word that is wider than its line.
  *
  * @example
@@ -98,8 +98,8 @@ export class ButtonLinkComponent {
   readonly inline = input(false);
   /**
    * A `variant="link"` button that starts at the content's edge: no padding at the sides,
-   * the target stays at least 44 × 44 px. `--lc-btn-flush-align: end` for the end edge of
-   * a row; `--lc-btn-flush-min-height` lowers the height (never below 24 px); the height of a bordered button is `var(--lc-control-height-sm)` (sm), `var(--lc-control-height)` (md) and `var(--lc-control-height-lg)` (lg). Ignored on
+   * the target stays at least 44 × 44 px. `--lc-button-flush-align: end` for the end edge of
+   * a row; `--lc-button-flush-min-height` lowers the height (never below 24 px); the height of a bordered button is `var(--lc-control-height-sm)` (sm), `var(--lc-control-height)` (md) and `var(--lc-control-height-lg)` (lg). Ignored on
    * other variants and with `iconOnly`.
    * @default false
    */
@@ -115,7 +115,7 @@ export class ButtonLinkComponent {
 
   /**
    * Area that takes taps below 1024 px viewport width. `'touch'`: at least 44 × 44 px,
-   * without changing the look or the layout, for a button that is lower. Buttons closer
+   * without changing the look or the layout, for a link that is under 44 px high. Buttons closer
    * than 44 px share the overlap; the later one takes it. An ancestor with `overflow: hidden` clips the extension. Ignored with `inline` and on a flush link.
    * @default 'visual'
    */

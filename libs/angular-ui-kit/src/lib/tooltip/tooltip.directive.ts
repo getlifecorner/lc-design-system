@@ -56,6 +56,13 @@ export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
       .lc-tooltip-inner {
         position: relative;
       }
+
+      /* Forced colours drop the ground, and only a line sets it off from the page. */
+      @media (forced-colors: active) {
+        :host {
+          outline: 1px solid CanvasText;
+        }
+      }
     `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -126,6 +133,10 @@ const CONTROL =
 
 /**
  * Tooltip directive for displaying contextual information.
+ *
+ * Use for a short text that names a control, shown on hover or focus; content
+ * with fields or links is `lc-popover`.
+ *
  * Uses Angular CDK Overlay for positioning; flips to the opposite side when
  * the preferred one does not fit the viewport, and can be dismissed with
  * Escape (WCAG 1.4.13).

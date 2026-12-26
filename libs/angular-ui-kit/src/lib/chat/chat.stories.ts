@@ -52,6 +52,8 @@ const meta: Meta<ChatComponent> = {
         component: `
 Chat component for conversational user interfaces.
 
+Use for a conversation with a composer; \`lc-markdown\` only renders the body of one message.
+
 Compact, document-style layout: agent/system turns flow as full-width text on a
 left timeline rail; user turns are right-aligned, accent-tinted bubbles (no name
 label) with an optional avatar — an \`avatar\` image or an initials monogram from
@@ -61,7 +63,7 @@ via the \`--lc-chat-*\` custom properties.
 **Key Features:**
 - User, agent, and system message roles
 - Right-aligned user bubbles with avatar / initials monogram (\`showAvatars\`)
-- **Semantic status** per message (\`info\` / \`success\` / \`warning\` / \`error\`)
+- **Semantic status** per message (\`tone\`: \`info\` / \`success\` / \`warning\` / \`danger\`)
 - Streaming cursor indicator for AI responses
 - Typing indicator with animated dots
 - Auto-scroll to the latest message (new turns, streamed tokens, history loads) — pauses while the reader has scrolled up
@@ -73,13 +75,13 @@ via the \`--lc-chat-*\` custom properties.
   constraints, pending-attachment chips, and rendered attachments
   (image thumbnails / file links) inside messages
 
-**Status:** Set \`status\` on a \`ChatMessage\` to \`info\`, \`success\`,
-\`warning\` or \`error\` to flag it semantically — orthogonal to \`role\`
-(role = *who* speaks, status = *what kind* of message). It colours the rail
+**Status:** Set \`tone\` on a \`ChatMessage\` to \`info\`, \`success\`,
+\`warning\` or \`danger\` to flag it semantically — orthogonal to \`role\`
+(role = *who* speaks, tone = *what kind* of message). It colours the rail
 icon with a semantic token, pairs it with an icon and a visually-hidden label,
-and sets the matching ARIA (\`error\` → \`role="alert"\` / \`aria-live="assertive"\`,
-others → polite). \`error\` never pulses. Omitting \`status\` (or \`'default'\`)
-is identical to today's role-coloured output. See the *Semantic status* story.
+and sets the matching ARIA (\`danger\` → \`role="alert"\` / \`aria-live="assertive"\`,
+others → polite). \`danger\` never pulses. Without \`tone\` the message
+has its role's colours. See the *Semantic status* story.
 
 **Attachments:** Set \`allowFileUpload="true"\` to show the paperclip button.
 Selected files appear as chips above the textarea and are emitted on
@@ -552,7 +554,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'The first file attachment link is focused as Tab would focus it (in the story view). Attachment links (image and file), the attach, send and pending-remove buttons show the kit ring: 2 px `--lc-mark`, 2 px outside (5.45:1 light, 6.67:1 dark on a user bubble; 6.30:1 / 8.39:1 on the composer), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'The first file attachment link is focused as Tab would focus it (in the story view). Attachment links (image and file), the attach, send and pending-remove buttons show the kit ring: 2 px `--lc-mark`, 2 px outside (at least 3:1 in both themes, on a user bubble and on the composer), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -579,7 +581,7 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: the send and attach buttons (32 px) have a 44 × 44 px hit area each (WCAG 2.5.8), centred and without paint, 2 px clear of the message input; they look as before. The user monogram uses `--lc-on-selected`: 4.82:1 in light and 5.48:1 in dark on its 18 % tint. Fixed message times, so the shot is stable.',
+          'Since 3.27.1: the send and attach buttons (32 px) have a 44 × 44 px hit area each (WCAG 2.5.8), centred and without paint, 2 px clear of the message input; they look as before. The user monogram uses `--lc-on-selected`: at least 4.5:1 in both themes on its 18 % tint. Fixed message times, so the shot is stable.',
       },
     },
   },
@@ -636,7 +638,7 @@ export const PendingAttachments: Story = {
     docs: {
       description: {
         story:
-          'The wrapper sets `lang="de"`, so the sizes read „1,2 MB“, „5,0 KB“, „240,0 KB“ and stay on one line (the chip is 30 px high; the name gives way with "…"); the *EN* story keeps „240.0 KB“. Since 3.27.2: four files are selected in the story view: three PDFs with long names and an image. Each remove button stays 20 × 20 px but has a 44 × 44 px hit area (WCAG 2.5.8), centred and without paint, so its hover fill shows anywhere in it; the focus ring stays round the 20 px button (`Highlight` in forced colours). Chips whose remove buttons line up in wrapped rows are now 14 px apart (were 6): the two hit areas meet in the middle of the gap instead of overlapping by 8 px, where the lower button won a click on the upper chip. Chip sizes and the 144 px names (ellipsis) are as before; at 1280 px all four chips share one row and nothing moves.',
+          'The wrapper sets `lang="de"`, so the sizes read „1,2 MB“, „5,0 KB“, „240,0 KB“ and stay on one line (the chip is 38 px high at 1280 px and 30 px at 360 px; the name gives way with "…"); the *EN* story keeps „240.0 KB“. Since 3.27.2: four files are selected in the story view: three PDFs with long names and an image. Each remove button stays 20 × 20 px but has a 44 × 44 px hit area (WCAG 2.5.8), centred and without paint, so its hover fill shows anywhere in it; the focus ring stays round the 20 px button (`Highlight` in forced colours). Chips whose remove buttons line up in wrapped rows are now 14 px apart (were 6): the two hit areas meet in the middle of the gap instead of overlapping by 8 px, where the lower button won a click on the upper chip. Chip sizes and the 144 px names (ellipsis) are as before; at 1280 px all four chips share one row and nothing moves.',
       },
     },
   },
@@ -841,7 +843,7 @@ export const HistoryRegionDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53 (WCAG 2.1.1): the message history is a tab stop and a region named „Nachrichtenverlauf“ (`regionLabel`; default „Message history“), in every state, so a keyboard user can scroll an overflowing history with the arrow keys, Page Up/Down, Home/End and Space; it comes before the links in the messages and the composer. Keyboard focus shows the kit ring, 2 px `--lc-mark` inside the edge (4.37:1 light, 9.13:1 dark on the history), and the scrolled messages pass under it; `Highlight` in forced colours. A mouse click focuses the history without a ring. It is `role="region"`, not `log`, so streamed text is not read token by token. The history is focused as Tab would focus it (in the story view).',
+          'Since 3.53 (WCAG 2.1.1): the message history is a tab stop and a region named „Nachrichtenverlauf“ (`regionLabel`; default „Message history“), in every state, so a keyboard user can scroll an overflowing history with the arrow keys, Page Up/Down, Home/End and Space; it comes before the links in the messages and the composer. Keyboard focus shows the kit ring, 2 px `--lc-mark` inside the edge (at least 3:1 in both themes on the history), and the scrolled messages pass under it; `Highlight` in forced colours. A mouse click focuses the history without a ring. It is `role="region"`, not `log`, so streamed text is not read token by token. The history is focused as Tab would focus it (in the story view).',
       },
     },
   },
@@ -1036,7 +1038,7 @@ export const ActionSizeTouchDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.61: `actionSize="touch"`: attach, send and stop are 44 × 44 px below 1024 px (32 px from 1024 px; `\'lg\'` keeps 44 px everywhere). At 360 px attach, the counter „3.612 von 4.000 Zeichen“ and send fit the 284 px actions row with 8 px gaps. The story types 3,612 characters (in the story view).',
+          'Since 3.61: `actionSize="touch"`: attach, send and stop are 44 × 44 px below 1024 px (32 px from 1024 px; `\'lg\'` keeps 44 px everywhere). At 360 px attach, the counter „3.612 von 4.000 Zeichen“ and send fit one actions row. The story types 3,612 characters (in the story view).',
       },
     },
   },
@@ -1109,7 +1111,7 @@ export const StatusWithoutAvatarsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.62: with `showAvatars=false` agent turns have no dot, so a status message is the only marker and its line ran into the next turn. Now no connector is drawn; the status icon keeps its place and its 2 px halo, the screen-reader prefix („Info:“, „Fehler:“) and `role="alert"` (error) / `aria-live` stay. Switch `showAvatars` on to see the 3.61 rail with its line.',
+          'Since 3.62: with `showAvatars=false` agent turns have no dot, so a status message is the only marker and its line ran into the next turn. Now no connector is drawn; the status icon keeps its place and its 2 px halo, the screen-reader prefix („Info:“, „Fehler:“) and `role="alert"` (danger) / `aria-live` stay. Switch `showAvatars` on to see the 3.61 rail with its line.',
       },
     },
   },
@@ -1131,7 +1133,7 @@ export const PaddingHooksDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.62: the spacing hooks `--lc-chat-thread-gap`, `-messages-pad-block`, `-messages-pad-inline`, `-bubble-font`, `-bubble-line`, `-bubble-pad-block`, `-bubble-pad-inline`, `-header-pad-block`, `-input-area-pad` and `-composer-pad` are read where they are used, so a value on `lc-chat` or on any ancestor wins (before 3.62 only a value on the inner `.lc-chat` did). Left: the defaults (messages 12 px inline, input area 12 px). Middle: `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` on `lc-chat`. Right: the same on an ancestor `div`. Lengths need a unit (`0px`, not `0`).',
+          'Since 3.62: the spacing hooks `--lc-chat-thread-gap`, `-messages-pad-block`, `-messages-pad-inline`, `-bubble-font`, `-bubble-line`, `-bubble-pad-block`, `-bubble-pad-inline`, `-header-pad-block`, `-input-area-pad` and `-composer-pad` are read where they are used, so a value on `lc-chat` or on any ancestor wins (before 3.62 only a value on the inner `.lc-chat` did). Left: the defaults (messages 12 px inline, input area 12 px). Middle: `--lc-chat-messages-padding-inline: 16px` and `--lc-chat-input-area-padding: 16px` on `lc-chat`. Right: the same on an ancestor `div`. Lengths need a unit (`0px`, not `0`).',
       },
     },
   },
@@ -1144,11 +1146,11 @@ export const PaddingHooksDe: Story = {
         </figure>
         <figure style="margin: 0; min-width: 0;">
           <figcaption style="margin: 0 0 4px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">16 px am Element</figcaption>
-          <div style="height: 360px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false" style="--lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;"></lc-chat></div>
+          <div style="height: 360px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false" style="--lc-chat-messages-padding-inline: 16px; --lc-chat-input-area-padding: 16px;"></lc-chat></div>
         </figure>
         <figure style="margin: 0; min-width: 0;">
           <figcaption style="margin: 0 0 4px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">16 px am Vorfahren</figcaption>
-          <div style="height: 360px; --lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false"></lc-chat></div>
+          <div style="height: 360px; --lc-chat-messages-padding-inline: 16px; --lc-chat-input-area-padding: 16px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false"></lc-chat></div>
         </figure>
       </div>
     `,
@@ -1164,13 +1166,13 @@ export const MessageFooterTouchDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.64: two `sm` actions in `#messageFooter` with `hitArea="touch"` (an outline „Aufgabe öffnen“ and a ghost „Im Plan zeigen“), under a 16 px answer (`--lc-chat-bubble-font`). Below 1024 px each takes taps on a 44 px high area; the answer keeps its look. The chat itself needs no new input: `actionSize="touch"` covers its own attach, send and stop buttons.',
+          'Since 3.64: two `sm` actions in `#messageFooter` with `hitArea="touch"` (an outline „Aufgabe öffnen“ and a ghost „Im Plan zeigen“), under a 16 px answer (`--lc-chat-bubble-font-size`). Below 1024 px each takes taps on a 44 px high area; the answer keeps its look. The chat itself needs no new input: `actionSize="touch"` covers its own attach, send and stop buttons.',
       },
     },
   },
   render: () => ({
     template: `
-      <div lang="de" style="height: 520px; --lc-chat-bubble-font: var(--lc-font-size-base);">
+      <div lang="de" style="height: 520px; --lc-chat-bubble-font-size: var(--lc-font-size-base);">
         <lc-chat ${chatDe} [messages]="messages">
           <ng-template #messageFooter let-msg>
             @if (msg.role === 'agent') {

@@ -64,6 +64,11 @@ describe('the parts that are dark in both themes', () => {
     for (const part of FRAME) expect(values(part)['color-scheme']).toBeUndefined();
   });
 
+  it('a bright band has dark text, so it is light in both themes', () => {
+    expect(values('.lc-band--bright')['color-scheme']).toBe('light');
+    expect(values('.lc-band--bright')['--_lc-scheme']).toBeUndefined();
+  });
+
   // Each keeps the page's scheme in `--_lc-scheme`, so a surface in it can go back.
   it('give a surface of its own the roles, the text colour and the scheme of the page again', () => {
     const surface = values(`:is(${FRAME.join(', ')}, .lc-band) .lc-surface`);

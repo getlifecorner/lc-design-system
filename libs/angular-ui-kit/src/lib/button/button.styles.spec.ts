@@ -26,9 +26,9 @@ describe('lc-button styles', () => {
     });
 
     it('breaks a single word that is wider than the button instead of overflowing', () => {
-      // 3.11 (AS-30): through the hook --lc-btn-overflow-wrap, whose default is
+      // 3.11 (AS-30): through the hook --lc-button-overflow-wrap, whose default is
       // the same break-word (see button.overflow-wrap.spec.ts).
-      expect(rule('.btn')).toMatch(/overflow-wrap:\s*var\(--lc-btn-overflow-wrap, break-word\)/);
+      expect(rule('.btn')).toMatch(/overflow-wrap:\s*var\(--lc-button-overflow-wrap, break-word\)/);
     });
 
     it('nothing re-enables nowrap for a button or a link variant', () => {
@@ -80,9 +80,9 @@ describe('lc-button styles', () => {
   // AS-19 (WCAG 1.4.1, axe link-in-text-block): the inline link carries a
   // non-colour cue at rest, through a documented hook (AC-13 to AC-15, request 002).
   describe('inline link underline (AS-19)', () => {
-    it('underlines .btn.btn-inline at rest through --lc-btn-inline-text-decoration (default underline)', () => {
+    it('underlines .btn.btn-inline at rest through --lc-button-inline-text-decoration (default underline)', () => {
       const inline = rule('.btn.btn-inline');
-      expect(inline).toMatch(/text-decoration:\s*var\(--lc-btn-inline-text-decoration,\s*underline\)/);
+      expect(inline).toMatch(/text-decoration:\s*var\(--lc-button-inline-text-decoration,\s*underline\)/);
       expect(inline).toMatch(/text-decoration-thickness:\s*max\(1px,\s*0\.0625em\)/);
       expect(inline).toMatch(/text-underline-offset:\s*0\.15em/);
     });

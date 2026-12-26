@@ -12,8 +12,10 @@ const SKELETON_DEFAULTS: Record<SkeletonVariant, { w: string; h: string; r: stri
 /**
  * Skeleton loader component for placeholder loading states.
  *
+ * Use when the shape of the coming content is known; a wait without a known shape is `lc-spinner`.
+ *
  * Features:
- * - Variant shapes (text, rect, circle)
+ * - Variant shapes (line for text, rect, circle)
  * - Shimmer animation effect; a static fill under `prefers-reduced-motion`
  * - Colours from `--lc-skeleton` / `--lc-skeleton-shine`, overridable
  *   with the `--lc-skeleton-bg` / `--lc-skeleton-highlight` hooks

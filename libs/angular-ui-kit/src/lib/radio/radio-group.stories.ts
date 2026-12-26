@@ -13,11 +13,12 @@ const meta: Meta<RadioGroupComponent> = {
     docs: {
       description: {
         component: `
-\`lc-radio-group\` — a group of \`lc-radio\`s as a native \`<fieldset>\` named by its
-\`<legend>\`, with one help text and one error for the whole group (both linked by
-\`aria-describedby\`). The group gives every radio inside the same \`name\`, \`required\`,
+\`lc-radio-group\`: a group of \`lc-radio\`s, named by its \`<legend>\`. It is a native \`<fieldset>\`
+with one help text and one error for the whole group, both linked by \`aria-describedby\`. The group gives every radio inside the same \`name\`, \`required\`,
 \`disabled\` and invalid state and holds the selected value: \`[(value)]\` or a form control
 on the group (\`[formControl]\`, \`formControlName\`, \`ngModel\`).
+
+Use for a form question with a legend, help text and an error. A row of segments that switches a view is \`lc-toggle-group\`, an inline decision \`lc-choice-prompt\`.
 
 \`\`\`html
 <lc-radio-group legend="Sprache" [legendHidden]="true" [(value)]="locale">
@@ -27,20 +28,20 @@ on the group (\`[formControl]\`, \`formControlName\`, \`ngModel\`).
 </lc-radio-group>
 \`\`\`
 
-**Touch targets:** \`lc-radio size="lg"\` rows are 44 px high and the whole row is the target;
-rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing.
+**Touch targets:** \`lc-radio size="lg"\` rows are 44 px high, and below 1024 px every size is at least 44 px high. The whole row is the target.
+Rows sit 7 px apart (\`--lc-gap-sm\`, 10 px in the roomy density).
         `,
       },
     },
   },
   argTypes: {
-    legend: { control: 'text', description: 'The group’s question, rendered as the `<legend>` (its accessible name)' },
+    legend: { control: 'text', description: 'The group’s question, rendered as the `<legend>` (its accessible name)', table: { defaultValue: { summary: "''" } } },
     legendHidden: {
       control: 'boolean',
       description: 'Hides the legend visually; screen readers still read it',
       table: { defaultValue: { summary: 'false' } },
     },
-    name: { control: 'text', description: 'The `name` of every radio in the group. Unset = a generated one' },
+    name: { control: 'text', description: 'The `name` of every radio in the group. Unset = a generated one', table: { defaultValue: { summary: "''" } } },
     helperText: {
       control: 'text',
       description: 'Help for the whole group, below the legend. Since 4.0 an error text replaces it',
@@ -52,7 +53,7 @@ rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing.
       table: { defaultValue: { summary: 'undefined' } },
     },
     required: { control: 'boolean', description: 'Every radio is required', table: { defaultValue: { summary: 'false' } } },
-    requiredIndicator: {
+    showRequiredIndicator: {
       control: 'boolean',
       description: 'Shows `*` after the legend of a required group',
       table: { defaultValue: { summary: 'true' } },
@@ -69,7 +70,7 @@ rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing.
       description: 'Stacked rows (default) or a wrapping row',
       table: { defaultValue: { summary: 'vertical' } },
     },
-    value: { control: 'text', description: 'Selected value (two-way bindable via [(value)]); empty = none' },
+    value: { control: 'text', description: 'Selected value (two-way bindable via [(value)]); empty = none', table: { defaultValue: { summary: "''" } } },
   },
   args: {
     legend: 'Language',
@@ -77,7 +78,7 @@ rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing.
     helperText: '',
     error: '',
     required: false,
-    requiredIndicator: true,
+    showRequiredIndicator: true,
     disabled: false,
     orientation: 'vertical',
     value: 'device',
@@ -87,7 +88,7 @@ rows sit 8 px apart. Smaller sizes still meet WCAG 2.5.8 (24 px) by spacing.
     moduleMetadata: { imports: [RadioGroupComponent, RadioComponent] },
     template: `
       <lc-radio-group [legend]="legend" [legendHidden]="legendHidden" [helperText]="helperText" [error]="error"
-                      [required]="required" [requiredIndicator]="requiredIndicator" [disabled]="disabled"
+                      [required]="required" [showRequiredIndicator]="showRequiredIndicator" [disabled]="disabled"
                       [orientation]="orientation" [(value)]="value">
         <lc-radio value="device" label="Like this device" size="lg" />
         <lc-radio value="en" label="English" size="lg" lang="en" />

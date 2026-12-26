@@ -6,8 +6,8 @@
   align-items: center;
   gap: var(--lc-space-3);
 
-  // A row with a label: at least 44 px high (3.16). The label carries
-  // the minimum and centres its text, so it is the 44 px target and the text
+  // A row with a label: at least 42 px high with a pointer and 44 px on a touch screen (3.16). The label carries
+  // the minimum and centres its text, so it is the target and the text
   // keeps its place. `--lc-switch-min-height` is read here, never declared on
   // :host, so an ancestor can set it (`0` restores the 3.15 rows).
   > .lc-switch-label {
@@ -41,6 +41,12 @@
   color: var(--lc-ink);
   cursor: pointer;
   user-select: none;
+
+  // The label steps back with a locked switch, as those of lc-checkbox and lc-radio do.
+  .lc-switch-wrapper:has(> .lc-switch--disabled) & {
+    cursor: not-allowed;
+    opacity: var(--lc-disabled-opacity);
+  }
 }
 
 // Label + help text. It may shrink below its longest word (`min-width: 0`
@@ -72,7 +78,7 @@
 }
 
 // Help text: 13/20 secondary (14 in the roomy profile). It keeps its colour when the switch is disabled
-// (no opacity: 0.5 would drop it below 4.5:1).
+// (dimmed, it would drop below 4.5:1).
 .lc-switch-help {
   font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-normal);
@@ -157,20 +163,22 @@
   // State variants
   &.lc-switch--disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
   }
   
   &.lc-switch--loading {
     cursor: wait;
   }
 
-  // Error: an unchecked track takes the danger fill, as the field boundary of an
-  // error input does; the message below names the error, so colour is not alone.
-  // Not in forced colours: there the forced track rules below decide.
-  @media not (forced-colors: active) {
-    &.lc-switch--error:not(.lc-switch--checked) .lc-switch-track {
-      background-color: var(--lc-tone-danger);
-    }
+  // The line and the thumb darken under the pointer, as the line of a box to tick does.
+  &:hover:not(.lc-switch--checked, .lc-switch--disabled, .lc-switch--loading, .lc-switch--error) {
+    --_line: var(--lc-ink-2);
+  }
+
+  // Error: the line of a switch that is off, as the line of an error input; the message
+  // below names the error, so colour is not alone.
+  &.lc-switch--error:not(.lc-switch--checked) {
+    --_line: var(--lc-tone-danger);
   }
 }
 
@@ -178,8 +186,15 @@
 // primary fill is white, so the thumb takes the colour that stands on it.
 @include tones.each('.lc-switch', neutral primary success warning danger info);
 
+.lc-switch--checked {
+  --_thumb: var(--lc-on-dark);
+}
+
 .lc-switch--checked .lc-switch-track {
   background-color: var(--_track, var(--_tone-fill));
+  // The fill is below 3:1 to the grounds of the dark theme, so there an edge in the mark
+  // shows the shape, as on every chosen state. In light the fill does.
+  box-shadow: inset 0 0 0 1px light-dark(transparent, var(--_tone-mark));
 }
 
 // With a meaning the track has the signal colour, as the box of an icon has, and the
@@ -201,10 +216,12 @@
   position: relative;
   display: flex;
   align-items: center;
-  // Off: the line of a field, 3:1 on every ground, under the white thumb.
-  background-color: var(--lc-field-line);
+  // Off: an empty field with its line, as a box to tick that isn't chosen. The line has
+  // 3:1 to every ground, and so has the thumb in the same colour.
+  background-color: var(--lc-field);
+  box-shadow: inset 0 0 0 1.5px var(--_line, var(--lc-field-line));
   border-radius: var(--lc-radius-full);
-  transition: background-color var(--lc-duration) var(--lc-ease);
+  transition: background-color var(--lc-duration) var(--lc-ease), box-shadow var(--lc-duration) var(--lc-ease);
   padding: 2px;
 }
 
@@ -213,21 +230,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  // White in both themes: legible on the off track and on every fill.
-  background-color: var(--_thumb, var(--lc-on-dark));
+  // Off in the colour of the line, on in the ink that reads on the fill.
+  background-color: var(--_thumb, var(--_line, var(--lc-field-line)));
   border-radius: var(--lc-radius-full);
-  transition: transform var(--lc-duration) var(--lc-ease);
+  transition: transform var(--lc-duration) var(--lc-ease), background-color var(--lc-duration) var(--lc-ease);
   transform: translateX(0);
 }
 
 .lc-switch-loading-spinner {
   width: 60%;
   height: 60%;
-  // The colour of the track, so it reads on the thumb.
-  border: 2px solid color-mix(in oklab, var(--_track, var(--lc-fill)) 25%, transparent);
-  border-top-color: var(--_track, var(--lc-fill));
+  // The colour behind the thumb, so it reads on it: off the surface, on the track.
+  --_ring: var(--lc-surface);
+  border: 2px solid color-mix(in oklab, var(--_ring) 25%, transparent);
+  border-top-color: var(--_ring);
   border-radius: var(--lc-radius-full);
   animation: spin 0.8s linear infinite;
+
+  .lc-switch--checked & {
+    --_ring: var(--_track, var(--_tone-fill));
+  }
 }
 
 // 4.0: rows on a touch screen are 44 px, the pointer rows 42 px (above).
@@ -253,15 +275,17 @@
 // thumb both became Canvas with no border (1.00:1, the switch vanished). The
 // track gets a CanvasText border in place of 1 px of its padding (box
 // unchanged), the thumb CanvasText; checked: Highlight / HighlightText;
-// disabled: GrayText. The wrapper in each selector out-weighs the colour
-// variants (`.lc-switch.lc-switch--primary.lc-switch--checked .lc-switch-track`)
-// and the error track; disabled comes last and wins over checked.
+// disabled: GrayText. The spinner has the colour of the track. The wrapper in each
+// selector out-weighs the colour variants
+// (`.lc-switch.lc-switch--primary.lc-switch--checked .lc-switch-track`); disabled comes
+// last and wins over checked.
 @media (forced-colors: active) {
   .lc-switch-wrapper .lc-switch .lc-switch-track {
     forced-color-adjust: none;
     border: 1px solid CanvasText;
     padding: 1px;
     background-color: Canvas;
+    box-shadow: none;
   }
 
   .lc-switch-wrapper .lc-switch .lc-switch-thumb {
@@ -273,10 +297,19 @@
   .lc-switch-wrapper .lc-switch.lc-switch--checked .lc-switch-track {
     border-color: Highlight;
     background-color: Highlight;
+    box-shadow: none;
   }
 
   .lc-switch-wrapper .lc-switch.lc-switch--checked .lc-switch-thumb {
     background-color: HighlightText;
+  }
+
+  .lc-switch-wrapper .lc-switch .lc-switch-loading-spinner {
+    --_ring: Canvas;
+  }
+
+  .lc-switch-wrapper .lc-switch.lc-switch--checked .lc-switch-loading-spinner {
+    --_ring: Highlight;
   }
 
   .lc-switch-wrapper .lc-switch.lc-switch--disabled .lc-switch-track {

@@ -20,10 +20,10 @@ import { Directive, TemplateRef, inject } from '@angular/core';
  *
  * @example
  * ```html
- * <lc-accordion variant="flat" chevronPosition="leading">
+ * <lc-accordion variant="flat" chevronPosition="start">
  *   <ng-template lcAccordionHeader>
  *     <span class="title">Item label</span>&ngsp;
- *     <lc-badge tone="success" size="sm">Done</lc-badge>&ngsp;
+ *     <lc-badge tone="success">Done</lc-badge>&ngsp;
  *     <span style="margin-left: auto;">12:04</span>
  *   </ng-template>
  *   <div>Body…</div>

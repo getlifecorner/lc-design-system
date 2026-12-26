@@ -96,8 +96,9 @@
 
 // The parts with roles of their own. The frame: header and side navigation;
 // `.lc-frame` is for a shell that is not lc-app-shell. A band: `.lc-band` on any
-// coloured area that is dark in both themes. Both classes paint their ground, since
-// their light text needs it; an own `background` outside of a layer wins.
+// coloured area that is dark in both themes, and `.lc-band--bright` beside it for a
+// yellow, an orange or an amber one with dark text. The classes paint their ground, since
+// their text needs it; an own `background` outside of a layer wins.
 $frame: '.lc-app-shell__nav, .lc-app-shell__header, .lc-frame';
 
 // What paints a surface of its own in there gets the page's roles again: a menu that
@@ -221,7 +222,14 @@ $surfaces: ':is(#{$frame}, .lc-band) .lc-surface, .lc-band :is(lc-card, lc-next-
     background: linear-gradient(112deg, var(--lc-band-1), var(--lc-band-2));
 
     @include roles.band;
-    @include roles.frame(var(--lc-band-1));
+    @include roles.frame(var(--_lc-tone-ground));
+  }
+
+  // Beside `.lc-band`, which sets the ground and every role the bright form doesn't change.
+  .lc-band--bright {
+    color-scheme: light;
+
+    @include roles.band-bright;
   }
 
   #{$surfaces} {

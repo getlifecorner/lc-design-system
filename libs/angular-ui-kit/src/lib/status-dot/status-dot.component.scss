@@ -71,3 +71,10 @@ lc-status-dot {
     display: none;
   }
 }
+
+// Forced colours paint every ground in the page's own, and the dot would vanish.
+@media (forced-colors: active) {
+  .lc-status-dot {
+    forced-color-adjust: none;
+  }
+}

@@ -149,12 +149,13 @@ describe('lc-menu items and keys (3.50)', () => {
   });
 
   describe('AC-10: badgeTone (4.0: was badgeVariant)', () => {
-    it('renders an lc-badge (xs, rounded) in the tone; without it the plain span', async () => {
+    // 4.0: the 20 px badge is called `sm` (it was `xs`).
+    it('renders an lc-badge (sm, rounded) in the tone; without it the plain span', async () => {
       await open();
       const badge = item('Prüfungen').querySelector('lc-badge') as HTMLElement;
       expect(badge.classList.contains('lc-menu__item-badge-tone')).toBe(true);
       const box = badge.querySelector('.lc-badge') as HTMLElement;
-      expect([...box.classList].filter((c) => /--(xs|warning|rounded)$/.test(c)).sort()).toEqual(['lc-badge--rounded', 'lc-badge--warning', 'lc-badge--xs']);
+      expect([...box.classList].filter((c) => /--(sm|warning|rounded)$/.test(c)).sort()).toEqual(['lc-badge--rounded', 'lc-badge--sm', 'lc-badge--warning']);
       expect(badge.textContent?.trim()).toBe('12');
       expect(item('Ohne Variante').querySelector('lc-badge')).toBeNull();
       expect(item('Ohne Variante').querySelector('span.lc-menu__item-badge')?.textContent).toBe('3');

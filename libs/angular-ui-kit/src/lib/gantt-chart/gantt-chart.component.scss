@@ -17,6 +17,8 @@
 .lc-gantt__container {
   display: flex;
   overflow: auto;
+  // Time runs from left to right in every language, as in the other charts.
+  direction: ltr;
 }
 
 // ── Labels ──────────────────────────────────────────────────
@@ -90,6 +92,7 @@
 
 // Months are written as the page writes them: short name and year, no capitals.
 .lc-gantt__month-cell {
+  container-type: inline-size;
   position: absolute;
   top: 0;
   height: 100%;
@@ -100,6 +103,15 @@
   font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink-2);
   border-inline-start: 1px solid var(--lc-hairline);
+}
+
+// A month with a day or two at the edge has no room for its name; the days say enough.
+.lc-gantt__month-label {
+  white-space: nowrap;
+
+  @container (width < 4.5rem) {
+    visibility: hidden;
+  }
 }
 
 .lc-gantt__day-row {
@@ -168,6 +180,11 @@
   width: 2px;
   background: var(--lc-ink-2);
   z-index: 2;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
 }
 
 // ── Bars ────────────────────────────────────────────────────
@@ -208,7 +225,8 @@
   top: 0;
   left: 0;
   height: 100%;
-  background: var(--_tone-fill);
+  // The mark, not the fill: at least 3:1 to the quiet ground of the bar in both themes.
+  background: var(--_tone-mark);
 }
 
 // ── Dependencies ────────────────────────────────────────────

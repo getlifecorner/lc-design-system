@@ -32,7 +32,7 @@
     padding-right: env(safe-area-inset-right, 0px);
   }
 
-  // ── floating (LK-5): inset pill, 16 px from the sides and above the inset ──
+  // ── floating (LK-5): inset pill, 10 px from the sides and above the inset ──
   &--floating {
     --_bg: var(--lc-surface);
     border: 1px solid var(--lc-bottom-nav-border, var(--lc-hairline));

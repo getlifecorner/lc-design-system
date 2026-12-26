@@ -12,7 +12,7 @@ const meta: Meta<FooterComponent> = {
   title: 'Layout/Footer',
   component: FooterComponent,
   argTypes: {
-    showBorder: { control: 'boolean' },
+    showBorder: { control: 'boolean', description: 'Whether to show a top border', table: { defaultValue: { summary: 'true' } } },
     compact: {
       control: 'boolean',
       description: 'Compact layout (single row): drops the sections and centres the bottom line. Does not apply to `layout="row"`',
@@ -32,7 +32,7 @@ const meta: Meta<FooterComponent> = {
         "How the links are laid out. `'columns'`: a column per section with its title. `'row'`: the links of all sections in one wrapping row without titles; the copyright at the end of the row from 768 px, below the links on narrower screens",
       table: { defaultValue: { summary: "'columns'" } },
     },
-    variant: { control: 'select', options: ['default', 'primary', 'dark', 'neutral'] },
+    variant: { control: 'select', options: ['default', 'primary', 'dark', 'neutral'], description: 'Colour of the footer: `default`, `primary` (the brand band), `dark` (a dark ground) or `neutral` (the sunken ground)', table: { defaultValue: { summary: 'default' } } },
     headingLevel: {
       control: 'select',
       options: [2, 3, 4, 5, 6],
@@ -50,7 +50,9 @@ const meta: Meta<FooterComponent> = {
     docs: {
       description: {
         component: `
-Footer component for application-wide bottom navigation.
+Footer component for the foot of a website: link groups in sections, a copyright line, or one row of links.
+
+Use for the link sections and copyright line at the end of a website; the phone navigation of an app is lc-bottom-nav.
 
 **Key Features:**
 - Multi-section navigation with link groups inside a labelled \`<nav>\` (\`navAriaLabel\`, default \`Footer\`)
@@ -62,9 +64,8 @@ Footer component for application-wide bottom navigation.
 - Optional top border
 
 **Links** (\`FooterLink\`: \`{ label, href, external?, current?, rel? }\`)
-- Every link is at least 44 px high (\`--lc-touch\`).
-- Ink is \`--lc-ink-2\`: 7.28:1 on the page and 7.71:1 on a card (8.76:1 /
-  6.89:1 in dark). Hover and the current page add an underline,
+- On phones (up to 640 px) every link is at least 44 px high (\`--lc-touch\`).
+- Ink is \`--lc-ink-2\`: 7.29:1 on the page (8.77:1 in dark). Hover and the current page add an underline,
   so no state is marked by color alone.
 - \`current: true\` → \`aria-current="page"\`, primary ink and an underline.
 - \`external: true\` opens a new tab; screen readers hear \`externalLinkHint\` after the
@@ -307,7 +308,7 @@ export const LinksLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          'Since 3.11: an app shell\'s footer (`compact`, no border) with two `a[lcButton]` links (`link`, `lg`) and the copyright, with the root text at 200 %. The bottom row sets `--lc-btn-overflow-wrap: anywhere`, so "Datenschutz" (with its padding wider than the 224 px line at 320 px) breaks inside the word and stays inside the footer, on two lines. Links that fit render as before. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.11: an app shell\'s footer (`compact`, no border) with two `a[lcButton]` links (`link`, `lg`) and the copyright, with the root text at 200 %. The bottom row sets `--lc-button-overflow-wrap: anywhere`, so "Datenschutz" (with its padding wider than the 224 px line at 320 px) breaks inside the word and stays inside the footer, on two lines. Links that fit render as before. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -407,7 +408,7 @@ export const SectionsLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          "Since 3.11.1 (WCAG 1.4.10): four sections with the root text at 200 %. The column minimum is `min(10rem, 100%)`: at 320 px, 10rem (320 px at 200 %) is wider than the 224 px content box, so the sections stack in one full-width column instead of scrolling the page sideways; from 10rem up the columns are as in 3.11.0. A word wider than the column breaks inside the word (`overflow-wrap: anywhere` on the sections), here \"Datenschutzerklärung\", with no hyphen. To choose the break, put a soft hyphen (U+00AD) into a compound, as \"Unter­nehmen\" has: the browser hyphenates there only when it has to. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 320 or 360 px.",
+          "Since 3.11.1 (WCAG 1.4.10): four sections with the root text at 200 %. The column minimum is `min(10rem, 100%)`: at 320 px, 10rem (320 px at 200 %) is wider than the 272 px content box, so the sections stack in one full-width column instead of scrolling the page sideways; from 10rem up the columns are as in 3.11.0. A word wider than the column breaks inside the word (`overflow-wrap: anywhere` on the sections), here \"Datenschutzerklärung\", with no hyphen. To choose the break, put a soft hyphen (U+00AD) into a compound, as \"Unter­nehmen\" has: the browser hyphenates there only when it has to. At 100 % (`textSize`) nothing changes. German, then English. Open it in the canvas at 320 or 360 px.",
       },
     },
   },
@@ -459,7 +460,7 @@ export const Row: Story = {
     docs: {
       description: {
         story:
-          'Since 3.59: `layout="row"` shows the links of all sections in one wrapping row, without titles, inside the labelled `<nav>`. The copyright sits at the end of the row from 768 px (one 77 px footer) and below the links on narrower screens (at 360 px: three links, then LinkedIn, then the copyright). Links stay 44 px targets with `rel`, `current` and the external hint as in the columns. `compact` is ignored for the row (set here on purpose). German, `variant="dark"`.',
+          'Since 3.59: `layout="row"` shows the links of all sections in one wrapping row, without titles, inside the labelled `<nav>`. The copyright sits at the end of the row from 768 px (one 71 px footer at 1024 px) and below the links on narrower screens (at 360 px: three links, then LinkedIn, then the copyright). Links stay 44 px targets with `rel`, `current` and the external hint as in the columns. `compact` is ignored for the row (set here on purpose). German, `variant="dark"`.',
       },
     },
   },
@@ -517,7 +518,7 @@ export const RowGutter: Story = {
     docs: {
       description: {
         story:
-          "Since 3.59: the row's inline padding is the header's gutter: `--lc-card-padding` up to 768 px and `--lc-card-padding-lg` from 769 px (16 / 24 px comfortable). Set on a wrapper around the header and the footer (here 20 and 40 px), the first link starts at the logo's x at every width, so the footer lines up with the header.",
+          "Since 3.59: the row's inline padding is the header's gutter: `--lc-card-padding` up to 768 px and `--lc-card-padding-lg` from 769 px (17 / 24 px in the compact density, 22 / 30 px in the roomy one). Set on a wrapper around the header and the footer (here 20 and 40 px), the first link starts at the logo's x at every width, so the footer lines up with the header.",
       },
     },
   },

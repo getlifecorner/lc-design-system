@@ -20,7 +20,7 @@ import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 /** Tone of the dialog: `danger` for an action that destroys something. */
 export type ConfirmDialogTone = Extract<Tone, 'primary' | 'warning' | 'danger'>;
 
-/** Size of the confirm and cancel buttons (`md` 36 px, `lg` 44 px; at least 44 px to touch). */
+/** Size of the confirm and cancel buttons (`sm` 32 px, `md` 36 px, `lg` 44 px; at least 44 px on a touch device). */
 export type ConfirmDialogButtonSize = 'sm' | 'md' | 'lg';
 
 /** Where the focus starts when the dialog opens (since 3.53). */
@@ -70,7 +70,10 @@ export interface RequireTextConfig {
 export class ConfirmDialogComponent {
   private static nextId = 0;
 
-  /** Whether the dialog is open */
+  /**
+   * Whether the dialog is open
+   * @default false
+   */
   readonly open = input<boolean>(false);
 
   /**
@@ -88,19 +91,34 @@ export class ConfirmDialogComponent {
   /** Dialog message */
   readonly message = input.required<string>();
 
-  /** Confirm button label */
+  /**
+   * Confirm button label
+   * @default 'Confirm'
+   */
   readonly confirmLabel = input<string>('Confirm');
 
-  /** Cancel button label */
+  /**
+   * Cancel button label
+   * @default 'Cancel'
+   */
   readonly cancelLabel = input<string>('Cancel');
 
-  /** Icon name (the tone's icon if not provided) */
+  /**
+   * Icon name (the tone's icon if not provided)
+   * @default undefined
+   */
   readonly icon = input<string>();
 
-  /** Require text match to enable confirm */
+  /**
+   * Text the user must type, exactly, to enable confirm: `{ prompt, expected }`.
+   * @default undefined
+   */
   readonly requireText = input<RequireTextConfig>();
 
-  /** Accessible name of the close button in the header. */
+  /**
+   * Accessible name of the close button in the header.
+   * @default 'Close modal'
+   */
   readonly closeAriaLabel = input('Close modal');
 
   /**
@@ -112,14 +130,14 @@ export class ConfirmDialogComponent {
 
   /**
    * Size of the confirm and cancel buttons: `md` (36 px, since 3.2), `lg` (44 px)
-   * or `sm` (32 px). To touch all are at least 44 px.
+   * or `sm` (32 px). On a touch device all are at least 44 px.
    * @default 'md'
    */
   readonly actionSize = input<ConfirmDialogButtonSize>('md');
 
   /**
    * Where the dialog sits (passed to `lc-modal`): `center` (since 3.2), `auto`
-   * (a bottom sheet below 640 px) or `sheet`.
+   * (a bottom sheet below 640 px), `sheet`, or `top` (since 3.44).
    * @default 'center'
    */
   readonly placement = input<ModalPlacement>('center');

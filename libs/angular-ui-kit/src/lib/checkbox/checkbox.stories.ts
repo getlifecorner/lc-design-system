@@ -16,6 +16,8 @@ const meta: Meta<CheckboxComponent> = {
 The Checkbox component handles boolean toggle inputs with labels.
 Supports validation, help text, and indeterminate state.
 
+Use for a choice in a form that is applied on submit (consent, terms). A setting that takes effect at once is \`lc-switch\`.
+
 **Key Features:**
 - Label with optional help text
 - Error state with message
@@ -44,10 +46,10 @@ Supports validation, help text, and indeterminate state.
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Checkbox size',
+      description: 'Size of the box and label: `xs` 16 px, `sm` 18 px, `md` 20 px or `lg` 24 px. `lg` rows are 44 px high',
       table: { defaultValue: { summary: 'md' } },
     },
-    label: { control: 'text', description: 'Checkbox label' },
+    label: { control: 'text', description: 'Checkbox label', table: { defaultValue: { summary: "''" } } },
     helperText: {
       control: 'text',
       description: 'Helper text shown below the label. Since 4.0 an error text replaces it',
@@ -59,16 +61,16 @@ Supports validation, help text, and indeterminate state.
         'Since 4.0: error text below the checkbox, in place of the helper text. It marks the box invalid (error border, `aria-invalid="true"`); for the state without a text use `invalid`. A set `error` wins over the message of a bound form',
       table: { defaultValue: { summary: 'undefined' } },
     },
-    checked: { control: 'boolean', description: 'Checked state (two-way bindable via [(checked)])' },
-    indeterminate: { control: 'boolean', description: 'Partially-checked state, cleared on the next toggle' },
-    disabled: { control: 'boolean', description: 'Disables the checkbox' },
+    checked: { control: 'boolean', description: 'Checked state (two-way bindable via [(checked)])', table: { defaultValue: { summary: 'false' } } },
+    indeterminate: { control: 'boolean', description: 'Partially-checked state, cleared on the next toggle', table: { defaultValue: { summary: 'false' } } },
+    disabled: { control: 'boolean', description: 'Disables the checkbox', table: { defaultValue: { summary: 'false' } } },
     readonly: {
       control: 'boolean',
       description:
         'Read-only (since 3.42): the value at full contrast, focusable, `aria-readonly="true"`; click and Space change nothing. `disabled` wins',
       table: { defaultValue: { summary: 'false' } },
     },
-    required: { control: 'boolean', description: 'Marks as required' },
+    required: { control: 'boolean', description: 'Marks as required', table: { defaultValue: { summary: 'false' } } },
     value: {
       control: 'text',
       description: 'The value this checkbox adds to its `lc-checkbox-group`’s value while checked; no effect without a group',

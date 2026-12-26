@@ -11,6 +11,8 @@ const meta: Meta<PipelineComponent> = {
         component: `
 Pipeline — a status timeline of connected process nodes.
 
+Use it for the stages of one flow, each with its own status. Dated entries of a history are \`lc-timeline\`.
+
 Unlike the **Stepper** (a navigation stepper whose states derive from the active
 index), each pipeline node carries its own explicit status, so completed,
 current, pending, warning and error nodes can appear in the same chain — with an
@@ -26,9 +28,9 @@ pending. Nothing is focusable. Every step's state is read after its label (\`sta
     },
   },
   argTypes: {
-    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
-    size: { control: 'inline-radio', options: ['sm', 'md'] },
-    clickable: { control: 'boolean' },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'], description: 'Layout direction.', table: { defaultValue: { summary: 'horizontal' } } },
+    size: { control: 'inline-radio', options: ['sm', 'md'], description: 'Scale of the nodes: `md`, or `sm` for a compact line with smaller nodes and thinner connectors', table: { defaultValue: { summary: 'md' } } },
+    clickable: { control: 'boolean', description: 'Whether nodes are clickable (emits `stepClick`). Ignored with `activeStep`.', table: { defaultValue: { summary: 'false' } } },
     activeStep: {
       control: 'number',
       description:

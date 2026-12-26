@@ -14,6 +14,8 @@ import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, shownFieldE
 /**
  * Slider component for selecting a numeric value within a range.
  *
+ * Use for an approximate value in a bounded range where the position matters; an exact number the reader types is `lc-number-input`.
+ *
  * Features:
  * - Configurable min, max, and step values
  * - Visual fill track indicating current position
@@ -39,16 +41,28 @@ import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, shownFieldE
 export class SliderComponent implements Omit<FormValueControl<number>, 'min' | 'max'> {
   private static nextId = 0;
 
-  /** Minimum value */
+  /**
+   * Minimum value
+   * @default 0
+   */
   min = input<number, number | undefined>(0, { transform: (value) => value ?? 0 });
 
-  /** Maximum value */
+  /**
+   * Maximum value
+   * @default 100
+   */
   max = input<number, number | undefined>(100, { transform: (value) => value ?? 100 });
 
-  /** Step increment */
+  /**
+   * Step increment
+   * @default 1
+   */
   step = input<number>(1);
 
-  /** Label above the track, with the value at its end; it also names the slider. */
+  /**
+   * Label above the track, with the value at its end; it also names the slider.
+   * @default undefined
+   */
   label = input<string>();
 
   /**
@@ -58,7 +72,10 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
    */
   ariaLabel = input<string>();
 
-  /** Whether to show the current value */
+  /**
+   * Whether to show the current value
+   * @default true
+   */
   showValue = input<boolean>(true);
 
   /**
@@ -66,7 +83,7 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
    * the dots up to the value are filled.
    * @default false
    */
-  ticks = input<boolean>(false);
+  showTicks = input<boolean>(false);
 
   /**
    * Shows the two ends of the range under the track, in the secondary ink (since 4.0).
@@ -74,7 +91,10 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
    */
   showRange = input<boolean>(false);
 
-  /** Disabled state */
+  /**
+   * Disabled state
+   * @default false
+   */
   disabled = input<boolean>(false);
 
   /**
@@ -138,7 +158,7 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
   /** Percentage for fill track */
   /** The values of the ticks: one per step, or none when there are more than 10 steps. */
   protected readonly tickValues = computed<number[]>(() => {
-    if (!this.ticks()) return [];
+    if (!this.showTicks()) return [];
     const step = this.step() > 0 ? this.step() : 1;
     const count = Math.round((this.max() - this.min()) / step);
     if (count < 1 || count > 10) return [];

@@ -37,11 +37,15 @@ export type ButtonHitArea = 'visual' | 'touch';
 /**
  * Button for an action. `variant` is its form, `tone` its meaning.
  *
+ * Use for an action; navigation that looks like a button is `a[lcButton]`, one
+ * action with alternatives is `lc-split-button`, Google sign-in is
+ * `lc-provider-button`.
+ *
  * - Heights follow the density and equal the fields beside it: 36 px compact, 44 px roomy
  *   and on touch (`md`).
  * - Icons go into `[slot='icon-before']` and `[slot='icon-after']`; `iconOnly` needs an
  *   `ariaLabel`.
- * - Labels wrap instead of overflowing. `--lc-btn-overflow-wrap: anywhere` on a wrapping
+ * - Labels wrap instead of overflowing. `--lc-button-overflow-wrap: anywhere` on a wrapping
  *   row of buttons also breaks a single word that is wider than its line.
  * - CSS hooks: `--lc-button-radius` (`9999px` for a pill), `--lc-button-outline-bg`,
  *   `--lc-button-ghost-bg`, `-fg`, `-hover-bg`, `-hover-fg`, `-active-bg`,
@@ -194,8 +198,8 @@ export class ButtonComponent {
 
   /**
    * A `variant="link"` button that starts at the content's edge: no padding at the sides,
-   * the target stays at least 44 × 44 px. `--lc-btn-flush-align: end` for the end edge of
-   * a row; `--lc-btn-flush-min-height` lowers the height (never below 24 px); the height of a bordered button is `var(--lc-control-height-sm)` (sm), `var(--lc-control-height)` (md) and `var(--lc-control-height-lg)` (lg). Ignored on
+   * the target stays at least 44 × 44 px. `--lc-button-flush-align: end` for the end edge of
+   * a row; `--lc-button-flush-min-height` lowers the height (never below 24 px); the height of a bordered button is `var(--lc-control-height-sm)` (sm), `var(--lc-control-height)` (md) and `var(--lc-control-height-lg)` (lg). Ignored on
    * other variants and with `iconOnly`.
    * @default false
    */
@@ -235,7 +239,7 @@ export class ButtonComponent {
 
   /**
    * Area that takes taps below 1024 px viewport width. `'touch'`: at least 44 × 44 px,
-   * without changing the look or the layout, for a button that is lower. Buttons closer
+   * without changing the look or the layout, for a button that is under 44 px high. Buttons closer
    * than 44 px share the overlap; the later one takes it. An ancestor with `overflow: hidden` clips the extension. Ignored with `shape="row"`,
    * `inline` and on a flush link.
    * @default 'visual'

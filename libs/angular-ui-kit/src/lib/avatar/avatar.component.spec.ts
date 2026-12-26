@@ -362,7 +362,7 @@ describe('AvatarComponent', () => {
     });
 
     it('draws the ring on request', () => {
-      fixture.componentRef.setInput('ring', true);
+      fixture.componentRef.setInput('showRing', true);
       fixture.detectChanges();
       expect(avatarElement.querySelector('.lc-avatar')?.classList).toContain('lc-avatar--ring');
       expect(scss).toMatch(/\.lc-avatar--ring \{[^}]*box-shadow: 0 0 0 var\(--lc-avatar-ring-width, 3px\) var\(--lc-avatar-ring-color, var\(--lc-sheet\)\)/s);
@@ -371,7 +371,7 @@ describe('AvatarComponent', () => {
     it('reads every member colour from its role token; the white initials role is the text colour', () => {
       // The contrast of each pair is checked centrally (role-contrast.spec.ts).
       expect(scss).toMatch(/background-color: var\(--lc-avatar-bg, var\(--lc-member-#\{\$index\}\)\);/);
-      expect(scss).toMatch(/color: var\(--lc-avatar-color, var\(--lc-on-member\)\);/);
+      expect(scss).toMatch(/color: var\(--lc-avatar-fg, var\(--lc-on-member\)\);/);
     });
   });
 });

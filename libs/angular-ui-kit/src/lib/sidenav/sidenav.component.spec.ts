@@ -361,25 +361,25 @@ describe('SidenavComponent', () => {
       expect(component.ariaLabel()).toBe('Menu navigation');
     });
 
-    it('should update hasBackdrop via Input', () => {
-      fixture.componentRef.setInput('hasBackdrop', false);
-      expect(component.hasBackdrop()).toBe(false);
+    it('should update showBackdrop via Input', () => {
+      fixture.componentRef.setInput('showBackdrop', false);
+      expect(component.showBackdrop()).toBe(false);
     });
   });
 
   describe('Overlay Behavior', () => {
-    it('should render overlay when hasBackdrop is true', () => {
+    it('should render overlay when showBackdrop is true', () => {
       fixture.componentRef.setInput('open', true);
-      fixture.componentRef.setInput('hasBackdrop', true);
+      fixture.componentRef.setInput('showBackdrop', true);
       fixture.detectChanges();
 
       const overlay = fixture.debugElement.query(By.css('.lc-sidenav__overlay'));
       expect(overlay).toBeTruthy();
     });
 
-    it('should not render overlay when hasBackdrop is false', () => {
+    it('should not render overlay when showBackdrop is false', () => {
       fixture.componentRef.setInput('open', true);
-      fixture.componentRef.setInput('hasBackdrop', false);
+      fixture.componentRef.setInput('showBackdrop', false);
       fixture.detectChanges();
 
       const overlay = fixture.debugElement.query(By.css('.lc-sidenav__overlay'));

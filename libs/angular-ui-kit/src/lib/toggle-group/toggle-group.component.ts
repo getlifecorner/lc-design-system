@@ -9,6 +9,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
+import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** Tone of an option's dot. */
@@ -28,6 +29,8 @@ export interface ToggleOption {
 
 /**
  * Toggle group component for single-option selection from a set.
+ *
+ * Use for a row of segments that switches a view without a form. Options with a panel each are `lc-tabs`; a form question is `lc-radio-group`.
  *
  * Features:
  * - Multiple segmented toggle buttons
@@ -68,7 +71,7 @@ export class ToggleGroupComponent {
   value = model<string>('');
 
   /**
-   * Height and text size of the options.
+   * Height of the group: `sm` 32 px, `md` 36 px or `lg` 44 px with a mouse (compact density). The text grows with it: 13, 14 and 16 px.
    * @default 'md'
    */
   size = input<'sm' | 'md' | 'lg'>('md');
@@ -128,7 +131,7 @@ export class ToggleGroupComponent {
     const options = this.options();
     let target: number | undefined;
 
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowRight':
       case 'ArrowDown':
         target = this.nextEnabled(index, 1);

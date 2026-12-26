@@ -235,6 +235,50 @@ const DROPPED = {
 /** Names that left the kit together with the horizon and the character. */
 const LEFT = /^--color-(?:sun-|land-|horizon-line|bubble|next-step-soft-)|^--lc-(?:app-shell-)?horizon-|^--lc-character-/;
 
+/** Hooks of a component that got another name: `--lc-<component>-<part>-<property>`. */
+Object.assign(RENAMED, {
+  '--lc-btn-flush-align': '--lc-button-flush-align',
+  '--lc-btn-flush-min-height': '--lc-button-flush-min-height',
+  '--lc-btn-inline-text-decoration': '--lc-button-inline-text-decoration',
+  '--lc-btn-overflow-wrap': '--lc-button-overflow-wrap',
+  '--lc-avatar-color': '--lc-avatar-fg',
+  '--lc-markdown-link-color': '--lc-markdown-link-fg',
+  '--lc-markdown-link-hover-color': '--lc-markdown-link-hover-fg',
+  '--lc-page-header-overline-color': '--lc-page-header-overline-fg',
+  '--lc-header-fg-secondary': '--lc-header-muted-fg',
+  '--lc-sidenav-fg-active': '--lc-sidenav-strong-fg',
+  '--lc-card-title-size': '--lc-card-title-font-size',
+  '--lc-card-subtitle-size': '--lc-card-subtitle-font-size',
+  '--lc-chat-bubble-font': '--lc-chat-bubble-font-size',
+  '--lc-chat-bubble-line': '--lc-chat-bubble-line-height',
+  '--lc-header-subtitle-transform': '--lc-header-subtitle-text-transform',
+  '--lc-markdown-link-decoration': '--lc-markdown-link-text-decoration',
+  '--lc-app-page-content-max': '--lc-app-page-content-max-width',
+  '--lc-card-header-title-min': '--lc-card-header-title-min-width',
+  '--lc-chat-composer-pad': '--lc-chat-composer-padding',
+  '--lc-chat-input-area-pad': '--lc-chat-input-area-padding',
+  '--lc-chat-bubble-pad-block': '--lc-chat-bubble-padding-block',
+  '--lc-chat-bubble-pad-inline': '--lc-chat-bubble-padding-inline',
+  '--lc-chat-header-pad-block': '--lc-chat-header-padding-block',
+  '--lc-chat-messages-pad-block': '--lc-chat-messages-padding-block',
+  '--lc-chat-messages-pad-inline': '--lc-chat-messages-padding-inline',
+  '--lc-app-page-padding-x': '--lc-app-page-padding-inline',
+  '--lc-header-padding-x': '--lc-header-padding-inline',
+  '--lc-header-nav-link-padding-x': '--lc-header-nav-link-padding-inline',
+  '--lc-sidenav-item-padding-x': '--lc-sidenav-item-padding-inline',
+  '--lc-sidenav-nav-padding-x': '--lc-sidenav-nav-padding-inline',
+  '--lc-chat-content-h1-size': '--lc-chat-content-h1-font-size',
+  '--lc-chat-content-h2-size': '--lc-chat-content-h2-font-size',
+  '--lc-chat-content-h3-size': '--lc-chat-content-h3-font-size',
+  '--lc-chat-content-h4-size': '--lc-chat-content-h4-font-size',
+  '--lc-markdown-h1': '--lc-markdown-h1-font-size',
+  '--lc-markdown-h2': '--lc-markdown-h2-font-size',
+  '--lc-markdown-h3': '--lc-markdown-h3-font-size',
+  '--lc-markdown-h4': '--lc-markdown-h4-font-size',
+  '--lc-markdown-h5': '--lc-markdown-h5-font-size',
+  '--lc-markdown-h6': '--lc-markdown-h6-font-size',
+});
+
 /** Hooks of a component that are gone, with what replaces them. */
 const HOOKS = {
   '--lc-assignment-pool-width': 'is gone: the pool is the head of the card and as wide as it',

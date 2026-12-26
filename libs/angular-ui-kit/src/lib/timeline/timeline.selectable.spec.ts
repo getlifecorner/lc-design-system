@@ -220,7 +220,7 @@ describe('lc-timeline selectable list padding (3.45)', () => {
   });
 
   it('pads the horizontal selectable list by the horizontal box outset (4 px all round)', () => {
-    expect(css).toContain('.timeline--horizontal .timeline__button::before, .timeline--horizontal .timeline__button::after { inset: -0.25rem 1.75rem -0.25rem -0.25rem; }');
+    expect(css).toContain('.timeline--horizontal .timeline__button::before, .timeline--horizontal .timeline__button::after { inset-block: -0.25rem; inset-inline: -0.25rem 1.75rem; }');
     expect(css).toContain('.timeline--selectable.timeline--horizontal { padding: 0.25rem; }');
   });
 

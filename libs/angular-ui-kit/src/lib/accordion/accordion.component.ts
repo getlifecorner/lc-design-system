@@ -23,7 +23,7 @@ import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
 let accordionUid = 0;
 
 /** Where the disclosure chevron sits relative to the header content. */
-export type AccordionChevronPosition = 'leading' | 'trailing';
+export type AccordionChevronPosition = 'start' | 'end';
 
 /** Visual variant of `lc-accordion`. */
 export type AccordionVariant = 'outlined' | 'flat' | 'plain';
@@ -61,10 +61,10 @@ export type AccordionHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
  *
  * @example Rich header and lazy body
  * ```html
- * <lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
+ * <lc-accordion variant="flat" chevronPosition="start" [lazy]="true">
  *   <ng-template lcAccordionHeader>
  *     <span>Order 1042</span>&ngsp;
- *     <lc-badge tone="success" size="sm">Sent</lc-badge>&ngsp;
+ *     <lc-badge tone="success">Sent</lc-badge>&ngsp;
  *     <span style="margin-inline-start: auto">12:04</span>
  *   </ng-template>
  *   <ng-template lcAccordionContent>
@@ -151,11 +151,11 @@ export class AccordionComponent implements OnInit {
   readonly headingLevel = input<AccordionHeadingLevel>(3);
 
   /**
-   * Where the chevron sits. `'leading'` puts it first, so a header element at
+   * Where the chevron sits. `'start'` puts it first, so a header element at
    * the end (e.g. a time with `margin-inline-start: auto`) stays on the edge.
-   * @default 'trailing'
+   * @default 'end'
    */
-  readonly chevronPosition = input<AccordionChevronPosition>('trailing');
+  readonly chevronPosition = input<AccordionChevronPosition>('end');
 
   /**
    * When `true`, a `lcAccordionContent` body is not instantiated until the

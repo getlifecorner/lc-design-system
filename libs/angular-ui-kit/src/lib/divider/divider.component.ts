@@ -15,15 +15,15 @@ export type DividerSpacing = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
  * Features:
  * - Horizontal and vertical orientations
  * - Line style variants (solid, dashed, dotted)
- * - Configurable spacing (none, sm, md, lg)
- * - Optional centered text label
+ * - Configurable spacing (none, xs, sm, md, lg, xl)
+ * - Optional text label in the line (horizontal only)
  * - Dark mode support
  *
  * @example
  * ```html
  * <lc-divider></lc-divider>
  * <lc-divider orientation="vertical" variant="dashed"></lc-divider>
- * <lc-divider spacing="lg">OR</lc-divider>
+ * <lc-divider label="OR" spacing="lg"></lc-divider>
  * ```
  */
 @Component({
@@ -47,13 +47,15 @@ export class DividerComponent {
   variant = input<DividerVariant>('solid');
 
   /**
-   * Spacing (margin) around the divider.
+   * Space above and below a horizontal line (left and right of a vertical one):
+   * `none`, `xs` 4 px, `sm` 8 px, `md` 16 px, `lg` 24 px or `xl` 32 px.
    * @default 'md'
    */
   spacing = input<DividerSpacing>('md');
 
   /**
-   * Optional inline text label (e.g. "OR", "Section").
+   * Optional text label (e.g. "OR", "Section") in the middle of a horizontal line,
+   * with the line on both sides. Not drawn on a vertical divider.
    * @default undefined
    */
   label = input<string | undefined>(undefined);

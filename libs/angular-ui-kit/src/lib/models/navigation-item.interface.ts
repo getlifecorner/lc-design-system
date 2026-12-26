@@ -34,14 +34,14 @@ export interface NavigationItem extends ItemRowState {
   label: string;
 
   /**
-   * Angular route path (e.g., '/', '/trading'). Ignored on `kind: 'action'`
+   * Angular route path (e.g., '/', '/tasks'). Ignored on `kind: 'action'`
    * (pass `''`).
    */
   route: string;
 
   /**
-   * Optional required Cognito role (e.g., 'LC.Trader')
-   * If specified, item only visible to users with this role
+   * The role that a person needs for this item (e.g., 'accounting'), for the app's
+   * own filter. The kit doesn't evaluate it: pass only the items to be shown.
    */
   requiredRole?: string;
 
@@ -131,7 +131,7 @@ export interface NavigationItem extends ItemRowState {
 
   /**
    * Right-aligned text beside the label (since 3.44), e.g. where an editor
-   * lives instead ("Rich Client"). In the item's accessible name; hidden on the
+   * lives instead ("Desktop app"). In the item's accessible name; hidden on the
    * rail; ellipsis with the full text in `title`.
    */
   hint?: string;

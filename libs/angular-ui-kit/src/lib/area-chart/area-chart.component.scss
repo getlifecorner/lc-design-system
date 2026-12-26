@@ -16,5 +16,15 @@
 .lc-area-chart__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
 .lc-area-chart__legend--start { justify-content: flex-start; }
 .lc-area-chart__legend-item { display: flex; align-items: center; gap: 0.375rem; font-size: var(--lc-font-size-sm); }
-.lc-area-chart__legend-swatch { width: 0.75rem; height: 0.75rem; border-radius: var(--lc-radius-mark); flex-shrink: 0; }
+.lc-area-chart__legend-swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--lc-radius-mark);
+  flex-shrink: 0;
+
+  // Forced colours paint every ground in the page's own, and the dot would vanish.
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+  }
+}
 .lc-area-chart__legend-text { color: var(--lc-ink-2); }

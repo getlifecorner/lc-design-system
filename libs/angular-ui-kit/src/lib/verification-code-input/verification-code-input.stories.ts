@@ -17,19 +17,19 @@ const meta: Meta<VerificationCodeInputComponent> = {
     completed: { action: 'completed', description: 'Emitted with the full code string when all digits are entered' },
     label: { control: 'text', description: "Label above the boxes; it names the group. `''` shows none: name the group with `ariaLabel` then", table: { defaultValue: { summary: 'Verification Code' } } },
     ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the group (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
-    length: { description: 'Number of digit fields (4 for PIN, 6 for typical OTP)' },
-    helperText: { description: 'Hint text below the fields (defaults to "Enter the N-digit code"; empty string hides it)' },
-    autofocus: { description: 'Focus the first digit field once rendered' },
-    error: { description: 'Error message displayed below the fields' },
+    length: { description: 'Number of digit fields (4 for PIN, 6 for typical OTP)', table: { defaultValue: { summary: '6' } } },
+    helperText: { description: 'Hint text below the fields (defaults to "Enter the N-digit code"; empty string hides it)', table: { defaultValue: { summary: 'undefined' } } },
+    autofocus: { description: 'Focus the first digit field once rendered', table: { defaultValue: { summary: 'false' } } },
+    error: { description: 'Error message displayed below the fields', table: { defaultValue: { summary: 'undefined' } } },
     invalid: {
       control: 'boolean',
       description:
         'Since 3.42: marks the code invalid without a message (error borders, `aria-invalid="true"` on every digit, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
       table: { defaultValue: { summary: 'false' } },
     },
-    disabled: { description: 'Prevents all interaction' },
-    required: { description: 'Marks the field group as required' },
-    requiredIndicator: {
+    disabled: { description: 'Prevents all interaction', table: { defaultValue: { summary: 'false' } } },
+    required: { description: 'Marks the field group as required', table: { defaultValue: { summary: 'false' } } },
+    showRequiredIndicator: {
       control: 'boolean',
       description: 'Shows the `*` of a required code; `false` keeps the required semantics without it',
       table: { defaultValue: { summary: 'true' } },
@@ -170,14 +170,14 @@ export const EmailVerification: Story = {
 /** The sign-in code page on a 360 px phone: six 44 × 48 px boxes fit the 312 px column. */
 export const OnAPhone: Story = {
   name: 'On a Phone',
-  args: { label: 'Code', length: 6, helperText: 'The code is valid for 10 minutes.', requiredIndicator: false },
+  args: { label: 'Code', length: 6, helperText: 'The code is valid for 10 minutes.', showRequiredIndicator: false },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: (args) => ({
     props: args,
     template: `
       <div style="max-width: 312px">
         <lc-verification-code-input [label]="label" [length]="length" [helperText]="helperText" [gap]="gap"
-                                    [requiredIndicator]="requiredIndicator" />
+                                    [showRequiredIndicator]="showRequiredIndicator" />
       </div>`,
   }),
 };

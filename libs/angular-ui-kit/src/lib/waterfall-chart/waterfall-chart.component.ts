@@ -63,7 +63,7 @@ export type WaterfallLayout = 'auto' | 'columns' | 'rows';
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 500;
 
-/** Size of a value label (13 px, semibold) for one px of the measured tick label (10 px). */
+/** Size of a value label (13 px compact, 14 px roomy, semibold) for one px of the measured tick label (10 px). */
 const VALUE_PER_TICK_FONT = 1.38;
 
 /** The least room in px between two values that still read apart. */
@@ -80,6 +80,8 @@ interface WaterfallLabelView {
 
 /**
  * Waterfall chart component for visualizing cumulative value changes.
+ *
+ * Use when values add up from a start to an end through up and down steps; a value that stands on its own is `lc-bar-chart`.
  *
  * Features:
  * - Increase, decrease, and total bar types

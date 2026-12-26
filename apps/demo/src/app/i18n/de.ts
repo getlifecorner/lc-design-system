@@ -93,7 +93,7 @@ export const de: Dict = {
     },
     team: 'Team', hours: 'Stunden pro Phase', hoursTotal: '{n} Stunden', hour: '{n} Stunden', steps: 'So läuft es',
     step1: 'Ort ansehen', step1Text: 'Wir prüfen Traglast, Wasser und Licht.', step2: 'Bepflanzung planen', step2Text: 'Du wählst aus zwei Entwürfen.', step3: 'Bauen und pflanzen', step3Text: 'Mit einer festen Ansprechperson.',
-    schedule: 'Zeitplan', task: 'Aufgabe', order: 'Was wovon abhängt', waits: 'braucht vorher', areas: 'Flächen', areasText: 'Jede Fläche mit ihrem Stand', areasPlanted: 'Bepflanzt', areasWork: 'In Arbeit', areasPlanned: 'Geplant',
+    schedule: 'Zeitplan', task: 'Aufgabe', order: 'Was wovon abhängt', waits: 'braucht vorher', areas: 'Flächen',
     area1: 'Kräuterbeete', area2: 'Rasen', area3: 'Terrasse', area4: 'Hochbeete', area5: 'Sitzplätze',
     files: 'Dateien', plans: 'Pläne', notes: 'Lieferscheine', plan3: 'pflanzplan-v3.md', plan2: 'pflanzplan-v2.md', upload: 'Dateien hinzufügen', uploadHint: 'PDF oder Bilder hier ablegen oder auswählen', uploadNote: 'Diese Demo listet sie nur auf, nichts wird gesendet.', uploaded: 'In diesem Browser hinzugefügt. Der Inhalt wird nicht gelesen.',
     sketches: 'Skizzen', sketch1: 'Das Dach vorher', sketch2: 'Die neue Abdichtung', sketch3: 'Hochbeete', sketch4: 'Gräser', sketch5: 'Die Terrasse', sketch6: 'Bewässerung',

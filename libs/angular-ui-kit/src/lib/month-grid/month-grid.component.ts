@@ -9,7 +9,7 @@ import {
   signal,
   viewChildren,
 } from '@angular/core';
-import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 
 /**
  * State of one month in `lc-month-grid` (since 3.61): `covered` (there is
@@ -50,6 +50,9 @@ const MARKED: readonly (keyof MonthGridStateLabels)[] = ['covered', 'missing', '
  * and a word, not only a colour: covered a check on a success tile, missing an
  * exclamation mark on a warning tile, before a dash on a sunken tile, neutral a
  * quiet track tile. Since 4.0 today's month carries a ring.
+ *
+ * Use for one state per month of a year, each month a button; events with times
+ * on days are `lc-calendar`.
  *
  * Layout: 6 columns in a narrow container (a phone: two rows), 12 from
  * 60rem container width (container queries, so it holds in prerendered HTML;
@@ -122,7 +125,8 @@ export class MonthGridComponent {
   readonly ariaLabel = input<string>('');
 
   /**
-   * Show the legend of the three marks under the grid.
+   * Shows the legend of the three marks under the grid. On unless switched off:
+   * a mark carries no name.
    * @default true
    */
   readonly showLegend = input<boolean>(true);
@@ -216,12 +220,12 @@ export class MonthGridComponent {
 
   protected onKeydown(event: KeyboardEvent, index: number): void {
     let next: number;
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowRight':
-        next = index + (this.isRtl() ? -1 : 1);
+        next = index + 1;
         break;
       case 'ArrowLeft':
-        next = index + (this.isRtl() ? 1 : -1);
+        next = index - 1;
         break;
       case 'ArrowDown':
         next = index + this.columns();
@@ -242,12 +246,6 @@ export class MonthGridComponent {
     if (next < 0 || next > 11) return;
     this.current.set(next);
     this.buttons()[next]?.nativeElement.focus();
-  }
-
-  private isRtl(): boolean {
-    const el = this.host.nativeElement;
-    const dir = typeof getComputedStyle === 'function' ? getComputedStyle(el).direction : '';
-    return dir === 'rtl' || el.closest('[dir]')?.getAttribute('dir') === 'rtl';
   }
 
   /** The rendered column count (6 or 12), read from the list's grid. */

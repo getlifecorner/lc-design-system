@@ -5,10 +5,11 @@ import { Foundation } from '../testing/foundation-tokens';
 
 /**
  * A band (`.lc-band`) is a coloured area that is dark in both themes: `lc-hero`,
- * `lc-summary-band`, a dark footer. It is a scope of roles, not a list of rules per
- * component: whatever stands on it reads the same roles with the band's values. So
- * the pairs are rated once here, for the brand colours of `role-contrast.spec.ts`, for
- * strong greens and cyans, and for every colour a hero can have.
+ * `lc-summary-band`, a dark footer. With `.lc-band--bright` it is an orange or an amber
+ * with dark text. It is a scope of roles, not a list of rules per component: whatever
+ * stands on it reads the same roles with the band's values. So the pairs are rated once
+ * here, for the brand colours of `role-contrast.spec.ts`, for strong greens and cyans,
+ * for warm colours, and for every colour a hero can have.
  */
 const BRANDS = {
   default: '#1a6a79',
@@ -24,6 +25,10 @@ const BRANDS = {
   'strong green': '#00b140',
   teal: '#00a99d',
   cyan: '#00aeef',
+  // A dark shade of these would be a brown.
+  orange: '#f07d00',
+  lemon: '#ffee00',
+  'warm grey': '#6b6660',
 };
 
 const heroScss = readFileSync(resolve(__dirname, '../lib/hero/hero.component.scss'), 'utf8');
@@ -40,13 +45,17 @@ const HERO_COLORS = {
   ),
 };
 
+/** The hero colours whose dark shade is a brown (`HeroComponent.bright`). */
+const WARM = Object.fromEntries(Object.entries(HERO_COLORS).filter(([name]) => /^hero (warning|accent [24],)/.test(name)));
+
 type Pair = [name: string, ratio: number];
 
 const expectAll = (minimum: number, pairs: Pair[]): void => expect(pairs.filter(([, ratio]) => ratio < minimum)).toEqual([]);
 const role = (name: string): string => `var(--lc-${name})`;
 
-const AREAS = [1, 2, 3, 4, 5, 6].map((n) => `area-${n}`);
+const AREAS = [0, 1, 2, 3, 4, 5, 6].map((n) => `area-${n}`);
 const TONES = ['success', 'warning', 'danger', 'info', 'pending'].map((t) => `tone-${t}`);
+const SIGNALS = ['success', 'warning', 'danger', 'info', 'pending', 'high', 'medium', 'neutral'].map((s) => `signal-${s}`);
 const GROUNDS = ['band-1', 'band-2', 'band-glow'];
 
 /** Colours on the band itself and on a tile or a hovered or selected part of it. */
@@ -61,16 +70,24 @@ const onBand = (band: Foundation, colors: string[]): Pair[] =>
 describe('contrast on a band', () => {
   it('reads the four hero colours and both values of the six accents besides the brand colour', () => {
     expect(Object.keys(HERO_COLORS)).toHaveLength(16);
+    expect(Object.keys(WARM)).toHaveLength(5);
   });
 
   const cases = [
     ...Object.entries(BRANDS).map(([name, brand]) => [name, new Foundation({ theme: 'light', brand, inBand: true })] as const),
-    ...Object.entries(HERO_COLORS).map(([name, color]) => [name, new Foundation({ theme: 'light', inBand: true, own: { '--lc-band-color': color } })] as const),
+    ...Object.entries(HERO_COLORS).map(([name, color]) => [name, new Foundation({ theme: 'light', inBand: name in WARM ? 'bright' : true, own: { '--lc-band-color': color } })] as const),
+    // An app can put the bright form on a band of its own, whatever its colour is.
+    ...Object.entries(BRANDS).map(([name, brand]) => [`${name}, bright`, new Foundation({ theme: 'dark', brand, inBand: 'bright' })] as const),
   ];
 
   it.each(cases)('%s: text reaches 4.5:1; lines, the focus ring, icons and tones 3:1', (_name, band) => {
     expectAll(4.5, onBand(band, ['ink', 'ink-2', 'ink-3', 'mark', 'mark-hover', 'on-selected']));
-    expectAll(3, onBand(band, ['field-line', 'focus', ...AREAS, ...TONES]));
+    expectAll(3, onBand(band, ['field-line', 'focus', ...AREAS, ...TONES, ...SIGNALS]));
+  });
+
+  // An error text under a field stands on the band itself. The bright form is measured for the colours it is made for.
+  it.each(cases.filter(([name]) => !name.endsWith(', bright')))('%s: a tone reaches 4.5:1 as text on the band', (_name, band) => {
+    expectAll(4.5, GROUNDS.flatMap((ground) => TONES.map((tone): Pair => [`${tone} on ${ground}`, band.contrast(role(tone), role(ground))])));
   });
 
   it.each(cases)('%s: a tone reaches 4.5:1 on its soft ground, a badge on a band', (_name, band) => {
@@ -85,6 +102,30 @@ describe('contrast on a band', () => {
 
   it.each(cases)('%s: the value of a bar reaches 3:1 against its track', (_name, band) => {
     expectAll(3, GROUNDS.map((ground): Pair => [`mark on track on ${ground}`, band.contrast(role('mark'), role('track'), role(ground))]));
+  });
+});
+
+describe('the hue of a shade', () => {
+  const band = (color: string): Foundation => new Foundation({ theme: 'light', inBand: true, own: { '--lc-band-color': color } });
+  const colors = Object.entries({ ...BRANDS, ...HERO_COLORS });
+  const slates = /^(yellow|orange|lemon|warm grey|white|black|hero neutral)$/;
+
+  it.each(colors.filter(([name]) => slates.test(name)))('%s: gives a slate, never a brown or a plain grey', (_name, color) => {
+    const shades = GROUNDS.map((ground) => band(color).painted(role(ground)));
+    shades.push(new Foundation({ theme: 'light', brand: color, inFrame: true }).painted(role('frame')));
+    expect(shades.filter(([r, g, b]) => !(r < g && g < b))).toEqual([]);
+  });
+
+  it('every other colour keeps its hue: a red stays a red, a green a green', () => {
+    const strongest = (color: string): number => { const shade = band(color).painted(role('band-2')); return shade.indexOf(Math.max(...shade)); };
+    expect([BRANDS.red, '#e8401a', BRANDS['strong green'], '#c6ff00', BRANDS.blue].map(strongest)).toEqual([0, 0, 1, 1, 2]);
+  });
+
+  // The hero showed the three as one and the same slate at first: nobody saw a warning in it.
+  it.each(Object.entries(WARM))('%s: is a bright orange or amber, never a brown, a slate or a grey', (_name, color) => {
+    const bright = new Foundation({ theme: 'light', inBand: 'bright', own: { '--lc-band-color': color } });
+    const shades = GROUNDS.map((ground) => bright.painted(role(ground)));
+    expect(shades.filter(([r, g, b]) => !(r > 220 && r > g && g > b && r - b > 120))).toEqual([]);
   });
 });
 
@@ -111,8 +152,14 @@ describe('the rules of a band', () => {
   };
   const names = (rule: string): string[] => [...rule.matchAll(/(--[\w-]+):/g)].map((m) => m[1]);
 
-  it('is dark in both themes', () => {
+  it('is dark in both themes, the bright form light in both', () => {
     expect(body('.lc-band')).toMatch(/color-scheme: dark;/);
+    expect(body('.lc-band--bright')).toMatch(/color-scheme: light;/);
+  });
+
+  // Same specificity, so the order decides.
+  it('the bright form comes after the band it changes', () => {
+    expect(css.indexOf('\n  .lc-band--bright {')).toBeGreaterThan(css.indexOf('\n  .lc-band {'));
   });
 
   // Light text without its ground would be white on white on a light page.
@@ -126,7 +173,9 @@ describe('the rules of a band', () => {
     const surface = body(':is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame, .lc-band) .lc-surface, .lc-band :is(lc-card, lc-next-step-card)');
     expect(surface).toMatch(/color: var\(--lc-ink\);\s*color-scheme: var\(--_lc-scheme\);/);
     // The band's own values, and what only a part of the frame reads.
-    const own = /^--lc-(band|frame)-|^--lc-frame$|^--lc-(header|sidenav)-|^--lc-button-outline-bg$/;
-    expect(names(body('.lc-band')).filter((name) => !own.test(name) && !names(surface).includes(name))).toEqual([]);
+    const own = /^--lc-(band|frame)-|^--lc-frame$|^--lc-(header|sidenav)-|^--lc-button-outline-bg$|^--_lc-tone-ground$/;
+    for (const band of ['.lc-band', '.lc-band--bright']) {
+      expect([band, names(body(band)).filter((name) => !own.test(name) && !names(surface).includes(name))]).toEqual([band, []]);
+    }
   });
 });

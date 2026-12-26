@@ -174,7 +174,7 @@ describe('lc-timeline horizontal overflow (3.46)', () => {
     it('horizontal titles centre over their markers', () => {
       expect(css).toContain('.timeline--horizontal .timeline__header { justify-content: center; }');
       // The meta keeps its auto margin, so a header with meta still spreads.
-      expect(css).toContain('.timeline__meta { margin-left: auto;');
+      expect(css).toContain('.timeline__meta { margin-inline-start: auto;');
     });
 
     it('an outside 2 px ring on the overflowing list, Highlight in forced colours', () => {

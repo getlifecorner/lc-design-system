@@ -155,14 +155,18 @@ function matchesToken(file: File, token: string): boolean {
 /**
  * File upload component with drag-and-drop support.
  *
+ * Use it for files from the disk: a dropzone, a picker or an image field. A
+ * colour value is `lc-color-picker`.
+ *
  * Features:
  * - Drag-and-drop file dropzone with visual feedback
  * - Click-to-browse file selection
  * - File type and size validation, the same for picked and dropped files
  *   (since 3.24): type first (`accept`), then size (`maxSizeBytes`); a file
- *   that fails emits one `fileReject` (`{ file, reason, code }`, `code`
- *   `'type'` or `'size'`), before `filesSelect`. The kit shows no rejection
- *   message: show your own, translated from `code`.
+ *   that fails emits one `fileReject` (`{ file, reason, code, message }`, `code`
+ *   `'type'`, `'empty'`, `'size'` or `'count'`), before `filesSelect`. The kit
+ *   shows no rejection message unless `showRejections` is set: show your own,
+ *   translated from `code`, or use `message`.
  * - Multi-file upload support. With `multiple=false` a new pick or drop
  *   replaces the selection with its first accepted file; if all its files
  *   are rejected, the selection is cleared and `filesSelect` emits `[]`.

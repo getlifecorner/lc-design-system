@@ -50,7 +50,7 @@ export interface CommandPaletteItem<T = unknown> {
   /** Keeps the palette open after the item is selected. */
   keepOpen?: boolean;
   /**
-   * Since 3.48: a count at the line's end („56/60“), an `lc-badge` xs after the
+   * Since 3.48: a count at the line's end („56/60“), an `lc-badge` `sm` after the
    * hint and before the shortcut. It never shrinks or wraps (the hint
    * ellipsises first) and is part of the option's name.
    */
@@ -195,6 +195,8 @@ let nextId = 0;
  * local groups on `queryChange`, start a server search on the debounced
  * `searchChange`, and pass a group with `loading`, `error` or `emptyMessage` while
  * it is on its way.
+ *
+ * Use for a search over many commands and results in a dialog; a fixed short list from a trigger is `lc-menu`.
  *
  * Layout: below 640 px a sheet from the top edge (full width, a Cancel
  * button); from 640 px a centred panel `--lc-command-palette-width` wide

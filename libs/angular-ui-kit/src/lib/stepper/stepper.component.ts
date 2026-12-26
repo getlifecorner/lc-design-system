@@ -19,6 +19,9 @@ let nextStepperId = 0;
 /**
  * Stepper component for multi-step wizard workflows.
  *
+ * Use for steps the reader moves between with an active step; nodes that each
+ * carry a status and are only read are `lc-pipeline`.
+ *
  * Features:
  * - Horizontal and vertical orientations
  * - Current, complete, and pending step states

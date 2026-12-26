@@ -20,10 +20,12 @@ export type StepsOrientation = 'auto' | 'vertical' | 'horizontal';
 export type StepsHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
 /**
- * A static numbered list of steps (since 3.55): a semantic `ol` with 32 px
- * numbered circles and thin connectors, such as "how it works" or the start
- * steps on a website. Since 4.0 the circles are the shared soft markers of the
+ * A static numbered list of steps (since 3.55), such as "how it works" or the
+ * start steps on a website. It is a semantic `ol` with 32 px numbered circles
+ * and thin connectors. Since 4.0 the circles are the shared soft markers of the
  * process components.
+ *
+ * Use for a static numbered order with nothing to click. Steps the reader moves between are `lc-stepper`.
  *
  * Features:
  * - `ol role="list"` with one `li` per step. The number is visible text, read

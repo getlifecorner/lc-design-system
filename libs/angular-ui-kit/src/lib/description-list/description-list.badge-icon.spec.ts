@@ -54,13 +54,13 @@ describe('DescriptionListComponent — badgeIcon (3.54)', () => {
 
   describe('the badge draws the icon in every branch that renders it', () => {
     it.each([
-      ['badge only (value is the word)', { ...HERKUNFT, value: 'Freigegeben' }, {}, 'sm', false],
-      ['value shown before the badge', HERKUNFT, {}, 'sm', true],
-      ['with an item icon (icon row)', { ...HERKUNFT, icon: 'clock' }, {}, 'sm', true],
-      ['icon row, badge only', { ...HERKUNFT, value: '', icon: 'clock' }, {}, 'sm', false],
-      ['sm list: xs badge', HERKUNFT, { size: 'sm' }, 'xs', true],
-      ['stacked layout', HERKUNFT, { layout: 'stacked' }, 'sm', true],
-      ['clickable rows', HERKUNFT, { clickable: true }, 'sm', true],
+      ['badge only (value is the word)', { ...HERKUNFT, value: 'Freigegeben' }, {}, 'md', false],
+      ['value shown before the badge', HERKUNFT, {}, 'md', true],
+      ['with an item icon (icon row)', { ...HERKUNFT, icon: 'clock' }, {}, 'md', true],
+      ['icon row, badge only', { ...HERKUNFT, value: '', icon: 'clock' }, {}, 'md', false],
+      ['sm list: sm badge', HERKUNFT, { size: 'sm' }, 'sm', true],
+      ['stacked layout', HERKUNFT, { layout: 'stacked' }, 'md', true],
+      ['clickable rows', HERKUNFT, { clickable: true }, 'md', true],
     ] as const)('%s', (_kind, item, inputs, size, afterValue) => {
       render([item], inputs);
       const host = badge();

@@ -321,18 +321,6 @@ const EXPECT_IN_HTML = [
       && /^<picture(?=[^>]*\sclass="lc-picture__picture lc-picture__picture--dark")[^>]*>(?:<!--[^]*?-->|\s)*<source(?=[^>]*\stype="image\/svg\+xml")(?=[^>]*\ssrcset="\/compat-logo\/lifecorner-emblem-on-dark\.svg")[^>]*>/.test(pictures[1]) && img(pictures[1]);
   }],
   ['picture: the theme pair rule in the page CSS (AC-9b)', /\.lc-picture__picture--dark\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*none;?\s*\}/],
-  // 3.40 (request 060, probe-340.ts, AC-5): the area map in the server HTML, before JS
-  ['area map: one named role="list", 3 anchors, the layer group, 3 aria-hidden lines, no inline style (AC-5)', (html) => {
-    const map = html.match(/<lc-area-map[^>]*\sid="compat-area-map"[^]*?<\/lc-area-map>/)?.[0] ?? '';
-    const cls = (name) => `(?=[^>]*\\sclass="[^"]*\\b${name}\\b[^"]*")`;
-    const links = map.match(new RegExp(`<span${cls('lc-area-map__link')}(?=[^>]*\\saria-hidden="true")[^>]*><\\/span>`, 'g')) ?? [];
-    return new RegExp(`<ul${cls('lc-area-map__list')}(?=[^>]*\\srole="list")(?=[^>]*\\saria-label="Bereiche und ihr Stand")[^>]*>`).test(map)
-      && (map.match(/\blc-area-map__area--anchor-[1-3]\b/g) ?? []).length === 3
-      && new RegExp(`<div${cls('lc-area-map__layer')}${cls('lc-area-map__row-3')}(?=[^>]*\\srole="group")(?=[^>]*\\saria-label="Verbunden, für dich und KI nutzbar")[^>]*>`).test(map)
-      && links.length === 3
-      && !/\sstyle="/.test(map);
-  }],
-  ['area map: the anchor rules in the page CSS (AC-5, AC-9)', /\.lc-area-map__link--1\[_ngcontent-[^\]]*\]\s*\{\s*position-anchor:\s*--lc-area-map-a1;?\s*\}/],
   // 3.42 (request 062, probe-342.ts, AC-24): before JS
   ['grouped select: the trigger shows the chosen option of the groups', /<div(?=[^>]*\sid="compat-select-342")[^>]*>[^]*?<div(?=[^>]*\srole="combobox")[^>]*>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-select__value"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*>\s*Extern\s*<\/span>/],
   ['number input: the inline minus glyph in the decrement button', /<div(?=[^>]*\sid="compat-number-342")[^>]*>[^]*?<button(?=[^>]*\sclass="number-input__button number-input__button--decrement")[^>]*>(?:(?!<\/button>)[^])*?<path(?=[^>]*\sd="M19\.5 12h-15")[^>]*>/],
@@ -351,8 +339,9 @@ const EXPECT_IN_HTML = [
     const field = html.match(/<div(?=[^>]*\sid="compat-textarea-343")[^>]*>([^]*?)<\/lc-textarea>/)?.[1] ?? '';
     return /<textarea(?=[^>]*\sclass="[^"]*\blc-textarea--one-line\b)(?=[^>]*\srows="1")[^>]*>/.test(field)
       && !/lc-textarea-footer/.test(field)
-      // 3.48 (request 068): the floor reads --lc-textarea-min-height over the same 0
-      && /\.lc-textarea--one-line\[_ngcontent-[^\]]*\]\s*\{\s*min-height:\s*var\(--lc-textarea-min-height,\s*0\);\s*display:\s*block;?\s*\}/.test(html);
+      // 3.48 (request 068): the floor reads --lc-textarea-min-height over the same 0;
+      // 4.0: the block padding before it centres the line in the control height
+      && /\.lc-textarea--one-line\[_ngcontent-[^\]]*\]\s*\{\s*(?:--_pad-block:[^;]*;\s*)?min-height:\s*var\(--lc-textarea-min-height,\s*0\);\s*display:\s*block;?\s*\}/.test(html);
   }],
   // 3.44 (request 064, probe-344.ts, AC-29): before JS
   ['split button: a group of the face and the caret with aria-haspopup and aria-expanded', /<lc-split-button(?=[^>]*\sid="compat-split-344")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\srole="group")(?=[^>]*\sclass="[^"]*\blc-split-button\b)[^>]*>[^]*?<button(?=[^>]*\sclass="[^"]*\bbtn-sm\b)[^>]*>(?:(?!<\/button>)[^])*?Speichern(?:(?!<\/button>)[^])*<\/button>[^]*?<button(?=[^>]*\sclass="[^"]*\blc-split-button__caret\b)(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Weitere Aktionen")[^>]*>/],
@@ -476,7 +465,7 @@ const EXPECT_IN_HTML = [
     return /<div(?=[^>]*\sclass="[^"]*\bcard-header-wrap\b)[^>]*>/.test(card)
       && /<div(?=[^>]*\sclass="card__header-action")[^>]*>(?:<!--[^]*?-->|\s)*<input(?=[^>]*\stype="search")[^>]*>/.test(card)
       && /\.card-header-wrap(?:\[_ngcontent-[^\]]*\])?\s+\.card__header(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex-wrap:\s*wrap;\s*row-gap:\s*var\(--lc-space-3\);?\s*\}/.test(html)
-      && /\.card-header-wrap(?:\[_ngcontent-[^\]]*\])?\s+\.card__header-left(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex:\s*1000000 1 var\(--lc-card-header-title-min,\s*12rem\);?\s*\}/.test(html);
+      && /\.card-header-wrap(?:\[_ngcontent-[^\]]*\])?\s+\.card__header-left(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex:\s*1000000 1 var\(--lc-card-header-title-min-width,\s*12rem\);?\s*\}/.test(html);
   }],
   ['menu: the inline panel, its parts and a control row outside role="menu", before JS', (html) => {
     const menu = html.match(/<div(?=[^>]*\sid="compat-menu-350")[^>]*>([^]*?)<\/lc-menu>/)?.[1] ?? '';
@@ -584,8 +573,8 @@ const EXPECT_IN_HTML = [
   ['band ground: light ink and dark scheme before JS, no inverse variant (G-OP19, G-OP22, 077 AC-27)', (html) =>
     /\.lc-band\{color:var\(--lc-ink\);color-scheme:dark/.test(html)
       && /@media\s*\(\s*(?:max-width:\s*479\.98px|width\s*<=?\s*4(?:79\.98|80)px)\s*\)\s*\{\s*\.lc-header:has\(\s*>\s*\.lc-header__end\s*>\s*\[slot=['"]?end['"]?\]\s*\)\s*\{\s*--_lc-header-gap:\s*var\(--lc-space-2\);?\s*\}/.test(html)
-      && /\.lc-header__nav-link\s*\{[^}]*padding:\s*0\s+var\(--lc-header-nav-link-padding-x,\s*var\(--lc-space-3\)\)/.test(html)
-      && /<div(?=[^>]*\sid="compat-header-356")(?=[^>]*\sstyle="--lc-header-nav-link-padding-x:\s*var\(--lc-space-2\);?")[^>]*>/.test(html)],
+      && /\.lc-header__nav-link\s*\{[^}]*padding:\s*0\s+var\(--lc-header-nav-link-padding-inline,\s*var\(--lc-space-3\)\)/.test(html)
+      && /<div(?=[^>]*\sid="compat-header-356")(?=[^>]*\sstyle="--lc-header-nav-link-padding-inline:\s*var\(--lc-space-2\);?")[^>]*>/.test(html)],
   // 3.57 (request 078, probe-357.ts, AC-9): custom logo sizes in the prerendered HTML.
   ['header logo: your own emblem files carry their 100 × 100 before JS (built-in sm would be 32; T026)', (html) => imagesCarry(html, /<lc-header(?=[^>]*\sid="compat-header-357")[^>]*>[^]*?<\/lc-header>/, ['width="100"', 'height="100"'], 2)],
   ['sidenav: the natural brand image carries its 485 × 100 before JS (T026)', (html) => imagesCarry(html, /<lc-sidenav(?=[^>]*\sid="compat-sidenav-357")[^>]*>[^]*?<\/lc-sidenav>/, ['class="lc-sidenav__brand-logo"', 'width="485"', 'height="100"'], 1)],

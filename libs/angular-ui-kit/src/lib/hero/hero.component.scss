@@ -1,7 +1,8 @@
 /**
  * A hero is a band (`.lc-band`, `styles/_foundation.scss`): the host carries the class,
- * so buttons, links and fields on it read the band's roles without rules here. A
- * light hero carries `.lc-theme-light` instead.
+ * so buttons, links and fields on it read the band's roles without rules here. An
+ * orange or an amber one carries `.lc-band--bright` too, a light hero `.lc-theme-light`
+ * instead.
  */
 @use '../../styles/mixins' as mix;
 
@@ -72,10 +73,16 @@
   overflow: hidden;
 
   &--aurora {
+    --_end: oklch(from var(--lc-band-1) calc(l - 0.08) c h);
     background:
       radial-gradient(60% 80% at 85% 0%, var(--lc-band-glow), transparent),
       radial-gradient(55% 70% at 0% 110%, var(--lc-band-2), transparent),
-      linear-gradient(160deg, var(--lc-band-1), oklch(from var(--lc-band-1) calc(l - 0.08) c h));
+      linear-gradient(160deg, var(--lc-band-1), var(--_end));
+
+    // The dark text of a bright band needs its ground bright to the end.
+    :host(.lc-band--bright) & {
+      --_end: var(--lc-band-1);
+    }
   }
 
   &--light {
@@ -286,7 +293,7 @@
   margin-top: 1rem;
   font-size: var(--lc-font-size-base);
   line-height: 1.6;
-  --lc-btn-overflow-wrap: anywhere;
+  --lc-button-overflow-wrap: anywhere;
 
   @media (min-width: 640px) {
     margin-top: 1.25rem;
@@ -342,7 +349,7 @@
   margin-top: 2rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--lc-hairline);
-  --lc-btn-overflow-wrap: anywhere;
+  --lc-button-overflow-wrap: anywhere;
 
   @media (min-width: 640px) {
     grid-template-columns: repeat(2, 1fr);

@@ -46,12 +46,12 @@ export type DependencyFitMode = 'none' | 'contain' | 'fit-width';
 export interface DependencyEdgeDef {
   /** Target node id */
   id: string;
-  /** Relationship type — drives edge colour and dash style */
+  /** Relationship type — drives the dash style and the label of the edge */
   relation?: DependencyRelation;
   /**
    * Free-form edge label, for graphs whose relationship vocabulary is wider than
    * `DependencyRelation` (e.g. `CALLS`, `HAS_COLUMN`, `AUTHORED_BY`). Shown
-   * verbatim instead of the `relation` label; colouring still follows `relation`,
+   * verbatim instead of the `relation` label; the dash style still follows `relation`,
    * which may be omitted for a generic look.
    */
   relationLabel?: string;
@@ -1405,6 +1405,8 @@ const TONE_COLORS: Record<DependencyNodeTone, { bg: string; border: string; text
 /**
  * Dependency viewer component for visualizing hierarchical and cross-cutting relationships.
  *
+ * Use for nodes that depend on or link to several others; nodes in one line, in order, are `lc-pipeline`.
+ *
  * Features:
  * - Tree layout (depth in the `children` nesting) and layered/DAG layout (depth in
  *   the dependency graph), via `layout`
@@ -1417,7 +1419,7 @@ const TONE_COLORS: Record<DependencyNodeTone, { bg: string; border: string; text
  * - Relationship types: depends, blocks, references, requires, extends, implements, uses
  * - Edge labels showing relationship type
  * - Dashed vs solid edges per relationship category
- * - Color-coded edges per relationship type
+ * - One edge colour (`--lc-ink-3`, since 4.0); the relation shows in the dash style and the label
  * - A tone per node (`tone`)
  * - Pan and zoom controls with mouse wheel support
  * - Fitting (`fitMode`, `minNodeSize`) and a static, non-navigable

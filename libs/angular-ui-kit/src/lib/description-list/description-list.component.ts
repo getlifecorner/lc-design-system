@@ -148,7 +148,7 @@ export type DescriptionListSize = 'sm' | 'md';
  * - `divider` subtle dashed line, for the dense card look
  * - `none`    no row separator
  *
- * Orthogonal to `leaders`, which draws dotted leaders *between* term and value.
+ * Orthogonal to `showLeaders`, which draws dotted leaders *between* term and value.
  */
 export type DescriptionListSeparator = 'line' | 'divider' | 'none';
 
@@ -157,6 +157,8 @@ let nextUniqueId = 0;
 
 /**
  * Description list for key/value metadata (a styled `<dl>`).
+ *
+ * Use for the fields of one record as term and value; a collection of items is `lc-list`.
  *
  * Features:
  * - `rows` layout: term on the left, value on the right, with an optional
@@ -193,7 +195,7 @@ let nextUniqueId = 0;
  *     { term: 'Access', value: 'Token stored · read only' },
  *     { term: 'Status', value: 'Maintained', emphasis: 'strong' }
  *   ]"
- *   [leaders]="true" />
+ *   [showLeaders]="true" />
  * ```
  */
 @Component({
@@ -223,14 +225,14 @@ export class DescriptionListComponent {
    * `rows` layout.
    * @default false
    */
-  readonly leaders = input<boolean>(false);
+  readonly showLeaders = input<boolean>(false);
 
-  /** Density of the rows. @default 'md' */
+  /** Text size and row padding: `sm` 12 px text with 4 px rows, `md` 14 px text with 8 px rows. @default 'md' */
   readonly size = input<DescriptionListSize>('md');
 
   /**
    * Per-row separator style for the `rows` layout. Defaults to `line`, which is
-   * identical to the previous behavior. Orthogonal to `leaders`.
+   * identical to the previous behavior. Orthogonal to `showLeaders`.
    * @default 'line'
    */
   readonly separator = input<DescriptionListSeparator>('line');
@@ -324,7 +326,7 @@ export class DescriptionListComponent {
       `lc-dl--${this.layout()}`,
       `lc-dl--${this.size()}`,
       `lc-dl--sep-${this.separator()}`,
-      this.leaders() && this.layout() === 'rows' ? 'lc-dl--leaders' : '',
+      this.showLeaders() && this.layout() === 'rows' ? 'lc-dl--leaders' : '',
     ]
       .filter(Boolean)
       .join(' '),

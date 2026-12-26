@@ -30,7 +30,7 @@ type Mode = 'plain' | 'href' | 'route' | 'heading' | 'collapsible' | 'card';
       [clickTarget]="clickTarget()"
       [collapsible]="mode() === 'collapsible'"
       [ariaLabel]="ariaLabel()"
-      (cardClick)="clicks = clicks + 1"
+      (clicked)="clicks = clicks + 1"
       (expandedChange)="toggles = toggles + 1"
     >
       <p>Änderungen brauchen eine neue Fassung.</p>

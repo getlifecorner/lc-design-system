@@ -33,7 +33,7 @@ describe('lc-avatar shape (3.48)', () => {
   ])('%s square: the class follows the others (initials, image and person content)', (size, shape) => {
     expect(render({ name: 'CI', size, shape }).className).toBe(sorted(`lc-avatar lc-avatar--${size} lc-avatar--square`));
     TestBed.resetTestingModule();
-    const image = render({ src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', alt: 'Server', size, shape, ring: true });
+    const image = render({ src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', alt: 'Server', size, shape, showRing: true });
     expect(image.className).toBe(sorted(`lc-avatar lc-avatar--${size} lc-avatar--ring lc-avatar--square`));
     expect(image.querySelector('.lc-avatar__image')).not.toBeNull();
     TestBed.resetTestingModule();
@@ -61,13 +61,13 @@ describe('AvatarGroupItem bg / fg (3.48)', () => {
     return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('lc-avatar'));
   };
 
-  it('sets --lc-avatar-bg / --lc-avatar-color on that avatar only', () => {
+  it('sets --lc-avatar-bg / --lc-avatar-fg on that avatar only', () => {
     const [lena, tom] = render([
       { name: 'Lena Brandt', bg: '#0f5e74', fg: '#ffffff' },
       { name: 'Tom Ek', color: 'member-2' },
     ]);
     expect(lena.style.getPropertyValue('--lc-avatar-bg')).toBe('#0f5e74');
-    expect(lena.style.getPropertyValue('--lc-avatar-color')).toBe('#ffffff');
+    expect(lena.style.getPropertyValue('--lc-avatar-fg')).toBe('#ffffff');
     expect(tom.hasAttribute('style')).toBe(false);
     expect(tom.querySelector('.lc-avatar')?.classList).toContain('lc-avatar--member-2');
   });
@@ -75,6 +75,6 @@ describe('AvatarGroupItem bg / fg (3.48)', () => {
   it('takes a var() too', () => {
     const [item] = render([{ name: 'Ada', bg: 'var(--app-identity-ada)' }]);
     expect(item.style.getPropertyValue('--lc-avatar-bg')).toBe('var(--app-identity-ada)');
-    expect(item.style.getPropertyValue('--lc-avatar-color')).toBe('');
+    expect(item.style.getPropertyValue('--lc-avatar-fg')).toBe('');
   });
 });

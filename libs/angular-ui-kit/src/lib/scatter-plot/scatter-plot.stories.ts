@@ -12,6 +12,8 @@ const meta: Meta<ScatterPlotComponent> = {
         component: `
 Shows how two measures of the same things relate, one dot per thing.
 
+Use for two measures of the same things, one dot each; a count over two categories as a grid is \`lc-heatmap\`.
+
 **Key Features:**
 - Several series, each in its own colour, with a legend
 - Dots of different sizes for a third measure (\`size\` on a point)
@@ -24,8 +26,8 @@ Shows how two measures of the same things relate, one dot per thing.
     },
   },
   argTypes: {
-    xAxisLabel: { control: 'text', description: 'Label for the horizontal axis' },
-    yAxisLabel: { control: 'text', description: 'Label for the vertical axis' },
+    xAxisLabel: { control: 'text', description: 'Label for the horizontal axis', table: { defaultValue: { summary: "''" } } },
+    yAxisLabel: { control: 'text', description: 'Label for the vertical axis', table: { defaultValue: { summary: "''" } } },
     showPointLabels: {
       control: 'boolean',
       description: "Write each point's `label` beside its dot, at the first side that is free. A name without room is left out; the tooltip has it (since 4.0).",

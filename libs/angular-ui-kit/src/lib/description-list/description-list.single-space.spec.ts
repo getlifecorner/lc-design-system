@@ -70,7 +70,7 @@ describe('lc-description-list — single spaces in the text (3.39)', () => {
     ['stacked', 'md', true],
     ['stacked', 'sm', false],
   ] as const)('%s %s clickable=%s: no run of whitespace and no space at a row or dd edge', (layout, size, clickable) => {
-    render([...KINDS, ...TOTAL], { layout, size, clickable, totalAriaLabel: 'Summe', leaders: true });
+    render([...KINDS, ...TOTAL], { layout, size, clickable, totalAriaLabel: 'Summe', showLeaders: true });
     const rows = Array.from(root.querySelectorAll('.lc-dl__row'));
     for (const row of rows) {
       expect(row.textContent).not.toMatch(/\s{2,}/);

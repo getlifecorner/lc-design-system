@@ -9,6 +9,8 @@ export type StatusDotSize = 'sm' | 'md';
  * Status dot — the small traffic-light atom used in list rows, rails and
  * boards to signal an item's state at a glance.
  *
+ * Use for a state with no words, where the row name carries the meaning; a state with a word is lc-badge with dot.
+ *
  * Features:
  * - The seven tones of the kit (`tone`)
  * - A priority in four steps: danger, high, medium, neutral
@@ -34,7 +36,9 @@ export type StatusDotSize = 'sm' | 'md';
 })
 export class StatusDotComponent {
   /**
-   * What the dot says.
+   * Tone of the dot: `neutral` (default), `primary`, `success`, `warning`, `danger`,
+   * `info` or `pending`, or a priority step `high` or `medium` (between `danger`
+   * and `neutral`).
    * @default 'neutral'
    */
   readonly tone = input<StatusDotTone>('neutral');

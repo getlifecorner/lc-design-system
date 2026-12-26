@@ -71,22 +71,21 @@
     pointer-events: none;
   }
 
-  &:hover:not(:disabled)::before {
+  &:hover:not(:disabled, .lc-provider-button--loading)::before {
     opacity: 0.08;
   }
 
-  &:active:not(:disabled)::before {
+  &:active:not(:disabled, .lc-provider-button--loading)::before {
     opacity: 0.12;
   }
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
   }
 
-  &.lc-provider-button--loading:disabled {
+  &.lc-provider-button--loading:not(:disabled) {
     cursor: progress;
-    opacity: 1;
   }
 }
 
@@ -100,7 +99,7 @@
 .lc-provider-button--lg {
   // The height of lc-button size="lg".
   --lc-provider-button-height: var(--lc-control-height-lg);
-  --lc-provider-button-padding-block: 13.25px;
+  --lc-provider-button-padding-block: calc((var(--lc-control-height-lg) - 22px) / 2);
 }
 
 // ---------------------------------------------------------------- shapes
@@ -150,6 +149,14 @@
   @media (prefers-reduced-motion: reduce) {
     animation-duration: 2.5s;
   }
+}
+
+// Without a title the ring turns around the logo, which stays as it is.
+.lc-provider-button--icon-only .lc-provider-button__spinner {
+  position: absolute;
+  inset: 4px;
+  width: auto;
+  height: auto;
 }
 
 @keyframes lc-provider-button-spin {

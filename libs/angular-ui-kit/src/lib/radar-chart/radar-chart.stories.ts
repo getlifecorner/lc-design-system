@@ -12,6 +12,8 @@ const meta: Meta<RadarChartComponent> = {
         component: `
 Compares a few things over the same five to eight axes, such as how busy each service of a company is.
 
+Use to compare a few things over the same axes; two measures of the same things, one dot each, is \`lc-scatter-plot\`.
+
 **Key Features:**
 - Several series over each other, with a legend
 - As many rings as you give it, and one maximum for all axes
@@ -34,7 +36,7 @@ For one value per name, \`lc-bar-chart\` or \`lc-bar-list\` is easier to read.
     },
     rings: { control: 'number', description: 'Number of rings.', table: { defaultValue: { summary: '4' } } },
     showLabels: { control: 'boolean', description: 'Show the names of the axes.', table: { defaultValue: { summary: 'true' } } },
-    fillOpacity: { control: { type: 'range', min: 0, max: 1, step: 0.05 }, description: 'Opacity of the areas. Without it: a light wash that series over each other share.', table: { defaultValue: { summary: 'chosen by the chart' } } },
+    fillOpacity: { control: { type: 'range', min: 0, max: 1, step: 0.05 }, description: 'Opacity of the areas. Without it: a light wash (0.14 for one series, shared by several) that series over each other don\'t mix to grey.', table: { defaultValue: { summary: 'chosen by the chart' } } },
     showLegend: { control: 'boolean', description: 'Show a legend below the chart.', table: { defaultValue: { summary: 'false' } } },
     legendAlign: {
       control: 'inline-radio',

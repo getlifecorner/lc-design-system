@@ -12,10 +12,10 @@ const meta: Meta<ChoicePromptComponent> = {
   title: 'Feedback/Choice Prompt',
   component: ChoicePromptComponent,
   argTypes: {
-    loading: { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    allowCustom: { control: 'boolean' },
-    size: { control: 'select', options: ['sm', 'md'] },
+    loading: { control: 'boolean', description: 'Set after a decision while it is being processed: the chosen element shows a spinner, every other interaction is blocked (including Enter in the free-text input).', table: { defaultValue: { summary: 'false' } } },
+    disabled: { control: 'boolean', description: 'Disables the whole prompt. Requires `disabledReason`.', table: { defaultValue: { summary: 'false' } } },
+    allowCustom: { control: 'boolean', description: 'Whether the free-text lane is offered.', table: { defaultValue: { summary: 'true' } } },
+    size: { control: 'select', options: ['sm', 'md'], description: '`sm`: the dense variant for list rows (smaller text and padding; the targets stay 44 px high below 1024 px). `md`: the default.', table: { defaultValue: { summary: 'md' } } },
   },
   parameters: {
     docs: {
@@ -24,12 +24,14 @@ const meta: Meta<ChoicePromptComponent> = {
 Inline decision: predefined answer options (with a marked recommendation)
 plus an optional free-text answer, without a modal, directly in the flow.
 
+Use it for an inline decision with a recommendation and an optional free answer. A form question is \`lc-radio-group\`.
+
 **Key Features:**
 - Options as buttons; \`recommended\` shows the badge (\`recommendedLabel\`, English default "Recommended") and comes first
 - The free-text field sits behind a toggle link (\`allowCustom\`, default "Your own answer …"), submitted with the button (\`submitLabel\`, default "Apply") or Enter; an empty text is never submitted
 - \`loading\` after a choice: the clicked option shows a loading state, everything else is disabled (also Enter in the free text), which prevents a double submit; focus stays on the triggering element after busy ends
 - \`disabled\` needs a \`disabledReason\` (shown as a tooltip); without one a development warning is logged
-- Secondary exits through \`secondaryActions\` → \`(secondaryAction)\`
+- Secondary exits through \`secondaryActions\` → \`(secondaryActionClick)\`
 - \`(decided)\` emits \`{ value?: string; customText?: string }\`
 - \`role="group"\` with \`ariaLabel\` as its label; the question itself sits in the surrounding content
 

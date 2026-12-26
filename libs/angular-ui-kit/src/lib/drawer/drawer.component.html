@@ -1,7 +1,7 @@
 @if (_visible()) {
   <div class="lc-drawer">
     <!-- Overlay -->
-    @if (hasBackdrop()) {
+    @if (showBackdrop()) {
       <div
         class="lc-drawer__overlay"
         [class.lc-drawer__overlay--visible]="open()"
@@ -12,14 +12,14 @@
 
     <!-- Panel. Focus moves in on open and back to the opener when the panel
          is torn down (cdkTrapFocusAutoCapture); focus is only trapped while
-         the backdrop makes the page behind inert. -->
+         a backdrop covers the page behind. -->
     <div
       [class]="panelClasses()"
       [style.width]="widthValue()"
       [attr.role]="resolvedPanelRole()"
       [attr.aria-label]="ariaLabel() || title() || 'Drawer'"
-      [attr.aria-modal]="hasBackdrop() && resolvedPanelRole() === 'dialog' ? 'true' : null"
-      [cdkTrapFocus]="hasBackdrop()"
+      [attr.aria-modal]="showBackdrop() && resolvedPanelRole() === 'dialog' ? 'true' : null"
+      [cdkTrapFocus]="showBackdrop()"
       [cdkTrapFocusAutoCapture]="true"
     >
       <!-- Header -->

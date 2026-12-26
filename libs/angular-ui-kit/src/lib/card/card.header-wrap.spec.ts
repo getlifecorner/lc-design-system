@@ -7,7 +7,7 @@ import { CardComponent } from './card.component';
 /**
  * (3.50): `headerActionWrap` lets the head
  * wrap, so `[card-header-action]` takes a line of its own under the title
- * when the title would get less than `--lc-card-header-title-min` (12rem).
+ * when the title would get less than `--lc-card-header-title-min-width` (12rem).
  * CSS only (prerendered HTML holds); the default renders as before. The
  * 390 / 1280 px geometry is measured on the story *Header Action Wrap*.
  */
@@ -70,7 +70,7 @@ describe('lc-card headerActionWrap (3.50)', () => {
   });
 
   it('CSS: the title column asks for the hook (12rem) and takes the free room', () => {
-    expect(rule('.card-header-wrap .card__header-left')).toBe('flex: 1000000 1 var(--lc-card-header-title-min, 12rem);');
+    expect(rule('.card-header-wrap .card__header-left')).toBe('flex: 1000000 1 var(--lc-card-header-title-min-width, 12rem);');
   });
 
   it('CSS: the action may shrink and fills its own line, at its full height', () => {
@@ -80,7 +80,7 @@ describe('lc-card headerActionWrap (3.50)', () => {
   // 4.0: titles of cards in one row stand on one line, whatever the head's action is.
   it("CSS: elsewhere the action is centred on the title's line and adds no height up to 44 px", () => {
     const action = rule('.card__header-action');
-    expect(action).toContain('min-height: calc(1.3 * var(--lc-card-title-size, var(--lc-heading)) + 24px);');
+    expect(action).toContain('min-height: calc(1.3 * var(--lc-card-title-font-size, var(--lc-heading)) + 24px);');
     expect(action).toContain('margin-block: -12px;');
   });
 

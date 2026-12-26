@@ -11,6 +11,8 @@ const meta: Meta<StatusDotComponent> = {
 The Status Dot is the traffic-light atom for item states in list rows, rails
 and boards.
 
+Use for a state with no words, where the row name carries the meaning; a state with a word is lc-badge with dot.
+
 **Key Features:**
 - The seven tones of the kit: \`neutral\`, \`primary\`, \`success\`, \`warning\`, \`danger\`, \`info\`, \`pending\`
 - A priority in four steps (since 4.0): \`danger\`, \`high\`, \`medium\`, \`neutral\`
@@ -30,7 +32,7 @@ and boards.
     size: {
       control: 'select',
       options: ['sm', 'md'],
-      description: 'Dot size (sm = 6px for dense rows)',
+      description: 'Dot size: `sm` (6 px, for dense rows) or `md` (8 px, default)',
       table: { defaultValue: { summary: 'md' } },
     },
     pulse: {

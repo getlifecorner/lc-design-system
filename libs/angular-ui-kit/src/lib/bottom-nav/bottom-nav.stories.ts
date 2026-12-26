@@ -37,23 +37,25 @@ const meta: Meta<BottomNavComponent> = {
   title: 'Navigation/Bottom Nav',
   component: BottomNavComponent,
   args: {
-    reselect: fn(),
+    itemReselect: fn(),
     moreClick: fn(),
     fixed: false,
   },
   argTypes: {
     items: {
       description:
-        'Destinations (`BottomNavItem[]`: `id`, `label`, `icon`, `route`; optional `displayOrder`, `badge { value, variant? }`). A `NavigationItem[]` fits as is.',
+        'Destinations (`BottomNavItem[]`: `id`, `label`, `icon`, `route`; optional `displayOrder`, `badge { value, tone? }`). A `NavigationItem[]` fits as is.',
+      table: { defaultValue: { summary: '[]' } },
     },
     activeRoute: {
       description: 'The current URL (e.g. `router.url`); the item matching its first path segment is current, `/` matches only itself',
+      table: { defaultValue: { summary: "''" } },
     },
     ariaLabel: { description: 'Accessible name of the `<nav>` landmark', table: { defaultValue: { summary: 'Main navigation' } } },
     variant: {
       control: 'select',
       options: ['docked', 'floating'],
-      description: '`docked` spans the bottom edge with a top border; `floating` is the inset, elevated pill (16 px from the sides and above the safe-area inset, radius 28 px)',
+      description: '`docked` spans the bottom edge with a top border; `floating` is the inset, elevated pill (10 px from the sides and above the safe-area inset, radius 20 px)',
       table: { defaultValue: { summary: 'docked' } },
     },
     fixed: {
@@ -89,7 +91,7 @@ const meta: Meta<BottomNavComponent> = {
     moreBadge: {
       control: 'object',
       description:
-        'Badge on the "More" entry (`BottomNavBadge`: `{ value, variant? }`, on overflow or with `showMore`), e.g. the open tasks on the pages behind it: drawn like an item badge and read after the label through `badgeAriaLabel`. The kit doesn\'t add up the hidden destinations\' badges; pass the value to show. It sits on the bar\'s last entry; values up to three characters (`\'99+\'`) fit: on the last entry a badge that would pass the entry\'s edge moves left until it ends there (since 3.33). `null` or `undefined`: no badge',
+        'Badge on the "More" entry (`BottomNavBadge`: `{ value, tone? }`, on overflow or with `showMore`), e.g. the open tasks on the pages behind it: drawn like an item badge and read after the label through `badgeAriaLabel`. The kit doesn\'t add up the hidden destinations\' badges; pass the value to show. It sits on the bar\'s last entry; values up to three characters (`\'99+\'`) fit: on the last entry a badge that would pass the entry\'s edge moves left until it ends there (since 3.33). `null` or `undefined`: no badge',
       table: { defaultValue: { summary: 'null' } },
     },
     badgeAriaLabel: {
@@ -97,7 +99,7 @@ const meta: Meta<BottomNavComponent> = {
         'Text read after a label when the item has a badge, and after the "More" label with `moreBadge`; `{value}` is replaced with the badge value',
       table: { defaultValue: { summary: '{value} new' } },
     },
-    reselect: { action: 'reselect', description: 'The current item was tapped again (scroll the page to the top)' },
+    itemReselect: { action: 'itemReselect', description: 'The current item was tapped again (scroll the page to the top)' },
     moreClick: { action: 'moreClick', description: 'The "More" entry was tapped while it has no `moreRoute`' },
   },
   parameters: {
@@ -105,6 +107,7 @@ const meta: Meta<BottomNavComponent> = {
       description: {
         component: `
 Bottom navigation bar for phones and tablets: the main destinations as links in the thumb zone. Use it below 1024 px; from 1024 px the side navigation takes over (see App Shell).
+Use for the main destinations of an app on phones, in the thumb zone; the links at the end of a website are \`lc-footer\`.
 
 **Key Features:**
 - Links, not tabs: \`<nav aria-label><ul><li><a routerLink>\` with \`aria-current="page"\` on the current destination
@@ -113,10 +116,10 @@ Bottom navigation bar for phones and tablets: the main destinations as links in 
 - Current by the first path segment (\`/projects/members\` keeps Projects current); \`/\` only matches itself
 - Overflow: from \`maxItems + 1\` destinations, the first \`maxItems − 1\` and a "More" entry (\`moreRoute\` or the \`moreClick\` output)
 - \`showMore\`: "More" on request, also when every destination fits (fixed slots such as two destinations plus "More"); it takes one of the \`maxItems\` entries
-- \`reselect\` when the current item is tapped again
-- \`variant="floating"\`: an inset pill, 16 px from the sides and above the safe-area inset, radius 28 px, elevated
+- \`itemReselect\` when the current item is tapped again
+- \`variant="floating"\`: an inset pill, 10 px from the sides and above the safe-area inset, radius 20 px, elevated
 - Fixed to the viewport with the safe-area insets, below menus and dialogs; no hover-only information; reduced motion respected
-- Theming hooks: \`--lc-bottom-nav-bg\`, \`-border\`, \`-shadow\`, \`-fg\`, \`-current-bg\`, \`-current-fg\`, \`-hover-bg\`, \`-z\`
+- Theming hooks: \`--lc-bottom-nav-bg\`, \`-border\`, \`-shadow\`, \`-fg\`, \`-current-bg\`, \`-current-fg\`, \`-hover-bg\`, \`-z\`, \`-radius\` (floating; default 20px)
 `,
       },
     },
@@ -133,7 +136,7 @@ export const Default: Story = {
   render: (args) => ({
     props: args,
     template: phoneFrame(
-      `<lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [ariaLabel]="ariaLabel" [variant]="variant" [fixed]="fixed" (reselect)="reselect($event)" />`,
+      `<lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [ariaLabel]="ariaLabel" [variant]="variant" [fixed]="fixed" (itemReselect)="itemReselect($event)" />`,
     ),
   }),
 };
@@ -145,7 +148,7 @@ export const Floating: Story = {
   render: (args) => ({
     props: args,
     template: phoneFrame(
-      `<lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [variant]="variant" [fixed]="fixed" (reselect)="reselect($event)" />`,
+      `<lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [variant]="variant" [fixed]="fixed" (itemReselect)="itemReselect($event)" />`,
       '16px',
     ),
   }),
@@ -190,7 +193,7 @@ export const FinanceDestination: Story = {
   render: (args) => ({
     props: args,
     template: phoneFrame(
-      `<lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [ariaLabel]="ariaLabel" [variant]="variant" [fixed]="fixed" (reselect)="reselect($event)" />`,
+      `<lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [ariaLabel]="ariaLabel" [variant]="variant" [fixed]="fixed" (itemReselect)="itemReselect($event)" />`,
       '0',
       'de',
     ),
@@ -237,7 +240,7 @@ export const ShowMore: Story = {
     props: args,
     template: phoneFrame(
       `<lc-bottom-nav [items]="items" [showMore]="showMore" [moreRoute]="moreRoute" [activeRoute]="activeRoute"
-         [variant]="variant" [ariaLabel]="ariaLabel" [fixed]="fixed" (reselect)="reselect($event)" />`,
+         [variant]="variant" [ariaLabel]="ariaLabel" [fixed]="fixed" (itemReselect)="itemReselect($event)" />`,
     ),
   }),
 };
@@ -265,7 +268,7 @@ export const ShowMoreGerman: Story = {
     props: args,
     template: phoneFrame(
       `<lc-bottom-nav [items]="items" [showMore]="showMore" [moreLabel]="moreLabel" [moreRoute]="moreRoute"
-         [activeRoute]="activeRoute" [variant]="variant" [ariaLabel]="ariaLabel" [fixed]="fixed" (reselect)="reselect($event)" />`,
+         [activeRoute]="activeRoute" [variant]="variant" [ariaLabel]="ariaLabel" [fixed]="fixed" (itemReselect)="itemReselect($event)" />`,
       '16px',
       'de',
     ),
@@ -288,7 +291,7 @@ export const ShowMoreFixedSlots: Story = {
     props: args,
     template: phoneFrame(
       `<lc-bottom-nav [items]="items" [maxItems]="maxItems" [showMore]="showMore" [activeRoute]="activeRoute"
-         [variant]="variant" [ariaLabel]="ariaLabel" [fixed]="fixed" (reselect)="reselect($event)" (moreClick)="moreClick($event)" />`,
+         [variant]="variant" [ariaLabel]="ariaLabel" [fixed]="fixed" (itemReselect)="itemReselect($event)" (moreClick)="moreClick($event)" />`,
     ),
   }),
 };
@@ -346,7 +349,7 @@ export const MoreBadge: Story = {
     props: args,
     template: phoneFrame(
       `<lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [moreRoute]="moreRoute" [moreBadge]="moreBadge"
-         [variant]="variant" [ariaLabel]="ariaLabel" [fixed]="fixed" (reselect)="reselect($event)" />`,
+         [variant]="variant" [ariaLabel]="ariaLabel" [fixed]="fixed" (itemReselect)="itemReselect($event)" />`,
     ),
   }),
 };
@@ -371,7 +374,7 @@ export const MoreBadgeThreeCharacters: Story = {
     docs: {
       description: {
         story:
-          'Since 3.33: "99+" on the "More" entry of a five-entry bar at 360 px, docked and floating. On the last entry a badge that would pass the entry\'s edge moves left until it ends there (it ended 1.2 px past the docked and 1.4 px past the floating bar\'s edge); a badge that fits ("3" in *More Badge*) stays where it always sat, 6 px right of the pill centre, and badges on the other entries ("2" on Projects) never move. The value is shown as passed, never shortened. Known limit (since 3.35): "99+" (37.4 px) starts 3.2 px (docked) / 3.4 px (floating) left of the pill centre and covers two of the More glyph\'s three dots; the label and the read badge text still name the entry.',
+          'Since 3.33: "99+" on the "More" entry of a five-entry bar at 360 px, docked and floating. On the last entry a badge that would pass the entry\'s edge moves left until it ends there (at 360 px the 99+ badge ends 8 px inside the docked and 9 px inside the floating bar\'s edge); a badge that fits ("3" in *More Badge*) stays where it always sat, 6 px right of the pill centre, and badges on the other entries ("2" on Projects) never move. The value is shown as passed, never shortened. Known limit (since 3.35): "99+" (37.4 px) starts 3.2 px (docked) / 3.4 px (floating) left of the pill centre and covers two of the More glyph\'s three dots; the label and the read badge text still name the entry.',
       },
     },
   },
@@ -422,7 +425,7 @@ export const MoreBadgeGerman: Story = {
     template: phoneFrame(
       `<lc-bottom-nav [items]="items" [showMore]="showMore" [moreLabel]="moreLabel" [moreRoute]="moreRoute"
          [activeRoute]="activeRoute" [moreBadge]="moreBadge" [badgeAriaLabel]="badgeAriaLabel" [variant]="variant"
-         [ariaLabel]="ariaLabel" [fixed]="fixed" (reselect)="reselect($event)" />`,
+         [ariaLabel]="ariaLabel" [fixed]="fixed" (itemReselect)="itemReselect($event)" />`,
       '16px',
       'de',
     ),
@@ -526,7 +529,7 @@ export const ItemCountsLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          'Three, four and five destinations, docked (full width) and floating (16 px from the sides), with the root text at 200 %. The items share the width; a label that does not fit wraps and hyphenates (`lang="de"`) instead of widening the bar. Open it in the canvas at 360 or 320 px.',
+          'Three, four and five destinations, docked (full width) and floating (10 px from the sides), with the root text at 200 %. The items share the width; a label that does not fit wraps and hyphenates (`lang="de"`) instead of widening the bar. Open it in the canvas at 360 or 320 px.',
       },
     },
   },

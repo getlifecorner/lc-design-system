@@ -145,7 +145,7 @@ const meta: Meta<Args> = {
     docs: {
       description: {
         component: `
-\`lc-sidenav-placeholder\` stands in for a docked \`lc-sidenav\` while it loads (since 3.6): an inert skeleton
+\`lc-sidenav-placeholder\` is a stand-in for a docked \`lc-sidenav\`, shown while it loads (since 3.6). It is an inert skeleton
 of the rail with exactly the sidenav's boxes — the same container, width, logo block, rows, sections and
 expanded groups, from the same classes and the same box rules — so swapping it for the sidenav moves
 nothing (CLS 0). Give it the sidenav's bindings.
@@ -245,7 +245,7 @@ export const HooksOnAnAncestor: Story = {
     docs: {
       description: {
         story:
-          'One wrapper sets all nine colour hooks: `--lc-sidenav-bg: var(--lc-fill-active)`, `--lc-sidenav-hover-bg: var(--lc-fill-hover)`, `--lc-sidenav-active-bg: var(--lc-fill)`, `--lc-sidenav-fg`, `-fg-active`, `-section-fg`, `-active-fg` and `-active-icon: var(--lc-on-fill)`, `--lc-sidenav-border: transparent`. Placeholder (left) and sidenav (right) with `theme` `dark`, `light` and `auto` all take them (white on `--lc-fill-active`, 9.35:1). The last pair is `dark` with `--lc-sidenav-bg: var(--lc-fill)` on the elements themselves: a value on the element wins over the ancestor, and both win over `theme`.',
+          'One wrapper sets all nine colour hooks: `--lc-sidenav-bg: var(--lc-fill-active)`, `--lc-sidenav-hover-bg: var(--lc-fill-hover)`, `--lc-sidenav-active-bg: var(--lc-fill)`, `--lc-sidenav-fg`, `-fg-active`, `-section-fg`, `-active-fg` and `-active-icon: var(--lc-on-fill)`, `--lc-sidenav-border: transparent`. A coloured ground also needs `--lc-sidenav-focus-ring: var(--lc-on-fill)`, which only the sidenav reads. Placeholder (left) and sidenav (right) with `theme` `dark`, `light` and `auto` all take them (white on `--lc-fill-active`, 9.35:1). The last pair is `dark` with `--lc-sidenav-bg: var(--lc-fill)` on the elements themselves: a value on the element wins over the ancestor, and both win over `theme`.',
       },
     },
   },
@@ -254,9 +254,9 @@ export const HooksOnAnAncestor: Story = {
     template: `
       <div style="--lc-sidenav-bg: var(--lc-fill-active); --lc-sidenav-hover-bg: var(--lc-fill-hover);
                   --lc-sidenav-active-bg: var(--lc-fill); --lc-sidenav-fg: var(--lc-on-fill);
-                  --lc-sidenav-fg-active: var(--lc-on-fill); --lc-sidenav-section-fg: var(--lc-on-fill);
+                  --lc-sidenav-strong-fg: var(--lc-on-fill); --lc-sidenav-section-fg: var(--lc-on-fill);
                   --lc-sidenav-active-fg: var(--lc-on-fill); --lc-sidenav-active-icon: var(--lc-on-fill);
-                  --lc-sidenav-border: transparent;
+                  --lc-sidenav-border: transparent; --lc-sidenav-focus-ring: var(--lc-on-fill);
                   display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;">
         ${hookPair('dark', 'theme="dark", hooks on the ancestor')}
         ${hookPair('light', 'theme="light", hooks on the ancestor')}

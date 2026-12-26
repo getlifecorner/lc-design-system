@@ -54,6 +54,8 @@ export type PasswordStrengthMode = 'composition' | 'length';
 /**
  * Password Input Component with Show/Hide Toggle and Strength Meter
  *
+ * Use for every password field (show and hide, strength meter); `lc-input` has no password type.
+ *
  * Features:
  * - Show/Hide password toggle (eye icon)
  * - Real-time password strength indicator (Weak/Fair/Good/Strong)
@@ -63,7 +65,7 @@ export type PasswordStrengthMode = 'composition' | 'length';
  * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
  *   (since 4.0 as a `FormValueControl`)
  *
- * Strength levels (share of the 5 requirements met):
+ * Strength levels in `composition` mode (share of the 5 requirements met):
  * - Weak: < 40%
  * - Fair: 40–59%
  * - Good: 60–79%
@@ -123,19 +125,34 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
    */
   readonly ariaLabel = input<string>();
 
-  /** Placeholder text */
+  /**
+   * Placeholder text
+   * @default 'Enter password'
+   */
   readonly placeholder = input<string>('Enter password');
 
-  /** Whether to show the strength meter bar + level text */
+  /**
+   * Whether to show the strength meter bar + level text
+   * @default false
+   */
   readonly showStrengthMeter = input<boolean>(false);
 
-  /** Whether to show the requirements checklist */
+  /**
+   * Whether to show the requirements checklist
+   * @default false
+   */
   readonly showRequirements = input<boolean>(false);
 
-  /** Whether the input is disabled */
+  /**
+   * Whether the input is disabled
+   * @default false
+   */
   readonly disabled = input<boolean>(false);
 
-  /** Whether the input is required */
+  /**
+   * Whether the input is required
+   * @default false
+   */
   readonly required = input<boolean>(false);
 
   /**
@@ -143,9 +160,12 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
    * `aria-required` without the asterisk.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
-  /** Error message to display (also sets aria-invalid) */
+  /**
+   * Error message to display (also sets aria-invalid)
+   * @default undefined
+   */
   readonly error = input<string>();
 
   /**
@@ -190,27 +210,38 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
   /** An own `error`, or an error of the form: the error border and `aria-invalid`. */
   protected readonly isInvalid = computed(() => !!this.error() || this.formError().shown);
 
-  /** Help below the field, e.g. the password rule; linked by `aria-describedby`. The error replaces it. */
+  /**
+   * Help below the field, e.g. the password rule; linked by `aria-describedby`. The error replaces it.
+   * @default undefined
+   */
   readonly helperText = input<string>();
 
   /**
    * Minimum length: the native `minlength` and the length rule of the
    * requirement list and the meter. Unset = no attribute, rule of 8
    * (since 3.2).
+   * @default undefined
    */
   readonly minLength = input<number>();
 
-  /** How the strength meter scores: `composition` (since 3.2) or `length` (NIST, no character-class rules). */
+  /**
+   * How the strength meter scores: `composition` (since 3.2) or `length` (NIST, no character-class rules).
+   * @default 'composition'
+   */
   readonly strengthMode = input<PasswordStrengthMode>('composition');
 
   /**
    * Native `autocomplete`: `current-password` (sign-in), `new-password`
    * (registration, change), so password managers fill and save the right
    * password. Unset = no attribute.
+   * @default undefined
    */
   readonly autocomplete = input<string>();
 
-  /** Native `name` of the inner input. Unset = no attribute. */
+  /**
+   * Native `name` of the inner input. Unset = no attribute.
+   * @default undefined
+   */
   readonly name = input<string>();
 
   /**
@@ -227,52 +258,100 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
    */
   readonly spellcheck = input<boolean>(false);
 
-  /** Native `enterkeyhint`: the label of the on-screen keyboard's Enter key. Unset = no attribute. */
+  /**
+   * Native `enterkeyhint`: the label of the on-screen keyboard's Enter key. Unset = no attribute.
+   * @default undefined
+   */
   readonly enterkeyhint = input<InputEnterKeyHint>();
 
-  /** Accessible name of the visibility toggle while the password is hidden. */
+  /**
+   * Accessible name of the visibility toggle while the password is hidden.
+   * @default 'Show password'
+   */
   readonly showPasswordAriaLabel = input('Show password');
 
-  /** Accessible name of the visibility toggle while the password is shown. */
+  /**
+   * Accessible name of the visibility toggle while the password is shown.
+   * @default 'Hide password'
+   */
   readonly hidePasswordAriaLabel = input('Hide password');
 
-  /** Screen-reader prefix of the strength level (`showStrengthMeter`). */
+  /**
+   * Screen-reader prefix of the strength level (`showStrengthMeter`).
+   * @default 'Password strength:'
+   */
   readonly strengthLabel = input('Password strength:');
 
-  /** Shown for strength level `Weak`. */
+  /**
+   * Shown for strength level `Weak`.
+   * @default 'Weak'
+   */
   readonly weakLabel = input('Weak');
 
-  /** Shown for strength level `Fair`. */
+  /**
+   * Shown for strength level `Fair`.
+   * @default 'Fair'
+   */
   readonly fairLabel = input('Fair');
 
-  /** Shown for strength level `Good`. */
+  /**
+   * Shown for strength level `Good`.
+   * @default 'Good'
+   */
   readonly goodLabel = input('Good');
 
-  /** Shown for strength level `Strong`. */
+  /**
+   * Shown for strength level `Strong`.
+   * @default 'Strong'
+   */
   readonly strongLabel = input('Strong');
 
-  /** Accessible name of the requirement list (`showRequirements`). */
+  /**
+   * Accessible name of the requirement list (`showRequirements`).
+   * @default 'Password requirements'
+   */
   readonly requirementsAriaLabel = input('Password requirements');
 
-  /** Requirement: at least 8 characters. */
+  /**
+   * Requirement: at least 8 characters.
+   * @default 'At least 8 characters'
+   */
   readonly minLengthRequirementLabel = input('At least 8 characters');
 
-  /** Requirement: one uppercase letter. */
+  /**
+   * Requirement: one uppercase letter.
+   * @default 'One uppercase letter (A-Z)'
+   */
   readonly uppercaseRequirementLabel = input('One uppercase letter (A-Z)');
 
-  /** Requirement: one lowercase letter. */
+  /**
+   * Requirement: one lowercase letter.
+   * @default 'One lowercase letter (a-z)'
+   */
   readonly lowercaseRequirementLabel = input('One lowercase letter (a-z)');
 
-  /** Requirement: one digit. */
+  /**
+   * Requirement: one digit.
+   * @default 'One digit (0-9)'
+   */
   readonly digitRequirementLabel = input('One digit (0-9)');
 
-  /** Requirement: one symbol. */
+  /**
+   * Requirement: one symbol.
+   * @default 'One symbol (!@#$%^&*)'
+   */
   readonly symbolRequirementLabel = input('One symbol (!@#$%^&*)');
 
-  /** Screen-reader suffix of a met requirement. */
+  /**
+   * Screen-reader suffix of a met requirement.
+   * @default '(met)'
+   */
   readonly requirementMetLabel = input('(met)');
 
-  /** Screen-reader suffix of an unmet requirement. */
+  /**
+   * Screen-reader suffix of an unmet requirement.
+   * @default '(not met)'
+   */
   readonly requirementNotMetLabel = input('(not met)');
 
   /** Emitted whenever the value (and thus the strength) is recalculated */

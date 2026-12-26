@@ -179,7 +179,7 @@ describe('CodeBlockComponent', () => {
       expect(copy).toMatch(/min-width: 2\.75rem;/);
       const header = scss.match(/&__header \{([^}]*)/)?.[1] ?? '';
       expect(header).toMatch(/min-height: 2\.75rem;/);
-      expect(header).toMatch(/padding: 0 0\.25rem 0 1rem;/);
+      expect(header).toMatch(/padding-block: 0;\s*padding-inline: 1rem 0\.25rem;/);
     });
 
     it('draws its box edge and header rule as 1 px lines in the roles the code surface remaps', () => {

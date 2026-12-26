@@ -7,9 +7,11 @@ export type PageLayoutFill = 'screen' | 'parent';
 export type PageLayoutContentWidth = 'capped' | 'full';
 
 /**
- * Full-height page shell that pins a header (and optional footer) while the
- * body fills the remaining space and scrolls *internally* — the page itself
- * never scrolls.
+ * Full-height page shell: it pins a header and an optional footer, and its body scrolls inside.
+ *
+ * The page itself never scrolls. The body fills the remaining space and scrolls *internally*.
+ *
+ * Use for a full-height page whose body scrolls inside, such as a chat or a long list. A document that scrolls is `lc-app-shell`.
  *
  * It encapsulates the "height chain" that this kind of layout needs: a flex
  * column with `height: 100dvh`/`100%`, `overflow: hidden` on the shell, and —

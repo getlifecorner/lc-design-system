@@ -39,6 +39,8 @@ const DEFAULT_WIDTH = 400;
 /**
  * Area chart component for visualizing trends over time.
  *
+ * Use for how an amount changes over time, stacked or not; how categories make up a total is `lc-stacked-bar-chart`.
+ *
  * Features:
  * - Multiple data series with stacking support
  * - Smooth or linear curve interpolation
@@ -131,7 +133,7 @@ export class AreaChartComponent {
    */
   showYLabels = input<boolean>(true);
   /**
-   * Show a legend below the chart.
+   * Shows a legend below the chart, for a chart with several series.
    * @default false
    */
   showLegend = input<boolean>(false);
@@ -147,8 +149,8 @@ export class AreaChartComponent {
    */
   smooth = input<boolean>(true);
   /**
-   * Opacity of the areas (0–1). Without it the chart chooses (since 4.0): a light wash of 0.14,
-   * which areas over each other share, so they don't mix to grey; stacked areas get a clear
+   * Opacity of the areas (0–1). Without it the chart chooses (since 4.0): a light wash, 0.14 for
+   * one series and shared by several, so areas over each other don't mix to grey; stacked areas get a clear
    * tint, 0.4 on a light ground and 0.85 on a dark one, where a thin tint turns brown.
    * @default chosen by the chart
    */

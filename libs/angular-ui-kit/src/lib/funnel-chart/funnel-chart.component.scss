@@ -51,7 +51,7 @@
 .lc-funnel-chart__value {
   color: var(--lc-ink);
   font-size: var(--lc-text);
-  font-weight: 640;
+  font-weight: var(--lc-font-weight-semibold);
 }
 
 .lc-funnel-chart__share {

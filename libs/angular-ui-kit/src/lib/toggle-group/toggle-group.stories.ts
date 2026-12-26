@@ -14,7 +14,7 @@ const meta: Meta<ToggleGroupComponent> = {
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Controls button height and font size',
+      description: 'Height of the group: `sm` 32 px, `md` 36 px or `lg` 44 px with a mouse (compact density). The text grows with it',
       table: { defaultValue: { summary: 'md' } },
     },
     fullWidth: {
@@ -22,7 +22,7 @@ const meta: Meta<ToggleGroupComponent> = {
       description: 'The group fills its box and its options share the width',
       table: { defaultValue: { summary: 'false' } },
     },
-    ariaLabel: { control: 'text', description: 'Accessible name of the radiogroup' },
+    ariaLabel: { control: 'text', description: 'Accessible name of the radiogroup', table: { defaultValue: { summary: 'undefined' } } },
   },
 
   parameters: {
@@ -30,6 +30,8 @@ const meta: Meta<ToggleGroupComponent> = {
       description: {
         component: `
 Toggle group component for single-option selection from a set.
+
+Use for a row of segments that switches a view without a form. Options with a panel each are \`lc-tabs\`; a form question is \`lc-radio-group\`.
 
 **Key Features:**
 - Multiple segmented toggle buttons
@@ -213,7 +215,7 @@ export const TouchTarget: Story = {
     docs: {
       description: {
         story:
-          'On a coarse pointer (a phone, a tablet) every option is a hit area of at least 44 px: a transparent extension above and below it (lg 2 px, md 5.5 px, sm 9 px each side), and an option narrower than 44 px grows to 44 with its label centred. With a fine pointer the look is the same, without the extension. Height, padding, type and colours of `sm`, `md` and `lg` are unchanged.',
+          'On a coarse pointer (a phone, a tablet) every option is a hit area of at least 44 px: a transparent extension above and below it (compact density: sm 9 px, md 7 px, lg 3 px each side), and an option narrower than 44 px grows to 44 with its label centred. With a fine pointer the look is the same, without the extension. Height, padding, type and colours of `sm`, `md` and `lg` are unchanged.',
       },
     },
   },

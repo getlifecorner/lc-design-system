@@ -64,6 +64,17 @@ Charts format numbers through `formatValue` and describe themselves through a ge
 `ariaLabel` to give a chart a translated name. `lc-bar-chart` has an input for each word of its summary, so the
 translated name still follows the data.
 
+## Right to left
+
+Set `dir="rtl"` on `<html>`, with the `lang` of the page. The components follow: a line starts on the right, arrows
+point the other way, and the arrow keys go to what is seen on that side.
+
+- **Left to right in every language**: code and logs (`lc-code-block`, `lc-log-viewer`, `lc-diff-viewer`), amounts, the
+  digits of `lc-verification-code-input`, the drawing of the charts and the time in `lc-gantt-chart`.
+- **A side of the screen stays that side**: `left` and `right` in the `position` of `lc-drawer`, `lc-menu`,
+  `lc-popover` and `lcTooltip`, and of an `lc-sidenav` that opens as a drawer. Set the other side for such a page. A
+  docked `lc-sidenav` stands at the start of its row.
+
 ## Label inputs
 
 | Component | Inputs and defaults |
@@ -71,7 +82,6 @@ translated name still follows the data.
 | `lc-header` | `brandAriaLabel` `Go to home`<br />`hamburgerAriaLabel` `Toggle sidebar menu`<br />`userMenuAriaLabel` `Open user menu`<br />`navAriaLabel` `Main navigation`<br />`themeToDarkAriaLabel` `Switch to dark mode`<br />`themeToLightAriaLabel` `Switch to light mode`<br />`contextAriaLabel` `Context info`<br />`profileLabel` `Profile`<br />`logoutLabel` `Logout` |
 | `lc-footer` | `navAriaLabel` `Footer`<br />`externalLinkHint` `(opens in a new tab)` |
 | `lc-alert` | `closeAriaLabel` `Close alert` |
-| `lc-area-map` | `ariaLabel` `Areas and their status`<br />`layerAriaLabel` `null` (the layer group takes `layerTitle`) |
 | `lc-assignment` | `poolLabel` `Items`<br />`slotsLabel` `Slots`<br />`labels` with `poolHint` `Select an item, then a slot, or drag it with the mouse.`<br />`poolHintPicked` `{item} selected. Now choose a slot.`<br />`poolEmpty` `No items`<br />`allAssigned` `All items are assigned.`<br />`free` `{n} free`<br />`showAll` `Show all {n}`<br />`showFree` `Show free only`<br />`assignedCount` `{n} of {m} assigned`<br />`searchEmpty` `No matching items`<br />`search` `Search items`<br />`used` `In use: {n}`<br />`required` `Required`<br />`placeholder` `Drop or choose an item`<br />`target` `Place here`<br />`targetReplace` `Replace {item}`<br />`blocked` `Not assignable`<br />`remove` `Remove {item} from {slot}`<br />`picked` `{item} selected. Choose a slot, or press Escape to cancel.`<br />`assigned` `{item} assigned to {slot}.`<br />`replaced` `{item} assigned to {slot}. {previous} replaced.`<br />`moved` `{item} moved from {from} to {slot}.`<br />`movedReplaced` `{item} moved from {from} to {slot}. {previous} replaced.`<br />`removed` `{item} removed from {slot}.`<br />`cancelled` `Selection cancelled.` |
 | `lc-bar-chart` | `chartLabel` `Bar chart`, `emptyMessage` `No data`, `unnamedBarLabel` `Bar {n}`, `noValueLabel` `no value` (in the generated name)<br />`targetLabel` `Target` (the legend tick and the target in the name)<br />`valueLegend` `Value` (with `showLegend`; all since 3.65) |
 | `lc-chat` | `streamingLabel` `Streaming…`<br />`attachAriaLabel` `Attach file`<br />`sendAriaLabel` `Send`<br />`statusInfoLabel` `Info:`<br />`statusSuccessLabel` `Success:`<br />`statusWarningLabel` `Warning:`<br />`statusErrorLabel` `Error:`<br />`removeAttachmentAriaLabel` `Remove:`<br />`inputLabel` `Message`<br />`characterCountLabel` `{n} of {max} characters`<br />`sendDisabledLabel` `Sending is not possible right now`<br />`regionLabel` `Message history`<br />`stopAriaLabel` `Stop response`<br />`placeholder` `Write a message…` |

@@ -20,6 +20,8 @@ export type BadgeSize = 'xs' | 'sm' | 'md' | 'lg';
 /**
  * Badge component for displaying status, notifications, or counts.
  *
+ * Use for a read-only status word or count. A tag the reader removes or clicks is `lc-chip`; a state without words is `lc-status-dot`.
+ *
  * Features:
  * - `tone` says what it means (neutral, primary, success, warning, danger, info, pending)
  * - Multiple size options (xs, sm, md, lg)
@@ -56,7 +58,9 @@ export class BadgeComponent {
   tone = input<BadgeTone>('neutral');
 
   /**
-   * Size of the badge: xs, sm, md or lg.
+   * Height of the badge: `xs` 18 px, `sm` 20 px, `md` 22 px or `lg` 28 px. The
+   * text grows with it: 11, 12, 13 and 14 px. `md` suits a table or list row,
+   * `sm` a count in a menu or a tab.
    * @default 'md'
    */
   size = input<BadgeSize>('md');

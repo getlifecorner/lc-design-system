@@ -11,6 +11,8 @@ const meta: Meta<HeatmapComponent> = {
         component: `
 Heatmap component for visualizing 2D data density.
 
+Use for a count over two categories, shown as a grid; two measures of the same things as dots are \`lc-scatter-plot\`.
+
 **Key Features:**
 - Color-interpolated cells from min to max value
 - Configurable cell size, gap, and corner radius
@@ -25,7 +27,7 @@ Heatmap component for visualizing 2D data density.
   argTypes: {
     cellSize: {
       control: 'number',
-      description: 'Cell size in px; unset, the cells fill the width of the container (12 to 48 px, since 4.0). A set size shrinks with a narrow container (since 3.65)',
+      description: 'Cell size in px; unset, the cells fill the width of the container (at least 12 px wide, up to 40 px high, since 4.0). A set size shrinks with a narrow container (since 3.65)',
       table: { defaultValue: { summary: 'undefined (fills the width)' } },
     },
     cellGap: { control: 'number', description: 'Gap between cells in px', table: { defaultValue: { summary: '2' } } },

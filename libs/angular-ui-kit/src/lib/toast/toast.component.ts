@@ -19,6 +19,9 @@ import type { Toast, ToastTone } from './toast.service';
 /**
  * Toast component for displaying ephemeral notification messages.
  *
+ * Use it for a confirmation of an action that has already happened. A result
+ * the reader must still see after a reload is `lc-alert`.
+ *
  * Features:
  * - `toast.tone` says what it means (success, warning, danger, info)
  * - Auto-dismiss with configurable duration
@@ -66,7 +69,10 @@ export class ToastComponent {
    */
   announce = input<boolean>(true);
 
-  /** Accessible name of the close button (`toast.showCloseButton`). */
+  /**
+   * Accessible name of the close button (`toast.showCloseButton`).
+   * @default 'Close notification'
+   */
   closeAriaLabel = input('Close notification');
 
   /**

@@ -19,8 +19,8 @@ const DATA = [
   { id: 2, position: 'Wartung', betrag: '480,00 €' },
 ];
 const ACTIONS: TableAction[] = [
-  { key: 'explain', label: 'Erklären' },
-  { key: 'withdraw', label: 'Zurückziehen' },
+  { id: 'explain', label: 'Erklären' },
+  { id: 'withdraw', label: 'Zurückziehen' },
 ];
 
 @Component({

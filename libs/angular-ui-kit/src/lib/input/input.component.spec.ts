@@ -112,14 +112,14 @@ describe('InputComponent', () => {
       expect(component.showCharacterCount()).toBe(true);
     });
 
-    it('should accept iconBefore', () => {
-      fixture.componentRef.setInput('iconBefore', 'envelope');
-      expect(component.iconBefore()).toBe('envelope');
+    it('should accept iconStart', () => {
+      fixture.componentRef.setInput('iconStart', 'envelope');
+      expect(component.iconStart()).toBe('envelope');
     });
 
-    it('should accept iconAfter', () => {
-      fixture.componentRef.setInput('iconAfter', 'eye');
-      expect(component.iconAfter()).toBe('eye');
+    it('should accept iconEnd', () => {
+      fixture.componentRef.setInput('iconEnd', 'eye');
+      expect(component.iconEnd()).toBe('eye');
     });
 
     it('should accept ariaLabel', () => {
@@ -206,7 +206,7 @@ describe('InputComponent', () => {
     afterEach(() => fixture.nativeElement.remove());
 
     it('puts the cursor into the field, also on an icon', () => {
-      fixture.componentRef.setInput('iconBefore', 'envelope');
+      fixture.componentRef.setInput('iconStart', 'envelope');
       fixture.componentRef.setInput('helperText', 'Help');
       fixture.detectChanges();
       click('.input-footer');
@@ -403,7 +403,7 @@ describe('InputComponent value binding in a host', () => {
 
 // ---------------------------------------------------------------------------
 // 3.3: input purpose and keyboard hints, the character count announced only
-// near the limit, the field border, requiredIndicator, read-only values that wrap.
+// near the limit, the field border, showRequiredIndicator, read-only values that wrap.
 // ---------------------------------------------------------------------------
 describe('InputComponent 3.3 (input purpose and state)', () => {
   let fixture: ComponentFixture<InputComponent>;
@@ -509,7 +509,7 @@ describe('InputComponent 3.3 (input purpose and state)', () => {
     });
   });
 
-  describe('requiredIndicator', () => {
+  describe('showRequiredIndicator', () => {
     it('shows the asterisk for required fields by default', () => {
       fixture.componentRef.setInput('required', true);
       fixture.detectChanges();
@@ -518,7 +518,7 @@ describe('InputComponent 3.3 (input purpose and state)', () => {
 
     it('keeps the required semantics without the asterisk', () => {
       fixture.componentRef.setInput('required', true);
-      fixture.componentRef.setInput('requiredIndicator', false);
+      fixture.componentRef.setInput('showRequiredIndicator', false);
       fixture.detectChanges();
       expect(el().querySelector('.required-indicator')).toBeNull();
       expect(field().required).toBe(true);

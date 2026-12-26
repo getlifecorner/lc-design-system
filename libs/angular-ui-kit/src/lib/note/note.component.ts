@@ -8,6 +8,8 @@ export type NoteHeadingLevel = 2 | 3 | 4 | 5 | 6;
  * chip on a card with a hairline, e.g. the notes beside the phone in a website
  * hero ("Angebot gilt bis 31. Januar · Dachgarten Hof Nord").
  *
+ * Use for a short title with a detail line and an example chip, on a card with a hairline; a card with header and actions is lc-card.
+ *
  * Features:
  * - A plain block (`div`), so a page can put several in a `ul role="list"`
  *   (one `li` each). The title is a paragraph unless `headingLevel` is set.

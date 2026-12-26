@@ -57,6 +57,9 @@ const LONG_PRESS_SLOP = 10;
 /**
  * Popover component for displaying rich floating content.
  *
+ * Use for free content in a panel from a trigger (form, text, preview); a list
+ * of actions is `lc-menu`, a short text label is `lcTooltip`.
+ *
  * Features:
  * - Position options (top, bottom, left, right); since 3.45: `align` (start,
  *   center, end), and the panel flips to the other side and shifts along it to

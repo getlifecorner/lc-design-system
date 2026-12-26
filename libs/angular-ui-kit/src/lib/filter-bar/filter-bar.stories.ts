@@ -13,7 +13,7 @@ const meta: Meta<FilterBarComponent> = {
     size: {
       control: 'select',
       options: ['sm', 'md'],
-      description: 'Controls height of filter inputs',
+      description: 'Height of the filter controls: `sm` 32 px, `md` 36 px with a mouse; at least 44 px on a phone or a touch device',
       table: { defaultValue: { summary: "'md'" } },
     },
     selectClearAriaLabel: {
@@ -34,12 +34,14 @@ const meta: Meta<FilterBarComponent> = {
         component: `
 Filter bar component for composable data filtering.
 
+Use for a row of filters above a table, from a list of filter definitions with two-way values; a row of plain controls is \`lc-toolbar\`.
+
 **Key Features:**
 - Select dropdowns, toggle groups (since 4.0 an \`lc-toggle-group\`: one choice, moved with the arrow keys), and search inputs
 - Declarative filter configuration via FilterConfig array
 - Two-way filter values binding
 - Responsive horizontal flex layout
-- Size variants (sm, md)
+- Two heights: \`sm\` 32 px and \`md\` 36 px with a mouse
 - Dark mode support
 `,
       },

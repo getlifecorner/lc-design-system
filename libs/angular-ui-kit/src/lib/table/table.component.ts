@@ -23,6 +23,7 @@ import {
 } from '@angular/core';
 import { NgStyle, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { TableCellDirective } from './table-cell.directive';
 import { TableHeadDirective } from './table-head.directive';
 import { TableSelectionBarDirective } from './table-selection-bar.directive';
@@ -180,7 +181,7 @@ export type TableColumnAlign = 'start' | 'end';
  */
 export interface TableAction {
   /** Unique identifier emitted with the {@link ActionClickEvent} */
-  key: string;
+  id: string;
   /** Visible button label (omit for icon-only buttons when an `icon` is set) */
   label?: string;
   /** Optional icon name rendered before the label */
@@ -190,8 +191,8 @@ export interface TableAction {
   /** Tone of the button, `'danger'` for an action that destroys something. */
   tone?: ButtonTone;
   /**
-   * Size of the action's `lc-button` (since 3.37). To touch every
-   * size is at least 44 px high; the icon stays 20 px.
+   * Size of the action's `lc-button` (since 3.37): `xs` 24 px, `sm` 32 px, `lg` 44 px high.
+   * On a touch device every size is at least 44 px high; the icon stays 20 px.
    *
    * @default 'xs'
    */
@@ -355,6 +356,8 @@ function isFromNestedControl(event: Event): boolean {
 /**
  * Table component for displaying structured data in rows and columns.
  *
+ * Use for rows with columns to compare, sort, filter or select; one name per item is `lc-list`, a few names with one number each `lc-bar-list`.
+ *
  * Features:
  * - Column-based sorting with sort direction indicators
  * - Variant styles (default, striped, bordered)
@@ -433,13 +436,15 @@ export class TableComponent {
   data = input<Record<string, unknown>[]>([]);
 
   /**
-   * Visual variant of the table
+   * Visual variant: `default`, `striped` (every second row on the field ground)
+   * or `bordered` (a frame and a rule between the cells)
    * @default 'default'
    */
   variant = input<TableVariant>('default');
 
   /**
-   * Size of the table
+   * Row height and padding: `sm` 34 px, `md` 42 px and `lg` 56 px with a mouse
+   * (a touch device makes every row taller). A row with two-line cells grows.
    * @default 'md'
    */
   size = input<TableSize>('md');
@@ -728,10 +733,10 @@ export class TableComponent {
    * `lcTableCell` templates (their context has `footer: true`), `cellClass`,
    * `cellStyle` and `formatter` (`rowIndex` −1). It is never sorted, filtered,
    * searched, paged, selected or counted, stays last in every tree state, and
-   * its first cell is the row header (`<th scope="row">`). A rule above and a
-   * double rule below in the field-line colour set it apart; its cells line up
-   * with the columns, semibold with tabular figures. The table scrolls on
-   * small screens, and the footer with it.
+   * its first cell is the row header (`<th scope="row">`). A 2 px rule above in
+   * the mark colour and the selected ground set it apart (since 4.0); its cells
+   * line up with the columns, semibold with tabular figures. The table scrolls
+   * on small screens, and the footer with it.
    * @default undefined
    */
   footerRow = input<Record<string, unknown> | undefined>(undefined);
@@ -1637,7 +1642,7 @@ export class TableComponent {
         const { row, absIndex } = rows[index];
         // The n-th rendered action of the row: the ones not hidden for it, in `actions()` order.
         const visible = this.actions().filter((a) => !this.isActionHidden(a, row, absIndex));
-        const at = visible.findIndex((a) => a.key === actionKey);
+        const at = visible.findIndex((a) => a.id === actionKey);
         if (at < 0) return;
         const button = this.rowEls()[index]?.nativeElement
           .querySelectorAll('.lc-table__actions > lc-button')
@@ -1661,7 +1666,7 @@ export class TableComponent {
   ): string {
     const own = typeof action.ariaLabel === 'function' ? action.ariaLabel(row, rowIndex) : action.ariaLabel;
     if (own && own.trim()) return own;
-    return action.tooltip ?? action.label ?? action.key;
+    return action.tooltip ?? action.label ?? action.id;
   }
 
   /**
@@ -1674,7 +1679,7 @@ export class TableComponent {
     rowIndex: number
   ): void {
     this.actionClick.emit({
-      action: action.key,
+      action: action.id,
       row,
       rowIndex,
     });
@@ -1742,7 +1747,7 @@ export class TableComponent {
     const index = rows.findIndex((r) => r.key === dr.key);
     if (index < 0) return;
 
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowDown':
         this.moveRowFocus(index + 1);
         break;

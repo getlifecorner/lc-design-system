@@ -7,10 +7,16 @@
 $areas: 1 2 3 4 5 6;
 $tones: success warning danger info pending;
 
-// How much chroma a dark shade of the brand keeps. A dark yellow or orange is a brown,
-// so between the hues 38 and 98 little of it is left and the shade is an anthracite.
-// Towards red it starts at once: half the chroma of an orange-red is a brown too.
-$calm: 'clamp(0.03, max((h - 98) / 30, (38 - h) / 2), 1)';
+// A dark shade of the brand: its chroma and its hue. A dark yellow or orange is a brown, so
+// between the hues 38 and 110 nearly no chroma is left. Towards red it is all there at once,
+// because half the chroma of an orange-red is a brown too; towards green it grows.
+$calm: 'clamp(0.03, max((h - 110) / 15, (38 - h) * 5), 1)';
+
+// 1 where no colour is left, and for a grey, white or black brand; 0 for every other. A plain
+// grey reads as a brown beside the petrol grounds, so these shades are a slate.
+$slate: 'clamp(0, (0.02 - c * #{$calm}) * 1000, 1)';
+$shade-chroma: 'max(c * #{$calm}, 0.025 * #{$slate})';
+$shade-hue: 'calc(h + (225 - h) * #{$slate})';
 
 // How strong a green or a cyan is, from 0 to 0.07. At the same lightness it is brighter to
 // the eye than any other hue, so between the hues 115 and 255 the lightest part of a band
@@ -46,10 +52,11 @@ $bright: 'clamp(0, c - 0.07, 0.07) * clamp(0, min((h - 115) / 15, (255 - h) / 15
   --lc-ground-field: oklch(0.297 0.043 228);
   --lc-ground-line: oklch(0.42 0.05 230);
 
-  // From the brand colour
-  --lc-fill: oklch(from var(--lc-brand) min(l, 0.5) c h);
-  --lc-fill-hover: oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.05) c h);
-  --lc-fill-active: oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.1) c h);
+  // From the brand colour, dark enough for white text. In the dark theme it is not darker
+  // than 0.48 either: a navy or a black fill is as dark as the page there.
+  --lc-fill: light-dark(oklch(from var(--lc-brand) min(l, 0.5) c h), oklch(from var(--lc-brand) clamp(0.48, l, 0.5) c h));
+  --lc-fill-hover: light-dark(oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.05) c h), oklch(from var(--lc-brand) calc(clamp(0.48, l, 0.5) - 0.05) c h));
+  --lc-fill-active: light-dark(oklch(from var(--lc-brand) calc(min(l, 0.5) - 0.1) c h), oklch(from var(--lc-brand) calc(clamp(0.48, l, 0.5) - 0.1) c h));
   --lc-on-fill: #ffffff;
   // Text on a ground that is dark in both themes: neutral and danger fills, scrims
   --lc-on-dark: #ffffff;
@@ -172,7 +179,7 @@ $bright: 'clamp(0, c - 0.07, 0.07) * clamp(0, min((h - 115) / 15, (255 - h) / 15
 
 // Frame in the brand colour: the same dark frame in both themes.
 @mixin frame-brand {
-  --lc-frame: light-dark(oklch(from var(--lc-brand) 0.3 calc(c * 0.72 * #{$calm}) h), var(--lc-ground-0));
+  --lc-frame: light-dark(oklch(from var(--lc-brand) 0.3 calc(#{$shade-chroma} * 0.72) #{$shade-hue}), var(--lc-ground-0));
   --lc-frame-ink: #ffffff;
   --lc-frame-ink-2: #d3e2e5;
   --lc-frame-selected: rgba(255, 255, 255, 0.141);
@@ -211,12 +218,15 @@ $bright: 'clamp(0, c - 0.07, 0.07) * clamp(0, min((h - 115) / 15, (255 - h) / 15
 
 // A band: a coloured area that is dark in both themes (lc-summary-band, lc-hero, a
 // dark footer). The frame's roles with the band's values, so `frame` fits every part
-// in it. Its colour is the brand colour or `--lc-band-color`.
+// in it. Its colour is the brand colour or `--lc-band-color`. `band-bright` is the
+// form for a yellow, an orange or an amber.
 @mixin band {
-  --lc-band-1: oklch(from var(--lc-band-color, var(--lc-brand)) 0.32 calc(c * 0.85 * #{$calm}) h);
-  --lc-band-2: oklch(from var(--lc-band-color, var(--lc-brand)) 0.43 calc(min(c * 1.05, 0.25) * #{$calm}) h);
-  --lc-band-glow: oklch(from var(--lc-band-color, var(--lc-brand)) calc(0.465 - 0.7 * #{$bright}) calc(min(c * 1.25, 0.3) * #{$calm}) h);
+  --lc-band-1: oklch(from var(--lc-band-color, var(--lc-brand)) 0.32 calc(#{$shade-chroma} * 0.85) #{$shade-hue});
+  --lc-band-2: oklch(from var(--lc-band-color, var(--lc-brand)) 0.43 min(#{$shade-chroma} * 1.05, 0.25) #{$shade-hue});
+  --lc-band-glow: oklch(from var(--lc-band-color, var(--lc-brand)) calc(0.465 - 0.7 * #{$bright}) min(#{$shade-chroma} * 1.25, 0.3) #{$shade-hue});
   --lc-band-tile: rgba(255, 255, 255, 0.09);
+  // The soft grounds are mixed from the darker end, so their text keeps 4.5:1.
+  --_lc-tone-ground: var(--lc-band-1);
 
   // Lighter than on the frame: they also stand on a figure over the glow.
   --lc-frame: var(--lc-band-2);
@@ -232,13 +242,21 @@ $bright: 'clamp(0, c - 0.07, 0.07) * clamp(0, min((h - 115) / 15, (255 - h) / 15
   --lc-frame-area-4: #f2c582;
   --lc-frame-area-5: #9bcaff;
   --lc-frame-area-6: #ffb0cf;
-  --lc-tone-success: #b6dc9b;
-  --lc-tone-danger: #ffb8b3;
-  --lc-tone-info: #b5d3fc;
-  --lc-tone-pending: #d5ccfb;
-  @each $tone in success danger info pending {
-    --lc-signal-#{$tone}: var(--lc-tone-#{$tone});
-  }
+  // Text: 4.5:1 also on the glow, for an error under a field
+  --lc-tone-success: #c3eca4;
+  --lc-tone-warning: #ffdba2;
+  --lc-tone-danger: #ffd7d3;
+  --lc-tone-info: #cde2ff;
+  --lc-tone-pending: #e1dcff;
+  // A dot or a bar: 3:1
+  --lc-signal-success: #b6dc9b;
+  --lc-signal-warning: #f3bd62;
+  --lc-signal-danger: #ffb8b3;
+  --lc-signal-info: #b5d3fc;
+  --lc-signal-pending: #d5ccfb;
+  --lc-signal-high: #ffba8c;
+  --lc-signal-neutral: #c6d2d8;
+  --lc-area-0: #c6d2d8;
 
   // The main action is a white button with the band's colour as its text.
   --lc-fill: #ffffff;
@@ -248,8 +266,61 @@ $bright: 'clamp(0, c - 0.07, 0.07) * clamp(0, min((h - 115) / 15, (255 - h) / 15
   --lc-track: rgba(255, 255, 255, 0.22);
 }
 
-/// Everything in the frame reads the frame's colours through the same roles. On a
-/// band the soft grounds are mixed from its darker end, so their text keeps 4.5:1.
+// The bright form of a band, on top of `band`: the colour keeps its hue at full strength
+// and the text is dark. A yellow, an orange and an amber need it, because a dark shade of
+// them is a brown and white has less than 3:1 on a bright one. It is light in both themes.
+@mixin band-bright {
+  --lc-band-1: oklch(from var(--lc-band-color, var(--lc-brand)) 0.75 min(c * 1.2, 0.2) h);
+  --lc-band-2: oklch(from var(--lc-band-color, var(--lc-brand)) 0.83 min(c * 1.1, 0.2) h);
+  --lc-band-glow: oklch(from var(--lc-band-color, var(--lc-brand)) 0.86 min(c * 1.1, 0.2) h);
+  // Lighter than the band: under dark text that raises the contrast.
+  --lc-band-tile: rgba(255, 255, 255, 0.28);
+  --_lc-tone-ground: #ffffff;
+
+  --lc-ink-off: rgba(16, 27, 32, 0.55);
+  --lc-frame-ink: #101b20;
+  --lc-frame-ink-2: #1c2930;
+  --lc-frame-selected: rgba(16, 27, 32, 0.1);
+  --lc-frame-selected-ink: #101b20;
+  --lc-frame-line: rgba(16, 27, 32, 0.32);
+  --lc-frame-field-line: rgba(16, 27, 32, 0.66);
+
+  // 3:1 on the darkest of the grounds, also under a hovered or a selected part
+  --lc-area-0: #38454b;
+  --lc-frame-area-1: #024b57;
+  --lc-frame-area-2: #7a2701;
+  --lc-frame-area-3: #4a25a6;
+  --lc-frame-area-4: #5c3d01;
+  --lc-frame-area-5: #01408f;
+  --lc-frame-area-6: #86034a;
+  --lc-signal-success: #0e4e0a;
+  --lc-signal-warning: #623a01;
+  --lc-signal-danger: #8b030d;
+  --lc-signal-info: #013f92;
+  --lc-signal-pending: #482c9d;
+  --lc-signal-high: #782a01;
+  --lc-signal-medium: #554001;
+  --lc-signal-neutral: #38454b;
+
+  // Text: 4.5:1 on an orange and on an amber
+  --lc-tone-success: #024000;
+  --lc-tone-warning: #512f00;
+  --lc-tone-danger: #740208;
+  --lc-tone-info: #00337a;
+  --lc-tone-pending: #3d1c8f;
+
+  // The main action is a dark button. The amber of `--lc-attention` can't be seen here.
+  --lc-fill: #101b20;
+  --lc-fill-hover: color-mix(in oklab, #101b20 90%, #ffffff);
+  --lc-fill-active: color-mix(in oklab, #101b20 82%, #ffffff);
+  --lc-on-fill: #ffffff;
+  --lc-attention: #101b20;
+  --lc-on-attention: #ffffff;
+  --lc-track: rgba(16, 27, 32, 0.2);
+}
+
+/// Everything in the frame reads the frame's colours through the same roles.
+/// `$tone-ground` is what the soft grounds of the tones are mixed from.
 @mixin frame($tone-ground: var(--lc-surface)) {
   // `color` is inherited as a finished colour, so the frame sets its own.
   color: var(--lc-frame-ink);

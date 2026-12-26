@@ -34,6 +34,8 @@ breadcrumbs, a title, a subtitle, an optional badge, a primary actions area, sec
 metadata and a free-form body region — all wired up with density-aware spacing so every
 page in the app gets the same vertical rhythm out of the box.
 
+Use for the title block of an app page; the start band of a website is lc-hero.
+
 \`focusTitle()\` (since 3.60) moves the focus to the title's heading (\`tabindex="-1"\`, read with its level)
 after an action replaced the page's state, e.g. „Erneut versuchen“ (see *Focus Title After Retry*).
 
@@ -82,7 +84,7 @@ Empty slots collapse automatically — they do not produce phantom gaps.
 |------|-------------|------------|
 | \`compact\` | Side panels, data-dense tools, modals | \`--lc-font-size-lg\` |
 | \`secondary\` (since 3.9) | A second title under the page's main one, e.g. the other language of a bilingual page | \`--lc-font-size-xl\`: 20 px, the \`compact\` spacing |
-| \`default\` | Standard application pages: the title on the title scale | \`--lc-title\`: 27 px on phones, larger from 1024 px |
+| \`default\` | Standard application pages: the title on the title scale | \`--lc-title\`: 23 px compact; roomy 27 px below 768 px, 32 px above |
 | \`comfortable\` | Landing / welcome / onboarding pages | \`--lc-font-size-3xl\` |
 | \`display\` (since 3.3) | The one display greeting (a daily view) | \`--lc-display\`: 40 px, 52 / 56 / 60 / 72 px from 1024 / 1280 / 1440 / 1920 px |
 | \`auth\` (since 3.3) | The sign-in and registration \`<h1>\` | \`--lc-auth-title\`: 30 px, 34 px from 1024 px |
@@ -135,12 +137,13 @@ input for a header-specific override.
     },
   },
   argTypes: {
-    title: { control: 'text', description: 'Main heading text.' },
-    subtitle: { control: 'text', description: 'Short supporting line below the title.' },
+    title: { control: 'text', description: 'Main heading text.', table: { defaultValue: { summary: 'undefined' } } },
+    subtitle: { control: 'text', description: 'Short supporting line below the title.', table: { defaultValue: { summary: 'undefined' } } },
     overline: {
       control: 'text',
       description:
-        'Since 3.3: short label shown above the title (a date, a section), semibold in `--lc-mark`, 13–16 px. Rendered right after the heading in the DOM, so the heading is read first.',
+        'Since 3.3: short label shown above the title (a date, a section), semibold in `--lc-mark`, 13 px at every width. Rendered right after the heading in the DOM, so the heading is read first.',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     headingLevel: {
       control: 'inline-radio',
@@ -152,7 +155,7 @@ input for a header-specific override.
       control: 'inline-radio',
       options: ['compact', 'secondary', 'default', 'comfortable', 'title-compact', 'display', 'auth'],
       description:
-        'Visual scale of the whole header block. `default`: the page title on the title scale (`--lc-title`, grows with the window). `display` (40–72 px greeting, weight 700), `auth` (30 / 34 px sign-in heading) — responsive, from the type-scale tokens. Since 3.9: `secondary` (20 px, the `compact` spacing) for a second title under the main one. Since 3.65: `title-compact`, the title at 32 px at every window width.',
+        'Visual scale of the whole header block. `default`: the page title on the title scale (`--lc-title`: 23 px compact; roomy 27 px below 768 px, 32 px above). `display` (40–72 px greeting, weight 700), `auth` (30 / 34 px sign-in heading) — responsive, from the type-scale tokens. Since 3.9: `secondary` (20 px, the `compact` spacing) for a second title under the main one. Since 3.65: `title-compact`, the title at 32 px at every window width.',
       table: { defaultValue: { summary: 'default' } },
     },
     showDivider: {
@@ -160,8 +163,8 @@ input for a header-specific override.
       description: 'Render a divider line below the header.',
       table: { defaultValue: { summary: 'false' } },
     },
-    badge: { control: 'text', description: 'Optional pill next to the title (e.g. `Beta`).' },
-    icon: { control: 'text', description: 'Optional leading icon (Tabler name) shown as a tile before the title.' },
+    badge: { control: 'text', description: 'Optional pill next to the title (e.g. `Beta`).', table: { defaultValue: { summary: 'undefined' } } },
+    icon: { control: 'text', description: 'Optional leading icon (Tabler name) shown as a tile before the title.', table: { defaultValue: { summary: 'undefined' } } },
     iconAccent: {
       control: { type: 'inline-radio' },
       options: [undefined, 0, 1, 2, 3, 4, 5, 6],
@@ -171,7 +174,7 @@ input for a header-specific override.
     iconVariant: {
       control: 'inline-radio',
       options: ['brand', 'subtle'],
-      description: 'Visual treatment of the leading icon tile.',
+      description: '`brand`: the solid brand tile (`--lc-fill`) with white ink (default). `subtle`: a tinted tile (`--lc-selected`) with `--lc-mark` ink.',
       table: { defaultValue: { summary: 'brand' } },
     },
     titleLoading: {
@@ -182,7 +185,7 @@ input for a header-specific override.
     iconSize: {
       control: 'inline-radio',
       options: ['sm', 'md'],
-      description: 'Size of the leading icon tile.',
+      description: 'Size of the leading icon tile: `md` (40 px, default) or `sm` (32 px).',
       table: { defaultValue: { summary: 'md' } },
     },
     paddingTop: {
@@ -593,7 +596,7 @@ export const TitleCompact: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65: `size="title-compact"` has the title scale\'s line height and letter spacing (1.08, −0.03em) and an 18 px subtitle, but the title stays 32 px at every window width, for app pages whose content should start high up. First `title-compact`, then `default` for comparison: its title grows with the window, 27 px on a phone and larger from 1024 px. The hook `--lc-page-header-title-font-size` still wins.',
+          'Since 3.65: `size="title-compact"` has the title scale\'s line height and letter spacing (1.15, −0.02em) and a 14 px subtitle, but the title stays 32 px at every window width, for app pages whose content should start high up. First `title-compact`, then `default` for comparison: its title is 23 px in compact and, in roomy, 27 px below 768 px and 32 px above. The hook `--lc-page-header-title-font-size` still wins.',
       },
     },
   },
@@ -885,7 +888,7 @@ export const OverlineAndTitleHooks: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: `--lc-page-header-overline-color` (default `--lc-mark`) and `--lc-page-header-title-font-size` (default: the size’s value, 24 px for `size="default"`), set on the host or an ancestor. First: the defaults. Second: overline in `--lc-ink-2`, title 20 px. Third: title 32 px.',
+          'Since 3.44: `--lc-page-header-overline-fg` (default `--lc-mark`) and `--lc-page-header-title-font-size` (default: the size’s value, for `size="default"` the title scale), set on the host or an ancestor. First: the defaults. Second: overline in `--lc-ink-2`, title 20 px. Third: title 32 px.',
       },
     },
   },
@@ -894,7 +897,7 @@ export const OverlineAndTitleHooks: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
         <lc-page-header overline="Arbeitsbereich" title="Kostenstellen" subtitle="Standard" />
         <lc-page-header overline="Arbeitsbereich" title="Kostenstellen" subtitle="Overline sekundär, Titel 20 px"
-          style="--lc-page-header-overline-color: var(--lc-ink-2); --lc-page-header-title-font-size: 1.25rem;" />
+          style="--lc-page-header-overline-fg: var(--lc-ink-2); --lc-page-header-title-font-size: 1.25rem;" />
         <div style="--lc-page-header-title-font-size: 2rem;">
           <lc-page-header overline="Arbeitsbereich" title="Kostenstellen" subtitle="Titel 32 px über einen Vorfahren" />
         </div>

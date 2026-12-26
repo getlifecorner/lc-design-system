@@ -141,6 +141,9 @@ const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 /**
  * Calendar component for date-based event display and navigation.
  *
+ * Use for events with times on days and weeks; one date in a field is
+ * `lc-datepicker`, one state per month is `lc-month-grid`.
+ *
  * Features:
  * - Day, week, and month view modes
  * - Events in six tones, or in the area colour of their project (`accent`, since 4.0)
@@ -188,7 +191,10 @@ export class CalendarComponent {
 
   protected readonly frame = injectFrame(this.framed);
 
-  /** Current view mode. Two-way bindable; the view toggle writes it and emits `viewChange`. */
+  /**
+   * Current view mode. Two-way bindable; the view toggle writes it and emits `viewChange`.
+   * @default 'month'
+   */
   view = model<CalendarView>('month');
 
   /**

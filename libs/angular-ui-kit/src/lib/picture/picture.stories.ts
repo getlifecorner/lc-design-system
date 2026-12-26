@@ -40,6 +40,8 @@ const meta: Meta<PictureComponent> = {
 A responsive image (since 3.39): a native \`<picture>\` with sources, theme variants and
 the intrinsic size that reserves the box before the image loads.
 
+Use for one responsive image on a page; a set of images with a lightbox is \`lc-gallery\`.
+
 **Key Features:**
 - \`sources\` (\`{ srcset, type?, sizes?, media?, theme? }\`) become \`<source>\` elements in their order, before the
   fallback \`<img>\` (AVIF first, then WebP); every \`srcset\` is written before the \`src\`

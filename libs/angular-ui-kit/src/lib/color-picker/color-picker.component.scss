@@ -31,7 +31,8 @@
     align-items: center;
     gap: var(--lc-space-2);
     block-size: var(--lc-control-height);
-    padding: 0 var(--lc-space-2) 0 var(--lc-space-1-5);
+    padding-block: 0;
+    padding-inline: var(--lc-space-1-5) var(--lc-space-2);
     border: 1px solid var(--lc-field-line);
     border-radius: var(--lc-radius-control);
     background-color: var(--lc-field);
@@ -110,7 +111,7 @@
     }
 
     &:disabled {
-      opacity: 0.5;
+      opacity: var(--lc-disabled-opacity);
     }
   }
 
@@ -153,7 +154,6 @@
 
     &:disabled {
       cursor: not-allowed;
-      color: var(--lc-ink-3);
     }
   }
 
@@ -186,7 +186,7 @@
 
     &:disabled {
       cursor: not-allowed;
-      opacity: 0.5;
+      opacity: var(--lc-disabled-opacity);
     }
   }
 
@@ -219,7 +219,7 @@
 
   &--disabled {
     .color-picker__field {
-      background-color: var(--lc-sunken);
+      @include mix.field-locked;
     }
   }
 

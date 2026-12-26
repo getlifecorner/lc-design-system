@@ -12,6 +12,8 @@ const meta: Meta<ToastComponent> = {
 The Toast component shows brief, non-blocking notifications.
 Toasts auto-dismiss after a duration and can be manually closed.
 
+Use it for a confirmation of an action that has already happened. A result the reader must still see after a reload is \`lc-alert\`.
+
 **Key Features:**
 - Four tones: success, info, warning and danger
 - Configurable position and duration
@@ -90,7 +92,7 @@ export const WithAction: Story = {
     docs: {
       description: {
         story:
-          'An action and the close button are 44 × 44 px tap targets (since 3.19); the toast keeps its size, because negative margins ' +
+          'An action and the close button are tap targets of at least 44 × 44 px (since 3.19); the toast keeps its size, because negative margins ' +
           'take the extra height off the row. A long German compound („Benachrichtigungseinstellungen“) breaks inside the message, ' +
           'never under the action, and with `lang="de"` it is hyphenated at a syllable („Benachrichti-/gungseinstellun-/gen“ at 360 px, since 3.19.1). ' +
           'Short English words are not hyphenated. A toast placed directly is at most 400 px wide and keeps 8 px below it. ' +

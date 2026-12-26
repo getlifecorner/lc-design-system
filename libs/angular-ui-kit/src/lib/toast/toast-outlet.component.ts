@@ -43,8 +43,8 @@ const POSITIONS: readonly ToastPosition[] = [
  *
  * Bottom stacks show the newest toast nearest the edge (since 3.33). A top
  * stack shows its assertive region (danger, warning) above its polite one
- * (success, info), each oldest first, so a newer error sits above an older
- * success. The toasts of a stack are 8 px (`--lc-space-2`) apart
+ * (success, info), each oldest first, so a newer danger toast sits above an
+ * older success. The toasts of a stack are 8 px (`--lc-space-2`) apart
  * (since 3.33.1), within a live region and across the two; an empty region and
  * the last toast add no space, and the stack keeps its 16 px padding. A `top-*`
  * stack lies over the page on purpose (a toast stays visible wherever the page
@@ -83,7 +83,10 @@ export class ToastOutletComponent {
   private readonly toastService = inject(ToastService);
   protected readonly insets = inject(OverlayInsetsService);
 
-  /** Accessible name of every toast's close button (forwarded to lc-toast). */
+  /**
+   * Accessible name of every toast's close button (forwarded to lc-toast).
+   * @default 'Close notification'
+   */
   readonly closeAriaLabel = input('Close notification');
 
   /** Toasts keyed by `${position}:${politeness}` in the order they were shown. */

@@ -78,13 +78,22 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
    */
   readonly ariaLabel = input<string>();
 
-  /** Number of digits */
+  /**
+   * Number of digits
+   * @default 6
+   */
   readonly length = input<number>(6);
 
-  /** Whether the inputs are disabled */
+  /**
+   * Whether the inputs are disabled
+   * @default false
+   */
   readonly disabled = input<boolean>(false);
 
-  /** Whether the code is required */
+  /**
+   * Whether the code is required
+   * @default false
+   */
   readonly required = input<boolean>(false);
 
   /**
@@ -92,12 +101,18 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
    * `aria-required` without the asterisk.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
-  /** Space between the boxes: `default` (12 px, 8 px below 480 px) or `compact` (8 px, 4 px below 480 px). */
+  /**
+   * Space between the boxes: `default` (12 px, 8 px below 480 px) or `compact` (8 px, 4 px below 480 px).
+   * @default 'default'
+   */
   readonly gap = input<VerificationCodeInputGap>('default');
 
-  /** Error message displayed below the inputs (also sets aria-invalid) */
+  /**
+   * Error message displayed below the inputs (also sets aria-invalid)
+   * @default undefined
+   */
   readonly error = input<string>();
 
   /**
@@ -145,13 +160,20 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
   /**
    * Hint text below the inputs. Defaults to "Enter the N-digit code";
    * pass an empty string to hide the hint.
+   * @default undefined
    */
   readonly helperText = input<string>();
 
-  /** Focus the first digit input once rendered (opt-in) */
+  /**
+   * Focus the first digit input once rendered (opt-in)
+   * @default false
+   */
   readonly autofocus = input<boolean>(false);
 
-  /** Accessible name of each box; `{n}` and `{total}` are replaced. */
+  /**
+   * Accessible name of each box; `{n}` and `{total}` are replaced.
+   * @default 'Digit {n} of {total}'
+   */
   readonly digitAriaLabel = input('Digit {n} of {total}');
 
   /** Accessible name of box `index` (zero-based). */

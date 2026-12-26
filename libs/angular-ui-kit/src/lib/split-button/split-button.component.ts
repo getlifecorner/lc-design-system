@@ -17,6 +17,9 @@ export type SplitButtonMenuPosition = 'bottom-left' | 'bottom-right' | 'top-left
  * Split button (since 3.44): a face that runs the default action and a caret
  * that opens a menu of the other actions, in one outline.
  *
+ * Use for one default action with a caret that opens its alternatives; a single
+ * action is `lc-button`.
+ *
  * - Two real buttons in a `role="group"`, two tab stops. The face is an
  *   `lc-button` (its label is the default content, its icon
  *   `[slot='icon-before']`) and emits `clicked`. The caret is named by
@@ -66,8 +69,8 @@ export class SplitButtonComponent {
   readonly variant = input<SplitButtonVariant>('outline');
 
   /**
-   * Size of both parts (the `lc-button` sizes; the caret is at least 36, 44
-   * or 48 px wide).
+   * Size of both parts (the `lc-button` sizes; the caret is at least 36 px wide,
+   * 44 px at `sm` below 1024 px, 44 px at `md`, 48 px at `lg`).
    * @default 'md'
    */
   readonly size = input<SplitButtonSize>('md');

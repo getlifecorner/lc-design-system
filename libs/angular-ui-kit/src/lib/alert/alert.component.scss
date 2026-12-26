@@ -370,7 +370,7 @@ $text-link: 'a:where(:not(.btn))';
     align-self: auto;
     margin-top: var(--lc-space-3);
     padding-inline-start: 0;
-    --lc-btn-overflow-wrap: anywhere;
+    --lc-button-overflow-wrap: anywhere;
   }
 
   // 2.75rem is 88 px at 200 % text, wider than the narrowest line.

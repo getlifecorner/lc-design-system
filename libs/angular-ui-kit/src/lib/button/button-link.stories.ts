@@ -48,12 +48,12 @@ links to social profiles.
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description:
-        'Form of the link (same as lc-button). On a band with the class `lc-band` the same forms are white.',
+        'Form of the link (same as lc-button). On a band with the class `lc-band` the same forms are white, on a bright band dark.',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
       control: 'inline-radio',
-      options: ['primary', 'success', 'warning', 'danger', 'info'],
+      options: [undefined, 'neutral', 'primary', 'success', 'warning', 'danger', 'info'],
       description:
         "Meaning of the link on every form (same as lc-button). Absent: the form's own look, which is neutral.",
       table: { defaultValue: { summary: 'undefined' } },
@@ -71,12 +71,12 @@ links to social profiles.
         "Stretches the link to its container's width. `'mobile'` (since 3.60): full width below 481 px viewport width, natural from 481 px (the mail rule); CSS only, so prerendered HTML is right",
       table: { type: { summary: "boolean | 'mobile'" }, defaultValue: { summary: 'false' } },
     },
-    iconOnly: { control: 'boolean', description: 'Square icon-only link (needs aria-label)' },
-    inline: { control: 'boolean', description: 'Flows with surrounding text (pair with variant="link")' },
+    iconOnly: { control: 'boolean', description: 'Square icon-only link (needs aria-label)', table: { defaultValue: { summary: 'false' } } },
+    inline: { control: 'boolean', description: 'Flows with surrounding text (pair with variant="link")', table: { defaultValue: { summary: 'false' } } },
     flush: {
       control: 'boolean',
       description:
-        'Since 3.9: drops the inline padding so a `variant="link"` link sits flush with the content edge; it keeps its height and a 44 × 44 px minimum target. The label starts at the edge; `--lc-btn-flush-align: end` puts it at the end edge (a link at the end of a row). Ignored on other variants and with `iconOnly`',
+        'Since 3.9: drops the inline padding so a `variant="link"` link sits flush with the content edge; it keeps its height and a 44 × 44 px minimum target. The label starts at the edge; `--lc-button-flush-align: end` puts it at the end edge (a link at the end of a row). Ignored on other variants and with `iconOnly`',
       table: { defaultValue: { summary: 'false' } },
     },
     hitArea: {
@@ -190,7 +190,7 @@ export const WithIcons: Story = {
   }),
 };
 
-/** On a coloured ground the forms turn white by themselves: the ground has the class `lc-band`. */
+/** On a coloured ground the forms take its colours by themselves: the ground has the class `lc-band`. */
 export const OnColouredBand: Story = {
   name: 'On a coloured band',
   render: () => ({
@@ -274,12 +274,12 @@ const wrapCopy = {
 /**
  * Since 3.6: the underline is decoration — it takes no space, so a link that wraps
  * over two lines keeps the paragraph's line boxes. Each paragraph twice: with the
- * default underline and with `--lc-btn-inline-text-decoration: none`.
+ * default underline and with `--lc-button-inline-text-decoration: none`.
  */
 export const InlineLinkWrapping: Story = {
   name: 'Inline link wrapping',
   argTypes: {
-    '--lc-btn-inline-text-decoration': {
+    '--lc-button-inline-text-decoration': {
       control: false,
       description:
         'CSS hook on `a[lcButton]` / `lc-button` with `inline`: the `text-decoration` of the inline link. `none` only for a non-text use (a linked counter in a table); keep the default in running text (WCAG 1.4.1).',
@@ -290,7 +290,7 @@ export const InlineLinkWrapping: Story = {
     docs: {
       description: {
         story:
-          'A sign-in page at 360 px (312 px of text), English and German, the link wrapping over two lines. The left paragraph of each pair has the default underline, the right one `--lc-btn-inline-text-decoration: none`: both are the same height, so the line changes neither line height nor wrapping.',
+          'A sign-in page at 360 px (312 px of text), English and German, the link wrapping over two lines. The left paragraph of each pair has the default underline, the right one `--lc-button-inline-text-decoration: none`: both are the same height, so the line changes neither line height nor wrapping.',
       },
     },
   },
@@ -303,7 +303,7 @@ export const InlineLinkWrapping: Story = {
             <p class="wrap-default" style="max-width: 312px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--lc-ink);">
               {{ text.before }} <a lcButton variant="link" [inline]="true" href="#datenschutz">{{ text.link }}</a> {{ text.after }}
             </p>
-            <p class="wrap-none" style="max-width: 312px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--lc-ink); --lc-btn-inline-text-decoration: none;">
+            <p class="wrap-none" style="max-width: 312px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--lc-ink); --lc-button-inline-text-decoration: none;">
               {{ text.before }} <a lcButton variant="link" [inline]="true" href="#datenschutz">{{ text.link }}</a> {{ text.after }}
             </p>
           </div>
@@ -316,13 +316,13 @@ export const InlineLinkWrapping: Story = {
 /**
  * Since 3.9: `flush` on a `variant="link"` link drops the inline padding, so
  * the label starts at the content edge, like the paragraph above it. The link
- * keeps its height (46.5 px at `lg`) and a 44 × 44 px minimum target. At the
- * end edge of a row, `--lc-btn-flush-align: end` puts every line at that edge.
+ * keeps its height (44 px at `lg` in compact) and a 44 × 44 px minimum target. At the
+ * end edge of a row, `--lc-button-flush-align: end` puts every line at that edge.
  */
 export const Flush: Story = {
   argTypes: {
     // The hook, documented here (it is CSS, not an input).
-    '--lc-btn-flush-align': {
+    '--lc-button-flush-align': {
       control: false,
       description:
         'CSS hook on `a[lcButton]` / `lc-button` with `flush`: the edge the label sits on, `start` or `end`. `end` puts the label and every wrapped line at the end edge, for a link at the end of a row (`justify-content: space-between`). It inherits: set it on the link, the `lc-button` host or an ancestor, no `::ng-deep`.',
@@ -333,7 +333,7 @@ export const Flush: Story = {
     docs: {
       description: {
         story:
-          'A sign-in step at 360 px (a 312 px column): the paragraph and the three flush `lg` links start at the same x, also the one with an icon and the two-letter "Ja", which stays 44 px wide. The fourth link is without `flush`, for comparison: its label starts 24 px in. Below, a row with `justify-content: space-between`: "Neu senden in 25 s" on the start edge and "Anders anmelden" with `--lc-btn-flush-align: end` on the end edge; it wraps to two lines, and both end at the row\'s edge. The focus ring reaches 4 px past the edge, so leave that room (no `overflow: hidden` at the edge).',
+          'A sign-in step at 360 px (a 312 px column): the paragraph and the three flush `lg` links start at the same x, also the one with an icon and the two-letter "Ja", which stays 44 px wide. The fourth link is without `flush`, for comparison: its label starts 24 px in. Below, a row with `justify-content: space-between`: "Neu senden in 25 s" on the start edge and "Anders anmelden" with `--lc-button-flush-align: end` on the end edge; it wraps to two lines, and both end at the row\'s edge. The focus ring reaches 4 px past the edge, so leave that room (no `overflow: hidden` at the edge).',
       },
     },
   },
@@ -350,7 +350,7 @@ export const Flush: Story = {
         <a lcButton variant="link" size="lg" href="#ohne">Ohne flush</a>
         <div style="width: 312px; margin-top: 24px; display: flex; justify-content: space-between; gap: 8px;">
           <a lcButton variant="link" size="lg" [flush]="true" href="#neu-senden" style="flex: 0 0 auto;">Neu senden in 25 s</a>
-          <a lcButton variant="link" size="lg" [flush]="true" href="#anders-anmelden" style="flex: 0 1 auto; min-width: 0; --lc-btn-flush-align: end;">Anders anmelden</a>
+          <a lcButton variant="link" size="lg" [flush]="true" href="#anders-anmelden" style="flex: 0 1 auto; min-width: 0; --lc-button-flush-align: end;">Anders anmelden</a>
         </div>
       </div>
     `,
@@ -378,12 +378,12 @@ const textSizeArgType = {
 
 /** One block with the hook set: the link is alone on its line. */
 const overlongWordBlock = (lang = 'en', label = '') => `
-  <div lang="${lang}" style="--lc-btn-overflow-wrap: anywhere; hyphens: auto;">
+  <div lang="${lang}" style="--lc-button-overflow-wrap: anywhere; hyphens: auto;">
     <a lcButton variant="secondary" size="lg" href="#privacy-statement">${label}</a>
   </div>`;
 
 /**
- * Since 3.11: `--lc-btn-overflow-wrap: anywhere` on a block that holds a link
+ * Since 3.11: `--lc-button-overflow-wrap: anywhere` on a block that holds a link
  * whose one word is wider than the line at 320 px and 200 % text. The root text
  * size is raised in the canvas only (`#storybook-root`).
  */
@@ -393,7 +393,7 @@ export const OverlongWord: StoryObj<ButtonLinkComponent & { textSize: StoryTextS
   argTypes: {
     textSize: textSizeArgType,
     // The hook, documented here (it is CSS, not an input).
-    '--lc-btn-overflow-wrap': {
+    '--lc-button-overflow-wrap': {
       control: false,
       description:
         'CSS hook on `a[lcButton]` / `lc-button`: `anywhere` lets a single word wider than the button\'s line break inside the word, so the button stays inside its container (WCAG 1.4.10). Set it on the button, the `lc-button` host or an ancestor that is a wrapping row or a column; it inherits, no `::ng-deep`. The kit sets it in `lc-footer`\'s link row, the page-header actions, the next-step-card\'s narrow actions and the narrow alert\'s actions.',
@@ -405,7 +405,7 @@ export const OverlongWord: StoryObj<ButtonLinkComponent & { textSize: StoryTextS
     docs: {
       description: {
         story:
-          'Since 3.11: a secondary `lg` link alone in a block with `--lc-btn-overflow-wrap: anywhere`, with the root text at 200 %. "Datenschutzerklärung" is wider than the 272 px line at 320 px, so it breaks inside the word and stays on screen. Why the default stays `break-word`: `anywhere` drops the minimum width of every button to one character, so in a row that does not wrap a one-word button shrinks with its neighbours. Measured at 312 px next to a long German `<h3>`: "Bearbeiten" (`md`) is 116.7 × 42 px with `break-word` and 93.8 × 62 px ("Bearbeit/en") with `anywhere`. Set it on wrapping rows and columns only. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.11: a secondary `lg` link alone in a block with `--lc-button-overflow-wrap: anywhere`, with the root text at 200 %. "Datenschutzerklärung" is wider than the 272 px line at 320 px, so it breaks inside the word and stays on screen. Why the default stays `break-word`: `anywhere` drops the minimum width of every button to one character, so in a row that does not wrap a one-word button shrinks with its neighbours. Measured at 312 px next to a long German `<h3>`: "Bearbeiten" (`md`) stays whole with `break-word` and breaks as "Bearbeit/en" with `anywhere`. Set it on wrapping rows and columns only. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -458,7 +458,7 @@ export const OutlinePrimaryTone: Story = {
 const showHitAreaArgType = {
   control: 'boolean',
   description:
-    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--lc-field-line` (4.01:1 light, 5.80:1 dark on the page). Below 1024 px only, where the area exists',
+    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--lc-field-line` (at least 3:1 in both themes on the page). Below 1024 px only, where the area exists',
   table: { defaultValue: { summary: 'false' } },
 } as const;
 

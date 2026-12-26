@@ -170,9 +170,9 @@ describe('ButtonComponent loading styles (3.17, request 021)', () => {
     return css.slice(at, css.indexOf('}', at));
   };
 
-  it('AC-7: a loading button looks like a disabled one: 50 % opacity, not-allowed, pointer events kept', () => {
+  it('AC-7: a loading button looks like a disabled one: dimmed, not-allowed, pointer events kept', () => {
     const dimmed = rule('.btn:disabled, .btn.btn-loading');
-    expect(dimmed).toMatch(/opacity: 0\.5;/);
+    expect(dimmed).toMatch(/opacity: var\(--lc-disabled-opacity\);/);
     expect(dimmed).toMatch(/cursor: not-allowed;/);
     expect(dimmed).toMatch(/pointer-events: auto;/);
   });

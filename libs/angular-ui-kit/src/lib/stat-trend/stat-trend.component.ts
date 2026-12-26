@@ -16,7 +16,7 @@ export type StatTrendDirection = 'up' | 'down' | 'neutral';
 export type StatTrendTone = Extract<Tone, 'success' | 'danger' | 'neutral'>;
 
 /** Where the header `icon` sits (since 3.52): at the end of the header, or right after the label. */
-export type StatTrendIconPlacement = 'end' | 'after-label';
+export type StatTrendIconPosition = 'end' | 'after-label';
 
 /**
  * Words of the screen-reader text that `lc-stat-trend` adds to the change when
@@ -49,6 +49,9 @@ const DEFAULT_LABELS: StatTrendLabels = {
 /**
  * Stat trend component for displaying KPI values with change indicators.
  *
+ * Use for each figure of a grid with a change, for pages with more than four
+ * figures; the one main number of a page is `lc-summary-band`.
+ *
  * Features:
  * - Value display with label and optional icon
  * - Change percentage with auto-detected trend direction (up/down/neutral)
@@ -62,7 +65,7 @@ const DEFAULT_LABELS: StatTrendLabels = {
  * so the meaning never rests on colour alone. Translate it with `labels`.
  *
  * Header arrangement (since 3.52): `fullWidth` lets the tile fill its
- * container, `iconPlacement="after-label"` puts the icon right after the label,
+ * container, `iconPosition="after-label"` puts the icon right after the label,
  * and the `[stat-trend-end]` slot takes one element (a state `lc-badge`) at the
  * end of the header, vertically centred on the label row. The order is always
  * label, icon, slot. When the row is too narrow, the slot moves to a second
@@ -78,8 +81,8 @@ const DEFAULT_LABELS: StatTrendLabels = {
  * ```html
  * <lc-stat-trend label="Revenue" value="$42,350" change="+12.5%" [sparklineData]="data" />
  * <lc-stat-trend label="Costs" value="€48.2m" change="+3.1%" tone="danger" />
- * <lc-stat-trend label="Open measures" value="27" icon="info-circle" iconPlacement="after-label" fullWidth>
- * <lc-badge stat-trend-end tone="warning" size="sm" [rounded]="true">&ngsp;Partly done</lc-badge>
+ * <lc-stat-trend label="Open measures" value="27" icon="info-circle" iconPosition="after-label" fullWidth>
+ * <lc-badge stat-trend-end tone="warning" [rounded]="true">&ngsp;Partly done</lc-badge>
  * </lc-stat-trend>
  * ```
  */
@@ -92,7 +95,7 @@ const DEFAULT_LABELS: StatTrendLabels = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.lc-stat-trend--full-width]': 'fullWidth()',
-    '[class.lc-stat-trend--icon-after-label]': "iconPlacement() === 'after-label'",
+    '[class.lc-stat-trend--icon-after-label]': "iconPosition() === 'after-label'",
   },
 })
 export class StatTrendComponent {
@@ -164,14 +167,14 @@ export class StatTrendComponent {
    * px after the label, also in a wide (`fullWidth`) header.
    * @default 'end'
    */
-  iconPlacement = input<StatTrendIconPlacement>('end');
+  iconPosition = input<StatTrendIconPosition>('end');
 
   /**
    * Whether the tile takes the full width of its container (since 3.52): the
    * host becomes `display: block; inline-size: 100%`, so the header reaches the
    * container's end edge. The value and the change keep their size and start
    * position; the change wraps under the value when both don't fit on one row
-   * (since 3.64). The sparkline is as wide as the tile (since 4.0; 120 px before).
+   * (since 3.64). The sparkline is as wide as the tile (since 4.0).
    * @default false
    */
   fullWidth = input(false, { transform: booleanAttribute });

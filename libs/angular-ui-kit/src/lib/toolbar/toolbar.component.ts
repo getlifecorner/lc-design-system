@@ -7,6 +7,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 
 /** Focusable descendants considered by the toolbar's arrow-key navigation. */
 const FOCUSABLE_SELECTOR = [
@@ -45,6 +46,9 @@ const OWNS_ARROW_KEYS_SELECTOR = [
  *
  * Use for action bars above tables, on top of cards, inside drawers, or
  * anywhere a row of buttons / filters / titles needs consistent rhythm.
+ *
+ * Use for a row of controls above a table or in a card, with toolbar keys; a row
+ * of filters with two-way values is `lc-filter-bar`.
  *
  * The toolbar exposes three slots:
  *  - `[slot="start"]` — leading content (icon, title, primary filter)
@@ -153,7 +157,7 @@ export class ToolbarComponent {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
-    const key = event.key;
+    const key = readingKey(event);
     if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') {
       return;
     }

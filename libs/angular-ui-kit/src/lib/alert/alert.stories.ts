@@ -75,6 +75,8 @@ const meta: Meta<AlertComponent> = {
       description: {
         component: `
 The Alert component displays inline notifications and messages.
+
+Use it for a message about one event or result that stays until the reader acts. A message that leaves by itself is \`lc-toast\`.
 Use it to inform users about important state changes, errors, warnings, or confirmations.
 
 **Key Features:**
@@ -92,7 +94,7 @@ Use it to inform users about important state changes, errors, warnings, or confi
   hyphenate with \`hyphens: auto\`, which needs the page's \`lang\` (for example \`<html lang="de">\`). Without a
   \`lang\`, a word wider than the line still breaks, without a hyphen, so no text leaves the alert
 - Since 3.3: the variant icon is decorative unless \`iconAriaLabel\` names it — no built-in English word
-- Accessible: role="alert" for error / warning, role="status" otherwise; \`visible\` is two-way bindable
+- Accessible: role="alert" for danger / warning, role="status" otherwise; \`visible\` is two-way bindable
         `,
       },
     },
@@ -104,14 +106,15 @@ Use it to inform users about important state changes, errors, warnings, or confi
       description: 'What the message means: colour of the icon box and the default icon',
       table: { defaultValue: { summary: "'info'" } },
     },
-    title: { control: 'text', description: 'Optional bold title' },
-    message: { control: 'text', description: 'Alert message (alternative to ng-content)' },
-    dismissible: { control: 'boolean', description: 'Shows a close button' },
+    title: { control: 'text', description: 'Optional bold title', table: { defaultValue: { summary: 'undefined' } } },
+    message: { control: 'text', description: 'Alert message (alternative to ng-content)', table: { defaultValue: { summary: 'undefined' } } },
+    dismissible: { control: 'boolean', description: 'Shows a close button', table: { defaultValue: { summary: 'false' } } },
     showIcon: { control: 'boolean', description: 'Show/hide the status icon', table: { defaultValue: { summary: 'true' } } },
     iconAriaLabel: {
       control: 'text',
       description:
         'Since 3.3: accessible name of the variant icon (e.g. „Warnung“). Unset = decorative icon (`aria-hidden`); the title and colour carry the tone. The kit sets no default text.',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     actionsLayout: {
       control: 'inline-radio',
@@ -124,14 +127,14 @@ Use it to inform users about important state changes, errors, warnings, or confi
       control: 'select',
       options: [undefined, 'alert', 'status', 'alertdialog'],
       description:
-        'Since 3.43: `AlertRole`. Unset = `alert` for error / warning, `status` otherwise. `alertdialog` is a message that must be answered: named by the title, described by the message, no live region, `tabindex="-1"`; focus moves to it when it shows and returns to the element that had it when it hides or is destroyed. Put the answers in `slot="action"`.',
+        'Since 3.43: `AlertRole`. Unset = `alert` for danger / warning, `status` otherwise. `alertdialog` is a message that must be answered: named by the title, described by the message, no live region, `tabindex="-1"`; focus moves to it when it shows and returns to the element that had it when it hides or is destroyed. Put the answers in `slot="action"`.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     surface: {
       control: 'inline-radio',
       options: ['card', 'solid'],
       description:
-        '`AlertSurface`. `tint`: the alert in the page, a card with a hairline. `solid`: for an alert that floats over scrolling content, e.g. a bar above the bottom nav: the opaque `--lc-surface` with the floating bar\'s shadow (`--lc-shadow-float`, hook `--lc-alert-shadow`; `none` drops it). A translucent `--lc-alert-bg` is laid over it.',
+        '`AlertSurface`. `card`: the alert in the page, a card with a hairline. `solid`: for an alert that floats over scrolling content, e.g. a bar above the bottom nav: the opaque `--lc-surface` with the floating bar\'s shadow (`--lc-shadow-float`, hook `--lc-alert-shadow`; `none` drops it). A translucent `--lc-alert-bg` is laid over it.',
       table: { defaultValue: { summary: 'card' } },
     },
   },
@@ -169,7 +172,7 @@ export const WithAction: Story = {
     docs: {
       description: {
         story:
-          'Project a button with `slot="action"` to render it right of the alert body — the standard "error state with retry" pattern. From 16rem to 30rem inside the border (alerts of 258–481 px at 100 % text) the button takes its own row below the text, lined up with it (since 3.35): at 360 px the message is 258 px wide, not about 100; see *Inline Action, Narrow (since 3.35)*.',
+          'Project a button with `slot="action"` to render it right of the alert body — the standard "error state with retry" pattern. From 16rem to 30rem inside the border (alerts of 258–481 px at 100 % text) the button takes its own row below the text, lined up with it (since 3.35): at 360 px the message keeps the full width of the alert, not a strip beside the button; see *Inline Action, Narrow (since 3.35)*.',
       },
     },
   },
@@ -475,7 +478,7 @@ export const CloseTarget: Story = {
     docs: {
       description: {
         story:
-          'The × of a dismissible alert still paints a 28 × 28 px box (36 × 36 px at 200 % text), but a transparent area centred on it takes taps and clicks on 44 × 44 px. The glyph is in the text colour (`--lc-ink`) instead of the browser\'s button black, so in light and dark it is at least 14.66:1 at rest in light and 7.99:1 in dark. The box, hover fill, focus ring and the height of every alert are unchanged. Where the area meets the action beside the ×, it touches it without covering it; in a compact alert below 16rem it reaches 3 px past the border. With a title and icon, a note without a title, without an icon, beside a button, beside a link, with stacked actions, then a 240 px column with the default density and with `data-density="compact"`.',
+          'The × of a dismissible alert still paints a 28 × 28 px box (36 × 36 px at 200 % text), but a transparent area centred on it takes taps and clicks on 44 × 44 px. The glyph is in the text colour (`--lc-ink`) instead of the browser\'s button black, so in light and dark it is at least 4.5:1 in both themes at rest. The box, hover fill, focus ring and the height of every alert are unchanged. Where the area meets the action beside the ×, it touches it without covering it; in a compact alert below 16rem it reaches 3 px past the border. With a title and icon, a note without a title, without an icon, beside a button, beside a link, with stacked actions, then a 240 px column with the default density and with `data-density="compact"`.',
       },
     },
   },
@@ -520,7 +523,7 @@ export const InlineActionNarrow: Story = {
     docs: {
       description: {
         story:
-          'Since 3.35: from 16rem to 30rem inside the border (alerts of 258–481 px at 100 % text, 514–961 px at 200 %) a button in `slot="action"` takes its own row below the text, lined up with it, 16 px below the message, at its natural width. At 360 px the message beside the × is 226 px wide (258 px without ×); it was about 70 px, one word per line, with the button beside it. Each button size and the English strings, then the first alert in boxes of 481 px (button below) and 482 px (button beside the text, as before). From 1024 px the alerts are wider than 30rem and look as before. A text link keeps its own rule (below the text under 576 px), `actionsLayout="stacked"` and the narrow layout below 16rem keep theirs.',
+          'Since 3.35: from 16rem to 30rem inside the border (alerts of 258–481 px at 100 % text, 514–961 px at 200 %) a button in `slot="action"` takes its own row below the text, lined up with it, 16 px below the message, at its natural width. At 360 px the message stays beside the ×; before 3.35 the button beside it left the message only a narrow strip. Each button size and the English strings, then the first alert in boxes of 481 px (button below) and 482 px (button beside the text, as before). From 1024 px the alerts are wider than 30rem and look as before. A text link keeps its own rule (below the text under 576 px), `actionsLayout="stacked"` and the narrow layout below 16rem keep theirs.',
       },
     },
   },

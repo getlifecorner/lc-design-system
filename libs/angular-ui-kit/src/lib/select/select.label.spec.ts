@@ -10,7 +10,7 @@ import { audit, computedName, violations } from '../../testing/axe-jsdom';
  * design D-6, D-7): `label` shows a visible label above the trigger and names
  * it through `aria-labelledby` (a `div role="combobox"` is not labelable, so
  * the label has no `for`); `ariaLabel` wins when both are set. `required`
- * adds a decorative `*` unless `requiredIndicator` is false. Alignment with
+ * adds a decorative `*` unless `showRequiredIndicator` is false. Alignment with
  * the combobox label is measured in the story *Labels in a Form (DE)*.
  */
 @Component({
@@ -23,7 +23,7 @@ import { audit, computedName, violations } from '../../testing/axe-jsdom';
       [label]="label()"
       [ariaLabel]="ariaLabel()"
       [required]="required()"
-      [requiredIndicator]="requiredIndicator()"
+      [showRequiredIndicator]="showRequiredIndicator()"
       [disabled]="disabled()"
       [searchable]="searchable()"
       [searchAriaLabel]="searchAriaLabel()"
@@ -35,7 +35,7 @@ class Host {
   readonly label = signal('');
   readonly ariaLabel = signal<string | undefined>(undefined);
   readonly required = signal(false);
-  readonly requiredIndicator = signal(true);
+  readonly showRequiredIndicator = signal(true);
   readonly disabled = signal(false);
   readonly searchable = signal(false);
   readonly searchAriaLabel = signal('');
@@ -135,7 +135,7 @@ describe('lc-select — label (3.52, request 073)', () => {
       expect(document.activeElement).not.toBe(trigger());
     });
 
-    it('required adds a decorative * right after the text (no space); requiredIndicator=false leaves it out', () => {
+    it('required adds a decorative * right after the text (no space); showRequiredIndicator=false leaves it out', () => {
       render((h) => {
         h.label.set('Art der Änderung');
         h.required.set(true);
@@ -148,7 +148,7 @@ describe('lc-select — label (3.52, request 073)', () => {
       expect(trigger().getAttribute('aria-required')).toBe('true');
       expect(computedName(root(), trigger())).toBe('Art der Änderung');
 
-      render((h) => h.requiredIndicator.set(false));
+      render((h) => h.showRequiredIndicator.set(false));
       expect(root().querySelector('.lc-select__required')).toBeNull();
       expect(trigger().getAttribute('aria-required')).toBe('true');
     });

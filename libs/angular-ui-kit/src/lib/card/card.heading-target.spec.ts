@@ -25,7 +25,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
       [headerSize]="headerSize()"
       [ariaLabel]="ariaLabel()"
       badge="Neu"
-      (cardClick)="clicks = clicks + 1"
+      (clicked)="clicks = clicks + 1"
     >
       <p class="body">Stand 17. November</p>
       <button type="button" class="action">Aktion</button>
@@ -96,7 +96,7 @@ describe('lc-card 3.44', () => {
       expect(violations(await audit(el()))).toEqual([]);
     });
 
-    it('heading: a click emits cardClick once; the host keydown no longer turns Enter/Space into a click', () => {
+    it('heading: a click emits clicked once; the host keydown no longer turns Enter/Space into a click', () => {
       host.clickTarget.set('heading');
       fixture.detectChanges();
       const button = el().querySelector('button.card__link') as HTMLButtonElement;

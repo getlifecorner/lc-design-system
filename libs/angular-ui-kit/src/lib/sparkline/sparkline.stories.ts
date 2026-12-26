@@ -9,6 +9,8 @@ const meta: Meta<SparklineComponent> = {
     tone: {
       control: 'select',
       options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'],
+      description: 'Tone of the line, its area and its end dot.',
+      table: { defaultValue: { summary: 'primary' } },
     },
     smooth: {
       control: 'boolean',
@@ -22,6 +24,8 @@ const meta: Meta<SparklineComponent> = {
       description: {
         component: `
 Sparkline component for compact inline trend visualization.
+
+Use for a trend in a sentence, a card header or a table cell, with no axes; a trend the reader reads from axes is \`lc-line-chart\`.
 
 **Key Features:**
 - Linear or smooth curve interpolation

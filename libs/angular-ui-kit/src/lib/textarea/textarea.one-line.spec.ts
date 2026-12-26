@@ -93,12 +93,12 @@ describe('TextareaComponent one-line mode and footer (3.43)', () => {
       expect(field().getAttribute('rows')).toBe('3');
     });
 
-    it('SCSS: the one-line class drops the min-height after the size rules and is a block (no line gap below)', () => {
+    it('SCSS: the one-line class drops the min-height after the size rules, is a block, and centres the line in the control height (4.0)', () => {
       const css = compile(resolve(__dirname, 'textarea.component.scss')).css;
       const oneLine = css.indexOf('.lc-textarea--one-line {');
       expect(oneLine).toBeGreaterThan(css.indexOf('.lc-textarea--lg {'));
       // 3.48: the floor reads `--lc-textarea-min-height` over the same 0.
-      expect(css.slice(oneLine).replace(/\s+/g, ' ')).toMatch(/^\.lc-textarea--one-line \{ min-height: var\(--lc-textarea-min-height, 0\); display: block; \}/);
+      expect(css.slice(oneLine).replace(/\s+/g, ' ')).toMatch(/^\.lc-textarea--one-line \{ --_pad-block: max\(2px, \(var\(--_height\) - 2px - 1lh\) \/ 2\); min-height: var\(--lc-textarea-min-height, 0\); display: block; \}/);
     });
 
     it('SCSS: the base field and the one-line class set display (3.45: multi-line fields are blocks too)', () => {

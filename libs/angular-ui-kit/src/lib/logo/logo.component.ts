@@ -56,7 +56,8 @@ const LOCKUP_SIZE = { width: 485, height: 100 } as const;
  *   class (dark-first default), and under `:root.system` when the OS is dark;
  *   light under `:root.light` and under `:root.system` when the OS is light.
  *   Since 4.0 also by the ground: on a `.lc-band` and in the frame in the brand
- *   colour the dark source shows on a light page too.
+ *   colour the dark source shows on a light page too, and on a bright band
+ *   (`.lc-band--bright`) the light source on a dark page.
  *   `theme="light|dark"` pins one source.
  * - The built-in logo ships its own dark drawings; nothing is inverted or
  *   recoloured by CSS. A custom logo without a dark partner stays as it is.
@@ -118,7 +119,8 @@ export class LogoComponent {
   readonly alt = input('LifeCorner');
 
   /**
-   * Renders the logo as a link-like target for navigation (the host handles the click).
+   * A pointer cursor and a hover that dims the logo (opacity 0.8), for a logo that
+   * navigates. It adds no link and no role: wrap the logo in an `<a>` for the navigation.
    * @default false
    */
   readonly clickable = input(false);

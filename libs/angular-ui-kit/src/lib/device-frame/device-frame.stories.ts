@@ -38,11 +38,13 @@ const meta: Meta<DeviceFrameComponent> = {
     docs: {
       description: {
         component: `
-A phone bezel around projected media (since 3.39), for app screenshots on a website.
+A phone, laptop or browser frame around projected media (since 3.39; laptop since 3.40, browser since 4.0), for app screenshots on a website.
+
+Use for a screenshot in a device frame; with notes beside it, \`lc-device-frame-notes\`.
 
 **Key Features:**
 - The host is the frame: dark glass (the grounds of the dark theme) in both themes inside a 1 px rim in \`--lc-field-line\`,
-  which keeps the frame's edge at 3:1 or more on every page and surface (light 3.94–4.24:1, dark 4.56–5.80:1)
+  which keeps the frame's edge at 3:1 or more on every page and surface (light 3.94–4.24:1, dark 4.56–5.81:1)
 - The media fills the screen's width and keeps its own ratio; the concentric screen radius clips it. An \`lc-picture\` or
   an \`<img width height>\` reserves the box before it loads, also in prerendered HTML
 - \`size\`: \`sm\` 200, \`md\` 248, \`lg\` 320 px (never wider than the container); bezel 6 / 8 / 10 px, radius from the card corner up
@@ -96,7 +98,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'An `lc-picture` with a light and a dark file (360 × 780, a 720 × 1560 shot at 2x) in the `md` frame: 248 px wide, the screen 232 × 502.67 px with a 24 px radius, the frame 518.67 px high. The picture follows the app theme; the rim is `--lc-field-line`.',
+          'An `lc-picture` with a light and a dark file (360 × 780, a 720 × 1560 shot at 2x) in the `md` frame: 248 px wide, the screen 232 × 502.67 px with a 36 px radius, the frame 518.67 px high. The picture follows the app theme; the rim is `--lc-field-line`.',
       },
     },
   },
@@ -142,7 +144,7 @@ export const Notch: Story = {
     docs: {
       description: {
         story:
-          '`notch`: the top bezel is three bezels deep and holds a pill 26 % of the frame wide and one bezel high, in the code line colour. It is decorative (`aria-hidden`) and never covers the screen; the frame grows by two bezels.',
+          '`notch`: the top bezel is three bezels deep and holds a pill 2.5 rem (40 px) wide and 6 px high, in the code line colour. It is decorative (`aria-hidden`) and never covers the screen; the frame grows by two bezels.',
       },
     },
   },
@@ -238,7 +240,7 @@ export const ScreenshotRow: Story = {
                   <lc-picture [src]="s.light" [darkSrc]="s.dark" [alt]="s.alt" width="360" [height]="s.height" />
                 </lc-device-frame>
               </div>
-              <div><lc-badge size="xs" [tone]="s.variant" [rounded]="true">{{ s.badge }}</lc-badge></div>
+              <div><lc-badge size="sm" [tone]="s.variant" [rounded]="true">{{ s.badge }}</lc-badge></div>
               <figcaption class="shots__caption">{{ s.caption }}</figcaption>
             </figure>
           }
@@ -364,7 +366,7 @@ export const Laptop: Story = {
     docs: {
       description: {
         story:
-          'Since 3.40: `device="laptop"` with an `lc-picture` of a 1280 × 800 shot (light and dark file). At `md` the frame is 480 × 298 px: the lid with an 8 px bezel and the rim in `--lc-field-line` (4.01:1 light, 5.80:1 dark on the page), the screen 432 × 270 px, the base 12 px high with a 16 px overhang per side and a hinge notch, in #374151 in both themes. Lid and base are the host\'s pseudo-elements: the DOM is the phone\'s without the notch. At 360 px the frame scales down to the 328 px column.',
+          'Since 3.40: `device="laptop"` with an `lc-picture` of a 1280 × 800 shot (light and dark file). At `md` the frame is 480 × 298 px: the lid with an 8 px bezel and the rim in `--lc-field-line` (4.01:1 light, 5.81:1 dark on the page), the screen 432 × 270 px, the base 12 px high with a 16 px overhang per side and a hinge notch, in the code line colour, the same in both themes. Lid and base are the host\'s pseudo-elements: the DOM is the phone\'s without the notch. At 360 px the frame scales down to the 328 px column.',
       },
     },
   },
@@ -386,7 +388,7 @@ export const LaptopSizes: Story = {
     docs: {
       description: {
         story:
-          '`sm` (320 px, bezel 6, overhang 12, base 8, lid radius 10, screen 284 × 177.5), `md` (480 px, 8, 16, 12, 12, screen 432 × 270) and `lg` (640 px, 10, 24, 16, 18, screen 572 × 357.5), bottom-aligned in a wrapping row. A frame is never wider than its container: at 360 px `md` and `lg` take the 328 px column (screens 280 × 175 and 260 × 162.5).',
+          '`sm` (320 px, bezel 6, overhang 12, base 8, lid radius 8, screen 284 × 177.5), `md` (480 px, 8, 16, 12, 12, screen 432 × 270) and `lg` (640 px, 10, 24, 16, 20, screen 572 × 357.5), bottom-aligned in a wrapping row. A frame is never wider than its container: at 360 px `md` and `lg` take the 328 px column (screens 280 × 175 and 260 × 162.5).',
       },
     },
   },

@@ -11,6 +11,8 @@ const meta: Meta<KanbanBoardComponent> = {
         component: `
 Kanban board with drag-and-drop card management across multiple columns.
 
+Use for cards that move between status columns by drag and drop or keyboard; pairing items with one slot each is \`lc-assignment\`.
+
 **Key Features:**
 - HTML5 drag & drop between columns and within columns
 - Keyboard alternative: cards are focusable, Enter / Space activate, Alt+Arrow keys move a card between / within columns
@@ -186,7 +188,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'The first card is focused as Tab would focus it (in the story view). Cards show the kit ring with the primary border: 2 px `--lc-mark`, 2 px inside the card edge (6.30:1 light, 6.87:1 dark on the card, in any column), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'The first card is focused as Tab would focus it (in the story view). Cards show the kit ring with the primary border: 2 px `--lc-mark`, 2 px inside the card edge (at least 3:1 in both themes on the card, in any column), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },

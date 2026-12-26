@@ -10,7 +10,7 @@ import { ChipComponent, type ChipVariant } from './chip.component';
 const meta: Meta<ChipComponent> = {
   title: 'Data Display/Chip',
   component: ChipComponent,
-  args: { variant: 'soft' },
+  args: { tone: 'neutral', variant: 'soft' },
   argTypes: {
     tone: {
       control: 'select',
@@ -21,7 +21,7 @@ const meta: Meta<ChipComponent> = {
     variant: {
       control: 'select',
       options: ['soft', 'emphasis', 'quiet'],
-      description: '`soft` is the tinted chip, `emphasis` the filled one, `quiet` only a line. On a dark ground (`lc-hero`, `class="lc-band"`) all three follow the ground',
+      description: '`soft` is the tinted chip, `emphasis` the filled one, `quiet` only a line. On a band (`lc-hero`, `class="lc-band"`) all three follow its colours',
       table: { defaultValue: { summary: "'soft'" } },
     },
     size: {
@@ -32,7 +32,7 @@ const meta: Meta<ChipComponent> = {
     },
     icon: { description: 'Icon name displayed before the label (from lc-icon set)', table: { defaultValue: { summary: 'undefined' } } },
     removable: { description: 'Shows a close button to allow the user to dismiss the chip', table: { defaultValue: { summary: 'false' } } },
-    clickable: { description: 'Renders the chip as a button that emits chipClick on activation', table: { defaultValue: { summary: 'false' } } },
+    clickable: { description: 'Renders the chip as a button that emits clicked on activation', table: { defaultValue: { summary: 'false' } } },
     disabled: { description: 'Visually dims the chip and prevents interaction', table: { defaultValue: { summary: 'false' } } },
     wrap: {
       control: 'boolean',
@@ -47,6 +47,8 @@ const meta: Meta<ChipComponent> = {
       description: {
         component: `
 Chip component for a value the user can remove, pick or filter by.
+
+Use for a tag the reader removes, clicks or filters by; a read-only status word is \`lc-badge\`, a tag typed in a form is \`lc-tag-input\`.
 
 **Key Features:**
 - Tones (neutral, primary, success, warning, danger, info, pending); \`variant\` is the form: soft, emphasis, quiet
@@ -68,7 +70,7 @@ export const Default: Story = {
   args: { size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-chip [variant]="variant" [size]="size">Design System</lc-chip>`,
+    template: `<lc-chip [tone]="tone" [variant]="variant" [size]="size">Design System</lc-chip>`,
   }),
 };
 
@@ -76,7 +78,7 @@ export const WithIcon: Story = {
   args: { tone: 'primary', icon: 'tag', size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-chip [variant]="variant" [icon]="icon" [size]="size">Frontend</lc-chip>`,
+    template: `<lc-chip [tone]="tone" [variant]="variant" [icon]="icon" [size]="size">Frontend</lc-chip>`,
   }),
 };
 
@@ -84,7 +86,7 @@ export const Removable: Story = {
   args: { tone: 'info', removable: true, size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-chip [variant]="variant" [removable]="removable" [size]="size">filter: active</lc-chip>`,
+    template: `<lc-chip [tone]="tone" [variant]="variant" [removable]="removable" [size]="size">filter: active</lc-chip>`,
   }),
 };
 
@@ -93,21 +95,21 @@ export const Clickable: Story = {
     docs: {
       description: {
         story:
-          'A real `<button>` with hover, active and focus states. Since 3.42: a clickable `sm`/`md` chip keeps the chip font size (14 px; `lg` 16 px) instead of taking the parent’s 16 px.',
+          'A real `<button>` with hover, active and focus states. Since 3.42: a clickable chip keeps the chip font size (`sm` 13 px, `md` 14 px, `lg` 16 px) instead of taking the parent’s 16 px.',
       },
     },
   },
   args: { clickable: true, size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-chip [variant]="variant" [clickable]="clickable" [size]="size">Related item</lc-chip>`,
+    template: `<lc-chip [tone]="tone" [variant]="variant" [clickable]="clickable" [size]="size">Related item</lc-chip>`,
   }),
 };
 
 export const ClickableRemovable: Story = {
   name: 'Clickable + Removable',
   parameters: {
-    docs: { description: { story: 'Two sibling buttons inside the pill — activate (chipClick) and remove — so no control is nested in another and both are reachable with Tab.' } },
+    docs: { description: { story: 'Two sibling buttons inside the pill — activate (clicked) and remove — so no control is nested in another and both are reachable with Tab.' } },
   },
   render: () => ({
     template: `
@@ -123,7 +125,7 @@ export const Disabled: Story = {
   args: { tone: 'primary', disabled: true, size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<lc-chip [variant]="variant" [disabled]="disabled" [size]="size">Archived</lc-chip>`,
+    template: `<lc-chip [tone]="tone" [variant]="variant" [disabled]="disabled" [size]="size">Archived</lc-chip>`,
   }),
 };
 
@@ -233,7 +235,7 @@ export const Wrap: Story = {
     docs: {
       description: {
         story:
-          'Since 3.40: `[wrap]="true"` (or the bare attribute `wrap`) lets a long label wrap onto centred lines instead of running out of its container, as `lc-badge` `wrap`. The fixed height becomes a minimum height (24 / 32 / 40 px), lines are 1.25 high, and the chip is never wider than its container; long German compounds hyphenate. The icon and the × stay on the first line, the pill radius stays the one-line radius. A label that fits (the last chip of each column) looks exactly as without `wrap`. Each column is 10rem (160 px): static with icon, removable, clickable, clickable + removable.',
+          'Since 3.40: `[wrap]="true"` (or the bare attribute `wrap`) lets a long label wrap onto centred lines instead of running out of its container, as `lc-badge` `wrap`. The fixed height becomes a minimum height (28 / 32 / 40 px), lines are 1.25 high, and the chip is never wider than its container; long German compounds hyphenate. The icon and the × stay on the first line, the pill radius stays the one-line radius. A label that fits (the last chip of each column) looks exactly as without `wrap`. Each column is 10rem (160 px): static with icon, removable, clickable, clickable + removable.',
       },
     },
   },
@@ -243,7 +245,7 @@ export const Wrap: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div lang="en" style="width: 10rem;">
-          <lc-chip [variant]="variant" [size]="size" [icon]="icon" [wrap]="wrap">Irrigation, lighting, planting</lc-chip>
+          <lc-chip [tone]="tone" [variant]="variant" [size]="size" [icon]="icon" [wrap]="wrap">Irrigation, lighting, planting</lc-chip>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start;">
           ${['sm', 'md', 'lg'].map((size) => wrapColumn('en', size, 'Irrigation, lighting, planting', 'Customers', 'Remove')).join('')}
@@ -328,7 +330,7 @@ export const EmphasisAndQuiet: Story = {
     docs: {
       description: {
         story:
-          'Since 3.40: `variant="emphasis"` is a solid primary fill with white ink (6.21:1 in both themes) for the areas that come next; `variant="quiet"` is transparent with a thin border and secondary ink (7.28:1 light, 8.76:1 dark on the page) for the ones further away. A clickable or removable quiet chip draws its boundary in the field border (4.01:1 / 5.80:1, WCAG 1.4.11) and fills on hover. Rows: static with icon, clickable, removable, clickable + removable, disabled.',
+          'Since 3.40: `variant="emphasis"` is a solid primary fill with white ink (at least 4.5:1 in both themes) for the areas that come next; `variant="quiet"` is transparent with a thin border and secondary ink (at least 4.5:1 in both themes on the page) for the ones further away. A clickable or removable quiet chip draws its boundary in the field border (at least 3:1 in both themes, WCAG 1.4.11) and fills on hover. Rows: static with icon, clickable, removable, clickable + removable, disabled.',
       },
     },
   },
@@ -410,7 +412,7 @@ export const HooksOnAnAncestor: Story = {
     docs: {
       description: {
         story:
-          'Since 3.40: `--lc-chip-bg`, `--lc-chip-fg`, `--lc-chip-border` and `--lc-chip-gap` set on a wrapper reach every chip inside, and they win over the variant colours, also over the on-band palette in `lc-hero` (the variants now keep their colours in private properties and only read the hooks). Here the wrapper sets an opaque surface fill with the info ink and border; each row holds an emphasis, a default and a quiet chip. Theme tokens in a hook on an ancestor resolve in the page theme, also inside `lc-hero`: pick an opaque pair, as here (chip text 6.40:1 light, 6.24:1 dark, off the band and on it). Before 3.40 a chip declared the hooks itself, so only a value on the chip took effect. Since 3.42: a hovered clickable quiet chip keeps the `--lc-chip-bg` fill too, in and outside `lc-hero`.',
+          'Since 3.40: `--lc-chip-bg`, `--lc-chip-fg`, `--lc-chip-border` and `--lc-chip-gap` set on a wrapper reach every chip inside, and they win over the variant colours, also over the on-band palette in `lc-hero` (the variants now keep their colours in private properties and only read the hooks). Here the wrapper sets an opaque surface fill with the info ink and border; each row holds an emphasis, a default and a quiet chip. Theme tokens in a hook on an ancestor resolve in the page theme, also inside `lc-hero`: pick an opaque pair, as here (chip text 6.41:1 light, 6.24:1 dark, off the band and on it). Before 3.40 a chip declared the hooks itself, so only a value on the chip took effect. Since 3.42: a hovered clickable quiet chip keeps the `--lc-chip-bg` fill too, in and outside `lc-hero`.',
       },
     },
   },

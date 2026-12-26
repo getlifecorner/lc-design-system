@@ -19,13 +19,14 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { FormValueControl } from '@angular/forms/signals';
-import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
+import { OverlayModule } from '@angular/cdk/overlay';
 import { Observable, Subject, catchError, debounce, defer, of, switchMap, timer } from 'rxjs';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_PLUS, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { ChipComponent } from '@lifecorner/angular-ui-kit/chip';
 import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { FIELD_LIST_POSITIONS } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface ComboboxOption {
@@ -44,6 +45,8 @@ export type ComboboxSize = 'xs' | 'sm' | 'md' | 'lg';
 
 /**
  * Combobox / async autocomplete component.
+ *
+ * Use when the reader types a value, or when options come from a server (`loadOptions`). A fixed list the reader sees is `lc-select`.
  *
  * Supports free-text input with sync/async option suggestions, single/multiple
  * selection, create new entries, and keyboard navigation. The suggestion list
@@ -102,19 +105,34 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    */
   readonly options = input<ComboboxOption[]>([]);
 
-  /** Async option loader */
+  /**
+   * Async option loader
+   * @default undefined
+   */
   readonly loadOptions = input<((query: string) => Observable<ComboboxOption[]>)>();
 
-  /** Debounce for async queries */
+  /**
+   * Debounce for async queries
+   * @default 250
+   */
   readonly debounceMs = input<number>(250);
 
-  /** Minimum characters before triggering search */
+  /**
+   * Minimum characters before triggering search
+   * @default 1
+   */
   readonly minChars = input<number>(1);
 
-  /** Placeholder text */
+  /**
+   * Placeholder text
+   * @default 'Search…'
+   */
   readonly placeholder = input<string>('Search…');
 
-  /** Label above the field; it also names the field and its list. */
+  /**
+   * Label above the field; it also names the field and its list.
+   * @default undefined
+   */
   readonly label = input<string>();
 
   /**
@@ -126,7 +144,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
 
   /**
    * Whether a value is required (since 3.53): sets `aria-required="true"` on
-   * the input and, with `label` and `requiredIndicator`, a `*` after the label.
+   * the input and, with `label` and `showRequiredIndicator`, a `*` after the label.
    * No native `required`, because the field holds the query, not the value.
    * @default false
    */
@@ -138,12 +156,18 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * No effect without `label`.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
-  /** Helper text */
+  /**
+   * Helper text
+   * @default undefined
+   */
   readonly helperText = input<string>();
 
-  /** Error message */
+  /**
+   * Error message
+   * @default undefined
+   */
   readonly error = input<string>();
 
   /**
@@ -199,19 +223,35 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    */
   readonly announceError = input<boolean>(true);
 
-  /** Disabled state */
+  /**
+   * Disabled state
+   * @default false
+   */
   readonly disabled = input<boolean>(false);
 
-  /** Allow multiple selections */
+  /**
+   * Allow multiple selections
+   * @default false
+   */
   readonly multiple = input<boolean>(false);
 
-  /** Allow creating new entries */
+  /**
+   * Offers to create an entry from the typed text, unless an option or a chosen
+   * entry has that label.
+   * @default false
+   */
   readonly allowCreate = input<boolean>(false);
 
-  /** Show loading spinner (controlled) */
+  /**
+   * Show loading spinner (controlled)
+   * @default false
+   */
   readonly loading = input<boolean>(false);
 
-  /** Empty state message */
+  /**
+   * Empty state message
+   * @default 'No results'
+   */
   readonly emptyMessage = input<string>('No results');
 
   /**
@@ -224,13 +264,22 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    */
   readonly clearable = input(true, { transform: booleanAttribute });
 
-  /** Accessible name of the clear button. */
+  /**
+   * Accessible name of the clear button.
+   * @default 'Clear'
+   */
   readonly clearAriaLabel = input('Clear');
 
-  /** Label before the query in the "create" option (`allowCreate`): `Create "query"`. */
+  /**
+   * Label before the query in the "create" option (`allowCreate`): `Create "query"`.
+   * @default 'Create'
+   */
   readonly createOptionLabel = input('Create');
 
-  /** Size */
+  /**
+   * Height of the field: `xs` 24 px, `sm` 32 px, `md` 36 px or `lg` 44 px with a mouse. Below 1024 px and on a touch screen: 44 px for xs, sm and md, 48 px for lg.
+   * @default 'md'
+   */
   readonly size = input<ComboboxSize>('md');
 
   /**
@@ -262,8 +311,11 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   /** The option object the user chose, after `valueChange`. */
   readonly optionSelect = output<ComboboxOption>();
 
-  /** Created event (allowCreate) */
-  readonly created = output<string>();
+  /**
+   * The text of an entry the user created (`allowCreate`), before `valueChange`.
+   * The text is the entry's value and its label.
+   */
+  readonly optionCreate = output<string>();
 
   /** Internal state */
   protected isOpen = signal(false);
@@ -288,18 +340,8 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     this.isOpen() ? (this.inputWrapper()?.nativeElement.getBoundingClientRect().width ?? null) : null,
   );
 
-  /**
-   * Below the field, else above it, start- then end-aligned (the CDK's
-   * defaults), 4 px from the field on either side (since 3.33, the gap was a
-   * margin inside the pane, so it was 0 above). The list is never pushed, so
-   * the offset can't move it off the field.
-   */
-  protected readonly positions: ConnectedPosition[] = [
-    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
-    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
-    { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
-    { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -4 },
-  ];
+  /** Below the field, or above it where the window has no room. */
+  protected readonly positions = FIELD_LIST_POSITIONS;
 
   /** The chosen values as a list, also those `options` don't hold (yet). */
   private readonly values = computed<readonly string[]>(() => {
@@ -381,15 +423,15 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     return this.groupedOptions().flatMap((g) => g.items);
   });
 
-  /** Whether to show "Create" option */
+  /**
+   * Whether to offer "Create": not for a label that an option has, nor for one
+   * chosen already, which the list of a multiple choice no longer shows.
+   */
   protected showCreateOption = computed(() => {
     if (!this.allowCreate()) return false;
-    const q = this.query().trim();
-    if (!q) return false;
-    const exact = this.visibleOptions().some(
-      (o) => o.label.toLowerCase() === q.toLowerCase()
-    );
-    return !exact;
+    const label = this.query().trim().toLowerCase();
+    if (!label) return false;
+    return ![...this.visibleOptions(), ...this.selection()].some((option) => option.label.toLowerCase() === label);
   });
 
   /** id of the highlighted option — announced via aria-activedescendant */
@@ -648,7 +690,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     if (this.multiple()) {
       this.selection.update((chosen) => [...chosen, option]);
       this.query.set('');
-      this.commit([...this.values(), option.value]);
+      this.commit([...new Set([...this.values(), option.value])]);
     } else {
       this.selection.set([option]);
       this.commit([option.value]);
@@ -669,7 +711,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     const q = this.query().trim();
     if (!q) return;
     const newOption: ComboboxOption = { value: q, label: q };
-    this.created.emit(q);
+    this.optionCreate.emit(q);
     this.selectOption(newOption);
   }
 

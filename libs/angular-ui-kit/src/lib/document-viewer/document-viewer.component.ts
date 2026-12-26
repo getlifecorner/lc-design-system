@@ -94,6 +94,8 @@ const TYPE_ICONS: Record<string, string> = {
 /**
  * Document viewer component for previewing various file types.
  *
+ * Use for a file the reader opens or downloads, with type detection and a toolbar; source shown in the page is `lc-code-block`.
+ *
  * Features:
  * - Auto-detects file type from URL extension or explicit type input
  * - PDF rendering via browser-native iframe viewer

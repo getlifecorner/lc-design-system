@@ -43,9 +43,9 @@ export interface Notification {
   icon?: string;
   /** Small word in the last line, or the group (`groupByCategory`). */
   category?: string;
-  /** Text of the row's own action (`notificationAction`). */
+  /** Text of the row's own action (`notificationActionClick`). */
   actionLabel?: string;
-  /** Not used by the kit: comes back with `notificationAction`. */
+  /** Not used by the kit: comes back with `notificationActionClick`. */
   actionUrl?: string;
 }
 
@@ -107,6 +107,7 @@ export class NotificationCenterComponent {
     afterEveryRender(() => this.keepFocus());
   }
 
+  /** The messages, in any order: the list shows the higher priority first, then the newer one. */
   readonly notifications = input.required<Notification[]>();
   /**
    * Heading of the panel. Since 3.55: the host keeps no `title` attribute, so a
@@ -179,13 +180,22 @@ export class NotificationCenterComponent {
    */
   readonly locale = input('');
 
-  /** Label of the mark-all-read action. */
+  /**
+   * Label of the mark-all-read action.
+   * @default 'Mark all read'
+   */
   readonly markAllReadLabel = input('Mark all read');
 
-  /** Label of the clear-all action. */
+  /**
+   * Label of the clear-all action.
+   * @default 'Clear all'
+   */
   readonly clearAllLabel = input('Clear all');
 
-  /** Placeholder of the search field. */
+  /**
+   * Placeholder of the search field.
+   * @default 'Search notifications…'
+   */
   readonly searchPlaceholder = input('Search notifications…');
 
   /**
@@ -194,19 +204,34 @@ export class NotificationCenterComponent {
    */
   readonly searchAriaLabel = input('Search');
 
-  /** Label of the "all" filter (the count follows). */
+  /**
+   * Label of the "all" filter (the count follows).
+   * @default 'All'
+   */
   readonly filterAllLabel = input('All');
 
-  /** Label of the error filter. */
+  /**
+   * Label of the filter for tone `danger` (the input keeps its name).
+   * @default 'Error'
+   */
   readonly filterErrorLabel = input('Error');
 
-  /** Label of the warning filter. */
+  /**
+   * Label of the warning filter.
+   * @default 'Warning'
+   */
   readonly filterWarningLabel = input('Warning');
 
-  /** Label of the success filter. */
+  /**
+   * Label of the success filter.
+   * @default 'Success'
+   */
   readonly filterSuccessLabel = input('Success');
 
-  /** Label of the info filter. */
+  /**
+   * Label of the info filter.
+   * @default 'Info'
+   */
   readonly filterInfoLabel = input('Info');
 
   /**
@@ -215,10 +240,16 @@ export class NotificationCenterComponent {
    */
   readonly unreadLabel = input('Unread');
 
-  /** Accessible name of a dismiss button, followed by the notification's title. */
+  /**
+   * Accessible name of a dismiss button, followed by the notification's title.
+   * @default 'Dismiss notification:'
+   */
   readonly dismissAriaLabel = input('Dismiss notification:');
 
-  /** Group header for notifications without `category` (`groupByCategory`). */
+  /**
+   * Group header for notifications without `category` (`groupByCategory`).
+   * @default 'Other'
+   */
   readonly otherCategoryLabel = input('Other');
 
   /**
@@ -232,21 +263,33 @@ export class NotificationCenterComponent {
     urgent: 'Urgent',
   });
 
-  /** Timestamp of notifications younger than a minute. */
+  /**
+   * Timestamp of notifications younger than a minute.
+   * @default 'Just now'
+   */
   readonly justNowLabel = input('Just now');
 
-  /** Timestamp under an hour; `{n}` is replaced by the minutes. */
+  /**
+   * Timestamp under an hour; `{n}` is replaced by the minutes.
+   * @default '{n}m ago'
+   */
   readonly minutesAgoLabel = input('{n}m ago');
 
-  /** Timestamp under a day; `{n}` is replaced by the hours. */
+  /**
+   * Timestamp under a day; `{n}` is replaced by the hours.
+   * @default '{n}h ago'
+   */
   readonly hoursAgoLabel = input('{n}h ago');
 
-  /** Timestamp under a week; `{n}` is replaced by the days (older ones show the date in `locale`). */
+  /**
+   * Timestamp under a week; `{n}` is replaced by the days (older ones show the date in `locale`).
+   * @default '{n}d ago'
+   */
   readonly daysAgoLabel = input('{n}d ago');
 
   readonly notificationClick = output<Notification>();
   readonly notificationDismiss = output<string>();
-  readonly notificationAction = output<Notification>();
+  readonly notificationActionClick = output<Notification>();
   readonly markAllRead = output<void>();
   readonly clearAll = output<void>();
 
@@ -363,7 +406,7 @@ export class NotificationCenterComponent {
 
   protected onAction(notification: Notification, event: Event): void {
     event.stopPropagation();
-    this.notificationAction.emit(notification);
+    this.notificationActionClick.emit(notification);
   }
 
   protected onMarkAllRead(event: Event): void {

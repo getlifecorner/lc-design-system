@@ -12,13 +12,15 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_STAR, ICON_STAR_SOLID } from '@lifecorner/angular-ui-kit/icons';
-import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export type RatingSize = 'sm' | 'md' | 'lg';
 
 /**
  * Rating component for star-based value selection.
+ *
+ * Use for a score of stars (a judgement, half steps with `allowHalf`); a quantity is `lc-slider` or `lc-number-input`.
  *
  * Features:
  * - Configurable maximum star count
@@ -51,16 +53,26 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
   /**
    * Maximum number of stars. Below 1024 px a star is 44 px wide; more stars than
    * fit at 44 px share the row, at least 24 px each (since 3.64).
+   * @default 5
    */
   max = input<number, number | undefined>(5, { transform: (value) => value ?? 5 });
 
-  /** Size variant */
+  /**
+   * Star size: `sm`, `md` or `lg`; `lg` also enlarges the value text.
+   * @default 'md'
+   */
   size = input<RatingSize>('md');
 
-  /** Whether the rating is read-only */
+  /**
+   * Whether the rating is read-only
+   * @default false
+   */
   readonly = input<boolean>(false);
 
-  /** Whether the rating is disabled */
+  /**
+   * Whether the rating is disabled
+   * @default false
+   */
   disabled = input<boolean>(false);
 
   /**
@@ -70,16 +82,28 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
    */
   required = input<boolean>(false);
 
-  /** Whether to allow half-star ratings */
+  /**
+   * Whether to allow half-star ratings
+   * @default false
+   */
   allowHalf = input<boolean>(false);
 
-  /** Label text */
+  /**
+   * Label text
+   * @default undefined
+   */
   label = input<string>();
 
-  /** Whether to show the numeric value */
+  /**
+   * Whether to show the numeric value
+   * @default false
+   */
   showValue = input<boolean>(false);
 
-  /** Accessible name of the star group when no visible `label` is set. */
+  /**
+   * Accessible name of the star group when no visible `label` is set.
+   * @default 'Rating'
+   */
   ariaLabel = input('Rating');
 
   /**
@@ -261,7 +285,7 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
     const step = this.stepSize();
     const cur = this.current();
     let next: number;
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowRight':
       case 'ArrowUp':
         next = Math.min(this.max(), cur + step);

@@ -11,6 +11,8 @@ const meta: Meta<MarkdownComponent> = {
 Renders GitHub-Flavored Markdown (GFM) to sanitized HTML with a built-in
 renderer (no \`marked\` / \`markdown-it\` dependency).
 
+Use to render Markdown that is read. Markdown the reader writes is \`lc-rich-text-editor\`; a conversation with a composer is \`lc-chat\`.
+
 **Block elements:** headings \`h1\`–\`h6\` (with optional anchor links via
 \`showHeadingAnchors\`), paragraphs, ordered & unordered lists, **task lists**
 (\`- [ ]\` / \`- [x]\` render an accessible checkbox; plain items keep their
@@ -40,10 +42,10 @@ sanitized by default (\`sanitize\`); links honor \`linkTarget\` / \`baseUrl\` an
   (or on \`lc-markdown\`) — and \`overflow-wrap: anywhere\` breaks URLs and IDs that cannot
   be hyphenated, so prose never scrolls sideways on a phone. Code is never hyphenated;
   tables keep their columns and scroll.
-- CSS hooks on \`lc-markdown\`: \`--lc-markdown-link-color\`, \`--lc-markdown-link-hover-color\`,
-  \`--lc-markdown-link-decoration\` (e.g. \`none\` for a list of links that is clearly
+- CSS hooks on \`lc-markdown\`: \`--lc-markdown-link-fg\`, \`--lc-markdown-link-hover-fg\`,
+  \`--lc-markdown-link-text-decoration\` (e.g. \`none\` for a list of links that is clearly
   navigation), \`--lc-markdown-hyphens\`, \`--lc-markdown-overflow-wrap\`, and the heading
-  sizes \`--lc-markdown-h1\` … \`--lc-markdown-h6\`.
+  sizes \`--lc-markdown-h1-font-size\` … \`--lc-markdown-h6-font-size\`.
         `,
       },
     },
@@ -51,15 +53,19 @@ sanitized by default (\`sanitize\`); links honor \`linkTarget\` / \`baseUrl\` an
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'compact'],
+      options: ['default', 'compact', 'chat'],
+      description: '`default` for reading text, `compact` with smaller gaps, `chat` for the message bubbles of `lc-chat`',
+      table: { defaultValue: { summary: 'default' } },
     },
     linkTarget: {
       control: 'select',
       options: ['_self', '_blank'],
+      description: 'Target for links',
+      table: { defaultValue: { summary: '_self' } },
     },
-    highlightChanges: { control: 'boolean', description: 'Highlight changed blocks vs. previousContent' },
-    changeHighlightFadeMs: { control: 'number', description: 'Fade highlights after N ms (0/undefined = persist)' },
-    scrollToFirstChange: { control: 'boolean', description: 'Scroll the first changed block into view' },
+    highlightChanges: { control: 'boolean', description: 'Highlight changed blocks vs. previousContent', table: { defaultValue: { summary: 'false' } } },
+    changeHighlightFadeMs: { control: 'number', description: 'Fade highlights after N ms (0/undefined = persist)', table: { defaultValue: { summary: 'undefined' } } },
+    scrollToFirstChange: { control: 'boolean', description: 'Scroll the first changed block into view', table: { defaultValue: { summary: 'false' } } },
   },
 };
 

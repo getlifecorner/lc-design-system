@@ -44,14 +44,14 @@
 // readable on its fill, never in a chip and never with an outline.
 .lc-stacked-bar-chart__segment-value {
   font-size: var(--lc-font-size-3xs);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
 
 .lc-stacked-bar-chart__total {
   font-size: var(--lc-text-sm);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   fill: var(--lc-ink);
 }
@@ -134,7 +134,7 @@
 
 .lc-stacked-bar-chart__legend-value {
   color: var(--lc-ink);
-  font-weight: 640;
+  font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 

@@ -28,6 +28,8 @@ const meta: Meta<ActionBarComponent> = {
         component: `
 The buttons of a long form or a detail page, fixed at the lower edge of the window, with one line that says what is still open. Since 4.0.
 
+Use it for the buttons of a long form or detail page, fixed at the window's lower edge. A row above content is \`lc-toolbar\`.
+
 **Key Features:**
 - Stays in view while the page scrolls and stands at the end of the page when that is reached; in \`lc-app-shell\` it also stands at the lower edge of the window when the page is shorter than that
 - As wide as \`lc-app-page\`, its content in line with the page
@@ -49,7 +51,7 @@ Put it into \`lc-app-page\` as the last child, or as the last child of the page'
     message: { control: 'text', description: 'One short line beside the actions; a live region. Empty: only the actions show', table: { defaultValue: { summary: "''" } } },
     messageTone: {
       control: 'select',
-      options: [undefined, 'neutral', 'primary', 'success', 'warning', 'danger', 'info', 'pending'],
+      options: [undefined, 'neutral', 'primary', 'success', 'warning', 'danger', 'info', 'pending', 'high', 'medium'],
       description: 'Status dot in front of the message; `danger` also sets it in the danger colour',
       table: { defaultValue: { summary: 'undefined' } },
     },

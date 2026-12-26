@@ -19,6 +19,8 @@
 }
 
 .lc-digit-inputs {
+  // A code is read from left to right in every language.
+  direction: ltr;
   // The boxes stay in one line: the gap gives way first (down to 4 px), then the boxes.
   // Only when a digit needs the room, as at 200 % text, a line breaks.
   --_box: 3rem;
@@ -44,7 +46,7 @@
   height: 3.5rem;
   padding: 0;
   font-size: var(--lc-font-size-2xl);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   text-align: center;
   // 3.3: the field boundary needs 3:1 against the page (WCAG 1.4.11).
   border: 2px solid var(--lc-field-line);
@@ -56,7 +58,7 @@
   transition-timing-function: ease;
 
   // A 2 px outline on the border: a filled digit already has the
-  // primary border, so the 20 % halo (1.28:1 light) was its only cue.
+  // primary border, so the outline is the focus cue (6.3:1 light on white).
   &:focus {
     border-color: var(--lc-mark);
     outline: 2px solid var(--lc-focus);
@@ -64,9 +66,7 @@
   }
 
   &:disabled {
-    background-color: var(--lc-sunken);
-    color: var(--lc-ink-off);
-    cursor: not-allowed;
+    @include mix.field-locked;
   }
 
   &.lc-digit-input-error {

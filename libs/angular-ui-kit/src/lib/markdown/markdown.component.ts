@@ -112,6 +112,8 @@ const TASK_LABEL_AFTER_SANITIZER =
 /**
  * Markdown renderer component.
  *
+ * Use to render Markdown that is read. Markdown the reader writes is `lc-rich-text-editor`; a conversation with a composer is `lc-chat`.
+ *
  * Renders GitHub-Flavored Markdown (GFM) to sanitized HTML with
  * optional syntax highlighting via `<lc-code-block>`.
  *
@@ -698,10 +700,11 @@ export class MarkdownComponent implements OnDestroy {
           .replace(/[^\w\s-]/g, '')
           .replace(/\s+/g, '-');
         headings.push({ level, text, id });
+        // After the text, so the heading starts where the text below it does.
         const anchor = showAnchors
           ? `<a href="#${id}" class="lc-markdown__anchor" aria-hidden="true" tabindex="-1">#</a>`
           : '';
-        return `<h${level} id="${id}">${anchor}${text}</h${level}>`;
+        return `<h${level} id="${id}">${text}${anchor}</h${level}>`;
       }
     );
 

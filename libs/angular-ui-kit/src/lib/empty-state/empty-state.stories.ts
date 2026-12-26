@@ -10,25 +10,26 @@ const meta: Meta<EmptyStateComponent> = {
   title: 'Feedback/Empty State',
   component: EmptyStateComponent,
   argTypes: {
-    title: { description: 'Primary message (e.g. "No projects yet")' },
+    title: { description: 'Primary message (e.g. "No projects yet")', table: { defaultValue: { summary: 'undefined' } } },
     headingLevel: {
       control: 'select',
       options: [1, 2, 3, 4, 5, 6],
       description: 'Since 3.3: heading level of `title` (`h1`–`h6`; `1` since 4.0, for a page such as "Page not found"). Semantics only, the look stays the same.',
       table: { defaultValue: { summary: '3' } },
     },
-    message: { description: 'Supporting text explaining what the user can do' },
-    icon: { description: 'Icon name displayed above the heading' },
+    message: { description: 'Supporting text explaining what the user can do', table: { defaultValue: { summary: 'undefined' } } },
+    icon: { description: 'Icon name displayed above the heading', table: { defaultValue: { summary: 'undefined' } } },
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Controls icon size and text sizing',
+      description: 'Block padding: `sm` 8 px (compact, inside cards), `md` 32 px (default), `lg` 64 px with a larger heading. The text scale is `messageSize`',
+      table: { defaultValue: { summary: 'md' } },
     },
     iconTone: {
       control: 'inline-radio',
       options: ['neutral', 'primary'],
       description:
-        "How the icon is drawn. `'neutral'`: the bare icon (40 px, `--lc-ink-3`). `'primary'`: a 24 px icon in a 48 px circle (`--lc-selected`, icon `--lc-mark-hover`; 7.59:1 light, 6.42:1 dark). Decorative in both",
+        "How the icon is drawn. `'neutral'`: a 24 px icon in `--lc-ink-2` on a 48 px sunken tile. `'primary'`: the same tile in `--lc-selected`, the icon in `--lc-mark-hover` (at least 4.5:1 in both themes). Decorative in both",
       table: { defaultValue: { summary: "'neutral'" } },
     },
     messageSize: {
@@ -45,6 +46,8 @@ const meta: Meta<EmptyStateComponent> = {
       description: {
         component: `
 Empty state component for "no data" placeholder displays.
+
+Use for a list, table or area with no data yet; the status of a whole page with its next step is \`lc-next-step-card\`.
 
 **Key Features:**
 - Compact (sm) and page-level (md, lg) size modes
@@ -148,7 +151,7 @@ export const PrimaryTone: Story = {
     docs: {
       description: {
         story:
-          "`iconTone` `'neutral'` (left, the default) and the control's value (right, `'primary'`: a 24 px icon in a 48 px `--lc-selected` circle, icon `--lc-mark-hover`) at `size` sm, md and lg. The circle is `aria-hidden`; the icon is decorative in both tones. `messageSize` applies to the right column.",
+          "`iconTone` `'neutral'` (left, the default) and the control's value (right, `'primary'`: the 48 px tile in `--lc-selected`, icon `--lc-mark-hover`) at `size` sm, md and lg. The tile is `aria-hidden`; the icon is decorative in both tones. `messageSize` applies to the right column.",
       },
     },
   },

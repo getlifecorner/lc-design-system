@@ -36,7 +36,7 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 export class Probe348 {
   protected readonly columns: TableColumn[] = [{ key: 'position', label: 'Position' }];
   protected readonly rows = [{ id: 1, position: 'Lizenz' }];
-  protected readonly actions: TableAction[] = [{ key: 'explain', label: 'Erklären' }];
+  protected readonly actions: TableAction[] = [{ id: 'explain', label: 'Erklären' }];
   protected readonly items: NavigationItem[] = [
     { id: 'compat-348-inbox', icon: 'file', label: 'Eingang', route: '/compat-348/eingang', displayOrder: 1, action: { icon: 'dots', ariaLabel: 'Aktionen für Eingang', hasPopup: 'menu' } },
     { id: 'compat-348-drafts', icon: 'file', label: 'Entwürfe', route: '/compat-348/entwuerfe', displayOrder: 2, action: { icon: 'dots', ariaLabel: 'Aktionen für Entwürfe', hasPopup: 'menu' } },

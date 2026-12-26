@@ -18,7 +18,7 @@ import { IconTileComponent, type IconTileAccent } from '@lifecorner/angular-ui-k
  *                   language of a bilingual page (20 px, `--lc-font-size-xl`; the
  *                   `compact` spacing; since 3.9)
  * - `default`     — standard app pages: the page title on the responsive title
- *                   scale (`--lc-title`, 27 px on phones, larger from 1024 px)
+ *                   scale (`--lc-title`: 23 px compact; roomy 27 px below 768 px, 32 px above)
  * - `comfortable` — landing-page hero feel (30 px)
  * - `title-compact` — the look of `title` with 32 px at every window width
  *                   (since 3.65)
@@ -31,8 +31,8 @@ export type PageHeaderSize = 'compact' | 'secondary' | 'default' | 'comfortable'
 
 /**
  * Space above the page header's content (since 3.15).
- * - `default` — the size's block padding (24 px; `comfortable` 40, `compact`
- *               and `secondary` 12)
+ * - `default` — the size's block padding (the density's card padding: 17 px
+ *               compact, 22 px roomy; `comfortable` 40, `compact` and `secondary` 12)
  * - `none` 0 · `sm` 8 px · `md` 16 px
  */
 export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
@@ -40,6 +40,8 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
 /**
  * Page header — top-of-page title block with optional subtitle,
  * breadcrumbs, badge, description and an actions area.
+ *
+ * Use for the title block of an app page; the start band of a website is lc-hero.
  *
  * Density-aware, slot-based, no Tailwind. Drop it at the top of any route
  * to get consistent rhythm between title, metadata and content below.
@@ -65,9 +67,9 @@ export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
  * title but **after** it in the DOM, so a screen reader that lands on the
  * heading reads the title first and the overline next.
  *
- * CSS hooks (since 3.44): `--lc-page-header-overline-color` (default
+ * CSS hooks (since 3.44): `--lc-page-header-overline-fg` (default
  * `--lc-mark`), `--lc-page-header-title-font-size` (default: the size's
- * value; for `default` the density's page title, 23 px compact and 32 px roomy),
+ * value; for `default` the density's page title, 23 px compact, roomy 27 px below 768 px and 32 px above),
  * `--lc-page-header-title-aside-below` (`0`|`1`, default `0`). Since 4.0:
  * `--lc-page-header-padding-block` and `--lc-page-header-padding-inline`
  * (default: the size's value; `0` inside `lc-app-page`, whose padding and gap
@@ -138,8 +140,8 @@ export class PageHeaderComponent {
 
   /**
    * Visual treatment of the leading icon tile.
-   * - brand: gradient teal tile with light ink (default)
-   * - subtle: translucent surface tile with brand-teal ink
+   * - brand: solid brand tile (`--lc-fill`) with white ink (default)
+   * - subtle: tinted tile (`--lc-selected`) with `--lc-mark` ink
    * @default 'brand'
    */
   iconVariant = input<'brand' | 'subtle'>('brand');
@@ -153,7 +155,7 @@ export class PageHeaderComponent {
   readonly iconAccent = input<IconTileAccent | undefined>(undefined);
 
   /**
-   * Size of the leading icon tile.
+   * Size of the leading icon tile: `md` (40 px, default) or `sm` (32 px).
    * @default 'md'
    */
   iconSize = input<'sm' | 'md'>('md');
@@ -166,8 +168,7 @@ export class PageHeaderComponent {
 
   /**
    * Short label shown above the title (e.g. the date on a daily view, a
-   * section name): semibold in `--lc-mark`; 13 px on phones, 14 / 15 /
-   * 16 px from 1024 / 1440 / 1920 px. Rendered right after the heading in the
+   * section name): semibold in `--lc-mark`; 13 px at every width. Rendered right after the heading in the
    * DOM, so the heading is read first.
    *
    * @default undefined
@@ -219,7 +220,7 @@ export class PageHeaderComponent {
 
   /**
    * Space above the header content. `'default'`: the size's block padding
-   * (24, comfortable 40, compact/secondary 12). `'none'` 0, `'sm'` 8 px,
+   * (the density's card padding: 17 px compact, 22 px roomy; comfortable 40, compact/secondary 12). `'none'` 0, `'sm'` 8 px,
    * `'md'` 16 px. The bottom padding is unchanged. Use `'none'` with
    * `lc-app-page` `paddingTop="md"` to put the `h1` 16 px below `lc-header`.
    * @default 'default'

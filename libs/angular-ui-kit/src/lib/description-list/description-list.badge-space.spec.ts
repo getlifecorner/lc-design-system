@@ -87,7 +87,7 @@ describe('DescriptionListComponent — badge space (3.54)', () => {
       ['rows · sm', { size: 'sm' }],
       ['stacked · sm', { layout: 'stacked', size: 'sm' }],
       ['clickable rows', { clickable: true }],
-      ['leaders', { leaders: true }],
+      ['showLeaders', { showLeaders: true }],
     ])('%s: one space per badge after a value, none in other items', (_name, inputs) => {
       render(
         [
@@ -121,7 +121,7 @@ describe('DescriptionListComponent — badge space (3.54)', () => {
     it('a badge-only item renders the 3.53 dd, comment anchors included', () => {
       render([{ term: 'Zustand', value: 'Geladen', badge: 'Geladen', badgeTone: 'success' }]);
       expect(dds()[0].outerHTML.replace(/\s_ng(?:content|host)-[\w-]+(?:="")?/g, '')).toBe(
-        '<dd class="lc-dl__value lc-dl__value--default"><!--container--><!--container--><!--container--><!--container--><lc-badge class="lc-dl__badge"><span class="lc-badge lc-badge--rounded lc-badge--sm lc-badge--success"><!--container--><span class="lc-badge__label">Geladen</span></span></lc-badge><!--container--><!--container--><!--container--><!--container--><!--container--><!--container--><!--container--></dd>',
+        '<dd class="lc-dl__value lc-dl__value--default"><!--container--><!--container--><!--container--><!--container--><lc-badge class="lc-dl__badge"><span class="lc-badge lc-badge--md lc-badge--rounded lc-badge--success"><!--container--><span class="lc-badge__label">Geladen</span></span></lc-badge><!--container--><!--container--><!--container--><!--container--><!--container--><!--container--><!--container--></dd>',
       );
     });
   });

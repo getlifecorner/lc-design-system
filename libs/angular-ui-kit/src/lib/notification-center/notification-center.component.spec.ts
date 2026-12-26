@@ -26,7 +26,7 @@ const ago = (mins: number) => new Date(now.getTime() - mins * 60000);
     [locale]="locale()"
     (notificationClick)="clicked = $event"
     (notificationDismiss)="dismissed = $event"
-    (notificationAction)="actioned = $event"
+    (notificationActionClick)="actioned = $event"
     (markAllRead)="markedAll = true"
     (clearAll)="clearedAll = true"
   />`,

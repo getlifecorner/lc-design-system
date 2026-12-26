@@ -83,6 +83,8 @@ const meta: Meta<ComboboxComponent> = {
 The Combobox component combines a free-text input with a dropdown
 of suggestions. Supports sync and async option loading, single/multiple
 selection, create-new entries, grouped options, and keyboard navigation.
+
+Use when the reader types a value, or when options come from a server (\`loadOptions\`). A fixed list the reader sees is \`lc-select\`.
         `,
       },
     },
@@ -91,12 +93,14 @@ selection, create-new entries, grouped options, and keyboard navigation.
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
+      description: 'Height of the field: `xs` 24 px, `sm` 32 px, `md` 36 px or `lg` 44 px with a mouse. Below 1024 px and on a touch screen: 44 px for xs, sm and md, 48 px for lg',
+      table: { defaultValue: { summary: 'md' } },
     },
     label: { control: 'text', description: 'Label above the field; it also names the field and its list', table: { defaultValue: { summary: 'undefined' } } },
     ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
-    multiple: { control: 'boolean' },
-    allowCreate: { control: 'boolean' },
-    disabled: { control: 'boolean' },
+    multiple: { control: 'boolean', description: 'Allow multiple selections', table: { defaultValue: { summary: 'false' } } },
+    allowCreate: { control: 'boolean', description: 'Allow creating new entries', table: { defaultValue: { summary: 'false' } } },
+    disabled: { control: 'boolean', description: 'Disabled state', table: { defaultValue: { summary: 'false' } } },
     value: {
       control: 'text',
       description:
@@ -130,10 +134,10 @@ selection, create-new entries, grouped options, and keyboard navigation.
     required: {
       control: 'boolean',
       description:
-        'Since 3.53: whether a value is required. Sets `aria-required="true"` on the input and, with `label` and `requiredIndicator`, a `*` after the label (same token and spacing as lc-select). No native `required`, because the field holds the query, not the value.',
+        'Since 3.53: whether a value is required. Sets `aria-required="true"` on the input and, with `label` and `showRequiredIndicator`, a `*` after the label (same token and spacing as lc-select). No native `required`, because the field holds the query, not the value.',
       table: { defaultValue: { summary: 'false' } },
     },
-    requiredIndicator: {
+    showRequiredIndicator: {
       control: 'boolean',
       description:
         'Since 3.53: whether `required` adds a `*` after the `label` (hidden from screen readers; `aria-required` already says it), as in lc-select and lc-input. No effect without `label`.',
@@ -309,7 +313,7 @@ export const Sizes: Story = {
       </div>`,
   }),
   parameters: {
-    docs: { description: { story: 'Four size presets.' } },
+    docs: { description: { story: 'The four sizes: xs 24 px, sm 32 px, md 36 px and lg 44 px high with a mouse.' } },
   },
 };
 
@@ -368,7 +372,7 @@ export const ClearTargetsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.30: the clear button „Auswahl löschen“ is a 24 × 24 px box in every size (it was 20 × 20 and out of the tab order; now Tab reaches it, Enter or Space clears and focus returns to the input). At `size="lg"` a transparent hit area makes it 44 × 44 px, from the end of the input to the inner border edge; the input ends 12 px earlier for it. The lg input is 44 px high inside the unchanged 46 px frame (it was 36), and a click anywhere on the frame of any size focuses the input. Focus ring round the 24 px box: 6.30:1 light, 8.39:1 dark on the field. A long selected value ends before the hit area.',
+          'Since 3.30: the clear button „Auswahl löschen“ is a 24 × 24 px box in every size (it was 20 × 20 and out of the tab order; now Tab reaches it, Enter or Space clears and focus returns to the input). At `size="lg"` a transparent hit area makes it 44 × 44 px, from the end of the input to the inner border edge; the input ends 12 px earlier for it. The lg frame is 44 px high with its input 38 px inside it, and a click anywhere on the frame of any size focuses the input. Focus ring round the 24 px box: 6.30:1 light, 8.39:1 dark on the field. A long selected value ends before the hit area.',
       },
     },
   },
@@ -417,7 +421,7 @@ export const RequiredSingleChoice: Story = {
     docs: {
       description: {
         story:
-          'Since 3.52 (form „Maßnahme anlegen“): the required field „Status“ with `clearable="false"` at sm, md and lg, each with a long preset value. No clear button is rendered, so the value can\'t be emptied by a click and Tab goes from the input straight to the next control; the input reaches the frame\'s end padding (9 px from the frame edge, as an empty field). Typing still filters, and choosing another option replaces the value. The last field keeps the default (`clearable` true) with its × for comparison.',
+          'Since 3.52 (form „Maßnahme anlegen“): the required field „Status“ with `clearable="false"` at sm, md and lg, each with a long preset value. No clear button is rendered, so the value can\'t be emptied by a click and Tab goes from the input straight to the next control; the input reaches the frame\'s end padding (13 to 21 px from the frame edge, sm to lg). Typing still filters, and choosing another option replaces the value. The last field keeps the default (`clearable` true) with its × for comparison.',
       },
     },
   },
@@ -691,7 +695,7 @@ export const RequiredDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53 (field „Kostenstelle“): `[required]="true"` shows the kit\'s `*` after the label (hidden from screen readers, the same token and 4 px as lc-select) and sets `aria-required="true"` on the input. With `[requiredIndicator]="false"` only `aria-required` is set, and without a `label` (the last field, named by its placeholder here) there is no `*` either. A long label wraps with the `*` glued to its last word.',
+          'Since 3.53 (field „Kostenstelle“): `[required]="true"` shows the kit\'s `*` after the label (hidden from screen readers, the same token and 4 px as lc-select) and sets `aria-required="true"` on the input. With `[showRequiredIndicator]="false"` only `aria-required` is set, and without a `label` (the last field, named by its placeholder here) there is no `*` either. A long label wraps with the `*` glued to its last word.',
       },
     },
   },
@@ -700,7 +704,7 @@ export const RequiredDe: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 1rem; max-width: 400px;">
         <lc-combobox [options]="kostenstellenOptions" label="Kostenstelle" [required]="true" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
-        <lc-combobox [options]="kostenstellenOptions" label="Kostenstelle (ohne Stern)" [required]="true" [requiredIndicator]="false" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
+        <lc-combobox [options]="kostenstellenOptions" label="Kostenstelle (ohne Stern)" [required]="true" [showRequiredIndicator]="false" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
         <lc-combobox [options]="kostenstellenOptions" label="Verantwortliche Kostenstelle der Leistungsverrechnung" [required]="true" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
         <lc-combobox [options]="kostenstellenOptions" [required]="true" placeholder="Kostenstelle suchen (ohne Label)" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
       </div>`,

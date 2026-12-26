@@ -56,6 +56,9 @@ const REFERENCE_WEEK = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 +
  * changes when both dates are chosen; closing the calendar after the first one
  * keeps the range from before.
  *
+ * Use for a start and an end date with one calendar; a single date is
+ * `lc-datepicker`.
+ *
  * Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
  * (since 4.0 as a `FormValueControl`).
  *
@@ -131,13 +134,22 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
    */
   readonly locale = input('');
 
-  /** Accessible name of the clear button. */
+  /**
+   * Accessible name of the clear button.
+   * @default 'Clear'
+   */
   readonly clearAriaLabel = input('Clear');
 
-  /** Accessible name of the previous-month button. */
+  /**
+   * Accessible name of the previous-month button.
+   * @default 'Previous month'
+   */
   readonly previousMonthAriaLabel = input('Previous month');
 
-  /** Accessible name of the next-month button. */
+  /**
+   * Accessible name of the next-month button.
+   * @default 'Next month'
+   */
   readonly nextMonthAriaLabel = input('Next month');
 
   /**

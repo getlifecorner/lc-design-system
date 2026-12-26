@@ -39,6 +39,9 @@ const SPACE_VAR = '--_lc-action-bar-space';
  *   (WCAG 2.4.11), and the `bottom-*` toasts of `lc-toast-outlet` stand on it.
  * - With `lc-bottom-nav` in `lc-app-shell` it stands above the navigation.
  *
+ * Use it for the buttons of a long form or a detail page, fixed at the
+ * window's lower edge. A row above content is `lc-toolbar`.
+ *
  * One bar per page. A dialog and a drawer have their own footer, and actions for
  * selected table rows belong into the table's selection bar.
  *
@@ -85,7 +88,7 @@ export class ActionBarComponent {
 
   /**
    * Status dot in front of the message. `danger` also sets the message in the
-   * error colour, for something that has to be corrected first.
+   * danger colour, for something that has to be corrected first.
    * @default undefined
    */
   readonly messageTone = input<StatusDotTone>();

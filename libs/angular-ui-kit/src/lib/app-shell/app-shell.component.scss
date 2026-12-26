@@ -21,8 +21,8 @@
 }
 
 .lc-app-shell {
-  // 264 px; from about 110 % text it grows with the text, up to 36 % of the window,
-  // so the labels keep their room.
+  // 264 px at 100 % text (16.5rem): above that it grows with the text, up to
+  // 36 % of the window, so the labels keep their room.
   --_nav-width: var(--lc-app-shell-nav-width, clamp(264px, 16.5rem, 36vw));
   // The bar's real height (AS-31): `--_lc-app-shell-bar` is the bar's content
   // height, set by the shell in the browser (72 px at 100 % text: 4 + 64 + 4).
@@ -59,7 +59,7 @@
   --_corner-end: var(--_corner);
 
   position: relative;
-  z-index: var(--lc-header-z, 900);
+  z-index: var(--lc-header-z, 901);
   background-color: var(--lc-frame);
   grid-area: header;
   min-width: 0;
@@ -97,6 +97,10 @@
     radial-gradient(circle at 100% 100%, var(--_ring)) left top / var(--_corner) 100% no-repeat,
     radial-gradient(circle at 0% 100%, var(--_ring)) right top / var(--_corner-end) 100% no-repeat,
     linear-gradient(var(--_edge), var(--_edge)) var(--_corner) 0 / calc(100% - var(--_corner) - var(--_corner-end)) 1px no-repeat;
+}
+
+.lc-app-shell__header:dir(rtl)::after {
+  transform: scaleX(-1);
 }
 
 // Below 1024 px the side navigation is not shown (the bottom bar is).
@@ -168,6 +172,10 @@
     background-position: calc(var(--_nav-width) - 1px) 0, 0 0, 0 0;
     background-size: 1px 100%, var(--_nav-width) 100%, auto;
     background-repeat: no-repeat, no-repeat, repeat;
+
+    &:dir(rtl) {
+      background-position: right calc(var(--_nav-width) - 1px) top, right top, 0 0;
+    }
 
     > .lc-app-shell__header {
       --_corner-end: 0px;

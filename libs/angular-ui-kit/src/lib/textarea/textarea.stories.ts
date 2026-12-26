@@ -173,7 +173,7 @@ const meta: Meta<TextareaComponent> = {
       description: 'Marks the field as required (`required`, `aria-required`)',
       table: { defaultValue: { summary: 'false' } },
     },
-    requiredIndicator: {
+    showRequiredIndicator: {
       control: 'boolean',
       description:
         'Since 3.10: shows the `*` after the label of a required field; `false` keeps `required` / `aria-required` without it',
@@ -197,6 +197,8 @@ const meta: Meta<TextareaComponent> = {
       description: {
         component: `
 Textarea component for multi-line text input.
+
+Use for plain multi-line text; text the reader sees formatted (Markdown with a toolbar or a preview) goes in \`lc-rich-text-editor\`.
 
 **Key Features:**
 - Variant styles (outline, filled)
@@ -344,7 +346,7 @@ export const PrefilledGerman: Story = {
 /** Since 3.10: every field is required, so none shows the asterisk; the field is still `required`. */
 export const RequiredWithoutIndicator: Story = {
   name: 'Required without Asterisk',
-  args: { label: 'Message', required: true, requiredIndicator: false, rows: 3, placeholder: 'Your message' },
+  args: { label: 'Message', required: true, showRequiredIndicator: false, rows: 3, placeholder: 'Your message' },
 };
 
 /**
@@ -393,7 +395,7 @@ export const FilledStates: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.2: `variant="filled"` in every size (2 rows), with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and under the pointer): `--lc-field-line` at rest, 4.01:1 light and 5.80:1 dark on the page, 3.94:1 / 5.57:1 on its own sunken fill; `--lc-ink-2` on hover, 7.07:1 light and 6.10:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights do not change. Read-only keeps the boundary (it is focusable) with no hover change; disabled shows it under its 0.6 opacity; error keeps `--lc-tone-danger`, also under the pointer.',
+          'Since 3.27.2: `variant="filled"` in every size (2 rows), with an error, disabled and read-only. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and under the pointer): `--lc-field-line` at rest, at least 3:1 in both themes on the page, 3.94:1 / 5.57:1 on its own sunken fill; `--lc-ink-2` on hover, 7.07:1 light and 6.10:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights do not change. Read-only keeps the boundary (it is focusable) with no hover change; disabled shows it under its 0.6 opacity; error keeps `--lc-tone-danger`, also under the pointer.',
       },
     },
   },
@@ -441,7 +443,7 @@ export const FocusOnOpen: Story = {
 /** Seven lines, more than the one-line field's `maxRows` 5. */
 const SEVEN_LINES = ['First line', 'Second line', 'Third line', 'Fourth line', 'Fifth line', 'Sixth line', 'Seventh line'].join('\n');
 
-/** Since 3.43: one line plus padding at every size. */
+/** Since 3.43: the one-line field; since 4.0 as high as an input of its size. */
 export const OneLine: Story = {
   name: 'One Line',
   parameters: {
@@ -449,7 +451,7 @@ export const OneLine: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: `rows` 1, or `minRows` 1 with `autoResize`, is the one-line mode. The field is one line plus padding (xs 36, sm 43, md 50, lg 57 px), with no 4–7 rem floor, and the prerendered `<textarea>` has `rows="1"`. With `autoResize` it grows one line at a time up to `maxRows`, then scrolls: the last field holds seven lines and stops at five (146 px at md). Without a helper text, a counter or a visible error there is no footer row below the field, and the host ends at the field (no line gap).',
+          'Since 3.43: `rows` 1, or `minRows` 1 with `autoResize`, is the one-line mode. The field has no 4–7 rem floor: since 4.0 it is as high as an `lc-input` of its size (24, 32, 36, 44 px; at least 44 px below 1024 px and on a touch screen), and the prerendered `<textarea>` has `rows="1"`. With `autoResize` it grows one line at a time up to `maxRows`, then scrolls: the last field holds seven lines and stops at five (120 px at md). Without a helper text, a counter or a visible error there is no footer row below the field, and the host ends at the field (no line gap).',
       },
     },
   },
@@ -475,7 +477,7 @@ export const OneLineChatDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: the composer of a chat. `rows` 1 with `autoResize` and `maxRows` 5: one line (50 px at md) beside an icon-only `lg` „Senden“ button (45.6 px, a 44 px touch target), both aligned at the end; it grows with the text to five lines and then scrolls. No footer row and no line gap below the field (the one-line field is a block), so the button bottom stays at the field bottom.',
+          'Since 3.43: the composer of a chat. `rows` 1 with `autoResize` and `maxRows` 5: one line beside an icon-only „Senden“ button of the same size, equally high and aligned at the end; it grows with the text to five lines and then scrolls. No footer row and no line gap below the field (the one-line field is a block), so the button bottom stays at the field bottom.',
       },
     },
   },
@@ -483,7 +485,7 @@ export const OneLineChatDe: Story = {
     template: `
       <div lang="de" style="display: flex; align-items: flex-end; gap: 8px; max-width: 480px;">
         <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column;">
-          <lc-textarea label="Nachricht" placeholder="Nachricht schreiben …" [rows]="1" [autoResize]="true" [maxRows]="5"></lc-textarea>
+          <lc-textarea label="Nachricht" placeholder="Nachricht schreiben …" size="lg" [rows]="1" [autoResize]="true" [maxRows]="5"></lc-textarea>
         </div>
         <lc-button variant="primary" size="lg" [iconOnly]="true" ariaLabel="Senden"><lc-icon slot="icon-before" name="send" size="sm" [decorative]="true"></lc-icon></lc-button>
       </div>`,
@@ -498,13 +500,13 @@ export const OneLineBesideAButton: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: the assistant\'s one-row field matches a 36 px button beside it. `--lc-textarea-padding: 5px 12px` on a one-line md field gives 24 (one line at `--lc-line-height-normal`, now defined: 1.5) + 2 × 5 + 2 border = 36 px, the height of the icon-only md button; the bottoms align. `--lc-textarea-padding` and `--lc-textarea-min-height` are read at each size rule (defaults: xs 8/12 … lg 14/20 px; 4–7 rem, one-line 0) and never declared, so they can be set on the field or an ancestor.',
+          'A one-line field and a button of the same size are equally high (36 px at md) without any setting, so their edges line up. The hooks `--lc-textarea-padding` and `--lc-textarea-min-height` are read at each size rule and never declared, so they can be set on the field or an ancestor.',
       },
     },
   },
   render: () => ({
     template: `
-      <div lang="de" style="display: flex; align-items: flex-end; gap: 8px; max-width: 480px; --lc-textarea-padding: 5px 12px;">
+      <div lang="de" style="display: flex; align-items: flex-end; gap: 8px; max-width: 480px;">
         <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column;">
           <lc-textarea label="Frage an den Assistenten" placeholder="Nachricht …" size="md" [rows]="1" [autoResize]="true" [maxRows]="5"></lc-textarea>
         </div>

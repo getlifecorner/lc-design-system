@@ -18,7 +18,7 @@ export interface FilterConfig {
   readonly key: string;
   /** Display label */
   readonly label: string;
-  /** Filter type */
+  /** Kind of control: `'select'` (a dropdown), `'toggle'` (an `lc-toggle-group`, one choice) or `'search'` (a text field). */
   readonly type: 'select' | 'toggle' | 'search';
   /** Available options for select/toggle types */
   readonly options?: readonly FilterOption[];
@@ -41,12 +41,14 @@ const NO_OPTIONS: SelectOption[] = [];
 /**
  * Filter bar component for composable data filtering.
  *
+ * Use for a row of filters above a table, from a list of filter definitions with two-way values; a row of plain controls is `lc-toolbar`.
+ *
  * Features:
  * - Select dropdowns, toggle groups (since 4.0 `lc-toggle-group`, one choice with the arrow keys), and search inputs
  * - Declarative filter configuration via FilterConfig array
  * - Two-way filter values binding
  * - Responsive horizontal flex layout
- * - Size variants (sm, md)
+ * - Two heights: `sm` 32 px and `md` 36 px with a mouse
  * - Dark mode support
  *
  * @example
@@ -82,7 +84,7 @@ export class FilterBarComponent {
   values = input<FilterValues>({});
 
   /**
-   * Size variant of the controls.
+   * Height of the controls: `sm` 32 px, `md` 36 px with a mouse; at least 44 px on a phone or a touch device.
    * @default 'md'
    */
   size = input<'sm' | 'md'>('md');

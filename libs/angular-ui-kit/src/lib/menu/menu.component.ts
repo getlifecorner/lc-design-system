@@ -75,7 +75,7 @@ export interface MenuItem {
    * the heading. Since 3.50: a member with `children` is a section again, to
    * any depth: a `role="group"` named by its heading (13 px semibold), heading
    * and items indented one step per level (md 16, sm 12, lg 20 px: items at
-   * 12 / 28 / 44 px on levels 1 / 2 / 3). On a section, `icon`,
+   * 28 / 44 / 60 px on levels 1 / 2 / 3 in md). On a section, `icon`,
    * `href`, `tone`, `disabled` and `metadata` are ignored, and
    * `dividerAfter` draws the divider after the whole group.
    */
@@ -143,7 +143,7 @@ export interface MenuItem {
   swatch?: string | readonly [string, string];
   /**
    * Since 3.50: the item is the current place or choice: `aria-current="true"`,
-   * a 3 px bar at its start, the selected fill and a semibold label (not colour
+   * the selected fill and a semibold label (not colour
    * alone). A disabled item keeps `aria-current` but shows the disabled look
    * only.
    */
@@ -156,7 +156,7 @@ export interface MenuItem {
    */
   loading?: boolean;
   /**
-   * Since 3.50: the badge (`metadata.badge`) as an `lc-badge` (`xs`, rounded,
+   * Since 3.50: the badge (`metadata.badge`) as an `lc-badge` (`sm`, rounded,
    * 20 px high) in this tone; `neutral` is a plain number. Unset: a quiet
    * neutral pill.
    */
@@ -326,6 +326,9 @@ const ROOM_KEEP = 240;
 /**
  * Menu Component - Dropdown menu for navigation and actions
  *
+ * Use for a fixed list of actions or toggles from a trigger; free content is
+ * `lc-popover`, a search over many commands is `lc-command-palette`.
+ *
  * Features:
  * - Customizable menu items with icons
  * - Support for links and buttons
@@ -464,7 +467,7 @@ export class MenuComponent implements OnDestroy {
    * Since 3.48: caps the panel's height (any CSS length, e.g. `min(56vh, 420px)`,
    * border-box); the items scroll inside, the header and footer stay, and the item
    * focused by keyboard is scrolled into view. Empty: no cap (with `anchor`: the
-   * viewport height less 16 px). Since 3.49: the keyword `'room'` sizes the panel
+   * viewport height less 32 px at an element, 16 px at a point). Since 3.49: the keyword `'room'` sizes the panel
    * to the room between its origin (the anchor element, the point, or the
    * projected trigger) and the viewport edge on the side it opens to, less the 8
    * px gap and the 8 px viewport margin (16 px at the bottom with `anchor`, where
@@ -1324,7 +1327,8 @@ export class MenuComponent implements OnDestroy {
     const panel = this.panelElement()?.nativeElement;
     const box = panel?.offsetParent;
     if (!panel || !box || !panel.offsetWidth) return;
-    const start = box.getBoundingClientRect().left + box.clientLeft + panel.offsetLeft;
+    const shifted = parseFloat(panel.style.getPropertyValue('--_lc-menu-shift')) || 0;
+    const start = box.getBoundingClientRect().left + box.clientLeft + panel.offsetLeft - shifted;
     const end = panel.ownerDocument.documentElement.clientWidth - ROOM_MARGIN - panel.offsetWidth;
     const shift = Math.round(Math.max(ROOM_MARGIN, Math.min(start, end)) - start);
     if (shift) this.renderer.setStyle(panel, '--_lc-menu-shift', `${shift}px`, RendererStyleFlags2.DashCase);

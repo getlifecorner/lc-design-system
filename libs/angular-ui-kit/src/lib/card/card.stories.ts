@@ -42,7 +42,7 @@ const QUOTAS = [
       <h2 style="margin: 0; font-size: var(--lc-font-size-lg); color: var(--lc-ink);">Kontingente</h2>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 16px;">
         @for (quota of quotas; track quota.name; let i = $index) {
-          <lc-card variant="outlined" [clickable]="true" [ariaLabel]="label(quota) + ', Beleg öffnen'" (cardClick)="open(i)">
+          <lc-card variant="outlined" [clickable]="true" [ariaLabel]="label(quota) + ', Beleg öffnen'" (clicked)="open(i)">
             <div style="display: flex; align-items: center; gap: 12px;">
               <lc-progress-ring [value]="(quota.used / quota.of) * 100" size="sm" [showValue]="false" [ariaLabel]="quota.name" />
               <p style="margin: 0; color: var(--lc-ink);">{{ label(quota) }}</p>
@@ -183,6 +183,8 @@ const meta: Meta<CardComponent> = {
       description: {
         component: `
 The Card component groups related content with visual hierarchy.
+
+Use for a group of content with a header, actions or a link for the whole card; a short example note with a chip is lc-note.
 Use it for content sections, dashboard widgets, and list items.
 
 **Key Features:**
@@ -199,7 +201,7 @@ Use it for content sections, dashboard widgets, and list items.
   "open in new tab", "copy link". The built-in title becomes \`<a>\` inside its
   heading (\`headingLevel\`), so screen readers list the heading and the link.
   Look, hover, press, focus ring and \`selected\` are those of \`clickable\`;
-  \`cardClick\` is not emitted (the link navigates once, by itself). Controls
+  \`clicked\` is not emitted (the link navigates once, by itself). Controls
   projected into a link card stay clickable above the link. \`muted\` never links.
 - Since 3.54: \`focusTitle()\` moves focus to the title's heading (\`tabindex="-1"\`, no Tab stop)
   after an action replaced the card's content (WCAG 2.4.3); see *Focus Title After Action*
@@ -208,7 +210,7 @@ Use it for content sections, dashboard widgets, and list items.
 - \`title\` — Main heading
 - \`badge\` + \`badgeTone\` — Count/label pill next to title  
 - \`[card-header-action]\` — Projected content on the right (buttons, links)
-- \`subtitle\` — Description text below title; its size is the hook \`--lc-card-subtitle-size\`
+- \`subtitle\` — Description text below title; its size is the hook \`--lc-card-subtitle-font-size\`
   (since 3.53, default \`.8125rem\`; \`var(--lc-font-size-xs)\` for the 12 px scale step, see *Subtitle Size Hook*)
         `,
       },
@@ -219,7 +221,7 @@ Use it for content sections, dashboard widgets, and list items.
       control: 'select',
       options: ['outlined', 'flat', 'muted'],
       description:
-        'Visual style of the card: `outlined` has a hairline border, `flat` has no border, `muted` is the "coming soon" tile (`--lc-sunken` ground, no border, secondary ink), never clickable: `clickable` and `selected` are ignored.',
+        'Visual style of the card: `outlined` has a hairline border, `flat` has no border, `muted` is the "coming soon" tile (`--lc-sunken` ground, the same hairline, secondary ink), never clickable: `clickable` and `selected` are ignored.',
       table: { defaultValue: { summary: 'outlined' } },
     },
     padding: {
@@ -245,14 +247,15 @@ Use it for content sections, dashboard widgets, and list items.
       description: 'Adds hover effects and pointer cursor (ignored by `muted`; no effect on a link card, `href`/`route`)',
       table: { defaultValue: { summary: 'false' } },
     },
-    selected: { control: 'boolean', description: 'Highlight as selected (when clickable)' },
-    badge: { description: 'Badge text/count shown next to the title' },
+    selected: { control: 'boolean', description: 'Highlight as selected (when clickable)', table: { defaultValue: { summary: 'false' } } },
+    badge: { description: 'Badge text/count shown next to the title', table: { defaultValue: { summary: 'undefined' } } },
     badgeTone: {
       control: 'select',
-      options: ['neutral', 'primary', 'success', 'warning', 'danger'],
-      description: 'Color variant of the badge',
+      options: ['neutral', 'primary', 'success', 'warning', 'danger', 'info', 'pending'],
+      description: 'Tone of the badge',
+      table: { defaultValue: { summary: 'neutral' } },
     },
-    icon: { description: 'Optional leading icon (Tabler name) shown as a tile before the title' },
+    icon: { description: 'Optional leading icon (Tabler name) shown as a tile before the title', table: { defaultValue: { summary: 'undefined' } } },
     iconVariant: {
       control: 'select',
       options: ['brand', 'subtle'],
@@ -268,7 +271,7 @@ Use it for content sections, dashboard widgets, and list items.
     href: {
       control: 'text',
       description:
-        'Since 3.24: URL the card links to. The card becomes a real link: the built-in `title` is an `<a href>` inside its heading, and the link covers the whole card. No router needed; works in prerendered HTML. Wins over `route`; ignored by `muted`. `clickable` has no effect and `cardClick` is not emitted.',
+        'Since 3.24: URL the card links to. The card becomes a real link: the built-in `title` is an `<a href>` inside its heading, and the link covers the whole card. No router needed; works in prerendered HTML. Wins over `route`; ignored by `muted`. `clickable` has no effect and `clicked` is not emitted.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     route: {
@@ -304,7 +307,7 @@ Use it for content sections, dashboard widgets, and list items.
       control: 'inline-radio',
       options: ['card', 'heading'],
       description:
-        'Since 3.44: where the button role of a `clickable` card with a `title` sits. `heading`: a `<button>` inside the heading, stretched over the card; the heading stays in the page outline, the card is one tab stop, click/Enter/Space emit `cardClick` once. `ariaLabel` then names the button (must contain the title)',
+        'Since 3.44: where the button role of a `clickable` card with a `title` sits. `heading`: a `<button>` inside the heading, stretched over the card; the heading stays in the page outline, the card is one tab stop, click/Enter/Space emit `clicked` once. `ariaLabel` then names the button (must contain the title)',
       table: { defaultValue: { summary: 'card' } },
     },
     truncateTitle: {
@@ -316,13 +319,13 @@ Use it for content sections, dashboard widgets, and list items.
       control: 'inline-radio',
       options: ['md', 'sm'],
       description:
-        'Since 3.44: spacing of the built-in head. `sm`: padding-bottom 8 px, margin-bottom 12 px (md 12 / 16); a collapsible head is at least 32 px high and its toggle\'s hit area stays 44 px',
+        'Since 3.44: spacing of the built-in head. `sm`: 4 px padding and 4 px margin below the head (md 6 / 6); a collapsible head is at least 32 px high and its toggle\'s hit area stays 44 px',
       table: { defaultValue: { summary: 'md' } },
     },
     headerActionWrap: {
       control: 'boolean',
       description:
-        'Since 3.50: the head may wrap: when the title would get less than `--lc-card-header-title-min` (default `12rem`), `[card-header-action]` takes a line of its own under the title at full width (12 px below). Wide cards look as before. CSS only (prerendered HTML holds). From 125 % text size every head wraps like this where its parts don\'t fit (since 3.60.1)',
+        'Since 3.50: the head may wrap: when the title would get less than `--lc-card-header-title-min-width` (default `12rem`), `[card-header-action]` takes a line of its own under the title at full width (12 px below). Wide cards look as before. CSS only (prerendered HTML holds). From 125 % text size every head wraps like this where its parts don\'t fit (since 3.60.1)',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -463,7 +466,7 @@ export const Flat: Story = {
 
 export const Clickable: Story = {
   parameters: {
-    docs: { description: { story: 'Clickable cards show hover effects and emit `cardClick` events. Use for selectable items.' } },
+    docs: { description: { story: 'Clickable cards show hover effects and emit `clicked` events. Use for selectable items.' } },
   },
   render: () => ({
     template: `
@@ -542,7 +545,7 @@ export const FooterSlot: Story = {
           ]" />
         <div card-footer style="width: 100%; display: flex; align-items: center; justify-content: space-between;">
           <lc-button variant="ghost" size="sm">Edit</lc-button>
-          <a lcButton variant="link" size="sm" [flush]="true" href="#" style="--lc-btn-flush-align: end">Details ›</a>
+          <a lcButton variant="link" size="sm" [flush]="true" href="#" style="--lc-button-flush-align: end">Details ›</a>
         </div>
       </lc-card>`,
   }),
@@ -684,17 +687,17 @@ export const MutedComingSoon: Story = {
         <li style="flex: 1; min-width: 0;">
           <lc-card variant="muted" padding="sm" borderRadius="lg">
             <span style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem;">
-              <lc-icon name="building-library" size="sm" [decorative]="true" />
-              <lc-badge size="sm" [rounded]="true">Bald</lc-badge>
+              <lc-icon name="document-text" size="sm" [decorative]="true" />
+              <lc-badge [rounded]="true">Bald</lc-badge>
             </span>
-            <span style="font-size: 0.875rem; font-weight: 600;">Bankkonten</span>
+            <span style="font-size: 0.875rem; font-weight: 600;">Verträge</span>
           </lc-card>
         </li>
         <li style="flex: 1; min-width: 0;">
           <lc-card variant="muted" padding="sm" borderRadius="lg" [clickable]="true">
             <span style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem;">
-              <lc-icon name="document-text" size="sm" [decorative]="true" />
-              <lc-badge size="sm" [rounded]="true">Bald</lc-badge>
+              <lc-icon name="check-circle" size="sm" [decorative]="true" />
+              <lc-badge [rounded]="true">Bald</lc-badge>
             </span>
             <span style="font-size: 0.875rem; font-weight: 600;">Aufgaben</span>
           </lc-card>
@@ -713,7 +716,7 @@ export const LinkCards: Story = {
     docs: {
       description: {
         story:
-          'Since 3.24: `href` makes each card a real link. The title is an `<a>` inside an `h2` (`headingLevel`), so a screen reader lists "Actuals" as a heading and as a link; the link covers the whole card (click, Enter, middle click, "open in new tab", "copy link"). Hover, press and focus ring are those of `clickable`; `cardClick` is not emitted. The grid gives one column on a phone and three from 1024 px; the cards of a row stretch to equal height.',
+          'Since 3.24: `href` makes each card a real link. The title is an `<a>` inside an `h2` (`headingLevel`), so a screen reader lists "Actuals" as a heading and as a link; the link covers the whole card (click, Enter, middle click, "open in new tab", "copy link"). Hover, press and focus ring are those of `clickable`; `clicked` is not emitted. The grid gives one column on a phone and three from 1024 px; the cards of a row stretch to equal height.',
       },
     },
   },
@@ -721,15 +724,15 @@ export const LinkCards: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--lc-space-4);">
         <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="Service management" subtitle="Farnholm service catalogue" href="#/sources/catalogue">
-          <lc-badge tone="success" size="sm" [dot]="true">Loaded</lc-badge>
+          <lc-badge tone="success" [dot]="true">Loaded</lc-badge>
           <lc-description-list [items]="[{ term: 'Last loaded', value: '02/11/2026, 09:14' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
         <lc-card variant="outlined" [headingLevel]="2" icon="banknotes" title="Actuals" subtitle="Actuals from the ledger" href="#/sources/actuals">
-          <lc-badge tone="success" size="sm" [dot]="true">Loaded</lc-badge>
+          <lc-badge tone="success" [dot]="true">Loaded</lc-badge>
           <lc-description-list [items]="[{ term: 'Last loaded', value: '02/11/2026, 08:52' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
         <lc-card variant="outlined" [headingLevel]="2" icon="building-library" title="Cost centres" subtitle="Allocation keys from cost accounting" href="#/sources/allocation-keys">
-          <lc-badge tone="primary" size="sm" [dot]="true">Running</lc-badge>
+          <lc-badge tone="primary" [dot]="true">Running</lc-badge>
           <lc-description-list [items]="[{ term: 'Last loaded', value: '01/11/2026, 18:30' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
       </div>`,
@@ -752,12 +755,12 @@ export const LinkCardsGerman: Story = {
     template: `
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--lc-space-4);">
         <lc-card variant="outlined" [headingLevel]="2" icon="chart-bar" title="Services" subtitle="Farnholm Servicekatalog" route="/daten/quellen/servicekatalog">
-          <lc-badge tone="success" size="sm" [dot]="true">Geladen</lc-badge>
+          <lc-badge tone="success" [dot]="true">Geladen</lc-badge>
           <lc-description-list [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
         <lc-card variant="outlined" [headingLevel]="2" icon="banknotes" title="Ist-Werte" subtitle="Ist aus dem Hauptbuch"
                  [route]="['/daten/quellen', 'ist-werte']" [queryParams]="{ ansicht: 'laeufe' }">
-          <lc-badge tone="success" size="sm" [dot]="true">Geladen</lc-badge>
+          <lc-badge tone="success" [dot]="true">Geladen</lc-badge>
           <lc-description-list
             [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }, { term: 'Abdeckung bis Oktober 2026', value: '99,4 %' }]"
             style="margin-top: var(--lc-space-3);"
@@ -765,7 +768,7 @@ export const LinkCardsGerman: Story = {
         </lc-card>
         <lc-card variant="outlined" [headingLevel]="2" icon="building-library" title="Leistungsverrechnungsschlüssel" subtitle="Schlüssel aus der Kostenrechnung"
                  route="/daten/quellen/leistungsverrechnung">
-          <lc-badge tone="primary" size="sm" [dot]="true">Läuft</lc-badge>
+          <lc-badge tone="primary" [dot]="true">Läuft</lc-badge>
           <lc-description-list [items]="[{ term: 'Zuletzt geladen', value: '31.10.2026, 14:35' }]" style="margin-top: var(--lc-space-3);" />
         </lc-card>
       </div>`,
@@ -811,7 +814,7 @@ export const EqualFooter: Story = {
     docs: {
       description: {
         story:
-          'Since 3.29: `footerLayout="equal"` gives the two answers in the `[card-footer]` slot the same width: stacked full width, 8 px apart, while the card is narrower than 480 px (30rem; a phone), side by side from 480 px. The card measures its own width (a size container), not the viewport, so it works in a page column, a dialog or a grid. The buttons are the app\'s: `lc-button variant="outline" size="lg" [fullWidth]="true"`, primary answer first, 48 px high; the card adds layout only, with the divider and spacing of the default footer.',
+          'Since 3.29: `footerLayout="equal"` gives the two answers in the `[card-footer]` slot the same width: stacked full width, 8 px apart, while the card is narrower than 480 px (30rem; a phone), side by side from 480 px. The card measures its own width (a size container), not the viewport, so it works in a page column, a dialog or a grid. The buttons are the app\'s: `lc-button variant="outline" size="lg" [fullWidth]="true"`, primary answer first, 44 px high (48 px on a touch device); the card adds layout only, with the divider and spacing of the default footer.',
       },
     },
   },
@@ -1118,7 +1121,7 @@ export const DenseCollapsibleHead: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: `headerSize="sm"` on collapsible cards, one open and one closed. The head is at least 32 px high (md: 44 px) with 8 px padding and 12 px margin below it; the toggle’s hit area reaches 6 px above and below the head, so it stays 44 px. Right: the same cards with the default `md` head for comparison.',
+          'Since 3.44: `headerSize="sm"` on collapsible cards, one open and one closed. The head is at least 32 px high (md: 44 px) with 4 px padding and 4 px margin below it; the toggle’s hit area reaches 6 px above and 7 px below the head, so it stays 44 px. Right: the same cards with the default `md` head for comparison.',
       },
     },
   },
@@ -1154,7 +1157,7 @@ export const ClickableHeading: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: `clickable` with `clickTarget="heading"` and `truncateTitle`. The button role sits on a `<button>` inside the `h3`, stretched over the card: the page’s heading outline lists „Rechnungsübersicht Januar bis Dezember“, the card is one tab stop, a click anywhere, Enter or Space emit `cardClick` once, and the ring is drawn on the card. The title stays on one line with „…“ and the full title in the heading’s `title`; the badge „Neu“ never shrinks. The second card keeps the default `clickTarget="card"` for comparison.',
+          'Since 3.44: `clickable` with `clickTarget="heading"` and `truncateTitle`. The button role sits on a `<button>` inside the `h3`, stretched over the card: the page’s heading outline lists „Rechnungsübersicht Januar bis Dezember“, the card is one tab stop, a click anywhere, Enter or Space emit `clicked` once, and the ring is drawn on the card. The title stays on one line with „…“ and the full title in the heading’s `title`; the badge „Neu“ never shrinks. The second card keeps the default `clickTarget="card"` for comparison.',
       },
     },
   },
@@ -1164,12 +1167,12 @@ export const ClickableHeading: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px; max-width: 480px;">
         <lc-card variant="outlined" [clickable]="true" clickTarget="heading" [truncateTitle]="true"
                  title="Rechnungsübersicht Januar bis Dezember" subtitle="Stand 17. November" icon="file-text" iconSize="sm"
-                 badge="Neu" badgeTone="primary" (cardClick)="clicks = clicks + 1">
+                 badge="Neu" badgeTone="primary" (clicked)="clicks = clicks + 1">
           <p style="margin: 0;">48 Rechnungen, 3 offen</p>
         </lc-card>
         <lc-card variant="outlined" [clickable]="true" [truncateTitle]="true"
                  title="Rechnungsübersicht Januar bis Dezember" subtitle="Stand 17. November" icon="file-text" iconSize="sm"
-                 badge="Neu" badgeTone="primary" (cardClick)="clicks = clicks + 1">
+                 badge="Neu" badgeTone="primary" (clicked)="clicks = clicks + 1">
           <p style="margin: 0;">48 Rechnungen, 3 offen</p>
         </lc-card>
         <p role="status" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Aktiviert: {{ clicks }}</p>
@@ -1186,7 +1189,7 @@ export const HeaderActionWrap: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: `headerActionWrap` lets the head wrap. The title column asks for `--lc-card-header-title-min` (12rem); when the 220 px search doesn\'t fit beside that, it takes a line of its own under the title (12 px below, the head\'s full width) instead of pushing the title to about 40 px; on a wide card it stays on the title\'s line. CSS only, so it holds before JavaScript. The collapsible card\'s chevron follows the action onto its line. Without it the action keeps its width beside the title, which is right for a button. German titles with a count badge.',
+          'Since 3.50: `headerActionWrap` lets the head wrap. The title column asks for `--lc-card-header-title-min-width` (12rem); when the 220 px search doesn\'t fit beside that, it takes a line of its own under the title (12 px below, the head\'s full width) instead of pushing the title to about 40 px; on a wide card it stays on the title\'s line. CSS only, so it holds before JavaScript. The collapsible card\'s chevron follows the action onto its line. Without it the action keeps its width beside the title, which is right for a button. German titles with a count badge.',
       },
     },
   },
@@ -1213,7 +1216,7 @@ export const SubtitleSizeHook: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53: `--lc-card-subtitle-size` sets the subtitle size. Left: the default, 13 px (`.8125rem`) as before. Right: `--lc-card-subtitle-size: var(--lc-font-size-xs)`, the 12 px step of the type scale (12/14/16/18), set on a wrapper. Line height (1.4), colour and spacing stay; the default is not changed here.',
+          'Since 3.53: `--lc-card-subtitle-font-size` sets the subtitle size. Left: the default, 13 px (`.8125rem`) as before. Right: `--lc-card-subtitle-font-size: var(--lc-font-size-xs)`, the 12 px step of the type scale (12/14/16/18), set on a wrapper. Line height (1.4), colour and spacing stay; the default is not changed here.',
       },
     },
   },
@@ -1223,7 +1226,7 @@ export const SubtitleSizeHook: Story = {
         <lc-card variant="outlined" title="Investitionen" subtitle="Stand 5. Dezember 2026 · 13 px">
           <p style="margin: 0;">12 Vorhaben</p>
         </lc-card>
-        <div style="--lc-card-subtitle-size: var(--lc-font-size-xs);">
+        <div style="--lc-card-subtitle-font-size: var(--lc-font-size-xs);">
           <lc-card variant="outlined" title="Investitionen" subtitle="Stand 5. Dezember 2026 · 12 px">
             <p style="margin: 0;">12 Vorhaben</p>
           </lc-card>
@@ -1245,7 +1248,7 @@ export const FocusTitleAfterAction: Story = {
     docs: {
       description: {
         story:
-          'Since 3.54: „Freigeben“ replaces the card\'s content („Projektstand Oktober 2026 freigegeben“, „Neue Fassung anlegen“), so the button that had focus disappears. The page then calls `focusTitle()` after the new content has rendered: the title\'s heading (`h2` here) gets `tabindex="-1"` and focus, so focus doesn\'t fall back to the page (WCAG 2.4.3) and a screen reader reads the new title with its level. The heading stays out of the Tab order. After a keyboard action it shows the 2 px `--lc-mark` ring (offset 2 px, radius `--lc-radius-badge`; 6.30:1 light, 6.87:1 dark on the card), after a click it takes focus without a ring; nothing moves. A link, heading-button or toggle title keeps its control (the heading is focused, Tab reaches the control next); a `clickable` card that is itself the button is focused itself. Without the call the card behaves as before. The story presses „Freigeben“ with the keyboard on load.',
+          'Since 3.54: „Freigeben“ replaces the card\'s content („Projektstand Oktober 2026 freigegeben“, „Neue Fassung anlegen“), so the button that had focus disappears. The page then calls `focusTitle()` after the new content has rendered: the title\'s heading (`h2` here) gets `tabindex="-1"` and focus, so focus doesn\'t fall back to the page (WCAG 2.4.3) and a screen reader reads the new title with its level. The heading stays out of the Tab order. After a keyboard action it shows the 2 px `--lc-mark` ring (offset 2 px, radius `--lc-radius-badge`; at least 3:1 in both themes on the card), after a click it takes focus without a ring; nothing moves. A link, heading-button or toggle title keeps its control (the heading is focused, Tab reaches the control next); a `clickable` card that is itself the button is focused itself. Without the call the card behaves as before. The story presses „Freigeben“ with the keyboard on load.',
       },
       source: { code: FOCUS_TITLE_SNIPPET, language: 'typescript' },
     },
@@ -1317,7 +1320,7 @@ export const FocusClickableCardAfterClose: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: three untitled `clickable` quota cards around an `lc-progress-ring`, each named by `ariaLabel`. A card opens its receipt; „Beleg schließen“ closes it, and the page calls `focusTitle()` on that card after the render: a card that is itself the button is focused itself, also without a `title` (before 3.60 the call did nothing), with its focus ring, and a screen reader reads its `ariaLabel` (WCAG 2.4.3). Nothing is activated (no `cardClick`). An untitled card that is not clickable still does nothing. The story opens the second card's receipt and closes it with the keyboard on load.",
+          "Since 3.60: three untitled `clickable` quota cards around an `lc-progress-ring`, each named by `ariaLabel`. A card opens its receipt; „Beleg schließen“ closes it, and the page calls `focusTitle()` on that card after the render: a card that is itself the button is focused itself, also without a `title` (before 3.60 the call did nothing), with its focus ring, and a screen reader reads its `ariaLabel` (WCAG 2.4.3). Nothing is activated (no `clicked`). An untitled card that is not clickable still does nothing. The story opens the second card's receipt and closes it with the keyboard on load.",
       },
     },
   },
@@ -1378,7 +1381,7 @@ const pageCards = (lang: 'de' | 'en', level: 1 | 2, sent: string, sentText: stri
       <lc-card variant="outlined" borderRadius="lg" padding="lg">
         <lc-page-header size="default" [headingLevel]="${level}" [noPaddingX]="true" paddingTop="none" title="${sent}" />
         <lc-typography variant="body1">${sentText}</lc-typography>
-        <div style="margin-top: 24px; --lc-btn-overflow-wrap: anywhere; hyphens: auto;">
+        <div style="margin-top: 24px; --lc-button-overflow-wrap: anywhere; hyphens: auto;">
           <lc-button variant="primary" size="lg" fullWidth="mobile">${action}</lc-button>
         </div>
       </lc-card>
@@ -1407,7 +1410,7 @@ export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSi
     docs: {
       description: {
         story:
-          "Since 3.60.1: two page cards after a form, `lc-container size=\"sm\"` around `lc-card padding=\"lg\"` with an `lc-page-header size=\"title\"`, at 200 % root text in the `roomy` density. The gutter and the card padding keep their size, so the text column keeps its width, and „Nachricht gesendet“ stays inside the card in WebKit too. The button's side padding stops at 24 px too, so „Zur Startseite“ takes two lines at 360 px instead of three. The action block sets `--lc-btn-overflow-wrap: anywhere` and `hyphens: auto`, so a word wider than the label room breaks with a hyphen (320 px). German, then English. Open it in the canvas at 360 or 320 px.",
+          "Since 3.60.1: two page cards after a form, `lc-container size=\"sm\"` around `lc-card padding=\"lg\"` with an `lc-page-header size=\"title\"`, at 200 % root text in the `roomy` density. The gutter and the card padding keep their size, so the text column keeps its width, and „Nachricht gesendet“ stays inside the card in WebKit too. The button's side padding stops at 24 px too, so „Zur Startseite“ takes two lines at 360 px instead of three. The action block sets `--lc-button-overflow-wrap: anywhere` and `hyphens: auto`, so a word wider than the label room breaks with a hyphen (320 px). German, then English. Open it in the canvas at 360 or 320 px.",
       },
     },
   },

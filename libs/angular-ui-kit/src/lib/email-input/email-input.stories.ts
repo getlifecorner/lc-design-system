@@ -11,33 +11,34 @@ const meta: Meta<EmailInputComponent> = {
   title: 'Form/Email Input',
   component: EmailInputComponent,
   argTypes: {
-    label: { description: 'Label text above the input' },
-    placeholder: { description: 'Placeholder text (default: "you@example.com")' },
+    label: { description: 'Label text above the input', table: { defaultValue: { summary: 'Email' } } },
+    placeholder: { description: 'Placeholder text (default: "you@example.com")', table: { defaultValue: { summary: 'you@example.com' } } },
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
       description: 'Controls input height and font size',
+      table: { defaultValue: { summary: 'md' } },
     },
-    validateOnInput: { description: 'Validates as the user types (vs on blur)' },
-    error: { description: 'Custom error message to display' },
+    validateOnInput: { description: 'Validates as the user types (vs on blur)', table: { defaultValue: { summary: 'false' } } },
+    error: { description: 'Custom error message to display', table: { defaultValue: { summary: 'undefined' } } },
     invalid: {
       control: 'boolean',
       description:
         'Since 3.42: marks the field invalid without a message (error border, `aria-invalid="true"`, `aria-describedby` unchanged), for a form that lists its errors once in a summary that names the field. A set `error` implies it',
       table: { defaultValue: { summary: 'false' } },
     },
-    helperText: { description: 'Help text shown below the input' },
-    disabled: { description: 'Prevents interaction' },
-    readonly: { description: 'Allows copying but not editing' },
-    required: { description: 'Marks the field as required' },
-    requiredIndicator: {
+    helperText: { description: 'Help text shown below the input', table: { defaultValue: { summary: 'undefined' } } },
+    disabled: { description: 'Prevents interaction', table: { defaultValue: { summary: 'false' } } },
+    readonly: { description: 'Allows copying but not editing', table: { defaultValue: { summary: 'false' } } },
+    required: { description: 'Marks the field as required', table: { defaultValue: { summary: 'false' } } },
+    showRequiredIndicator: {
       control: 'boolean',
       description: 'Shows the `*` of a required field; `false` keeps the required semantics without it',
       table: { defaultValue: { summary: 'true' } },
     },
     showIcon: {
       control: 'boolean',
-      description: 'Shows the leading mail icon; `false` gives long addresses about 36 px more room',
+      description: 'Shows the leading mail icon; `false` gives long addresses about 40 px more room',
       table: { defaultValue: { summary: 'true' } },
     },
     readonlyWrap: {
@@ -49,20 +50,23 @@ const meta: Meta<EmailInputComponent> = {
       control: 'text',
       description:
         'Native `autocomplete`: `email` (registration), `username` (sign-in name), `username webauthn` (sign-in, passkeys offered in the field). Unset = no attribute',
+      table: { defaultValue: { summary: 'undefined' } },
     },
-    name: { control: 'text', description: 'Native `name` of the inner input. Unset = no attribute' },
+    name: { control: 'text', description: 'Native `name` of the inner input. Unset = no attribute', table: { defaultValue: { summary: 'undefined' } } },
     autocapitalize: {
       control: 'select',
       options: [undefined, 'off', 'none', 'on', 'sentences', 'words', 'characters'],
       description: 'Native `autocapitalize`. Unset = no attribute',
+      table: { defaultValue: { summary: 'undefined' } },
     },
-    spellcheck: { control: 'select', options: [undefined, true, false], description: 'Native `spellcheck`. Unset = no attribute' },
+    spellcheck: { control: 'select', options: [undefined, true, false], description: 'Native `spellcheck`. Unset = no attribute', table: { defaultValue: { summary: 'undefined' } } },
     enterkeyhint: {
       control: 'select',
       options: [undefined, 'enter', 'done', 'go', 'next', 'previous', 'search', 'send'],
       description: 'Native `enterkeyhint` (label of the on-screen Enter key). Unset = no attribute',
+      table: { defaultValue: { summary: 'undefined' } },
     },
-    ariaLabel: { control: 'text', description: 'Accessible name if different from the label' },
+    ariaLabel: { control: 'text', description: 'Accessible name if different from the label', table: { defaultValue: { summary: 'undefined' } } },
     requiredMessage: {
       control: 'text',
       description: 'Error for an empty required field',
@@ -83,7 +87,7 @@ An address field that checks itself and brings its messages. Use \`lc-input type
 
 **Key Features:**
 - The address rules of Angular's \`Validators.email\` (since 4.0): length limits and dot rules, so \`a..b@example.com\` is refused
-- Real-time validation feedback on input
+- Validation on blur, or as the user types with \`validateOnInput\`
 - Valid/invalid visual indicators
 - Size presets (xs, sm, md, lg)
 - Helper text and error message display

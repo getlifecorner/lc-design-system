@@ -30,7 +30,7 @@ const classes = (el: Element) => [...el.classList].sort().join(' ');
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <lc-hero title="Willkommen" color="primary"><p>Body</p></lc-hero>
-    <lc-hero [title]="title()" [color]="'aurora'" [grid]="grid()" [edge]="edge()" />
+    <lc-hero [title]="title()" [color]="'aurora'" [showGrid]="grid()" [edge]="edge()" />
   `,
 })
 class HostComponent {

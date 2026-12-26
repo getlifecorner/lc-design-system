@@ -137,7 +137,7 @@ describe('AlertComponent 3.13.1: narrow container (G-WL4)', () => {
       expect(rule).toMatch(/max-width:\s*none;/);
       expect(rule).toMatch(/margin-top:\s*var\(--lc-space-3\);/);
       expect(rule).toMatch(/padding-inline-start:\s*0;/);
-      expect(rule).toMatch(/--lc-btn-overflow-wrap:\s*anywhere;/);
+      expect(rule).toMatch(/--lc-button-overflow-wrap:\s*anywhere;/);
     });
 
     it('caps the link min-width at the line and pushes the × to the row end, after the base rules (R2)', () => {

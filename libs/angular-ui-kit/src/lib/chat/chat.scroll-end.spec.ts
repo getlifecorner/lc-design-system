@@ -3,7 +3,7 @@ import { resolve } from 'path';
 
 /**
  * 3.64 (request 089, AC-3 to AC-5): an overflowing history ends with its
- * `--lc-chat-messages-pad-block` (16 px) below the last turn. The thread was
+ * `--lc-chat-messages-padding-block` (16 px) below the last turn. The thread was
  * clamped (`min-height: 0`), so it stopped at the history's height and the end
  * padding lay outside the scroll range (*Default* at 360 px: scroll height 581,
  * now 597 = 16 + 565 + 16). jsdom lays nothing out, so the rules are read from
@@ -27,7 +27,7 @@ describe('chat: the history scrolls to its end padding (3.64, request 089)', () 
   it('the history keeps its scroll container, the hooked block padding and its stacking context', () => {
     const messages = rule('.lc-chat__messages');
     expect(messages).toMatch(/\boverflow-y: auto;/);
-    expect(messages).toMatch(/\bpadding-block: var\(--lc-chat-messages-pad-block, var\(--lc-space-4\)\);/);
+    expect(messages).toMatch(/\bpadding-block: var\(--lc-chat-messages-padding-block, var\(--lc-space-4\)\);/);
     expect(messages).toMatch(/\bisolation: isolate;/);
   });
 

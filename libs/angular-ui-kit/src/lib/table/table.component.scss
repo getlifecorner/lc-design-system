@@ -117,10 +117,10 @@
     
     thead tr th,
     tbody tr td {
-      border-right: 1px solid var(--lc-divider);
+      border-inline-end: 1px solid var(--lc-divider);
       
       &:last-child {
-        border-right: none;
+        border-inline-end: none;
       }
     }
     
@@ -310,46 +310,6 @@
   width: 16px;
   height: 16px;
   cursor: pointer;
-  accent-color: var(--lc-mark);
-  // Since 4.0 the box is drawn like lc-checkbox's: the browser's own box is a
-  // grey that belongs to neither theme.
-  appearance: none;
-  box-sizing: border-box;
-  border: 1.5px solid var(--lc-field-line);
-  border-radius: var(--lc-radius-mark);
-  background: var(--lc-surface) center / 12px 12px no-repeat;
-
-  &:checked,
-  &:indeterminate {
-    border-color: var(--lc-fill);
-    background-color: var(--lc-fill);
-  }
-
-  &:checked::before,
-  &:indeterminate::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--lc-on-fill);
-    clip-path: polygon(14% 50%, 26% 38%, 42% 54%, 74% 20%, 86% 32%, 42% 78%);
-  }
-
-  &:indeterminate::before {
-    clip-path: inset(43% 18%);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--lc-focus);
-    outline-offset: 2px;
-  }
-
-  @media (forced-colors: active) {
-    appearance: auto;
-
-    &::before {
-      display: none;
-    }
-  }
   // Centred in a content box as tall as the line
   // box it sat in (21 px at 100 %, 1lh at 200 %), so it sits on the row's
   // middle (it was 2.25–3 px above) and no row height changes. Browsers
@@ -357,6 +317,7 @@
   display: block;
   margin: 2.5px auto;
   margin: max(2.5px, calc((1lh - 16px) / 2)) auto;
+  @include parts.native-tick-box;
 
   // Only the browser ring showed (2.29:1 in dark).
   &:focus-visible {
@@ -468,8 +429,13 @@
     outline-offset: 1px;
   }
 
+  &:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
   // chevron-right → points down when expanded
-  &--expanded {
+  &--expanded,
+  &--expanded:dir(rtl) {
     transform: rotate(90deg);
   }
 
@@ -487,6 +453,10 @@
   &--expanded::before {
     inset: 0 -12px -12px -12px;
   }
+
+  &--expanded:dir(rtl)::before {
+    inset: -12px -12px 0;
+  }
 }
 
 .lc-table--sm .lc-table__chevron-btn::before {
@@ -495,6 +465,10 @@
 
 .lc-table--sm .lc-table__chevron-btn--expanded::before {
   inset: 0 -8px -12px -8px;
+}
+
+.lc-table--sm .lc-table__chevron-btn--expanded:dir(rtl)::before {
+  inset: -12px -8px 0;
 }
 
 .lc-table__tree-content {
@@ -591,7 +565,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
-    // A 44 px square hit area around the 32 / 40 px button (none needed at 44).
+    // A 44 px square hit area around the 32 / 36 px button (none needed at 44).
     &::before {
       content: '';
       position: absolute;
@@ -609,7 +583,7 @@
     }
 
     &:disabled {
-      opacity: 0.4;
+      opacity: var(--lc-disabled-opacity);
       cursor: not-allowed;
     }
   }
@@ -668,12 +642,10 @@
 }
 
 // Footer row (3.36, `footerRow`): a ledger sum
-// below the data. A 1 px rule above and a 3 px double rule below in
-// --lc-field-line, the only border token with 3:1 on every surface
-// (4.39 light, 5.56 dark); borders stay in forced colours. Its cells pad as
-// the body cells of each size, start-aligned (end with `align: 'end'`),
-// semibold with tabular figures. No hover, no ring: it is not a data row.
-// 4.0: the total row sits on the sunken ground under one stronger line.
+// below the data. Its cells pad as the body cells of each size, start-aligned
+// (end with `align: 'end'`), semibold with tabular figures. No hover, no ring:
+// it is not a data row. 4.0: a 2 px rule above in `--lc-mark` on the selected
+// ground; borders stay in forced colours.
 .lc-table tfoot tr {
   border-top: 1px solid var(--lc-field-line);
   background-color: var(--lc-sunken);
@@ -709,10 +681,10 @@
 .lc-table--bordered tfoot tr {
   th,
   td {
-    border-right: 1px solid var(--lc-divider);
+    border-inline-end: 1px solid var(--lc-divider);
 
     &:last-child {
-      border-right: none;
+      border-inline-end: none;
     }
   }
 }
@@ -796,7 +768,7 @@
 }
 
 // Loading row action (3.58): lc-button puts its spinner before the
-// content, which would widen the button by spinner + gap (xs 109.31 → 129.31 px
+// content, which would widen the button by spinner + gap (xs 109 → 129 px
 // for icon + „Hochladen“) and squeeze an icon-only box. Here the spinner sits
 // centred over the content, which keeps its box hidden: the width stays.
 // Colours, opacity, ring and forced colours stay lc-button's. Appended after
@@ -1058,7 +1030,7 @@
     height: var(--lc-row-height);
     padding: 0.25rem var(--lc-cell-padding);
     font-size: var(--lc-text-sm);
-    font-weight: 600;
+    font-weight: var(--lc-font-weight-semibold);
   }
 
   > tbody > tr {
@@ -1318,7 +1290,7 @@
   color: var(--lc-mark);
   font: inherit;
   font-size: var(--lc-text-sm);
-  font-weight: 640;
+  font-weight: var(--lc-font-weight-semibold);
   white-space: nowrap;
   cursor: pointer;
 
@@ -1340,7 +1312,7 @@
 .lc-table__selection-count {
   margin-inline-end: 0.25rem;
   font-size: var(--lc-text);
-  font-weight: 640;
+  font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink);
 }
 
@@ -1460,7 +1432,7 @@
       line-clamp: 2;
       overflow: hidden;
       margin-block-end: 0.1875rem;
-      font-weight: 600;
+      font-weight: var(--lc-font-weight-semibold);
       line-height: 1.35;
       white-space: normal;
     }
@@ -1474,7 +1446,7 @@
       display: flex;
       align-items: center;
       order: 4;
-      font-weight: 400;
+      font-weight: var(--lc-font-weight-normal);
     }
 
     // Size and colour without specificity, so a cell's own class wins (3.19).

@@ -68,9 +68,10 @@ export type SidenavMode = 'drawer' | 'docked';
 export type SidenavVariant = 'default' | 'transparent';
 
 /**
- * Height of the rows (since 3.65): `md` (44 px) or `sm` (36 px with closer
- * headings, on the docked rail from 1024 px window width with a mouse or
- * trackpad).
+ * Height of the rows (since 3.65): `md` is the density's (42 px, 46 px roomy;
+ * 44 px on a touch screen and below 1024 px window width), `sm` 36 px with
+ * closer headings (on the docked rail from 1024 px window width with a mouse
+ * or trackpad).
  */
 export type SidenavItemSize = 'md' | 'sm';
 
@@ -139,6 +140,8 @@ interface LabelPart {
 /**
  * Sidenav component for application navigation sidebar.
  *
+ * Use for the sidebar navigation of an app from 1024 px; the destinations on a phone are `lc-bottom-nav`.
+ *
  * Features:
  * - Drawer (overlay) and docked (persistent) modes
  * - Responsive mobile mode — docked automatically switches to drawer below a configurable breakpoint
@@ -199,7 +202,7 @@ interface LabelPart {
  *   Escape only when the drawer is the top-most layer, and the CSS hooks
  *   `--lc-sidenav-focus-ring`, `--lc-sidenav-muted-fg`,
  *   `--lc-sidenav-icon-size` (default 20px), `--lc-sidenav-backdrop` (default
- *   `rgba(0, 0, 0, 0.5)`), `--lc-sidenav-brand-height` (default by `logoSize`:
+ *   `--lc-scrim`), `--lc-sidenav-brand-height` (default by `logoSize`:
  *   56, 56, 64, 80, 112 px) and `--lc-sidenav-brand-logo-filter` (default
  *   `none`), read where used (set them on any ancestor)
  * - Since 3.50: a `[sidenav-rail-top]` slot on the collapsed rail only (between
@@ -511,7 +514,7 @@ export class SidenavComponent implements OnDestroy {
   /**
    * Docked mode (since 3.50): the brand is a `<button>` that collapses and
    * expands the rail, whatever it shows (letter, `brandIcon`, `brandLogoSrc`);
-   * 44 px target, the brand's focus ring, the name as a tooltip on the rail,
+   * a target of at least 44 px, the brand's focus ring, the name as a tooltip on the rail,
    * and the focus stays on it across both states. Its name: „{brandAriaLabel or
    * brandName [brandSubtitle]}, {what a press does}“ (`expandAriaLabel` /
    * `collapseAriaLabel`). In drawer mode the brand stays as `brandLink` says.
@@ -591,7 +594,7 @@ export class SidenavComponent implements OnDestroy {
    * Whether to show the overlay backdrop
    * @default true
    */
-  readonly hasBackdrop = input(true);
+  readonly showBackdrop = input(true);
 
   /**
    * Drawer mode only (`mode="drawer"`, or `docked` below `mobileBreakpoint`):

@@ -206,7 +206,8 @@ describe('lc-list — clickable row with an action (3.37)', () => {
       expect(rule('.lc-list__item:has(> .lc-list__item-button:focus-visible)')).toMatch(
         /^\s*outline: 2px solid var\(--lc-focus\);\s*outline-offset: -2px;\s*$/,
       );
-      const forced = css.lastIndexOf('@media (forced-colors: active)');
+      const ring = css.lastIndexOf('.lc-list__item:has(> .lc-list__item-button:focus-visible)');
+      const forced = css.lastIndexOf('@media (forced-colors: active)', ring);
       expect(rule('  .lc-list__item:has(> .lc-list__item-button:focus-visible)', forced)).toMatch(
         /outline: 2px solid Highlight;\s*outline-offset: -2px;/,
       );

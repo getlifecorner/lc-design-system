@@ -24,6 +24,8 @@ const meta: Meta<TimelineComponent> = {
         component: `
 Chronological event display for activity feeds, changelogs, and process tracking.
 
+Use for dated entries of a history; the stages of one flow, each with a status, are \`lc-pipeline\`.
+
 **Key Features:**
 - Vertical and horizontal orientations
 - Color-coded dots or icons per event
@@ -47,13 +49,14 @@ Chronological event display for activity feeds, changelogs, and process tracking
     },
   },
   argTypes: {
-    orientation: { control: 'select', options: ['vertical', 'horizontal'] },
-    compact: { control: 'boolean' },
+    orientation: { control: 'select', options: ['vertical', 'horizontal'], description: 'Layout orientation.', table: { defaultValue: { summary: 'vertical' } } },
+    compact: { control: 'boolean', description: 'Compact mode reduces spacing.', table: { defaultValue: { summary: 'false' } } },
     headingLevel: {
       control: 'select',
       options: [undefined, 2, 3, 4, 5, 6],
       description:
         'Since 3.3: heading level of the item titles (`h2`–`h6`) for heading navigation; unset = paragraph (since 3.2). The timeline is an `<ol>`; an item’s `datetime` (ISO 8601) goes on its `<time datetime>`.',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     selectable: {
       control: 'boolean',

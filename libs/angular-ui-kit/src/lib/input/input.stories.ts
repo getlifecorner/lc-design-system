@@ -57,6 +57,8 @@ const meta: Meta<InputComponent> = {
 The Input component handles text-based form data entry with comprehensive
 validation, accessibility, and customization features.
 
+Use for a value stored in a form; a search that filters while typing is \`lc-search-input\`, a password \`lc-password-input\`, a number \`lc-number-input\`.
+
 **Key Features:**
 - Input types (text, email, tel, url); passwords and numbers: \`lc-password-input\` and \`lc-number-input\`
 - 4 sizes (xs, sm, md, lg)
@@ -67,7 +69,7 @@ validation, accessibility, and customization features.
 - Input purpose and keyboard hints for autofill and on-screen keyboards:
   \`autocomplete\`, \`name\`, \`autocapitalize\`, \`spellcheck\`, \`enterkeyhint\`
 - Read-only values that wrap instead of being clipped (\`readonlyWrap\`)
-- \`required\` without the asterisk (\`requiredIndicator\`); the \`*\` is decorative, the native required state is announced
+- \`required\` without the asterisk (\`showRequiredIndicator\`); the \`*\` is decorative, the native required state is announced
 - Since 3.12: a stable id (\`controlId\`) for error-summary links and identical prerendered builds, and errors without
   \`role="alert"\` under an \`lc-alert\` summary (\`announceError\`)
 - Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
@@ -99,24 +101,24 @@ form \`username webauthn\` lets the browser offer passkeys in the email field.
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Input field size',
+      description: 'Height of the field: `xs` 24, `sm` 32, `md` 36 or `lg` 44 px; on a phone or a touch screen at least 44 px',
       table: { defaultValue: { summary: 'md' } },
     },
-    label: { control: 'text', description: 'Label displayed above the input' },
-    value: { control: 'text', description: 'Current value (two-way bindable via [(value)])' },
-    placeholder: { control: 'text', description: 'Placeholder text' },
-    helperText: { control: 'text', description: 'Helper text below the input' },
-    error: { control: 'text', description: 'Error message (activates error state)' },
+    label: { control: 'text', description: 'Label displayed above the input', table: { defaultValue: { summary: 'undefined' } } },
+    value: { control: 'text', description: 'Current value (two-way bindable via [(value)])', table: { defaultValue: { summary: "''" } } },
+    placeholder: { control: 'text', description: 'Placeholder text', table: { defaultValue: { summary: "''" } } },
+    helperText: { control: 'text', description: 'Helper text below the input', table: { defaultValue: { summary: 'undefined' } } },
+    error: { control: 'text', description: 'Error message (activates error state)', table: { defaultValue: { summary: 'undefined' } } },
     invalid: {
       control: 'boolean',
       description:
         'Since 3.42: marks the field invalid without a message: error border and `aria-invalid="true"`, `aria-describedby` unchanged. For a form that lists its errors once (a summary that names and links the field). A set `error` implies it; with both, the message shows once',
       table: { defaultValue: { summary: 'false' } },
     },
-    disabled: { control: 'boolean', description: 'Disables the input' },
-    readonly: { control: 'boolean', description: 'Makes the input read-only' },
-    required: { control: 'boolean', description: 'Marks as required' },
-    requiredIndicator: {
+    disabled: { control: 'boolean', description: 'Disables the input', table: { defaultValue: { summary: 'false' } } },
+    readonly: { control: 'boolean', description: 'Makes the input read-only', table: { defaultValue: { summary: 'false' } } },
+    required: { control: 'boolean', description: 'Marks as required', table: { defaultValue: { summary: 'false' } } },
+    showRequiredIndicator: {
       control: 'boolean',
       description: 'Shows the `*` after the label of a required field; `false` keeps `required` / `aria-required` without it',
       table: { defaultValue: { summary: 'true' } },
@@ -131,25 +133,29 @@ form \`username webauthn\` lets the browser offer passkeys in the email field.
       control: 'text',
       description:
         'Native `autocomplete` (input purpose, WCAG 1.3.5): `name`, `email`, `username`, `username webauthn`, `current-password`, `new-password`, `one-time-code`, `tel`, `off` … Unset = no attribute',
+      table: { defaultValue: { summary: 'undefined' } },
     },
-    name: { control: 'text', description: 'Native `name` of the inner input. Unset = no attribute' },
+    name: { control: 'text', description: 'Native `name` of the inner input. Unset = no attribute', table: { defaultValue: { summary: 'undefined' } } },
     autocapitalize: {
       control: 'select',
       options: [undefined, 'off', 'none', 'on', 'sentences', 'words', 'characters'],
       description: 'Native `autocapitalize` for on-screen keyboards (`off` for addresses and codes, `words` for names). Unset = no attribute',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     spellcheck: {
       control: 'select',
       options: [undefined, true, false],
       description: 'Native `spellcheck` (`false` for names, addresses and codes). Unset = no attribute',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     enterkeyhint: {
       control: 'select',
       options: [undefined, 'enter', 'done', 'go', 'next', 'previous', 'search', 'send'],
       description: 'Native `enterkeyhint`: the label of the on-screen keyboard’s Enter key. Unset = no attribute',
+      table: { defaultValue: { summary: 'undefined' } },
     },
-    maxLength: { control: 'number', description: 'Maximum number of characters (native `maxlength`)' },
-    showCharacterCount: { control: 'boolean', description: 'Shows the visible count `n / max` (needs `maxLength`)' },
+    maxLength: { control: 'number', description: 'Maximum number of characters (native `maxlength`)', table: { defaultValue: { summary: 'undefined' } } },
+    showCharacterCount: { control: 'boolean', description: 'Shows the visible count `n / max` (needs `maxLength`)', table: { defaultValue: { summary: 'false' } } },
     characterCountRemainingLabel: {
       control: 'text',
       description: 'Screen-reader announcement near the limit; `{remaining}` is replaced',
@@ -158,6 +164,7 @@ form \`username webauthn\` lets the browser offer passkeys in the email field.
     characterCountAnnounceThreshold: {
       control: 'number',
       description: 'Remaining characters from which the count is announced. Unset = the last 10 % of `maxLength` (at least 1)',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     controlId: {
       control: 'text',
@@ -199,7 +206,7 @@ export const WithIcon: Story = {
   parameters: {
     docs: { description: { story: 'Icons provide visual context about the input purpose.' } },
   },
-  args: { label: 'Search', placeholder: 'Search users, projects...', iconBefore: 'magnifying-glass' },
+  args: { label: 'Search', placeholder: 'Search users, projects...', iconStart: 'magnifying-glass' },
 };
 
 export const WithCharCount: Story = {
@@ -266,7 +273,7 @@ export const LoginForm: Story = {
         <h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 600;">Welcome back</h2>
         <p style="margin: 0 0 20px; font-size: 14px; color: var(--lc-ink-2);">Sign in to your account</p>
         <div style="display: flex; flex-direction: column; gap: 16px;">
-          <lc-input label="Email" type="email" placeholder="you@company.com" iconBefore="envelope" [required]="true"></lc-input>
+          <lc-input label="Email" type="email" placeholder="you@company.com" iconStart="envelope" [required]="true"></lc-input>
           <lc-password-input label="Password" placeholder="••••••••" [required]="true"></lc-password-input>
           <lc-button variant="primary" [fullWidth]="true">Sign In</lc-button>
           <lc-button variant="link" size="sm">Forgot your password?</lc-button>
@@ -286,8 +293,8 @@ export const ContactForm: Story = {
           <lc-input label="First Name" [required]="true"></lc-input>
           <lc-input label="Last Name" [required]="true"></lc-input>
         </div>
-        <lc-input label="Email" type="email" placeholder="name@example.com" [required]="true" iconBefore="envelope"></lc-input>
-        <lc-input label="Phone" type="tel" iconBefore="phone" helperText="Optional. For urgent inquiries only."></lc-input>
+        <lc-input label="Email" type="email" placeholder="name@example.com" [required]="true" iconStart="envelope"></lc-input>
+        <lc-input label="Phone" type="tel" iconStart="phone" helperText="Optional. For urgent inquiries only."></lc-input>
       </div>`,
   }),
 };
@@ -324,7 +331,7 @@ export const ReadonlyWrap: Story = {
 /** Every field is required, so none shows the asterisk; an empty submit shows the field's error. */
 export const RequiredWithoutIndicator: Story = {
   name: 'Required without Asterisk',
-  args: { label: 'Name', required: true, requiredIndicator: false },
+  args: { label: 'Name', required: true, showRequiredIndicator: false },
 };
 
 /**
@@ -398,7 +405,7 @@ export const ErrorKeepsHeight: Story = {
     docs: {
       description: {
         story:
-          'Since 3.13: idle on the left, with an error on the right, in every size. The fields line up because the error state no longer changes the box: xs 24, sm 32, md 40 and lg 44 px in both columns, also when focused. The field container carries `input-invalid` in the error state; the message is `<p class="input-error">` as before. Until 3.12 the container also had `input-error` and took the message\'s `flex: 1`, which grew it to 28, 35, 42 and 49 px.',
+          'Since 3.13: idle on the left, with an error on the right, in every size. The fields line up because the error state no longer changes the box: xs 24, sm 32, md 36 and lg 44 px in both columns, also when focused. The field container carries `input-invalid` in the error state; the message is `<p class="input-error">` as before. Until 3.12 the container also had `input-error` and took the message\'s `flex: 1`, which grew it to 28, 35, 42 and 49 px.',
       },
     },
   },
@@ -427,7 +434,7 @@ export const ErrorStateOnHover: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: lc-input, lc-select, lc-textarea and lc-datepicker with an error. Hover one: the border and the message keep the error colour (6.91:1 light, 7.89:1 dark on the page); the hover rule used to replace the border with the hover colour. Without an error, the hover border of every field is `--lc-ink-2` (7.28:1 light, 8.76:1 dark): before, textarea and datepicker fell below the 3:1 a field boundary needs. Focus still wins over hover.',
+          'Since 3.27.1: lc-input, lc-select, lc-textarea and lc-datepicker with an error. Hover one: the border and the message keep the error colour (at least 4.5:1 on the page in both themes); the hover rule used to replace the border with the hover colour. Without an error, the hover border of every field is `--lc-ink-2` (7.29:1 light, 8.77:1 dark): before, textarea and datepicker fell below the 3:1 a field boundary needs. Focus still wins over hover.',
       },
     },
   },

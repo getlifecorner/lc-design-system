@@ -36,7 +36,7 @@
       outline-offset: 0;
     }
 
-    &--disabled { opacity: 0.6; background: var(--lc-sunken); }
+    &--disabled { @include mix.field-locked; }
 
     // The error state: the boundary takes the danger tone; the message says it too.
     &--error,
@@ -80,6 +80,11 @@
     white-space: nowrap;
 
     &--placeholder { color: var(--lc-ink-3); }
+
+    // Enlarged text: both days stay readable, on two lines if need be.
+    @include mix.enlarged-text {
+      white-space: normal;
+    }
   }
 
   // Since 4.0 the kit's ×, in front of the calendar icon as in lc-datepicker. It lies over
@@ -236,8 +241,34 @@
 }
 
 // Forced colours (4.0): the field's ring is the system Highlight, so the focus of the trigger shows.
+// The days as in lc-datepicker: the ends filled, the band between them by its lines.
 @media (forced-colors: active) {
-  .lc-drp__field:focus-within {
+  .lc-drp__field:focus-within,
+  .lc-drp__clear:focus-visible,
+  .lc-drp__nav:focus-visible,
+  .lc-drp__day:focus-visible {
     outline-color: Highlight;
+  }
+
+  .lc-drp__day.lc-drp__day--in-range {
+    border-block: 1px solid CanvasText;
+  }
+
+  .lc-drp__day.lc-drp__day--start,
+  .lc-drp__day.lc-drp__day--start:hover,
+  .lc-drp__day.lc-drp__day--end,
+  .lc-drp__day.lc-drp__day--end:hover {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
+
+  .lc-drp__day.lc-drp__day--today {
+    text-decoration: underline;
+  }
+
+  .lc-drp__day.lc-drp__day--disabled {
+    color: GrayText;
   }
 }

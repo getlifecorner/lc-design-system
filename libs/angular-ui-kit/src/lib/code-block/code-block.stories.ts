@@ -46,8 +46,10 @@ const meta: Meta<CodeBlockComponent> = {
         component: `
 Code block component for displaying syntax-highlighted source code.
 
+Use for source text the reader reads and copies; streaming lines filtered by level are \`lc-log-viewer\`, a file the reader opens is \`lc-document-viewer\`.
+
 **Key Features:**
-- Syntax highlighting for 10+ languages (TypeScript, Python, Java, etc.)
+- Syntax highlighting for nine languages (TypeScript, JavaScript, HTML, CSS, SCSS, JSON, Bash, Python, Java)
 - Optional line numbers
 - Copy-to-clipboard button
 - Optional header with filename and language label

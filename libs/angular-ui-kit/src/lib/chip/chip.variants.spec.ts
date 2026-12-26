@@ -50,7 +50,8 @@ describe('lc-chip variants', () => {
   // `font: inherit` takes the parent's size.
   it("a clickable chip restates its size's font size", () => {
     expect(rule('.lc-chip--clickable')).toMatch(/^font: inherit;/);
-    expect(rule('.lc-chip--clickable.lc-chip--sm, .lc-chip--clickable.lc-chip--md')).toBe('font-size: var(--lc-font-size-sm);');
+    expect(rule('.lc-chip--clickable.lc-chip--sm')).toBe('font-size: var(--lc-text-sm);');
+    expect(rule('.lc-chip--clickable.lc-chip--md')).toBe('font-size: var(--lc-font-size-sm);');
     expect(rule('.lc-chip--clickable.lc-chip--lg')).toBe('font-size: var(--lc-font-size-base);');
   });
 });

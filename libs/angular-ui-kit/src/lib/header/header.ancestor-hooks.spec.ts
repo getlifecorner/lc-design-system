@@ -16,10 +16,10 @@ describe('lc-header hooks from an ancestor and its layer (3.44)', () => {
     expect([selector, start > -1]).toEqual([selector, true]);
     return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ');
   };
-  const HOOKS = ['bg', 'fg', 'fg-secondary', 'border', 'hover-bg', 'trigger-border', 'trigger-fg'];
+  const HOOKS = ['bg', 'fg', 'muted-fg', 'border', 'hover-bg', 'trigger-border', 'trigger-fg'];
 
   it('declares the public hooks only in the transparent variant (on itself, as before)', () => {
-    const declared = [...css.matchAll(/\n([^\n{}]+)\{[^}]*?(--lc-header-(?:bg|fg|fg-secondary|border|hover-bg|trigger-border|trigger-fg)):/g)].map(
+    const declared = [...css.matchAll(/\n([^\n{}]+)\{[^}]*?(--lc-header-(?:bg|fg|muted-fg|border|hover-bg|trigger-border|trigger-fg)):/g)].map(
       (m) => m[1].trim(),
     );
     expect([...new Set(declared)]).toEqual(['.lc-header.lc-header--transparent']);
@@ -38,14 +38,19 @@ describe('lc-header hooks from an ancestor and its layer (3.44)', () => {
     expect(bar).toContain('background: var(--_lc-header-bg);');
     expect(bar).not.toContain('background-color:');
     expect(bar).toContain('border-bottom: 1px solid var(--_lc-header-border);');
-    expect(css).not.toMatch(/var\(--lc-header-(?:bg|fg|fg-secondary|border|hover-bg|trigger-border|trigger-fg)\)/);
+    expect(css).not.toMatch(/var\(--lc-header-(?:bg|fg|muted-fg|border|hover-bg|trigger-border|trigger-fg)\)/);
   });
 
-  it('sits below lc-modal: z-index from --lc-header-z (default 900) < backdrop 999 < dialog 1000', () => {
-    expect(rule('.lc-header')).toContain('z-index: var(--lc-header-z, 900);');
+  it('lays nothing over the menu button: its touch area belongs to the button inside', () => {
+    // A layer of the host took the clicks, and the button inside never got one.
+    expect(css).not.toMatch(/\.lc-header__(?:hamburger|theme-toggle)::(?:before|after)/);
+  });
+
+  it('sits below lc-modal: z-index from --lc-header-z (default 901) < backdrop 999 < dialog 1000', () => {
+    expect(rule('.lc-header')).toContain('z-index: var(--lc-header-z, 901);');
     const z = (selector: string) => Number(modal.slice(modal.indexOf(`${selector} {`)).match(/z-index:\s*(\d+)/)?.[1]);
     expect(z('.lc-modal-backdrop')).toBe(999);
     expect(z('.lc-modal')).toBe(1000);
-    expect(900).toBeLessThan(z('.lc-modal-backdrop'));
+    expect(901).toBeLessThan(z('.lc-modal-backdrop'));
   });
 });

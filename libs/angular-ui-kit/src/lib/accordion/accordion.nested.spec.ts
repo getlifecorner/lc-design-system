@@ -22,7 +22,7 @@ const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*\}/g)]
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div lang="de">
-      <lc-accordion class="parent" title="Kostenstelle 4711 · Betrieb" variant="plain" size="lg" chevronPosition="leading" [(expanded)]="parentOpen">
+      <lc-accordion class="parent" title="Kostenstelle 4711 · Betrieb" variant="plain" size="lg" chevronPosition="start" [(expanded)]="parentOpen">
         <lc-accordion class="child" title="Budget Cloud-Dienste" size="sm" [(expanded)]="childOpen">
           <p>Plan 120.000,00 € · Ist 128.040,00 €</p>
         </lc-accordion>

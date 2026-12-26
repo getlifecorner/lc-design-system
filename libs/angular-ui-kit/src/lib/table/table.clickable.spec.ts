@@ -21,7 +21,7 @@ const data = [
   { id: 't1', date: '30.10.2026', party: 'REWE Markt GmbH' },
   { id: 't2', date: '31.10.2026', party: 'Stadtwerke Beispielstadt' },
 ];
-const actions: TableAction[] = [{ key: 'details', icon: 'chevron-right', tooltip: 'Details' }];
+const actions: TableAction[] = [{ id: 'details', icon: 'chevron-right', tooltip: 'Details' }];
 
 @Component({
   standalone: true,

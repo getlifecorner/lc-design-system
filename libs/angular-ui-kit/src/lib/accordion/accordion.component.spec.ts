@@ -190,23 +190,23 @@ describe('AccordionComponent', () => {
       template: `<lc-accordion title="x" [chevronPosition]="pos"></lc-accordion>`,
     })
     class Host {
-      pos: 'leading' | 'trailing' = 'trailing';
+      pos: 'start' | 'end' = 'end';
     }
 
-    it('defaults to trailing', () => {
+    it('defaults to the end', () => {
       const fixture = TestBed.createComponent(Host);
       fixture.autoDetectChanges();
       expect(
-        fixture.nativeElement.querySelector('.lc-accordion--chevron-trailing')
+        fixture.nativeElement.querySelector('.lc-accordion--chevron-end')
       ).toBeTruthy();
     });
 
-    it('applies the leading modifier when requested', () => {
+    it('applies the start modifier when requested', () => {
       const fixture = TestBed.createComponent(Host);
-      fixture.componentInstance.pos = 'leading';
+      fixture.componentInstance.pos = 'start';
       fixture.autoDetectChanges();
       expect(
-        fixture.nativeElement.querySelector('.lc-accordion--chevron-leading')
+        fixture.nativeElement.querySelector('.lc-accordion--chevron-start')
       ).toBeTruthy();
     });
   });

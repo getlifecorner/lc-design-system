@@ -19,7 +19,9 @@ import { ToastService, type Toast } from './toast.service';
  *   limit keeps short English words unhyphenated.
  */
 describe('ToastComponent layout', () => {
-  const css = compile(resolve(__dirname, 'toast.component.scss')).css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@charset[^;]*;/g, '');
+  // Without the block for enlarged text (4.0), which names some of the parts again.
+  const css = compile(resolve(__dirname, 'toast.component.scss')).css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@charset[^;]*;/g, '')
+    .split('@container style(--_lc-text-enlarged')[0];
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
   const rule = (selector: string) => {
     const found = rules.filter((r) => r.selector === selector);

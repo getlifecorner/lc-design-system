@@ -14,6 +14,8 @@ const meta: Meta<DescriptionListComponent> = {
         component: `
 Description list for key/value metadata (a styled \`<dl>\`).
 
+Use for the fields of one record as term and value; a collection of items is \`lc-list\`.
+
 **Key Features:**
 - \`rows\` layout: term left, value right, with an optional dotted leader line
 - \`stacked\` layout: term above value, for narrow columns
@@ -28,7 +30,7 @@ Description list for key/value metadata (a styled \`<dl>\`).
   keeps \`dl > div > dt + dd\` with no \`role\`, so assistive tech still reads the pairs
 - Since 3.26: \`rows\`: a row that is too narrow is shared — term and value each keep their
   width up to half of the free width (row − 32 px); the longer one wraps in the rest: the term
-  at spaces, the value at spaces or inside an unbroken string. With \`leaders\` the dots sit on
+  at spaces, the value at spaces or inside an unbroken string. With \`showLeaders\` the dots sit on
   the first line, next to the value
 - Since 3.36: an item's value as a badge (\`badge\`, \`badgeTone\`), and a sum item (\`total\`) with a rule
   above and a double rule below, announced with \`totalAriaLabel\` (see *Badge Values*, *Total Row*)
@@ -71,7 +73,7 @@ Description list for key/value metadata (a styled \`<dl>\`).
       description: '`rows`: term left, value right; `stacked`: term above value, for narrow columns.',
       table: { defaultValue: { summary: 'rows' } },
     },
-    leaders: {
+    showLeaders: {
       control: 'boolean',
       description: 'A dotted leader line between term and value (rows layout).',
       table: { defaultValue: { summary: 'false' } },
@@ -79,7 +81,7 @@ Description list for key/value metadata (a styled \`<dl>\`).
     size: {
       control: 'inline-radio',
       options: ['sm', 'md'],
-      description: 'Density of the rows: `sm` 12 px, `md` 14 px.',
+      description: 'Text size and row padding: `sm` 12 px text with 4 px row padding, `md` 14 px text with 8 px (default).',
       table: { defaultValue: { summary: 'md' } },
     },
     clickable: {
@@ -96,7 +98,7 @@ Description list for key/value metadata (a styled \`<dl>\`).
     separator: {
       control: 'inline-radio',
       options: ['line', 'divider', 'none'],
-      description: 'Per-row separator style (rows layout). Orthogonal to `leaders`.',
+      description: 'Per-row separator style (rows layout). Orthogonal to `showLeaders`.',
       table: { defaultValue: { summary: 'line' } },
     },
   },
@@ -114,18 +116,18 @@ const sampleItems = [
 ];
 
 export const Rows: Story = {
-  args: { items: sampleItems, layout: 'rows', leaders: false, size: 'md' },
+  args: { items: sampleItems, layout: 'rows', showLeaders: false, size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<div style="max-width: 420px;"><lc-description-list [items]="items" [layout]="layout" [leaders]="leaders" [size]="size" /></div>`,
+    template: `<div style="max-width: 420px;"><lc-description-list [items]="items" [layout]="layout" [showLeaders]="showLeaders" [size]="size" /></div>`,
   }),
 };
 
 export const WithLeaders: Story = {
-  args: { items: sampleItems, layout: 'rows', leaders: true, size: 'md' },
+  args: { items: sampleItems, layout: 'rows', showLeaders: true, size: 'md' },
   render: (args) => ({
     props: args,
-    template: `<div style="max-width: 420px;"><lc-description-list [items]="items" [layout]="layout" [leaders]="leaders" [size]="size" /></div>`,
+    template: `<div style="max-width: 420px;"><lc-description-list [items]="items" [layout]="layout" [showLeaders]="showLeaders" [size]="size" /></div>`,
   }),
 };
 
@@ -188,7 +190,7 @@ export const DividerSeparator: Story = {
   name: 'Dashed row separator',
   args: { items: sampleItems, layout: 'rows', size: 'sm', separator: 'divider' },
   parameters: {
-    docs: { description: { story: '`separator="divider"` swaps the solid row line for a subtle dashed one — a lighter treatment for dense card layouts. `separator="none"` removes the line entirely. Independent from `leaders`.' } },
+    docs: { description: { story: '`separator="divider"` swaps the solid row line for a subtle dashed one — a lighter treatment for dense card layouts. `separator="none"` removes the line entirely. Independent from `showLeaders`.' } },
   },
   render: (args) => ({
     props: args,
@@ -222,7 +224,7 @@ export const LongValuesAndTimes: Story = {
 const rejectionCardTemplate = `
   <lc-card>
     <lc-accordion title="Abgewiesene Zeilen" variant="flat" size="lg" [expanded]="true">
-      <lc-description-list [items]="items" [leaders]="true" separator="none" size="md" />
+      <lc-description-list [items]="items" [showLeaders]="true" separator="none" size="md" />
     </lc-accordion>
   </lc-card>
 `;
@@ -245,9 +247,9 @@ export const LongTermsShortValues: Story = {
       description: {
         story:
           'On a phone: rejection reasons with leaders in an `lc-card` → flat `lc-accordion` (lg) at 280 px and 312 px (lists 202 and 234 px). ' +
-          'Until 3.25 the term kept its width and the value took all the missing width, so "10" broke into "1" and "0" and the row overflowed (42 px at 202). ' +
-          'Since 3.26 a row that is too narrow is shared: term and value each keep their width up to half of the free width F = row − 32 px (two 8 px gaps and the 16 px leader; F/2 = 85 px at 202, 101 px at 234), and the longer one wraps in the rest. ' +
-          'So "10", "3", "2" and "1.234,56 €" (74 px) stay on one line and the terms wrap at spaces; the dots sit on the first line, next to the value. ' +
+          'Until 3.25 the term kept its width and the value took all the missing width, so "10" broke into "1" and "0" and the row overflowed. ' +
+          'Since 3.26 a row that is too narrow is shared: term and value each keep their width up to half of the free width F = row − 32 px (two 8 px gaps and the 16 px leader), and the longer one wraps in the rest. ' +
+          'So "10", "3", "2" and "1.234,56 €" stay on one line and the terms wrap at spaces; the dots sit on the first line, next to the value. ' +
           'Write amounts with a no-break space before the currency sign (U+00A0, as `Intl.NumberFormat` does), or the sign can wrap on its own. Rows that fit look as before.',
       },
     },
@@ -277,7 +279,7 @@ export const ShortValuesAtPhoneWidth: Story = {
       { term: 'Rechnungen', value: 'nicht erlaubt', emphasis: 'muted' as const },
     ],
     layout: 'rows',
-    leaders: false,
+    showLeaders: false,
     size: 'md',
   },
   parameters: {
@@ -291,7 +293,7 @@ export const ShortValuesAtPhoneWidth: Story = {
   },
   render: (args) => ({
     props: args,
-    template: `<div style="max-width: 312px;"><lc-card variant="outlined" borderRadius="xl" padding="lg"><lc-description-list [items]="items" [layout]="layout" [leaders]="leaders" [size]="size" /></lc-card></div>`,
+    template: `<div style="max-width: 312px;"><lc-card variant="outlined" borderRadius="xl" padding="lg"><lc-description-list [items]="items" [layout]="layout" [showLeaders]="showLeaders" [size]="size" /></lc-card></div>`,
   }),
 };
 
@@ -319,12 +321,12 @@ const customerRowsEn = [
 export const LinkAndPrimaryValues: Story = {
   name: 'Link and primary values',
   decorators: [moduleMetadata({ imports: [CardComponent] })],
-  args: { items: customerItemsDe, layout: 'rows', leaders: false },
+  args: { items: customerItemsDe, layout: 'rows', showLeaders: false },
   parameters: {
     docs: {
       description: {
         story:
-          'A link value uses `--lc-mark` (hover `--lc-mark-hover`, underlined) and a `primary` value `--lc-on-selected`, both at least 4.5:1 at 14 px (`md`) and 12 px (`sm`). Both read 5.95:1 on the page and 5.78:1 on a hovered row in light, 8.74 / 6.09 in dark.',
+          'A link value uses `--lc-mark` (hover `--lc-mark-hover`, underlined) and a `primary` value `--lc-on-selected`, both at least 4.5:1 at 14 px (`md`) and 12 px (`sm`) on the page, in both themes.',
       },
     },
   },
@@ -334,8 +336,8 @@ export const LinkAndPrimaryValues: Story = {
       <div style="max-width: 312px;">
         <lc-card variant="outlined" borderRadius="xl" padding="lg">
           <div style="display: grid; gap: 16px;">
-            <lc-description-list [items]="items" [layout]="layout" [leaders]="leaders" size="md" />
-            <lc-description-list [items]="items" [layout]="layout" [leaders]="leaders" size="sm" />
+            <lc-description-list [items]="items" [layout]="layout" [showLeaders]="showLeaders" size="md" />
+            <lc-description-list [items]="items" [layout]="layout" [showLeaders]="showLeaders" size="sm" />
           </div>
         </lc-card>
       </div>
@@ -369,7 +371,7 @@ export const ClickableRows: Story = {
     docs: {
       description: {
         story:
-          'A clickable row in the `rows` layout pads to `--lc-touch`, so it is 45 px tall (44 px for the last row, which has no line) in `md` and `sm`, at every width (was 38 / 27 px); the `stacked` rows (62 / 48 px) and non-clickable rows keep their size. Since 3.25: each row holds a native button, named term + value ("Kundschaft Rösterei Rotkessel"), as the last child of its `dd`; the `dl` keeps its pairs (the row has no `role` and no `tabindex`, axe `definition-list` and `dlitem` pass). The button covers the row and takes no pointer events, so a click anywhere on the row emits as before. Focus shows a 2 px `--lc-mark` outline 2 px outside the row (5.95:1 on the light page, 8.74:1 dark; on the hover ground 5.78 / 6.09); in forced colours the outline is `Highlight`. Avoid `href` in clickable rows: a link inside the row is a second tab stop (link, then row button).',
+          'A clickable row in the `rows` layout pads to `--lc-touch`, so it is 44 px tall in `md` and `sm`, at every width (was 38 / 27 px); the `stacked` rows (62 / 48 px) and non-clickable rows keep their size. Since 3.25: each row holds a native button, named term + value ("Kundschaft Rösterei Rotkessel"), as the last child of its `dd`; the `dl` keeps its pairs (the row has no `role` and no `tabindex`, axe `definition-list` and `dlitem` pass). The button covers the row and takes no pointer events, so a click anywhere on the row emits as before. Focus shows a 2 px `--lc-mark` outline 2 px outside the row (5.95:1 on the light page, 8.74:1 dark; on the hover ground 5.78 / 6.09); in forced colours the outline is `Highlight`. Avoid `href` in clickable rows: a link inside the row is a second tab stop (link, then row button).',
       },
     },
   },
@@ -394,18 +396,18 @@ export const ClickableRowsEnglish: Story = {
 
 export const KeyboardFocus: Story = {
   name: 'Keyboard Focus',
-  args: { items: sampleItems, layout: 'rows', leaders: false, size: 'md' },
+  args: { items: sampleItems, layout: 'rows', showLeaders: false, size: 'md' },
   parameters: {
     docs: {
       description: {
         story:
-          'Since 3.27: the first link value is focused as Tab would focus it (in the story view). Link values show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--lc-mark`, 2 px outside (5.95:1 light, 8.74:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the first link value is focused as Tab would focus it (in the story view). Link values show the kit ring instead of the browser default (2.29:1 in dark): 2 px `--lc-mark`, 2 px outside (at least 4.5:1 in both themes on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
   render: (args) => ({
     props: args,
-    template: `<div style="max-width: 420px;"><lc-description-list [items]="items" [layout]="layout" [leaders]="leaders" [size]="size" /></div>`,
+    template: `<div style="max-width: 420px;"><lc-description-list [items]="items" [layout]="layout" [showLeaders]="showLeaders" [size]="size" /></div>`,
   }),
   play: async ({ canvasElement, viewMode }) => {
     if (viewMode !== 'story') return;
@@ -435,7 +437,7 @@ export const BadgeValues: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: `badge` and `badgeTone` on an item show its value as an `lc-badge` (rounded; `sm` in an `md` list, `xs` in an `sm` list), in every variant. Term and value stay one `dt`/`dd` pair, read „Zustand, Geladen“. A `value` that is empty or the badge\'s word is not shown; another value stays as text 6 px before the badge („1“ Freigegeben), and `datetime` wraps that text only. The badge\'s block margins keep a badge row at 38.5 px (`md`). Items without a badge are unchanged („Abgewiesen“). `rows` and `stacked`, `md` and `sm`, in a two-column grid of cards.',
+          'Since 3.36: `badge` and `badgeTone` on an item show its value as an `lc-badge` (rounded, in the size of the list), in every variant. Term and value stay one `dt`/`dd` pair, read „Zustand, Geladen“. A `value` that is empty or the badge\'s word is not shown; another value stays as text 6 px before the badge („1“ Freigegeben), and `datetime` wraps that text only. The badge\'s block margins keep a badge row as high as a text row. Items without a badge are unchanged („Abgewiesen“). `rows` and `stacked`, `md` and `sm`, in a two-column grid of cards.',
       },
     },
   },
@@ -475,7 +477,7 @@ export const TotalRow: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: `total: true` marks the sum item. It gets a 1 px rule above and a 3 px double rule below in `--lc-field-line` (at least 3.94:1 light and 4.56:1 dark on the surfaces; forced colours keep them as borders), term and value semibold with tabular figures; its `emphasis` is ignored. With `totalAriaLabel="Summe"` a screen reader reads „Summe, Gesamtkosten Ist, 522.530,00 €“; the word is not shown. `rows` (with the row line under it), `stacked`, and `rows` without separators, in a two-column grid of cards.',
+          'Since 3.36: `total: true` marks the sum item. It gets a 1 px rule above and a 3 px double rule below in `--lc-field-line` (at least 3:1 in both themes on the surfaces; forced colours keep them as borders), term and value semibold with tabular figures; its `emphasis` is ignored. With `totalAriaLabel="Summe"` a screen reader reads „Summe, Gesamtkosten Ist, 522.530,00 €“; the word is not shown. `rows` (with the row line under it), `stacked`, and `rows` without separators, in a two-column grid of cards.',
       },
     },
   },
@@ -763,7 +765,7 @@ export const StatusTonesDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53: `statusTone` puts an 8 px decorative `lc-status-dot` before the value\'s first line, 8 px before its first glyph and never alone on a line, and sets the value in the tone\'s ink at 600: `done` success, `wait` warning, `blocked` error, `open` tertiary, `run` the link ink (4.5:1 or more on the surfaces in both themes). The value is the read text, so it names the state. „Prüfung“ wraps (the dot stays on line 1), „Umsetzung“ keeps its muted suffix, „Datenimport“ is a link (link ink, dot shown), and „Fassung“ has a `badge`, which wins (no dot). `rows` md, `stacked` md, `rows` sm.',
+          'Since 3.53: `statusTone` puts an 8 px decorative `lc-status-dot` before the value\'s first line, 8 px before its first glyph and never alone on a line, and sets the value in the tone\'s ink at 600. The tones are the kit\'s: `success`, `warning`, `danger`, `neutral`, `primary`, `info` (there is no `error`). The value is the read text, so it names the state. „Prüfung“ wraps (the dot stays on line 1), „Umsetzung“ keeps its muted suffix, „Datenimport“ is a link (link ink, dot shown), and „Fassung“ has a `badge`, which wins (no dot). `rows` md, `stacked` md, `rows` sm.',
       },
     },
   },
@@ -806,7 +808,7 @@ export const BadgeIconsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.54: `badgeIcon` hands a kit icon name to the item badge\'s `icon`: 1em in the badge\'s ink, `--lc-badge-gap` (0.4em) before the word, as a standalone `lc-badge` with `icon` (`sm` in an `md` list, 14 px icon; `xs` in an `sm` list, 12 px). Decorative: the row is read „Herkunft, Freigegeben“. The badge aligns to the line\'s top (`lc-dl__badge--icon`), so a row is as high as without the icon (38 px `md`, 27 px `sm`) and the word sits on the value\'s baseline. First the receipt card („Beleg · Beleuchtung“, 312 px): the snapshot seal with „Freigegeben“. Then every branch in `rows` md, `stacked` md, `rows` sm and clickable `rows` md: value and badge („Herkunft“, „Vorheriger Stand“, „Nächster Stand“), the badge alone („Prüfung“), with an item `icon` and a `datetime` („Letzte Änderung“), a badge without `badgeIcon` („Ohne Symbol“, as before) and `badgeIcon` without `badge` („Ohne Badge“: ignored).',
+          'Since 3.54: `badgeIcon` hands a kit icon name to the item badge\'s `icon`: 1em in the badge\'s ink, `--lc-badge-gap` (0.4em) before the word, as a standalone `lc-badge` with `icon` (`md` in an `md` list, 13 px icon; `sm` in an `sm` list, 12 px). Decorative: the row is read „Herkunft, Freigegeben“. The badge aligns to the line\'s top (`lc-dl__badge--icon`), so a row is as high as without the icon (38 px `md`, 27 px `sm`) and the word sits on the value\'s baseline. First the receipt card („Beleg · Beleuchtung“, 312 px): the snapshot seal with „Freigegeben“. Then every branch in `rows` md, `stacked` md, `rows` sm and clickable `rows` md: value and badge („Herkunft“, „Vorheriger Stand“, „Nächster Stand“), the badge alone („Prüfung“), with an item `icon` and a `datetime` („Letzte Änderung“), a badge without `badgeIcon` („Ohne Symbol“, as before) and `badgeIcon` without `badge` („Ohne Badge“: ignored).',
       },
     },
   },
@@ -880,7 +882,7 @@ export const TermLines: Story = {
     docs: {
       description: {
         story:
-          "Since 3.60: `termLines` on an item render muted lines under the term, inside the `dt` (12/16 px at 400, `--lc-ink-3`: 5.52:1 light, 7.38:1 dark on the page), e.g. the role of a source under its name. The value and its `<time datetime>` stay on the term's first line, right-aligned; a 60-character line wraps inside the term's share at 360 px and from 1024 px, with no horizontal overflow. A screen reader reads name, lines, value; a clickable row's name includes the lines. One to three lines, an item without lines (as before), a `total`; `rows` md with leaders, `rows` sm clickable, `stacked` md.",
+          "Since 3.60: `termLines` on an item render muted lines under the term, inside the `dt` (12/16 px at 400, `--lc-ink-3`: at least 4.5:1 in both themes on the page), e.g. the role of a source under its name. The value and its `<time datetime>` stay on the term's first line, right-aligned; a 60-character line wraps inside the term's share at 360 px and from 1024 px, with no horizontal overflow. A screen reader reads name, lines, value; a clickable row's name includes the lines. One to three lines, an item without lines (as before), a `total`; `rows` md with leaders, `rows` sm clickable, `stacked` md.",
       },
     },
   },
@@ -889,7 +891,7 @@ export const TermLines: Story = {
     template: `
       <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 16px;">
         <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · md · Leader">
-          <lc-description-list [items]="items" [totalAriaLabel]="totalAriaLabel" layout="rows" size="md" [leaders]="true" />
+          <lc-description-list [items]="items" [totalAriaLabel]="totalAriaLabel" layout="rows" size="md" [showLeaders]="true" />
         </lc-card>
         <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · sm · klickbar">
           <lc-description-list [items]="items" [totalAriaLabel]="totalAriaLabel" layout="rows" size="sm" [clickable]="true" />

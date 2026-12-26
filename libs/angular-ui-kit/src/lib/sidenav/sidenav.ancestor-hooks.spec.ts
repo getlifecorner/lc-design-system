@@ -8,7 +8,7 @@ import { resolve } from 'path';
  * inherited value), so each read falls back to the theme's private variable.
  */
 describe('lc-sidenav / lc-sidenav-placeholder — colour hooks on an ancestor (020)', () => {
-  const HOOKS = ['bg', 'fg', 'fg-active', 'border', 'hover-bg', 'section-fg', 'active-bg', 'active-fg', 'active-icon', 'badge-ring'];
+  const HOOKS = ['bg', 'fg', 'strong-fg', 'border', 'hover-bg', 'section-fg', 'active-bg', 'active-fg', 'active-icon', 'badge-ring'];
   const sheets = {
     sidenav: compile(resolve(__dirname, 'sidenav.component.scss')).css,
     placeholder: compile(resolve(__dirname, '../sidenav-placeholder/sidenav-placeholder.component.scss')).css,
@@ -52,7 +52,7 @@ describe('lc-sidenav / lc-sidenav-placeholder — colour hooks on an ancestor (0
     const defaults: Record<string, string> = {
       bg: 'var(--lc-frame)',
       fg: 'var(--lc-ink-2)',
-      'fg-active': 'var(--lc-ink)',
+      'strong-fg': 'var(--lc-ink)',
       border: 'var(--lc-hairline)',
       'hover-bg': 'var(--lc-hover)',
       'section-fg': 'var(--lc-ink-3)',

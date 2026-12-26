@@ -88,7 +88,7 @@
   box-shadow: inset 0 0 0 1px var(--lc-field-line);
 
   .lc-bar-list__label {
-    font-weight: 640;
+    font-weight: var(--lc-font-weight-semibold);
   }
 }
 
@@ -117,7 +117,7 @@
     display: block;
     block-size: 0;
     overflow: hidden;
-    font-weight: 640;
+    font-weight: var(--lc-font-weight-semibold);
     visibility: hidden;
   }
 }
@@ -142,7 +142,7 @@
 
 .lc-bar-list__value {
   font-variant-numeric: tabular-nums;
-  font-weight: 640;
+  font-weight: var(--lc-font-weight-semibold);
   text-align: end;
   white-space: nowrap;
 }

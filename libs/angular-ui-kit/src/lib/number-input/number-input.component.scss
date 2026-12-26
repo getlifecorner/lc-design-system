@@ -70,7 +70,7 @@
     }
 
     &:disabled {
-      opacity: 0.4;
+      opacity: var(--lc-disabled-opacity);
       cursor: not-allowed;
     }
 
@@ -82,11 +82,11 @@
     }
 
     &--decrement {
-      border-right: 1px solid var(--lc-hairline);
+      border-inline-end: 1px solid var(--lc-hairline);
     }
 
     &--increment {
-      border-left: 1px solid var(--lc-hairline);
+      border-inline-start: 1px solid var(--lc-hairline);
     }
   }
 
@@ -200,8 +200,15 @@
   }
 
   &--disabled {
-    opacity: 0.5;
     pointer-events: none;
+  }
+
+  &--disabled &__control {
+    @include mix.field-locked;
+  }
+
+  &--disabled &__button:disabled {
+    opacity: 1;
   }
 }
 

@@ -125,7 +125,7 @@ describe('lc-rich-text-editor label, name and helper text (4.0)', () => {
   it('shows the * after the label of a required field, hidden from screen readers', async () => {
     const { fixture, label } = await field({ label: 'Signature', required: true });
     expect(label()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('*');
-    fixture.componentRef.setInput('requiredIndicator', false);
+    fixture.componentRef.setInput('showRequiredIndicator', false);
     await settle(fixture);
     expect(label()?.textContent).toBe('Signature');
   });

@@ -38,8 +38,8 @@
   cursor: text;
   transition: border-color 0.15s;
 
-  // Not while focused: the hover rule is more specific than `--focused`.
-  &:hover:not(.lc-tag-input__container--focused) {
+  // Not while focused or locked: the hover rule is more specific than both.
+  &:hover:not(.lc-tag-input__container--focused):not(.lc-tag-input__container--disabled) {
     border-color: var(--lc-ink-2);
   }
 
@@ -60,9 +60,7 @@
   }
 
   &--disabled {
-    opacity: 0.6;
-    background: var(--lc-sunken);
-    cursor: default;
+    @include mix.field-locked;
   }
 }
 
@@ -117,7 +115,7 @@
   transition: opacity 0.1s, background 0.1s;
 
   // Hit area 24 × 24 px (WCAG 2.5.8 by size, request 043 F-22, design D-3),
-  // inside the chip: 44 px would cover the next chip row (29.6 px apart) and
+  // inside the chip: 44 px would cover the next chip row (30.8 px apart) and
   // the text input 12 px after the last ×.
   &::before {
     content: '';
@@ -127,7 +125,7 @@
 
   &:hover {
     opacity: 1;
-    background: color-mix(in oklab, currentColor 15%, transparent);
+    background: color-mix(in oklab, currentColor 8%, transparent);
   }
 
   // Full opacity: the ring would be dimmed too.

@@ -1,3 +1,6 @@
+@use '../../styles/mixins' as mix;
+@use '../../styles/parts';
+
 .lc-pagination {
   display: flex;
   align-items: center;
@@ -8,11 +11,10 @@
 
   // Size variants
   &--sm {
-    font-size: var(--lc-font-size-xs);
+    --_size: var(--lc-control-height-sm);
+    font-size: var(--lc-text-sm);
 
     .lc-pagination__button {
-      min-width: 1.75rem;
-      height: 1.75rem;
       padding: 0 var(--lc-space-1);
     }
 
@@ -20,18 +22,13 @@
       width: 0.875rem;
       height: 0.875rem;
     }
-
-    .lc-pagination__button-text {
-      font-size: var(--lc-font-size-xs);
-    }
   }
 
   &--md {
-    font-size: var(--lc-font-size-sm);
+    --_size: var(--lc-control-height);
+    font-size: var(--lc-text);
 
     .lc-pagination__button {
-      min-width: 2.25rem;
-      height: 2.25rem;
       padding: 0 var(--lc-space-2);
     }
 
@@ -39,28 +36,19 @@
       width: 1rem;
       height: 1rem;
     }
-
-    .lc-pagination__button-text {
-      font-size: var(--lc-font-size-sm);
-    }
   }
 
   &--lg {
+    --_size: var(--lc-control-height-lg);
     font-size: var(--lc-font-size-base);
 
     .lc-pagination__button {
-      min-width: 2.75rem;
-      height: 2.75rem;
       padding: 0 var(--lc-space-3);
     }
 
     .lc-pagination__icon {
       width: 1.25rem;
       height: 1.25rem;
-    }
-
-    .lc-pagination__button-text {
-      font-size: var(--lc-font-size-base);
     }
   }
 }
@@ -71,18 +59,19 @@
   align-items: center;
   justify-content: center;
   gap: var(--lc-space-1);
+  min-width: var(--_size);
+  height: var(--_size);
   // 4.0: ghost buttons: the numbers and the arrows are quiet, the current page is filled.
   border: 1px solid transparent;
   background-color: transparent;
   color: var(--lc-ink-2);
   border-radius: var(--lc-radius-control);
-  font-weight: 500;
+  font-weight: var(--lc-font-weight-medium);
   cursor: pointer;
   transition:
     color var(--lc-duration) var(--lc-ease),
     background-color var(--lc-duration) var(--lc-ease),
-    border-color var(--lc-duration) var(--lc-ease),
-    transform var(--lc-duration) var(--lc-ease);
+    border-color var(--lc-duration) var(--lc-ease);
   user-select: none;
 
   &:hover:not(:disabled) {
@@ -97,25 +86,31 @@
 
   &:active:not(:disabled) {
     background-color: var(--lc-selected);
-    transform: translateY(1px);
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
     cursor: not-allowed;
   }
 
-  // Active page button — solid brand fill
+  // The current page
   &--active {
-    background-color: var(--lc-fill);
-    border-color: var(--lc-fill);
-    color: var(--lc-on-fill);
-    font-weight: 600;
+    @include parts.chosen;
+    font-weight: var(--lc-font-weight-semibold);
 
-    &:hover {
+    &:hover:not(:disabled) {
       background-color: var(--lc-fill-hover);
-      border-color: var(--lc-fill-hover);
       color: var(--lc-on-fill);
+    }
+
+    @media (forced-colors: active) {
+      &,
+      &:hover:not(:disabled) {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+        border-color: Highlight;
+      }
     }
   }
 }
@@ -149,6 +144,10 @@
 
 .lc-pagination__icon {
   flex-shrink: 0;
+
+  &:dir(rtl) {
+    transform: scaleX(-1);
+  }
 }
 
 .lc-pagination__pages {
@@ -161,8 +160,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.25rem;
-  height: 2.25rem;
+  min-width: var(--_size);
+  height: var(--_size);
   color: var(--lc-ink-3);
   user-select: none;
 }
@@ -202,24 +201,9 @@
   }
 }
 
-// Since 3.64: below 1024 px sm buttons are 36 px (as md) and sm and md buttons
-// take taps on at least 44 × 44 px through a ::before that paints nothing.
-@media (max-width: 1023.98px) {
-  .lc-pagination--sm .lc-pagination__button {
-    min-inline-size: 2.25rem;
-    block-size: 2.25rem;
-  }
-
-  .lc-pagination--sm .lc-pagination__button,
-  .lc-pagination--md .lc-pagination__button {
-    position: relative;
-  }
-
-  .lc-pagination--sm .lc-pagination__button::before,
-  .lc-pagination--md .lc-pagination__button::before {
-    content: '';
-    position: absolute;
-    inset-block: min(0px, calc((100% - 44px) / 2));
-    inset-inline: min(0px, calc((100% - 44px) / 2));
+// Enlarged text: the buttons take a second row instead of running out of the page.
+@include mix.enlarged-text {
+  .lc-pagination {
+    flex-wrap: wrap;
   }
 }

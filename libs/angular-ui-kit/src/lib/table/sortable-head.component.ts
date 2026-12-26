@@ -101,7 +101,7 @@ export class SortableHeadComponent {
    * progress`; the arrow hides meanwhile. Clicks, Enter and Space still emit
    * `sortChange`. Only on a `sortable` head. CSS hooks (since 3.48):
    * `--lc-sortable-head-padding-block` and `--lc-sortable-head-padding-inline`
-   * (default: the size's padding, md 12 / 16 px; the 32 px arrow reserve stays)
+   * (default: the size's padding, md 12 / 17 px; the 32 px arrow reserve stays)
    * and `--lc-sortable-head-border-bottom` (default `2px solid
    * var(--lc-field-line)`; `none` drops the rule, e.g. for a table that
    * draws its own sticky head shadow).

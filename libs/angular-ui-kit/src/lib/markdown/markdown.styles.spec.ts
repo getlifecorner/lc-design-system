@@ -16,13 +16,13 @@ function rule(selector: string): string {
 describe('lc-markdown prose styles (G-8)', () => {
   it('underlines links by default (color alone fails WCAG 1.4.1), with an opt-out hook', () => {
     const link = rule('.lc-markdown a');
-    expect(link).toMatch(/text-decoration:\s*var\(--lc-markdown-link-decoration, underline\)/);
+    expect(link).toMatch(/text-decoration:\s*var\(--lc-markdown-link-text-decoration, underline\)/);
     expect(link).not.toMatch(/text-decoration:\s*none/);
   });
 
   it('colors links with the theme-aware mark role, overridable through the link hook', () => {
     const link = rule('.lc-markdown a');
-    expect(link).toMatch(/color:\s*var\(--lc-markdown-link-color, var\(--lc-mark\)\)/);
+    expect(link).toMatch(/color:\s*var\(--lc-markdown-link-fg, var\(--lc-mark\)\)/);
     expect(rule('.lc-markdown a:hover')).toMatch(/var\(--lc-mark-hover/);
   });
 
@@ -72,6 +72,13 @@ describe('lc-markdown prose styles (G-8)', () => {
     expect(rule('.lc-markdown__task-item:has(> ul, > ol)')).toMatch(/flex-wrap:\s*wrap/);
     expect(rule('.lc-markdown__task-item > ol')).toMatch(/flex:\s*0 0 100%/);
     expect(rule('.lc-markdown__task-item')).not.toMatch(/flex-wrap/);
+  });
+
+  it('aligns a column as its table says', () => {
+    // Must outrank `.lc-markdown__table td` (0,1,1), or every column starts at the start.
+    for (const side of ['left', 'center', 'right']) {
+      expect(rule(`.lc-markdown .lc-markdown__cell--${side}`)).toMatch(new RegExp(`text-align:\\s*${side}`));
+    }
   });
 
   it('keeps heading anchors out of the link styling', () => {

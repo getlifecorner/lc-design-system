@@ -29,32 +29,32 @@
   --_inset: 0.75rem;
   --_step: var(--lc-space-4);
   --_slot-gap: var(--lc-space-3);
+  --_height: var(--lc-control-height);
 
   @include parts.panel;
   z-index: 9999;
-  // The way back into the window; `transform` belongs to the entrance.
-  translate: var(--_lc-menu-shift, 0) 0;
   animation: slideDown 0.15s ease-out;
 
-  // Position variants
+  // Position variants. `--_lc-menu-shift` is the way back into the window; a `translate`
+  // left the panel's first place in the page's scroll area.
   &--bottom-left {
     top: calc(100% + var(--lc-space-2));
-    left: 0;
+    left: var(--_lc-menu-shift, 0px);
   }
 
   &--bottom-right {
     top: calc(100% + var(--lc-space-2));
-    right: 0;
+    right: calc(-1 * var(--_lc-menu-shift, 0px));
   }
 
   &--top-left {
     bottom: calc(100% + var(--lc-space-2));
-    left: 0;
+    left: var(--_lc-menu-shift, 0px);
   }
 
   &--top-right {
     bottom: calc(100% + var(--lc-space-2));
-    right: 0;
+    right: calc(-1 * var(--_lc-menu-shift, 0px));
   }
 }
 
@@ -69,13 +69,14 @@
   display: flex;
   align-items: center;
   gap: var(--lc-space-3);
+  box-sizing: border-box;
   width: 100%;
-  min-height: var(--lc-control-height);
+  min-height: var(--_height);
   padding: 0.375rem var(--_inset);
   border-radius: var(--lc-radius-control);
   background: transparent;
   border: none;
-  text-align: left;
+  text-align: start;
   text-decoration: none;
   color: var(--lc-ink);
   font-size: var(--lc-text);
@@ -83,7 +84,7 @@
   cursor: pointer;
   transition: background-color 0.2s ease;
 
-  &:hover:not(&--disabled) {
+  &:hover:not(.lc-menu__item--disabled, .lc-menu__item--busy) {
     background-color: var(--lc-hover);
   }
 
@@ -99,13 +100,13 @@
   &--danger {
     color: var(--lc-tone-danger);
 
-    &:hover:not(.lc-menu__item--disabled) {
+    &:hover:not(.lc-menu__item--disabled, .lc-menu__item--busy) {
       background-color: var(--lc-tone-danger-soft);
     }
   }
 
   &--disabled {
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
     cursor: not-allowed;
     pointer-events: none;
   }
@@ -153,17 +154,14 @@
   --_inset: var(--lc-card-padding-sm);
   --_step: var(--lc-space-3);
   --_slot-gap: var(--lc-gap-sm);
+  --_height: var(--lc-control-height-sm);
 
   padding: 0.25rem;
 
   .lc-menu__item {
     gap: var(--lc-gap-sm);
-    padding: var(--lc-card-padding-xs) var(--_inset);
-    font-size: var(--lc-font-size-sm);
-  }
-
-  .lc-menu__item-label {
-    font-size: var(--lc-font-size-sm);
+    padding: 0.25rem var(--_inset);
+    font-size: var(--lc-text-sm);
   }
 
   .lc-menu__item-subtitle {
@@ -184,23 +182,20 @@
   --_inset: var(--lc-space-5);
   --_step: var(--lc-space-5);
   --_slot-gap: var(--lc-gap);
+  --_height: var(--lc-control-height-lg);
 
   .lc-menu__item {
     gap: var(--lc-gap);
-    padding: var(--lc-card-padding) var(--_inset);
-    font-size: var(--lc-font-size-lg);
-  }
-
-  .lc-menu__item-label {
-    font-size: var(--lc-font-size-lg);
+    padding: 0.5rem var(--_inset);
+    font-size: var(--lc-font-size-base);
   }
 }
 
 // ── Sections(3.43, request 063) ──
 // The heading uses the sidenav section-title recipe: small semibold text in
 // the secondary ink, since 4.0 as written. Not interactive, and
-// long German words wrap. md 8/16/4 around an 18 px line = 30 px; the inline
-// padding matches the items, so the heading and the item text share an edge.
+// long German words wrap. The inline padding matches the items, so the
+// heading and the item text share an edge.
 .lc-menu__section-heading {
   padding: var(--lc-space-2) var(--_inset) var(--lc-space-1);
   font-size: var(--lc-text-sm);
@@ -328,7 +323,7 @@
   cursor: not-allowed;
 
   > * {
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
   }
 }
 
@@ -340,7 +335,7 @@
   font-weight: var(--lc-font-weight-bold);
 }
 
-// A colour sample (a theme): 20 px, a 1 px rim (4.63:1 or more on the panel),
+// A colour sample (a theme): 20 px, a 1 px rim (3:1 or more on the panel),
 // drawn as given in forced colours too.
 .lc-menu__item-swatch {
   flex-shrink: 0;
@@ -366,10 +361,10 @@
   display: flex;
   align-items: center;
   gap: var(--lc-space-2);
-  min-height: 2.75rem;
+  min-height: var(--_height);
   padding: 0.375rem var(--_inset);
   color: var(--lc-ink-2);
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   line-height: var(--lc-line-height-tight);
 }
 
@@ -379,7 +374,11 @@
 }
 
 .lc-menu__dropdown--sm .lc-menu__loading {
-  min-height: 2.25rem;
+  font-size: var(--lc-text-sm);
+}
+
+.lc-menu__dropdown--lg .lc-menu__loading {
+  font-size: var(--lc-font-size-base);
 }
 
 // ── 3.50(request 071) ──
@@ -429,11 +428,11 @@
 }
 
 .lc-menu__dropdown--sm .lc-menu__control-label {
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text-sm);
 }
 
 .lc-menu__dropdown--lg .lc-menu__control-label {
-  font-size: var(--lc-font-size-lg);
+  font-size: var(--lc-font-size-base);
 }
 
 // `current`: the selected fill (kept on hover) and a semibold label, so the
@@ -476,7 +475,7 @@
   border: 0;
 }
 
-// `badgeTone`: an lc-badge (xs, 20 px high, as the plain badge) that never
+// `badgeTone`: an lc-badge (`sm`, 20 px high, as the plain badge) that never
 // shrinks or wraps.
 .lc-menu__item-badge-tone {
   display: inline-flex;
@@ -491,7 +490,7 @@
 }
 
 // Sections inside sections, to any depth: heading and items one step further
-// per level (md 16, sm 12, lg 20 px; items at 16 / 32 / 48 px on levels
+// per level (md 16, sm 12, lg 20 px; items at 28 / 44 / 60 px in md on levels
 // 1 / 2 / 3). A nested heading is 12 px semibold, without capitals.
 .lc-menu__section--nested {
   > .lc-menu__section-heading,
@@ -564,12 +563,4 @@
   }
 }
 
-// Since 3.65: below 1024 px an item and the `sm` busy row are at least 44 px high
-// (34 to 36 before). The room logic measures the item at runtime.
-@media (max-width: 1023.98px) {
-  .lc-menu__item,
-  .lc-menu__dropdown--sm .lc-menu__loading {
-    box-sizing: border-box;
-    min-block-size: 44px;
-  }
-}
+

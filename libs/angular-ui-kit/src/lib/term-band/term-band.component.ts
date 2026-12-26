@@ -93,6 +93,9 @@ const SHAPES: Record<TermMarkerShape, string> = {
  * A term on a time scale, with date markers and a line for today: contracts,
  * leases, projects, one band per table row. Since 3.65.
  *
+ * Use for one term with its dates inside a table row; many tasks with their own
+ * rows and dependencies are `lc-gantt-chart`.
+ *
  * Features:
  * - Every band with the same `scaleStart` and `scaleEnd` shares one scale; put
  *   `lc-term-scale` with the same two dates in the column's head (`lcTableHead`)

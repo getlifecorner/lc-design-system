@@ -16,8 +16,8 @@ const meta: Meta<DependencyViewerComponent> = {
       description: 'A card of its own: hairline and card corners (since 4.0). Not set, it has no frame in a card, a drawer, a dialog or a popover (see *Components/Card → Parts in a card*)',
       table: { defaultValue: { summary: 'true, false on a card' } },
     },
-    layout: { control: 'radio', options: ['tree', 'layered'] },
-    direction: { control: 'radio', options: ['horizontal', 'vertical'] },
+    layout: { control: 'radio', options: ['tree', 'layered'], description: '`tree` (default) places nodes by their depth in the `children` nesting, and draws `dependsOn` links over the top as cross-references.', table: { defaultValue: { summary: 'tree' } } },
+    direction: { control: 'radio', options: ['horizontal', 'vertical'], description: 'Direction of the flow: `horizontal` (left to right) or `vertical` (top to bottom).', table: { defaultValue: { summary: 'horizontal' } } },
     fitMode: {
       control: 'radio',
       options: [null, 'none', 'contain', 'fit-width'],
@@ -25,24 +25,25 @@ const meta: Meta<DependencyViewerComponent> = {
         'How the graph is scaled into the frame: `none` keeps the natural size, `contain` fits all of it and re-fits on resize (a big graph shrinks, a small one keeps its size), `fit-width` fits the width and lets the page scroll.',
       table: { defaultValue: { summary: 'null (none)' } },
     },
-    minNodeSize: { control: { type: 'number', min: 20, max: 240, step: 10 } },
+    minNodeSize: { control: { type: 'number', min: 20, max: 240, step: 10 }, description: 'Smallest node width, in px, that fitting may shrink to.', table: { defaultValue: { summary: 'null' } } },
     regionLabel: {
       control: 'text',
       description:
         'Since 3.27: accessible name of the canvas while it scrolls sideways (`fitMode="fit-width"` with a `minNodeSize` the frame can\'t hold). It is then a focusable `role="region"`, scrolled with the arrow keys. Set a short, localised name that is unique on the page. Not used otherwise.',
       table: { defaultValue: { summary: "'Dependency graph'" } },
     },
-    showToolbar: { control: 'boolean' },
-    showEdgeLabels: { control: 'boolean' },
-    height: { control: 'text' },
-    edgeWidth: { control: { type: 'number', min: 0.5, max: 4, step: 0.5 } },
-    interactive: { control: 'boolean' },
+    showToolbar: { control: 'boolean', description: 'Show the zoom and fit toolbar.', table: { defaultValue: { summary: 'true' } } },
+    showEdgeLabels: { control: 'boolean', description: 'Show the relation name on each edge.', table: { defaultValue: { summary: 'true' } } },
+    height: { control: 'text', description: 'Height of the viewer (any CSS length) until its content height is measured.', table: { defaultValue: { summary: '500px' } } },
+    edgeWidth: { control: { type: 'number', min: 0.5, max: 4, step: 0.5 }, description: 'Stroke width of the edges in pixels.', table: { defaultValue: { summary: '1.5' } } },
+    interactive: { control: 'boolean', description: "Viewport navigation: drag-to-pan, wheel-zoom and the toolbar's zoom buttons. `false` freezes the viewport — node selection, expansion and collapse keep working, so `nodeSelect` still fires in a static viewer.", table: { defaultValue: { summary: 'true' } } },
   },
   parameters: {
     docs: {
       description: {
         component:
           'Dependency viewer for visualizing hierarchical and cross-cutting relationships. ' +
+          'Use for nodes that depend on or link to several others; nodes in one line, in order, are `lc-pipeline`. ' +
           'Supports horizontal/vertical layout, bidirectional dependencies, relationship types ' +
           '(blocks, references, requires, extends, implements, uses), edge labels, pan & zoom, ' +
           'collapsible sub-trees, and an interactive detail panel. Set `fitMode="contain"` to scale the ' +
@@ -252,7 +253,7 @@ export const FreeFormRelationLabels: Story = {
       description: {
         story:
           'Use `relationLabel` on an edge when the relationship vocabulary is wider than the ' +
-          'built-in `relation` enum. The label is shown verbatim; colouring follows `relation` ' +
+          'built-in `relation` enum. The label is shown verbatim; the dash style follows `relation` ' +
           '(here omitted, so edges take the generic style).',
       },
     },
@@ -785,8 +786,7 @@ export const PhoneWidth: Story = {
         story:
           'Since 3.27: the phone recipe, `fitMode="fit-width"` with `minNodeSize` 200 (and ' +
           '`direction="vertical"` for a process). At 360 px the frame can\'t hold the widest layer at ' +
-          'that size, so the fit stops there (223 px nodes drawn 200 px wide, scale 0.90: labels 10.8 px, ' +
-          'borders 1.35 px; `fitMode="contain"` alone drew 5.7 px labels and 0.7 px borders), pins the graph to ' +
+          'that size, so the fit stops there (the nodes are drawn 200 px wide; `fitMode="contain"` alone draws them much smaller), pins the graph to ' +
           'the start and lets the canvas scroll sideways: touch, Shift + wheel, or the arrow keys once ' +
           'it is focused. While it scrolls, the canvas is a tab stop after the toolbar, a ' +
           '`role="region"` named by `regionLabel`, with a 2 px inset ring. From 1024 px the same graph ' +
@@ -823,8 +823,7 @@ export const PhoneWidthDe: Story = {
         story:
           'Since 3.27: *Phone Width* in German, with `regionLabel` "Freigabeprozess" and every ' +
           'built-in text set in German. The long labels wrap to two lines inside their nodes (no ' +
-          'ellipsis); the nodes are drawn 200 px wide at 360 px (scale 0.83: labels 10 px, borders ' +
-          '1.25 px) and the canvas scrolls sideways, as in *Phone Width*.',
+          'ellipsis); the nodes are drawn 200 px wide at 360 px and the canvas scrolls sideways, as in *Phone Width*.',
       },
     },
   },

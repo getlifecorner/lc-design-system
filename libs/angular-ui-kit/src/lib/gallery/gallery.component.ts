@@ -26,7 +26,7 @@ import {
 } from '@lifecorner/angular-ui-kit/icons';
 import { NgStyle } from '@angular/common';
 import { isSafeImageUrl } from '@lifecorner/angular-ui-kit/internal/url';
-import { injectLang, nameWithText, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang, nameWithText, percentText, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 
 export type GalleryLayout = 'grid' | 'masonry';
 export type GallerySize = 'sm' | 'md' | 'lg';
@@ -52,6 +52,8 @@ const SIZE_COLUMNS: Record<GallerySize, number> = {
 
 /**
  * Gallery component for displaying image collections with lightbox.
+ *
+ * Use for a set of images with a lightbox and filters. One responsive image is `lc-picture`.
  *
  * Features:
  * - Grid and masonry layout modes
@@ -105,7 +107,7 @@ export class GalleryComponent implements OnDestroy {
   readonly items = input.required<GalleryItem[]>();
 
   /**
-   * Layout mode
+   * `grid` (tiles of one `aspectRatio`) or `masonry` (columns, each image at its own height)
    * @default 'grid'
    */
   readonly layout = input<GalleryLayout>('grid');
@@ -452,7 +454,7 @@ export class GalleryComponent implements OnDestroy {
     if (this.lightboxIndex() === null) return;
     const onImage = this.lightboxScrolls() && event.target === this.lightboxContent()?.nativeElement;
     if (onImage && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
-    switch (event.key) {
+    switch (readingKey(event, this.lightboxContent()?.nativeElement)) {
       case 'Escape':
         event.stopPropagation();
         this.closeLightbox();

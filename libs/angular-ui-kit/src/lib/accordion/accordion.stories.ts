@@ -17,7 +17,7 @@ const meta: Meta<AccordionComponent> = {
   title: 'Components/Accordion',
   component: AccordionComponent,
   argTypes: {
-    title: { description: 'Text of the header' },
+    title: { description: 'Text of the header', table: { defaultValue: { summary: "''" } } },
     variant: {
       control: 'select',
       options: ['outlined', 'flat', 'plain'],
@@ -31,8 +31,8 @@ const meta: Meta<AccordionComponent> = {
       description: 'Padding and type size',
       table: { defaultValue: { summary: "'md'" } },
     },
-    expanded: { description: 'Whether the content section is visible (supports two-way binding)' },
-    disabled: { description: 'Keeps the item as it is and takes its header out of the tab order' },
+    expanded: { description: 'Whether the content section is visible (supports two-way binding)', table: { defaultValue: { summary: 'false' } } },
+    disabled: { description: 'Keeps the item as it is and takes its header out of the tab order', table: { defaultValue: { summary: 'false' } } },
     headingLevel: {
       control: 'select',
       options: [1, 2, 3, 4, 5, 6],
@@ -41,20 +41,22 @@ const meta: Meta<AccordionComponent> = {
     },
     chevronPosition: {
       control: 'select',
-      options: ['leading', 'trailing'],
+      options: ['start', 'end'],
       description:
-        'Side of the chevron. `leading` frees the end for an element of the header, e.g. a time',
-      table: { defaultValue: { summary: "'trailing'" } },
+        'Side of the chevron. `start` frees the end for an element of the header, e.g. a time',
+      table: { defaultValue: { summary: "'end'" } },
     },
     lazy: {
       control: 'boolean',
       description:
         'With an `lcAccordionContent` template, defers body creation until the first open (kept afterwards). No effect on `<ng-content>` bodies.',
+      table: { defaultValue: { summary: 'false' } },
     },
     destroyOnClose: {
       control: 'boolean',
       description:
         'With an `lcAccordionContent` template, discards the body on collapse and recreates it on reopen. Takes precedence over `lazy`.',
+      table: { defaultValue: { summary: 'false' } },
     },
     ariaLabel: {
       description:
@@ -83,10 +85,10 @@ and Enter, Space and screen readers need nothing else.
 **Rich header + lazy body**
 
 \`\`\`html
-<lc-accordion variant="flat" chevronPosition="leading" [lazy]="true">
+<lc-accordion variant="flat" chevronPosition="start" [lazy]="true">
   <ng-template lcAccordionHeader>
     <span>Item label</span>&ngsp;
-    <lc-badge tone="success" size="sm">Done</lc-badge>&ngsp;
+    <lc-badge tone="success">Done</lc-badge>&ngsp;
     <span style="margin-left: auto;">12:04</span>
   </ng-template>
   <ng-template lcAccordionContent>
@@ -206,7 +208,7 @@ export const SettingsPanel: Story = {
  * Project rich, non-interactive content into the header with an
  * `<ng-template lcAccordionHeader>` — badges, meta text, a right-aligned value.
  * The accordion still owns the chevron, click/keyboard handling and focus ring.
- * Use `chevronPosition="leading"` so a right-aligned element (here pinned with
+ * Use `chevronPosition="start"` so a right-aligned element (here pinned with
  * `margin-left: auto`) stays at the edge. The header is named "Pipeline run,
  * Item One Complete Meta · detail · info 12:04": `ariaLabel` adds context the
  * template doesn't show, and `&ngsp;` between the parts keeps them words.
@@ -217,10 +219,10 @@ export const RichHeader: Story = {
   render: () => ({
     template: `
       <div style="max-width: 560px;">
-        <lc-accordion variant="outlined" chevronPosition="leading" ariaLabel="Pipeline run">
+        <lc-accordion variant="outlined" chevronPosition="start" ariaLabel="Pipeline run">
           <ng-template lcAccordionHeader>
             <span style="font-weight: 600;">Item One</span>&ngsp;
-            <lc-badge tone="success" size="sm">Complete</lc-badge>&ngsp;
+            <lc-badge tone="success">Complete</lc-badge>&ngsp;
             <span style="color: var(--lc-ink-3); font-weight: 400;">Meta · detail · info</span>&ngsp;
             <span style="margin-left: auto; color: var(--lc-ink-3); font-weight: 400; font-variant-numeric: tabular-nums;">12:04</span>
           </ng-template>
@@ -253,7 +255,7 @@ export const LazyBody: Story = {
 
 export const PlainVariant: Story = {
   name: 'Plain Variant',
-  args: { title: 'Show source', variant: 'plain', size: 'md', disabled: false, expanded: true, chevronPosition: 'trailing' },
+  args: { title: 'Show source', variant: 'plain', size: 'md', disabled: false, expanded: true, chevronPosition: 'end' },
   parameters: {
     docs: {
       description: {
@@ -279,7 +281,7 @@ export const PlainSizes: Story = {
     docs: {
       description: {
         story:
-          'The plain form at `sm`, `md` and `lg`, then `chevronPosition="leading"`: no inline padding at any size, open or closed.',
+          'The plain form at `sm`, `md` and `lg`, then `chevronPosition="start"`: no inline padding at any size, open or closed.',
       },
     },
   },
@@ -295,7 +297,7 @@ export const PlainSizes: Story = {
         <lc-accordion title="Large plain accordion" variant="plain" size="lg" [expanded]="true">
           <p style="margin: 0;">Body text starts at the same edge as the title.</p>
         </lc-accordion>
-        <lc-accordion title="Leading chevron" variant="plain" size="md" chevronPosition="leading">
+        <lc-accordion title="Leading chevron" variant="plain" size="md" chevronPosition="start">
           <p style="margin: 0;">Body text starts at the same edge as the title.</p>
         </lc-accordion>
       </div>`,
@@ -346,31 +348,31 @@ export const Nested: Story = {
     docs: {
       description: {
         story:
-          'Budgets as accordions in the body of their cost centre, all `plain`, `lg`, `chevronPosition="leading"`, in German. Every item keeps its own state.',
+          'Budgets as accordions in the body of their cost centre, all `plain`, `lg`, `chevronPosition="start"`, in German. Every item keeps its own state.',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="max-width: 560px;">
-        <lc-accordion title="Kostenstelle 4711 · Gartenpflege" variant="plain" size="lg" chevronPosition="leading" [expanded]="true">
+        <lc-accordion title="Kostenstelle 4711 · Gartenpflege" variant="plain" size="lg" chevronPosition="start" [expanded]="true">
           <p style="margin: 0;">3 Budgets, eines über Plan.</p>
           <div style="padding-inline-start: 32px;">
-            <lc-accordion title="Budget Software-Lizenzen" variant="plain" size="lg" chevronPosition="leading">
+            <lc-accordion title="Budget Software-Lizenzen" variant="plain" size="lg" chevronPosition="start">
               <p style="margin: 0;">Plan 48.000,00 € · Ist 45.210,00 €</p>
             </lc-accordion>
-            <lc-accordion title="Budget Cloud-Dienste" variant="plain" size="lg" chevronPosition="leading" [expanded]="true">
+            <lc-accordion title="Budget Cloud-Dienste" variant="plain" size="lg" chevronPosition="start" [expanded]="true">
               <p style="margin: 0;">Plan 120.000,00 € · Ist 128.040,00 €</p>
             </lc-accordion>
-            <lc-accordion title="Budget Hardware" variant="plain" size="lg" chevronPosition="leading">
+            <lc-accordion title="Budget Hardware" variant="plain" size="lg" chevronPosition="start">
               <p style="margin: 0;">Plan 40.000,00 € · Ist 39.900,00 €</p>
             </lc-accordion>
           </div>
         </lc-accordion>
-        <lc-accordion title="Kostenstelle 4712 · Planung" variant="plain" size="lg" chevronPosition="leading">
+        <lc-accordion title="Kostenstelle 4712 · Planung" variant="plain" size="lg" chevronPosition="start">
           <p style="margin: 0;">1 Budget, im Plan.</p>
           <div style="padding-inline-start: 32px;">
-            <lc-accordion title="Budget Leitungen" variant="plain" size="lg" chevronPosition="leading" [expanded]="true">
+            <lc-accordion title="Budget Leitungen" variant="plain" size="lg" chevronPosition="start" [expanded]="true">
               <p style="margin: 0;">Plan 64.000,00 € · Ist 61.300,00 €</p>
             </lc-accordion>
           </div>
@@ -394,35 +396,35 @@ export const NestedVariants: Story = {
   render: () => ({
     template: `
       <div style="max-width: 560px; display: flex; flex-direction: column; gap: 16px;">
-        <lc-accordion title="outlined · lg · trailing (open)" variant="outlined" size="lg" [expanded]="true">
+        <lc-accordion title="outlined · lg · end (open)" variant="outlined" size="lg" [expanded]="true">
           <div style="display: flex; flex-direction: column; gap: 8px;">
-            <lc-accordion title="flat · sm · leading (closed)" variant="flat" size="sm" chevronPosition="leading">
+            <lc-accordion title="flat · sm · start (closed)" variant="flat" size="sm" chevronPosition="start">
               <p style="margin: 0;">Body of the flat child.</p>
             </lc-accordion>
-            <lc-accordion title="plain · md · trailing (closed)" variant="plain" size="md">
+            <lc-accordion title="plain · md · end (closed)" variant="plain" size="md">
               <p style="margin: 0;">Body of the plain child.</p>
             </lc-accordion>
-            <lc-accordion title="outlined · sm · trailing (open)" variant="outlined" size="sm" [expanded]="true">
+            <lc-accordion title="outlined · sm · end (open)" variant="outlined" size="sm" [expanded]="true">
               <p style="margin: 0;">Body of the open outlined child.</p>
             </lc-accordion>
           </div>
         </lc-accordion>
-        <lc-accordion title="flat · sm · leading (open)" variant="flat" size="sm" chevronPosition="leading" [expanded]="true">
+        <lc-accordion title="flat · sm · start (open)" variant="flat" size="sm" chevronPosition="start" [expanded]="true">
           <div style="display: flex; flex-direction: column; gap: 8px;">
-            <lc-accordion title="outlined · lg · trailing (closed)" variant="outlined" size="lg">
+            <lc-accordion title="outlined · lg · end (closed)" variant="outlined" size="lg">
               <p style="margin: 0;">Body of the outlined child.</p>
             </lc-accordion>
-            <lc-accordion title="plain · lg · leading (closed)" variant="plain" size="lg" chevronPosition="leading">
+            <lc-accordion title="plain · lg · start (closed)" variant="plain" size="lg" chevronPosition="start">
               <p style="margin: 0;">Body of the plain child.</p>
             </lc-accordion>
           </div>
         </lc-accordion>
-        <lc-accordion title="plain · md · leading (open)" variant="plain" size="md" chevronPosition="leading" [expanded]="true">
+        <lc-accordion title="plain · md · start (open)" variant="plain" size="md" chevronPosition="start" [expanded]="true">
           <div style="display: flex; flex-direction: column; gap: 8px;">
-            <lc-accordion title="outlined · md · trailing (closed)" variant="outlined" size="md">
+            <lc-accordion title="outlined · md · end (closed)" variant="outlined" size="md">
               <p style="margin: 0;">Body of the outlined child.</p>
             </lc-accordion>
-            <lc-accordion title="flat · lg · trailing (closed)" variant="flat" size="lg">
+            <lc-accordion title="flat · lg · end (closed)" variant="flat" size="lg">
               <p style="margin: 0;">Body of the flat child.</p>
             </lc-accordion>
           </div>

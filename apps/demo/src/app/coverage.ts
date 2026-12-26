@@ -82,7 +82,6 @@ export const COVERAGE: readonly CoverageRow[] = [
   row('form-textarea', 'Textarea', 'lc-textarea', 'settings'),
   row('form-toggle-group', 'Toggle Group', 'lc-toggle-group', 'tasks', 'reports', 'costs'),
   row('form-verification-code-input', 'Verification Code Input', 'lc-verification-code-input', 'settings'),
-  row('data-display-area-map', 'Area Map', 'lc-area-map', 'detail'),
   row('data-display-avatar', 'Avatar', 'lc-avatar', 'projects', 'tasks', 'start'),
   row('data-display-avatar-group', 'Avatar Group', 'lc-avatar-group', 'start'),
   row('data-display-badge', 'Badge', 'lc-badge', 'shell'),

@@ -56,6 +56,10 @@
   block-size: 8px;
   border-radius: 50%;
   flex-shrink: 0;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+  }
 }
 
 .lc-kanban__column-title {
@@ -65,6 +69,14 @@
 }
 
 // The count: a small pill on the surface, with the number in ink.
+// "2 / 3" reads from left to right in every language.
+.lc-kanban__column-tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  direction: ltr;
+}
+
 .lc-kanban__column-count {
   min-inline-size: 1.5rem;
   padding: 0 6px;

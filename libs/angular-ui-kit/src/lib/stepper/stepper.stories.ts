@@ -11,6 +11,8 @@ const meta: Meta<StepperComponent> = {
 The Stepper component guides users through multi-step processes.
 Use it for onboarding flows, checkout, wizards, and form sequences.
 
+Use for steps the reader moves between with an active step; nodes that each carry a status and are only read are \`lc-pipeline\`.
+
 **Key Features:**
 - Horizontal and vertical orientation
 - Step labels with optional descriptions
@@ -30,7 +32,7 @@ Use it for onboarding flows, checkout, wizards, and form sequences.
     orientation: {
       control: 'select',
       options: ['horizontal', 'vertical'],
-      description: 'Layout direction',
+      description: 'Layout: `horizontal` (circles in a row; below 36rem a compact line with thin segments) or `vertical` (a list)',
       table: { defaultValue: { summary: 'horizontal' } },
     },
     activeStep: {

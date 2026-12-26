@@ -6,8 +6,8 @@ const meta: Meta<GaugeComponent> = {
   component: GaugeComponent,
   tags: ['autodocs'],
   argTypes: {
-    tone: { control: 'select', options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'] },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    tone: { control: 'select', options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'], description: 'Tone of the value arc.', table: { defaultValue: { summary: 'primary' } } },
+    size: { control: 'select', options: ['sm', 'md', 'lg'], description: "Size preset: the arc's diameter is 100, 160 or 220 px at most; the gauge takes less than its cell, never more.", table: { defaultValue: { summary: 'md' } } },
   },
 
   parameters: {
@@ -16,10 +16,12 @@ const meta: Meta<GaugeComponent> = {
         component: `
 Gauge component for displaying a value on a semicircular scale.
 
+Use for a reading on a scale from zero to a maximum, such as a load, with its ends shown; a share of work done is \`lc-progress-ring\`.
+
 **Key Features:**
 - Semicircle arc with value and track segments
-- Color theme variants (primary, secondary, success, warning, error)
-- Size presets (sm, md, lg)
+- A tone for the value arc: primary, neutral, success, warning, danger or info
+- Size presets (sm, md, lg): the arc is 100, 160 or 220 px across
 - Configurable max value and suffix
 - Optional numeric value display
 - Responsive SVG rendering

@@ -60,9 +60,6 @@ export * from '@lifecorner/angular-ui-kit/picture';
 // Device Frame Component (a phone bezel around media, since 3.39)
 export * from '@lifecorner/angular-ui-kit/device-frame';
 
-// Area Map Component (status groups with lines into one layer, since 3.40)
-export * from '@lifecorner/angular-ui-kit/area-map';
-
 // Menu Component
 export * from '@lifecorner/angular-ui-kit/menu';
 

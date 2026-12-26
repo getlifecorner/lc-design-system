@@ -101,7 +101,7 @@ describe('BottomNavComponent', () => {
     it('emits reselect when the current item is tapped again', () => {
       set({ items: [today, household], activeRoute: '/' });
       const spy = jest.fn();
-      fixture.componentInstance.reselect.subscribe(spy);
+      fixture.componentInstance.itemReselect.subscribe(spy);
       links()[1].click();
       expect(spy).not.toHaveBeenCalled();
       links()[0].click();
@@ -233,7 +233,7 @@ describe('BottomNavComponent', () => {
       // provideRouter([]) has no '/more' route: keep the link's navigation from rejecting.
       jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
       const spy = jest.fn();
-      fixture.componentInstance.reselect.subscribe(spy);
+      fixture.componentInstance.itemReselect.subscribe(spy);
       links()[2].click();
       expect(spy).not.toHaveBeenCalled();
     });

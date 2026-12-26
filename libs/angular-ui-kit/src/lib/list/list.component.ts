@@ -45,8 +45,8 @@ export type ListOrientation = 'vertical' | 'horizontal';
 
 /**
  * List visual variant
- *  - default: flat rows (original)
- *  - card: each item rendered as a mini-card with border, radius and shadow on hover
+ *  - default: flat rows
+ *  - card: each item a mini-card with a hairline and a 12 px corner; a hover tint, no shadow
  */
 export type ListVariant = 'default' | 'card';
 
@@ -108,7 +108,7 @@ export interface ListItem extends ItemRowState {
   ariaLabel?: string;
   /**
    * URL of the row link (since 3.16). The row renders as an `<a>` over its full
-   * area (at least 44 px high) with real link semantics (middle click, "open in
+   * area (as high as a control: 36 px with a mouse, 44 px on touch) with real link semantics (middle click, "open in
    * new tab"). Not rendered with `href`: `action` (no control inside a link; a
    * dev warning). Not emitted: `itemClick` (see `linkClick`). With `disabled`
    * the row is the plain disabled row, no link. A custom `lcListItem` template
@@ -172,9 +172,11 @@ export type ListItemPart = 'row' | 'action';
 /**
  * List component for displaying structured item collections.
  *
+ * Use for one name per item with an optional line or action; rows with columns to compare, sort, filter or select are `lc-table`.
+ *
  * Features:
  * - Vertical and horizontal layout orientations
- * - Variant styles (default, bordered, card)
+ * - Variant styles (default, card)
  * - Optional dividers between items
  * - Icon and avatar support per item
  * - Action buttons with click events
@@ -255,7 +257,8 @@ export class ListComponent {
   variant = input<ListVariant>('default');
 
   /**
-   * Size of list items
+   * Row size: the side padding of the rows (`sm` 12, `md` 17, `lg` 20 px) and the
+   * room of the icon (32, 38 and 48 px)
    * @default 'md'
    */
   size = input<ListSize>('md');
@@ -303,8 +306,8 @@ export class ListComponent {
   actionTone = input<ButtonTone | undefined>(undefined);
 
   /**
-   * Size of the built-in row action: `xs` (24 px, since 3.2) to `lg` (44 px).
-   * To touch all are at least 44 px.
+   * Size of the built-in row action: `xs` (24 px, since 3.2), `sm` (32 px), `md` (36 px) or `lg` (44 px), with a mouse.
+   * On a touch device all are at least 44 px high.
    * @default 'xs'
    */
   actionSize = input<ButtonSize>('xs');
@@ -314,7 +317,7 @@ export class ListComponent {
    * with the kit's `chevron-right` (20 px, `--lc-ink-3`)
    * (since 3.36). The chevron sits at the row's end, after its badge, metadata
    * and action, or after the content of an `lcListItem` template (since 3.54).
-   * It is centred on the row, at the row's end padding (`sm` 12, `md` 16, `lg`
+   * It is centred on the row, at the row's end padding (`sm` 12, `md` 17, `lg`
    * 20 px). Decorative: hidden from screen readers. Plain rows get none. A
    * template that draws its own chevron must drop it when it sets
    * `showChevron`, or the row shows two. Row height, target size, focus ring,
@@ -334,7 +337,7 @@ export class ListComponent {
   reserveChevron = input<boolean>(false);
 
   /**
-   * Read after the text of a row whose `ListItem.busy` is true (since 3.44);
+   * Read after the text of a row whose `ListItem.loading` is true (since 3.44);
    * rows with an `aria-label` get ", <loadingLabel>" appended to it. German: „Wird
    * geladen“.
    * @default 'Loading'

@@ -123,12 +123,15 @@ describe('templates', () => {
 describe('templates: one name for each thing', () => {
   each(
     [
-      ['open', '<lc-menu [isOpen]="a" /><lc-sidenav [(isOpen)]="b" [hasOverlay]="true" />', '<lc-menu [open]="a" /><lc-sidenav [(open)]="b" [hasBackdrop]="true" />'],
+      ['open', '<lc-menu [isOpen]="a" /><lc-sidenav [(isOpen)]="b" [hasOverlay]="true" />', '<lc-menu [open]="a" /><lc-sidenav [(open)]="b" [showBackdrop]="true" />'],
       ['events', '<lc-modal (modalClosed)="close()" (backdropClicked)="x()" />', '<lc-modal (closed)="close()" (backdropClick)="x()" />'],
+      ['the event of a card and of a chip', '<lc-card (cardClick)="a()" /><lc-chip (chipClick)="b()" (remove)="c()" /><lc-kanban-board (cardClick)="d($event)" />', '<lc-card (clicked)="a()" /><lc-chip (clicked)="b()" (removed)="c()" /><lc-kanban-board (cardClick)="d($event)" />'],
+      ['a flag that shows something', '<lc-input [requiredIndicator]="false" iconBefore="user" /><lc-avatar ring /><lc-description-list [leaders]="l" /><lc-hero [grid]="true" />', '<lc-input [showRequiredIndicator]="false" iconStart="user" /><lc-avatar showRing /><lc-description-list [showLeaders]="l" /><lc-hero [showGrid]="true" />'],
       ['one event for a value', '<lc-datepicker (dateChange)="a($event)" /><lc-toggle-group [(selected)]="v" />', '<lc-datepicker (valueChange)="a($event)" /><lc-toggle-group [(value)]="v" />'],
       ['an event that gives more', '<lc-sidenav (itemAction)="act($event.id, x)" />', '<lc-sidenav (itemActionClick)="act($event.item.id, x)" />'],
       ['a column head', '<th lcSortableHead [busy]="b">x</th>', '<th lcSortableHead [loading]="b">x</th>'],
       ['sides', '<lc-switch labelPosition="left" /><lc-typography align="center" />', '<lc-switch labelPosition="start" /><lc-typography align="center" />'],
+      ['the side of an icon', `<lc-accordion chevronPosition="leading" /><lc-accordion [chevronPosition]="a ? 'leading' : 'trailing'" /><lc-stat-trend iconPlacement="after-label" />`, `<lc-accordion chevronPosition="start" /><lc-accordion [chevronPosition]="a ? 'start' : 'end'" /><lc-stat-trend iconPosition="after-label" />`],
       ['the names on a reference', '<lc-menu #m [items]="i" /><button (click)="m.isOpen.set(true)">{{ m.isOpen() }}</button>', '<lc-menu #m [items]="i" /><button (click)="m.open.set(true)">{{ m.open() }}</button>'],
       ['a class, a style and an attribute are no inputs', '<lc-funnel-chart [style.width]="w" [class.error]="e" [width]="3" /><lc-select [attr.error]="x" />', '<lc-funnel-chart [style.width]="w" [class.error]="e" /><lc-select [attr.error]="x" />'],
 
@@ -197,6 +200,8 @@ describe('custom properties', () => {
       ['a text colour', 'a { color: var(--color-text-secondary); }', 'a { color: var(--lc-ink-2); }'],
       ['one ramp step by what it paints', 'a { color: var(--color-primary-500); }', 'a { color: var(--lc-mark); }'],
       ['spacing', 'a { gap: var(--spacing-4); }', 'a { gap: var(--lc-space-4); }'],
+      ['a hook of a component', 'a { --lc-btn-flush-align: center; padding: 0 var(--lc-app-page-padding-x, 1rem); }', 'a { --lc-button-flush-align: center; padding: 0 var(--lc-app-page-padding-inline, 1rem); }'],
+      ['a hook in a template', '<lc-avatar style="--lc-avatar-color: red" [style.--lc-card-title-size]="s" />', '<lc-avatar style="--lc-avatar-fg: red" [style.--lc-card-title-font-size]="s" />'],
       ['a name of the project stays', 'a { color: var(--my-color-primary-500); }', 'a { color: var(--my-color-primary-500); }'],
     ],
     (before) => renameVariables(before),
@@ -208,7 +213,7 @@ describe('a workspace', () => {
     'node_modules/@lifecorner/angular-ui-kit/index.d.ts': `export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'pending';
 export type BadgeTone = Tone;
 export interface ListItem { label: string; badgeTone?: BadgeTone }
-export interface TableAction { label: string; variant?: 'primary' | 'ghost'; tone?: Tone }
+export interface TableAction { id: string; label: string; variant?: 'primary' | 'ghost'; tone?: Tone }
 export interface Notification { title: string; tone?: 'info' | 'success' | 'warning' | 'danger' }
 export declare class AccordionComponent {}
 export declare class AlertComponent {}
@@ -223,7 +228,7 @@ import { Component } from '@angular/core';
 export class Page {
   readonly tone: BadgeVariant = 'error';
   readonly items: ListItem[] = ['a'].map((label) => ({ label, badgeVariant: label ? 'error' : 'default' }));
-  readonly actions: TableAction[] = [{ label: 'Delete', variant: 'danger' }];
+  readonly actions: TableAction[] = [{ key: 'delete', label: 'Delete', variant: 'danger' }];
   readonly part: Partial<ListItem> = { badgeVariant: 'error' };
   mark(n: number) { return n ? { kind: 'done' as const } : { kind: 'open' as const }; }
   message(): { kind: 'success' | 'error' } { return { kind: 'error' }; }
@@ -235,7 +240,7 @@ export class Page {
 declare function computed<T>(run: () => T): () => T;
 export const notes = computed<Notification[]>(() => { return [{ title: 'Invoice overdue', type: 'error' }]; });
 `,
-    'src/other.html': '<lc-character pose="wave" />\n<lc-stage-list [stages]="stages" />\n<lc-field-group label="A" />\n<lc-error-display [error]="error" />',
+    'src/other.html': '<lc-character pose="wave" />\n<lc-area-map [groups]="groups" />\n<lc-stage-list [stages]="stages" />\n<lc-field-group label="A" />\n<lc-error-display [error]="error" />',
     'src/styles.scss': ':root { --color-primary-500: red; --color-primary-600: blue; }\n.a { color: var(--color-text-primary); --lc-note-shadow: none; }\n.lc-pie-chart__legend, .lc-table__bar-fill--error { opacity: 1; }\n',
     'elsewhere/package.json': '{ "name": "elsewhere" }',
     'elsewhere/styles.css': '.a { gap: var(--spacing-4); }',
@@ -255,7 +260,7 @@ import { Component } from '@angular/core';
 export class Page {
   readonly tone: BadgeTone = 'danger';
   readonly items: ListItem[] = ['a'].map((label) => ({ label, badgeTone: label ? 'danger' : 'neutral' }));
-  readonly actions: TableAction[] = [{ label: 'Delete', tone: 'danger' }];
+  readonly actions: TableAction[] = [{ id: 'delete', label: 'Delete', tone: 'danger' }];
   readonly part: Partial<ListItem> = { badgeTone: 'danger' };
   mark(n: number) { return n ? { kind: 'success' as const } : { kind: 'neutral' as const }; }
   message(): { kind: 'success' | 'error' } { return { kind: 'error' }; }
@@ -267,10 +272,11 @@ export class Page {
     assert.match(text('styles.scss'), /var\(--lc-ink\)/);
     assert.equal(text('elsewhere/styles.css'), undefined);
     assert.match(text('styles.scss'), /\.lc-donut-chart__legend, \.lc-table__bar-fill--danger/);
-    assert.equal(open, 7, report);
+    assert.equal(open, 8, report);
     assert.match(report, /`--lc-note-shadow` is gone: a note has a hairline/);
     assert.match(report, /`variant` write `danger` instead of `error` \(src\/page\.ts:13\)\n {2}- src\/page\.ts:5/);
     assert.match(report, /`<lc-character>` the character left the kit/);
+    assert.match(report, /`<lc-area-map>` [^\n]*lc-card/);
     assert.match(report, /`<lc-stage-list>` [^\n]*lc-bar-list/);
     assert.match(report, /`<lc-field-group>` [^\n]*lc-description-list/);
     assert.match(report, /`<lc-error-display>` [^\n]*lc-alert/);
@@ -423,6 +429,35 @@ export const Later = { args: { label: 'Note', error: false, errorMessage: 'Fill 
     for (const { path, text } of (await migrate({ root, tools: REPO })).files) writeFileSync(path, text);
     const { files } = await migrate({ root, tools: REPO });
     assert.deepEqual(files.map(({ path }) => path), []);
+  });
+});
+
+describe('the guide', () => {
+  const guide = readFileSync(join(REPO, 'libs/angular-ui-kit/src/docs/moving-to-4.mdx'), 'utf8');
+  const names = guide.slice(guide.indexOf('## 6. Every name that changed'));
+  const { COMPONENTS, OBJECTS, EXPORTS } = require(`${V4}/api.js`);
+  const rowOf = (name) => names.split('\n').find((line) => line.startsWith('|') && line.split('|')[1].includes(`\`${name}\``)) ?? '';
+  const says = (text, from, to) => text.includes(`\`${from}\` → \`${to}`) || text.includes(`\`${from}\` → \`[${to}]`);
+
+  it('lists every input, event, field and type that has another name', () => {
+    const missing = [];
+    const expect = (where, text, from, to) => { if (to && to !== from && !says(text, from, to)) missing.push(`${where}: ${from} → ${to}`); };
+    for (const [tag, { inputs = {}, outputs = {}, gone, element }] of Object.entries(COMPONENTS)) {
+      if (gone || element) continue;
+      for (const [name, rule] of Object.entries(inputs)) {
+        expect(tag, rowOf(tag), name, rule.flag?.to ?? (rule.into ? `${rule.into}.${rule.key}` : rule.to));
+      }
+      for (const [name, rule] of Object.entries(outputs)) {
+        if (!rule.note) expect(tag, rowOf(tag), `(${name})`, `(${typeof rule === 'string' ? rule : rule.to})`);
+      }
+    }
+    // The kit exports no type for the badge of a navigation item, so the guide names the field.
+    const shown = { NavigationItemBadge: 'badge' };
+    for (const [type, fields] of Object.entries(OBJECTS)) {
+      for (const [name, rule] of Object.entries(fields)) expect(type, rowOf(shown[type] ?? type), name, rule.to);
+    }
+    for (const [from, to] of Object.entries(EXPORTS)) expect('types', names, from, to);
+    assert.deepEqual(missing, []);
   });
 });
 

@@ -71,6 +71,8 @@ const AT_BOTTOM_THRESHOLD = 30;
 /**
  * Streaming log / terminal viewer component.
  *
+ * Use for lines that stream or are filtered by level and searched. Source text the reader copies is `lc-code-block`.
+ *
  * Supports controlled (lines input) and streaming (stream$ observable) modes,
  * virtualized rendering for large buffers, ANSI color parsing, auto-scroll,
  * and filtering.
@@ -130,6 +132,7 @@ export class LogViewerComponent {
   /**
    * Streaming mode: an observable of log lines (one line or an array per
    * emission). Takes precedence over `lines` while set.
+   * @default undefined
    */
   readonly stream$ = input<Observable<LogLine | LogLine[]>>();
 

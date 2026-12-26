@@ -134,7 +134,7 @@ describe('HeaderComponent — app shell (AS-2, AS-3, LK-8)', () => {
       expect(subtitle).toMatch(/white-space: nowrap/);
       expect(subtitle).toMatch(/text-overflow: ellipsis/);
       expect(subtitle).toMatch(/overflow: hidden/);
-      expect(subtitle).toMatch(/text-transform: var\(--lc-header-subtitle-transform, none\)/);
+      expect(subtitle).toMatch(/text-transform: var\(--lc-header-subtitle-text-transform, none\)/);
       expect(subtitle).not.toMatch(/uppercase/);
     });
 

@@ -10,8 +10,7 @@ const meta: Meta<ConfirmDialogComponent> = {
       description: {
         component: `
 The ConfirmDialog provides a standardized confirmation pattern
-built on top of \`<lc-modal>\`. Supports default, destructive, and
-warning variants, plus optional text-matching confirmation.
+built on top of \`<lc-modal>\`. The \`tone\` is \`primary\` (default), \`warning\` or \`danger\` (destructive); each has its own icon. A text the user must type can be required too.
 
 Also available as an imperative service: \`ConfirmService.confirm()\`.
 
@@ -34,6 +33,8 @@ instead of the × (see *Initial Focus on Cancel (DE)*).
     tone: {
       control: 'select',
       options: ['primary', 'danger', 'warning'],
+      description: 'What confirming does: colours the icon and the confirm button.',
+      table: { defaultValue: { summary: 'primary' } },
     },
     closeAriaLabel: {
       control: 'text',
@@ -48,13 +49,13 @@ instead of the × (see *Initial Focus on Cancel (DE)*).
     actionSize: {
       control: 'inline-radio',
       options: ['sm', 'md', 'lg'],
-      description: 'Since 3.3: size of both buttons — `md` (36 px) or `lg` (44 px); to touch both are at least 44 px.',
+      description: 'Since 3.3: size of both buttons — `sm` (32 px), `md` (36 px) or `lg` (44 px); on a touch device both are at least 44 px.',
       table: { defaultValue: { summary: 'md' } },
     },
     placement: {
       control: 'inline-radio',
-      options: ['center', 'auto', 'sheet'],
-      description: 'Since 3.3: passed to `lc-modal` — `auto` is a bottom sheet below 640 px, centred above.',
+      options: ['center', 'top', 'auto', 'sheet'],
+      description: 'Since 3.3: passed to `lc-modal` — `auto` is a bottom sheet below 640 px, centred above. Since 3.44: `top` anchors the dialog near the top edge.',
       table: { defaultValue: { summary: 'center' } },
     },
     returnFocusTo: {
@@ -110,7 +111,7 @@ export const Destructive: Story = {
       />`,
   }),
   parameters: {
-    docs: { description: { story: 'Destructive variant with red confirm button and warning icon.' } },
+    docs: { description: { story: 'Danger tone: a danger-coloured confirm button and a triangle icon.' } },
   },
 };
 
@@ -154,7 +155,7 @@ export const WithTextConfirmation: Story = {
       />`,
   }),
   parameters: {
-    docs: { description: { story: 'Double opt-out: confirm button disabled until user types the exact project name.' } },
+    docs: { description: { story: 'Confirm stays disabled until the user types the exact project name.' } },
   },
 };
 

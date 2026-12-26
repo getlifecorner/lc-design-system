@@ -42,6 +42,8 @@ const meta: Meta<DeviceFrameNotesComponent> = {
         component: `
 One \`lc-device-frame\` with notes on its edge (since 3.55), in the \`device-frame\` entry.
 
+Use for a device frame with notes beside it; a frame without notes is \`lc-device-frame\`.
+
 **Key Features:**
 - Where there is room, the notes column (16rem) sits beside the frame, centred on it and painted above it, and overlaps the frame's side bezel (and a laptop's base overhang) but never its screen: 2 px of bezel stay free
 - Narrower than frame + notes − overlap (phone \`sm\` 452, \`md\` 498, \`lg\` 568 px; laptop \`sm\` 560, \`md\` 714, \`lg\` 864 px of component width), the notes stack below the frame at full width, in normal flow
@@ -159,7 +161,7 @@ export const InTheHero: Story = {
     docs: {
       description: {
         story:
-          'A start page hero: `lc-hero` aurora with grid and curved edge, `size="lg"`, `--lc-hero-media-width: 34rem`, a phone `sm` with notch and three example notes in the media slot, a decorative figure at 80 px at the end. From 1024 px the notes overlap the phone\'s right bezel beside the text; below, they stack under the phone. The notes stay white cards on the band in both themes.',
+          'A start page hero: `lc-hero` aurora with grid and curved edge, `size="lg"`, `--lc-hero-media-width: 34rem`, a phone `sm` with notch and three example notes in the media slot, a decorative figure at 80 px at the end. From 1024 px the notes overlap the phone\'s right bezel beside the text; at 360 px they stack under the phone. The notes stay white cards on the band in both themes.',
       },
     },
   },
@@ -168,7 +170,7 @@ export const InTheHero: Story = {
     template: `
       <div lang="de">
         <lc-hero label="Farnholm" title="Alles, was eure Projekte am Laufen hält." color="aurora" size="lg" borderRadius="none"
-          contentWidth="lg" grid edge="curve" style="--lc-hero-media-width: 34rem">
+          contentWidth="lg" showGrid edge="curve" style="--lc-hero-media-width: 34rem">
           <p style="margin: 0;">Du siehst, was wichtig ist. Aufgaben, Fristen und Kosten an einem Ort, mit Plan.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px;">
             <lc-button variant="primary" size="lg">Frühzugang anfragen</lc-button>

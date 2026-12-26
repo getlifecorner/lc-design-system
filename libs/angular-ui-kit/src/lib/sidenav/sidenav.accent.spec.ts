@@ -74,10 +74,10 @@ describe('lc-sidenav area colours and counts (4.0)', () => {
   });
 
   it('a docked sidebar takes the line towards the page from the frame', () => {
-    expect(css).toMatch(/border-right: 1px solid var\(--lc-sidenav-edge, var\(--lc-sidenav-border, /);
+    expect(css).toMatch(/border-inline-end: 1px solid var\(--lc-sidenav-edge, var\(--lc-sidenav-border, /);
     // The rail that is always docked shares the partial: no line there without the hook.
     const partial = readFileSync(join(__dirname, '_sidenav-docked.scss'), 'utf8');
-    const lines = partial.split('\n').filter((line) => line.includes('border-right: 1px solid'));
+    const lines = partial.split('\n').filter((line) => line.includes('border-inline-end: 1px solid'));
     expect(lines).toHaveLength(2);
     for (const line of lines) expect(line).toContain('var(--lc-sidenav-edge, var(--lc-sidenav-border, ');
   });

@@ -5,9 +5,9 @@ describe('GanttChartComponent', () => {
   let fixture: ComponentFixture<GanttChartComponent>;
 
   const tasks = [
-    { id: '1', title: 'Design', start: '2025-01-06', end: '2025-01-12', progress: 100, color: 'primary' as const },
-    { id: '2', title: 'Development', start: '2025-01-10', end: '2025-01-20', progress: 60, color: 'info' as const },
-    { id: '3', title: 'Testing', start: '2025-01-18', end: '2025-01-25', progress: 0, color: 'warning' as const },
+    { id: '1', title: 'Design', start: '2025-01-06', end: '2025-01-12', progress: 100, tone: 'primary' as const },
+    { id: '2', title: 'Development', start: '2025-01-10', end: '2025-01-20', progress: 60, tone: 'info' as const },
+    { id: '3', title: 'Testing', start: '2025-01-18', end: '2025-01-25', progress: 0, tone: 'warning' as const },
   ];
 
   beforeEach(async () => {
@@ -143,5 +143,22 @@ describe('GanttChartComponent', () => {
     expect(marked.map((cell) => cell.textContent?.trim())).toEqual(['Today']);
     // The chart starts two days before its first task: 9 days to the 17th.
     expect(marked[0].style.left).toBe(`${9 * 36}px`);
+  });
+
+  it('puts a day without a time on its own column, before and after the clocks change (4.0)', () => {
+    // From 29 September, two days before the first task, to 2 November are 34 days. The clocks change
+    // on 25 October in Europe and on 1 November in North America.
+    const place = (start: Date | string, end: Date | string) => {
+      fixture.componentRef.setInput('tasks', [
+        { id: '1', title: 'Design', start: '2026-10-01', end: '2026-10-03' },
+        { id: '2', title: 'Build', start, end },
+      ]);
+      fixture.detectChanges();
+      const { left, width } = (fixture.nativeElement.querySelectorAll('.lc-gantt__bar')[1] as HTMLElement).style;
+      return { left, width };
+    };
+    const expected = { left: `${34 * 36}px`, width: `${4 * 36}px` };
+    expect(place('2026-11-02', '2026-11-06')).toEqual(expected);
+    expect(place(new Date(2026, 10, 2), new Date(2026, 10, 6))).toEqual(expected);
   });
 });

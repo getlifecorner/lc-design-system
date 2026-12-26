@@ -58,7 +58,8 @@
 
 // Forced colours: strokes are not forced, so the ring takes the system's own.
 @media (forced-colors: active) {
-  .lc-progress-ring__track { stroke: GrayText; }
+  // A thin track: the two system colours need not stand out from each other.
+  .lc-progress-ring__track { stroke: GrayText; stroke-width: 1px; }
   .lc-progress-ring__value { stroke: Highlight; }
   .lc-progress-ring__text { fill: CanvasText; }
 }

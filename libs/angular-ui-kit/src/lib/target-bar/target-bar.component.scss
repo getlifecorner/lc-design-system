@@ -53,7 +53,7 @@
 }
 
 .lc-target-bar__target-value {
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   fill: var(--lc-ink);
 }
 

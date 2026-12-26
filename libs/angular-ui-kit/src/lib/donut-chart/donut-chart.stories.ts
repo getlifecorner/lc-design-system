@@ -9,6 +9,8 @@ const meta: Meta<DonutChartComponent> = {
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
+      description: 'Size preset: the ring is 96 (`sm`), 140 (`md`) or 200 (`lg`) px across.',
+      table: { defaultValue: { summary: 'md' } },
     },
     thickness: {
       control: { type: 'range', min: 0.1, max: 1, step: 0.05 },
@@ -29,6 +31,8 @@ const meta: Meta<DonutChartComponent> = {
       description: {
         component: `
 Donut chart component for proportional data with center content.
+
+Use for one total with a figure in its center; a row of parts across the page is \`lc-stacked-bar-chart\` with \`variant="band"\`.
 
 **Key Features:**
 - Color-coded ring segments

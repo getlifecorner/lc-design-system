@@ -11,11 +11,11 @@ import { ICON_ALERT_TRIANGLE, ICON_CHECK, ICON_POINT, ICON_X } from '@lifecorner
 
 /**
  * Status of a single pipeline node.
- * - complete: finished (teal check)
- * - current:  in progress / active (teal, subtle pulse)
- * - pending:  not started yet (muted, hollow)
- * - warning:  needs attention (amber)
- * - error:    failed (red)
+ * - complete: finished (mark colour, check)
+ * - current:  in progress / active (tinted node with a mark ring)
+ * - pending:  not started yet (track colour, muted label)
+ * - warning:  needs attention (warning tone)
+ * - error:    failed (danger tone)
  */
 export type PipelineStatus =
   | 'complete'
@@ -65,6 +65,9 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
 
 /**
  * Pipeline — a status timeline of connected process nodes.
+ *
+ * Use it for the stages of one flow, each with its own status. Dated entries
+ * of a history are `lc-timeline`.
  *
  * Unlike {@link StepperComponent} (a navigation stepper whose states derive
  * from the active index), each pipeline node carries its own explicit status,

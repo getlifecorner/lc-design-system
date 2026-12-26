@@ -107,7 +107,7 @@ function decimalSeparatorOf(locale: string): '.' | ',' {
   }
 }
 
-/** Height of `lc-number-input`'s field and steppers: `xs` 24, `sm` 32, `md` 40 (the default), `lg` 44 px. */
+/** Height of `lc-number-input`'s field and steppers: `xs` 24, `sm` 32, `md` 36 (the default), `lg` 44 px with a mouse; on touch at least 44 px. */
 export type NumberInputSize = 'xs' | 'sm' | 'md' | 'lg';
 
 /**
@@ -178,6 +178,8 @@ function compareDecimal(a: Decimal, b: Decimal): number {
 
 /**
  * Number input component with increment/decrement controls.
+ *
+ * Use for an exact number the reader types, with steppers and locale; an approximate value inside a range is `lc-slider`.
  *
  * Features:
  * - Increment and decrement buttons (also ArrowUp / ArrowDown)
@@ -258,19 +260,34 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
    */
   step = input<number>(1);
 
-  /** Label text */
+  /**
+   * Label text
+   * @default undefined
+   */
   label = input<string>();
 
-  /** Accessible name for the field when no visible `label` is rendered. */
+  /**
+   * Accessible name for the field when no visible `label` is rendered.
+   * @default undefined
+   */
   ariaLabel = input<string>();
 
-  /** Placeholder */
+  /**
+   * Placeholder
+   * @default '0'
+   */
   placeholder = input<string>('0');
 
-  /** Helper text shown below the control (linked via `aria-describedby`). */
+  /**
+   * Helper text shown below the control (linked via `aria-describedby`).
+   * @default undefined
+   */
   helperText = input<string>();
 
-  /** Error message shown below the control; marks the field `aria-invalid`. */
+  /**
+   * Error message shown below the control; marks the field `aria-invalid`.
+   * @default undefined
+   */
   error = input<string>();
 
   /**
@@ -321,13 +338,22 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
   /** An own `error`, or an error of the form: the error border and `aria-invalid`. */
   protected isInvalid = computed(() => !!this.error() || this.formError().shown);
 
-  /** Disabled state */
+  /**
+   * Disabled state
+   * @default false
+   */
   disabled = input<boolean>(false);
 
-  /** Accessible name of the minus button. */
+  /**
+   * Accessible name of the minus button.
+   * @default 'Decrease value'
+   */
   decrementAriaLabel = input('Decrease value');
 
-  /** Accessible name of the plus button. */
+  /**
+   * Accessible name of the plus button.
+   * @default 'Increase value'
+   */
   incrementAriaLabel = input('Increase value');
 
   /**
@@ -365,7 +391,7 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
 
   /**
    * Height of the field and the steppers (since 3.29): `xs` 24, `sm` 32, `md`
-   * 40 (as before), `lg` 44 px (touch: field and both steppers at least 44 × 44
+   * 36, `lg` 44 px (touch: field and both steppers at least 44 × 44
    * px). The value box is xs 3, sm 3.5, md 4 and lg 4.5 rem wide; a longer
    * value needs the CSS hook `--lc-number-input-value-width` (since 3.43), e.g.
    * `calc(20ch + 0.5rem)`.
@@ -388,8 +414,8 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
 
   /**
    * Draws the − and + buttons (since 3.47). `false`: only the value box (and
-   * the `suffix`) in the field, as high as with steppers (xs 24, sm 32, md 40,
-   * lg 44 px inside the border), for a typed amount where a step of 1 means
+   * the `suffix`) in the field, as high as with steppers (xs 24, sm 32, md 36,
+   * lg 44 px, the border included), for a typed amount where a step of 1 means
    * nothing. ArrowUp/ArrowDown still step by `step`. Size the box for the
    * longest value with `--lc-number-input-value-width`.
    * @default true

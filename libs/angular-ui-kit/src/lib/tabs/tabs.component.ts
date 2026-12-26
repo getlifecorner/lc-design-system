@@ -21,6 +21,7 @@ import {
   ElementRef,
 } from '@angular/core';
 import { DOCUMENT, NgClass, NgTemplateOutlet } from '@angular/common';
+import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { RouterLink, type Params, type QueryParamsHandling } from '@angular/router';
 import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
@@ -163,8 +164,8 @@ export class TabComponent {
   readonly tooltip = input('');
 
   /**
-   * Since 3.48: why a `disabled` tab can't be opened ("Wird im Rich Client
-   * bearbeitet"). It is the tab's tooltip, and the tab stays reachable by the
+   * Since 3.48: why a `disabled` tab can't be opened ("Edited in the desktop
+   * app"). It is the tab's tooltip, and the tab stays reachable by the
    * arrow keys (`aria-disabled`, never selected or followed). Without it a
    * disabled tab is skipped as before.
    * @default ''
@@ -172,10 +173,10 @@ export class TabComponent {
   readonly disabledReason = input('');
 
   /**
-   * Since 3.48: quiet ink (tertiary, weight 400; 5.52:1 light, 7.38:1 dark on
-   * the page) for a tab that names a place edited elsewhere. It is still
+   * Since 3.48: quiet ink (tertiary, weight 400; at least 4.5:1 on
+   * the page in both themes) for a tab that names a place edited elsewhere. It is still
    * selectable; the selected look wins. Since 3.50 hover keeps the muted ink
-   * (5.36:1 light, 5.14:1 dark on the hover fill); focus is as before.
+   * (at least 4.5:1 on the hover fill in both themes); focus is as before.
    * @default false
    */
   readonly muted = input(false);
@@ -251,6 +252,10 @@ export class TabComponent {
 
 /**
  * Tabs component for organizing content into switchable views.
+ *
+ * Use it for options that each show their own panel, or for mode links to
+ * sections of one area shown elsewhere. A view switch without panels is
+ * `lc-toggle-group`.
  *
  * Features:
  * - Dynamic tab registration via content projection (tabs added or removed
@@ -337,7 +342,7 @@ export class TabsComponent {
 
   /**
    * Renders each `lc-tab` `icon` (16 px, decorative) before its label
-   * (since 3.45); a tab grows by 24 px (icon and gap). Off: icons are not
+   * (since 3.45); a tab grows by 23 px (icon and gap). Off: icons are not
    * rendered, as before.
    * @default false
    */
@@ -603,7 +608,7 @@ export class TabsComponent {
       return -1;
     };
     let to: number;
-    switch (event.key) {
+    switch (readingKey(event)) {
       case horizontal ? 'ArrowRight' : 'ArrowDown':
         to = step(from, 1);
         break;
@@ -699,7 +704,7 @@ export class TabsComponent {
       return fallback;
     };
 
-    switch (event.key) {
+    switch (readingKey(event)) {
       case nextKey:
         event.preventDefault();
         nextIndex = step(currentIndex, 1, currentIndex);

@@ -207,7 +207,7 @@
                 (click)="$event.stopPropagation()"
               >
                 <div class="lc-table__actions">
-                  @for (action of actions(); track action.key) {
+                  @for (action of actions(); track action.id) {
                     @if (!isActionHidden(action, dr.row, dr.absIndex)) {
                       <lc-button
                         [variant]="action.variant ?? 'ghost'"
@@ -370,7 +370,7 @@
   <!-- Pagination -->
   <div [class]="'lc-table-pagination lc-table-pagination--' + paginationSize()">
     <div class="lc-table-pagination__info">
-      {{ paginationStart }}–{{ paginationEnd }} {{ rangeOfLabel() }} {{ totalRows() }}
+      <span dir="ltr">{{ paginationStart }}–{{ paginationEnd }}</span> {{ rangeOfLabel() }} {{ totalRows() }}
     </div>
     <div class="lc-table-pagination__controls">
       <lc-select
@@ -390,7 +390,7 @@
           (click)="goToPage(currentPage() - 1)"
           [attr.aria-label]="previousPageAriaLabel()"
         >‹</button>
-        <span class="lc-table-pagination__page">
+        <span class="lc-table-pagination__page" dir="ltr">
           {{ currentPage() + 1 }} / {{ totalPages() }}
         </span>
         <button

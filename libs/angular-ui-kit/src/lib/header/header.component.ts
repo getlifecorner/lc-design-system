@@ -62,7 +62,7 @@ export type HeaderVariant = 'default' | 'transparent';
 /**
  * What the account-menu button shows: `icon` (a user icon and a chevron) or
  * `avatar` (the person's initials avatar, `userName`, `userAvatarSrc`,
- * `userAvatarColor`, in a 48 px round button).
+ * `userAvatarColor`, in a 36 px round button).
  */
 export type HeaderUserMenuTrigger = 'icon' | 'avatar';
 
@@ -86,7 +86,7 @@ const HEADER_LOGO_SIZE: Readonly<Record<'sm' | 'md' | 'lg' | 'xl', 'sm' | 'md' |
 
 /**
  * State of the header's context (since 3.36, `contextBadge`): an `lc-badge`
- * (`sm`, rounded) inside the context button after `contextName`, e.g. `{ label:
+ * (rounded) inside the context button after `contextName`, e.g. `{ label:
  * 'Freigegeben', tone: 'success' }`. Keep the label to one or two words.
  */
 export interface HeaderContextBadge {
@@ -97,7 +97,9 @@ export interface HeaderContextBadge {
 }
 
 /**
- * AppHeaderComponent - Global application header for the app shell
+ * Global application header for the app shell and for public sites.
+ *
+ * Use navItems for a public site rendered without JavaScript; in an app the navigation is lc-sidenav and lc-bottom-nav.
  *
  * Features:
  * - Clickable logo for home navigation
@@ -141,11 +143,11 @@ export interface HeaderContextBadge {
  *   still takes a second row. From 480 px nothing changes.
  * - Nav spacing hooks (since 3.56): `--lc-header-nav-gap` (default
  *   `var(--lc-space-1)`, 4 px) between the nav links and
- *   `--lc-header-nav-link-padding-x` (default `var(--lc-space-3)`, 12 px) inside
+ *   `--lc-header-nav-link-padding-inline` (default `var(--lc-space-3)`, 12 px) inside
  *   each, set on `lc-header` or an ancestor. With
- *   `--lc-header-nav-link-padding-x: var(--lc-space-2)` a German row (logo xs,
- *   five links, "English" and "Frühzugang anfragen" lg) needs 955 instead of 995
- *   px of 960 at 1024 px (comfortable) and stays one 57 px row. Every link
+ *   `--lc-header-nav-link-padding-inline: var(--lc-space-2)` a German row (logo xs,
+ *   five links, "English" and "Frühzugang anfragen" lg, `roomy`) needs 911
+ *   instead of 951 of the 964 px it has in a 1024 px window. Every link
  *   keeps at least 44 × 44 px; below 1024 px the nav row's offset follows the
  *   padding, so the first label still lines up with the brand.
  * - On a dark ground: `theme="dark"`, or the class `lc-band` for a band in the
@@ -157,7 +159,7 @@ export interface HeaderContextBadge {
  * - `userMenuTrigger="avatar"`: the account button is the person's initials
  *   avatar (`userAvatarColor` for the member colour, `userAvatarSrc` for a
  *   photo, `userAvatarFallback="person"` for a person symbol while there is
- *   no name) in a 48 px round button; the icon trigger is 44 px high in every
+ *   no name) in a 36 px round button; the icon trigger is 44 px high in every
  *   density.
  * - The subtitle (e.g. a team name) stays on one line and ends with "…";
  *   the full text is its `title` and stays in the accessible text. It is shown
@@ -427,7 +429,7 @@ export class HeaderComponent {
   readonly userName = input('');
   /**
    * What the account-menu button shows: `icon` (user icon and chevron) or
-   * `avatar` (the initials of `userName` in a 48 px round button; the button
+   * `avatar` (the initials of `userName` in a 36 px round button; the button
    * is named `userMenuAriaLabel`, a comma and the initials).
    * @default 'icon'
    */
@@ -501,7 +503,7 @@ export class HeaderComponent {
    */
   readonly contextPlacement = input<HeaderContextPlacement>('inline');
   /**
-   * State of the context (since 3.36): an `lc-badge` (`sm`, rounded) inside the
+   * State of the context (since 3.36): an `lc-badge` (rounded) inside the
    * context button after `contextName`, e.g. `{ label: 'Freigegeben', tone:
    * 'success' }`, wherever the button shows (`inline` and `below`, every size).
    * Its label ends the button's accessible name („Monatsstand wählen,
@@ -617,7 +619,7 @@ export class HeaderComponent {
   /**
    * Start of the context button's accessible name. The visible `contextLabel`
    * and `contextName` follow it (WCAG 2.5.3 Label in Name), unless the label
-   * already contains them: `Context info, Tenant Halmgrund Housing`.
+   * already contains them: `Context info, Farnholm Projektraum`.
    * @default 'Context info'
    */
   readonly contextAriaLabel = input('Context info');

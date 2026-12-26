@@ -87,11 +87,13 @@ const meta: Meta<PopoverComponent> = {
     docs: {
       description: {
         component: `
-A floating panel for rich content triggered by click or hover.
+A floating panel for rich content, opened by click, hover, keyboard focus or long press.
+
+Use for free content in a panel from a trigger (form, text, preview); a list of actions is \`lc-menu\`, a short text label is \`lcTooltip\`.
 
 **Key Features:**
 - 4 positions (top, bottom, left, right)
-- Click or hover trigger
+- Trigger: click, hover, focus or long press (\`trigger\`, several at once as an array)
 - Optional arrow indicator
 - Closes on click outside or Escape key
 - Content projection for trigger and body

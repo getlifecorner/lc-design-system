@@ -1,6 +1,6 @@
 // lc-device-frame (3.39). The host is the
 // frame: a 1 px rim (the 3:1 boundary to the page, per theme), the bezel
-// (black glass in both themes, like the hero bands), and the screen, which
+// (dark glass in both themes, like the hero bands), and the screen, which
 // clips the projected media with the concentric radius.
 
 // The two lengths used in calc()/max(). Registered, so a hook written as a
@@ -28,7 +28,7 @@
 :host {
   // Per-size defaults (md), private and inherited by the screen and the notch.
   --_lc-device-frame-default-width: 248px;
-  // 4.0: a slim bezel (8 px) and a screen corner of 36 px (the frame's corner is the
+  // 4.0: a slim bezel (8 px at md) and a screen corner of 36 px at md (the frame's corner is the
   // screen's plus the bezel).
   --_lc-device-frame-default-bezel: var(--lc-space-2);
   --_lc-device-frame-default-radius: calc(2.25rem + var(--_lc-device-frame-default-bezel));
@@ -228,7 +228,7 @@
 // ---------------------------------------------------------------------------
 // Browser (since 4.0): a light window with a window bar (three quiet dots and
 // an address pill) above the media. No bezel: a 1 px hairline, a 12 px corner
-// and a soft shadow, the same on both themes. The bar is decorative.
+// and a soft shadow that is tuned to each theme. The bar is decorative.
 // ---------------------------------------------------------------------------
 :host(.lc-device-frame--browser) {
   --_lc-device-frame-default-width: 480px;

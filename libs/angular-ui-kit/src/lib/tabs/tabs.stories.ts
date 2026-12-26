@@ -22,6 +22,8 @@ const meta: Meta<TabsArgs> = {
       description: {
         component: `
 The Tabs component organizes content into switchable panels.
+
+Use it for options that each show their own panel, or for mode links to sections of one area shown elsewhere. A view switch without panels is \`lc-toggle-group\`.
 Use it for settings pages, multi-section views, and content categorization.
 
 **Key Features:**
@@ -65,7 +67,7 @@ Use it for settings pages, multi-section views, and content categorization.
     showIcons: {
       control: 'boolean',
       description:
-        'Since 3.45: renders each `lc-tab` `icon` (16 px, decorative) before its label; a tab grows by 24 px. Off: the `icon` input is not rendered (as before), so existing layouts don\'t move',
+        'Since 3.45: renders each `lc-tab` `icon` (16 px, decorative) before its label; a tab grows by 23 px. Off: the `icon` input is not rendered (as before), so existing layouts don\'t move',
       table: { defaultValue: { summary: 'false' } },
     },
     panelId: {
@@ -87,7 +89,7 @@ Use it for settings pages, multi-section views, and content categorization.
     replaceUrl: {
       control: 'boolean',
       description:
-        'Since 3.48: `mode="links"`: route tabs navigate with `replaceUrl`, so Back leaves the tool. Ctrl/Cmd/Shift or middle clicks stay the browser\'s; `href` tabs ignore it. `lc-tab` (since 3.48): `tooltip`, `disabledReason` (a disabled tab stays arrow-reachable with the reason as tooltip), `muted` (quiet ink), `hint` (a quiet second text before the badge). CSS hooks: `--lc-tabs-gap`, `--lc-tabs-panel-padding` (default 16 px each)',
+        'Since 3.48: `mode="links"`: route tabs navigate with `replaceUrl`, so Back leaves the tool. Ctrl/Cmd/Shift or middle clicks stay the browser\'s; `href` tabs ignore it. `lc-tab` (since 3.48): `tooltip`, `disabledReason` (a disabled tab stays arrow-reachable with the reason as tooltip), `muted` (quiet ink), `hint` (a quiet second text before the badge). CSS hooks: `--lc-tabs-gap`, `--lc-tabs-panel-padding` (default 14 px and 17 px)',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -153,7 +155,7 @@ export const WithIcons: Story = {
     docs: {
       description: {
         story:
-          'Tabs with leading icons for visual context. Since 3.45: icons render only with `[showIcons]="true"` on `lc-tabs` (16 px, +24 px per tab); without it the `icon` inputs stay unrendered, as before.',
+          'Tabs with leading icons for visual context. Since 3.45: icons render only with `[showIcons]="true"` on `lc-tabs` (16 px, +23 px per tab); without it the `icon` inputs stay unrendered, as before.',
       },
     },
   },
@@ -283,7 +285,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the active panel is a tab stop (`tabindex="0"`, after the tab list) and is focused here as Tab would focus it (in the story view). It shows the kit ring inside its edge, because panels often sit flush in a card: 2 px `--lc-mark`, 2 px inset (5.95:1 light, 8.74:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the active panel is a tab stop (`tabindex="0"`, after the tab list) and is focused here as Tab would focus it (in the story view). It shows the kit ring inside its edge, because panels often sit flush in a card: 2 px `--lc-mark`, 2 px inset (5.96:1 light, 8.75:1 dark on the page), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },
@@ -435,7 +437,7 @@ export const TabStatesGerman: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: the list is named „Facetten“ (`ariaLabel`). „Ticket“ and „Problem“ carry a `hint` (12 px, tertiary ink: „12 Status“) before the badge („3 Treffer“); the tab\'s name is „Ticket 12 Status 3 Treffer“. „Änderung“ has a `tooltip` (on hover and keyboard focus). „Workflow“ is `disabled` with a `disabledReason`: dimmed, never selected, but the arrow keys reach it and show the reason (`aria-describedby`); „Archiv“ is disabled without a reason and is skipped, as before. „Regeln“ is `muted` (quiet ink, weight 400; 5.52:1 light, 7.38:1 dark): it names a place edited elsewhere and is still selectable. At 360 px the list scrolls.',
+          'Since 3.48: the list is named „Facetten“ (`ariaLabel`). „Ticket“ and „Problem“ carry a `hint` (12 px, tertiary ink: „12 Status“) before the badge („3 Treffer“); the tab\'s name is „Ticket 12 Status 3 Treffer“. „Änderung“ has a `tooltip` (on hover and keyboard focus). „Workflow“ is `disabled` with a `disabledReason`: dimmed, never selected, but the arrow keys reach it and show the reason (`aria-describedby`); „Archiv“ is disabled without a reason and is skipped, as before. „Regeln“ is `muted` (quiet ink, weight 400; at least 4.5:1 on the page in both themes): it names a place edited elsewhere and is still selectable. At 360 px the list scrolls.',
       },
     },
   },
@@ -448,7 +450,7 @@ export const TabStatesGerman: Story = {
           <lc-tab label="Ticket" hint="12 Status" badge="3 Treffer" badgeTone="primary">Statusmodell der Tickets: 12 Status, 3 Treffer.</lc-tab>
           <lc-tab label="Problem" hint="4 Status" badge="1 Treffer">Statusmodell der Probleme.</lc-tab>
           <lc-tab label="Änderung" tooltip="Änderungen folgen dem Ticket-Modell">Statusmodell der Änderungen.</lc-tab>
-          <lc-tab label="Workflow" [disabled]="true" disabledReason="Wird im Rich Client bearbeitet">—</lc-tab>
+          <lc-tab label="Workflow" [disabled]="true" disabledReason="Wird in der Desktop-App bearbeitet">—</lc-tab>
           <lc-tab label="Archiv" [disabled]="true">—</lc-tab>
           <lc-tab label="Regeln" [muted]="true">Die Regeln werden in der Regelverwaltung gepflegt.</lc-tab>
         </lc-tabs>
@@ -464,7 +466,7 @@ export const FlushPanel: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: `--lc-tabs-gap` (list to panel) and `--lc-tabs-panel-padding` are read where they apply and never declared, so they can be set on the tabs or any ancestor. Here both are `0`: the pane is a card of its own and sits flush under the list. Defaults: 16 px each (`--lc-gap`, `--lc-card-padding`), as before.',
+          'Since 3.48: `--lc-tabs-gap` (list to panel) and `--lc-tabs-panel-padding` are read where they apply and never declared, so they can be set on the tabs or any ancestor. Here both are `0`: the pane is a card of its own and sits flush under the list. Defaults: 14 px and 17 px (`--lc-gap`, `--lc-card-padding`), as before.',
       },
     },
   },
@@ -496,7 +498,7 @@ export const MutedTabs: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: `muted` tabs („Regeln“, „Workflows“) name places edited elsewhere: tertiary ink at weight 400 (5.52:1 light, 7.38:1 dark on the page). On hover they take the hover fill and keep the tertiary ink (5.36:1 light, 5.14:1 dark on the fill), so they never look like the other tabs; before 3.50 hover switched to the primary ink. Selected and focus look as before: a selected muted tab looks selected. „Ticket“ carries a `hint`.',
+          'Since 3.50: `muted` tabs („Regeln“, „Workflows“) name places edited elsewhere: tertiary ink at weight 400 (at least 4.5:1 on the page in both themes). On hover they take the hover fill and keep the tertiary ink (at least 4.5:1 on the fill in both themes), so they never look like the other tabs; before 3.50 hover switched to the primary ink. Selected and focus look as before: a selected muted tab looks selected. „Ticket“ carries a `hint`.',
       },
     },
   },
@@ -507,7 +509,7 @@ export const MutedTabs: Story = {
         <lc-tabs ariaLabel="Teile der Facette">
           <lc-tab label="Ticket" hint="12 Status">Statusmodell der Tickets.</lc-tab>
           <lc-tab label="Regeln" [muted]="true">Die Regeln werden in der Regelverwaltung gepflegt.</lc-tab>
-          <lc-tab label="Workflows" [muted]="true" hint="Rich Client">Workflows werden im Rich Client bearbeitet.</lc-tab>
+          <lc-tab label="Workflows" [muted]="true" hint="Desktop-App">Workflows werden in der Desktop-App bearbeitet.</lc-tab>
           <lc-tab label="Felder">Felder der Facette.</lc-tab>
         </lc-tabs>
       </div>`,

@@ -17,6 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
@@ -89,6 +90,8 @@ let nextTimelineId = 0;
 
 /**
  * Timeline component for chronological event display.
+ *
+ * Use for dated entries of a history; the stages of one flow, each with a status, are `lc-pipeline`.
  *
  * Features:
  * - Vertical timeline with connecting line
@@ -325,7 +328,7 @@ export class TimelineComponent {
   protected onItemKeydown(event: KeyboardEvent, index: number): void {
     const last = this.items().length - 1;
     let next: number;
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowDown':
       case 'ArrowRight':
         next = Math.min(last, index + 1);

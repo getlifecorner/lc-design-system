@@ -284,7 +284,7 @@
       <span class="lc-menu__item-spinner" aria-hidden="true"><lc-spinner size="xs" /></span>
     } @else if (item.metadata?.badge; as badge) {
       @if (item.badgeTone) {
-        <lc-badge class="lc-menu__item-badge-tone" [class.lc-menu__item-badge-tone--count]="item.badgeTone === 'neutral'" size="xs" [rounded]="true" [tone]="item.badgeTone">{{ badge }}</lc-badge>
+        <lc-badge class="lc-menu__item-badge-tone" [class.lc-menu__item-badge-tone--count]="item.badgeTone === 'neutral'" size="sm" [rounded]="true" [tone]="item.badgeTone">{{ badge }}</lc-badge>
       } @else {
         <span class="lc-menu__item-badge">{{ badge }}</span>
       }

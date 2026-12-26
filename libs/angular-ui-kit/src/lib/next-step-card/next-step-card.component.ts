@@ -20,16 +20,15 @@ export type NextStepCardTone = 'neutral' | 'primary' | 'success' | 'warning' | '
 
 /**
  * Appearance of the card.
- * - `default`: surface, hairline border, a tonal rail on the left, a tinted icon bubble
- * - `soft`: tinted fill per tone, the card corner, no rail, border or shadow,
- *   a larger white bubble with a 1 px ring (the content look)
+ * - `default`: a white card with a hairline and no shadow, a 36 px icon tile in the tone
+ * - `soft`: a tint of the tone, no border or shadow, a white 36 px icon tile (the content look)
  */
 export type NextStepCardVariant = 'default' | 'soft';
 
 /**
  * How several actions are laid out.
  * - `inline`: side by side at the end of the card; below 480 px card width in
- *   their own row, stretched
+ *   their own row, aligned with the text
  * - `stacked`: always in their own row, one per line at equal width, 8 px apart
  */
 export type NextStepCardActionsLayout = 'inline' | 'stacked';
@@ -47,7 +46,7 @@ export type NextStepCardActionsStyle = 'default' | 'equal';
 /**
  * Arrangement of the card, since 3.65 for `variant="soft"`, since 4.0 for both.
  * - `default`: the actions at the end of the first line
- * - `row`: from a card width of 44rem icon, text and actions stand in one row
+ * - `row`: from a card width of 44rem (704 px), icon, text and actions stand in one row
  *   (a 5rem minimum height); narrower, the card looks like `default`
  */
 export type NextStepCardLayout = 'default' | 'row';
@@ -62,8 +61,11 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  * Next-step card — the single status-and-action surface of a page: "where does
  * this stand, and what is the one next step?".
  *
+ * Use for the status of a page and its one next step; a message that reports one
+ * event is `lc-alert`, a region with no data yet is `lc-empty-state`.
+ *
  * Features:
- * - Tonal accent rail on the left + tinted icon bubble, role colours only
+ * - Icon tile in the tone, role colours only; no accent rail (since 4.0)
  * - Title, message (string input or default slot for markup)
  * - Primary action (with loading / disabled + mandatory disabled reason),
  *   ghost secondary action, or an external link instead of the primary button
@@ -78,15 +80,15 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  *   of title changes via `announce`
  * - Narrow layout: below 480 px of card width (a CSS container query on the
  *   host) the icon sits beside the title, message, body, blockers and meta
- *   take the full inner width, the inline padding drops to `padding-md`, and
- *   the actions take their own row with every action stretched. A projected
+ *   take the full inner width, and the actions take their own row, aligned with
+ *   the text. A projected
  *   `fullWidth` button gets its own row at every width.
  * - `variant="soft"`: the tinted card of the content look; `actionsLayout`
  *   `stacked` for several equal-width actions; `headingLevel` for a heading
  * - `actionsStyle="equal"` (since 3.16): a question with two answers of the
  *   same weight, both outline buttons in the primary tone, primary first
- * - `layout="row"` (since 3.65): the soft card as one row, from a card width of
- *   44rem
+ * - `layout="row"` (since 3.65; since 4.0 for both variants): the card as one row,
+ *   from a card width of 44rem
  * - `focusTitle()` (since 3.33): moves focus to the title (`tabindex="-1"`, out
  *   of the Tab order) after an action replaced the card's state, so focus
  *   doesn't fall back to the page (WCAG 2.4.3)
@@ -126,23 +128,23 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
 })
 export class NextStepCardComponent implements AfterViewChecked {
   /**
-   * Tone of the accent rail and icon bubble. Colors come exclusively from the
-   * semantic roles (the rail, the bubble tint and the icon ink of the tone).
+   * Tone of the icon tile, and of the card tint on `soft`. Colours come exclusively
+   * from the semantic roles of the tone.
    * @default 'neutral'
    */
   tone = input<NextStepCardTone>('neutral');
 
   /**
-   * Appearance: `default` (surface, border, a tonal rail) or `soft` (tinted fill
-   * per tone, the card corner, no rail, border or shadow, a larger white bubble
-   * with a 1 px ring). The fill is the tone's soft ground; the bubble has the surface,
-   * a hairline and the brand mark.
+   * Appearance: `default` (a white card with a hairline, a tile in the tone) or
+   * `soft` (a tint of the tone, no border or shadow, a white tile). The fill is the
+   * tone's soft ground; on `soft` the icon tile is the surface colour with the
+   * tone's ink.
    * @default 'default'
    */
   variant = input<NextStepCardVariant>('default');
 
   /**
-   * Icon name for the round bubble (larger in the soft variant).
+   * Icon name for the icon tile.
    * @default 'information-circle'
    */
   icon = input<string>('information-circle');
@@ -160,7 +162,7 @@ export class NextStepCardComponent implements AfterViewChecked {
 
   /**
    * Layout of several actions. `inline`: side by side at the end of the card
-   * (below 480 px card width in their own row, stretched). `stacked`: always
+   * (below 480 px card width in their own row, aligned with the text). `stacked`: always
    * in their own row, one per line at equal width, 8 px apart (e.g. a list of
    * sign-in methods).
    * @default 'inline'
@@ -187,7 +189,7 @@ export class NextStepCardComponent implements AfterViewChecked {
 
   /**
    * Arrangement of the card (since 3.65; since 4.0 also with `variant="default"`).
-   * `'row'`: from a card width of 44rem icon, text and actions stand in one row;
+   * `'row'`: from a card width of 44rem (704 px), icon, text and actions stand in one row;
    * narrower, the card looks like `'default'`.
    * @default 'default'
    */

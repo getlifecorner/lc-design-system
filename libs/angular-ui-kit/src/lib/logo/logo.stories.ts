@@ -14,27 +14,31 @@ const meta: Meta<LogoComponent> = {
       control: 'select',
       options: ['full', 'emblem'],
       description: 'The lockup (emblem and name) or the emblem only',
+      table: { defaultValue: { summary: 'full' } },
     },
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
       description: 'Height: xs 24 px, sm 32 px, md 48 px, lg 64 px, xl 96 px. The emblem uses its small drawing at xs and sm.',
+      table: { defaultValue: { summary: 'md' } },
     },
-    alt: { description: 'Alt text. Defaults to "LifeCorner"; set your brand name when you pass your own sources.' },
-    clickable: { description: 'Adds hover effect and cursor pointer (for use as a link)' },
+    alt: { description: 'Alt text. Defaults to "LifeCorner"; set your brand name when you pass your own sources.', table: { defaultValue: { summary: 'LifeCorner' } } },
+    clickable: { description: 'Adds a pointer cursor and a hover that dims the logo (opacity 0.8). It adds no link: wrap the logo in an `<a>` for navigation', table: { defaultValue: { summary: 'false' } } },
     theme: {
       control: 'select',
       options: ['auto', 'light', 'dark'],
       description:
         'auto follows the app theme (light source on light, dark source on dark, including `:root.system`); light or dark pins one source. No CSS inversion.',
+      table: { defaultValue: { summary: 'auto' } },
     },
-    src: { control: 'text', description: 'Custom URL for the lockup; replaces the built-in LifeCorner lockup' },
-    emblemSrc: { control: 'text', description: 'Custom URL for the emblem; replaces the built-in emblem at every size' },
+    src: { control: 'text', description: 'Custom URL for the lockup; replaces the built-in LifeCorner lockup', table: { defaultValue: { summary: "''" } } },
+    emblemSrc: { control: 'text', description: 'Custom URL for the emblem; replaces the built-in emblem at every size', table: { defaultValue: { summary: "''" } } },
     darkSrc: {
       control: 'text',
       description: 'Dark-theme URL for the lockup. Without it a custom `src` is shown on dark too.',
+      table: { defaultValue: { summary: "''" } },
     },
-    darkEmblemSrc: { control: 'text', description: 'Dark-theme URL for the emblem' },
+    darkEmblemSrc: { control: 'text', description: 'Dark-theme URL for the emblem', table: { defaultValue: { summary: "''" } } },
     srcWidth: {
       control: 'number',
       description:
@@ -114,7 +118,7 @@ export const SmallEmblem: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'At `xs` and `sm` the emblem switches to its small drawing: heavier arms and filled connection points, so it stays crisp down to 16 px.',
+        story: 'At `xs` and `sm` the emblem switches to its small drawing: heavier arms and filled connection points, so it stays crisp at the small sizes.',
       },
     },
   },

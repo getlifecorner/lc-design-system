@@ -4,9 +4,9 @@
  * Theming hooks (set on any ancestor — `:root`, the app shell — or on the
  * `lc-header` element; they win over the variant defaults):
  * --lc-header-bg (painted with `background`, so a gradient works),
- * --lc-header-fg, --lc-header-fg-secondary, --lc-header-border,
+ * --lc-header-fg, --lc-header-muted-fg, --lc-header-border,
  * --lc-header-hover-bg, --lc-header-trigger-border, --lc-header-trigger-fg,
- * --lc-header-z (stack level, default 900: below lc-modal's 999/1000).
+ * --lc-header-z (stack level, default 901: over the bottom bar, below lc-modal's 999/1000).
  *
  * The hooks are never declared here: each is read once into a private
  * `--_lc-header-*` value with the variant default as its fallback (request
@@ -21,7 +21,7 @@
 .lc-header {
   --_lc-header-bg: var(--lc-header-bg, var(--lc-surface));
   --_lc-header-fg: var(--lc-header-fg, var(--lc-ink));
-  --_lc-header-fg-secondary: var(--lc-header-fg-secondary, var(--lc-ink-2));
+  --_lc-header-muted-fg: var(--lc-header-muted-fg, var(--lc-ink-2));
   --_lc-header-border: var(--lc-header-border, var(--lc-hairline));
   --_lc-header-hover-bg: var(--lc-header-hover-bg, var(--lc-hover));
   --_lc-header-trigger-border: var(--lc-header-trigger-border, var(--lc-hairline));
@@ -29,7 +29,7 @@
 
   // Horizontal padding lives in a var so the hamburger slot below can
   // compensate it exactly (including the responsive value).
-  --lc-header-padding-x: var(--lc-card-padding-lg);
+  --lc-header-padding-inline: var(--lc-card-padding-lg);
   // The row gap, read once (3.56, request 077, D-5): the phone end-slot rule
   // below 480 px narrows it, and the hamburger, brand, title and end group
   // that compensate the gap follow.
@@ -43,7 +43,7 @@
   // instead of covering the brand or running past the screen (AS-31, AS-30).
   flex-wrap: wrap;
   row-gap: 0;
-  padding: 0 var(--lc-header-padding-x);
+  padding: 0 var(--lc-header-padding-inline);
   background: var(--_lc-header-bg);
   border-bottom: 1px solid var(--_lc-header-border);
   min-height: 64px;
@@ -51,7 +51,7 @@
   top: 0;
   // Below lc-modal (backdrop 999, dialog 1000), the drawer (1100) and toasts
   // (1200), above page content: an open modal veils the header (row 4).
-  z-index: var(--lc-header-z, 900);
+  z-index: var(--lc-header-z, 901);
 
   // Explicit size variants (use to align the header with a sidebar brand block).
   // --lc-header-row-height is the height of the first row when the header
@@ -63,7 +63,7 @@
 
   @media (max-width: 768px) {
     // In line with the page below it (4.0).
-    --lc-header-padding-x: var(--lc-page-padding);
+    --lc-header-padding-inline: var(--lc-page-padding);
   }
 }
 
@@ -115,9 +115,9 @@
 }
 
 // Hooks (3.56, request 077, G-OP22): --lc-header-nav-gap (default
-// var(--lc-space-1), 4 px) between the links and --lc-header-nav-link-padding-x
-// (default var(--lc-space-3), 12 px) inside each, e.g. var(--lc-space-2) keeps a
-// German five-link row at 1024 px on one line (963 → 923 px of 960). Every
+// var(--lc-space-1), 4 px) between the links and --lc-header-nav-link-padding-inline
+// (default var(--lc-space-3), 12 px) inside each, e.g. var(--lc-space-2) gives a
+// German five-link row more room at 1024 px. Every
 // link keeps at least 44 × 44 px, its label centred.
 .lc-header__nav-link {
   display: inline-flex;
@@ -126,9 +126,9 @@
   // 44 px touch target (WCAG 2.5.5 / the kit's --lc-touch).
   min-height: var(--lc-touch);
   min-width: var(--lc-touch);
-  padding: 0 var(--lc-header-nav-link-padding-x, var(--lc-space-3));
+  padding: 0 var(--lc-header-nav-link-padding-inline, var(--lc-space-3));
   border-radius: var(--lc-radius-control);
-  color: var(--_lc-header-fg-secondary);
+  color: var(--_lc-header-muted-fg);
   font-size: var(--lc-font-size-sm);
   font-weight: var(--lc-font-weight-medium);
   line-height: var(--lc-line-height-tight);
@@ -161,7 +161,7 @@
     flex-basis: 100%;
     // Line the first link's text up with the brand above it (it follows the
     // link padding hook, 3.56).
-    margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--lc-space-3)));
+    margin-inline-start: calc(-1 * var(--lc-header-nav-link-padding-inline, var(--lc-space-3)));
   }
 
   .lc-header--has-nav .lc-header__nav--inline {
@@ -223,8 +223,8 @@ $hamburger-box: 36px;
   flex-shrink: 0;
 
   // The box is exactly the glyph, NOT the full rail-wide slot. A slot-wide box
-  // would carry half the slot (16px) as dead space on each side, and the right
-  // half pushes the brand away from the toggle — the two read as unrelated
+  // would carry dead space on each side and push the brand away from the
+  // toggle — the two read as unrelated
   // instead of as one group. With the box on the glyph, the distance to the
   // brand is honestly --lc-header-hamburger-gap and nothing else.
   //
@@ -234,11 +234,11 @@ $hamburger-box: 36px;
   // the expanded and the collapsed state.
   width: $hamburger-box;
   height: $hamburger-box;
-  margin-left: calc(
-    var(--lc-header-hamburger-slot, 66px) / 2 - var(--lc-header-padding-x) - #{$hamburger-box * 0.5}
+  margin-inline-start: calc(
+    var(--lc-header-hamburger-slot, 66px) / 2 - var(--lc-header-padding-inline) - #{$hamburger-box * 0.5}
   );
   // Trade the row's flex gap for the (smaller) toggle-to-brand gap.
-  margin-right: calc(var(--lc-header-hamburger-gap, 0.5rem) - var(--_lc-header-gap));
+  margin-inline-end: calc(var(--lc-header-hamburger-gap, 0.5rem) - var(--_lc-header-gap));
   color: var(--_lc-header-trigger-fg);
 
   // The inner ghost button is a little wider than the glyph; it overflows the
@@ -247,15 +247,6 @@ $hamburger-box: 36px;
   .lc-icon {
     width: $hamburger-glyph;
     height: $hamburger-glyph;
-  }
-
-  // The 44 px touch area around the 36 px box (WCAG 2.5.5 spacing, no layout).
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
   }
 }
 
@@ -337,7 +328,7 @@ $hamburger-box: 36px;
 // its row (a long title at 320 px and 200 % text).
 .lc-header__title {
   font-size: var(--lc-font-size-xl);
-  font-weight: 700;
+  font-weight: var(--lc-font-weight-bold);
   color: var(--_lc-header-fg);
   margin: 0;
   margin-inline-end: calc(-1 * var(--_lc-header-gap));
@@ -347,6 +338,11 @@ $hamburger-box: 36px;
 
   @media (max-width: 640px) {
     font-size: var(--lc-font-size-lg);
+  }
+
+  // Beside a menu button, two actions and the account a short name still fits.
+  @media (max-width: 400px) {
+    font-size: var(--lc-font-size-base);
   }
 }
 
@@ -366,9 +362,9 @@ $hamburger-box: 36px;
   text-overflow: ellipsis;
   font-size: var(--lc-text-sm);
   line-height: 1.3;
-  font-weight: 500;
-  color: var(--_lc-header-fg-secondary);
-  text-transform: var(--lc-header-subtitle-transform, none);
+  font-weight: var(--lc-font-weight-medium);
+  color: var(--_lc-header-muted-fg);
+  text-transform: var(--lc-header-subtitle-text-transform, none);
   transition: color 0.2s ease;
 
   @media (min-width: 1024px) {
@@ -418,7 +414,7 @@ $hamburger-box: 36px;
 // with `[slot='end']` content narrows its row gaps to 8 px, and buttons and
 // button links in the slot become 44 px touch buttons (16 px label, padding
 // 10 / 12, at least 44 × 44). Logo xs, "EN" and "Warteliste" then share a
-// 360 px row at every density (21.19 px spare at comfortable). The header
+// 360 px row at every density. The header
 // padding stays the page gutter. From 480 px nothing applies; at 320 px or
 // 200 % text the end group still takes a second row (AS-31). Link, icon-only,
 // inline and row buttons keep their own box. (0,4,1) beats the size classes.
@@ -485,11 +481,10 @@ $hamburger-box: 36px;
 }
 
 // 3.36 (request 056, app-shell row 1): `contextBadge`. The button may grow to
-// 340 px: at 220 the name „September 2026 · Fassung 1“ (192 px) kept 89 px
-// beside „Freigegeben“. Name and badge share one row; the name keeps its
-// ellipsis, the badge stays whole. The badge's block margins (−2.9 px) take
-// its 24 px box down to the name's 18.2 px line, so the button stays 49.61 px
-// high (55.39 without them). `contextPlacement="below"` lifts the cap below.
+// 340 px: a long name still leaves room for its badge. Name and badge share
+// one row; the name keeps its ellipsis, the badge stays whole. The badge's block margins (−1.9 px) take
+// its 22 px box down to the name's 18.2 px line, so a badge doesn't make the
+// button higher. `contextPlacement="below"` lifts the cap below.
 .lc-header__context-info--badge {
   max-width: 340px;
 }
@@ -507,12 +502,12 @@ $hamburger-box: 36px;
   }
 }
 
-// `inline-flex` (a flex item, so `flex`): the host is the badge's 24 px box,
-// without a line box of its own (a block host was 25 px, the button 50.61).
+// `inline-flex` (a flex item, so `flex`): the host is the badge's 22 px box,
+// without a line box of its own, which would make the button higher.
 .lc-header__context-badge {
   display: inline-flex;
   flex-shrink: 0;
-  margin-block: calc(0.65 * var(--lc-font-size-sm) - 0.75rem);
+  margin-block: calc(0.65 * var(--lc-font-size-sm) - 0.6875rem);
 }
 
 // 3.33 (request 052, app-shell row 1): `contextPlacement="below"` (the class
@@ -520,8 +515,8 @@ $hamburger-box: 36px;
 // (`display: contents`), so title, end slot, theme button and account menu
 // keep their first-row places while the context button takes a row of its
 // own after them (before a has-nav header's nav row since 3.59): as wide as the
-// header, bleeding into its padding as the nav row does so the label's text
-// lines up with the brand, at least 44 px high, its texts start-aligned.
+// header less 4 px at each edge, so the label's text lines up with the brand,
+// at least 44 px high, its texts start-aligned.
 // From 641 px nothing applies: the button sits in the end group as before.
 @media (max-width: 640px) {
   .lc-header--context-below {
@@ -558,14 +553,14 @@ $hamburger-box: 36px;
 
 .lc-header__context-label {
   font-size: var(--lc-font-size-xs);
-  font-weight: 500;
-  color: var(--_lc-header-fg-secondary);
+  font-weight: var(--lc-font-weight-medium);
+  color: var(--_lc-header-muted-fg);
   line-height: 1.2;
 }
 
 .lc-header__context-name {
   font-size: var(--lc-font-size-sm);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   color: var(--_lc-header-fg);
   line-height: 1.3;
   white-space: nowrap;
@@ -587,6 +582,31 @@ $hamburger-box: 36px;
   .lc-header__brand {
     flex: 1 1 0;
     width: auto;
+  }
+
+  // A logo without a title gets smaller beside the actions, down to 4rem; with less room
+  // they take the second row.
+  .lc-header__brand:has(> .lc-header__logo:only-child) {
+    flex-shrink: 1;
+    width: auto;
+    min-width: 4rem;
+
+    > .lc-header__logo,
+    lc-logo {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
+    .lc-header__logo-img,
+    .lc-logo {
+      max-width: 100%;
+      object-fit: contain;
+      object-position: 0 50%;
+
+      &:dir(rtl) {
+        object-position: 100% 50%;
+      }
+    }
   }
 
   .lc-header__title-group {
@@ -612,6 +632,15 @@ $hamburger-box: 36px;
   }
 }
 
+// Enlarged text (from 125 %): the name needs its width, so the actions take the second row.
+@include mix.enlarged-text {
+  @media (max-width: 640px) {
+    .lc-header__brand {
+      flex-basis: auto;
+    }
+  }
+}
+
 // The header's own buttons take its hooks. 4.0: their box is 36 px; the 44 px
 // touch layer of `hitArea="touch"` is drawn around it, without layout.
 .lc-header__theme-toggle,
@@ -626,8 +655,7 @@ $hamburger-box: 36px;
   --lc-button-ghost-active-bg: var(--_lc-header-hover-bg);
 }
 
-// Profile menu container. At least 44 px high in every density (AS-2; it was
-// 38 px in cosy).
+// Profile menu container: 36 px high like the buttons beside it, 44 px to touch.
 .lc-header__profile-trigger {
   display: flex;
   align-items: center;
@@ -648,7 +676,7 @@ $hamburger-box: 36px;
 
   &:hover {
     background-color: var(--_lc-header-hover-bg);
-    border-color: var(--_lc-header-fg-secondary);
+    border-color: var(--_lc-header-muted-fg);
   }
 
   &:focus-visible {
@@ -659,8 +687,8 @@ $hamburger-box: 36px;
 
 // Avatar trigger: the initials avatar (32 px) in a 36 px round button, no
 // border, with the 44 px touch area; the button carries the accessible name.
-// The avatar grows with the text size, and the button with it (4.0): at 200 %
-// it stood 14 px over the edge of a fixed box.
+// The avatar grows with the text size, and the button with it (4.0): a fixed
+// box would not grow with the text.
 .lc-header__profile-trigger--avatar {
   justify-content: center;
   width: auto;
@@ -744,7 +772,7 @@ $hamburger-box: 36px;
 // hyphens, emails anywhere — the menu is at most min(18rem, 100vw − 2rem).
 .lc-header__menu-user-name {
   font-size: var(--lc-font-size-sm);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink);
   overflow-wrap: break-word;
   line-height: 1.4;
@@ -789,9 +817,8 @@ $hamburger-box: 36px;
 }
 
 // 3.60.1 (request 084): below 481 px the header's padding stops at its px
-// value, so the bleed of the context and nav rows stops too; at 200 % text the
-// context row gave 8 px page scroll. Bleed and inner padding read the same
-// token, so the labels keep the brand's edge. The context button shown here is
+// value, so the bleed of the context and nav rows stops too. Bleed and inner
+// padding read the same token, so the labels keep the brand's edge. The context button shown here is
 // its row copy (`contextPlacement="below"`).
 @media (max-width: 480.98px) {
   .lc-header__context-info--row,

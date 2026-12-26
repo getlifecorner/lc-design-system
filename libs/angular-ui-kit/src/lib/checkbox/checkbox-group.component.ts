@@ -21,7 +21,7 @@ export type CheckboxGroupOrientation = 'vertical' | 'horizontal';
 
 /**
  * A group of `lc-checkbox`es for a multiple choice: a native `<fieldset>` named
- * by its `<legend>`, with group help text and one group error, both linked by
+ * by its `<legend>`. It has group help text and one group error, both linked by
  * `aria-describedby`. The group passes its `size`, `disabled` and invalid state
  * to every checkbox inside and holds the `value`s of the checked ones
  * (`[(value)]`, `[formField]`, `[formControl]` or `[(ngModel)]` on the group;
@@ -30,6 +30,8 @@ export type CheckboxGroupOrientation = 'vertical' | 'horizontal';
  * Always set `legend` (hide it with `legendHidden`): it is the group's name.
  * `required` marks the group, not the checkboxes (a required checkbox must be
  * checked); validate the value (e.g. `Validators.required`) and set `error`.
+ *
+ * Use when all options fit on screen and should be seen at once. A long list searched in a panel is `lc-select` with `multiple`.
  *
  * @example
  * ```html
@@ -89,7 +91,7 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
    * Show the `*` marker (and its spoken label) after the legend of a required group.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
   /**
    * Spoken label of the `*` marker.

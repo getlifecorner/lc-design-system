@@ -61,6 +61,8 @@ interface BarListRow {
  * the name, a bar and the number. For a small card beside or above a list, or,
  * with `layout="stacked"`, a narrow one. Rows can carry a `description` line.
  *
+ * Use for a few names with one number each, optionally as filters; rows that carry further columns are a table with a bar column (`lc-table`).
+ *
  * - Plain rows show the numbers. With `href` or `route` a row is a link to what
  *   it counts.
  * - `selectable` makes every row a toggle button, so the card is the filter of the

@@ -32,6 +32,8 @@ const meta: Meta<MonthGridComponent> = {
         component: `
 The twelve months of one year at a glance (since 3.61), for example which months have a delivery note.
 
+Use for one state per month of a year, each month a button; events with times on days are \`lc-calendar\`.
+
 **Key Features:**
 - Each month is a button; the state is a glyph and a word, not only a colour: covered a check on a success tile, missing
   an exclamation mark on a warning tile, before a dash, neutral a quiet tile (a future month, or no entry). Since 4.0 today's

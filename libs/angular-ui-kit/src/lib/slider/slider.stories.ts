@@ -7,12 +7,12 @@ const meta: Meta<SliderComponent> = {
   argTypes: {
     label: { control: 'text', description: 'Label above the track; it also names the slider', table: { defaultValue: { summary: 'undefined' } } },
     ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the slider (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
-    min: { control: 'number' },
-    max: { control: 'number' },
-    step: { control: 'number' },
-    showValue: { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    ticks: { control: 'boolean', description: 'A dot per step when there are at most 10 steps (since 4.0).', table: { defaultValue: { summary: 'false' } } },
+    min: { control: 'number', description: 'Minimum value', table: { defaultValue: { summary: '0' } } },
+    max: { control: 'number', description: 'Maximum value', table: { defaultValue: { summary: '100' } } },
+    step: { control: 'number', description: 'Step increment', table: { defaultValue: { summary: '1' } } },
+    showValue: { control: 'boolean', description: 'Whether to show the current value', table: { defaultValue: { summary: 'true' } } },
+    disabled: { control: 'boolean', description: 'Disabled state', table: { defaultValue: { summary: 'false' } } },
+    showTicks: { control: 'boolean', description: 'A dot per step when there are at most 10 steps (since 4.0).', table: { defaultValue: { summary: 'false' } } },
     showRange: { control: 'boolean', description: 'The two ends of the range under the track (since 4.0).', table: { defaultValue: { summary: 'false' } } },
   },
 
@@ -22,11 +22,13 @@ const meta: Meta<SliderComponent> = {
         component: `
 Slider component for selecting a numeric value within a range.
 
+Use for an approximate value in a bounded range where the position matters; an exact number the reader types is \`lc-number-input\`.
+
 **Key Features:**
 - Configurable min, max, and step values
 - Visual fill track indicating current position
 - Optional value label display
-- A 4 px track with a 20 px thumb; optional dots per step (\`ticks\`) and range ends (\`showRange\`), since 4.0
+- A 4 px track with a 20 px thumb; optional dots per step (\`showTicks\`) and range ends (\`showRange\`), since 4.0
 - Disabled state support
 - Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,
@@ -48,7 +50,7 @@ export const WithStep: Story = {
 
 /** Few steps read as dots on the track (since 4.0): the filled dots are the steps reached. */
 export const WithTicks: Story = {
-  args: { value: 4, min: 1, max: 8, step: 1, label: 'Guests', showValue: true, ticks: true, showRange: true },
+  args: { value: 4, min: 1, max: 8, step: 1, label: 'Guests', showValue: true, showTicks: true, showRange: true },
 };
 
 export const Disabled: Story = {

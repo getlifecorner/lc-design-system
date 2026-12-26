@@ -64,7 +64,10 @@ export type AlertSurface = 'card' | 'solid';
 let nextAlertId = 0;
 
 /**
- * A message in the page: a hint, a result, a warning or an error.
+ * A message in the page: a hint, a result, a warning or a danger message.
+ *
+ * Use it for a message about one event or result that stays until the reader
+ * acts. A message that leaves by itself is `lc-toast`.
  *
  * Features:
  * - `tone` says what it means (neutral, success, warning, danger, info)
@@ -187,6 +190,7 @@ export class AlertComponent {
 
   /**
    * Alert message (alternative to content projection)
+   * @default undefined
    */
   message = input<string>();
 
@@ -207,6 +211,7 @@ export class AlertComponent {
    * the title already says what kind of message this is: the icon is then
    * decorative (`aria-hidden`). The kit sets no default text, so no English
    * word is read on a page in another language.
+   * @default undefined
    */
   iconAriaLabel = input<string | undefined>(undefined);
 
@@ -229,11 +234,16 @@ export class AlertComponent {
   dismissible = input<boolean>(false);
 
   /**
-   * ARIA label for accessibility
+   * Accessible name of the alert (set on the host). An `alertdialog` without a
+   * title is named by it.
+   * @default undefined
    */
   ariaLabel = input<string>();
 
-  /** Accessible name of the close button (`dismissible`). */
+  /**
+   * Accessible name of the close button (`dismissible`).
+   * @default 'Close alert'
+   */
   closeAriaLabel = input('Close alert');
 
   /**
@@ -268,6 +278,7 @@ export class AlertComponent {
   /**
    * Visibility (two-way bindable). Dismissing sets it to `false`; the parent
    * can set it back to `true` to show the alert again.
+   * @default true
    */
   visible = model<boolean>(true);
 

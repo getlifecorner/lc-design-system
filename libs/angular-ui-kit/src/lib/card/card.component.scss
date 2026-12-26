@@ -14,8 +14,8 @@
   height: 100%;
   background-color: var(--lc-surface);
   color: var(--lc-ink);
-  transition: transform 150ms ease-in-out,
-    border-color 150ms ease-in-out;
+  transition: background-color var(--lc-duration) var(--lc-ease),
+    border-color var(--lc-duration) var(--lc-ease);
 
   &__body {
     flex: 1;
@@ -32,11 +32,12 @@
   }
 
   // The muted "coming soon" tile: never interactive, so no hover, focus or
-  // press state is defined for it (`clickable` is ignored). A quiet ground
-  // without a border (dashed outlines are for drop places only).
+  // press state is defined for it (`clickable` is ignored). A quiet ground inside
+  // the hairline of the other cards: the page has nearly the same ground, so without
+  // the line the tile wouldn't stand out. Dashed outlines are for drop places only.
   &-muted {
     background-color: var(--lc-sunken);
-    border: 0;
+    border: 1px solid var(--lc-hairline);
     color: var(--lc-ink-2);
   }
 
@@ -114,7 +115,7 @@
     }
 
     &:active {
-      transform: scale(0.98);
+      background-color: var(--lc-selected);
     }
   }
 
@@ -236,8 +237,8 @@
   // running past the card (3.24); words under 12 characters never break.
   &__title {
     margin: 0;
-    font-weight: 600;
-    font-size: var(--lc-card-title-size, var(--lc-heading));
+    font-weight: var(--lc-font-weight-semibold);
+    font-size: var(--lc-card-title-font-size, var(--lc-heading));
     line-height: 1.3;
     color: var(--lc-ink);
     hyphens: auto;
@@ -267,7 +268,7 @@
     padding: 0 0.375rem;
     border-radius: var(--lc-radius-full);
     font-size: var(--lc-font-size-xs);
-    font-weight: 600;
+    font-weight: var(--lc-font-weight-semibold);
     line-height: 1;
 
     background-color: var(--_tone-soft);
@@ -275,11 +276,11 @@
   }
 
   // 3.53: public hook
-  // `--lc-card-subtitle-size`, default 13 px as before;
+  // `--lc-card-subtitle-font-size`, default 13 px as before;
   // `var(--lc-font-size-xs)` sets the 12 px step of the type scale.
   &__subtitle {
     margin: 0.25rem 0 0;
-    font-size: var(--lc-card-subtitle-size, 0.8125rem);
+    font-size: var(--lc-card-subtitle-font-size, 0.8125rem);
     color: var(--lc-ink-2);
     line-height: 1.4;
   }
@@ -293,7 +294,7 @@
     // line and reaches 12 px into the head's padding on both sides, so it adds
     // nothing up to 44 px: the heads of cards in one row are equally high and
     // their titles stand on one line, with a link, a button, a count or nothing.
-    min-height: calc(1.3 * var(--lc-card-title-size, var(--lc-heading)) + 24px);
+    min-height: calc(1.3 * var(--lc-card-title-font-size, var(--lc-heading)) + 24px);
     margin-block: -12px;
   }
 }
@@ -317,7 +318,7 @@
   margin-bottom: 6px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--lc-card-divider-color, transparent);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   font-size: var(--lc-heading);
   color: var(--lc-ink);
 }
@@ -417,7 +418,7 @@
 
 @container lc-card-footer (width < 12rem) {
   :host(.lc-card--footer-equal-inline) > .card > ::ng-deep :is([card-footer], .card-footer) > * {
-    --lc-btn-overflow-wrap: anywhere;
+    --lc-button-overflow-wrap: anywhere;
 
     min-inline-size: 100%;
   }
@@ -441,7 +442,7 @@
 // ::after over the head (the link-card pattern of 3.24), so the icon tile,
 // subtitle and chevron toggle too; the header action is lifted above it. At
 // least 44 px high, items centred. The button keeps the title's look; the
-// ring is drawn on the head (`:has`), 4.37:1 light / 9.13:1 dark on the card.
+// ring is drawn on the head (`:has`), at least 3:1 in both themes on the card.
 .card-collapsible .card__header {
   position: relative;
   isolation: isolate;
@@ -509,8 +510,8 @@
 // 4 px padding and 4 px margin below the head (md: 6 / 6). A collapsible
 // head may be 32 px high; its toggle's hit area reaches 6 px above and 7 px
 // below it (the::after sits in the padding box, inside the 1 px rule), so the
-// target stays 44 px (measured 44.4 on a 32.4 px head). Before the closed
-// rule, which wins.
+// target stays 44 px (measured 44 px on a 32 px head). The closed
+// rule wins over it.
 .card-header-sm .card__header {
   margin-bottom: 4px;
   padding-bottom: 4px;
@@ -609,8 +610,8 @@
     margin-inline-start: clamp(-1 * var(--lc-gap), (16px - 1rem) * 100, 0px);
   }
 
-  // `truncateTitle`: the badge left a truncated title 24 px (cosy) or
-  // nothing (comfortable) at 200 % text. The title asks for six times what the
+  // `truncateTitle`: the badge could leave a truncated title 24 px of room,
+  // or none, at 200 % text. The title asks for six times what the
   // root has grown: 0 px at 100 % (same width, badge in the same place), 96 px
   // at 200 %, and the badge wraps under it when it no longer fits.
   // `max-content` keeps the badge beside a short title.
@@ -626,7 +627,7 @@
 }
 
 // ── Head that wraps (3.50, `headerActionWrap`) ──
-// The title column asks for `--lc-card-header-title-min` (12rem) and takes
+// The title column asks for `--lc-card-header-title-min-width` (12rem) and takes
 // all free room on its line (the large grow factor); when the action doesn't
 // fit beside that, it wraps onto a line of its own and fills it. Wide cards
 // keep one line. CSS only, so it holds in prerendered HTML.
@@ -636,7 +637,7 @@
 }
 
 .card-header-wrap .card__header-left {
-  flex: 1000000 1 var(--lc-card-header-title-min, 12rem);
+  flex: 1000000 1 var(--lc-card-header-title-min-width, 12rem);
 }
 
 .card-header-wrap .card__header-action {

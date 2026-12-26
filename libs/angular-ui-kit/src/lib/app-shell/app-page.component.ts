@@ -59,10 +59,10 @@ export type AppPageColumns = 'main-side' | 'list-detail' | 'equal';
  * centred at a reading width, and an optional right column docked to the
  * window's right edge.
  *
- * - `<main [id]="mainId" tabindex="-1">` holds the default slot as a column (24 px apart,
- *   40 px from 1024 px), centred and capped at `contentMaxWidth` (880 px of
- *   content). Side padding 24 · 32 · 48 · 56 · 72 · 96 px at 360 · 640 ·
- *   1024 · 1280 · 1440 · 1920 px.
+ * - `<main [id]="mainId" tabindex="-1">` holds the default slot as a column (the
+ *   density's gap, `--lc-gap`: 14 px compact, 20 px roomy), centred and capped at
+ *   `contentMaxWidth` (880 px of content). Side padding `--lc-page-padding` (22 px
+ *   compact, 27 px roomy, 16 px below 768 px).
  * - `[page-aside]` is the right column: an `<aside>` AFTER `<main>` in the DOM,
  *   shown from 1280 px at 360 px (400 from 1440, 460 from 1920; override
  *   with `--lc-app-page-aside-width`), with a tint and a hairline that fade
@@ -94,7 +94,7 @@ export type AppPageColumns = 'main-side' | 'list-detail' | 'equal';
  *   spans the full width and may stand above, between or below them. A third
  *   `page-column` adds a track. Below 1024 px everything stacks in DOM order
  *   with the page's gap, as if the column elements were not there. The gap
- *   between columns and cards is 24 px. `contentWidth="wide"` has no effect
+ *   between columns and cards is the page gap (`--lc-gap`). `contentWidth="wide"` has no effect
  *   with `columns`; `[page-aside]` and `reserveAside` stay as they are.
  * - `loading` marks the page as loading: `aria-busy="true"` on `<main>` while a
  *   skeleton stands in for the content. No visual change.
@@ -107,13 +107,13 @@ export type AppPageColumns = 'main-side' | 'list-detail' | 'equal';
  *
  * CSS hooks (set them on `lc-app-page` or any ancestor; each wins over the
  * inputs and holds one value at every width):
- * - `--lc-app-page-padding-x`: the side padding (default: `paddingX`).
+ * - `--lc-app-page-padding-inline`: the side padding (default: `paddingX`).
  *   Per breakpoint, set it inside your own media query:
- *   `lc-app-page { --lc-app-page-padding-x: 16px }` and
- *   `@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-x: 32px } }`.
+ *   `lc-app-page { --lc-app-page-padding-inline: 16px }` and
+ *   `@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-inline: 32px } }`.
  * - `--lc-app-page-padding-top`: the space above the content (default: `paddingTop`).
- * - `--lc-app-page-gap`: the space between the content's children (24 px, 40 px from
- *   1024 px; 24 px at every width with `columns`, also between the columns).
+ * - `--lc-app-page-gap`: the space between the content's children (the density's
+ *   `--lc-gap`: 14 px compact, 20 px roomy; also between the columns with `columns`).
  * - `--lc-app-page-aside-width`: the right column (360 px, 400 from 1440, 460 from 1920).
  * - `--lc-app-page-side-width`: the side column of `columns` (280 px, 320 from
  *   1280, 344 from 1440, 396 from 1920; since 3.65).
@@ -203,19 +203,20 @@ export class AppPageComponent {
   readonly loading = input(false);
 
   /**
-   * Horizontal page padding. `'default'`: 24/32/48/56/72/96 px from
-   * 0/640/1024/1280/1440/1920 px. `'header'`: the same padding as `lc-header`
+   * Horizontal page padding. `'default'`: `--lc-page-padding` of the density
+   * (22 px, 27 px roomy; 16 px below 768 px). `'header'`: the same padding as `lc-header`
    * (16 px up to 768 px, 24 px above, from `--lc-card-padding`/`-lg`),
    * so the content lines up with the header title and the user menu. Combine
    * it with `contentMaxWidth="none"` (or a page narrower than the cap).
-   * `--lc-app-page-padding-x` wins over both.
+   * `--lc-app-page-padding-inline` wins over both.
    * @default 'default'
    */
   readonly paddingX = input<AppPagePaddingX>('default');
 
   /**
-   * Space above the page content. `'default'`: 24/32/48/56/72/112 px by
-   * width. `'none'` 0, `'sm'` 8 px, `'md'` 16 px at every width.
+   * Space above the page content. `'default'`: as the sides
+   * (`--lc-page-padding`), 4 px more on a phone. `'none'` 0, `'sm'` 8 px,
+   * `'md'` 16 px at every width.
    * `--lc-app-page-padding-top` wins.
    * @default 'default'
    */

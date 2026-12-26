@@ -8,10 +8,10 @@ const meta: Meta<RatingComponent> = {
   title: 'Form/Rating',
   component: RatingComponent,
   argTypes: {
-    max: { control: 'number' },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
-    readonly: { control: 'boolean' },
-    disabled: { control: 'boolean' },
+    max: { control: 'number', description: 'Maximum number of stars. Below 1024 px a star is 44 px wide; more stars than fit at 44 px share the row, at least 24 px each (since 3.64).', table: { defaultValue: { summary: '5' } } },
+    size: { control: 'select', options: ['sm', 'md', 'lg'], description: 'Star size: `sm`, `md` or `lg`; `lg` also enlarges the value text', table: { defaultValue: { summary: 'md' } } },
+    readonly: { control: 'boolean', description: 'Whether the rating is read-only', table: { defaultValue: { summary: 'false' } } },
+    disabled: { control: 'boolean', description: 'Whether the rating is disabled', table: { defaultValue: { summary: 'false' } } },
     required: { control: 'boolean', description: 'Marks the rating as required: `aria-required` and a `*` after the label (since 4.0)', table: { defaultValue: { summary: 'false' } } },
     errors: {
       control: false,
@@ -28,8 +28,8 @@ const meta: Meta<RatingComponent> = {
       description: 'Since 4.0: marks the rating invalid without a message (danger stars, `aria-invalid="true"`)',
       table: { defaultValue: { summary: 'false' } },
     },
-    showValue: { control: 'boolean' },
-    allowHalf: { control: 'boolean' },
+    showValue: { control: 'boolean', description: 'Whether to show the numeric value', table: { defaultValue: { summary: 'false' } } },
+    allowHalf: { control: 'boolean', description: 'Whether to allow half-star ratings', table: { defaultValue: { summary: 'false' } } },
     starAriaLabel: {
       control: 'text',
       description: 'Accessible name of each star; `{value}` and `{max}` are replaced (since 3.64)',
@@ -47,6 +47,8 @@ const meta: Meta<RatingComponent> = {
       description: {
         component: `
 Rating component for star-based value selection.
+
+Use for a score of stars (a judgement, half steps with \`allowHalf\`); a quantity is \`lc-slider\` or \`lc-number-input\`.
 
 **Key Features:**
 - Configurable maximum star count
@@ -96,6 +98,8 @@ export const HalfStars: Story = {
         [allowHalf]="allowHalf"
         [label]="label"
         [showValue]="showValue"
+        [count]="count"
+        [countLabel]="countLabel"
         [starAriaLabel]="starAriaLabel"
         [locale]="locale"
         [readonly]="readonly"

@@ -19,7 +19,7 @@
     overflow-wrap: break-word;
     line-height: var(--lc-line-height-tight);
     font-size: var(--lc-font-size-lg);
-    font-weight: 600;
+    font-weight: var(--lc-font-weight-semibold);
     color: var(--lc-ink);
   }
 
@@ -70,7 +70,7 @@
   }
 
   // iconTone="primary": the same tile in the selected ground and the brand ink
-  // (7.85:1 light, 9.68:1 dark). In forced colours the tile becomes Canvas.
+  // (at least 4.5:1 in both themes). In forced colours the tile becomes Canvas.
   &__icon--primary {
     background-color: var(--lc-selected);
     color: var(--lc-mark-hover);

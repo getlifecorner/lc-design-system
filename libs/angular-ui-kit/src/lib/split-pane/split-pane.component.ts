@@ -11,6 +11,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { isRtl, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 
 /**
  * Resizable two-pane layout container.
@@ -179,7 +180,9 @@ export class SplitPaneComponent implements OnInit {
 
   protected onPointerMove(event: PointerEvent): void {
     if (this.dragPointerId !== event.pointerId) return;
-    this.applySize(this.dragStartSize + (event.clientX - this.dragStartX));
+    // The first pane stands at the start of the line: on the right in a right-to-left layout.
+    const towardsEnd = isRtl(event.currentTarget as Element) ? -1 : 1;
+    this.applySize(this.dragStartSize + towardsEnd * (event.clientX - this.dragStartX));
   }
 
   protected onPointerUp(event: PointerEvent): void {
@@ -197,7 +200,7 @@ export class SplitPaneComponent implements OnInit {
 
   protected onKeydown(event: KeyboardEvent): void {
     let next: number;
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowLeft':
         next = this.effectiveSize() - this.step();
         break;

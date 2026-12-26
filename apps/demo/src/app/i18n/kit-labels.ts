@@ -33,7 +33,6 @@ export const kitEn = {
   graph: {
     region: 'Dependency graph', zoomIn: 'Zoom in', zoomOut: 'Zoom out', reset: 'Reset zoom', depth: 'Depth:', children: 'Children:', dependsOn: 'Depends on:', dependencies: 'Dependencies:',
   },
-  areaMap: { name: 'Areas and their status' },
   states: { success: 'succeeded', warning: 'with warnings', danger: 'failed', neutral: 'pending' },
   gauge: { name: '{label}: {value} of {max}' },
   trend: { name: 'Last {n} months: min {min}, max {max}, last {last}' },
@@ -100,7 +99,6 @@ export const kitDe: KitLabels = {
   graph: {
     region: 'Abhängigkeiten der Aufgaben', zoomIn: 'Vergrößern', zoomOut: 'Verkleinern', reset: 'Zoom zurücksetzen', depth: 'Ebene:', children: 'Untergeordnet:', dependsOn: 'Hängt ab von:', dependencies: 'Abhängigkeiten:',
   },
-  areaMap: { name: 'Flächen und ihr Stand' },
   states: { success: 'gelaufen', warning: 'mit Warnungen', danger: 'fehlgeschlagen', neutral: 'ausstehend' },
   gauge: { name: '{label}: {value} von {max}' },
   trend: { name: 'Letzte {n} Monate: Minimum {min}, Maximum {max}, zuletzt {last}' },

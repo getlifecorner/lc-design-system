@@ -27,6 +27,8 @@ export interface HeatmapCell {
 /**
  * Heatmap component for visualizing 2D data density.
  *
+ * Use for a count over two categories, shown as a grid; two measures of the same things as dots are `lc-scatter-plot`.
+ *
  * Features:
  * - Cells blended from `colorMin` (lowest value) to `colorMax` (highest value)
  * - Configurable cell size, gap, and corner radius

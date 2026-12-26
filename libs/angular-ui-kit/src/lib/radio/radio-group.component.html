@@ -1,7 +1,7 @@
 <fieldset class="lc-radio-group" [attr.aria-describedby]="describedBy()" [disabled]="groupDisabled()">
   <legend class="lc-radio-group__legend" [class.lc-radio-group__legend--hidden]="legendHidden()">
     <!-- Since 3.45: as lc-checkbox-group, the * is hidden and the legend says "required". -->
-    {{ legend() }}@if (required() && requiredIndicator()) {<span class="lc-radio-group__required" aria-hidden="true">*</span>&ngsp;<span class="lc-radio-group__required-text">{{ requiredAriaLabel() }}</span>}
+    {{ legend() }}@if (required() && showRequiredIndicator()) {<span class="lc-radio-group__required" aria-hidden="true">*</span>&ngsp;<span class="lc-radio-group__required-text">{{ requiredAriaLabel() }}</span>}
   </legend>
 
   @if (showsHelper()) {

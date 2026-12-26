@@ -9,6 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import {
   ICON_BRACES,
@@ -139,6 +140,8 @@ function isExpandable(node: TreeNode): boolean {
  * Tree view component for visualizing hierarchies — file / folder trees as
  * well as arbitrary domain object trees with custom node types.
  *
+ * Use for a tree of one-name nodes with icons, selection or drop targets; nodes with values in columns are `lc-table` in tree mode.
+ *
  * Features:
  * - Recursive rendering from a single `nodes` input; any node with children
  *   can expand / collapse
@@ -150,7 +153,7 @@ function isExpandable(node: TreeNode): boolean {
  * - Two-way bound selection and a `nodeClick` event
  * - Indentation guide lines for readability
  * - Optional per-node status badges (added / modified / removed) and status
- *   indicators (`success` ✓, `busy` pulse)
+ *   indicators (`success` ✓, `busy` spinner)
  * - Keyboard accessible: roving tabindex (one tab stop), Arrow keys / Home /
  *   End move focus, Enter / Space toggle or select, Left / Right collapse /
  *   expand or move to parent / first child
@@ -234,7 +237,7 @@ export class TreeViewComponent {
   readonly collapseAllLabel = input('Collapse all');
 
   /**
-   * Icon size for node icons.
+   * Icon size for node icons: `xs`, `sm` or `md`.
    * @default 'sm'
    */
   readonly iconSize = input<'xs' | 'sm' | 'md'>('sm');
@@ -322,7 +325,7 @@ export class TreeViewComponent {
     const nodes = this.visibleNodes();
     const index = nodes.findIndex((n) => n.id === flat.id);
 
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'Enter':
       case ' ':
         event.preventDefault();

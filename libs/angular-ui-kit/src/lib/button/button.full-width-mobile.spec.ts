@@ -12,8 +12,7 @@ import { audit, violations } from '../../testing/axe-jsdom';
  * stretches `lc-button` and `a[lcButton]` below 481 px viewport width only.
  * jsdom applies no stylesheets, so the media rule is read from the compiled CSS;
  * the widths at 360/480/481/1280 px are measured on *Full Width On Mobile*.
- * Also the `--lc-btn-flush-min-height` hook (finligence services-prove row 2,
- * AC-16, AC-17, D-9).
+ * Also the `--lc-button-flush-min-height` hook (AC-16, AC-17, D-9).
  */
 const css = '\n' + compile(resolve(__dirname, 'button.component.scss')).css;
 
@@ -110,13 +109,13 @@ describe('fullWidth="mobile" (3.60, request 083)', () => {
   });
 });
 
-describe('--lc-btn-flush-min-height (3.60, request 083)', () => {
+describe('--lc-button-flush-min-height (3.60, request 083)', () => {
   const flush = '.btn-link.btn-flush:not(.btn-icon-only, .btn-inline)';
 
   it('is read only by the flush rule, with the 44 px default and a 24 px floor', () => {
     const start = css.indexOf(`\n${flush} {`);
     const body = css.slice(start, css.indexOf('}', start));
-    expect(body).toContain('min-height: max(24px, var(--lc-btn-flush-min-height, var(--lc-touch)));');
-    expect(css.match(/--lc-btn-flush-min-height/g)).toHaveLength(1);
+    expect(body).toContain('min-height: max(24px, var(--lc-button-flush-min-height, var(--lc-touch)));');
+    expect(css.match(/--lc-button-flush-min-height/g)).toHaveLength(1);
   });
 });

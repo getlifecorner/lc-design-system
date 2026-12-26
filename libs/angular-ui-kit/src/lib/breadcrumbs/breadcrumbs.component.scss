@@ -67,7 +67,7 @@
   }
 
   &:active {
-    color: var(--lc-ink);
+    background-color: var(--lc-selected);
   }
 
   // Items without url render as <button>: reset the UA button styles so they

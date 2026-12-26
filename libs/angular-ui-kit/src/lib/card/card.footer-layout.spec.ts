@@ -179,7 +179,7 @@ describe('lc-card footerLayout="equal-inline" (since 3.65)', () => {
 
   it('stacks a footer below 12rem and breaks a word that is wider than it', () => {
     expect(css).toMatch(
-      /@container lc-card-footer \(width < 12rem\) \{[^{]*footer-equal-inline[^{]*> \* \{\s*--lc-btn-overflow-wrap: anywhere;\s*min-inline-size: 100%;\s*\}\s*\}/,
+      /@container lc-card-footer \(width < 12rem\) \{[^{]*footer-equal-inline[^{]*> \* \{\s*--lc-button-overflow-wrap: anywhere;\s*min-inline-size: 100%;\s*\}\s*\}/,
     );
   });
 

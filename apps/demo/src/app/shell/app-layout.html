@@ -117,7 +117,7 @@
 
 <lc-drawer [open]="inboxOpen()" position="right" size="md" bodyPadding="none" [title]="t().header.notifications" [closeAriaLabel]="t().nav.closePanel" (closed)="inboxOpen.set(false)">
   @if (unread(); as n) {
-    <lc-badge drawer-header-end tone="warning" size="sm">{{ t().header.newCount.replace('{n}', '' + n) }}</lc-badge>
+    <lc-badge drawer-header-end tone="warning">{{ t().header.newCount.replace('{n}', '' + n) }}</lc-badge>
   }
   <lc-notification-center
     title=""

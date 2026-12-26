@@ -19,6 +19,7 @@ import { FormsModule } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { FIELD_LIST_POSITIONS } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface SelectOption {
@@ -47,6 +48,8 @@ interface VisibleSelectGroup {
 
 /**
  * Select component for dropdown option selection.
+ *
+ * Use for one or several values from a list the reader sees. A value the reader types, or options from a server, goes in `lc-combobox`.
  *
  * Features:
  * - Single and multiple selection modes
@@ -86,17 +89,20 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   private readonly dropdownPanel = viewChild<ElementRef<HTMLElement>>('dropdownPanel');
 
   /**
-   * Visual variant of the select
+   * Look of the trigger: `outline` (a bordered field) or `filled` (a sunken fill with the same border)
+   * @default 'outline'
    */
   readonly variant = input<'outline' | 'filled'>('outline');
 
   /**
-   * Size of the select
+   * Height of the trigger: `xs` 24 px, `sm` 32 px, `md` 36 px or `lg` 44 px with a mouse. Below 1024 px and on a touch screen: 44 px for xs, sm and md, 48 px for lg.
+   * @default 'md'
    */
   readonly size = input<'xs' | 'sm' | 'md' | 'lg'>('md');
 
   /**
    * Whether the select is disabled
+   * @default false
    */
   readonly disabled = input<boolean>(false);
 
@@ -140,11 +146,13 @@ export class SelectComponent implements FormValueControl<SelectValue> {
 
   /**
    * Whether the select is required
+   * @default false
    */
   readonly required = input<boolean>(false);
 
   /**
    * Whether the select is in loading state
+   * @default false
    */
   readonly loading = input<boolean>(false);
 
@@ -152,16 +160,19 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    * Whether the select allows searching: a search field stands above the
    * options. While the list is open, Tab or a character typed on the field moves
    * into it (since 3.65).
+   * @default false
    */
   readonly searchable = input<boolean>(false);
 
   /**
    * Whether multiple options can be selected
+   * @default false
    */
   readonly multiple = input<boolean>(false);
 
   /**
    * Placeholder text when no option is selected
+   * @default 'Select an option'
    */
   readonly placeholder = input<string>('Select an option');
 
@@ -193,7 +204,7 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    * without `label`.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
   /**
    * IDs of elements that describe the field, in addition to its helper and
@@ -218,16 +229,28 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    */
   readonly clearable = input(true, { transform: booleanAttribute });
 
-  /** Accessible name of the clear button. */
+  /**
+   * Accessible name of the clear button.
+   * @default 'Clear selection'
+   */
   readonly clearAriaLabel = input('Clear selection');
 
-  /** Placeholder of the search field (`searchable`). */
+  /**
+   * Placeholder of the search field (`searchable`).
+   * @default 'Search...'
+   */
   readonly searchPlaceholder = input('Search...');
 
-  /** Accessible name of the search field. Empty: "Search " + `ariaLabel`, or "Search options". */
+  /**
+   * Accessible name of the search field. Empty: "Search " + the list's name (`ariaLabel`, else `label`), or "Search options".
+   * @default ''
+   */
   readonly searchAriaLabel = input('');
 
-  /** Shown when the search matches no option. */
+  /**
+   * Shown when the search matches no option.
+   * @default 'No options found'
+   */
   readonly emptyMessage = input('No options found');
 
   /**
@@ -269,6 +292,9 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    * every opening; `null` while closed, so the server never reads the DOM.
    */
   protected readonly panelLang = computed(() => (this.isOpen() ? closestLang(this.host.nativeElement) : null));
+
+  /** Below the field, or above it where the window has no room (since 4.0). */
+  protected readonly positions = FIELD_LIST_POSITIONS;
 
   /**
    * The trigger's width in px while the dropdown is open (since 3.33), read at

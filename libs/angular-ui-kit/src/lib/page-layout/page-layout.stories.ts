@@ -58,6 +58,8 @@ const meta: Meta<PageLayoutComponent> = {
         component: `
 Full-height page shell with a pinned header/footer and an internally scrolling body.
 
+Use for a full-height page whose body scrolls inside, such as a chat or a long list. A document that scrolls is \`lc-app-shell\`.
+
 **Key Features:**
 - Encapsulates the full-height "height chain" (\`100dvh\` / \`100%\`, \`overflow: hidden\`, \`min-height: 0\`)
 - Header/footer pinned, body fills + scrolls — the page never scrolls

@@ -90,7 +90,7 @@
   background: var(--lc-accordion-header-bg, transparent);
   color: var(--lc-accordion-header-fg, var(--lc-ink));
   font-size: var(--_lc-accordion-text);
-  font-weight: 600;
+  font-weight: var(--lc-font-weight-semibold);
   line-height: 1.4;
   list-style: none;
   cursor: pointer;
@@ -162,7 +162,7 @@
   color: var(--lc-ink-3);
 }
 
-.lc-accordion--chevron-leading > .lc-accordion__header > .lc-accordion__icon {
+.lc-accordion--chevron-start > .lc-accordion__header > .lc-accordion__icon {
   order: -1;
 }
 

@@ -1,10 +1,11 @@
 <button
   [type]="type()"
   [class]="classes()"
-  [disabled]="isDisabled()"
+  [disabled]="disabled()"
+  [attr.aria-disabled]="loading() && !disabled() ? 'true' : null"
   [attr.aria-label]="iconOnly() ? title() : null"
   [attr.aria-busy]="loading() ? 'true' : null"
-  (click)="handleClick()"
+  (click)="handleClick($event)"
 >
   <img
     class="lc-provider-button__logo"
@@ -17,7 +18,7 @@
   @if (!iconOnly()) {
     <span class="lc-provider-button__label">{{ title() }}</span>
   }
-  @if (loading() && !iconOnly()) {
+  @if (loading()) {
     <span class="lc-provider-button__spinner" aria-hidden="true"></span>
   }
 </button>

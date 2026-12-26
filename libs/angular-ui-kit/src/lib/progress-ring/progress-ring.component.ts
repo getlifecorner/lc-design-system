@@ -20,6 +20,8 @@ const SIZES: Record<ProgressRingSize, { edge: number; stroke: number }> = {
  * A ring that shows progress from 0 to 100 %. `lc-progress-bar` shows the same as a
  * line.
  *
+ * Use for a percentage in a square cell; a reading on a scale with its ends shown is `lc-gauge`, a line in a row is `lc-progress-bar`.
+ *
  * Features:
  * - `tone` says what the value means, `accent` gives it the colour of an area
  * - Four sizes (32, 48, 64 and 96 px)
@@ -65,7 +67,7 @@ export class ProgressRingComponent {
   readonly accent = input<ProgressRingAccent | undefined>(undefined);
 
   /**
-   * Size of the ring: 32, 48, 64 or 96 px.
+   * Size of the ring: xs 32, sm 48, md 64 or lg 96 px.
    * @default 'md'
    */
   readonly size = input<ProgressRingSize>('md');

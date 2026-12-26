@@ -31,6 +31,8 @@ const meta: Meta<SectionComponent> = {
         component: `
 Section component for page content grouping with spacing and background.
 
+Use for vertical rhythm and a tint of a page block; a width wrapper is lc-container.
+
 **Key Features:**
 - Configurable vertical spacing (none, sm, md, lg, xl)
 - Background presets (none, sunken, selected)

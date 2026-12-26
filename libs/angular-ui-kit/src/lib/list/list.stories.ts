@@ -21,18 +21,21 @@ const meta: Meta<ListComponent> = {
       control: 'select',
       options: ['vertical', 'horizontal'],
       description: 'Layout direction of list items',
+      table: { defaultValue: { summary: 'vertical' } },
     },
     variant: {
       control: 'select',
       options: ['default', 'card'],
-      description: 'Visual style — default is flat, card adds background and shadow',
+      description: 'Visual style: `default` (flat rows) or `card` (each row a mini-card with a hairline and a 12 px corner; a hover tint, no shadow)',
+      table: { defaultValue: { summary: 'default' } },
     },
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Size of list items — sm is compact, lg is spacious',
+      description: 'Row size: the side padding of the rows (`sm` 12 px, `md` 17 px, `lg` 20 px) and the room of the icon (32, 38 and 48 px)',
+      table: { defaultValue: { summary: 'md' } },
     },
-    showDividers: { description: 'Show separator lines between items' },
+    showDividers: { description: 'Show separator lines between items', table: { defaultValue: { summary: 'false' } } },
     framed: {
       control: 'boolean',
       description: 'Since 4.0: the list as one card (hairline, card corners, surface), like `lc-table`\'s `framed`',
@@ -42,6 +45,7 @@ const meta: Meta<ListComponent> = {
       control: 'boolean',
       description:
         'Render rows as focusable buttons (Enter / Space emit itemClick). Set this whenever itemClick is handled. Since 3.3: only clickable rows get the pointer cursor and the hover background.',
+      table: { defaultValue: { summary: 'false' } },
     },
     clampDescription: {
       control: 'boolean',
@@ -56,14 +60,14 @@ const meta: Meta<ListComponent> = {
     },
     actionTone: {
       control: 'select',
-      options: [undefined, 'primary', 'success', 'warning', 'danger', 'info'],
+      options: [undefined, 'neutral', 'primary', 'success', 'warning', 'danger', 'info'],
       description: 'Since 4.0: meaning of the built-in row action, for example `danger` for *Remove*. Left out, the action has none.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     actionSize: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Since 3.3: size of the built-in row action — `xs` (24 px, since 3.2) to `lg` (44 px); to touch all are at least 44 px.',
+      description: 'Since 3.3: size of the built-in row action — `xs` (24 px, since 3.2), `sm` (32 px), `md` (36 px) or `lg` (44 px), with a mouse; on a touch device all are at least 44 px high.',
       table: { defaultValue: { summary: 'xs' } },
     },
     showChevron: {
@@ -108,6 +112,8 @@ const meta: Meta<ListComponent> = {
         component: `
 List component for displaying structured item collections.
 
+Use for one name per item with an optional line or action; rows with columns to compare, sort, filter or select are \`lc-table\`.
+
 **Key Features:**
 - Vertical and horizontal layout orientations
 - Variant styles (default, card)
@@ -122,7 +128,7 @@ List component for displaying structured item collections.
 - Long unbroken texts wrap (since 3.3); pointer and hover only on \`clickable\` rows (since 3.3)
 - Selected state: a tinted row and, since 3.33, \`aria-current="true"\` on the row element (pair it with a visible mark such as a badge)
 - Accessible with ARIA list role; \`clickable\` rows are keyboard-operable
-- Link rows (since 3.16): \`ListItem.href\` renders the row as a real \`<a href>\` (middle click, context menu, at least 44 px);
+- Link rows (since 3.16): \`ListItem.href\` renders the row as a real \`<a href>\` (middle click, context menu, as high as a control: 36 px with a mouse, 44 px on touch);
   \`linkClick\` reports plain clicks for router navigation. A disabled item stays a plain row, and an \`href\` row
   renders no \`action\` (nothing interactive inside a link, also not in an \`lcListItem\` template)
 - Since 3.34: \`focusItem(id, part = 'row')\` moves the focus to a row's button or link (\`'row'\`) or its action
@@ -211,7 +217,7 @@ export const Framed: Story = {
     docs: {
       description: {
         story:
-          'Since 4.0: `framed` draws the list as a card (hairline, card corners, surface), like `lc-table`\'s `framed`. The dividers are inset by the row padding; a row is `--lc-row-height` high, and a row icon sits in a 36 px tile. Badges carry their tone with a word.',
+          'Since 4.0: `framed` draws the list as a card (hairline, card corners, surface), like `lc-table`\'s `framed`. The dividers are inset by the row padding; a row is `--lc-row-height` high, and a row icon sits in a 38 px tile. Badges carry their tone with a word.',
       },
     },
   },
@@ -327,8 +333,7 @@ export const StatusBadges: Story = {
       description: {
         story:
           'Source states as badges, in the default and the `card` variant (since 3.17): every badge text reaches at least 4.5:1 ' +
-          'on the list, card and hover backgrounds in both themes (success 5.45:1 light and 5.14:1 dark, warning 5.65:1 and 5.18:1, ' +
-          'danger 6.13:1 and 4.91:1). The badges use the soft token pairs of `lc-badge`.',
+          'on the list, card and hover backgrounds, in both themes and every tone. The badges use the soft token pairs of `lc-badge`.',
       },
     },
   },
@@ -679,7 +684,7 @@ export const LinkRowsSmall: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'A sources line on an overview page: `sm` link rows with subtitles and a badge, each at least 44 px high.',
+        story: 'A sources line on an overview page: `sm` link rows with subtitles and a badge, each as high as a small control (32 px with a mouse, 44 px on touch).',
       },
     },
   },
@@ -778,7 +783,7 @@ export const ChevronRows: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: `[showChevron]="true"`. Every row that opens something, a `clickable` row (first list, `md`, with badge and action) or an `href` row (second list, `sm`), ends with a decorative `chevron-right` (20 px, `--lc-ink-3`, `aria-hidden`) after badge, metadata and action, spaced by the row gap (12 px, `sm` 8 px). The disabled row dims it with the row. The plain list (third) has no chevron, also with the input set. Rows drawn by an `lcListItem` template get the same chevron since 3.54 (see *Template Chevron Rows*). Row height, target size, focus ring, badge and `actionClick` are unchanged; the long German labels wrap beside it. Default `false`.',
+          'Since 3.36: `[showChevron]="true"`. Every row that opens something, a `clickable` row (first list, `md`, with badge and action) or an `href` row (second list, `sm`), ends with a decorative `chevron-right` (20 px, `--lc-ink-3`, `aria-hidden`) after badge, metadata and action, spaced by the row gap (7 px). The disabled row dims it with the row. The plain list (third) has no chevron, also with the input set. Rows drawn by an `lcListItem` template get the same chevron since 3.54 (see *Template Chevron Rows*). Row height, target size, focus ring, badge and `actionClick` are unchanged; the long German labels wrap beside it. Default `false`.',
       },
     },
   },
@@ -815,7 +820,7 @@ export const TemplateChevronRows: Story = {
     docs: {
       description: {
         story:
-          'Since 3.54: `[showChevron]="true"` on lists whose rows an `lcListItem` template draws. Each `clickable` row (first list, `md`: a status dot with its word, the name and the amount; the long German row wraps beside the chevron) and each `href` row (second list, `sm`: a two-line template that does not fill the row; the disabled row dims it) ends with the same decorative `chevron-right` as a kit-drawn row (20 px, `--lc-ink-3`, `aria-hidden`), after the template, centred on the row, at the row\'s end padding (`md` 16, `sm` 12 px; `margin-inline-start: auto` keeps it there when the template does not grow). Plain template rows (third list, neither `clickable` nor `href`) get none. The fourth list shows the same posts as kit-drawn `clickable` rows: the chevrons line up. Row height, focus ring, `itemClick` and `linkClick` are unchanged, and the chevron is in no name. A template that draws its own chevron must drop it when it sets `showChevron`. Default `false`.',
+          'Since 3.54: `[showChevron]="true"` on lists whose rows an `lcListItem` template draws. Each `clickable` row (first list, `md`: a status dot with its word, the name and the amount; the long German row wraps beside the chevron) and each `href` row (second list, `sm`: a two-line template that does not fill the row; the disabled row dims it) ends with the same decorative `chevron-right` as a kit-drawn row (20 px, `--lc-ink-3`, `aria-hidden`), after the template, centred on the row, at the row\'s end padding (`md` 17, `sm` 12 px; `margin-inline-start: auto` keeps it there when the template does not grow). Plain template rows (third list, neither `clickable` nor `href`) get none. The fourth list shows the same posts as kit-drawn `clickable` rows: the chevrons line up. Row height, focus ring, `itemClick` and `linkClick` are unchanged, and the chevron is in no name. A template that draws its own chevron must drop it when it sets `showChevron`. Default `false`.',
       },
     },
   },
@@ -1073,7 +1078,7 @@ export const ReserveChevron: Story = {
     docs: {
       description: {
         story:
-          'Since 3.60: `[reserveChevron]="true"` with `showChevron` on a list that mixes `href` rows (with the chevron) and plain rows (without), each drawn by an `lcListItem` template that ends with an amount. A plain row keeps the chevron\'s room (the same 20 px icon and row gap, hidden), so every amount ends at one right edge (measured difference 0 at 360 and 1280 px; without it the plain rows\' amounts end 32 px further right). The room shows nothing, takes no focus and is not read. Upper list `md`, lower `sm`. Toggle the control to compare. Default `false`: the DOM and look are as before.',
+          'Since 3.60: `[reserveChevron]="true"` with `showChevron` on a list that mixes `href` rows (with the chevron) and plain rows (without), each drawn by an `lcListItem` template that ends with an amount. A plain row keeps the chevron\'s room (the same 20 px icon and row gap, hidden), so every amount ends at one right edge (measured difference 0 at 360 and 1280 px; without it the plain rows\' amounts end 27 px further right). The room shows nothing, takes no focus and is not read. Upper list `md`, lower `sm`. Toggle the control to compare. Default `false`: the DOM and look are as before.',
       },
     },
   },

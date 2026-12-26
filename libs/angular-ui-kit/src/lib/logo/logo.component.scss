@@ -97,3 +97,8 @@
 :host-context(:root:not([data-lc-frame='light']) .lc-frame) {
   @include on-dark;
 }
+
+// A yellow, an orange or an amber band has dark text (since 4.0).
+:host-context(:root .lc-band--bright) {
+  @include on-light;
+}

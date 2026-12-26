@@ -13,8 +13,8 @@ import { NgTemplateOutlet } from '@angular/common';
  * Features:
  * - Semantic variants (h1–h6, body1, body2, caption, overline)
  * - Automatic HTML element mapping per variant
- * - Text alignment options (start, center, end, justify); they follow the reading direction
- * - Color variants (primary, secondary, success, warning, danger, info)
+ * - Text alignment (start, center, end, justify); `start` and `end` follow the reading direction
+ * - Text colors (primary, secondary, disabled, success, warning, danger, info)
  * - Font weight overrides (regular, medium, semibold, bold)
  * - Text transform (uppercase, lowercase, capitalize)
  * - Line clamping for text truncation
@@ -38,11 +38,14 @@ import { NgTemplateOutlet } from '@angular/common';
 export class TypographyComponent {
   /**
    * Typography variant determining the HTML element and default styles
-   * - h1-h6: Heading elements with corresponding sizes
+   * - h1: The title of a page (`--lc-title`, 23px compact, 32px roomy)
+   * - h2: 20px
+   * - h3: The title of a card or a section (`--lc-heading`, 16px compact, 17px roomy)
+   * - h4-h6: A heading in the size of the text (`--lc-text`), semibold
    * - body1: Default paragraph text (16px)
-   * - body2: Smaller body text (14px)
+   * - body2: The text of an app (`--lc-text`, 14px compact, 15px roomy and on touch screens)
    * - subtitle1: Larger subtitle (18px)
-   * - subtitle2: Smaller subtitle (14px)
+   * - subtitle2: Smaller subtitle (`--lc-text`, semibold)
    * - caption: Small helper text (12px)
    * - overline: The small line above a title (13px, semibold)
    * @default 'body1'
@@ -70,7 +73,8 @@ export class TypographyComponent {
   align = input<'start' | 'center' | 'end' | 'justify'>('start');
 
   /**
-   * Text color using semantic color tokens
+   * Text color: `primary` (default), `secondary`, `disabled`, `success`, `warning`,
+   * `danger` or `info`, from the semantic ink and tone tokens.
    * @default 'primary'
    */
   color = input<'primary' | 'secondary' | 'disabled' | 'danger' | 'success' | 'warning' | 'info'>(
@@ -85,7 +89,8 @@ export class TypographyComponent {
   weight = input<'regular' | 'medium' | 'semibold' | 'bold' | undefined>(undefined);
 
   /**
-   * Text transform
+   * Text transform. The kit itself writes nothing in capitals; `uppercase` is for the
+   * rare label that a brand wants that way.
    * @default 'none'
    */
   transform = input<'none' | 'uppercase' | 'lowercase' | 'capitalize'>('none');
@@ -104,7 +109,7 @@ export class TypographyComponent {
   lineClamp = input<number | undefined>(undefined);
 
   /**
-   * Add bottom margin (1rem) for spacing between elements
+   * Add a gap below the text (`--lc-gap`, which follows the density)
    * @default false
    */
   gutterBottom = input<boolean>(false);

@@ -24,9 +24,11 @@ let nextUniqueId = 0;
 /**
  * Checkbox component for boolean or indeterminate selections.
  *
+ * Use for a choice in a form that is applied on submit (consent, terms). A setting that takes effect at once is `lc-switch`.
+ *
  * Features:
  * - Checked, unchecked, and indeterminate states
- * - Multiple size variants (sm, md, lg)
+ * - Four sizes (xs, sm, md, lg)
  * - Validation error display with error message
  * - Help text support
  * - Full accessibility with ARIA attributes
@@ -82,7 +84,7 @@ export class CheckboxComponent implements OnChanges {
   readonly helperText = input<string>();
 
   /**
-   * Size of the box and label. Inside an `lc-checkbox-group` the group's `size`
+   * Size of the box and label: `xs` 16 px, `sm` 18 px, `md` 20 px or `lg` 24 px. `lg` rows are 44 px high. Inside an `lc-checkbox-group` the group's `size`
    * applies unless this input is bound; a bound `size` wins.
    * @default 'md'
    */

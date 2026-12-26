@@ -50,6 +50,8 @@ let nextUniqueId = 0;
 /**
  * Search input component with integrated search functionality.
  *
+ * Use for a search that filters while the reader types (debounce, clear button, Escape); a value that is stored goes in `lc-input`.
+ *
  * Features:
  * - Built-in search icon
  * - Clear button for resetting input
@@ -101,7 +103,7 @@ export class SearchInputComponent implements FormValueControl<string> {
   placeholder = input<string>('Search…');
 
   /**
-   * Size variant.
+   * Height of the field: `sm` 32, `md` 36 or `lg` 44 px; below 1024 px and on touch each is 44 px (`lg` 48 px).
    * @default 'md'
    */
   size = input<SearchInputSize>('md');
@@ -124,10 +126,16 @@ export class SearchInputComponent implements FormValueControl<string> {
    */
   readonly ariaLabel = input<string>();
 
-  /** id(s) of external element(s) labelling the input (wins over `ariaLabel`). */
+  /**
+   * id(s) of external element(s) labelling the input (wins over `ariaLabel`).
+   * @default undefined
+   */
   readonly ariaLabelledBy = input<string>();
 
-  /** Accessible name of the clear button. */
+  /**
+   * Accessible name of the clear button.
+   * @default 'Clear search'
+   */
   readonly clearAriaLabel = input('Clear search');
 
   /**
@@ -187,7 +195,7 @@ export class SearchInputComponent implements FormValueControl<string> {
   readonly clearOnEscape = input<boolean>(true);
 
   /**
-   * What the field searches („Searches names, numbers and cost centres.“),
+   * What the field searches („Searches names, numbers and cost centres.“).
    * Since 3.45: visually hidden text linked to the input by `aria-describedby`.
    * Empty renders nothing.
    * @default ''
@@ -198,6 +206,7 @@ export class SearchInputComponent implements FormValueControl<string> {
    * Current query (two-way bindable). Writing it from outside updates the
    * field without emitting `searchChange`; `valueChange` emits on every
    * keystroke (undebounced) and on clear.
+   * @default ''
    */
   readonly value = model<string>('');
 

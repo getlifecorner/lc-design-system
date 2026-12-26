@@ -8,7 +8,7 @@ import {
   signal,
   viewChildren,
 } from '@angular/core';
-import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { nameWithText, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** Tone of one run in `lc-state-strip`: how it ended. */
@@ -40,6 +40,9 @@ const TONES: readonly StateStripTone[] = ['success', 'warning', 'danger', 'neutr
  * success a full bar, warning 60 %, danger 35 %, pending a flat stub, so the
  * strip reads without hue and in forced colours. Since 4.0 it has a legend
  * (a dot and the word with its count) and, optionally, the first and last date.
+ *
+ * Use it for the last runs of one process, one bar each, unnamed by date. The
+ * months of one year are `lc-month-grid`.
  *
  * Accessibility: an APG single-row grid. The strip is named by `ariaLabel` and
  * the count per state („Letzte 10 Ladeläufe, 9 geladen, 1 fehlgeschlagen“);
@@ -249,7 +252,7 @@ export class StateStripComponent {
     const last = this.cells().length - 1;
     const from = this.current();
     let to: number | null = null;
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowRight':
         to = Math.min(from + 1, last);
         break;

@@ -17,13 +17,14 @@ const meta: Meta<TreeViewComponent> = {
       table: { defaultValue: { summary: 'true, false on a card' } },
     },
     nodes: { description: 'Root-level nodes of the tree (recursive file/folder structure)' },
-    selectedId: { description: 'Id (or path) of the selected node — supports two-way binding' },
-    showGuides: { control: 'boolean', description: 'Show indentation guide lines' },
-    showToolbar: { control: 'boolean', description: 'Show the expand-all / collapse-all toolbar' },
+    selectedId: { description: 'Id (or path) of the selected node — supports two-way binding', table: { defaultValue: { summary: 'null' } } },
+    showGuides: { control: 'boolean', description: 'Show indentation guide lines', table: { defaultValue: { summary: 'true' } } },
+    showToolbar: { control: 'boolean', description: 'Show the expand-all / collapse-all toolbar', table: { defaultValue: { summary: 'true' } } },
     iconSize: {
       control: 'select',
       options: ['xs', 'sm', 'md'],
-      description: 'Size of node icons',
+      description: 'Size of the node icons: `xs`, `sm` (default) or `md`',
+      table: { defaultValue: { summary: 'sm' } },
     },
     nodeClick: { description: 'Emitted when a node is activated' },
     dropTargetId: { description: 'Id of the row that is the current drop place of a drag (dashed outline)', table: { defaultValue: { summary: 'null' } } },
@@ -36,14 +37,16 @@ const meta: Meta<TreeViewComponent> = {
     docs: {
       description: {
         component: `
-Tree view component for visualizing file / folder hierarchies such as a complete GitHub project.
+Tree view component for visualizing file / folder hierarchies, such as the source tree of a project.
+
+Use for a tree of one-name nodes with icons, selection or drop targets; nodes with values in columns are \`lc-table\` in tree mode.
 
 **Key Features:**
 - Recursive folder / file rendering from a single \`nodes\` input
 - Automatic file-type icons by extension and well-known file name (with open / closed folder icons)
 - Expand / collapse folders, plus expand-all / collapse-all
 - Two-way bound selection and a \`nodeClick\` event
-- Indentation guide lines and optional git-style status badges
+- Indentation guide lines and optional status badges (added, modified, removed)
 - Keyboard accessible (single tab stop, Arrow keys / Home / End move focus, Enter / Space select, Left / Right collapse / expand) and theme-aware
 `,
       },

@@ -126,7 +126,7 @@
   overscroll-behavior: contain;
 }
 
-// Nothing to list: the empty text keeps its 8 / 12 px inset.
+// Nothing to list: the empty text keeps its 24 / 12 px inset.
 .lc-command-palette__listbox:has(+ .lc-command-palette__empty) {
   padding-block: 0;
 }
@@ -141,7 +141,7 @@
   // A group arriving above makes the old first heading taller at once. Under
   // reduced motion the global `transition-duration: 0.01ms` would animate
   // that padding for a frame, and the cursor's scroll pinning would read the
-  // old height (8 px off).
+  // old height.
   transition-property: none;
 }
 
@@ -150,13 +150,13 @@
 }
 
 // Options: the lc-select option look. Hover fills only; the keyboard cursor
-// (aria-selected) adds a 2 px inset ring (3.97:1 light, 6.69:1 dark on the fill).
+// (aria-selected) adds a 2 px inset ring (5.8:1 light, 6.1:1 dark on the fill).
 .lc-command-palette__option {
   display: flex;
   align-items: center;
   gap: var(--lc-space-3);
   box-sizing: border-box;
-  min-height: 2.75rem;
+  min-height: var(--lc-touch);
   padding: var(--lc-space-2) var(--lc-space-3);
   border-radius: var(--lc-radius-control);
   color: var(--lc-ink);
@@ -252,7 +252,7 @@
   align-items: center;
   gap: var(--lc-space-3);
   box-sizing: border-box;
-  min-height: 2.75rem;
+  min-height: var(--lc-touch);
   padding: var(--lc-space-2) var(--lc-space-3);
   font-size: var(--lc-font-size-sm);
   line-height: 1.25rem;
@@ -313,5 +313,5 @@
 }
 
 .lc-command-palette__option--disabled .lc-command-palette__badge .lc-badge {
-  --_lc-badge-fg: var(--lc-ink-off);
+  --_tone: var(--lc-ink-off);
 }

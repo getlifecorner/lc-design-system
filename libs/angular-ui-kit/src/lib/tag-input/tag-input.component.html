@@ -1,5 +1,5 @@
 @if (label()) {
-  <label class="lc-tag-input__label" [for]="inputId">{{ label() }}@if (required() && requiredIndicator()) {<span class="lc-tag-input__required" aria-hidden="true">*</span>}</label>
+  <label class="lc-tag-input__label" [for]="inputId">{{ label() }}@if (required() && showRequiredIndicator()) {<span class="lc-tag-input__required" aria-hidden="true">*</span>}</label>
 }
 
 <div class="lc-tag-input__field">

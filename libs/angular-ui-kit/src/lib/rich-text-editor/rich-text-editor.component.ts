@@ -157,6 +157,9 @@ const DEFAULT_INSERT_TEXTS: Partial<Record<ToolbarAction, string>> = {
 /**
  * Rich Text Editor with Markdown support.
  *
+ * Use it for Markdown the reader writes, with a toolbar or a preview. Plain
+ * multi-line text without formatting goes in `lc-textarea`.
+ *
  * Supports three modes:
  * - `rich`: WYSIWYG editing with toolbar
  * - `markdown`: Raw markdown editing with syntax highlighting
@@ -217,7 +220,10 @@ export class RichTextEditorComponent implements FormValueControl<string> {
    */
   readonly value = model<string>('');
 
-  /** Editor mode */
+  /**
+   * Editor mode
+   * @default 'rich'
+   */
   mode = input<RichTextEditorMode>('rich');
 
   /**
@@ -242,13 +248,22 @@ export class RichTextEditorComponent implements FormValueControl<string> {
    */
   readonly helperText = input<string>('');
 
-  /** Placeholder text */
+  /**
+   * Placeholder text
+   * @default 'Start typing...'
+   */
   placeholder = input<string>('Start typing...');
 
-  /** Minimum height in px */
+  /**
+   * Minimum height in px
+   * @default 200
+   */
   minHeight = input<number>(200);
 
-  /** Maximum height in px (0 = unlimited) */
+  /**
+   * Maximum height in px (0 = unlimited)
+   * @default 0
+   */
   maxHeight = input<number>(0);
 
   /**
@@ -263,10 +278,16 @@ export class RichTextEditorComponent implements FormValueControl<string> {
    */
   readonly = input<boolean>(false);
 
-  /** Toolbar configuration */
+  /**
+   * The actions of the toolbar, in their order; a divider separates the groups.
+   * @default every action except `image`
+   */
   toolbar = input<ToolbarConfig>(DEFAULT_TOOLBAR);
 
-  /** Whether to show word count */
+  /**
+   * Whether to show word count
+   * @default true
+   */
   showWordCount = input<boolean>(true);
 
   /**
@@ -298,31 +319,58 @@ export class RichTextEditorComponent implements FormValueControl<string> {
    */
   insertTexts = input<Partial<Record<ToolbarAction, string>>>({});
 
-  /** Label of the rich-text mode button. */
+  /**
+   * Label of the rich-text mode button.
+   * @default 'Rich'
+   */
   richModeLabel = input('Rich');
 
-  /** Tooltip of the rich-text mode button. */
+  /**
+   * Tooltip of the rich-text mode button.
+   * @default 'Rich Text'
+   */
   richModeTitle = input('Rich Text');
 
-  /** Label of the Markdown mode button. */
+  /**
+   * Label of the Markdown mode button.
+   * @default 'MD'
+   */
   markdownModeLabel = input('MD');
 
-  /** Tooltip of the Markdown mode button. */
+  /**
+   * Tooltip of the Markdown mode button.
+   * @default 'Markdown'
+   */
   markdownModeTitle = input('Markdown');
 
-  /** Label of the split-view mode button. */
+  /**
+   * Label of the split-view mode button.
+   * @default 'Split'
+   */
   splitModeLabel = input('Split');
 
-  /** Tooltip of the split-view mode button. */
+  /**
+   * Tooltip of the split-view mode button.
+   * @default 'Split View'
+   */
   splitModeTitle = input('Split View');
 
-  /** Accessible name of the Markdown text area. */
+  /**
+   * Accessible name of the Markdown text area.
+   * @default 'Markdown editor'
+   */
   markdownEditorAriaLabel = input('Markdown editor');
 
-  /** Unit after the word count (`showWordCount`). */
+  /**
+   * Unit after the word count (`showWordCount`).
+   * @default 'words'
+   */
   wordsLabel = input('words');
 
-  /** Unit after the character count (`showWordCount`). */
+  /**
+   * Unit after the character count (`showWordCount`).
+   * @default 'characters'
+   */
   charactersLabel = input('characters');
 
   /**
@@ -350,7 +398,7 @@ export class RichTextEditorComponent implements FormValueControl<string> {
 
   /**
    * Whether a value is required (since 4.0): sets `aria-required="true"` on the
-   * editing surfaces and, with `label` and `requiredIndicator`, a `*` after the
+   * editing surfaces and, with `label` and `showRequiredIndicator`, a `*` after the
    * label. Under `[formField]` the schema's required rule sets it instead.
    * @default false
    */
@@ -361,7 +409,7 @@ export class RichTextEditorComponent implements FormValueControl<string> {
    * `false` where the form says in words which fields are required.
    * @default true
    */
-  readonly requiredIndicator = input<boolean>(true);
+  readonly showRequiredIndicator = input<boolean>(true);
 
   /**
    * Emitted when the focus leaves the field (since 4.0): Angular's forms mark

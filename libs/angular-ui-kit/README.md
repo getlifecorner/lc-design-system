@@ -167,7 +167,6 @@ Reactive forms (`[formControl]`) and `[(ngModel)]` work on the same components.
 | `lc-line-chart`, `lc-area-chart`, `lc-sparkline` | A course over time, large or in a line of text |
 | `lc-donut-chart`, `lc-radar-chart`, `lc-scatter-plot`, `lc-heatmap`, `lc-funnel-chart`, `lc-waterfall-chart` | Shares, profiles, relations, density, losses per step, a sum with its parts |
 | `lc-progress-bar`, `lc-progress-ring`, `lc-gauge`, `lc-target-bar` | How far, how much of a limit, a value against its target |
-| `lc-area-map` | Groups of areas with their state, connected to one layer |
 
 ### Messages and dialogs
 
@@ -212,7 +211,7 @@ Use the kit's custom properties, and a part of yours follows theme, density and 
 ```
 
 On a coloured ground of your own, put the class `lc-band` on the element: buttons, links, badges and lines inside
-adapt to it. The documentation lists all properties under *Design Tokens*.
+adapt to it. An amber or an orange also gets `lc-band--bright`: a bright band with dark text. The documentation lists all properties under *Design Tokens*.
 
 ## Your own logo
 

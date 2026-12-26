@@ -99,7 +99,6 @@
           [attr.width]="node.width"
           [attr.height]="node.height"
           rx="12" ry="12"
-          class="dep-viewer__node-fill"
           [attr.fill]="selectedNodeId() === node.id ? 'var(--lc-selected)' : 'var(--lc-surface)'"
           [attr.stroke]="selectedNodeId() === node.id ? 'var(--lc-mark)' : 'var(--lc-hairline)'"
           [attr.stroke-width]="selectedNodeId() === node.id ? 2 : 1"

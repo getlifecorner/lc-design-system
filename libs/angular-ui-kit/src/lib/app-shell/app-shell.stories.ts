@@ -91,7 +91,7 @@ const today = (end = '', shellAttrs = '', footer = '', headerAttrs = '', navAttr
         <h1 style="margin: 0; font-size: 40px; line-height: 1.05; letter-spacing: -0.035em; color: var(--lc-ink);">Guten Abend, Marlene</h1>
       </div>
       <div class="story-member-row">
-        <lc-avatar-group [avatars]="memberAvatars" size="sm" [ring]="true" overlap="4px" />
+        <lc-avatar-group [avatars]="memberAvatars" size="sm" [showRing]="true" overlap="4px" />
       </div>
       ${placeholder('‹Der eine nächste Schritt›', 140)}
       ${placeholder('‹Seiteninhalt›', 120)}
@@ -134,7 +134,8 @@ const meta: Meta<AppShellComponent> = {
     docs: {
       description: {
         component: `
-The frame of an app: header, side navigation, page, bottom bar and footer, phone first, with the **document** scrolling (no inner scroll container), so the iOS status-bar tap, address-bar collapse and pull-to-refresh keep working. For a full-height page that scrolls inside (a chat), put an \`lc-page-layout fill="parent"\` in the page.
+The frame of an app: header, side navigation, page, bottom bar and footer, phone first, with the **document** scrolling (no inner scroll container), so the iOS status-bar tap, address-bar collapse and pull-to-refresh keep working.
+Use for the frame of an app where the document scrolls; a full-height page with a scrolling body under a pinned header is \`lc-page-layout\`. For a full-height page that scrolls inside (a chat), put an \`lc-page-layout fill="parent"\` in the page.
 
 **\`lc-app-shell\` slots:**
 | Slot | Below 1024 px | From 1024 px |
@@ -161,22 +162,22 @@ A header on phones only (since 3.65 documented): project \`lc-header\` inside an
 
 **Print** (since 3.50): the page prints as content only. \`lc-header\`, \`lc-sidenav\` and \`lc-bottom-nav\` are not printed, and in \`@media print\` the shell keeps no bottom clearance (\`--lc-app-shell-bottom-clearance\` falls back to 0), no background image (\`--lc-app-shell-bg-image\` falls back to \`none\`) and no screen height (\`min-height: 0\`); a hook an app sets still wins. On screen nothing changes (*Print* story).
 
-**\`lc-app-page\`** — the page inside the shell: \`<main [id]="mainId">\` (default \`main\`) with the content as a column (24 px apart, 40 px from 1024 px), centred and at most \`contentMaxWidth\` wide (880 px; side padding 24 · 32 · 48 · 56 · 72 · 96 px). \`[page-aside]\` is the right column: an \`<aside>\` after \`<main>\`, docked to the window's right edge from 1280 px (360 · 400 · 460 px; \`--lc-app-page-aside-width\`) with a fading tint and hairline that start behind the header (set a changed \`--lc-app-page-aside-width\` on the shell, so both parts line up), hidden below 1280 px (show a narrow equivalent inside main). It renders only with \`asideLabelledBy\` or \`asideAriaLabel\`.
+**\`lc-app-page\`** — the page inside the shell: \`<main [id]="mainId">\` (default \`main\`) with the content as a column (the density's gap, \`--lc-gap\`: 14 px compact, 20 px roomy), centred and at most \`contentMaxWidth\` wide (880 px; side padding \`--lc-page-padding\`: 22 px compact, 27 px roomy, 16 px below 768 px). \`[page-aside]\` is the right column: an \`<aside>\` after \`<main>\`, docked to the window's right edge from 1280 px (360 · 400 · 460 px; \`--lc-app-page-aside-width\`) with a fading tint and hairline that start behind the header (set a changed \`--lc-app-page-aside-width\` on the shell, so both parts line up), hidden below 1280 px (show a narrow equivalent inside main). It renders only with \`asideLabelledBy\` or \`asideAriaLabel\`.
 
 Input \`asideFill\` (since 3.61, default \`false\`) keeps the named right column in view from 1280 px: it sticks below the shell's header (\`--lc-app-page-aside-top\`, default the measured header height, \`0px\` before JavaScript or outside the shell; set it for prerendered pages with a fixed header), is as high as the rest of the viewport and scrolls on its own; its last child takes the free height, so a projected \`<lc-chat page-aside>\` keeps its input at the bottom (*Aside Fill With Chat DE*). Since 3.63: under a header that scrolls away the column follows the header's visible bottom (directly below it at the top, at 0 once it is gone), and \`--lc-app-page-aside-padding-block\` sets its block padding (*Docked Agent Window DE*, *… Scrolled DE*). Name, tint and hairline stay; CSS only.
 
 Inputs \`reserveAside\` and \`contentWidth\` (since 3.28) keep one frame on every page from 1280 px. \`reserveAside\` (default \`false\`) keeps the right column, with its width, tint and hairline, on a page that has nothing to put there: an empty \`<div aria-hidden="true">\` with no role, no name and no content, so the page's \`main\` and content sit exactly where they sit on a page with a named aside. A named aside wins. \`contentWidth="wide"\` (default \`'default'\`; type \`AppPageContentWidth\`) lays the page out like a page with a right column, leaves the column empty and untinted, and lets children marked \`[page-wide]\` (e.g. a table's wrapper) run over it, up to 928 px of content (or \`contentMaxWidth\` when it is not \`880px\`; \`none\` means the whole column). The other children, such as the page header and the next-step card, keep the standard column, so the title doesn't move between pages. With a named aside, \`'wide'\` has no effect: the content stays in the standard column and the aside keeps its content and tint. Below 1280 px both inputs change nothing.
 
-Input \`columns\` (since 3.65; type \`AppPageColumns\`) lays the content out in columns from 1024 px, 24 px apart: \`'main-side'\` (a flexible column and a side column), \`'list-detail'\` (a list and a flexible column) or \`'equal'\`. Mark each column with \`page-column\` on a plain element (\`<div page-column>\`, or a named \`<section page-column>\`); every other child, such as the page header, spans the full width. A third \`page-column\` adds a track. A tall card doesn't move the column beside it, and a long word doesn't widen a column. Below 1024 px everything stacks in DOM order with the page's gap, as if the column elements were not there. \`contentWidth="wide"\` has no effect with \`columns\` (*Columns …* stories; recipes in *Full-Height Pages*).
+Input \`columns\` (since 3.65; type \`AppPageColumns\`) lays the content out in columns from 1024 px, with the page gap: \`'main-side'\` (a flexible column and a side column), \`'list-detail'\` (a list and a flexible column) or \`'equal'\`. Mark each column with \`page-column\` on a plain element (\`<div page-column>\`, or a named \`<section page-column>\`); every other child, such as the page header, spans the full width. A third \`page-column\` adds a track. A tall card doesn't move the column beside it, and a long word doesn't widen a column. Below 1024 px everything stacks in DOM order with the page's gap, as if the column elements were not there. \`contentWidth="wide"\` has no effect with \`columns\` (*Columns …* stories; recipes in *Full-Height Pages*).
 
-Inputs \`paddingX\` and \`paddingTop\` (since 3.15) line a page up with the header. \`paddingX="header"\` takes \`lc-header\`'s padding (16 px up to 768 px, 24 px above), so the content starts at the header title's x and ends at the user menu's right edge; combine it with \`contentMaxWidth="none"\` (or a page narrower than the cap), because centred content doesn't align. \`paddingTop\` sets the space above the content: \`'none'\` 0, \`'sm'\` 8 px, \`'md'\` 16 px at every width; with \`lc-page-header paddingTop="none"\` the \`h1\` sits 16 px below the header. Both default to \`'default'\` (the steps above).
+Inputs \`paddingX\` and \`paddingTop\` (since 3.15) line a page up with the header. \`paddingX="header"\` takes \`lc-header\`'s padding (16 px up to 768 px, 24 px above), so the content starts at the header title's x and ends at the user menu's right edge; combine it with \`contentMaxWidth="none"\` (or a page narrower than the cap), because centred content doesn't align. \`paddingTop\` sets the space above the content: \`'none'\` 0, \`'sm'\` 8 px, \`'md'\` 16 px at every width; with \`lc-page-header paddingTop="none"\` the \`h1\` sits 16 px below the header. Both default to \`'default'\` (the density's padding, as above).
 
 **\`lc-app-page\` CSS hooks** (set them on \`lc-app-page\` or any ancestor; each wins over the inputs and holds one value at every width):
 | Hook | Default | What |
 |---|---|---|
-| \`--lc-app-page-padding-x\` | \`paddingX\`: 24 · 32 · 48 · 56 · 72 · 96 px, or the header's 16 / 24 px | the side padding of \`<main>\` |
-| \`--lc-app-page-padding-top\` | \`paddingTop\`: 24 · 32 · 48 · 56 · 72 · 112 px, or 0 / 8 / 16 px | the space above the content |
-| \`--lc-app-page-gap\` | \`24px\` (\`40px\` from 1024; \`24px\` at every width with \`columns\`) | the space between the content's children, and between the columns |
+| \`--lc-app-page-padding-inline\` | \`paddingX\`: \`--lc-page-padding\` (22 / 27 px; 16 px below 768 px), or the header's 16 / 24 px | the side padding of \`<main>\` |
+| \`--lc-app-page-padding-top\` | \`paddingTop\`: as the sides, 4 px more on a phone, or 0 / 8 / 16 px | the space above the content |
+| \`--lc-app-page-gap\` | \`--lc-gap\`: 14 px compact, 20 px roomy (also between the columns) | the space between the content's children, and between the columns |
 | \`--lc-app-page-side-width\` (since 3.65) | \`280px\` (320 from 1280, 344 from 1440, 396 from 1920) | the side column of \`columns\`, also the third column |
 | \`--lc-app-page-list-width\` (since 3.65) | \`240px\` (272 from 1280, 304 from 1440, 360 from 1920) | the list column of \`columns="list-detail"\` |
 | \`--lc-app-page-columns\` (since 3.65) | from \`columns\` | the whole track list, e.g. \`minmax(0, 1fr)\` to stack the columns up to a wider window, or \`repeat(2, minmax(0, 640px))\` |
@@ -186,8 +187,8 @@ Inputs \`paddingX\` and \`paddingTop\` (since 3.15) line a page up with the head
 For a value per breakpoint, set the hook inside your own media query (story *Page Padding Per Breakpoint*). A fixed 16 / 32 px does **not** line up with the header, which pads 16 / 24 px: at 1280 px the \`h1\` would start 8 px right of the header title. Use \`paddingX="header"\` for alignment and the hook for any other value.
 
 \`\`\`css
-lc-app-page { --lc-app-page-padding-x: 16px; }
-@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-x: 32px; } }
+lc-app-page { --lc-app-page-padding-inline: 16px; }
+@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-inline: 32px; } }
 \`\`\`
 
 **Toasts in the shell** (since 3.28): \`lc-app-shell\` tells \`lc-toast-outlet\` where its header ends and where the shown bar starts, also when the app renders the outlet after \`</lc-app-shell>\`. The \`top-*\` stacks start below the header and the \`bottom-*\` stacks end 16 px above the floating bar (the stack's padding); from 1024 px, where the bar is hidden, above the safe-area inset. A stack taller than the space between them scrolls (200 % text). In the shell, prefer the \`bottom-*\` positions: a top toast can still cover a page title placed right under the header. Outside a shell, and in prerendered HTML, the offsets are \`0px\`, as before.
@@ -410,8 +411,8 @@ export const LazySideNavigation: Story = {
 };
 
 /**
- * The same with long German labels (`lang="de"` on the shell): they end with an
- * ellipsis at 1024 px, as before. Long compounds carry a soft hyphen at the
+ * The same with long German labels (`lang="de"` on the shell): they are cut at the
+ * rail's edge at 1024 px (no ellipsis). Long compounds carry a soft hyphen at the
  * joint; browsers hyphenate only words in their dictionary.
  */
 export const LazySideNavigationGerman: Story = {
@@ -490,7 +491,7 @@ export const FullHeightNav: Story = {
     docs: {
       description: {
         story:
-          'From 1024 px the petrol nav column runs from the top to the bottom of the viewport and stays there while the page scrolls; the header (`size="md"`, 64 px) sits beside it, level with the 64 px brand block. Below 1024 px: the phone layout, unchanged (header, page, bottom bar). Tab order: skip link, header, brand, nav items, collapse button, page — the header comes first although the brand sits top left (banner, navigation, content). The rail is `theme="dark"` with the hooks `--lc-sidenav-bg: var(--lc-fill-active)`, `--lc-sidenav-border: transparent`, `--lc-sidenav-active-bg: var(--lc-fill)`, `--lc-sidenav-active-fg` / `-active-icon` / `-active-indicator: var(--lc-on-fill)` and the tile inverted (`--lc-sidenav-brand-tile-bg: var(--lc-on-fill)`, `-fg: var(--lc-fill)`); the shell has `--lc-app-shell-bg-image: linear-gradient(to bottom, var(--lc-sheet), var(--lc-sunken))`.',
+          'From 1024 px the petrol nav column runs from the top to the bottom of the viewport and stays there while the page scrolls; the header (`size="md"`, 64 px) sits beside it, level with the 64 px header row; the 44 px brand is centred on that line. Below 1024 px: the phone layout, unchanged (header, page, bottom bar). Tab order: skip link, header, brand, nav items, collapse button, page — the header comes first although the brand sits top left (banner, navigation, content). The rail is `theme="dark"` with the hooks `--lc-sidenav-bg: var(--lc-fill-active)`, `--lc-sidenav-border: transparent`, `--lc-sidenav-active-bg: var(--lc-fill)`, `--lc-sidenav-active-fg` / `-active-icon` / `-active-indicator: var(--lc-on-fill)` and the tile inverted (`--lc-sidenav-brand-tile-bg: var(--lc-on-fill)`, `-fg: var(--lc-fill)`); the shell has `--lc-app-shell-bg-image: linear-gradient(to bottom, var(--lc-sheet), var(--lc-sunken))`.',
       },
     },
   },
@@ -776,13 +777,13 @@ const statePageArgTypes: StatePageStory['argTypes'] = {
     control: 'inline-radio',
     options: ['default', 'header'],
     description:
-      "`lc-app-page` side padding. `'header'`: `lc-header`'s padding (16 px up to 768 px, 24 px above), so the `h1` starts at the header title's x. `'default'`: 24 · 32 · 48 · 56 · 72 · 96 px by width",
+      "`lc-app-page` side padding. `'header'`: `lc-header`'s padding (16 px up to 768 px, 24 px above), so the `h1` starts at the header title's x. `'default'`: `--lc-page-padding` (22 px, 27 px roomy; 16 px below 768 px)",
     table: { defaultValue: { summary: "'default'" } },
   },
   paddingTop: {
     control: 'inline-radio',
     options: ['default', 'none', 'sm', 'md'],
-    description: "`lc-app-page` space above the content: `'none'` 0, `'sm'` 8 px, `'md'` 16 px at every width; `'default'`: 24 · 32 · 48 · 56 · 72 · 112 px by width",
+    description: "`lc-app-page` space above the content: `'none'` 0, `'sm'` 8 px, `'md'` 16 px at every width; `'default'`: as the sides, 4 px more on a phone",
     table: { defaultValue: { summary: "'default'" } },
   },
 };
@@ -838,7 +839,7 @@ export const PagePaddingPerBreakpoint: Story = {
     docs: {
       description: {
         story:
-          'The app sets `--lc-app-page-padding-x` itself, one value per media query: `lc-app-page { --lc-app-page-padding-x: 16px }` and `@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-x: 32px } }`. The hook wins over `paddingX` at every width. The header pads 16 / 24 px, so from 769 px the `h1` starts 8 px right of the header title; for alignment use `paddingX="header"` (*State Page Aligned*).',
+          'The app sets `--lc-app-page-padding-inline` itself, one value per media query: `lc-app-page { --lc-app-page-padding-inline: 16px }` and `@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-inline: 32px } }`. The hook wins over `paddingX` at every width. The header pads 16 / 24 px, so from 769 px the `h1` starts 8 px right of the header title; for alignment use `paddingX="header"` (*State Page Aligned*).',
       },
     },
   },
@@ -855,8 +856,8 @@ export const PagePaddingPerBreakpoint: Story = {
         </lc-app-page>
       </lc-app-shell>
       <style>
-        .story-page-padding lc-app-page { --lc-app-page-padding-x: 16px; }
-        @media (min-width: 1024px) { .story-page-padding lc-app-page { --lc-app-page-padding-x: 32px; } }
+        .story-page-padding lc-app-page { --lc-app-page-padding-inline: 16px; }
+        @media (min-width: 1024px) { .story-page-padding lc-app-page { --lc-app-page-padding-inline: 32px; } }
       </style>`,
   }),
 };
@@ -1088,7 +1089,7 @@ export const WidePage: PageWidthStory = {
     docs: {
       description: {
         story:
-          '`<lc-app-page [reserveAside]="true" contentWidth="wide">` with the table in `<div page-wide>`. From 1280 px the page header and the next-step card keep the standard column (568 px at 1280, 648 at 1440, 880 at 1920), so the title sits where it sits on every page; the table starts at the same left edge and runs over the empty, untinted right column, up to 928 px. A table wider than that scrolls in its own region (the sortable headers are its keyboard stops), never the page. Below 1280 px the page is the default one.',
+          '`<lc-app-page [reserveAside]="true" contentWidth="wide">` with the table in `<div page-wide>`. From 1280 px the page header and the next-step card keep the standard column (612 px at 1280, 732 at 1440, 880 at 1920), so the title sits where it sits on every page; the table starts at the same left edge and runs over the empty, untinted right column, up to 928 px. A table wider than that scrolls in its own region (the sortable headers are its keyboard stops), never the page. Below 1280 px the page is the default one.',
       },
     },
   },
@@ -1104,7 +1105,7 @@ export const WidePageWithRightColumn: PageWidthStory = {
     docs: {
       description: {
         story:
-          '`contentWidth="wide"` on a page that also names its right column (`asideLabelledBy`): `wide` has no effect. The table stays in the standard column (568 px at 1280) and scrolls inside it, and the aside keeps its members, tint and hairline. DOM and focus order stay `main`, then the aside.',
+          '`contentWidth="wide"` on a page that also names its right column (`asideLabelledBy`): `wide` has no effect. The table stays in the standard column (612 px at 1280) and scrolls inside it, and the aside keeps its members, tint and hairline. DOM and focus order stay `main`, then the aside.',
       },
     },
   },
@@ -1225,7 +1226,7 @@ const asidePaddingBlockArgType = {
 } as const;
 
 const DOCKED_DOCS =
-  'The recipe for a tool window docked in the right column (since 3.62; without block padding since 3.63). `lc-app-page asideFill` with `--lc-app-page-aside-padding-inline: 0px` and `--lc-app-page-aside-padding-block: 0px`: the window stands on the column\'s edges and reaches the viewport\'s bottom edge. The head pads itself 16 px (h2 „Support“ and a ghost `sm` button „Neue Unterhaltung“) on the column\'s tint (`background: var(--lc-sunken)`), so it meets the header\'s tinted column part in one colour; `lc-chat [framed]="false"` with `--lc-chat-messages-pad-inline: 16px` and `--lc-chat-input-area-pad: 16px` stands on `--lc-surface`. From 1024 px the shell keeps its header at the top (since 4.0), so the column stands directly below it at every scroll position, with no empty band above the window. At 1280 and 1440 px the head text, the first message and the composer all start 16 px from the column\'s inner edge; the keyboard order is unchanged.';
+  'The recipe for a tool window docked in the right column (since 3.62; without block padding since 3.63). `lc-app-page asideFill` with `--lc-app-page-aside-padding-inline: 0px` and `--lc-app-page-aside-padding-block: 0px`: the window stands on the column\'s edges and reaches the viewport\'s bottom edge. The head pads itself 16 px (h2 „Support“ and a ghost `sm` button „Neue Unterhaltung“) on the column\'s tint (`background: var(--lc-sunken)`), so it meets the header\'s tinted column part in one colour; `lc-chat [framed]="false"` with `--lc-chat-messages-padding-inline: 16px` and `--lc-chat-input-area-padding: 16px` stands on `--lc-surface`. From 1024 px the shell keeps its header at the top (since 4.0), so the column stands directly below it at every scroll position, with no empty band above the window. At 1280 and 1440 px the head text, the first message and the composer all start 16 px from the column\'s inner edge; the keyboard order is unchanged.';
 
 /** Since 3.62: the docked agent window at scroll 0. */
 export const DockedAgentWindowDe: DockedWindowStory = {
@@ -1258,7 +1259,7 @@ export const DockedAgentWindowDe: DockedWindowStory = {
             <lc-chat page-aside title="Support" [showHeader]="false" [framed]="false" [messages]="messages" placeholder="Frage eingeben …"
                      inputLabel="Frage" sendAriaLabel="Senden" regionLabel="Nachrichtenverlauf"
                      attachAriaLabel="Datei anhängen" removeAttachmentAriaLabel="Entfernen:" stopAriaLabel="Antwort stoppen" streamingLabel="Antwort wird geschrieben …" sendDisabledLabel="Senden ist gerade nicht möglich"
-                     style="--lc-chat-messages-pad-inline: 16px; --lc-chat-input-area-pad: 16px;" />
+                     style="--lc-chat-messages-padding-inline: 16px; --lc-chat-input-area-padding: 16px;" />
           </lc-app-page>
           <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="nav" activeRoute="/" />
         </lc-app-shell>
@@ -1277,7 +1278,7 @@ export const DockedAgentWindowScrolledDe: DockedWindowStory = {
       description: {
         story:
           DOCKED_DOCS +
-          ' This story scrolls the page to 600 px (from 1280 px): the header is gone and the column starts at the viewport\'s top, still reaching its bottom edge (3.62 left a 64 px empty band above it).',
+          ' This story scrolls the page to 600 px (from 1280 px): the header stays at the top, and the column sticks below it, reaching the bottom edge of the viewport.',
       },
     },
   },
@@ -1417,10 +1418,10 @@ const phoneWindow = (): Signal<boolean> => {
 
 /** The nav width and side padding an app sets for its desktop pages (hooks only). */
 const desktopHooks = `
-    @media (min-width: 1024px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 208px; --lc-app-page-padding-x: 24px; --lc-app-page-padding-top: 24px; } }
-    @media (min-width: 1280px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 224px; --lc-app-page-padding-x: 32px; } }
-    @media (min-width: 1440px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 240px; --lc-app-page-padding-x: 40px; } }
-    @media (min-width: 1680px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 264px; --lc-app-page-padding-x: 56px; } }`;
+    @media (min-width: 1024px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 208px; --lc-app-page-padding-inline: 24px; --lc-app-page-padding-top: 24px; } }
+    @media (min-width: 1280px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 224px; --lc-app-page-padding-inline: 32px; } }
+    @media (min-width: 1440px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 240px; --lc-app-page-padding-inline: 40px; } }
+    @media (min-width: 1680px) { .story-desktop lc-app-shell { --lc-app-shell-nav-width: 264px; --lc-app-page-padding-inline: 56px; } }`;
 
 /**
  * A page without a header from 1024 px: `lc-header` on phones only, the nav at
@@ -1593,7 +1594,7 @@ export const ColumnsMainSideDe: ColumnsStory = {
     docs: {
       description: {
         story:
-          'Since 3.65: `columns="main-side"`. The page header and the next-step card span the full width; two `<div page-column>` follow. With the app\'s hooks for the nav width (208 · 224 · 240 · 264 px) and the side padding (24 · 32 · 40 · 56 px) and `contentMaxWidth="none"` the columns are 464 + 280 px at 1024, 648 + 320 at 1280 and 752 + 344 at 1440 px. The tall card on the left doesn\'t move the cards on the right. The long word in the table breaks or scrolls inside its card. Below 1024 px everything stacks in DOM order with the page\'s 24 px gap.',
+          'Since 3.65: `columns="main-side"`. The page header and the next-step card span the full width; two `<div page-column>` follow. With the app\'s hooks for the nav width (208 · 224 · 240 · 264 px) and the side padding (24 · 32 · 40 · 56 px) and `contentMaxWidth="none"` the columns are 474 + 280 px at 1024, 658 + 320 at 1280 and 762 + 344 at 1440 px. The tall card on the left doesn\'t move the cards on the right. The long word in the table breaks or scrolls inside its card. Below 1024 px everything stacks in DOM order with the page gap.',
       },
     },
   },
@@ -1626,7 +1627,7 @@ export const ColumnsListDetailDe: ColumnsStory = {
     docs: {
       description: {
         story:
-          'Since 3.65: `columns="list-detail"`. The list is 240 · 272 · 304 · 360 px wide from 1024 · 1280 · 1440 · 1920 px (`--lc-app-page-list-width`), the detail takes the rest: 696 px at 1280, 792 px at 1440. The columns are `<section page-column>` with their names, so they stay landmarks. A table in the detail doesn\'t widen the page: it scrolls in its own region.',
+          'Since 3.65: `columns="list-detail"`. The list is 240 · 272 · 304 · 360 px wide from 1024 · 1280 · 1440 · 1920 px (`--lc-app-page-list-width`), the detail takes the rest: 706 px at 1280, 802 px at 1440. The columns are `<section page-column>` with their names, so they stay landmarks. A table in the detail doesn\'t widen the page: it scrolls in its own region.',
       },
     },
   },
@@ -1656,7 +1657,7 @@ export const ColumnsDetailOpenDe: ColumnsStory = {
     docs: {
       description: {
         story:
-          'Since 3.65: a third `page-column` adds a track. `columns="list-detail"` with a detail open and `--lc-app-page-side-width` at 288 px (320 px from 1440): 272 · 384 · 288 px at 1280 and 304 · 448 · 320 px at 1440. At 1024 px the app stacks the columns with `--lc-app-page-columns: minmax(0, 1fr)`. No grid CSS in the app.',
+          'Since 3.65: a third `page-column` adds a track. `columns="list-detail"` with a detail open and `--lc-app-page-side-width` at 288 px (320 px from 1440): 272 · 404 · 288 px at 1280 and 304 · 468 · 320 px at 1440. At 1024 px the app stacks the columns with `--lc-app-page-columns: minmax(0, 1fr)`. No grid CSS in the app.',
       },
     },
   },
@@ -1692,7 +1693,7 @@ export const ColumnsEqualDe: ColumnsStory = {
     docs: {
       description: {
         story:
-          'Since 3.65: `columns="equal"`, for settings: 372 + 372 px at 1024, 484 + 484 px at 1280, 548 + 548 px at 1440. Here from 1680 px `--lc-app-page-columns: repeat(2, minmax(0, 640px))` stops the cards at 640 px. A child after the columns spans the full width again.',
+          'Since 3.65: `columns="equal"`, for settings: 377 + 377 px at 1024, 489 + 489 px at 1280, 553 + 553 px at 1440. Here from 1680 px `--lc-app-page-columns: repeat(2, minmax(0, 640px))` stops the cards at 640 px. A child after the columns spans the full width again.',
       },
     },
   },

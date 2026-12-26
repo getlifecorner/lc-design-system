@@ -4,14 +4,14 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { encapsulateStyle } from '@angular/compiler';
 import { resolve } from 'path';
 import { compile } from 'sass';
-import { StatTrendComponent, type StatTrendIconPlacement } from './stat-trend.component';
+import { StatTrendComponent, type StatTrendIconPosition } from './stat-trend.component';
 import { CardComponent } from '../card/card.component';
 import { BadgeComponent } from '../badge/badge.component';
 import { LABEL_IN_NAME as RULE, audit, installFakeCanvas, outcomeFor, violations } from '../../testing/axe-jsdom';
 
 /**
  * 3.52 (AC-6 …
- * AC-11, design D-2 … D-5): `iconPlacement`, `fullWidth` and the
+ * AC-11, design D-2 … D-5): `iconPosition`, `fullWidth` and the
  * `[stat-trend-end]` header slot. Each new rule is keyed to a host class or to
  * projected content, so the default tile keeps its DOM and CSS. jsdom has no
  * layout: positions, the second header row and the widths are measured in the
@@ -25,13 +25,13 @@ import { LABEL_IN_NAME as RULE, audit, installFakeCanvas, outcomeFor, violations
     @if (attr()) {
       <lc-stat-trend label="Revenue" value="$42,350" icon="wallet" fullWidth />
     } @else if (slot()) {
-      <lc-stat-trend [label]="label()" value="27" [icon]="icon()" [iconPlacement]="placement()" [fullWidth]="fullWidth()">
+      <lc-stat-trend [label]="label()" value="27" [icon]="icon()" [iconPosition]="placement()" [fullWidth]="fullWidth()">
         <lc-badge stat-trend-end tone="warning" size="sm" [rounded]="true">&ngsp;Teilweise umgesetzt</lc-badge>
       </lc-stat-trend>
     } @else if (unset()) {
       <lc-stat-trend [label]="label()" value="27" [icon]="icon()" />
     } @else {
-      <lc-stat-trend [label]="label()" value="27" [icon]="icon()" [iconPlacement]="placement()" [fullWidth]="fullWidth()" />
+      <lc-stat-trend [label]="label()" value="27" [icon]="icon()" [iconPosition]="placement()" [fullWidth]="fullWidth()" />
     }
   `,
 })
@@ -41,7 +41,7 @@ class Host {
   readonly unset = signal(false);
   readonly label = signal('Offene Maßnahmen');
   readonly icon = signal('info-circle');
-  readonly placement = signal<StatTrendIconPlacement>('end');
+  readonly placement = signal<StatTrendIconPosition>('end');
   readonly fullWidth = signal(false);
 }
 
@@ -73,11 +73,11 @@ describe('lc-stat-trend — header arrangement (3.52)', () => {
     });
   });
 
-  describe('AC-6: iconPlacement', () => {
+  describe('AC-6: iconPosition', () => {
     it("defaults to 'end'; 'after-label' adds the host class lc-stat-trend--icon-after-label", () => {
       render();
       const component = fixture.debugElement.query((d) => d.componentInstance instanceof StatTrendComponent).componentInstance as StatTrendComponent;
-      expect(component.iconPlacement()).toBe('end');
+      expect(component.iconPosition()).toBe('end');
       fixture.componentInstance.placement.set('after-label');
       fixture.detectChanges();
       expect(statTrend().className).toBe('lc-stat-trend--icon-after-label');
@@ -101,7 +101,7 @@ describe('lc-stat-trend — header arrangement (3.52)', () => {
   });
 
   describe('AC-8, AC-9: the [stat-trend-end] slot', () => {
-    it.each<StatTrendIconPlacement>(['end', 'after-label'])('%s: the projected element is the header\'s last child, no wrapper; order label, icon, slot', (placement) => {
+    it.each<StatTrendIconPosition>(['end', 'after-label'])('%s: the projected element is the header\'s last child, no wrapper; order label, icon, slot', (placement) => {
       render((h) => {
         h.slot.set(true);
         h.placement.set(placement);
@@ -194,7 +194,7 @@ describe('lc-stat-trend — header arrangement (3.52)', () => {
   template: `
     <div lang="de">
       <lc-card variant="outlined" padding="md" borderRadius="md" [clickable]="true" ariaLabel="Offene Maßnahmen: Teilweise umgesetzt, 27">
-        <lc-stat-trend label="Offene Maßnahmen" value="27" icon="info-circle" iconPlacement="after-label" [fullWidth]="true">
+        <lc-stat-trend label="Offene Maßnahmen" value="27" icon="info-circle" iconPosition="after-label" [fullWidth]="true">
           @if (space()) {
             <lc-badge stat-trend-end tone="warning" size="sm" [rounded]="true" [wrap]="true">&ngsp;Teilweise umgesetzt</lc-badge>
           } @else {

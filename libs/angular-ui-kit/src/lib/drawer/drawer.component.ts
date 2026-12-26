@@ -37,6 +37,9 @@ const CLOSE_ANIMATION_MS = 250;
 /**
  * Drawer component for slide-out overlay panels.
  *
+ * Use it for a panel at the left or right edge beside the page (navigation,
+ * detail, filters). For a decision that interrupts, use `lc-modal`.
+ *
  * Features:
  * - Slide-in from left or right
  * - Size presets (sm, md, lg, xl)
@@ -59,7 +62,7 @@ const CLOSE_ANIMATION_MS = 250;
  *   `--lc-card-padding`, set it on the host or any ancestor) is the inline edge
  *   of head and body; the `[drawer-header-end]` end padding and the × offset
  *   follow it. A tool window with a chat: `bodyPadding="none"` and `16px`, with
- *   the chat's `--lc-chat-messages-pad-inline` at the same value.
+ *   the chat's `--lc-chat-messages-padding-inline` at the same value.
  *
  * @example
  * ```html
@@ -87,31 +90,61 @@ const CLOSE_ANIMATION_MS = 250;
 export class DrawerComponent implements OnDestroy {
   private static nextId = 0;
 
-  /** Whether the drawer is open. */
+  /**
+   * Whether the drawer is open.
+   * @default false
+   */
   readonly open = input<boolean>(false);
 
-  /** Slide-in direction. */
+  /**
+   * Slide-in direction.
+   * @default 'right'
+   */
   readonly position = input<DrawerPosition>('right');
 
-  /** Predefined width (sm=320, md=400, lg=520, xl=640). */
+  /**
+   * Predefined width in px: sm=320, md=400, lg=520, xl=640. Up to 640 px of
+   * screen width the panel takes the full width.
+   * @default 'md'
+   */
   readonly size = input<DrawerSize>('md');
 
-  /** Optional heading shown in the drawer header. */
+  /**
+   * Optional heading shown in the drawer header.
+   * @default ''
+   */
   readonly title = input<string>('');
 
-  /** Whether the overlay backdrop is shown. */
-  readonly hasBackdrop = input<boolean>(true);
+  /**
+   * Whether the overlay backdrop is shown. Without it (since 4.0) the drawer is
+   * a region beside the page: no focus trap and no scroll lock.
+   * @default true
+   */
+  readonly showBackdrop = input<boolean>(true);
 
-  /** Whether clicking the overlay closes the drawer. */
+  /**
+   * Whether clicking the overlay closes the drawer.
+   * @default true
+   */
   readonly closeOnBackdropClick = input<boolean>(true);
 
-  /** Whether pressing Escape closes the drawer. */
+  /**
+   * Whether pressing Escape closes the drawer.
+   * @default true
+   */
   readonly closeOnEscape = input<boolean>(true);
 
-  /** ARIA label for assistive technology. */
+  /**
+   * Accessible name of the panel. Without it, the title names the panel, then
+   * the text 'Drawer'.
+   * @default ''
+   */
   readonly ariaLabel = input<string>('');
 
-  /** Accessible name of the close button. */
+  /**
+   * Accessible name of the close button.
+   * @default 'Close drawer'
+   */
   readonly closeAriaLabel = input('Close drawer');
 
   /**
@@ -129,7 +162,10 @@ export class DrawerComponent implements OnDestroy {
    */
   readonly returnFocusTo = input<HTMLElement | null>(null);
 
-  /** Emitted when the drawer should close. */
+  /**
+   * The user closed the drawer (×, the backdrop, Escape): set `open` to `false`.
+   * An `open` that the page sets emits nothing.
+   */
   readonly closed = output<void>();
 
   /**
@@ -167,7 +203,7 @@ export class DrawerComponent implements OnDestroy {
   protected readonly resolvedPanelRole = computed(() => {
     const role = this.panelRole();
     if (role !== 'auto') return role;
-    return this.hasBackdrop() ? 'dialog' : 'region';
+    return this.showBackdrop() ? 'dialog' : 'region';
   });
 
   private readonly renderer = inject(Renderer2);
@@ -207,7 +243,7 @@ export class DrawerComponent implements OnDestroy {
           this.clearCloseTimer();
           this._visible.set(true);
           // Only a drawer with an overlay locks the page's scroll (since 4.0).
-          if (this.hasBackdrop()) this.lockScroll();
+          if (this.showBackdrop()) this.lockScroll();
           this.overlayStack.push(this.drawerId);
         } else if (this._visible()) {
           this.overlayStack.remove(this.drawerId);

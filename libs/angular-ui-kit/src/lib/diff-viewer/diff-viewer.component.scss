@@ -31,6 +31,8 @@
 }
 
 .lc-diff__stat {
+  // The sign stands before the number in every language.
+  direction: ltr;
   font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
@@ -63,6 +65,9 @@
 .lc-diff__body {
   display: grid;
   overflow-x: auto;
+  // Code runs left to right in every language.
+  direction: ltr;
+  text-align: left;
   @include mix.focus-ring($offset: -2px);
 }
 
@@ -88,6 +93,9 @@
 .lc-diff__pane {
   display: grid;
   overflow-x: auto;
+  // Code runs left to right in every language.
+  direction: ltr;
+  text-align: left;
   min-width: 0;
   @include mix.focus-ring($offset: -2px);
 
@@ -160,7 +168,7 @@
   color: var(--lc-ink-3);
   user-select: none;
 
-  // The quietest ink reaches only 4.2:1 on the tints of the dark theme.
+  // A changed line's number is in the stronger ink: at least 5.7:1 on both tints, in both themes.
   :is(.lc-diff__line--added, .lc-diff__line--removed) > & {
     color: var(--lc-ink-2);
   }
@@ -185,8 +193,10 @@
   color: var(--lc-ink);
 }
 
+// "old → new", with the arrow from left to right in every language.
 .lc-diff__file-label {
   color: var(--lc-ink-2);
+  direction: ltr;
 }
 
 .lc-diff__too-large {

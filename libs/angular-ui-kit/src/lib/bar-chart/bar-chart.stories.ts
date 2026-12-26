@@ -23,7 +23,7 @@ const meta: Meta<BarChartComponent> = {
       control: 'select',
       options: ['axis', 'thin', 'wrap'],
       description:
-        "How the category labels are set. `'axis'`: one line of SVG text on the category axis (a fixed 40 px band left of a horizontal bar). `'thin'` (since 3.65): the same, but only every second (third, …) label where the labels under vertical columns would come closer than 4 px, for a sequence such as months or days. `'wrap'`: HTML text that wraps and follows the text size; a horizontal chart becomes rows (label and value on a line, the bar below across the full width; `height`, `barGap` and `showGrid` don't apply), a vertical chart wraps each label within its column",
+        "How the category labels are set. `'axis'`: one line of SVG text on the category axis (beside horizontal bars the band is as wide as the longest label needs, 40 px to 40 % of the chart). `'thin'` (since 3.65): the same, but only every second (third, …) label where the labels under vertical columns would come closer than 4 px, for a sequence such as months or days. `'wrap'`: HTML text that wraps and follows the text size; a horizontal chart becomes rows (label and value on a line, the bar below across the full width; `height`, `barGap` and `showGrid` don't apply), a vertical chart wraps each label within its column",
       table: { defaultValue: { summary: "'axis'" } },
     },
     formatValue: {
@@ -74,6 +74,8 @@ const meta: Meta<BarChartComponent> = {
       description: {
         component: `
 Bar chart component for comparing categorical data.
+
+Use when the scale, the grid or a target is the point, with one value per category; names that are the reading are \`lc-bar-list\`.
 
 **Key Features:**
 - Vertical and horizontal orientation

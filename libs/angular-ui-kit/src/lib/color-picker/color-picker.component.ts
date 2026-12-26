@@ -11,6 +11,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { FormValueControl } from '@angular/forms/signals';
 import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
@@ -34,6 +35,9 @@ const DEFAULT_SWATCH_NAMES: readonly string[] = [
 
 /**
  * Color picker component for selecting colors from swatches or custom input.
+ *
+ * Use it for a colour value with swatches and a hex input. Files from the disk
+ * are `lc-file-upload`.
  *
  * Features:
  * - A palette of round swatches (a radiogroup: arrow keys move between swatches)
@@ -212,7 +216,7 @@ export class ColorPickerComponent implements FormValueControl<string> {
     if (this.disabled()) return;
     const count = this.swatches().length;
     let next: number;
-    switch (event.key) {
+    switch (readingKey(event)) {
       case 'ArrowRight':
       case 'ArrowDown':
         next = (index + 1) % count;

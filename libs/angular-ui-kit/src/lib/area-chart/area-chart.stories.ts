@@ -12,6 +12,8 @@ const meta: Meta<AreaChartComponent> = {
         component: `
 Shows how an amount changes over time, or how it is made up when the areas are stacked.
 
+Use for how an amount changes over time, stacked or not; how categories make up a total is \`lc-stacked-bar-chart\`.
+
 **Key Features:**
 - One or several series, over each other or stacked
 - Smooth or straight lines, with dots when you want them
@@ -41,7 +43,7 @@ To compare lines without their areas, take \`lc-line-chart\`.
     showYLabels: { control: 'boolean', description: 'Show the labels of the y-axis.', table: { defaultValue: { summary: 'true' } } },
     smooth: { control: 'boolean', description: 'Curves instead of straight lines.', table: { defaultValue: { summary: 'true' } } },
     strokeWidth: { control: 'number', description: 'Width of the lines in px.', table: { defaultValue: { summary: '2' } } },
-    fillOpacity: { control: { type: 'range', min: 0, max: 1, step: 0.02 }, description: 'Opacity of the areas. Without it: a light wash that areas over each other share, and a clear tint for stacked ones, stronger in dark mode.', table: { defaultValue: { summary: 'chosen by the chart' } } },
+    fillOpacity: { control: { type: 'range', min: 0, max: 1, step: 0.02 }, description: 'Opacity of the areas. Without it: a light wash (0.14 for one series, shared by several), and a clear tint for stacked ones, stronger in dark mode.', table: { defaultValue: { summary: 'chosen by the chart' } } },
     width: { control: 'number', description: 'Largest width in px; without it the chart fills its container.', table: { defaultValue: { summary: 'undefined' } } },
     height: { control: 'number', description: 'Height in px.', table: { defaultValue: { summary: '200' } } },
     formatValue: { control: false, description: 'Formats the tick labels and the values in the summary.', table: { defaultValue: { summary: 'String(value)' } } },

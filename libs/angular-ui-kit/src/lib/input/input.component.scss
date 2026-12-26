@@ -1,4 +1,4 @@
-// Import color tokens for dark mode overrides
+@use '../../styles/mixins' as mix;
 
 // Input Component Styles
 .input-wrapper {
@@ -35,7 +35,7 @@
   // DS2.0: slightly raised field surface against the page background
   background-color: var(--lc-field);
   // 3.3: the field boundary needs 3:1 against the page (WCAG 1.4.11);
-  // --lc-hairline (#d1d5db on white, 1.47:1) is for decorative lines only.
+  // --lc-hairline (a 20 % teal mix, 1.35:1 on white) is for decorative lines only.
   border: 1px solid var(--lc-field-line);
   border-radius: var(--lc-radius-control);
   transition-property: color, background-color, border-color, box-shadow;
@@ -70,10 +70,7 @@
   }
 
   &.input-disabled {
-    background-color: var(--lc-sunken);
-    border-color: var(--lc-hairline);
-    cursor: not-allowed;
-    opacity: 0.6;
+    @include mix.field-locked;
   }
 
   &.input-readonly {
@@ -156,13 +153,13 @@
   }
 
   &.input-icon-before {
-    margin-left: var(--lc-space-3);
-    margin-right: var(--lc-space-2);
+    margin-inline-start: var(--lc-space-3);
+    margin-inline-end: var(--lc-space-2);
   }
 
   &.input-icon-after {
-    margin-left: var(--lc-space-2);
-    margin-right: var(--lc-space-3);
+    margin-inline-start: var(--lc-space-2);
+    margin-inline-end: var(--lc-space-3);
   }
 }
 
@@ -252,6 +249,7 @@
 }
 
 .char-count {
+  direction: ltr; // "12 / 60" in every language
   font-size: var(--lc-font-size-xs);
   color: var(--lc-ink-2);
   white-space: nowrap;

@@ -90,20 +90,20 @@
       height: 1em;
     }
 
-    // WCAG 2.5.8: a 24 × 24 hit area around the 14 px
-    // ×, without moving anything; it fits the 24 px sm chip and stays 1 px
-    // clear of a split chip's activate button (`position: relative` above).
+    // WCAG 2.5.8: a 24 × 24 px hit area around the 1em ×, without moving
+    // anything; it fits the 28 px sm chip and stays clear of a split chip's
+    // activate button (`position: relative` above).
     &::before {
       content: '';
       position: absolute;
-      inset: -5px;
+      inset: calc((1em - 24px) / 2);
     }
   }
 
   // Size variants
   &--sm {
     padding: 0.25rem 0.625rem;
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text-sm);
     height: 1.75rem;
     --_lc-chip-gap: 0.25rem;
   }
@@ -146,14 +146,6 @@
     --_tone-line: var(--lc-field-line);
   }
 
-  // Removable state — the wrapper itself is not interactive (only the remove
-  // button is), so it keeps the default cursor; the class stays as a hook.
-  &--removable {
-    &:hover:not(&--disabled) {
-      opacity: 0.9;
-    }
-  }
-
   // Clickable state — the chip is a real <button> (or, when also removable, a
   // pill holding two sibling buttons), so reset the UA button styles back to
   // the chip look and add interaction states.
@@ -166,7 +158,10 @@
 
     // `font: inherit` took the parent's size (16 px); a clickable
     // chip keeps its size's font size like a plain one.
-    &.lc-chip--sm,
+    &.lc-chip--sm {
+      font-size: var(--lc-text-sm);
+    }
+
     &.lc-chip--md {
       font-size: var(--lc-font-size-sm);
     }
@@ -199,7 +194,7 @@
 
   // Disabled state
   &--disabled {
-    opacity: 0.5;
+    opacity: var(--lc-disabled-opacity);
     cursor: not-allowed;
     pointer-events: none;
   }
@@ -253,7 +248,7 @@
 // Wrap mode per size (0,2,0, so `height: auto` beats the size rule): the
 // one-line height becomes the minimum, and the block padding centres one
 // 1.25 line box in it (minus the 1 px borders), so a label that fits is as
-// tall as before (sm: 2.25 + 17.5 + 2.25 + 2 = 24 px). The radius is half
+// tall as on a chip that doesn't wrap. The radius is half
 // that height: the same pill on one line, no half-circle ends on two.
 $_chip-wrap-heights: (
   sm: 1.75rem,
@@ -298,7 +293,7 @@ $_chip-wrap-heights: (
 }
 
 // Since 3.65: below 1024 px a clickable chip, its action and the × take taps on
-// 44 × 44 px through an unpainted, centred layer. Where layers overlap the later
+// at least 44 × 44 px through an unpainted, centred layer. Where layers overlap the later
 // one wins: the × over the action, the next chip over the one before it.
 @media (max-width: 1023.98px) {
   .lc-chip--clickable,

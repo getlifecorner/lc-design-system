@@ -19,9 +19,9 @@ const meta: Meta<TagInputComponent> = {
     maxTags: { control: 'number', description: 'Maximum number of tags allowed (unlimited by default)', table: { defaultValue: { summary: 'Infinity' } } },
     allowDuplicates: { control: 'boolean', description: 'Allow duplicate tag values', table: { defaultValue: { summary: 'false' } } },
     removable: { control: 'boolean', description: 'Show remove button on each tag', table: { defaultValue: { summary: 'true' } } },
-    disabled: { control: 'boolean', description: 'Disable the entire input' },
-    placeholder: { control: 'text', description: 'Placeholder text for the input field' },
-    label: { control: 'text', description: 'Label shown above the input' },
+    disabled: { control: 'boolean', description: 'Disable the entire input', table: { defaultValue: { summary: 'false' } } },
+    placeholder: { control: 'text', description: 'Placeholder text for the input field', table: { defaultValue: { summary: 'Add tag…' } } },
+    label: { control: 'text', description: 'Label shown above the input', table: { defaultValue: { summary: "''" } } },
     ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins, and without either the placeholder names it', table: { defaultValue: { summary: 'undefined' } } },
   },
   parameters: {
@@ -29,6 +29,8 @@ const meta: Meta<TagInputComponent> = {
       description: {
         component: `
 Tag input component for entering and managing multiple tags.
+
+Use for free words typed with Enter or a comma. Tags from a list of known values are \`lc-combobox\` with \`multiple\`; shown tags are \`lc-chip\`.
 
 **Key Features:**
 - Configurable separators (Enter, comma, or both)
@@ -158,7 +160,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the story adds the tag "Kostenstellenverantwortung" as typing and Enter would, then focuses its × as Tab would (in the story view). The remove button shows the kit ring at full opacity: 2 px `--lc-mark`, 2 px outside (5.41:1 light, 5.57:1 dark on the chip), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). The field keeps its focus border under the pointer too. The host sets `lang="de"` (since 3.35), so at 360 px the tag hyphenates: „Kostenstellenverant-/wortung“, a 186 × 45.2 px chip.',
+          'Since 3.27: the story adds the tag "Kostenstellenverantwortung" as typing and Enter would, then focuses its × as Tab would (in the story view). The remove button shows the kit ring at full opacity: 2 px `--lc-focus`, 2 px outside (5.4:1 light, 5.6:1 dark on the chip), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). The field keeps its focus border under the pointer too. The host sets `lang="de"` (since 3.35), so at 360 px the tag hyphenates: „Kostenstellenverant-/wortung“, a 186 × 45.2 px chip.',
       },
     },
   },
@@ -198,7 +200,7 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: six German tags, three chip rows at 360 px, one row from 1024 px. Each × (16 px) has a 24 × 24 px hit area inside its chip (5 px from its end), without paint: WCAG 2.5.8 is met by size. A 44 px area would cover the next chip row and the text input 13 px after the last ×. The chip text uses `--lc-on-selected`: 5.41:1 in light and 5.57:1 in dark on its tint; the × at rest keeps 3:1. Since 3.33 a tag longer than 150 px wraps instead of ending in "…": „Kostenstellenverantwortung“ is two lines („Kostenstellenverant-/wortung“, 45.2 px), so the field is 118.4 px high at 360 px; the host sets `lang="de"` for the hyphen.',
+          'Since 3.27.1: six German tags, three chip rows at 360 px, one row from 1024 px. Each × (16 px) has a 24 × 24 px hit area inside its chip (5 px from its end), without paint: WCAG 2.5.8 is met by size. A 44 px area would cover the next chip row and the text input 13 px after the last ×. The chip text uses `--lc-on-selected`: at least 4.5:1 in both themes on its tint; the × at rest keeps 3:1. Since 3.33 a tag longer than 150 px wraps instead of ending in "…": „Kostenstellenverantwortung“ is two lines („Kostenstellenverant-/wortung“, 45.2 px), so the field is 118.4 px high at 360 px; the host sets `lang="de"` for the hyphen.',
       },
     },
   },

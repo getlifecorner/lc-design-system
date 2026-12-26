@@ -119,7 +119,7 @@ describe('lc-sidenav bottom slots (3.65)', () => {
 
   it('CSS: at the bottom edge, the items scroll above it and keep 8 px to a focused item', () => {
     // 4.0: the items' inset on the sides (the account row lines up with them), 8 px above and below.
-    expect(rule('.lc-sidenav__bottom,\n.lc-sidenav__rail-bottom')).toContain('margin-block-start: auto; padding: 8px var(--lc-sidenav-nav-padding-x); border-block-start: 1px solid');
+    expect(rule('.lc-sidenav__bottom,\n.lc-sidenav__rail-bottom')).toContain('margin-block-start: auto; padding: 8px var(--lc-sidenav-nav-padding-inline); border-block-start: 1px solid');
     expect(
       rule('.lc-sidenav:has(> .lc-sidenav__bottom:not(:empty)) > .lc-sidenav__nav,\n.lc-sidenav:has(> .lc-sidenav__rail-bottom:not(:empty)) > .lc-sidenav__nav'),
     ).toBe('min-block-size: 0; overflow: hidden auto; scroll-padding-block-end: 8px;');

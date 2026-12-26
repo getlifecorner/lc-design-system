@@ -33,7 +33,7 @@ describe('lc-avatar status dot', () => {
 
   it('the dot: corner, round, ring in the private gap colour', () => {
     const dot = rule('.lc-avatar__status');
-    expect([decl(dot, 'right'), decl(dot, 'bottom'), decl(dot, 'border-radius')]).toEqual(['0', '0', '50%']);
+    expect([decl(dot, 'inset-inline-end'), decl(dot, 'bottom'), decl(dot, 'border-radius')]).toEqual(['0', '0', '50%']);
     expect(decl(dot, '--_lc-avatar-dot-gap')).toBe('var(--lc-surface)');
     expect(decl(dot, 'border')).toBe('2px solid var(--_lc-avatar-dot-gap)');
     expect(dot).not.toMatch(/background/);

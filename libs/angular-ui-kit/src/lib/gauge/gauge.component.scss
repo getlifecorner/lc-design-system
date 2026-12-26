@@ -22,14 +22,14 @@
 }
 
 .lc-gauge__value-text {
-  font-weight: 700;
+  font-weight: var(--lc-font-weight-bold);
   font-variant-numeric: tabular-nums;
   fill: var(--lc-ink);
 }
 
 .lc-gauge__label {
   fill: var(--lc-ink-2);
-  font-weight: 500;
+  font-weight: var(--lc-font-weight-medium);
 }
 
 // The ends of the scale, small under the arc (4.0).

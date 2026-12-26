@@ -28,8 +28,8 @@ const meta: Meta<AvatarComponent> = {
         "Since 3.59: the status words after the name in the accessible name, over the English defaults (`DEFAULT_AVATAR_STATUS_LABELS`: online, offline, away, busy). German: `{ online: 'online', offline: 'offline', away: 'abwesend', busy: 'beschäftigt' }`. Only read with a `status`",
       table: { defaultValue: { summary: '{}' } },
     },
-    name: { description: 'Full name — initials are extracted automatically (e.g. "Clara Bennett" → "CB")' },
-    src: { description: 'URL for the avatar image. Falls back to initials if the image fails to load' },
+    name: { description: 'Full name — initials are extracted automatically (e.g. "Clara Bennett" → "CB")', table: { defaultValue: { summary: 'undefined' } } },
+    src: { description: 'URL for the avatar image. Falls back to initials if the image fails to load', table: { defaultValue: { summary: 'undefined' } } },
     color: {
       control: 'select',
       options: ['default', 'member-1', 'member-2', 'member-3', 'member-4', 'member-5', 'member-6'],
@@ -37,7 +37,7 @@ const meta: Meta<AvatarComponent> = {
         'Background of the initials: `default` (neutral) or a member colour `member-1` … `member-6` (teal, rust, violet, sage, berry, slate) with white initials, each at least 4.5:1. Assign per person in a stable order; `AVATAR_MEMBER_COLORS` lists them',
       table: { defaultValue: { summary: 'default' } },
     },
-    ring: {
+    showRing: {
       control: 'boolean',
       description:
         'A ring in the page colour around the avatar (3 px; 2 px for xs/sm) so stacked avatars stay apart. Colour: `--lc-avatar-ring-color` (default `--lc-sheet`)',
@@ -76,7 +76,9 @@ const meta: Meta<AvatarComponent> = {
     docs: {
       description: {
         component: `
-Avatar component for circular user representation.
+Avatar component for a person's photo or initials, round or square.
+
+Use for one person (a photo or initials); a category or an area is \`lc-icon-tile\`, several people overlapping are \`lc-avatar-group\`.
 
 **Key Features:**
 - Image display with fallback to initials
@@ -84,7 +86,7 @@ Avatar component for circular user representation.
 - Status indicator (online, offline, busy, away)
 - Multiple size variants (xs, sm, md, lg, xl)
 - Member colours (\`color\`: \`member-1\` … \`member-6\`) with white initials — colour is never the only cue, the initials and the name stay
-- \`ring\`: a gap in the page colour, for stacks and avatars on tints
+- \`showRing\`: a gap in the page colour, for stacks and avatars on tints
 - Accessible with alt text support
 - The \`<img>\` carries the size's px as \`width\`/\`height\` (xs 24, sm 32, md 40, lg 48, xl 64; since 3.11.2), and \`loading="lazy"\` defers an avatar below the fold
 `,
@@ -235,7 +237,7 @@ export const MemberColors: Story = {
 
 /** A member colour with the ring, as in a stack on the page. */
 export const MemberWithRing: Story = {
-  args: { name: 'Ben Ito', size: 'lg', color: 'member-2', ring: true },
+  args: { name: 'Ben Ito', size: 'lg', color: 'member-2', showRing: true },
 };
 
 /**
@@ -327,7 +329,7 @@ export const PersonFallback: Story = {
 
 /**
  * Since 3.45: an app's identity colours through `--lc-avatar-bg` and
- * `--lc-avatar-color`, on the avatar itself or on any ancestor.
+ * `--lc-avatar-fg`, on the avatar itself or on any ancestor.
  */
 export const IdentityColours: Story = {
   name: 'Identity Colours',
@@ -335,7 +337,7 @@ export const IdentityColours: Story = {
     docs: {
       description: {
         story:
-          'Row 1: the hooks on each avatar (`style="--lc-avatar-bg: …; --lc-avatar-color: …"`): `--lc-fill-neutral` + `--lc-on-fill`, `--lc-selected` + `--lc-on-selected`. Row 2: the same pair on a wrapper, so every avatar inside takes it, also one with `color="member-3"` (the hooks win over a member colour). Row 3: no hooks, the defaults (neutral, member-1). The `person` fallback keeps its neutral disc. Pick a pair at 4.5:1 or more.',
+          'Row 1: the hooks on each avatar (`style="--lc-avatar-bg: …; --lc-avatar-fg: …"`): `--lc-fill-neutral` + `--lc-on-fill`, `--lc-selected` + `--lc-on-selected`. Row 2: the same pair on a wrapper, so every avatar inside takes it, also one with `color="member-3"` (the hooks win over a member colour). Row 3: no hooks, the defaults (neutral, member-1). The `person` fallback keeps its neutral disc. Pick a pair at 4.5:1 or more.',
       },
     },
     controls: { include: [] },
@@ -344,10 +346,10 @@ export const IdentityColours: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
         <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-          <lc-avatar size="lg" name="Marlene Lindqvist" style="--lc-avatar-bg: var(--lc-fill-neutral); --lc-avatar-color: var(--lc-on-fill);" />
-          <lc-avatar size="lg" name="Ben Ito" style="--lc-avatar-bg: var(--lc-selected); --lc-avatar-color: var(--lc-on-selected);" />
+          <lc-avatar size="lg" name="Marlene Lindqvist" style="--lc-avatar-bg: var(--lc-fill-neutral); --lc-avatar-fg: var(--lc-on-fill);" />
+          <lc-avatar size="lg" name="Ben Ito" style="--lc-avatar-bg: var(--lc-selected); --lc-avatar-fg: var(--lc-on-selected);" />
         </div>
-        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; --lc-avatar-bg: var(--lc-selected); --lc-avatar-color: var(--lc-on-selected);">
+        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; --lc-avatar-bg: var(--lc-selected); --lc-avatar-fg: var(--lc-on-selected);">
           <lc-avatar size="lg" name="Aylin Demir" />
           <lc-avatar size="lg" name="Jonas Weber" color="member-3" />
           <lc-avatar size="lg" fallback="person" />
@@ -412,7 +414,7 @@ export const SquareShape: Story = {
             <lc-avatar [size]="size" name="Aylin Demir" color="member-1" />
             <lc-avatar [size]="size" shape="square" src="/sample/mark.svg" alt="Server FH-01" />
             <lc-avatar [size]="size" shape="square" name="T4" alt="Ticket 4711" />
-            <lc-avatar [size]="size" shape="square" name="Change Request" color="member-4" [ring]="true" />
+            <lc-avatar [size]="size" shape="square" name="Change Request" color="member-4" [showRing]="true" />
             <lc-avatar [size]="size" shape="square" fallback="person" />
           </div>
         }
@@ -519,7 +521,7 @@ export const StatusSizes: Story = {
           <lc-avatar size="lg" shape="square" [name]="names[status]" [status]="status"></lc-avatar>
         }
         @for (status of statuses; track status) {
-          <lc-avatar size="lg" style="--lc-avatar-bg: var(--lc-member-3); --lc-avatar-color: var(--lc-on-member);" [name]="names[status]" [status]="status"></lc-avatar>
+          <lc-avatar size="lg" style="--lc-avatar-bg: var(--lc-member-3); --lc-avatar-fg: var(--lc-on-member);" [name]="names[status]" [status]="status"></lc-avatar>
         }
         @for (status of statuses; track status) {
           <lc-avatar size="lg" src="/sample/portrait.svg" alt="Clara Bennett" [name]="names[status]" [status]="status"></lc-avatar>

@@ -615,7 +615,7 @@ describe('lc-sidenav 3.47 styles (AC-S1, S4, S5, S7, S8, S10, S11)', () => {
 
   it('AC-S1: the slot wrapper is a column on the nav gutter, no box when empty or on the rail', () => {
     const top = rule('.lc-sidenav__top');
-    for (const d of ['display: flex', 'flex-direction: column', 'gap: var(--lc-space-2)', 'padding: var(--lc-sidenav-top, var(--lc-card-padding)) var(--lc-sidenav-nav-padding-x) 0']) {
+    for (const d of ['display: flex', 'flex-direction: column', 'gap: var(--lc-space-2)', 'padding: var(--lc-sidenav-top, var(--lc-card-padding)) var(--lc-sidenav-nav-padding-inline) 0']) {
       expect(top).toContain(d);
     }
     expect(rule('.lc-sidenav__top:empty')).toContain('display: none');
@@ -631,7 +631,7 @@ describe('lc-sidenav 3.47 styles (AC-S1, S4, S5, S7, S8, S10, S11)', () => {
 
   it('AC-S5: every deeper level hangs on a guide line under the middle of its parent’s icon (4.0)', () => {
     const first = rule('.lc-sidenav__nav-children');
-    expect(first).toContain('margin-inline-start: calc(var(--lc-sidenav-item-padding-x) + var(--lc-sidenav-icon-size, 20px) * 0.5)');
+    expect(first).toContain('margin-inline-start: calc(var(--lc-sidenav-item-padding-inline) + var(--lc-sidenav-icon-size, 20px) * 0.5)');
     expect(first).toContain('padding-inline-start: var(--lc-space-1-5)');
     expect(first).toContain('border-inline-start: 1px solid var(--lc-sidenav-guide,');
     expect(rule('.lc-sidenav__nav-children .lc-sidenav__nav-children')).toContain('margin-inline-start: calc(var(--lc-space-2-5) + 9px)');

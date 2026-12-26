@@ -31,7 +31,7 @@ describe('DrawerComponent close target and heading', () => {
     const floating = body('.lc-drawer__close--floating');
     expect(floating).toMatch(/position: absolute;/);
     expect(floating).toMatch(/top: 0\.75rem;/);
-    expect(floating).toMatch(/right: 0\.75rem;/);
+    expect(floating).toMatch(/inset-inline-end: 0\.75rem;/);
   });
 
   it('AC-6: the focus ring goes round the slot, clear of what stands beside it', () => {

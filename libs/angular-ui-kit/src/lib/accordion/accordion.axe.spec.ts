@@ -143,7 +143,7 @@ describe('AccordionComponent — axe-core 4.14', () => {
     <div lang="de">
       <lc-accordion class="sm" variant="plain" size="sm" title="Quelle ansehen" [expanded]="true">Quelle: Sparkasse KölnBonn (FinTS)</lc-accordion>
       <lc-accordion class="md" variant="plain" title="Herkunft und Abrufzeitpunkt der Buchung">Die Bank hat diese Buchung geliefert.</lc-accordion>
-      <lc-accordion class="lg" variant="plain" size="lg" chevronPosition="leading" title="Abruf" ariaLabel="Abrufprotokoll">Protokoll</lc-accordion>
+      <lc-accordion class="lg" variant="plain" size="lg" chevronPosition="start" title="Abruf" ariaLabel="Abrufprotokoll">Protokoll</lc-accordion>
     </div>
   `,
 })

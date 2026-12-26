@@ -15,16 +15,16 @@
   }
 
   // Heading sizes go through hooks so an app can put rendered prose on its own
-  // scale with a plain `lc-markdown { --lc-markdown-h2: 1.25rem }` rule. The
+  // scale with a plain `lc-markdown { --lc-markdown-h2-font-size: 1.25rem }` rule. The
   // bare `.lc-markdown h2` rule that used to set these outranks any
   // single-class app selector, which forced apps into `lc-markdown
   // .lc-markdown h2` just to change a font size.
-  h1 { font-size: var(--lc-markdown-h1, var(--lc-font-size-xl)); }
-  h2 { font-size: var(--lc-markdown-h2, var(--lc-font-size-lg)); }
-  h3 { font-size: var(--lc-markdown-h3, var(--lc-font-size-base)); }
-  h4 { font-size: var(--lc-markdown-h4, var(--lc-text)); }
-  h5 { font-size: var(--lc-markdown-h5, var(--lc-text-sm)); }
-  h6 { font-size: var(--lc-markdown-h6, var(--lc-text-sm)); color: var(--lc-ink-2); }
+  h1 { font-size: var(--lc-markdown-h1-font-size, var(--lc-font-size-xl)); }
+  h2 { font-size: var(--lc-markdown-h2-font-size, var(--lc-font-size-lg)); }
+  h3 { font-size: var(--lc-markdown-h3-font-size, var(--lc-font-size-base)); }
+  h4 { font-size: var(--lc-markdown-h4-font-size, var(--lc-text)); }
+  h5 { font-size: var(--lc-markdown-h5-font-size, var(--lc-text-sm)); }
+  h6 { font-size: var(--lc-markdown-h6-font-size, var(--lc-text-sm)); color: var(--lc-ink-2); }
 
   p {
     margin: 0 0 1rem;
@@ -33,11 +33,11 @@
   // Links are underlined by default: told apart from the text by color alone,
   // they fail WCAG 1.4.1. The ink is the theme's link token (5.64:1 or better
   // on every light surface, 8.97:1 or better in dark). Hooks:
-  // --lc-markdown-link-color, --lc-markdown-link-hover-color,
-  // --lc-markdown-link-decoration (e.g. `none` for a navigation list).
+  // --lc-markdown-link-fg, --lc-markdown-link-hover-fg,
+  // --lc-markdown-link-text-decoration (e.g. `none` for a navigation list).
   a {
-    color: var(--lc-markdown-link-color, var(--lc-mark));
-    text-decoration: var(--lc-markdown-link-decoration, underline);
+    color: var(--lc-markdown-link-fg, var(--lc-mark));
+    text-decoration: var(--lc-markdown-link-text-decoration, underline);
     // Never hyphenate a link: a hyphen inserted into an URL or an e-mail
     // address changes what a reader copies ("kontakt@life-corner.de"). A long
     // address still wraps through the root's `overflow-wrap: anywhere`.
@@ -46,7 +46,7 @@
     text-underline-offset: 0.18em;
 
     &:hover {
-      color: var(--lc-markdown-link-hover-color, var(--lc-mark-hover));
+      color: var(--lc-markdown-link-hover-fg, var(--lc-mark-hover));
       text-decoration-line: underline;
       text-decoration-thickness: 2px;
     }
@@ -77,6 +77,8 @@
   pre {
     margin: 1rem 0;
     overflow-x: auto;
+    direction: ltr;
+    text-align: left;
     hyphens: none;
     overflow-wrap: normal;
 
@@ -102,7 +104,7 @@
 
   ul, ol {
     margin: 0 0 1rem;
-    padding-left: 1.5em;
+    padding-inline-start: 1.5em;
   }
 
   ul {

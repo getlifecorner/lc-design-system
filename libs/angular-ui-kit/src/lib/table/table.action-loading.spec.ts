@@ -30,7 +30,7 @@ const tree = [
   { id: 'ist', parentId: 'g', name: 'Ist', status: 'Bereit' },
 ];
 const upload = (extra: Partial<TableAction> = {}): TableAction => ({
-  key: 'upload',
+  id: 'upload',
   label: 'Hochladen',
   icon: 'upload',
   ariaLabel: (row) => `Hochladen: ${row['name']}`,
@@ -99,7 +99,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58)', () => {
       await create({
         data: flat,
         idKey: 'id',
-        actions: [upload({ loading: (row) => busy().has(row['id'] as string) }), { key: 'details', label: 'Details' }],
+        actions: [upload({ loading: (row) => busy().has(row['id'] as string) }), { id: 'details', label: 'Details' }],
       });
       const loading = fixture.debugElement
         .queryAll(By.directive(ButtonComponent))
@@ -114,7 +114,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58)', () => {
       const seen: [unknown, number][] = [];
       await create({
         data: flat,
-        actions: [upload({ loading: true }), { key: 'x', label: 'X', loading: (row, i) => (seen.push([row['id'], i]), false) }],
+        actions: [upload({ loading: true }), { id: 'x', label: 'X', loading: (row, i) => (seen.push([row['id'], i]), false) }],
       });
       expect(flat.map((r) => buttonOf(r.name).getAttribute('aria-busy'))).toEqual(['true', 'true', 'true']);
       // the template reads it twice per row (input and content wrapper)
@@ -247,7 +247,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58)', () => {
   });
 
   describe('focusAction focuses the named action', () => {
-    const actions = [{ key: 'details', label: 'Details', hidden: (row: Record<string, unknown>) => row['id'] === 'ist' }, upload()];
+    const actions = [{ id: 'details', label: 'Details', hidden: (row: Record<string, unknown>) => row['id'] === 'ist' }, upload()];
 
     it('after the next render, in the row with that idKey value', async () => {
       await create({ data: flat, idKey: 'id', actions });
@@ -344,7 +344,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58)', () => {
 
   describe('defaults render as before', () => {
     it('an action without loading: lc-button not loading, content projected bare', async () => {
-      await create({ data: flat, actions: [upload(), { key: 'r', icon: 'arrow-path', tooltip: 'Refresh' }] });
+      await create({ data: flat, actions: [upload(), { id: 'r', icon: 'arrow-path', tooltip: 'Refresh' }] });
       const [labelled, iconOnly] = buttonsOf('Plan');
       for (const button of [labelled, iconOnly]) {
         expect(button.className).not.toContain('btn-loading');

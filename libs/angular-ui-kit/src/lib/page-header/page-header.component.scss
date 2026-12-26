@@ -45,8 +45,8 @@
   }
 
   // ── Slot wrappers ────────────────────────────────────────────────────────
-  // 4.0: the breadcrumbs or back link sit 8 px above the title (the parent's
-  // gap is 16 px in the default size; the negative margin takes the rest).
+  // 4.0: the breadcrumbs or back link sit above the title by the parent's gap
+  // (14 px in the default size) minus a 6 px negative margin.
   &__breadcrumbs:not(:empty) {
     margin-block-end: calc(var(--lc-space-2) - var(--lc-gap));
   }
@@ -193,8 +193,8 @@
   //   --lc-page-header-title-hyphens        title hyphenation, default `auto`
   //                                         (`manual` keeps a name in one piece)
   //   --lc-page-header-title-font-size      title size for every `size`, default
-  //                                         the size's value (24 px for `default`)
-  //   --lc-page-header-overline-color       overline ink, default `--lc-mark`
+  //                                         the size's value (23 px for `default` in the compact density)
+  //   --lc-page-header-overline-fg       overline ink, default `--lc-mark`
   //   --lc-page-header-title-aside-below    `0` (default) or `1`: `1` puts the
   //                                         `title-aside` slot on its own line
   //                                         under the title row, so the actions
@@ -267,7 +267,7 @@
     font-weight: var(--lc-font-weight-semibold);
     line-height: var(--lc-overline-line-height);
     letter-spacing: var(--lc-overline-letter-spacing);
-    color: var(--lc-page-header-overline-color, var(--lc-mark));
+    color: var(--lc-page-header-overline-fg, var(--lc-mark));
     overflow-wrap: break-word;
   }
 
@@ -300,11 +300,11 @@
     // `justify-content: space-between` that __row used to provide, and keeps
     // them right-aligned even once they wrap onto their own line.
     margin-inline-start: auto;
-    // Never wider than the row (3.11, AS-30): at 320 px and 200 % text two
-    // actions ran 181 px past the header. Clamped, they wrap, and a one-word
+    // Never wider than the row (3.11, AS-30): without the clamp, two actions at
+    // 320 px and 200 % text ran past the header. Clamped, they wrap, and a one-word
     // label wider than its line breaks inside the word (the button hook).
     max-width: 100%;
-    --lc-btn-overflow-wrap: anywhere;
+    --lc-button-overflow-wrap: anywhere;
   }
 
   // On a phone (4.0) the actions go after the subtitle, not between the title and it:
@@ -397,7 +397,7 @@
     }
   }
 
-  // The title scale (LK-2): the page title grows with the window. `title` was
+  // The title scale (LK-2): the page title follows the density (roomy: 27 px below 768 px). `title` was
   // this same look and is gone in 4.0.
   &--size-default {
     .lc-page-header__title {
@@ -423,7 +423,7 @@
   }
 
   // 3.65: the title at its phone size at every window width. It doesn't read
-  // `--lc-title`, which grows with the window.
+  // `--lc-title`, which follows the density.
   &--size-title-compact {
     .lc-page-header__title {
       font-size: var(--lc-page-header-title-font-size, 2rem);

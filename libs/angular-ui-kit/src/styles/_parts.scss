@@ -189,12 +189,17 @@
   }
 
   &:active {
-    background-color: var(--lc-sunken);
+    background-color: var(--lc-selected);
   }
 
   &:focus-visible {
     outline: 2px solid var(--lc-focus);
     outline-offset: 1px;
+  }
+
+  // The arrow points to the month it leads to.
+  &:dir(rtl) svg {
+    transform: scaleX(-1);
   }
 }
 
@@ -232,13 +237,9 @@
   box-shadow: inset 0 0 0 1px var(--lc-mark);
 }
 
-// The fill alone is 2.78:1 on the dark surface (WCAG 1.4.11): the ring marks the
-// state (4.37:1 light, 9.13:1 dark).
 @mixin calendar-chosen {
+  @include chosen-ring;
   font-weight: var(--lc-font-weight-semibold);
-  color: var(--lc-on-fill);
-  background-color: var(--lc-fill);
-  box-shadow: inset 0 0 0 2px var(--lc-mark);
 }
 
 // The line below the days.
@@ -249,6 +250,91 @@
   margin-top: var(--lc-space-2);
   padding-top: var(--lc-space-2);
   border-top: 1px solid var(--lc-divider);
+}
+
+// ── Chosen ───────────────────────────────────────────────────────────────
+
+// The fill under white text or a white tick, with an edge in the mark. A fill that is
+// dark enough for white is below 3:1 to the grounds of the dark theme (WCAG 1.4.11), so
+// it is never alone where it says "chosen". For a part that has a border:
+@mixin chosen {
+  color: var(--lc-on-fill);
+  background-color: var(--lc-fill);
+  border-color: var(--lc-mark);
+}
+
+// … and for one without: the edge lies inside it.
+@mixin chosen-ring($width: 2px) {
+  color: var(--lc-on-fill);
+  background-color: var(--lc-fill);
+  box-shadow: inset 0 0 0 $width var(--lc-mark);
+}
+
+// ── A box to tick ────────────────────────────────────────────────────────
+
+// An empty box: a field in small. lc-checkbox, the rows of a table, the options of a
+// select and the tasks in a text have the same one; lc-radio has it as a circle.
+@mixin tick-box($radius: var(--lc-radius-mark)) {
+  box-sizing: border-box;
+  border: 1.5px solid var(--lc-field-line);
+  border-radius: $radius;
+  background-color: var(--lc-field);
+}
+
+// The tick of a box that has no icon in it, for its `::before`: the path of lc-checkbox.
+@mixin tick {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--lc-on-fill);
+  clip-path: polygon(11.2% 54.4%, 20% 45.6%, 37.5% 63%, 80% 20.6%, 88.8% 29.4%, 37.5% 80.7%);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
+// The box on a native checkbox: the browser's own is a blue or a grey of neither theme.
+// Forced colours get it back.
+@mixin native-tick-box {
+  position: relative;
+  appearance: none;
+  @include tick-box;
+
+  &:disabled {
+    border-color: var(--lc-hairline);
+    background-color: var(--lc-sunken);
+    opacity: var(--lc-disabled-opacity);
+  }
+
+  &:checked,
+  &:indeterminate {
+    @include chosen;
+  }
+
+  // Locked it still reads as "on".
+  &:disabled:checked,
+  &:disabled:indeterminate {
+    opacity: 0.75;
+  }
+
+  &:checked::before,
+  &:indeterminate::before {
+    @include tick;
+  }
+
+  &:indeterminate::before {
+    clip-path: inset(43.75% 18.75%);
+  }
+
+  @media (forced-colors: active) {
+    appearance: auto;
+
+    &::before {
+      display: none;
+    }
+  }
 }
 
 // ── Rows to choose from ──────────────────────────────────────────────────
@@ -362,19 +448,30 @@
   background-color: var(--lc-surface);
   box-shadow: inset 0 0 0 1px var(--lc-field-line);
   color: var(--lc-ink);
-  font-weight: 640;
+  font-weight: var(--lc-font-weight-semibold);
+
+  // The ring and the edge are both a box-shadow: with the focus the ring has to win.
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--lc-focus);
+  }
 
   @media (forced-colors: active) {
     outline: 1px solid Highlight;
     outline-offset: -1px;
+
+    &:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 }
 
 // ── Steps on a line ──────────────────────────────────────────────────────
 
 // The mark of a step: a circle with its number or icon. Without one of the states
-// below it is a plain step.
-@mixin marker($size: 2rem) {
+// below it is a plain step. Forced colours take the grounds and the shadows away, so
+// there an edge draws the circle.
+@mixin marker($size: 2rem, $ground: var(--lc-selected), $ink: var(--lc-mark)) {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -383,23 +480,39 @@
   inline-size: $size;
   block-size: $size;
   border-radius: 50%;
-  background-color: var(--lc-selected);
-  color: var(--lc-mark);
+  background-color: $ground;
+  color: $ink;
   font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1;
+
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
 }
 
 @mixin marker-done {
   background-color: var(--lc-mark);
   color: var(--lc-surface);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    color: Canvas;
+  }
 }
 
 @mixin marker-current {
   background-color: var(--lc-selected);
   box-shadow: inset 0 0 0 2px var(--lc-mark);
   color: var(--lc-mark);
+
+  @media (forced-colors: active) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 @mixin marker-next {

@@ -7,9 +7,9 @@
       [name]="avatar.name"
       [size]="size()"
       [color]="avatar.color ?? 'default'"
-      [ring]="ring()"
+      [showRing]="showRing()"
       [style.--lc-avatar-bg]="avatar.bg ?? null"
-      [style.--lc-avatar-color]="avatar.fg ?? null"
+      [style.--lc-avatar-fg]="avatar.fg ?? null"
     />
   }
   @if (overflowCount() > 0) {

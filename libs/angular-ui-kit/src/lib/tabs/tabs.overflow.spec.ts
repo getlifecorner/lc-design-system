@@ -133,8 +133,8 @@ describe('lc-tabs icons, overflow fade and stacked vertical tabs (3.45)', () => 
     it('below 31rem: column, list full width with its divider below, selected line at the inline start', () => {
       const block = css.slice(css.indexOf('@container lc-tabs (width < 31rem) {'));
       expect(block).toMatch(/^[^]*?\.lc-tabs__container--vertical \{\s*flex-direction: column;/);
-      expect(block).toMatch(/\.lc-tabs__container--vertical > \.lc-tabs__list\.lc-tabs--vertical \{\s*min-width: 0;\s*border-right: none;\s*border-bottom: 1px solid var\(--lc-divider\);/);
-      expect(block).toMatch(/> \.lc-tabs__tab \{\s*border-right: none;\s*border-inline-start: 2px solid transparent;/);
+      expect(block).toMatch(/\.lc-tabs__container--vertical > \.lc-tabs__list\.lc-tabs--vertical \{\s*min-width: 0;\s*border-inline-end: none;\s*border-bottom: 1px solid var\(--lc-divider\);/);
+      expect(block).toMatch(/> \.lc-tabs__tab \{\s*border-inline-end: none;\s*border-inline-start: 2px solid transparent;/);
       expect(block).toMatch(/> \.lc-tabs__tab--selected \{\s*border-inline-start-color: var\(--lc-mark\);/);
       expect(block).toMatch(/@media \(forced-colors: active\) \{[^]*?> \.lc-tabs__tab--selected \{\s*border-inline-start-color: CanvasText;/);
     });

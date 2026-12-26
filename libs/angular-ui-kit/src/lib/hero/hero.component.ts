@@ -40,21 +40,24 @@ let nextHeroId = 0;
  * Coloured band for the start of a page or a section: label, title, text and actions,
  * with an optional visual beside them.
  *
- * - The band is dark in both themes and computed from the brand colour (`color`), so
- * white text reaches 4.5:1 on every brand colour. `variant="light"` is a pastel
- * band with dark text.
+ * Use for the start band of a website or a section; the one figure band of an app page is lc-summary-band.
+ *
+ * - The band looks the same in both themes and is computed from its colour (`color`, or
+ * `accent`), so its text reaches 4.5:1. It is dark with white text; `color="warning"` and
+ * the accents 2 and 4 are a bright amber or orange with dark text, because a dark shade
+ * of these is a brown. `variant="light"` is a pastel band with dark text.
  * - Everything on the band reads the band's colours (`.lc-band`): `variant="primary"`
  * is a white button, outline, ghost and link buttons are white, fields have white
- * lines. `lc-card`, `lc-next-step-card` and elements with the class `lc-surface`
- * keep the page's colours.
+ * lines; on a bright band the same parts are dark. `lc-card`, `lc-next-step-card` and
+ * elements with the class `lc-surface` keep the page's colours.
  * - `[hero-media]`: a visual below the text on small screens and beside it from
  * 1024 px. `[hero-footer]`: stats, metadata or actions.
  * - `contentWidth="lg"`: a full-bleed band whose text lines up with the page column.
- * - `color="aurora"` with `grid` and `edge="curve"` for the start of a website. CSS
+ * - `color="aurora"` with `showGrid` and `edge="curve"` for the start of a website. CSS
  * only, so prerendered HTML is right before JavaScript runs.
  * - Buttons in the body and in `[hero-footer]` break inside a word at 200 % text on a
- * phone (`--lc-btn-overflow-wrap: anywhere`): give a row of actions `flex-wrap:
- * wrap`, or set `--lc-btn-overflow-wrap: break-word` on it to opt out.
+ * phone (`--lc-button-overflow-wrap: anywhere`): give a row of actions `flex-wrap:
+ * wrap`, or set `--lc-button-overflow-wrap: break-word` on it to opt out.
  * - CSS hooks: `--lc-hero-media-width` (23rem), `--lc-hero-edge-color` (the page's
  * sheet: set it to the next section's ground when that is another one),
  * `--lc-band-color` (your own colour for the band).
@@ -81,6 +84,7 @@ let nextHeroId = 0;
   host: {
     '[class]': "'lc-hero--' + color() + (accent() ? ' lc-hero--accent-' + accent() : '')",
     '[class.lc-band]': "variant() !== 'light'",
+    '[class.lc-band--bright]': 'bright()',
     '[class.lc-theme-light]': "variant() === 'light'",
     '[class.lc-hero--fill]': 'fill()',
     // Since 3.55: `title` is an input, so a static `title="…"` stayed on the host
@@ -103,7 +107,8 @@ export class HeroComponent {
   title = input.required<string>();
 
   /**
-   * Color theme for the gradient background.
+   * Colour of the band. `primary` and `aurora` are computed from the brand colour,
+   * `neutral` is a slate, and `warning` is a bright amber with dark text.
    * @default 'primary'
    */
   color = input<HeroColor>('primary');
@@ -111,30 +116,32 @@ export class HeroComponent {
   /**
    * The project's area colour of the band, 1 to 6 (since 4.0), as on
    * `lc-icon-tile`, `lc-tabs` and `lc-bar-list`; 0 is none. The band takes the
-   * area colour and the icons inside it keep their contrast. A set accent wins
-   * over `color`. In a dark band the orange and amber accents (2 and 4) turn into
-   * an anthracite, because a dark orange is a brown; with `variant="light"` they
-   * keep their colour.
+   * area colour and the icons inside it keep their contrast. The orange and the
+   * amber (2 and 4) are bright bands with dark text. A set accent wins over
+   * `color`; the glows of `color="aurora"` take it, too.
    * @default 0
    */
   accent = input<IconTileAccent>(0);
 
   /**
-   * Size variant controlling padding and font sizes.
+   * Band padding and type size: `sm` (the most compact), `md` (default) or `lg`
+   * (the most generous). The curved edge (`edge`) reaches deeper with each step.
    * @default 'md'
    */
   size = input<HeroSize>('md');
 
   /**
-   * Border radius of the hero container.
+   * Corner of the band: `none`, `sm` (badge corner), `md` (control corner) or
+   * `lg` (card corner).
    * @default 'lg'
    */
   borderRadius = input<'none' | 'sm' | 'md' | 'lg'>('lg');
 
   /**
    * Visual variant.
-   * - `default`: dark gradient with white text
-   * - `slim`: compact single-line banner
+   * - `default`: gradient in the band's colour with white text (dark text on
+   *   `warning` and the accents 2 and 4)
+   * - `slim`: compact banner with less padding and smaller type
    * - `light`: softer pastel gradient with dark text
    * @default 'default'
    */
@@ -175,7 +182,7 @@ export class HeroComponent {
    * `variant="light"`. Not in the accessibility tree, never a pointer target.
    * @default false
    */
-  grid = input(false, { transform: booleanAttribute });
+  showGrid = input(false, { transform: booleanAttribute });
 
   /**
    * Shape of the bottom edge (since 3.55). `curve`: the next surface rises into
@@ -188,6 +195,13 @@ export class HeroComponent {
    * @default 'straight'
    */
   edge = input<HeroEdge>('straight');
+
+  /** A dark shade of an orange or an amber is a brown: these bands are bright, with dark text. */
+  protected readonly bright = computed(() => {
+    if (this.variant() === 'light') return false;
+    const accent = this.accent();
+    return accent ? accent === 2 || accent === 4 : this.color() === 'warning';
+  });
 
   private readonly titleEl = viewChild<ElementRef<HTMLElement>>('titleEl');
   private readonly labelEl = viewChild<ElementRef<HTMLElement>>('labelEl');
@@ -228,7 +242,7 @@ export class HeroComponent {
       `hero--content-${this.contentWidth()}`,
     ];
     // Since 3.55: only when set, so the default class string stays as before.
-    if (this.grid()) classes.push('hero--grid');
+    if (this.showGrid()) classes.push('hero--grid');
     if (this.edge() === 'curve') classes.push('hero--edge-curve');
     return classes.join(' ');
   });

@@ -11,6 +11,8 @@ const meta: Meta<NoteComponent> = {
         component: `
 An example note (since 3.55): a title, a detail line and an optional example chip on a flat card with a hairline, such as the notes beside the phone in a website hero.
 
+Use for a short title with a detail line and an example chip, on a card with a hairline; a card with header and actions is lc-card.
+
 **Key Features:**
 - A plain block (\`div\`): put several in a \`ul role="list"\` with an \`aria-label\`, one \`li\` each. The title is a paragraph unless \`headingLevel\` is set (\`h2\`–\`h6\`, the same look)
 - \`example\` shows a chip above the title, read first; its text is \`exampleLabel\` (default \`Example\`, German \`Beispiel\`)

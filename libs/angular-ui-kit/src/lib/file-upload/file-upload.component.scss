@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 :host {
   display: block;
   width: 100%;
@@ -19,7 +21,7 @@
   transition: border-color 150ms ease, background-color 150ms ease;
   text-align: start;
 
-  &:hover {
+  &:hover:not(.file-upload--disabled) {
     border-color: var(--lc-mark);
     background-color: var(--lc-hover);
   }
@@ -34,9 +36,10 @@
     background-color: var(--lc-selected);
   }
 
+  // Keeps its pointer events: a file dropped here is ignored. Without them the
+  // browser would open the file in place of the page.
   &--disabled {
-    cursor: not-allowed;
-    pointer-events: none;
+    @include mix.field-locked;
   }
 
   &__input {
@@ -256,7 +259,7 @@
 .file-upload__file-retry:disabled,
 .file-upload__file-remove:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--lc-disabled-opacity);
 }
 
 .file-upload__count {
@@ -320,7 +323,7 @@
 
 // ── Single image (3.49) ────────────────────────────────────────────────────────
 // A preview tile (160 × 96 by default) and the buttons beside it; they wrap
-// under the tile when both don't fit (360: 160 + 16 + 175.7 > 328). The lines
+// under the tile when both don't fit (the German select button is 141 px: 160 + 16 + 141 = 317 < 328 at 360 px, so it stays beside the tile). The lines
 // below reuse the drop zone's hint and accepted/max classes.
 .file-upload-image {
   display: flex;

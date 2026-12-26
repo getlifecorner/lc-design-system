@@ -24,6 +24,8 @@ const meta: Meta<StepsComponent> = {
         component: `
 A static numbered list of steps (since 3.55): "how it works" or the start steps of a page.
 
+Use for a static numbered order with nothing to click. Steps the reader moves between are \`lc-stepper\`.
+
 **Key Features:**
 - A semantic \`ol role="list"\` with one \`li\` per step: a 32 px soft circle with the number, the label and an optional sentence; a thin solid connector between the circles
 - The number is text, read once with its step ("1, Join early, …"); no list marker

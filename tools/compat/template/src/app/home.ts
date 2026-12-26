@@ -47,7 +47,6 @@ import { Probe330 } from './probe-330';
 import { Probe333 } from './probe-333';
 import { Probe336 } from './probe-336';
 import { Probe339 } from './probe-339';
-import { Probe340 } from './probe-340';
 import { Probe342 } from './probe-342';
 import { Probe343 } from './probe-343';
 import { Probe344 } from './probe-344';
@@ -141,8 +140,6 @@ import { Probe365 } from './probe-365';
     Probe336,
     // 3.39 (request 059)
     Probe339,
-    // 3.40 (request 060)
-    Probe340,
     // 3.42 (request 062)
     Probe342,
     // 3.43 (request 063)
@@ -230,8 +227,8 @@ export class HomePage {
     { id: 'n1', title: 'Hinweis', timestamp: new Date('2026-10-10T10:00:00Z') },
   ];
   protected readonly choices: ChoicePromptOption[] = [
-    { id: 'yes', label: 'Ja', recommended: true },
-    { id: 'no', label: 'Nein' },
+    { value: 'yes', label: 'Ja', recommended: true },
+    { value: 'no', label: 'Nein' },
   ];
   protected readonly gantt: GanttTask[] = [
     { id: 't1', title: 'Phase 0', start: '2026-10-01', end: '2026-10-20' },

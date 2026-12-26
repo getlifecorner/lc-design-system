@@ -340,7 +340,7 @@
     <!-- Since 3.36: name and state badge on one row; the name keeps its ellipsis. -->
     <span class="lc-header__context-row">
       <span class="lc-header__context-name" [attr.title]="contextName()">{{ contextName() }}</span>&ngsp;
-      <lc-badge class="lc-header__context-badge" size="sm" [rounded]="true" [tone]="badge.tone ?? 'neutral'">{{ badge.label }}</lc-badge>
+      <lc-badge class="lc-header__context-badge" [rounded]="true" [tone]="badge.tone ?? 'neutral'">{{ badge.label }}</lc-badge>
     </span>
   } @else {
     <span class="lc-header__context-name" [attr.title]="contextName()">{{ contextName() }}</span>

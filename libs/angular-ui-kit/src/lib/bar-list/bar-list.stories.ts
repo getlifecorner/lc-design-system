@@ -13,6 +13,8 @@ const meta: Meta<BarListComponent> = {
         component: `
 How a total spreads over a few names, one row each with the name, a bar and the number. For a small card beside or above a list. Since 4.0.
 
+Use for a few names with one number each, optionally as filters; rows that carry further columns are a table with a bar column (\`lc-table\`).
+
 **Key Features:**
 - Plain rows show the numbers; with \`href\` or \`route\` a row is a link to what it counts
 - \`layout="stacked"\` puts the bar over the full width below the name, for narrow cards and long names

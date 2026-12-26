@@ -67,6 +67,8 @@ const AREA_TOKEN = /^var\(--lc-area-\d\)$/;
 /**
  * Stacked bar chart component for comparing category compositions.
  *
+ * Use for categories made of parts that add up to a total, or `variant="band"` for one row of parts; one total with a center figure is `lc-donut-chart`.
+ *
  * Features:
  * - Multiple stacked value segments per category
  * - Vertical and horizontal orientation
@@ -162,7 +164,7 @@ export class StackedBarChartComponent {
    */
   showValues = input<boolean>(false);
   /**
-   * Show the legend.
+   * Shows the legend. On unless switched off: a segment carries no name.
    * @default true
    */
   showLegend = input<boolean>(true);

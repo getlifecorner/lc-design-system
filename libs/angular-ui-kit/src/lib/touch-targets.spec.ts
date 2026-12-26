@@ -65,13 +65,23 @@ describe('touch targets below 1024 px: behaviour', () => {
   describe('controls that grow to the touch size', () => {
     it.each([
       ['tabs/tabs.component.scss', '.lc-tabs__tab'],
-      ['menu/menu.component.scss', '.lc-menu__item,\n  .lc-menu__dropdown--sm .lc-menu__loading'],
       ['select/select.component.scss', '.lc-select__option,\n  .lc-select__search-input'],
       ['combobox/combobox.component.scss', '.lc-combobox__option'],
       ['list/list.component.scss', '.lc-list--clickable .lc-list__item'],
       ['chat/chat.component.scss', '.lc-chat__input'],
     ])('%s: %s', (file, selector) => {
       expect(rule(file, selector)).toMatch(TOUCH_SIZE);
+    });
+
+    // 4.0: every size of the menu is a control height, which is 44 px or more below 1024 px.
+    it('a row of a menu takes the control height of its size', () => {
+      const text = css('menu/menu.component.scss');
+      const heights = [...text.matchAll(/--_height: ([^;]+);/g)].map(([, value]) => value);
+      expect(heights).toEqual(['var(--lc-control-height)', 'var(--lc-control-height-sm)', 'var(--lc-control-height-lg)']);
+      for (const row of ['.lc-menu__item', '.lc-menu__loading']) {
+        const at = text.indexOf(`\n${row} {`);
+        expect([row, text.slice(at, text.indexOf('}', at)).includes('min-height: var(--_height);')]).toEqual([row, true]);
+      }
     });
 
     it('the chat message field keeps its one centred line at any text size', () => {

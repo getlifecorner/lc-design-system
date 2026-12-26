@@ -34,6 +34,14 @@
   }
 }
 
+// Forced colours drop the ground: a line says that something comes here.
+@media (forced-colors: active) {
+  .lc-skeleton {
+    outline: 1px dashed GrayText;
+    outline-offset: -1px;
+  }
+}
+
 @keyframes lc-skeleton-shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }

@@ -273,6 +273,10 @@ describe('lc-datepicker 3.30 styles', () => {
     expect(rule('.lc-datepicker-clear svg')).toMatch(/width: 1rem;\n\s*height: 1rem;/);
   });
 
+  it('the × of the narrow time field leaves the middle of the field to the times', () => {
+    expect(css).toMatch(/\.lc-datepicker-time-wrapper \.lc-datepicker-icons \.lc-datepicker-clear::before \{\s*inset-inline-start: 0;\s*\}/);
+  });
+
   it('AC-1: md and lg get a 44 × 44 hit area (24 + 20 high, 24 + 18 + 2 wide); xs and sm keep the 24 px box', () => {
     const at = css.indexOf('\n.lc-datepicker--md ~ .lc-datepicker-icons .lc-datepicker-clear::before,\n.lc-datepicker--lg ~ .lc-datepicker-icons .lc-datepicker-clear::before {');
     expect(at).toBeGreaterThan(-1);

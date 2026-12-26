@@ -14,7 +14,7 @@ const meta: Meta<ButtonComponent> = {
   parameters: {
     docs: {
       description: {
-        component: "The Button component is the primary interactive element for triggering actions.\n\nIt supports multiple variants, sizes, states, and slots for icons.\n\n**Key Features:**\n- 5 forms (primary, secondary, outline, ghost, link) and 5 tones (tone: neutral, primary, success, warning, danger, info, pending); on a coloured band (lc-band) the forms turn white by themselves\n- A shorter visible label below 768 px, shortLabel (the accessible name stays the full label)\n- 4 sizes (xs, sm, md, lg)\n- Loading state with spinner; a loading button keeps focus (aria-disabled, clicks ignored)\n- Icon slots (before/after)\n- Full-width option\n- Accessible with ARIA attributes\n- Labels wrap onto centred lines when there is no room (WCAG 1.4.4 and 1.4.10), as on a[lcButton]\n- Only colours and the shadow animate (150 ms); padding, font size and size change at once, so a button never grows on load\n\n**Navigation?** Use a link, not a button: <a lcButton href='…'> gives an anchor the\nsame variants and sizes and works without JavaScript (see **Components / Button Link**).",
+        component: "The Button component is the primary interactive element for triggering actions.\n\nUse for an action; navigation that looks like a button is `a[lcButton]`, one action with alternatives is `lc-split-button`, Google sign-in is `lc-provider-button`.\n\nIt supports multiple variants, sizes, states, and slots for icons.\n\n**Key Features:**\n- 5 forms (primary, secondary, outline, ghost, link) and 6 tones (tone: neutral, primary, success, warning, danger, info); on a coloured band (lc-band) the forms turn white by themselves\n- A shorter visible label below 768 px, shortLabel (the accessible name stays the full label)\n- 4 sizes (xs, sm, md, lg)\n- Loading state with spinner; a loading button keeps focus (aria-disabled, clicks ignored)\n- Icon slots (before/after)\n- Full-width option\n- Accessible with ARIA attributes\n- Labels wrap onto centred lines when there is no room (WCAG 1.4.4 and 1.4.10), as on a[lcButton]\n- Only colours and the shadow animate (150 ms); padding, font size and size change at once, so a button never grows on load\n\n**Navigation?** Use a link, not a button: <a lcButton href='…'> gives an anchor the\nsame variants and sizes and works without JavaScript (see **Components / Button Link**).",
       },
     },
   },
@@ -28,12 +28,12 @@ const meta: Meta<ButtonComponent> = {
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description:
-        'Form of the button: `primary` filled in the brand colour, `secondary` a tint of it, `outline` with a line, `ghost` with neither, `link` as a link. On a band with the class `lc-band` the same forms are white.',
+        'Form of the button: `primary` filled in the brand colour, `secondary` a tint of it, `outline` with a line, `ghost` with neither, `link` as a link. On a band with the class `lc-band` the same forms are white, on a bright band dark.',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
       control: 'inline-radio',
-      options: ['neutral', 'primary'],
+      options: [undefined, 'neutral', 'primary', 'success', 'warning', 'danger', 'info'],
       description:
         'Meaning of the button on every form (`tone`). Absent: the form’s own look, which is neutral. `primary` on an outline button: border and text in the brand mark, hover in the selected tint, pressed in the hairline.',
       table: { defaultValue: { summary: 'undefined' } },
@@ -41,7 +41,7 @@ const meta: Meta<ButtonComponent> = {
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Button size',
+      description: 'Height and text size: `xs`, `sm`, `md` or `lg`. With a mouse they are 24, 32, 36 and 44 px high (compact density); below 1024 px or on a touch screen 44, 44, 44 and 48 px',
       table: { defaultValue: { summary: 'md' } },
     },
     disabled: {
@@ -52,7 +52,7 @@ const meta: Meta<ButtonComponent> = {
     loading: {
       control: 'boolean',
       description:
-        'Since 3.17: shows a spinner and ignores clicks, Enter and Space (no `clicked`, no form submit) while keeping focus: `aria-disabled="true"` and `aria-busy="true"` instead of the native `disabled`. Same look (50 % opacity, no hover). The page announces the outcome (a live region); with `disabled` too, the native `disabled` wins',
+        'Since 3.17: shows a spinner and ignores clicks, Enter and Space (no `clicked`, no form submit) while keeping focus: `aria-disabled="true"` and `aria-busy="true"` instead of the native `disabled`. Same look (60 % opacity, no hover); a focused loading button is drawn opaque. The page announces the outcome (a live region); with `disabled` too, the native `disabled` wins',
       table: { defaultValue: { summary: 'false' } },
     },
     ariaDescribedBy: {
@@ -93,11 +93,11 @@ const meta: Meta<ButtonComponent> = {
         "Stretches the button to its container's width. `'mobile'` (since 3.60): full width below 481 px viewport width, natural from 481 px (the mail rule); CSS only, so prerendered HTML is right",
       table: { type: { summary: "boolean | 'mobile'" }, defaultValue: { summary: 'false' } },
     },
-    iconOnly: { control: 'boolean', description: 'Renders as a square icon-only button' },
+    iconOnly: { control: 'boolean', description: 'Renders as a square icon-only button', table: { defaultValue: { summary: 'false' } } },
     flush: {
       control: 'boolean',
       description:
-        'Since 3.9: drops the inline padding so a `variant="link"` button sits flush with the content edge; it keeps its height and a 44 × 44 px minimum target. The label starts at the edge; `--lc-btn-flush-align: end` puts it at the end edge (a link at the end of a row). Ignored on other variants and with `iconOnly`',
+        'Since 3.9: drops the inline padding so a `variant="link"` button sits flush with the content edge; it keeps its height and a 44 × 44 px minimum target. The label starts at the edge; `--lc-button-flush-align: end` puts it at the end edge (a link at the end of a row). Ignored on other variants and with `iconOnly`',
       table: { defaultValue: { summary: 'false' } },
     },
     type: {
@@ -206,7 +206,7 @@ export const InlineLink: Story = {
     docs: {
       description: {
         story:
-          '`inline` makes the button flow with the surrounding text and inherit its typography — for links inside copy, linked counters and clickable row titles. Pair with `variant="link"`. Since 3.6 (WCAG 1.4.1) it is underlined at rest, so it differs from the text by more than colour; hover makes the line thicker. `--lc-btn-inline-text-decoration` (default `underline`) switches the line off outside running text.',
+          '`inline` makes the button flow with the surrounding text and inherit its typography — for links inside copy, linked counters and clickable row titles. Pair with `variant="link"`. Since 3.6 (WCAG 1.4.1) it is underlined at rest, so it differs from the text by more than colour; hover makes the line thicker. `--lc-button-inline-text-decoration` (default `underline`) switches the line off outside running text.',
       },
     },
   },
@@ -225,13 +225,13 @@ export const InlineLink: Story = {
 
 /**
  * Since 3.6: outside running text — a linked counter in a table cell, a clickable
- * row title — the underline can go: `--lc-btn-inline-text-decoration: none`.
+ * row title — the underline can go: `--lc-button-inline-text-decoration: none`.
  */
 export const InlineWithoutUnderline: Story = {
   name: 'Inline without underline',
   argTypes: {
     // The hook, documented here (it is CSS, not an input).
-    '--lc-btn-inline-text-decoration': {
+    '--lc-button-inline-text-decoration': {
       control: false,
       description:
         'CSS hook on `lc-button` / `a[lcButton]` with `inline`: the `text-decoration` of the inline link. Set it to `none` for a non-text use such as a linked counter in a table cell; hover then underlines it. Keep the default in running text (WCAG 1.4.1).',
@@ -243,13 +243,13 @@ export const InlineWithoutUnderline: Story = {
     docs: {
       description: {
         story:
-          'Linked counters in a table, with `--lc-btn-inline-text-decoration: none` on the table. Only outside running text: there the cell, the column and the number already say "this is a control", and a line under every count would be noise. In a sentence keep the underline (WCAG 1.4.1).',
+          'Linked counters in a table, with `--lc-button-inline-text-decoration: none` on the table. Only outside running text: there the cell, the column and the number already say "this is a control", and a line under every count would be noise. In a sentence keep the underline (WCAG 1.4.1).',
       },
     },
   },
   render: () => ({
     template: `
-      <table style="--lc-btn-inline-text-decoration: none; border-collapse: collapse; font-size: 14px; min-width: 280px;">
+      <table style="--lc-button-inline-text-decoration: none; border-collapse: collapse; font-size: 14px; min-width: 280px;">
         <thead>
           <tr>
             <th style="text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--lc-hairline); color: var(--lc-ink-2); font-weight: 600;">Liste</th>
@@ -272,7 +272,7 @@ export const InlineWithoutUnderline: Story = {
 
 /**
  * Since 3.9: `flush` on a `variant="link"` button: the label starts at the
- * content edge, the height (46.5 px at `lg`) and the 44 × 44 px minimum target
+ * content edge, the height (44 px at `lg` in compact) and the 44 × 44 px minimum target
  * stay. Default, disabled and loading (the spinner at the edge).
  */
 export const FlushLink: Story = {
@@ -280,7 +280,7 @@ export const FlushLink: Story = {
   args: { variant: 'link', size: 'lg', flush: true },
   argTypes: {
     // The hook, documented here (it is CSS, not an input).
-    '--lc-btn-flush-align': {
+    '--lc-button-flush-align': {
       control: false,
       description:
         'CSS hook on `lc-button` / `a[lcButton]` with `flush`: the edge the label sits on, `start` or `end`. `end` puts the label and every wrapped line at the end edge, for a button at the end of a row (`justify-content: space-between`). It inherits: set it on the `lc-button` host or an ancestor, no `::ng-deep`. The end-edge row is in Button Link › Flush.',
@@ -291,7 +291,7 @@ export const FlushLink: Story = {
     docs: {
       description: {
         story:
-          '`lc-button variant="link" size="lg" [flush]="true"` under a paragraph in a 312 px column: default, `disabled` (opacity 0.5) and `loading`. All three start at the paragraph\'s x. Hover underlines the label, `:focus-visible` draws the 2 px ring with a 10 px radius, 4 px past the edge.',
+          '`lc-button variant="link" size="lg" [flush]="true"` under a paragraph in a 312 px column: default, `disabled` and `loading`. All three start at the paragraph\'s x. Hover underlines the label, `:focus-visible` draws the 2 px ring with a 10 px radius, 4 px past the edge.',
       },
     },
   },
@@ -338,7 +338,7 @@ export const InfoButton: Story = {
 };
 
 /**
- * On a coloured ground the forms take the white look by themselves: the ground carries the
+ * On a coloured ground the forms take its colours by themselves: the ground carries the
  * class `lc-band` (or the app frame), and the buttons inside need no variant of their own.
  */
 export const OnColouredBand: Story = {
@@ -347,7 +347,7 @@ export const OnColouredBand: Story = {
     docs: {
       description: {
         story:
-          'A brand band or any ground with the class `lc-band`: `primary`, `outline` and `ghost` turn white, and a card inside the band returns to the page theme. No inverse variant exists. Use `size="lg"` for the 44 px target on a phone.',
+          'A brand band or any ground with the class `lc-band`: `primary`, `outline` and `ghost` turn white (dark on a bright band, `lc-band--bright`), and a card inside the band returns to the page theme. No inverse variant exists. Use `size="lg"` for the 44 px target on a phone.',
       },
     },
   },
@@ -432,7 +432,7 @@ export const Loading: Story = {
         story:
           'The loading state replaces the icon slots with a spinner and ignores clicks, Enter and Space: `clicked` is not emitted and a submit button does not submit. ' +
           'Since 3.17 the button keeps focus: it is `aria-disabled="true"` and `aria-busy="true"`, not natively `disabled`. ' +
-          'It looks the same (50 % opacity, no hover); the focus ring takes the text colour. ' +
+          'It looks the same (dimmed, no hover), except while it has focus: then it is drawn at full opacity, so its focus ring is not dimmed. ' +
           'Announcing the result is the page\'s job, for example with a polite live region (see *Loading Keeps Focus*).',
       },
     },
@@ -857,7 +857,7 @@ export const RowShape: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: three `shape="row"` buttons as the bodies of rows in a bordered list (the list paints the rows and their hover). Full width, start-aligned, the list’s font and ink, no fill, border or hover fill, radius 10 px, padding 8/12, at least 44 px high. The second row is focused (inset ring, 2 px at −2 px, not clipped by the list’s `overflow: hidden`), the third is disabled. German labels; the long one wraps start-aligned.',
+          'Since 3.44: three `shape="row"` buttons as the bodies of rows in a bordered list (the list paints the rows and their hover). Full width, start-aligned, the list’s font and ink, no fill, border or hover fill, radius 8 px, padding 8/12, at least 44 px high. The second row is focused (inset ring, 2 px at −2 px, not clipped by the list’s `overflow: hidden`), the third is disabled. German labels; the long one wraps start-aligned.',
       },
     },
   },
@@ -1001,7 +1001,7 @@ export const PressedLook: Story = {
     docs: {
       description: {
         story:
-          '`[ariaPressed]="true"` on an `outline` or `ghost` button draws the pressed look: the selected tint behind a 2 px primary border (1 px + an inset 1 px) and primary ink (5.41:1 light, 5.57:1 dark; border 5.95 / 8.74 against the page); hover deepens the tint (`--lc-hairline`). Each row: off, on, on and disabled. `false`, `mixed`, no `ariaPressed` and the filled variants look as before. In forced colours the pressed button is Highlight with HighlightText. The last row overrides the hooks (`--lc-button-pressed-bg`, `-fg`, `-border`, `--lc-button-pressed-hover-bg`), e.g. for an app that tints itself.',
+          '`[ariaPressed]="true"` on an `outline` or `ghost` button draws the pressed look: the selected tint behind a 2 px primary border (1 px + an inset 1 px) and primary ink (at least 4.5:1 in both themes, the border too); hover deepens the tint (`--lc-hairline`). Each row: off, on, on and disabled. `false`, `mixed`, no `ariaPressed` and the filled variants look as before. In forced colours the pressed button is Highlight with HighlightText. The last row overrides the hooks (`--lc-button-pressed-bg`, `-fg`, `-border`, `--lc-button-pressed-hover-bg`), e.g. for an app that tints itself.',
       },
     },
   },
@@ -1033,14 +1033,14 @@ export const PressedLook: Story = {
 };
 
 /**
- * Since 3.60: the `--lc-btn-flush-min-height` hook lets a flush link be as high
+ * Since 3.60: the `--lc-button-flush-min-height` hook lets a flush link be as high
  * as its neighbour button (`var(--lc-control-height-sm)` for sm) or its own text
  * (`0`).
  */
 export const FlushLinkHeight: Story = {
   name: 'Flush Link Height',
   argTypes: {
-    '--lc-btn-flush-min-height': {
+    '--lc-button-flush-min-height': {
       control: false,
       description:
         'CSS hook on `lc-button` / `a[lcButton]` with `flush`: the minimum height of the flush link. `0` makes it as high as its text and block padding, lower than a bordered button of the same size; as high as that button (since 4.0): sm `var(--lc-control-height-sm)`, md `var(--lc-control-height)`, lg `var(--lc-control-height-lg)`, in every density. It never goes below 24 px (WCAG 2.5.8). It inherits: set it on the link, the host or an ancestor, inside your own media query for desktop-only use, e.g. `@media (min-width: 1024px) and (pointer: fine)`.',
@@ -1052,7 +1052,7 @@ export const FlushLinkHeight: Story = {
     docs: {
       description: {
         story:
-          "An `sm` button beside a flush `sm` link. Row 1: the default, the flush link keeps its 44 px touch box (unchanged). Row 2: `--lc-btn-flush-min-height: var(--lc-control-height-sm)` on the row, the flush link is as high as the `sm` button beside it in every density. Row 3: `--lc-btn-flush-min-height: 0`, the link is as high as its text and block padding, lower than the bordered button. Its label still starts at the edge and the focus ring (4 px past it) is not clipped. Opt-in only: set it inside your own media query where a 44 px target isn't needed.",
+          "An `sm` button beside a flush `sm` link. Row 1: the default, the flush link keeps its 44 px touch box (unchanged). Row 2: `--lc-button-flush-min-height: var(--lc-control-height-sm)` on the row, the flush link is as high as the `sm` button beside it in every density. Row 3: `--lc-button-flush-min-height: 0`, the link is as high as its text and block padding, lower than the bordered button. Its label still starts at the edge and the focus ring (4 px past it) is not clipped. Opt-in only: set it inside your own media query where a 44 px target isn't needed.",
       },
     },
   },
@@ -1063,11 +1063,11 @@ export const FlushLinkHeight: Story = {
           <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
           <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-btn-flush-min-height: var(--lc-control-height-sm);">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-button-flush-min-height: var(--lc-control-height-sm);">
           <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
           <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-btn-flush-min-height: 0;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; --lc-button-flush-min-height: 0;">
           <lc-button variant="outline" size="sm">Vertrag prüfen</lc-button>
           <lc-button variant="link" size="sm" [flush]="true">Alle Verträge anzeigen</lc-button>
         </div>
@@ -1104,7 +1104,7 @@ export const FullWidthOnMobile: Story = {
 const showHitAreaArgType = {
   control: 'boolean',
   description:
-    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--lc-field-line` (4.01:1 light, 5.80:1 dark on the page). Below 1024 px only, where the area exists',
+    'Story aid, not a component input: draws the extended hit area as a 1 px dashed outline in `--lc-field-line` (at least 3:1 in both themes on the page). Below 1024 px only, where the area exists',
   table: { defaultValue: { summary: 'false' } },
 } as const;
 
@@ -1124,7 +1124,7 @@ export const HitAreaTouch: StoryObj<ButtonComponent & { showHitArea: boolean }> 
     docs: {
       description: {
         story:
-          "Since 3.64: every button of this story has the control's `hitArea` (`touch`). Below 1024 px each takes taps and clicks on at least 44 × 44 px, centred on the button; the look, the row heights and every position stay as with `'visual'`, and the focus ring follows the visible button. `showHitArea` outlines the extension. Rows, 8 px apart inside a group: two `sm` side by side (hit boxes 44 high, no overlap), two `md` (no overlap), two `sm` stacked (0.5 px overlap, the later button takes it), two `xs` (side by side no overlap, they would share 11 px stacked), icon-only `sm` and `md` (44 × 44; the `sm` row shares 6 px between neighbours). The overlap of two neighbours is `max(0, 44 − (size + gap))`. From 1024 px the hit area is the button. An ancestor with `overflow: hidden` clips the extension.",
+          "Since 3.64: every button of this story has the control's `hitArea` (`touch`). Below 1024 px each takes taps and clicks on at least 44 × 44 px, centred on the button; the look, the row heights and every position stay as with `'visual'`, and the focus ring follows the visible button. `showHitArea` outlines the extension. Rows, 8 px apart inside a group: two `sm` side by side (hit boxes 44 high, no overlap), two `md` (no overlap), two `sm` stacked (they overlap, the later button takes the overlap), two `xs` (side by side no overlap, stacked they share their overlap), icon-only `sm` and `md` (44 × 44 each). The overlap of two neighbours is `max(0, 44 − (size + gap))`. From 1024 px the hit area is the button. An ancestor with `overflow: hidden` clips the extension.",
       },
     },
   },

@@ -17,10 +17,14 @@ import { ICON_CHECK, ICON_COPY } from '@lifecorner/angular-ui-kit/icons';
 const CONFIRMATION_MS = 2000;
 
 /**
- * A value to copy — an invitation link, a token, a command: the value
- * read-only and wrapping (never clipped), a copy button as high as the field, and one
- * polite announcement after copying. If the clipboard refuses, the value is
- * selected so the person can copy it by hand.
+ * A read-only field for a value to copy (a link, a token, a command), with a copy button.
+ *
+ * Use for a value the reader copies (link, token, command) with a copy button; a value that
+ * only displays is `lc-input` with `readonly`.
+ *
+ * The value stays on one line; a long one ends in an ellipsis. The button sits inside the field's
+ * border, and one polite announcement follows the copy. If the clipboard refuses, the value
+ * is selected so the person can copy it by hand.
  *
  * @example
  * ```html
@@ -39,7 +43,10 @@ const CONFIRMATION_MS = 2000;
 export class CopyFieldComponent {
   private static nextId = 0;
 
-  /** Label of the value (its accessible name). */
+  /**
+   * Label of the value (its accessible name).
+   * @default ''
+   */
   readonly label = input<string>('');
 
   /**
@@ -49,10 +56,16 @@ export class CopyFieldComponent {
    */
   readonly ariaLabel = input<string>();
 
-  /** The value to copy. */
+  /**
+   * The value to copy.
+   * @default ''
+   */
   readonly value = input<string>('');
 
-  /** Help below the value. */
+  /**
+   * Help below the value.
+   * @default undefined
+   */
   readonly helperText = input<string>();
 
   /**
@@ -62,13 +75,22 @@ export class CopyFieldComponent {
    */
   readonly showIcon = input<boolean>(true);
 
-  /** Button label. */
+  /**
+   * Button label.
+   * @default 'Copy'
+   */
   readonly copyLabel = input('Copy');
 
-  /** Button label for two seconds after copying. */
+  /**
+   * Button label for two seconds after copying.
+   * @default 'Copied'
+   */
   readonly copiedLabel = input('Copied');
 
-  /** Spoken once after copying (polite live region). */
+  /**
+   * Spoken once after copying (polite live region).
+   * @default 'Copied to clipboard'
+   */
   readonly copiedAnnouncement = input('Copied to clipboard');
 
   /** Emitted with the value after it was copied. */

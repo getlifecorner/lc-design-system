@@ -18,12 +18,14 @@ const meta: Meta<DateRangePickerComponent> = {
         component: `
 Date range picker with a calendar dropdown for selecting start and end dates.
 
+Use for a start and an end date with one calendar; a single date is \`lc-datepicker\`.
+
 **Key Features:**
 - Calendar dropdown with month navigation
 - Range highlighting (start, end, in-range states)
 - Min/max date constraints
 - Automatic date swap when end date precedes start date
-- Localised dates, month title and weekday headers via \`locale\` (default \`de-DE\`, Monday-first grid); every built-in text is a label input
+- Localised dates, month title and weekday headers via \`locale\` (an empty one follows the page's language, else English; Monday-first grid); every built-in text is a label input
 - Since 3.64: below 1024 px the panel's days and month arrows are 44 px targets (the panel is up to 334 px wide, 280 px from 1024 px)
 - Since 3.65: the panel opens in the overlay layer, as \`lc-datepicker\`'s: a dialog's body, a drawer or a scroll box no longer cuts it, it keeps 8 px to the window's edges and opens upwards without room below; the first click outside only closes it
 - Keyboard: trigger is a real button, Escape closes, focus lands on the calendar and returns to the trigger
@@ -35,12 +37,12 @@ Date range picker with a calendar dropdown for selecting start and end dates.
     },
   },
   argTypes: {
-    label: { control: 'text', description: 'Label displayed above the input' },
+    label: { control: 'text', description: 'Label displayed above the input', table: { defaultValue: { summary: "''" } } },
     ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins. A screen reader reads the name and then the chosen range', table: { defaultValue: { summary: 'undefined' } } },
-    placeholder: { control: 'text', description: 'Placeholder when no range is selected' },
-    disabled: { control: 'boolean', description: 'Disable the picker' },
-    minDate: { control: 'date', description: 'Earliest selectable date' },
-    maxDate: { control: 'date', description: 'Latest selectable date' },
+    placeholder: { control: 'text', description: 'Placeholder when no range is selected', table: { defaultValue: { summary: 'Select date range' } } },
+    disabled: { control: 'boolean', description: 'Disable the picker', table: { defaultValue: { summary: 'false' } } },
+    minDate: { control: 'date', description: 'Earliest selectable date', table: { defaultValue: { summary: 'null' } } },
+    maxDate: { control: 'date', description: 'Latest selectable date', table: { defaultValue: { summary: 'null' } } },
     locale: { control: 'text', description: 'BCP 47 locale for the displayed dates. Empty: the language of the page (closest `lang`), else English', table: { defaultValue: { summary: "''" } } },
     selectStartLabel: {
       control: 'text',
@@ -135,7 +137,7 @@ export const LabelsDe: Story = {
     docs: {
       description: {
         story:
-          'Every built-in text in German. Since 3.64 the hint under the calendar is translatable too: `selectStartLabel` „Startdatum wählen“ while the first day is chosen, then `selectEndLabel` „Enddatum wählen“; a screen reader announces the change. Below 1024 px the days are 44 px high (44.3 px wide on a 360 px page) and the month arrows 44 × 44 px; from 1024 px the panel is 280 px wide with 36 px days.',
+          'Every built-in text in German. Since 3.64 the hint under the calendar is translatable too: `selectStartLabel` „Startdatum wählen“ while the first day is chosen, then `selectEndLabel` „Enddatum wählen“; a screen reader announces the change. Below 1024 px the days are 44 px high (at least 44 px wide on a 360 px page) and the month arrows 44 × 44 px; from 1024 px the panel is 280 px wide with 40 px days.',
       },
     },
   },

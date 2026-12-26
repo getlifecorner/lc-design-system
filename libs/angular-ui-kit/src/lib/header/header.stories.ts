@@ -41,10 +41,11 @@ const meta: Meta<HeaderComponent> = {
     themeToggleClick: { action: 'themeToggleClick', description: 'Emitted when the theme toggle is clicked' },
     logoutClick: { action: 'logoutClick', description: 'Emitted when logout is clicked' },
     profileClick: { action: 'profileClick', description: 'Emitted when the profile item is clicked' },
-    title: { description: 'Application or page title' },
+    title: { description: 'Application or page title', table: { defaultValue: { summary: "''" } } },
     subtitle: {
       description:
         'Secondary text below the title (e.g. a team name), shown as typed: one line, cut with "…" when it does not fit; the full text is its `title` attribute and stays readable for screen readers. `--lc-header-subtitle-max-width` caps it',
+      table: { defaultValue: { summary: "''" } },
     },
     variant: {
       control: 'select',
@@ -57,7 +58,7 @@ const meta: Meta<HeaderComponent> = {
       control: 'select',
       options: ['icon', 'avatar'],
       description:
-        'What the account button shows: `icon` (user icon and chevron, at least 44 px high) or `avatar` (the initials of `userName` in a 48 px round button; the avatar is decorative, the button is named `userMenuAriaLabel`, a comma and the initials, e.g. "Menü für Nora Castellan, NC")',
+        'What the account button shows: `icon` (user icon and chevron, at least 44 px high) or `avatar` (the initials of `userName` in a 36 px round button; the avatar is decorative, the button is named `userMenuAriaLabel`, a comma and the initials, e.g. "Menü für Nora Castellan, NC")',
       table: { defaultValue: { summary: 'icon' } },
     },
     userAvatarSrc: {
@@ -119,25 +120,26 @@ const meta: Meta<HeaderComponent> = {
         'Overall header height — useful to align the header with a sidebar brand block (`sm` 56px, `md` 64px, `lg` 80px, `xl` 112px).',
       table: { defaultValue: { summary: 'md' } },
     },
-    userName: { description: 'Displayed user name (menu header; initials of the avatar trigger). Wraps in the menu, never cut' },
-    userEmail: { description: 'User email shown in the profile dropdown. Wraps anywhere, never cut; the menu is at most `min(18rem, 100vw − 2rem)` wide' },
-    showHamburger: { description: 'Shows a hamburger menu button (for mobile/sidebar toggle)' },
+    userName: { description: 'Displayed user name (menu header; initials of the avatar trigger). Wraps in the menu, never cut', table: { defaultValue: { summary: "''" } } },
+    userEmail: { description: 'User email shown in the profile dropdown. Wraps anywhere, never cut; the menu is at most `min(18rem, 100vw − 2rem)` wide', table: { defaultValue: { summary: "''" } } },
+    showHamburger: { description: 'Shows a hamburger menu button (for mobile/sidebar toggle)', table: { defaultValue: { summary: 'false' } } },
     sidenavOpen: {
       control: 'boolean',
       description:
         'Open state of the sidenav the hamburger controls — reflected as `aria-expanded` on the toggle. Leave unset when the header does not know it.',
+      table: { defaultValue: { summary: 'undefined' } },
     },
-    sidenavId: { description: 'DOM id of the controlled sidenav (`aria-controls` on the hamburger)' },
-    showThemeButton: { description: 'Shows a dark/light theme toggle button' },
+    sidenavId: { description: 'DOM id of the controlled sidenav (`aria-controls` on the hamburger)', table: { defaultValue: { summary: "''" } } },
+    showThemeButton: { description: 'Shows a dark/light theme toggle button', table: { defaultValue: { summary: 'false' } } },
     autoToggleTheme: {
       control: 'boolean',
       description:
         'Whether the theme button toggles the ThemeService itself before emitting `themeToggleClick`. Set to `false` when the app toggles in the handler.',
       table: { defaultValue: { summary: 'true' } },
     },
-    showProfileMenuItem: { description: 'Whether to show a "Profile" item in the user menu' },
-    contextName: { description: 'Contextual name displayed in the header (e.g. tenant, organization, project)' },
-    contextLabel: { description: 'Label displayed above the context name (e.g. "Tenant", "Organization", "Project")' },
+    showProfileMenuItem: { description: 'Whether to show a "Profile" item in the user menu', table: { defaultValue: { summary: 'true' } } },
+    contextName: { description: 'Contextual name displayed in the header (e.g. tenant, organization, project)', table: { defaultValue: { summary: "''" } } },
+    contextLabel: { description: 'Label displayed above the context name (e.g. "Tenant", "Organization", "Project")', table: { defaultValue: { summary: "''" } } },
     contextPlacement: {
       control: 'inline-radio',
       options: ['inline', 'below'],
@@ -148,13 +150,14 @@ const meta: Meta<HeaderComponent> = {
     contextBadge: {
       control: 'object',
       description:
-        'Since 3.36: `{ label, variant? }`, the state of the context as an `lc-badge` (`sm`, rounded) inside the context button after `contextName`. Its label ends the button\'s accessible name unless `contextAriaLabel` holds it; the button may grow to 340 px, a long name ends with "…" and the badge stays whole',
+        'Since 3.36: `{ label, tone? }`, the state of the context as an `lc-badge` (rounded) inside the context button after `contextName`. Its label ends the button\'s accessible name unless `contextAriaLabel` holds it; the button may grow to 340 px, a long name ends with "…" and the badge stays whole',
       table: { defaultValue: { summary: 'undefined' } },
     },
     theme: {
       control: 'select',
       options: ['auto', 'light', 'dark'],
       description: 'Theme variant — sets internal tokens (--lc-header-bg, --lc-header-fg, etc.)',
+      table: { defaultValue: { summary: 'auto' } },
     },
     menuSize: {
       control: 'select',
@@ -199,6 +202,7 @@ const meta: Meta<HeaderComponent> = {
       control: 'object',
       description:
         'Main navigation `{ label, href, current? }[]` → `<nav aria-label><ul><li><a href>`; `current` sets `aria-current="page"`. Below 1024 px the nav takes a second, wrapping row',
+      table: { defaultValue: { summary: '[]' } },
     },
     navAriaLabel: { description: 'Accessible name of the `<nav>`', table: { defaultValue: { summary: 'Main navigation' } } },
     titleTag: {
@@ -237,7 +241,9 @@ const meta: Meta<HeaderComponent> = {
     docs: {
       description: {
         component: `
-AppHeaderComponent - Global application header for the app shell
+Global application header for the app shell and for public sites.
+
+Use navItems for a public site rendered without JavaScript; in an app the navigation is lc-sidenav and lc-bottom-nav.
 
 **Key Features:**
 - Clickable logo for home navigation
@@ -282,7 +288,7 @@ AppHeaderComponent - Global application header for the app shell
 **App shell (since 3.3)** (see the *App Shell* stories):
 - \`variant="transparent"\` — no background and no border; use it with \`[sticky]="false"\`.
 - \`userMenuTrigger="avatar"\` — the account button is the person's initials avatar
-  (\`userAvatarColor\`, \`userAvatarSrc\`) in a 48 px round button; the icon trigger is
+  (\`userAvatarColor\`, \`userAvatarSrc\`) in a 36 px round button; the icon trigger is
   44 px high in every density. The avatar button is named \`userMenuAriaLabel\`, a comma
   and the initials it shows ("Menü für Nora Castellan, NC", WCAG 2.5.3); see
   *Avatar Trigger Names*.
@@ -298,10 +304,10 @@ AppHeaderComponent - Global application header for the app shell
 \`userMenuAriaLabel\`, \`navAriaLabel\`, \`themeToDarkAriaLabel\`, \`themeToLightAriaLabel\`,
 \`contextAriaLabel\`, \`profileLabel\`, \`logoutLabel\`.
 
-**Theming Tokens:** \`--lc-header-bg\`, \`--lc-header-fg\`, \`--lc-header-fg-secondary\`, \`--lc-header-border\`, \`--lc-header-hover-bg\`, \`--lc-header-trigger-border\`, \`--lc-header-trigger-fg\`
+**Theming Tokens:** \`--lc-header-bg\`, \`--lc-header-fg\`, \`--lc-header-muted-fg\`, \`--lc-header-border\`, \`--lc-header-hover-bg\`, \`--lc-header-trigger-border\`, \`--lc-header-trigger-fg\`
 
 **Nav spacing (since 3.56):** \`--lc-header-nav-gap\` (default \`var(--lc-space-1)\`, 4 px) between the nav links,
-\`--lc-header-nav-link-padding-x\` (default \`var(--lc-space-3)\`, 12 px) inside each; links keep 44 × 44 px. With 8 px
+\`--lc-header-nav-link-padding-inline\` (default \`var(--lc-space-3)\`, 12 px) inside each; links keep 44 × 44 px. With 8 px
 padding a German five-link row fits one line at 1024 px (see *One Row at 1024 (DE)*).
 
 **Phone end slot (since 3.56):** below 480 px a header with \`[slot='end']\` content uses 8 px gaps, and its
@@ -425,14 +431,14 @@ export const HooksOnAnAncestor: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: `--lc-header-bg`, `--lc-header-fg`, `--lc-header-fg-secondary`, `--lc-header-trigger-fg` and `--lc-header-border` are set on a wrapper (an app shell), not on the header: they win over the variant defaults. The bar paints `background`, so `--lc-header-bg` takes a gradient (`--lc-fill-active` → `--lc-fill`; white text 9.35:1 → 6.21:1). Before 3.44 the header declared the hooks on its own element, so an ancestor value never reached it. Below: the same header without the wrapper.',
+          'Since 3.44: `--lc-header-bg`, `--lc-header-fg`, `--lc-header-muted-fg`, `--lc-header-trigger-fg` and `--lc-header-border` are set on a wrapper (an app shell), not on the header: they win over the variant defaults. The bar paints `background`, so `--lc-header-bg` takes a gradient (`--lc-fill-active` → `--lc-fill`; white text 9.53:1 → 6.21:1). Before 3.44 the header declared the hooks on its own element, so an ancestor value never reached it. Below: the same header without the wrapper.',
       },
     },
   },
   render: () => ({
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px;">
-        <div style="--lc-header-bg: linear-gradient(90deg, var(--lc-fill-active), var(--lc-fill)); --lc-header-fg: var(--lc-on-fill); --lc-header-fg-secondary: var(--lc-on-fill); --lc-header-trigger-fg: var(--lc-on-fill); --lc-header-border: transparent;">
+        <div style="--lc-header-bg: linear-gradient(90deg, var(--lc-fill-active), var(--lc-fill)); --lc-header-fg: var(--lc-on-fill); --lc-header-muted-fg: var(--lc-on-fill); --lc-header-trigger-fg: var(--lc-on-fill); --lc-header-border: transparent;">
           <lc-header ${SAMPLE_MARK} title="Farnholm" subtitle="Arbeitsbereich" [sticky]="false" userName="Marlene Lindqvist" />
         </div>
         <lc-header ${SAMPLE_MARK} title="Farnholm" subtitle="Arbeitsbereich" [sticky]="false" userName="Marlene Lindqvist" />
@@ -448,7 +454,7 @@ export const UnderAModal: Story = {
     docs: {
       description: {
         story:
-          'Since 3.44: the sticky header’s layer is `--lc-header-z` (default 900, was 1000): below `lc-modal` (backdrop 999, dialog 1000), the drawer (1100) and toasts (1200), above page content. The open modal’s backdrop covers the header, so the header is dimmed and not clickable while the dialog is open.',
+          'Since 3.44: the sticky header’s layer is `--lc-header-z` (default 901, was 1000): below `lc-modal` (backdrop 999, dialog 1000), the drawer (1100) and toasts (1200), above page content. The open modal’s backdrop covers the header, so the header is dimmed and not clickable while the dialog is open.',
       },
       story: { inline: false, height: '480px' },
     },
@@ -474,7 +480,7 @@ export const ThemeScope: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: a header with `theme="light"` and one with `theme="dark"`, each with three slot controls and the theme toggle. The header re-declares every colour token of its theme, so its slot content resolves the header palette, not the page one. In a dark page the light header now matches a light page, and in a light page the dark header a dark one (text and links at least 7:1, the ring at least 3:1). A root-level token override does not reach inside a themed header.',
+          'Since 3.27.1: a header with `theme="light"` and one with `theme="dark"`, each with three slot controls and the theme toggle. The header re-declares every colour token of its theme, so its slot content resolves the header palette, not the page one. In a dark page the light header now matches a light page, and in a light page the dark header a dark one (text and links at least 6.8:1, the ring at least 3:1). A root-level token override does not reach inside a themed header.',
       },
     },
   },
@@ -628,7 +634,7 @@ export const OnThePageColumn: Story = {
       <lc-header logo="full" ${SAMPLE_LOGO} logoAlt="Farnholm" contentWidth="xl" [showUserMenu]="false" [navItems]="navItems">
         <a slot="end" lcButton size="sm" href="#workspace">Open the workspace</a>
       </lc-header>
-      <lc-hero title="More green for the roof." color="aurora" [grid]="true" size="md" borderRadius="none" contentWidth="xl">
+      <lc-hero title="More green for the roof." color="aurora" [showGrid]="true" size="md" borderRadius="none" contentWidth="xl">
         <p style="margin: 0;">Farnholm plans, builds and looks after roof gardens and green courtyards.</p>
       </lc-hero>
       <lc-container size="xl" spacing="md">
@@ -740,7 +746,7 @@ export const OnADarkBand: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: a `theme="dark"` header on the band colour (`--lc-header-bg: var(--lc-fill-active)`, `--lc-header-border: transparent`) above an `lc-hero` page band. The language link and the hero\'s second action „So funktioniert\'s →“ are `variant="ghost"`: on a dark ground white text without fill or border, a tint and an underline on hover and press, a light focus ring; beside them the primary CTA. Short labels below 768 px as in *Public Site with Short Labels*. German, then English. The header takes its text colours from `theme`, not from `--lc-header-bg`: a dark ground of your own needs `theme="dark"`. The hero\'s action row sets `--lc-btn-overflow-wrap: anywhere`, so "funktioniert\'s" breaks at 320 px and 200 % text instead of running past the band.',
+          'Since 3.56: a `theme="dark"` header on the band colour (`--lc-header-bg: var(--lc-fill-active)`, `--lc-header-border: transparent`) above an `lc-hero` page band. The language link and the hero\'s second action „So funktioniert\'s →“ are `variant="ghost"`: on a dark ground white text without fill or border, a tint and an underline on hover and press, a light focus ring; beside them the primary CTA. Short labels below 768 px as in *Public Site with Short Labels*. German, then English. The header takes its text colours from `theme`, not from `--lc-header-bg`: a dark ground of your own needs `theme="dark"`. The hero\'s action row sets `--lc-button-overflow-wrap: anywhere`, so "funktioniert\'s" breaks at 320 px and 200 % text instead of running past the band.',
       },
     },
   },
@@ -759,7 +765,7 @@ export const OnADarkBand: Story = {
             </lc-header>
             <lc-hero color="primary" borderRadius="none" contentWidth="lg" size="md" [title]="page.title" [headingLevel]="2">
               <p style="margin: 0;">{{ page.body }}</p>
-              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; --lc-btn-overflow-wrap: anywhere;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; --lc-button-overflow-wrap: anywhere;">
                 <a lcButton variant="primary" size="lg" href="#fruehzugang">{{ page.cta }}</a>
                 <a lcButton variant="ghost" size="lg" href="#so-gehts">
                   {{ page.how }}
@@ -780,7 +786,7 @@ export const OnADarkBand: Story = {
   },
 };
 
-/** Since 3.56: the German row at 1024 px, without and with the nav link padding hook. */
+/** Since 3.56: a German row at 1024 px, without and with the nav link padding hook. */
 export const OneRowAt1024De: Story = {
   name: 'One Row at 1024 (DE)',
   parameters: {
@@ -788,7 +794,7 @@ export const OneRowAt1024De: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: `data-lc-density="roomy"`, `size="sm"`, logo `xs`, five anchors, "English" and "Frühzugang anfragen" (`lg`). A: no setting, as before: at a 1024 px viewport the German row needs 995 of 960 px and wraps (105.5 px high). B (German) and C (English): `--lc-header-nav-link-padding-x: var(--lc-space-2)` (8 px instead of 12) on the header: the row needs 955 (DE) / 940.11 (EN) px and stays one 57 px row; every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook (0 gives 979). View it at 1024 px.',
+          'Since 3.56: `data-lc-density="roomy"`, `size="sm"`, logo `xs`, five anchors, "English" and "Frühzugang anfragen" (`lg`). A: no setting: the German row needs 951 of the 964 px that a 1024 px window leaves it, so 13 px are free. B (German) and C (English): `--lc-header-nav-link-padding-inline: var(--lc-space-2)` (8 px instead of 12) on the header leaves 53 and 68 px free, for a longer label. Each is one 57 px row, and every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook. View it at 1024 px.',
       },
     },
   },
@@ -796,8 +802,8 @@ export const OneRowAt1024De: Story = {
     props: {
       rows: [
         { key: 'A', caption: 'A · no setting (DE)', style: '', page: onePagerPages[0] },
-        { key: 'B', caption: 'B · --lc-header-nav-link-padding-x: var(--lc-space-2) (DE)', style: '--lc-header-nav-link-padding-x: var(--lc-space-2)', page: onePagerPages[0] },
-        { key: 'C', caption: 'C · --lc-header-nav-link-padding-x: var(--lc-space-2) (EN)', style: '--lc-header-nav-link-padding-x: var(--lc-space-2)', page: onePagerPages[1] },
+        { key: 'B', caption: 'B · --lc-header-nav-link-padding-inline: var(--lc-space-2) (DE)', style: '--lc-header-nav-link-padding-inline: var(--lc-space-2)', page: onePagerPages[0] },
+        { key: 'C', caption: 'C · --lc-header-nav-link-padding-inline: var(--lc-space-2) (EN)', style: '--lc-header-nav-link-padding-inline: var(--lc-space-2)', page: onePagerPages[1] },
       ],
     },
     template: `
@@ -910,7 +916,7 @@ export const ContextBelow: Story = {
     docs: {
       description: {
         story:
-          'Since 3.33: `contextPlacement="below"`. Up to 640 px the context button is not hidden but takes a row of its own under the title, as wide as the header (its text lines up with the title, as the nav row does) and at least 44 px high: „Monatsstand“ over „September 2026 · Fassung 1“, named „Monatsstand wählen, Monatsstand September 2026 · Fassung 1“, emitting `contextClick`. Title and account menu stay in the first row; the DOM and focus order are unchanged (one button). A long name ends with "…" (its full text is the `title`), as inline. From 641 px both headers render exactly as `inline`: the button sits in the end group. Without `contextName` there is no second row. First a compact header (`size="sm"`, transparent, no logo, avatar), then the default bar with a 60-character name.',
+          'Since 3.33: `contextPlacement="below"`. Up to 640 px the context button is not hidden but takes a row of its own under the title, as wide as the header less 4 px at each edge (its text lines up with the title, as the nav row does) and at least 44 px high: „Monatsstand“ over „September 2026 · Fassung 1“, named „Monatsstand wählen, Monatsstand September 2026 · Fassung 1“, emitting `contextClick`. Title and account menu stay in the first row; the DOM and focus order are unchanged (one button). A long name ends with "…" (its full text is the `title`), as inline. From 641 px both headers render exactly as `inline`: the button sits in the end group. Without `contextName` there is no second row. First a compact header (`size="sm"`, transparent, no logo, avatar), then the default bar with a 60-character name.',
       },
     },
   },
@@ -944,7 +950,7 @@ export const ContextBadge: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: `contextBadge` puts the state of the context into the context button, as an `lc-badge` (`sm`, rounded) after `contextName`. Its word ends the button\'s accessible name: „Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1, Freigegeben“, so the visible text is part of the name (WCAG 2.5.3). One button, one tab stop, at least 44 px; `contextClick` and `focusContext()` as before. With a badge the button may grow to 340 px; a long name ends with "…" (full text in its `title`) and the badge stays whole. First a compact header (`contextPlacement="below"`, `success`), then the default bar (`inline`, shown from 641 px, `default`), then a long German name (`below`, `warning`).',
+          'Since 3.36: `contextBadge` puts the state of the context into the context button, as a rounded `lc-badge` after `contextName`. Its word ends the button\'s accessible name: „Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1, Freigegeben“, so the visible text is part of the name (WCAG 2.5.3). One button, one tab stop, at least 44 px; `contextClick` and `focusContext()` as before. With a badge the button may grow to 340 px; a long name ends with "…" (full text in its `title`) and the badge stays whole. First a compact header (`contextPlacement="below"`, `success`), then the default bar (`inline`, shown from 641 px, `default`), then a long German name (`below`, `warning`).',
       },
     },
   },
@@ -1391,7 +1397,7 @@ export const CustomLogoWithSizes: Story = {
     docs: {
       description: {
         story:
-          'Since 3.57: your own light and dark files with their intrinsic size, so the browser reserves the logo box before they load (no layout shift; without the pair the logo is 0 px wide until the file arrives and the title or nav jumps). A: `logo="full"`, `logoSize="xs"`, `logoSrc` / `logoDarkSrc` (a 4.85:1 lockup) with `logoSrcWidth="485"` and `logoSrcHeight="100"`: 116 × 24 px from the first paint, the end slot on the same row at 360 px. B: the emblem, `logoEmblemSrc` / `logoDarkEmblemSrc` with `logoEmblemSrcWidth="64"` and `logoEmblemSrcHeight="64"`: 48 × 48, the title beside it. The files swap with the theme; both of a pair must have the same ratio. `logo` is only a flag: its value is never loaded.',
+          'Since 3.57: your own light and dark files with their intrinsic size, so the browser reserves the logo box before they load (no layout shift; without the pair the logo is 0 px wide until the file arrives and the title or nav jumps). A: `logo="full"`, `logoSize="xs"`, `logoSrc` / `logoDarkSrc` (a 4.85:1 lockup) with `logoSrcWidth="485"` and `logoSrcHeight="100"`: 116 × 24 px from the first paint, the end slot on the same row at 360 px. B: the emblem, `logoEmblemSrc` / `logoDarkEmblemSrc` with `logoEmblemSrcWidth="64"` and `logoEmblemSrcHeight="64"`: 32 × 32, the title beside it. The files swap with the theme; both of a pair must have the same ratio. `logo` is only a flag: its value is never loaded.',
       },
     },
   },

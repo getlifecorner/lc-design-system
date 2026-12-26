@@ -55,8 +55,8 @@ describe('lc-select — panel at least field-wide (3.33, 050-n4)', () => {
     const at = css.indexOf('\n.lc-select__dropdown {');
     const body = css.slice(at, css.indexOf('}', at));
     expect(body).toMatch(/min-width: max\(200px, var\(--_lc-select-field-width, 0px\)\);\s*max-width: calc\(100vw - 2 \* var\(--lc-space-2\)\);\s*max-height: 320px;/);
-    // The panel keeps its absolute position and its 4 px gap (select is not in AC-19).
-    expect(body).toMatch(/position: absolute;/);
-    expect(body).toMatch(/margin-top: var\(--lc-space-1\);/);
+    // Changed in 4.0: the panel lies in the flow of its pane, or the overlay would take
+    // it for 0 px high and never open it above the field. The 4 px are in the positions.
+    expect(body).not.toMatch(/position: absolute;|margin-top/);
   });
 });

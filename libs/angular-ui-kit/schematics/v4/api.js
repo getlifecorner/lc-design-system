@@ -25,6 +25,7 @@ const badgeTone = { to: 'badgeTone', values: STATUS };
 
 /** Sides that follow the reading direction. */
 const SIDES = { left: 'start', right: 'end' };
+const CHEVRON = { leading: 'start', trailing: 'end' };
 const PRIORITY_WORDS = { low: 'Low', high: 'High', urgent: 'Urgent' };
 
 const BUTTON_VARIANT = {
@@ -79,7 +80,6 @@ const LOADING = { to: 'loading' };
 
 /** Interfaces of the kit whose properties changed. */
 const OBJECTS = {
-  AreaMapGroup: { statusVariant: { to: 'statusTone', values: STATUS }, chipVariant: { gone: '' } },
   BottomNavBadge: { variant: tone() },
   BreadcrumbItem: { url: { to: 'href' } },
   CalendarEvent: { color: tone() },
@@ -104,7 +104,7 @@ const OBJECTS = {
   StateStripSegment: { state: tone() },
   StateStripLabels: { error: { to: 'danger' } },
   StatTrendLabels: { positive: { to: 'success' }, negative: { to: 'danger' } },
-  TableAction: { variant: BUTTON_VARIANT },
+  TableAction: { key: { to: 'id' }, variant: BUTTON_VARIANT },
   TableColumn: { bar: { objects: 'TableColumnBar' } },
   TableColumnBar: { tone: { values: STATUS } },
   TermMarker: { tone: { values: STATUS } },
@@ -126,6 +126,7 @@ const COMBOBOX_VALUE_CHANGE = "gives the option's `value` now (a string, with `m
 /** Three components that only repeated a bigger one. */
 const ERROR_DISPLAY = 'the message is an `lc-alert` with `tone="danger"`, `title` and `message` now; map error codes to texts in the app, and use `ToastService` for a message that leaves by itself';
 const FIELD_GROUP = 'a label with its value is an item of `lc-description-list`; content of your own stands in an `lc-card`';
+const AREA_MAP = 'the area map left the kit: show an `lc-card` for each state with its `lc-chip`s, or take the component over from 3.65';
 const STAGE_LIST = 'an `lc-bar-list` shows the stages: `stages` is `items`, `hint` is `description`, `showBar` is `showBars`, and `clickable` with `(stageClick)` is `selectable` with `[(selected)]`';
 
 /** The colours of a hero are a tone or one of the six accents now. */
@@ -155,12 +156,13 @@ const INPUT_TYPE = {
  *   language  tell when none of `unless` is set, or which of the `labels` (name to the old German text) aren't
  */
 const COMPONENTS = {
+  'lc-accordion': { inputs: { chevronPosition: { values: CHEVRON } } },
   'lc-alert': { inputs: { variant: tone(), surface: { values: { tint: 'card' } } } },
   'lc-app-shell': {
     inputs: { horizon: { gone: '' }, horizonPlacement: { gone: '' } },
     slots: { 'shell-horizon-figure': 'the horizon left the kit; put your own block into `[shell-end]`' },
   },
-  'lc-area-map': { inputs: { groups: { objects: 'AreaMapGroup' } } },
+  'lc-area-map': { gone: AREA_MAP },
   'lc-badge': { inputs: { variant: tone() } },
   'lc-bar-chart': { inputs: { targetLegend: { to: 'targetLabel', once: true } } },
   'lc-breadcrumbs': { inputs: { items: { objects: 'BreadcrumbItem' } } },
@@ -299,21 +301,29 @@ const COMPONENTS = {
 const RENAMED_INPUTS = {
   'lc-accordion-group': { multi: 'multiple' },
   'lc-app-page': { asideLabelledby: 'asideLabelledBy', busy: 'loading' },
-  'lc-avatar-group': { max: 'maxItems' },
+  'lc-avatar': { ring: 'showRing' },
+  'lc-avatar-group': { max: 'maxItems', ring: 'showRing' },
   'lc-bar-chart': { noDataLabel: 'emptyMessage' },
   'lc-chat': { isStreaming: 'streaming', maxFileSize: 'maxSizeBytes', stopLabel: 'stopAriaLabel' },
   'lc-checkbox': { helpText: 'helperText', id: 'controlId' },
-  'lc-checkbox-group': { helpText: 'helperText' },
+  'lc-checkbox-group': { helpText: 'helperText', requiredIndicator: 'showRequiredIndicator' },
   'lc-choice-prompt': { busy: 'loading', promptLabel: 'ariaLabel' },
+  'lc-combobox': { requiredIndicator: 'showRequiredIndicator' },
   'lc-confirm-dialog': { buttonSize: 'actionSize' },
   'lc-container': { noPadding: 'noPaddingX' },
   'lc-dependency-viewer': { resetZoomLabel: 'resetZoomAriaLabel', zoomInLabel: 'zoomInAriaLabel', zoomOutLabel: 'zoomOutAriaLabel' },
-  'lc-drawer': { closeOnOverlayClick: 'closeOnBackdropClick', hasOverlay: 'hasBackdrop', heading: 'title' },
+  'lc-description-list': { leaders: 'showLeaders' },
+  'lc-drawer': { closeOnOverlayClick: 'closeOnBackdropClick', hasOverlay: 'showBackdrop', heading: 'title' },
+  'lc-email-input': { requiredIndicator: 'showRequiredIndicator' },
   'lc-empty-state': { heading: 'title' },
   'lc-header': { homeAriaLabel: 'brandAriaLabel', homeHref: 'brandHref', homeLink: 'brandLink' },
+  'lc-hero': { grid: 'showGrid' },
   'lc-input': {
     charCountAnnounceThreshold: 'characterCountAnnounceThreshold',
     charCountRemainingLabel: 'characterCountRemainingLabel',
+    iconAfter: 'iconEnd',
+    iconBefore: 'iconStart',
+    requiredIndicator: 'showRequiredIndicator',
     showCharCount: 'showCharacterCount',
   },
   'lc-list': { busyLabel: 'loadingLabel' },
@@ -325,38 +335,46 @@ const RENAMED_INPUTS = {
   'lc-notification-center': { dateLocale: 'locale', showTimestamp: 'showTimestamps' },
   'lc-page-header': { level: 'headingLevel' },
   'lc-pagination': { infoText: 'infoLabel', nextAriaLabel: 'nextPageAriaLabel', previousAriaLabel: 'previousPageAriaLabel' },
+  'lc-password-input': { requiredIndicator: 'showRequiredIndicator' },
   'lc-progress-bar': { showLabel: 'showValue' },
   'lc-provider-button': { appearance: 'theme' },
   'lc-radar-chart': { size: 'height' },
   'lc-radio': { helpText: 'helperText', id: 'controlId' },
-  'lc-radio-group': { helpText: 'helperText' },
+  'lc-radio-group': { helpText: 'helperText', requiredIndicator: 'showRequiredIndicator' },
+  'lc-rich-text-editor': { requiredIndicator: 'showRequiredIndicator' },
   'lc-search-input': { inputId: 'controlId' },
-  'lc-select': { noOptionsLabel: 'emptyMessage' },
-  'lc-sidenav': { busyLabel: 'loadingLabel', hasOverlay: 'hasBackdrop', isOpen: 'open' },
+  'lc-select': { noOptionsLabel: 'emptyMessage', requiredIndicator: 'showRequiredIndicator' },
+  'lc-sidenav': { busyLabel: 'loadingLabel', hasOverlay: 'showBackdrop', isOpen: 'open' },
   'lc-sidenav-placeholder': { isOpen: 'open' },
   'lc-split-pane': { separatorLabel: 'separatorAriaLabel' },
   'lc-stack': { direction: 'orientation' },
+  'lc-stat-trend': { iconPlacement: 'iconPosition' },
   'lc-switch': { describedBy: 'ariaDescribedBy', helpText: 'helperText' },
   'lc-table': { emptyText: 'emptyMessage' },
-  'lc-tag-input': { removeTagAriaLabel: 'removeAriaLabel' },
+  'lc-tag-input': { removeTagAriaLabel: 'removeAriaLabel', requiredIndicator: 'showRequiredIndicator' },
   'lc-target-bar': { emptyText: 'emptyMessage' },
+  'lc-textarea': { requiredIndicator: 'showRequiredIndicator' },
   'lc-timeline': { scrollLabel: 'regionLabel' },
   'lc-toggle-group': { selected: 'value' },
   'lc-typography': { noWrap: 'truncate' },
-  'lc-verification-code-input': { hint: 'helperText' },
+  'lc-verification-code-input': { hint: 'helperText', requiredIndicator: 'showRequiredIndicator' },
   'th[lcSortableHead]': { busy: 'loading' },
 };
 
 /** Events that got another name: a part and a verb, or `<name>Change` for a two-way value. */
 const RENAMED_OUTPUTS = {
-  'lc-chip': { remove: 'removed' },
-  'lc-combobox': { optionSelected: 'optionSelect' },
+  'lc-bottom-nav': { reselect: 'itemReselect' },
+  'lc-card': { cardClick: 'clicked' },
+  'lc-chip': { chipClick: 'clicked', remove: 'removed' },
+  'lc-choice-prompt': { secondaryAction: 'secondaryActionClick' },
+  'lc-combobox': { created: 'optionCreate', optionSelected: 'optionSelect' },
   'lc-datepicker': { dateChange: 'valueChange', stringValueChange: 'valueChange' },
   'lc-email-input': { blurred: 'touch', enterPressed: 'enterPress' },
   'lc-file-upload': { fileRejected: 'fileReject', filesSelected: 'filesSelect', imageRemoved: 'imageRemove' },
   'lc-input': { blurred: 'touch', enterPressed: 'enterPress' },
   'lc-kanban-board': { cardMoved: 'cardMove' },
   'lc-modal': { backdropClicked: 'backdropClick', modalClosed: 'closed', modalOpened: 'opened' },
+  'lc-notification-center': { notificationAction: 'notificationActionClick' },
   'lc-number-input': { stringValueChange: 'valueChange' },
   'lc-select': { selectionChange: 'valueChange' },
   'lc-sidenav': { expandRequested: 'expandRequest', itemClicked: 'itemClick', itemAction: { to: 'itemActionClick', part: 'item' } },
@@ -418,6 +436,7 @@ const EXPORTS = {
   ProviderButtonAppearance: 'ProviderButtonTheme',
   SparklineColor: 'SparklineTone',
   StackDirection: 'StackOrientation',
+  StatTrendIconPlacement: 'StatTrendIconPosition',
   StatTrendSentiment: 'StatTrendTone',
   StateStripState: 'StateStripTone',
   StepsItem: 'StepsStep',
@@ -438,6 +457,10 @@ const CHARACTER_EXPORTS = [
 const EXPORTS_GONE = {
   ...Object.fromEntries(CHARACTER_EXPORTS.map((name) => [name, CHARACTER])),
   AppShellHorizonPlacement: 'the horizon left the kit',
+  AreaMapArea: AREA_MAP,
+  AreaMapComponent: AREA_MAP,
+  AreaMapGroup: AREA_MAP,
+  AreaMapPlacement: AREA_MAP,
   CopyFieldLayout: 'the label stands above the field, as on every field',
   ErrorDisplayComponent: ERROR_DISPLAY,
   ErrorSeverity: ERROR_DISPLAY,
@@ -468,6 +491,7 @@ const ENTRIES = {
   '@lifecorner/angular-ui-kit/callout': '@lifecorner/angular-ui-kit/alert',
   '@lifecorner/angular-ui-kit/disclosure': '@lifecorner/angular-ui-kit/accordion',
   '@lifecorner/angular-ui-kit/pie-chart': '@lifecorner/angular-ui-kit/donut-chart',
+  '@lifecorner/angular-ui-kit/area-map': null,
   '@lifecorner/angular-ui-kit/character': null,
   '@lifecorner/angular-ui-kit/character-svg': null,
   '@lifecorner/angular-ui-kit/error-display': null,
@@ -479,6 +503,7 @@ const ENTRIES = {
 /** Values of a type's string literals, by the name of the type. `*`: every other tone type of the kit. */
 const TYPE_VALUES = {
   '*': { ...STATUS, ...SIDES, critical: 'urgent' },
+  AccordionChevronPosition: CHEVRON,
   ButtonVariant: {},
   ButtonTone: {},
   CardVariant: CARD_VARIANT,

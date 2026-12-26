@@ -1,6 +1,5 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
-
-// Import color tokens for dark mode overrides
 
 // DatePicker Component Styles
 .lc-datepicker-wrapper {
@@ -65,7 +64,7 @@
   // `:not(:focus)` (request 042, F-19): the hover rule is more specific than
   // the focus rule, so a focused field under the pointer lost its focus
   // colour. Request 043 (F-23): the hover border is --lc-ink-2,
-  // as in lc-input and lc-select (7.55:1 light, 12.16:1 dark; it was
+  // as in lc-input and lc-select (7.29:1 light, 8.77:1 dark; it was
   // --lc-mark, 1.89:1 light, below the 3:1 field boundary), and an
   // error field keeps its error border under the pointer.
   &:hover:not(:disabled):not([readonly]):not(.lc-datepicker--error):not(:focus) {
@@ -79,10 +78,7 @@
   }
 
   &:disabled {
-    background-color: var(--lc-sunken);
-    border-color: var(--lc-hairline);
-    cursor: not-allowed;
-    opacity: 0.6;
+    @include mix.field-locked;
   }
 
   // Read-only stays focusable, so it keeps the 3:1 boundary; the muted fill marks it.
@@ -133,8 +129,8 @@
   // Variant styles
   // Request 044 (F-31): the filled field keeps the 3:1 field boundary of the
   // outline variant (it was transparent at rest and --lc-hairline on hover,
-  // 1.23:1 light, 1.29:1 dark). Rest 4.39:1 light, 7.02:1 dark on the sunken
-  // fill; hover 6.86:1 light, 8.17:1 dark on the hover fill. Read-only keeps it.
+  // 1.23:1 light, 1.29:1 dark). Rest 3.95:1 light, 5.57:1 dark on the sunken
+  // fill; hover 7.07:1 light, 6.11:1 dark on the hover fill. Read-only keeps it.
   &.lc-datepicker--filled {
     background-color: var(--lc-sunken);
     border-color: var(--lc-field-line);
@@ -195,7 +191,7 @@
   }
 }
 
-// md and lg: a 44 × 44 hit area, 2 px past the 40 px frame at md; it ends at
+// md and lg: a 44 × 44 hit area, 4 px past the 36 px frame at md; it ends at
 // the calendar icon (decorative, a click there still opens the panel).
 .lc-datepicker--md ~ .lc-datepicker-icons .lc-datepicker-clear::before,
 .lc-datepicker--lg ~ .lc-datepicker-icons .lc-datepicker-clear::before {
@@ -203,6 +199,12 @@
   position: absolute;
   inset-block: -0.625rem;
   inset-inline: -1.125rem -0.125rem;
+}
+
+// The time field is 8rem wide: a click into its middle opens the times, so the area of
+// the × ends at its box there (26 × 44 px).
+.lc-datepicker-wrapper--datetime .lc-datepicker-time-wrapper .lc-datepicker-icons .lc-datepicker-clear::before {
+  inset-inline-start: 0;
 }
 
 // Calendar Panel
@@ -283,7 +285,7 @@
   transition-timing-function: var(--lc-ease);
 
   &:hover {
-    background-color: var(--lc-selected);
+    background-color: var(--lc-hover);
   }
 
   &:active {
@@ -341,7 +343,6 @@
   &.lc-datepicker-day--disabled {
     color: var(--lc-ink-off);
     cursor: not-allowed;
-    opacity: 0.5;
 
     &:hover {
       background: none;
@@ -356,7 +357,7 @@
 
 // Day panel below 1024 px (3.30, request 047, 046-n3; the app shell's touch
 // breakpoint): 44 px targets as in month mode. Nav 44 square, quick action
-// 44 high, a 7 × 44 px grid without gaps (308 px; panel 342 at 360 px) that
+// 44 high, a 7 × 44 px grid without gaps (308 px; panel 344 at 360 px) that
 // narrows with the viewport (320 px: 38.56 px squares). From 1024 px the
 // panel keeps its 3.29 sizes.
 @media (max-width: 1023.98px) {
@@ -439,19 +440,14 @@
     background-color: var(--lc-selected);
   }
 
-  // The fill is 2.78:1 on the dark surface (WCAG 1.4.11): an inset
-  // --lc-mark ring marks the state (4.37:1 light, 9.13:1 dark).
   &.lc-datepicker-month--selected {
+    @include parts.chosen-ring;
     font-weight: var(--lc-font-weight-semibold);
-    color: var(--lc-on-fill);
-    background-color: var(--lc-fill);
-    box-shadow: inset 0 0 0 2px var(--lc-mark);
   }
 
   &.lc-datepicker-month--disabled {
     color: var(--lc-ink-off);
     cursor: not-allowed;
-    opacity: 0.5;
   }
 
   &:focus-visible {
@@ -469,6 +465,7 @@
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
+    box-shadow: none;
   }
 
   .lc-datepicker-month.lc-datepicker-month--current {
@@ -490,6 +487,7 @@
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
+    box-shadow: none;
   }
 
   .lc-datepicker-day.lc-datepicker-day--today {
@@ -601,6 +599,7 @@
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
+    box-shadow: none;
   }
 
   .lc-datepicker-time.lc-datepicker-time--disabled {

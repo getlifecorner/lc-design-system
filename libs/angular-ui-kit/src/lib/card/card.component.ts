@@ -52,6 +52,8 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
 /**
  * Card component for content grouping and visual hierarchy.
  *
+ * Use for a group of content with a header, actions or a link for the whole card; a short example note with a chip is lc-note.
+ *
  * Features:
  * - Variant styles (outlined, flat, muted)
  * - Configurable padding (none, xs, sm, md, lg)
@@ -64,12 +66,12 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  *   equal weight in the `[card-footer]` slot the same width
  * - Collapsible (since 3.36): `collapsible` with `[(expanded)]` turns the head
  *   into one toggle that opens and closes the body and footer
- * - Title size hook: `--lc-card-title-size` (default: the density's card title,
+ * - Title size hook: `--lc-card-title-font-size` (default: the density's card title,
  *   16 px compact and 17 px roomy)
  * - Divider hook: `--lc-card-divider-color` (default since 4.0: none under the
  * head; `var(--lc-hairline)` brings the line back)
  * - Subtitle size hook (since 3.53):
- *   `--lc-card-subtitle-size` (default `.8125rem`, 13 px);
+ *   `--lc-card-subtitle-font-size` (default `.8125rem`, 13 px);
  * `var(--lc-font-size-xs)` sets the 12 px step of the type scale
  * - `focusTitle()` (since 3.54): moves focus to the title's heading
  *   (`tabindex="-1"`, out of the Tab order) after an action replaced the card's
@@ -134,7 +136,7 @@ export class CardComponent {
 
   /**
    * Optional subtitle rendered below the title. Its size is the public hook
-   * `--lc-card-subtitle-size` (since 3.53, default `.8125rem`).
+   * `--lc-card-subtitle-font-size` (since 3.53, default `.8125rem`).
    * @default undefined
    */
   subtitle = input<string | undefined>(undefined);
@@ -148,8 +150,8 @@ export class CardComponent {
 
   /**
    * Visual treatment of the leading icon tile.
-   * - brand: gradient teal tile with light ink (default)
-   * - subtle: translucent surface tile with brand-teal ink
+   * - brand: solid teal tile (`--lc-fill`) with white ink (default)
+   * - subtle: tinted tile (`--lc-selected`) with `--lc-mark` ink and a `--lc-field-line` border
    * @default 'brand'
    */
   iconVariant = input<'brand' | 'subtle'>('brand');
@@ -180,9 +182,9 @@ export class CardComponent {
    * Visual variant of the card
    * - outlined: the surface with a hairline border (`--lc-hairline`) (default)
    * - flat: no border
-   * - muted: the quiet "coming soon" tile: `--lc-sunken` ground, no border,
-   *   secondary ink, icons in `--lc-ink-3`. Never clickable: `clickable` is
-   *   ignored; `href` and `route` are ignored too
+   * - muted: the quiet "coming soon" tile: `--lc-sunken` ground, the same
+   *   hairline, secondary ink, icons in `--lc-ink-3`. Never clickable:
+   *   `clickable` is ignored; `href` and `route` are ignored too
    * @default 'outlined'
    */
   variant = input<CardVariant>('outlined');
@@ -237,7 +239,7 @@ export class CardComponent {
    * the whole card (click, Enter, middle click, "open in new tab", "copy
    * link"). No router needed; works in prerendered HTML. Wins over `route`.
    * Ignored by `muted`. On a link card `clickable` has no effect and
-   * `cardClick` is not emitted.
+   * `clicked` is not emitted.
    * @default undefined
    */
   href = input<string | undefined>(undefined);
@@ -308,7 +310,7 @@ export class CardComponent {
    * is lost inside `role="button"`. `'heading'`: a `<button>` inside the
    * title's heading, stretched over the card (the link card's pattern): the
    * heading stays in the page outline, the card is still one tab stop, and a
-   * click anywhere, Enter or Space emit `cardClick` once. `ariaLabel` then
+   * click anywhere, Enter or Space emit `clicked` once. `ariaLabel` then
    * names that button and must contain the title (WCAG 2.5.3). Without a title,
    * `'card'` applies.
    * @default 'card'
@@ -324,17 +326,17 @@ export class CardComponent {
   truncateTitle = input<boolean>(false);
 
   /**
-   * Spacing of the built-in head (since 3.44). `'sm'`: padding-bottom 8 px and
-   * margin-bottom 12 px (`md`: 12 / 16), and a collapsible head is at least 32
+   * Spacing of the built-in head (since 3.44). `'sm'`: 4 px padding and 4 px
+   * margin below the head (`md`: 6 / 6), and a collapsible head is at least 32
    * px high instead of 44 px, while its toggle's hit area stays 44 px (it
-   * reaches 6 px above and below the head).
+   * reaches 6 px above and 7 px below the head).
    * @default 'md'
    */
   headerSize = input<CardHeaderSize>('md');
 
   /**
    * Let the built-in head wrap (since 3.50): when the title would get less than
-   * `--lc-card-header-title-min` (default `12rem`) beside
+   * `--lc-card-header-title-min-width` (default `12rem`) beside
    * `[card-header-action]`, the action takes a line of its own under the title
    * at the head's full width (12 px below), so a search on a phone card never
    * covers the title. On a collapsible card the chevron follows the action onto
@@ -350,7 +352,7 @@ export class CardComponent {
    * Space. Not emitted on a link card (`href`/`route`): the link navigates by
    * itself (one navigation); bind the native `(click)` for analytics.
    */
-  readonly cardClick = output<MouseEvent>();
+  readonly clicked = output<MouseEvent>();
 
   /** Generated id prefix (since 3.36): creation order, so prerendered HTML is the same in every build. */
   private readonly uid = `lc-card-${nextCardId++}`;
@@ -427,7 +429,7 @@ export class CardComponent {
    */
   focusTitle(): void {
     // Since 3.60: the rendered role="button" card, titled or not; nothing is
-    // activated (no click, no cardClick).
+    // activated (no click, no clicked).
     if (this.isClickable() && !this.headingTarget()) {
       // A focusable heading inside role="button" would be a nested control.
       this.cardEl().nativeElement.focus();
@@ -533,7 +535,7 @@ export class CardComponent {
    */
   protected handleClick(event: MouseEvent): void {
     if (this.isClickable()) {
-      this.cardClick.emit(event);
+      this.clicked.emit(event);
     }
   }
 
@@ -551,7 +553,7 @@ export class CardComponent {
         bubbles: true,
         cancelable: true,
       });
-      this.cardClick.emit(mouseEvent);
+      this.clicked.emit(mouseEvent);
     }
   }
 }

@@ -20,6 +20,7 @@ import {
   template: `
     <lc-file-upload
       [accept]="accept()"
+      [disabled]="disabled()"
       [multiple]="multiple()"
       [maxSizeBytes]="maxSizeBytes()"
       [locale]="locale()"
@@ -31,6 +32,7 @@ import {
 })
 class HostComponent {
   readonly accept = signal('');
+  readonly disabled = signal(false);
   readonly multiple = signal(false);
   readonly maxSizeBytes = signal(0);
   readonly locale = signal('');
@@ -67,6 +69,7 @@ describe('lc-file-upload checks and locale (3.24, request 037)', () => {
     Object.defineProperty(event, 'dataTransfer', { value: { files } });
     zone().dispatchEvent(event);
     fixture.detectChanges();
+    return event;
   };
   const pick = (...files: File[]) => {
     const input = fixture.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
@@ -82,6 +85,14 @@ describe('lc-file-upload checks and locale (3.24, request 037)', () => {
     [...fixture.nativeElement.querySelectorAll('.file-upload__accept')].map((p) => (p as HTMLElement).textContent?.trim());
   const sizes = () =>
     [...fixture.nativeElement.querySelectorAll('.file-upload__file-size')].map((n) => (n as HTMLElement).textContent);
+
+  it('ignores a file dropped on a disabled field, and the browser does not open it', () => {
+    host.disabled.set(true);
+    fixture.detectChanges();
+    const event = drop(file('ist.csv'));
+    expect(event.defaultPrevented).toBe(true);
+    expect(host.events).toEqual([]);
+  });
 
   describe('AC-6: the rejection code', () => {
     it('rejects a 25 MB file over 20 MB with code size and the unchanged reason', () => {

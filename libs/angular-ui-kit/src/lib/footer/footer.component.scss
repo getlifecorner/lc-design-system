@@ -28,7 +28,7 @@
     margin: 0 0 0.25rem;
   }
 
-  // No gap: every link is a 44 px target, which already spaces the list.
+  // No gap: every phone link is a 44 px target, which already spaces the list.
   &__links {
     list-style: none;
     margin: 0;
@@ -106,7 +106,7 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     // A button whose one word is wider than the line breaks inside the word.
-    --lc-btn-overflow-wrap: anywhere;
+    --lc-button-overflow-wrap: anywhere;
   }
 
   &__copyright {
@@ -145,7 +145,7 @@
       margin: 0;
     }
 
-    // Row gap 0: every link is a 44 px target, which already spaces the rows.
+    // Row gap 0: every phone link is a 44 px target, which already spaces the rows.
     .footer__links--row {
       flex-direction: row;
       flex-wrap: wrap;

@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 @use '../../styles/tones';
 
@@ -73,7 +74,7 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   padding: var(--lc-space-1) var(--lc-space-2);
   border-radius: var(--lc-radius-badge);
   font-size: var(--lc-font-size-sm);
-  font-weight: 640;
+  font-weight: var(--lc-font-weight-semibold);
   transition: background-color 0.15s ease-in-out;
 
   &:hover {
@@ -136,5 +137,16 @@ lc-toast:not(lc-toast-outlet lc-toast) {
       transform: translateY(0);
       opacity: 0;
     }
+  }
+}
+
+// Enlarged text: the message keeps room for a word, and the action goes below it.
+@include mix.enlarged-text {
+  .lc-toast__container {
+    flex-wrap: wrap;
+  }
+
+  .lc-toast__message {
+    flex-basis: 5rem;
   }
 }

@@ -15,6 +15,8 @@ export type GaugeSize = 'sm' | 'md' | 'lg';
 /**
  * Gauge component for displaying a value on a semicircular scale.
  *
+ * Use for a reading on a scale from zero to a maximum, such as a load, with its ends shown; a share of work done is `lc-progress-ring`.
+ *
  * Features:
  * - Semicircle arc with value and track segments
  * - A tone for the value (`tone`)

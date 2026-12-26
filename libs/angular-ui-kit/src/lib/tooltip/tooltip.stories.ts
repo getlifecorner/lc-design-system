@@ -4,6 +4,10 @@ import { ButtonComponent } from '../button/button.component';
 
 /**
  * Tooltips display informative text when users hover over or focus on an element.
+ *
+ * Use for a short text that names a control, shown on hover or focus; content
+ * with fields or links is `lc-popover`.
+ *
  * Applied as a directive (`lcTooltip`) on any element. Supports four positions
  * and an optional show delay.
  */
@@ -16,8 +20,9 @@ const meta: Meta<TooltipDirective> = {
       control: 'select',
       options: ['top', 'bottom', 'left', 'right'],
       description: 'Which side of the element the tooltip appears on',
+      table: { defaultValue: { summary: 'top' } },
     },
-    tooltipShowDelay: { description: 'Delay in milliseconds before showing (default: 0)' },
+    tooltipShowDelay: { description: 'Delay in milliseconds before showing (default: 0)', table: { defaultValue: { summary: '0' } } },
     tooltipDescription: {
       control: 'text',
       description:

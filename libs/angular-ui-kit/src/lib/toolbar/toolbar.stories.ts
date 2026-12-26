@@ -16,6 +16,8 @@ The **Toolbar** is a horizontal strip for grouping related controls — filters,
 primary actions — above a table, inside a card, on top of a drawer, or anywhere a row of
 buttons needs consistent visual rhythm.
 
+Use for a row of controls above a table or in a card, with toolbar keys; a row of filters with two-way values is \`lc-filter-bar\`.
+
 It is **not** the global application header (use \`lc-header\` for that) and it is **not** a
 page title block (use \`lc-page-header\` for that). It is a generic control bar that can
 appear multiple times on the same screen.
@@ -86,19 +88,19 @@ For one toolbar with another density set the attribute on it:
     background: {
       control: 'inline-radio',
       options: ['transparent', 'surface', 'muted'],
-      description: 'Background fill from semantic color tokens.',
+      description: 'Ground of the bar: `transparent` (none), `surface` (the card ground) or `muted` (the sunken ground)',
       table: { defaultValue: { summary: 'transparent' } },
     },
     border: {
       control: 'inline-radio',
       options: ['none', 'bottom', 'top', 'around'],
-      description: 'Divider placement around the toolbar.',
+      description: 'Hairline: `none`, `bottom`, `top`, or `around` (all four sides, with the control corner)',
       table: { defaultValue: { summary: 'none' } },
     },
     align: {
       control: 'inline-radio',
       options: ['start', 'center', 'end', 'stretch', 'baseline'],
-      description: 'Cross-axis alignment of projected content.',
+      description: 'Vertical alignment of the projected content: `start`, `center`, `end`, `stretch` or `baseline`',
       table: { defaultValue: { summary: 'center' } },
     },
     wrap: {
@@ -177,7 +179,7 @@ export const WithMiddleContent: Story = {
     template: `
       <lc-toolbar [background]="background" [border]="border">
         <strong slot="start">Users</strong>
-        <lc-input size="sm" ariaLabel="Search users" placeholder="Search users" iconBefore="search" style="flex: 1; min-width: 0;" />
+        <lc-input size="sm" ariaLabel="Search users" placeholder="Search users" iconStart="search" style="flex: 1; min-width: 0;" />
         <lc-button slot="end" variant="outline" size="sm">Filter</lc-button>
         <lc-button slot="end" variant="primary" size="sm">Add user</lc-button>
       </lc-toolbar>

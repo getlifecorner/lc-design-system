@@ -14,6 +14,8 @@ export type BreadcrumbSize = 'sm' | 'md' | 'lg';
 /**
  * Breadcrumbs component for hierarchical navigation.
  *
+ * Use for the place in a hierarchy; paging through a long list is `lc-pagination`.
+ *
  * Features:
  * - Configurable separator character
  * - Ellipsis collapse for long paths with maxItems
@@ -48,7 +50,7 @@ export class BreadcrumbsComponent {
    */
   readonly items = input<BreadcrumbItem[]>([]);
   /**
-   * Text drawn between two crumbs (decorative). Since 4.0 a small chevron.
+   * Text drawn between two crumbs (decorative). Since 4.0 the default `›` is drawn small, in `--lc-ink-3`.
    * @default '›'
    */
   readonly separator = input('›');

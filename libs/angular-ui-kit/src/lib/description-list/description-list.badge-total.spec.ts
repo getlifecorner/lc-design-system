@@ -51,7 +51,7 @@ describe('DescriptionListComponent — badge and total (3.36)', () => {
   });
 
   describe('badge', () => {
-    it('the value is an lc-badge (sm, rounded, variant) inside the dd; term and value stay one dt/dd pair', () => {
+    it('the value is an lc-badge (md, rounded, variant) inside the dd; term and value stay one dt/dd pair', () => {
       render([{ term: 'Zustand', value: 'Freigegeben', badge: 'Freigegeben', badgeTone: 'success' }]);
       const [row] = rows();
       expect([...row.children].map((c) => c.tagName)).toEqual(['DT', 'SPAN', 'DD']);
@@ -60,7 +60,7 @@ describe('DescriptionListComponent — badge and total (3.36)', () => {
       expect(badge.classList).toContain('lc-dl__badge');
       expect(badge.classList).not.toContain('lc-dl__badge--after-value');
       expect((badge.querySelector('span') as HTMLElement).className.split(' ').sort()).toEqual(
-        ['lc-badge', 'lc-badge--rounded', 'lc-badge--sm', 'lc-badge--success'].sort(),
+        ['lc-badge', 'lc-badge--rounded', 'lc-badge--md', 'lc-badge--success'].sort(),
       );
       // The same word is not shown twice.
       expect(dd.textContent?.trim()).toBe('Freigegeben');
@@ -100,9 +100,9 @@ describe('DescriptionListComponent — badge and total (3.36)', () => {
       expect(at.querySelector('time lc-badge')).toBeNull();
     });
 
-    it('sm lists use the xs badge', () => {
+    it('the badge has the size of the list (4.0: was one step smaller)', () => {
       render([{ term: 'Zustand', value: 'Geladen', badge: 'Geladen' }], { size: 'sm' });
-      expect(root.querySelector('lc-badge span')?.classList).toContain('lc-badge--xs');
+      expect(root.querySelector('lc-badge span')?.classList).toContain('lc-badge--sm');
     });
 
     it.each(['rows', 'stacked'] as const)('%s: a clickable row is named „term value“ with the badge text', (layout) => {
@@ -161,7 +161,7 @@ describe('DescriptionListComponent — badge and total (3.36)', () => {
       expect(css.indexOf('.lc-dl__row.lc-dl__row--total {')).toBeGreaterThan(css.indexOf('.lc-dl--sep-line .lc-dl__row:last-child'));
       expect(css).toMatch(/\n\.lc-dl__row--total \.lc-dl__term \{\s*position: relative;\s*color: var\(--lc-ink\);\s*font-weight: var\(--lc-font-weight-semibold\);\s*\}/);
       expect(css).toMatch(/\n\.lc-dl__sr-only \{[^}]*clip-path: inset\(50%\);/);
-      expect(css).toMatch(/\nlc-badge\.lc-dl__badge \{\s*display: inline-flex;\s*margin-block: calc\(\(1lh - 1\.5rem\) \/ 2\);\s*\}/);
+      expect(css).toMatch(/\nlc-badge\.lc-dl__badge \{\s*display: inline-flex;\s*margin-block: calc\(\(1lh - 1\.375rem\) \/ 2\);\s*\}/);
       expect(css).toMatch(/\n\.lc-dl--sm lc-badge\.lc-dl__badge \{\s*margin-block: calc\(\(1lh - 1\.25rem\) \/ 2\);\s*\}/);
     });
 

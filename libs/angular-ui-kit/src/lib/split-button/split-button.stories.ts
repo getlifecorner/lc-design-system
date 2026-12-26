@@ -28,11 +28,13 @@ const meta: Meta<SplitButtonComponent> = {
         component: `
 A face that runs the default action and a caret that opens a menu of the other actions, in one outline (since 3.44).
 
+Use for one default action with a caret that opens its alternatives; a single action is \`lc-button\`.
+
 **Key Features:**
 - Two real buttons in a \`role="group"\` (two tab stops): the face is an \`lc-button\` (label = default content, icon = \`[slot='icon-before']\`) and emits \`clicked\`; the caret opens an \`lc-menu\` of \`items\` and emits \`itemClick\`
 - The caret is named by \`menuAriaLabel\` (default "More actions", German „Weitere Aktionen“) and carries \`aria-haspopup="menu"\` and \`aria-expanded\`, also in prerendered HTML
 - Enter, Space, ArrowDown or ArrowUp on the caret open the menu with its first item focused; Escape and Tab close it; after an item the focus returns to the caret
-- \`variant\` primary, secondary or outline (default: a toolbar group should not compete with the page's primary action); \`size\` sm, md, lg. The caret is at least 36, 44 or 48 px wide and takes the face's height
+- \`variant\` primary, secondary or outline (default: a toolbar group should not compete with the page's primary action); \`size\` sm, md, lg. The caret is at least 36 px wide (44 px at \`sm\` below 1024 px), 44 px at \`md\`, 48 px at \`lg\`, and takes the face's height
 - \`disabled\` disables both parts; \`loading\` shows the face's spinner and dims the caret (\`aria-disabled\`, no activation)
         `,
       },
@@ -43,10 +45,10 @@ A face that runs the default action and a caret that opens a menu of the other a
     variant: {
       control: 'inline-radio',
       options: ['primary', 'secondary', 'outline'],
-      description: 'Look of both parts',
+      description: 'Look of both parts: `outline` (default, one keyline), `primary` or `secondary` (filled, a 1 px gap between the parts)',
       table: { defaultValue: { summary: 'outline' } },
     },
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'], description: 'Size of both parts', table: { defaultValue: { summary: 'md' } } },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'], description: 'Size of both parts: `sm`, `md` or `lg`, as `lc-button` (32, 36 or 44 px high with a mouse, at least 44 px on a touch device)', table: { defaultValue: { summary: 'md' } } },
     disabled: { control: 'boolean', description: 'Both parts natively disabled', table: { defaultValue: { summary: 'false' } } },
     loading: {
       control: 'boolean',
@@ -66,9 +68,9 @@ A face that runs the default action and a caret that opens a menu of the other a
     },
     tone: {
       control: 'inline-radio',
-      options: ['neutral', 'primary'],
-      description: 'Since 3.48: colour tone of the `outline` look, on the face and the caret (`primary`: primary text and border, as `lc-button` `tone`)',
-      table: { defaultValue: { summary: 'neutral' } },
+      options: [undefined, 'neutral', 'primary', 'success', 'warning', 'danger', 'info'],
+      description: 'Meaning of both parts, the face and the caret, as `tone` on `lc-button`. Unset: the look of the form alone',
+      table: { defaultValue: { summary: 'undefined' } },
     },
     accessKey: {
       control: 'text',
@@ -223,7 +225,7 @@ export const MenuOpen: Story = {
 
 const OPEN_ITEMS_DE: MenuItem[] = [
   { id: 'open-new', label: 'In neuem Fenster öffnen' },
-  { id: 'open-rich', label: 'Im Rich Client öffnen' },
+  { id: 'open-rich', label: 'In der Desktop-App öffnen' },
   { id: 'copy-link', label: 'Link kopieren' },
 ];
 

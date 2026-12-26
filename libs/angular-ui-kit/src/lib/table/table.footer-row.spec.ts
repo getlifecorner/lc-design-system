@@ -97,7 +97,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
     });
 
     it('selection never includes it; select and action columns get empty cells', () => {
-      const actions: TableAction[] = [{ key: 'origin', label: 'Herkunft' }];
+      const actions: TableAction[] = [{ id: 'origin', label: 'Herkunft' }];
       render({ footerRow: FOOTER, selectable: true, actions });
       const selected: unknown[][] = [];
       fixture.componentInstance.selectionChange.subscribe((e) => selected.push(e.selected));
@@ -188,14 +188,14 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
     const labels = () => Array.from(el().querySelectorAll('tbody .lc-table__actions button')).map((b) => b.textContent?.trim());
 
     it('without it the name is as before: tooltip, label, then key', () => {
-      render({ data: DATA.slice(0, 3), actions: [{ key: 'origin', label: 'Herkunft' }] });
+      render({ data: DATA.slice(0, 3), actions: [{ id: 'origin', label: 'Herkunft' }] });
       expect(names()).toEqual(['Herkunft', 'Herkunft', 'Herkunft']);
-      render({ data: DATA.slice(0, 1), actions: [{ key: 'origin', label: 'Herkunft', tooltip: 'Herkunft anzeigen' }, { key: 'edit', icon: 'pencil' }] });
+      render({ data: DATA.slice(0, 1), actions: [{ id: 'origin', label: 'Herkunft', tooltip: 'Herkunft anzeigen' }, { id: 'edit', icon: 'pencil' }] });
       expect(names()).toEqual(['Herkunft anzeigen', 'edit']);
     });
 
     it('a function names every row\'s button after its object; label and look stay', () => {
-      const actions: TableAction[] = [{ key: 'origin', label: 'Herkunft', ariaLabel: (row) => `Herkunft von ${row['name']}` }];
+      const actions: TableAction[] = [{ id: 'origin', label: 'Herkunft', ariaLabel: (row) => `Herkunft von ${row['name']}` }];
       render({ data: DATA.slice(0, 3), actions });
       expect(names()).toEqual(['Herkunft von Demo Netz', 'Herkunft von WAN', 'Herkunft von LAN']);
       expect(new Set(names()).size).toBe(3);
@@ -207,8 +207,8 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
       render({
         data: DATA.slice(0, 2),
         actions: [
-          { key: 'a', label: 'Öffnen', tooltip: 'Tip', ariaLabel: 'Öffnen, Liste' },
-          { key: 'b', label: 'Herkunft', ariaLabel: (_row, i) => (indexes.push(i), i === 0 ? '' : 'Herkunft von WAN') },
+          { id: 'a', label: 'Öffnen', tooltip: 'Tip', ariaLabel: 'Öffnen, Liste' },
+          { id: 'b', label: 'Herkunft', ariaLabel: (_row, i) => (indexes.push(i), i === 0 ? '' : 'Herkunft von WAN') },
         ],
       });
       expect(names()).toEqual(['Öffnen, Liste', 'Herkunft', 'Öffnen, Liste', 'Herkunft von WAN']);

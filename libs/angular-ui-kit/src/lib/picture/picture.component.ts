@@ -56,6 +56,8 @@ function toIntrinsicPx(value: number | string): number | undefined {
  * `<source>`s, light and dark variants, `srcset`/`sizes`, and the required
  * `width`/`height` that reserve the box before the image loads.
  *
+ * Use for one responsive image on a page; a set of images with a lightbox is `lc-gallery`.
+ *
  * Features:
  * - `sources` become `<source>` elements in their order, before the fallback
  *   `<img>` (`src`, `srcset`, `sizes`). Every `srcset` is written before the

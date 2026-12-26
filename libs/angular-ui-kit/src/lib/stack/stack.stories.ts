@@ -16,24 +16,28 @@ const meta: Meta<StackComponent> = {
       control: 'select',
       options: ['vertical', 'horizontal'],
       description: 'Layout direction (column or row)',
+      table: { defaultValue: { summary: 'vertical' } },
     },
     gap: {
       control: 'select',
       options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'],
-      description: 'Spacing between items',
+      description: 'Spacing between items: `none` 0, `xs` 4, `sm` 7, `md` 14, `lg` 24 or `xl` 32 px (compact density; roomy 0, 6, 10, 20, 28, 40 px)',
+      table: { defaultValue: { summary: 'md' } },
     },
     align: {
       control: 'select',
       options: ['start', 'center', 'end', 'stretch', 'baseline'],
       description: 'Cross-axis alignment (align-items)',
+      table: { defaultValue: { summary: 'stretch' } },
     },
     justify: {
       control: 'select',
       options: ['start', 'center', 'end', 'between', 'around', 'evenly'],
       description: 'Main-axis distribution (justify-content)',
+      table: { defaultValue: { summary: 'start' } },
     },
-    wrap: { description: 'Whether items wrap to the next line' },
-    fullWidth: { description: 'Whether the stack takes full width of its parent' },
+    wrap: { description: 'Whether items wrap to the next line', table: { defaultValue: { summary: 'false' } } },
+    fullWidth: { description: 'Whether the stack takes full width of its parent', table: { defaultValue: { summary: 'false' } } },
   },
 
   parameters: {
@@ -41,6 +45,8 @@ const meta: Meta<StackComponent> = {
       description: {
         component: `
 Stack component for flexbox-based layout composition.
+
+Use for a row or column of items without toolbar keys. A row of controls above content with toolbar keys is \`lc-toolbar\`.
 
 **Key Features:**
 - Vertical and horizontal direction

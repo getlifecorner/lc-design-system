@@ -132,12 +132,12 @@ describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
   });
 
   describe('nav spacing hooks (AC-23, AC-25, AC-26, D-7)', () => {
-    it('links: padding from --lc-header-nav-link-padding-x (12 px), at least 44 × 44, label centred', () => {
+    it('links: padding from --lc-header-nav-link-padding-inline (12 px), at least 44 × 44, label centred', () => {
       const link = decls(css, '\n.lc-header__nav-link');
       expect(link).toContain('justify-content: center;');
       expect(link).toContain('min-height: var(--lc-touch);');
       expect(link).toContain('min-width: var(--lc-touch);');
-      expect(link).toContain('padding: 0 var(--lc-header-nav-link-padding-x, var(--lc-space-3));');
+      expect(link).toContain('padding: 0 var(--lc-header-nav-link-padding-inline, var(--lc-space-3));');
     });
 
     it('gap from --lc-header-nav-gap (4 px), unchanged', () => {
@@ -146,7 +146,7 @@ describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
 
     it('below 1024 px the nav row offset follows the link padding, so the first label lines up with the brand', () => {
       expect(decls(block('@media (max-width: 1023.98px) {'), '.lc-header--has-nav .lc-header__nav')).toBe(
-        'order: 1; flex-basis: 100%; margin-left: calc(-1 * var(--lc-header-nav-link-padding-x, var(--lc-space-3)));',
+        'order: 1; flex-basis: 100%; margin-inline-start: calc(-1 * var(--lc-header-nav-link-padding-inline, var(--lc-space-3)));',
       );
     });
   });

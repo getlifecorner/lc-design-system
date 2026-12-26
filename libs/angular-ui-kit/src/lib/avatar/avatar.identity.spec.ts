@@ -42,15 +42,15 @@ describe('lc-avatar identity colours and initials rule (3.45)', () => {
     });
   });
 
-  describe('--lc-avatar-bg / --lc-avatar-color', () => {
+  describe('--lc-avatar-bg / --lc-avatar-fg', () => {
     const css = compile(resolve(__dirname, 'avatar.component.scss')).css;
 
     it('reads the hooks on the neutral disc with the old values as fallback', () => {
-      expect(css).toMatch(/\n\.lc-avatar \{[^}]*background-color: var\(--lc-avatar-bg, var\(--lc-hairline\)\);\s*color: var\(--lc-avatar-color, var\(--lc-ink\)\);/);
+      expect(css).toMatch(/\n\.lc-avatar \{[^}]*background-color: var\(--lc-avatar-bg, var\(--lc-hairline\)\);\s*color: var\(--lc-avatar-fg, var\(--lc-ink\)\);/);
     });
 
     it('reads them on every member colour too', () => {
-      expect(css).toMatch(/\n\.lc-avatar--member \{\s*color: var\(--lc-avatar-color, var\(--lc-on-member\)\);/);
+      expect(css).toMatch(/\n\.lc-avatar--member \{\s*color: var\(--lc-avatar-fg, var\(--lc-on-member\)\);/);
       for (const index of [1, 2, 3, 4, 5, 6]) {
         expect(css).toContain(`.lc-avatar--member-${index} {\n  background-color: var(--lc-avatar-bg, var(--lc-member-${index}));`);
       }
@@ -71,7 +71,7 @@ describe('lc-avatar identity colours and initials rule (3.45)', () => {
     const source = readFileSync(resolve(__dirname, 'avatar.component.ts'), 'utf-8');
     const doc = source.match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*color = input<AvatarColor>\('default'\);/)?.[1] ?? '';
     expect(doc).toContain('`--lc-avatar-bg`');
-    expect(doc).toContain('`--lc-avatar-color`');
+    expect(doc).toContain('`--lc-avatar-fg`');
     expect(doc).toContain("@default 'default'");
   });
 });

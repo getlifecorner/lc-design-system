@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { applicationConfig } from '@storybook/angular';
 import { Component, signal, computed, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
+import { SwitchComponent } from '@lifecorner/angular-ui-kit/switch';
 import { IconComponent, LC_ICON_BASE_PATH } from './icon.component';
 import { provideLcIcons } from './icon-registry';
 // Since 3.6: the 3.5.1 maps live in the lazy internal entry; the constants in `icons`.
@@ -33,32 +34,43 @@ const ALL_ICONS = Object.keys(tablerIcons).sort((a, b) => a.localeCompare(b));
 @Component({
   selector: 'lc-icon-gallery',
   standalone: true,
-  imports: [IconComponent, FormsModule],
+  imports: [IconComponent, SearchInputComponent, SwitchComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
+  styles: `
+    .icon-gallery__item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 4px;
+      border: 0;
+      border-radius: 8px;
+      background-color: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .icon-gallery__item:hover {
+      background-color: var(--lc-hover);
+    }
+
+    .icon-gallery__item:active {
+      background-color: var(--lc-selected);
+    }
+  `,
   template: `
     <div style="margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-      <input
-        type="text"
-        [ngModel]="search()"
-        (ngModelChange)="search.set($event)"
-        placeholder="Search icons…"
-        style="padding: 8px 12px; border: 1px solid var(--lc-hairline); border-radius: 6px; font-size: 14px; width: 260px; outline: none;"
-      />
+      <lc-search-input [(value)]="search" placeholder="Search icons…" ariaLabel="Search icons" style="width: 260px;" />
       <span style="font-size: 13px; color: var(--lc-ink-2);">
         {{ filtered().length }} of {{ icons.length }} icons
       </span>
-      <label style="font-size: 13px; color: var(--lc-ink-2); display: flex; align-items: center; gap: 4px; margin-left: auto;">
-        <input type="checkbox" [ngModel]="showSolid()" (ngModelChange)="showSolid.set($event)" />
-        Solid
-      </label>
+      <lc-switch label="Solid" [(checked)]="showSolid" style="margin-inline-start: auto;" />
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 4px;">
       @for (icon of filtered(); track icon) {
         <button
           type="button"
-          style="display: flex; flex-direction: column; align-items: center; padding: 12px 4px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background 0.15s;"
-          (mouseenter)="$event.currentTarget.style.background='#F3F4F6'"
-          (mouseleave)="$event.currentTarget.style.background='transparent'"
+          class="icon-gallery__item"
           (click)="copyName(icon)"
           [title]="'Click to copy: ' + icon"
         >
@@ -100,11 +112,12 @@ const meta: Meta<IconComponent> = {
   title: 'Components/Icon',
   component: IconComponent,
   argTypes: {
-    name: { description: 'Icon name from the Tabler set (e.g. "home", "user", "settings")' },
+    name: { description: 'Icon name from the Tabler set (e.g. "home", "user", "settings")', table: { defaultValue: { summary: "''" } } },
     variant: {
       control: 'select',
       options: ['outline', 'solid'],
       description: 'Outline has stroked paths, solid maps to filled icons',
+      table: { defaultValue: { summary: 'outline' } },
     },
     size: {
       control: 'select',
@@ -118,12 +131,13 @@ const meta: Meta<IconComponent> = {
         "Default: inherits the text colour through CSS, no style attribute (works under `style-src 'self'`). Other values (`#FF5733`, `var(--lc-mark)`) are an inline colour on the svg, set through CSSOM; in prerendered HTML that is a style attribute",
       table: { defaultValue: { summary: "'currentColor'" } },
     },
-    ariaLabel: { description: 'Accessible label for screen readers (omit for decorative icons)' },
-    decorative: { description: 'If true, icon is hidden from screen readers (aria-hidden)' },
+    ariaLabel: { description: 'Accessible label for screen readers (omit for decorative icons)', table: { defaultValue: { summary: 'undefined' } } },
+    decorative: { description: 'If true, icon is hidden from screen readers (aria-hidden)', table: { defaultValue: { summary: 'false' } } },
     strict: {
       control: 'boolean',
       description:
         'If true, an unknown icon name throws in development mode (CI guard). Default just warns + renders a visible placeholder.',
+      table: { defaultValue: { summary: 'false' } },
     },
   },
 
@@ -515,7 +529,7 @@ export const SearchLockTabletIcons: Story = {
       description: {
         story:
           '`magnifying-glass` (alias of `search`), `lock` (aliases `lock-closed`, `locked`) and `device-tablet` in the five sizes, outline and solid, from the inline set since 3.22: no request, prerendered. ' +
-          'Register them with `ICON_SEARCH`, `ICON_LOCK`, `ICON_DEVICE_TABLET` (and `_SOLID`). Below, the glyphs kit components draw and register themselves: `player-play`, `player-pause` (lc-log-viewer), `clipboard-document` (alias of `clipboard`; log-viewer, code-block, copy-field) and `arrow-down` (log-viewer, kanban priority low; no filled glyph).',
+          'Register them with `ICON_SEARCH`, `ICON_LOCK`, `ICON_DEVICE_TABLET` (and `_SOLID`). Below, the glyphs kit components draw and register themselves: `player-play`, `player-pause` (lc-log-viewer), `clipboard-document` (alias of `clipboard`, lc-log-viewer) and `arrow-down` (lc-log-viewer, and the low priority of lc-kanban-board; no filled glyph).',
       },
     },
   },
@@ -666,7 +680,7 @@ export const IconConstants: Story = {
     docs: {
       description: {
         story:
-          'All 194 constants (`BUNDLED_ICONS` registers them all — for tests or a page that really shows every glyph; an app that imports it bundles all of them). A name that is an alias finds the constant of its target: `x-circle` → `ICON_CIRCLE_X`, `envelope` → `ICON_MAIL`, `cog-6-tooth` → `ICON_SETTINGS`.',
+          'All 196 constants (`BUNDLED_ICONS` registers them all — for tests or a page that really shows every glyph; an app that imports it bundles all of them). A name that is an alias finds the constant of its target: `x-circle` → `ICON_CIRCLE_X`, `envelope` → `ICON_MAIL`, `cog-6-tooth` → `ICON_SETTINGS`.',
       },
     },
   },

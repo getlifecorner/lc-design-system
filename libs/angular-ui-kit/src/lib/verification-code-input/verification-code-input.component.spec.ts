@@ -350,7 +350,7 @@ describe('verification-code-input.component 3.3: field border', () => {
 
 // ---------------------------------------------------------------------------
 // 3.3: phones: 44 × 48 px boxes, one-time-code autofill not cut by maxlength,
-// a gap option, clear() after a wrong code, requiredIndicator.
+// a gap option, clear() after a wrong code, showRequiredIndicator.
 // ---------------------------------------------------------------------------
 describe('VerificationCodeInputComponent 3.3 (phones, required)', () => {
   let fixture: ComponentFixture<VerificationCodeInputComponent>;
@@ -437,7 +437,7 @@ describe('VerificationCodeInputComponent 3.3 (phones, required)', () => {
 
   it('keeps required semantics without the asterisk', () => {
     fixture.componentRef.setInput('required', true);
-    fixture.componentRef.setInput('requiredIndicator', false);
+    fixture.componentRef.setInput('showRequiredIndicator', false);
     fixture.detectChanges();
     expect(el().querySelector('.lc-required')).toBeNull();
     expect(boxes()[0].required).toBe(true);

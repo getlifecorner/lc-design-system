@@ -58,13 +58,13 @@ const meta: Meta<SelectComponent> = {
     variant: {
       control: 'select',
       options: ['outline', 'filled'],
-      description: 'Visual variant',
+      description: 'Look of the trigger: `outline` (a bordered field) or `filled` (a sunken fill with the same border)',
       table: { defaultValue: { summary: 'outline' } },
     },
     size: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg'],
-      description: 'Select field size',
+      description: 'Height of the trigger: `xs` 24 px, `sm` 32 px, `md` 36 px or `lg` 44 px with a mouse. Below 1024 px and on a touch screen: 44 px for xs, sm and md, 48 px for lg',
       table: { defaultValue: { summary: 'md' } },
     },
     clearable: {
@@ -79,7 +79,7 @@ const meta: Meta<SelectComponent> = {
         'Since 3.52: visible label above the trigger, styled like the `lc-combobox` label (14 px, weight 500, 6 px above the field). It names the trigger (`aria-labelledby`) and the list, and a click on it focuses the trigger (not when disabled). If `ariaLabel` is set too, `ariaLabel` names the trigger; keep it equal to or starting with the label (WCAG 2.5.3).',
       table: { defaultValue: { summary: "''" } },
     },
-    requiredIndicator: {
+    showRequiredIndicator: {
       control: 'boolean',
       description:
         'Since 3.52: whether `required` adds a `*` after the `label` (hidden from screen readers; `aria-required` already says it), as in lc-input. No effect without `label`.',
@@ -104,6 +104,8 @@ const meta: Meta<SelectComponent> = {
         component: `
 Select component for dropdown option selection.
 
+Use for one or several values from a list the reader sees. A value the reader types, or options from a server, goes in \`lc-combobox\`.
+
 **Key Features:**
 - Single and multiple selection modes
 - Searchable/filterable option list
@@ -117,7 +119,7 @@ Select component for dropdown option selection.
 - Since 3.39: \`clearable="false"\` leaves out the clear button for selects that always have a value; xs, sm and md
   reserve the button's room only while it is shown (see *Without Clear Button*)
 - Since 3.52: \`label\` shows a visible label above the trigger, as \`lc-combobox\` and \`lc-input\` do, and names the field;
-  \`required\` adds a \`*\` (\`requiredIndicator\`). \`ariaLabel\` wins over \`label\` when both are set (see *With Label*)
+  \`required\` adds a \`*\` (\`showRequiredIndicator\`). \`ariaLabel\` wins over \`label\` when both are set (see *With Label*)
 - Since 3.53: \`selectedCountLabel\` translates the "2 selected" text of a \`multiple\` trigger (\`{n}\` = the count, see *Multiple (DE)*)
 - Since 3.65: \`ariaDescribedBy\` adds the IDs of elements outside the field to its description (see *Described By*)
 `,
@@ -396,7 +398,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: a select with a value shows its clear button; the story focuses it as Tab would (in the story view). It shows the kit ring: 2 px `--lc-focus`, 2 px outside (6.30:1 light, 8.39:1 dark on the field), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). The field itself keeps its focus border under the pointer too.',
+          'Since 3.27: a select with a value shows its clear button; the story focuses it as Tab would (in the story view). It shows the kit ring: a 2 px `--lc-focus` outline on the button’s edge (outline offset 0; 6.30:1 light, 8.39:1 dark on the field). A mouse click shows none (`:focus-visible`). The field itself keeps its focus border under the pointer too.',
       },
     },
   },
@@ -420,7 +422,7 @@ export const TouchTargets: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.1: every size with a value, so the clear button shows. The button is 24 × 24 px: a 2 px padding that its −2 px margin takes back, so the layout, the 20 px hover fill and the focus ring are as before, and WCAG 2.5.8 (and axe `target-size`) is met by size. A 44 px target would be taller than the md field (40 px), leave the xs and sm fields by 10 and 6 px and cover 8 px of the chevron, which opens the list; at 24 px it stays 2 px clear of the chevron and inside every field. Since 3.37: at `lg` (a 44 px field) the button takes taps on a 44 × 44 px area; the 24 px button sits 8 px further from the chevron, so the area ends at the chevron\'s left edge, and the text ends where the area starts (see *Clear Tap Area*). xs, sm and md are unchanged.',
+          'Since 3.27.1: every size with a value, so the clear button shows. The button is 24 × 24 px: a 2 px padding that its −2 px margin takes back, so the layout, the 20 px hover fill and the focus ring are as before, and WCAG 2.5.8 (and axe `target-size`) is met by size. A 44 px target would be taller than the md field (36 px), leave the xs and sm fields by 10 and 6 px and cover 8 px of the chevron, which opens the list; at 24 px it stays 2 px clear of the chevron and inside every field. Since 3.37: at `lg` (a 44 px field) the button takes taps on a 44 × 44 px area; the 24 px button sits 8 px further from the chevron, so the area ends at the chevron\'s left edge, and the text ends where the area starts (see *Clear Tap Area*). xs, sm and md are unchanged.',
       },
     },
   },
@@ -526,7 +528,7 @@ export const FilledStates: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27.2: `variant="filled"` in every size, with an error and disabled. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--lc-hairline` under the pointer, below 3:1): `--lc-field-line` at rest, 4.01:1 light and 5.80:1 dark on the page, 3.94:1 / 5.57:1 on its own sunken fill; `--lc-ink-2` on hover, 7.07:1 light and 6.10:1 dark on the hover fill (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/40/44) do not change. Error keeps `--lc-tone-danger` (also under the pointer), disabled keeps its muted look, and forced colours draw the border in the system colour.',
+          'Since 3.27.2: `variant="filled"` in every size, with an error and disabled. The filled field now draws the field boundary of the outline variant (its border was transparent at rest and `--lc-hairline` under the pointer, below 3:1): `--lc-field-line` at rest, at least 3:1 in both themes on the page; `--lc-ink-2` on hover, at least 4.5:1 in both themes (WCAG 1.4.11). The border was already 1 px, so the heights (xs to lg 24/32/36/44 with a mouse) do not change. Error keeps `--lc-tone-danger` (also under the pointer), disabled keeps its muted look, and forced colours draw the border in the system colour.',
       },
     },
   },
@@ -667,7 +669,7 @@ export const WithLabel: Story = {
     docs: {
       description: {
         story:
-          'Since 3.52: `label` shows a visible label above the trigger, with the tokens, size and spacing of the `lc-combobox` label (14 px, weight 500, 6 px above the field). It names the trigger through `aria-labelledby` and the list through its `aria-label`, and a click on it focuses the trigger. `required` adds a `*` (hidden from screen readers, `aria-required` says it); `requiredIndicator: false` leaves it out. Set `ariaLabel` as well and it names the trigger instead.',
+          'Since 3.52: `label` shows a visible label above the trigger, with the tokens, size and spacing of the `lc-combobox` label (14 px, weight 500, 6 px above the field). It names the trigger through `aria-labelledby` and the list through its `aria-label`, and a click on it focuses the trigger. `required` adds a `*` (hidden from screen readers, `aria-required` says it); `showRequiredIndicator: false` leaves it out. Set `ariaLabel` as well and it names the trigger instead.',
       },
     },
   },
@@ -740,7 +742,7 @@ export const LabelsInAFormDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.52: a select with `label` next to an `lc-combobox` and an `lc-number-input`, one column at 360 px and two from 1024 px. The labels share their tokens and the 6 px to the field, so label tops and field tops line up in each row (the md select is 40 px high, the combobox frame 42 px, as before). Since 3.53: the number-input label takes the same ink and top as the others, and the combobox is `required` with the same `*` as the select.',
+          'Since 3.52: a select with `label` next to an `lc-combobox` and an `lc-number-input`, one column at 360 px and two from 1024 px. The labels share their tokens and the 6 px to the field, so label tops and field tops line up in each row (the md select and the combobox frame are both 36 px high in one row). Since 3.53: the number-input label takes the same ink and top as the others, and the combobox is `required` with the same `*` as the select.',
       },
     },
   },

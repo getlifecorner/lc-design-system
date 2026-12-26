@@ -13,12 +13,16 @@
           <span class="lc-kanban__column-dot" [style.background]="col.color"></span>
         }
         <span class="lc-kanban__column-title">{{ col.title }}</span>
-        @if (showCardCount()) {
-          <span class="lc-kanban__column-count">{{ col.cards.length }}</span>
-        }
-        @if (showWipLimit() && col.limit) {
-          <span class="lc-kanban__column-limit" [class.lc-kanban__column-limit--over]="isOverLimit(col)">
-            / {{ col.limit }}
+        @if (showCardCount() || (showWipLimit() && col.limit)) {
+          <span class="lc-kanban__column-tally">
+            @if (showCardCount()) {
+              <span class="lc-kanban__column-count">{{ col.cards.length }}</span>
+            }
+            @if (showWipLimit() && col.limit) {
+              <span class="lc-kanban__column-limit" [class.lc-kanban__column-limit--over]="isOverLimit(col)">
+                / {{ col.limit }}
+              </span>
+            }
           </span>
         }
       </div>

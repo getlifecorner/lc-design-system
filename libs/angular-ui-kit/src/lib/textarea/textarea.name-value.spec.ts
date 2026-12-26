@@ -4,7 +4,7 @@ import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TextareaComponent } from './textarea.component';
 
 /**
- * `name`, `value` as a model, `requiredIndicator`, and the server-only
+ * `name`, `value` as a model, `showRequiredIndicator`, and the server-only
  * leading-newline guard.
  */
 
@@ -26,7 +26,7 @@ const SERVER_HTML =
         [name]="name()"
         [(value)]="value"
         [required]="required()"
-        [requiredIndicator]="requiredIndicator()"
+        [showRequiredIndicator]="showRequiredIndicator()"
         (valueChange)="changes.push($event)"
       />
     </form>
@@ -37,7 +37,7 @@ class ValueHostComponent {
   readonly name = signal<string | undefined>('message');
   readonly value = signal('');
   readonly required = signal(false);
-  readonly requiredIndicator = signal(true);
+  readonly showRequiredIndicator = signal(true);
   readonly changes: string[] = [];
 }
 
@@ -152,7 +152,7 @@ describe('textarea.component 3.10: name and value', () => {
   });
 });
 
-describe('textarea.component: requiredIndicator', () => {
+describe('textarea.component: showRequiredIndicator', () => {
   let fixture: ComponentFixture<ValueHostComponent>;
   let host: ValueHostComponent;
   const textarea = (): HTMLTextAreaElement => fixture.nativeElement.querySelector('textarea');
@@ -169,8 +169,8 @@ describe('textarea.component: requiredIndicator', () => {
     expect(indicator()?.textContent).toBe('*');
   });
 
-  it('AC-7: requiredIndicator=false removes the * but keeps the required semantics', () => {
-    host.requiredIndicator.set(false);
+  it('AC-7: showRequiredIndicator=false removes the * but keeps the required semantics', () => {
+    host.showRequiredIndicator.set(false);
     fixture.detectChanges();
     expect(indicator()).toBeNull();
     expect(textarea().required).toBe(true);

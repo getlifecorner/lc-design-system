@@ -1,4 +1,4 @@
-// Import color tokens for dark mode overrides
+@use '../../styles/mixins' as mix;
 
 // Textarea Component Styles
 // 3.59: no shared gap. The label has its own
@@ -21,8 +21,7 @@
 // Base textarea styles
 .lc-textarea {
   // 3.45: a block, so the host ends at the
-  // field in every mode; the inline-block <textarea> left a 6 px line gap
-  // below multi-line fields (host 133 → 127 px at md).
+  // field in every mode; an inline-block <textarea> leaves a line gap below it.
   display: block;
   width: 100%;
   font-family: var(--lc-font-sans);
@@ -33,6 +32,7 @@
   // 3.3: the field boundary needs 3:1 against the page (WCAG 1.4.11).
   border: 1px solid var(--lc-field-line);
   border-radius: var(--lc-radius-control);
+  padding: var(--lc-textarea-padding, var(--_pad-block) var(--_pad-inline));
   transition-property: color, background-color, border-color, box-shadow;
   transition-duration: var(--lc-duration);
   transition-timing-function: var(--lc-ease);
@@ -53,30 +53,37 @@
     box-shadow: none;
   }
 
-  // Size variants. 3.48: `--lc-textarea-padding`
-  // and `--lc-textarea-min-height` over the size's values (read here, never
-  // declared); a one-line md field at 36 px beside a button:
-  // `--lc-textarea-padding: 5px 12px` (24 line + 10 + 2 border).
+  // Size variants: the inline padding of an input of the size. 3.48:
+  // `--lc-textarea-padding` and `--lc-textarea-min-height` win over the
+  // size's values (read here, never declared).
   &--xs {
-    padding: var(--lc-textarea-padding, var(--lc-space-2) var(--lc-space-3));
+    --_height: var(--lc-control-height-xs);
+    --_pad-block: 0.25rem;
+    --_pad-inline: 0.5rem;
     font-size: var(--lc-field-text-xs);
     min-height: var(--lc-textarea-min-height, 4rem);
   }
 
   &--sm {
-    padding: var(--lc-textarea-padding, var(--lc-space-2-5) var(--lc-space-3-5));
+    --_height: var(--lc-control-height-sm);
+    --_pad-block: 0.375rem;
+    --_pad-inline: 0.75rem;
     font-size: var(--lc-field-text-sm);
     min-height: var(--lc-textarea-min-height, 5rem);
   }
 
   &--md {
-    padding: var(--lc-textarea-padding, var(--lc-space-2) var(--lc-space-4));
+    --_height: var(--lc-control-height);
+    --_pad-block: 0.5rem;
+    --_pad-inline: calc(var(--lc-control-height) * 0.42);
     font-size: var(--lc-field-text);
     min-height: var(--lc-textarea-min-height, 6rem);
   }
 
   &--lg {
-    padding: var(--lc-textarea-padding, var(--lc-space-3-5) var(--lc-space-5));
+    --_height: var(--lc-control-height-lg);
+    --_pad-block: 0.625rem;
+    --_pad-inline: 1.25rem;
     font-size: var(--lc-field-text-lg);
     min-height: var(--lc-textarea-min-height, 7rem);
   }
@@ -89,8 +96,7 @@
     // `:not(:focus)`: the hover rule is more specific than
     // the focus rule, so a focused field under the pointer lost its focus
     // colour. The hover border is --lc-ink-2,
-    // as in lc-input and lc-select (7.55:1 light, 12.16:1 dark; it was
-    // --lc-mark, 1.89:1 light, below the 3:1 field boundary), and an
+    // as in lc-input and lc-select, and an
     // error field keeps its error border under the pointer.
     &:hover:not(:disabled):not(:read-only):not(.lc-textarea--error):not(:focus) {
       border-color: var(--lc-ink-2);
@@ -104,10 +110,9 @@
     }
   }
 
-  // The filled field keeps the 3:1 field boundary of the
-  // outline variant (it was transparent at rest and on hover). Rest 4.39:1
-  // light, 7.02:1 dark on the sunken fill; hover 6.86:1 light, 8.17:1 dark on
-  // the hover fill. Read-only and disabled keep it (disabled under its 0.6).
+  // The filled field keeps the 3:1 field boundary of the outline variant, at
+  // rest on the sunken fill and under the pointer on the hover fill. Read-only
+  // keeps it, disabled doesn't.
   &--filled {
     background-color: var(--lc-sunken);
     border-color: var(--lc-field-line);
@@ -128,10 +133,7 @@
   
   // State styles
   &--disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-    background-color: var(--lc-sunken);
-    color: var(--lc-ink-3);
+    @include mix.field-locked;
   }
   
   &--readonly {
@@ -159,11 +161,12 @@
   }
 
   // 3.43: one-line mode (`rows` 1, or `minRows` 1
-  // with `autoResize`) drops the 4–7 rem floor of the sizes above, so the
-  // field is one line plus padding (xs 36, sm 43, md 50, lg 57 px). A block,
-  // so the host ends at the field: the inline-block <textarea> left a 6 px
-  // line gap below it (multi-line modes keep it, AC-15).
+  // with `autoResize`) drops the 4–7 rem floor of the sizes above. Since 4.0
+  // the block padding centres the line in the control height, so the field is
+  // as high as an input of its size (24, 32, 36, 44 px; 44 px or more on a
+  // phone or touch screen) and grows with enlarged text.
   &--one-line {
+    --_pad-block: max(2px, (var(--_height) - 2px - 1lh) / 2);
     min-height: var(--lc-textarea-min-height, 0);
     display: block;
   }
@@ -182,9 +185,10 @@
 
 .lc-textarea-char-count,
 .lc-textarea-character-count {
+  direction: ltr; // "12 / 280" in every language
   font-size: var(--lc-font-size-xs);
   color: var(--lc-ink-3);
-  text-align: right;
+  text-align: end;
   
   &--warning {
     color: var(--lc-tone-warning);

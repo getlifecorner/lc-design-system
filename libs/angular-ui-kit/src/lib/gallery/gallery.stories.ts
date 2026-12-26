@@ -30,6 +30,8 @@ const meta: Meta<GalleryComponent> = {
         component: `
 Gallery component for displaying image collections with lightbox.
 
+Use for a set of images with a lightbox and filters. One responsive image is \`lc-picture\`.
+
 **Key Features:**
 - Grid and masonry layout modes
 - Responsive column count via size presets (sm, md, lg thumbnails)
@@ -46,8 +48,8 @@ Gallery component for displaying image collections with lightbox.
     },
   },
   argTypes: {
-    layout: { control: 'select', options: ['grid', 'masonry'] },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    layout: { control: 'select', options: ['grid', 'masonry'], description: '`grid` (tiles of one `aspectRatio`) or `masonry` (columns, each image at its own height)', table: { defaultValue: { summary: 'grid' } } },
+    size: { control: 'select', options: ['sm', 'md', 'lg'], description: 'Thumbnail size preset — controls column count (sm=4col, md=3col, lg=2col)', table: { defaultValue: { summary: 'md' } } },
     maxItems: { control: 'number', description: 'Show at most this many tiles; the last one shows the count of the rest', table: { defaultValue: { summary: 'null' } } },
   },
 };
@@ -149,7 +151,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the second category filter is focused as Tab would focus it (in the story view). Filter buttons show the kit ring: 2 px `--lc-mark`, 2 px outside, `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the second category filter is focused as Tab would focus it (in the story view). Filter buttons show the kit ring: 2 px `--lc-focus`, 2 px outside, `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },

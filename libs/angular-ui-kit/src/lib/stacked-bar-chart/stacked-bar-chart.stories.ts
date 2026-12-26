@@ -13,6 +13,8 @@ const meta: Meta<StackedBarChartComponent> = {
         component: `
 Stacked bar chart component for comparing category compositions.
 
+Use for categories made of parts that add up to a total, or \`variant="band"\` for one row of parts; one total with a center figure is \`lc-donut-chart\`.
+
 **Key Features:**
 - Multiple stacked value segments per category
 - Vertical and horizontal orientation

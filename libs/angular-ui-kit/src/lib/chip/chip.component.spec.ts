@@ -212,9 +212,9 @@ describe('ChipComponent', () => {
       expect(chipElement.querySelector('.lc-chip--clickable')).toBeTruthy();
     });
 
-    it('should emit chipClick on click', () => {
+    it('should emit clicked on click', () => {
       const clickSpy = jest.fn();
-      component.chipClick.subscribe(clickSpy);
+      component.clicked.subscribe(clickSpy);
 
       fixture.componentRef.setInput('clickable', true);
       fixture.detectChanges();
@@ -224,9 +224,9 @@ describe('ChipComponent', () => {
       expect(clickSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not emit chipClick when disabled', () => {
+    it('should not emit clicked when disabled', () => {
       const clickSpy = jest.fn();
-      component.chipClick.subscribe(clickSpy);
+      component.clicked.subscribe(clickSpy);
 
       fixture.componentRef.setInput('clickable', true);
       fixture.componentRef.setInput('disabled', true);
@@ -260,10 +260,10 @@ describe('ChipComponent', () => {
       expect(chipElement.querySelector('button button')).toBeNull();
     });
 
-    it('should fire only remove (not chipClick) when the delete button is clicked', () => {
+    it('should fire only remove (not clicked) when the delete button is clicked', () => {
       const clickSpy = jest.fn();
       const removeSpy = jest.fn();
-      component.chipClick.subscribe(clickSpy);
+      component.clicked.subscribe(clickSpy);
       component.removed.subscribe(removeSpy);
 
       fixture.componentRef.setInput('clickable', true);
@@ -276,10 +276,10 @@ describe('ChipComponent', () => {
       expect(clickSpy).not.toHaveBeenCalled();
     });
 
-    it('should fire only chipClick (not remove) when the action button is clicked', () => {
+    it('should fire only clicked (not remove) when the action button is clicked', () => {
       const clickSpy = jest.fn();
       const removeSpy = jest.fn();
-      component.chipClick.subscribe(clickSpy);
+      component.clicked.subscribe(clickSpy);
       component.removed.subscribe(removeSpy);
 
       fixture.componentRef.setInput('clickable', true);

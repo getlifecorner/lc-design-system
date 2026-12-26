@@ -153,7 +153,7 @@ describe('RichTextEditorComponent pressed mode (request 044, F-29)', () => {
         'background-color': 'var(--lc-surface)',
         'box-shadow': 'inset 0 0 0 1px var(--lc-field-line)',
         color: 'var(--lc-ink)',
-        'font-weight': '640',
+        'font-weight': 'var(--lc-font-weight-semibold)',
       });
     });
   });

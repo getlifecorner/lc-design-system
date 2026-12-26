@@ -49,7 +49,7 @@
 
   .timeline__connector {
     position: absolute;
-    left: calc(1rem - 1px);
+    inset-inline-start: calc(1rem - 1px);
     top: 2rem;
     bottom: 0;
     width: 2px;
@@ -65,7 +65,7 @@
   &.timeline--compact {
     .timeline__item { padding-bottom: 0.75rem; }
     .timeline__dot { width: 0.5rem; height: 0.5rem; }
-    .timeline__connector { left: calc(0.75rem - 1px); top: 1.5rem; }
+    .timeline__connector { inset-inline-start: calc(0.75rem - 1px); top: 1.5rem; }
     .timeline__content { padding-top: 0.125rem; }
   }
 }
@@ -83,11 +83,11 @@
     flex-direction: column;
     align-items: center;
     min-width: 8rem;
-    padding-right: 2rem;
+    padding-inline-end: 2rem;
     text-align: center;
 
     &--last {
-      padding-right: 0;
+      padding-inline-end: 0;
     }
   }
 
@@ -109,8 +109,8 @@
   .timeline__connector {
     position: absolute;
     top: calc(1rem - 1px);
-    left: calc(50% + 1rem);
-    right: -1rem;
+    inset-inline-start: calc(50% + 1rem);
+    inset-inline-end: -1rem;
     height: 2px;
     background: var(--lc-divider);
   }
@@ -147,13 +147,16 @@
 @include tones.each('.timeline__marker');
 
 .timeline__marker {
-  @include parts.marker(2rem);
-  background-color: var(--_tone-soft);
-  color: var(--_tone);
+  @include parts.marker(2rem, $ground: var(--_tone-soft), $ink: var(--_tone));
 }
 
 .timeline__dot {
   background-color: var(--_tone-mark);
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
 }
 
 .timeline__icon {
@@ -162,9 +165,7 @@
 
 // Compact entries use a smaller soft circle of the same look.
 .timeline--compact .timeline__marker {
-  @include parts.marker(1.5rem);
-  background-color: var(--_tone-soft);
-  color: var(--_tone);
+  @include parts.marker(1.5rem, $ground: var(--_tone-soft), $ink: var(--_tone));
 }
 
 // Running (since 4.0): a ring in the tone expands behind the marker and fades.
@@ -222,6 +223,8 @@
   font-size: var(--lc-font-size-sm);
   font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink);
+  overflow-wrap: anywhere;
+  hyphens: auto;
 
   // 3.60: focused by `focusItem()` after a keyboard
   // action (`tabindex="-1"`); the card title's ring (an outline: no layout
@@ -240,18 +243,18 @@
 }
 
 .timeline__title-mono {
-  margin-left: 0.25rem;
+  margin-inline-start: 0.25rem;
   padding: 0.0625rem 0.3125rem;
   background: var(--lc-hover);
   border-radius: var(--lc-radius-badge);
   font-family: var(--lc-font-mono);
   font-size: var(--lc-font-size-xs);
-  font-weight: 400;
+  font-weight: var(--lc-font-weight-normal);
   color: var(--lc-ink-2);
 }
 
 .timeline__meta {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: var(--lc-font-size-xs);
   color: var(--lc-ink-2);
   white-space: nowrap;
@@ -377,7 +380,8 @@
 .timeline--horizontal .timeline__button {
   &::before,
   &::after {
-    inset: -0.25rem calc(2rem - 0.25rem) -0.25rem -0.25rem;
+    inset-block: -0.25rem;
+    inset-inline: -0.25rem calc(2rem - 0.25rem);
   }
 }
 

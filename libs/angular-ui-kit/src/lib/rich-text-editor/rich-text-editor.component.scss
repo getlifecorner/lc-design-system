@@ -22,8 +22,8 @@
 }
 
 .lc-rich-text-editor {
-  // The field boundary (request 043, F-24): lc-input's token, 4.83:1 light and
-  // 7.31:1 dark on the page (--lc-hairline was 1.23 / 1.29, below 3:1).
+  // The field boundary (request 043, F-24): lc-input's token, at least 3:1 in both
+  // themes on the page (--lc-hairline was 1.23 / 1.29, below 3:1).
   border: 1px solid var(--lc-field-line);
   border-radius: var(--lc-radius-control);
   background-color: var(--lc-field);
@@ -39,10 +39,11 @@
   }
 
   // Disabled (since 3.65): no opacity, which took the text below 4.5:1. The ground is one
-  // step back and the text in the tertiary ink on it (5.58:1 light, 5.56:1 dark); the toolbar
+  // step back and the text in the tertiary ink on it (at least 4.5:1 in both themes); the toolbar
   // and the mode buttons are natively disabled.
   &--disabled {
-    background-color: var(--lc-field);
+    background-color: var(--lc-sunken);
+    border-color: var(--lc-hairline);
     pointer-events: none;
   }
 
@@ -121,7 +122,7 @@
 
     &:disabled {
       cursor: not-allowed;
-      opacity: 0.4;
+      opacity: var(--lc-disabled-opacity);
     }
 
     @media (pointer: coarse) {
@@ -184,7 +185,7 @@
       background-color: var(--lc-surface);
       box-shadow: inset 0 0 0 1px var(--lc-field-line);
       color: var(--lc-ink);
-      font-weight: 640;
+      font-weight: var(--lc-font-weight-semibold);
     }
 
     &:focus-visible {
@@ -194,7 +195,7 @@
 
     &:disabled {
       cursor: not-allowed;
-      opacity: 0.4;
+      opacity: var(--lc-disabled-opacity);
     }
   }
 
@@ -214,8 +215,7 @@
 
     &--empty::before {
       content: attr(data-placeholder);
-      color: var(--lc-ink-2);
-      opacity: 0.6;
+      color: var(--lc-ink-3);
       pointer-events: none;
     }
   }
@@ -303,7 +303,7 @@
 
   .lc-rich-text-editor__mode-btn:disabled {
     cursor: not-allowed;
-    opacity: 0.4;
+    opacity: var(--lc-disabled-opacity);
   }
 
   // Nothing in it takes the focus, so nobody could scroll it by keyboard.
@@ -316,10 +316,6 @@
   .lc-rich-text-editor__split-preview,
   .lc-rich-text-editor__footer {
     color: var(--lc-ink-3);
-
-    h1, h2, h3, a, blockquote {
-      color: inherit;
-    }
   }
 
   // Safari paints a disabled field's text in its own grey.
@@ -370,5 +366,10 @@
   .lc-rich-text-editor__rich,
   .lc-rich-text-editor__split-preview {
     @include prose.elements;
+  }
+
+  // Disabled: headings, links, quotes and code take the ink of the text around them.
+  .lc-rich-text-editor--disabled :is(.lc-rich-text-editor__rich, .lc-rich-text-editor__split-preview) :is(h1, h2, h3, h4, h5, h6, a, blockquote, code) {
+    color: inherit;
   }
 }

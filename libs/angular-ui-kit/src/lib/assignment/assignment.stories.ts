@@ -109,6 +109,8 @@ const meta: Meta<AssignmentComponent> = {
         component: `
 Assigns the items of a pool to slots: the columns of an imported table to the fields of a template, people to roles, files to chapters. A slot holds one item; an item can fill several slots. Since 3.65, as one card since 4.0.
 
+Use to pair a pool of items with one slot each, such as table columns to fields. Cards that move between status columns are \`lc-kanban-board\`.
+
 **Four ways to the same value:**
 - choose the item in the slot's select (searchable from 10 items, by name and sample)
 - pick an item, then a slot: by tap, by click, or with Space or Enter and the arrow keys

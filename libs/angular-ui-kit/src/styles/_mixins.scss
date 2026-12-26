@@ -40,6 +40,16 @@
   }
 }
 
+// A locked field: the quiet ground, the thin line of a card, and its content at
+// `--lc-disabled-opacity`. The label and the help text outside it keep their colour,
+// and a part inside it isn't dimmed a second time.
+@mixin field-locked {
+  background-color: var(--lc-sunken);
+  border-color: var(--lc-hairline);
+  cursor: not-allowed;
+  opacity: var(--lc-disabled-opacity);
+}
+
 // A control that looks smaller takes taps on 44 × 44 px where people touch, through an
 // area that paints nothing and takes no room. The control has to be positioned.
 @mixin touch-area {

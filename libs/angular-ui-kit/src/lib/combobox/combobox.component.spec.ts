@@ -111,12 +111,31 @@ describe('ComboboxComponent', () => {
     expect(component['showCreateOption']()).toBe(false);
   });
 
+  it('offers no entry to create for a label that is chosen already', () => {
+    fixture.componentRef.setInput('options', sampleOptions);
+    fixture.componentRef.setInput('allowCreate', true);
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('value', ['1']);
+    fixture.detectChanges();
+    component['query'].set('apple');
+    expect(component['visibleOptions']()).toEqual([]);
+    expect(component['showCreateOption']()).toBe(false);
+
+    // A created entry is in no `options`; the choice knows it.
+    component['query'].set('Mango');
+    expect(component['showCreateOption']()).toBe(true);
+    component['onCreateNew']();
+    component['query'].set('mango');
+    expect(component['showCreateOption']()).toBe(false);
+    expect(component.value()).toEqual(['1', 'Mango']);
+  });
+
   it('should emit created on create new', () => {
     fixture.componentRef.setInput('options', []);
     fixture.componentRef.setInput('allowCreate', true);
     fixture.detectChanges();
     const spy = jest.fn();
-    component.created.subscribe(spy);
+    component.optionCreate.subscribe(spy);
     component['query'].set('NewItem');
     component['onCreateNew']();
     expect(spy).toHaveBeenCalledWith('NewItem');

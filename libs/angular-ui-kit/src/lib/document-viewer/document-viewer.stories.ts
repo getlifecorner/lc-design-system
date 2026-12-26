@@ -115,6 +115,8 @@ const meta: Meta<DocumentViewerComponent> = {
         component: `
 Document viewer component for previewing various file types.
 
+Use for a file the reader opens or downloads, with type detection and a toolbar; source shown in the page is \`lc-code-block\`.
+
 **Key Features:**
 - Auto-detects file type from URL extension or explicit type input
 - PDF rendering via browser-native iframe viewer
@@ -139,10 +141,14 @@ Document viewer component for previewing various file types.
     type: {
       control: 'select',
       options: ['auto', 'pdf', 'markdown', 'image', 'text', 'code'],
+      description: "File type — set to 'auto' to detect from URL extension",
+      table: { defaultValue: { summary: 'auto' } },
     },
     language: {
       control: 'select',
       options: ['typescript', 'javascript', 'html', 'css', 'scss', 'json', 'bash', 'python', 'java', 'text'],
+      description: "Code language for syntax highlighting (when type is 'code')",
+      table: { defaultValue: { summary: 'text' } },
     },
     regionLabel: {
       control: 'text',
@@ -224,7 +230,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'The first toolbar button is focused as Tab would focus it (in the story view). Toolbar buttons and the download button show the kit ring: 2 px `--lc-mark`, 2 px outside (6.30:1 light, 8.39:1 dark on the toolbar), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'The first toolbar button is focused as Tab would focus it (in the story view). Toolbar buttons and the download button show the kit ring: 2 px `--lc-mark`, 2 px outside (at least 3:1 in both themes on the toolbar), `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
       },
     },
   },

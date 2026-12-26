@@ -109,7 +109,7 @@ describe('ListComponent 3.3: row actions and affordance', () => {
 
     it('gives clickable rows the pointer and the hover background', () => {
       expect(rule('.lc-list--clickable .lc-list__item')).toMatch(/cursor:\s*pointer/);
-      expect(css).toMatch(/\.lc-list--clickable \.lc-list__item:hover:not\(\.lc-list__item--disabled\)\s*{[^}]*--lc-hover/);
+      expect(css).toMatch(/\.lc-list--clickable \.lc-list__item:hover:not\(\.lc-list__item--disabled, \.lc-list__item--busy\)\s*{[^}]*--lc-hover/);
     });
   });
 });

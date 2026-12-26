@@ -1,7 +1,7 @@
 <div [class]="containerClasses()">
   @if (label()) {
     <!-- Since 3.53: two branches, so the anchors stay outside the label and its content is byte-equal without `required`. No whitespace before the * (its margin is the gap). -->
-    @if (required() && requiredIndicator()) {
+    @if (required() && showRequiredIndicator()) {
       <label class="lc-combobox__label" [for]="inputId">{{ label() }}<span class="lc-combobox__required" aria-hidden="true">*</span></label>
     } @else {
       <label class="lc-combobox__label" [for]="inputId">{{ label() }}</label>
