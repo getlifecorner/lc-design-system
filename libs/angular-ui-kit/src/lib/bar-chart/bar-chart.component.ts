@@ -21,6 +21,7 @@ import {
   labelWidth,
   layoutColumns,
   percentOf,
+  placeValues,
   observeTextSize,
   readSvgTextFontPx,
   shortenToWidth,
@@ -196,7 +197,8 @@ export class BarChartComponent {
   /**
    * Show value labels on bars. In horizontal `'wrap'` rows the value sits at
    * the end of the label line. Values that would run into each other are left out
-   * in steps; the accessible name keeps every value (since 4.1).
+   * in steps, and so is one that a higher bar beside it would cover; the accessible
+   * name keeps every value (since 4.1).
    * @default true
    */
   showValues = input<boolean>(true);
@@ -523,9 +525,10 @@ export class BarChartComponent {
    */
   private meetsFirstValue(pos: number): boolean {
     const bar = this.bars()[0];
-    if (!this.textGrowth() || !this.showValues() || this.wrapColumns() || !bar?.drawn) return false;
+    const middle = this.valueMiddles()[0] ?? null;
+    if (!this.textGrowth() || !this.showValues() || this.wrapColumns() || middle === null) return false;
     const px = this._tickFontPx();
-    const start = bar.valueX - labelWidth(bar.valueText, this.valueFontPx()) / 2;
+    const start = middle - labelWidth(bar.valueText, this.valueFontPx()) / 2;
     // Figures are 0.73 of their size high: a tick's stand centred on its line, the value's (1.3 × as large) on a baseline.
     return start < this.plot().x - CHART_TICK_GAP + 1 && pos > bar.valueY - 1.32 * px && pos < bar.valueY + 0.37 * px;
   }
@@ -633,6 +636,58 @@ export class BarChartComponent {
   }
 
   /**
+   * Where the value of each bar stands along the category axis, `null` for none. Vertical
+   * with values drawn in steps or with enlarged text, a value keeps clear of the bars and
+   * the targets beside it (since 4.1); everywhere else it stands where its bar puts it.
+   */
+  private readonly valueMiddles = computed<(number | null)[]>(() => {
+    const bars = this.bars();
+    const { valueStep } = this.isVertical() ? this.columns() : { valueStep: 1 };
+    const drawn = bars.map((bar, i) => (bar.drawn && i % valueStep === 0 ? bar.valueX : null));
+    if (!this.isVertical() || this.wrapColumns() || (valueStep === 1 && !this.textGrowth())) return drawn;
+    // Figures are 0.73 of their size high, and a value has 1.3 times the tick label's size.
+    const figures = 0.73 * 1.3 * this._tickFontPx();
+    return placeValues(
+      bars.map((bar, i) =>
+        drawn[i] === null || !bar.valueText
+          ? null
+          : {
+              middle: bar.valueX,
+              half: labelWidth(bar.valueText, this.valueFontPx()) / 2,
+              top: bar.valueY - figures - 1,
+              bottom: bar.valueY + 1,
+              reach: bar.width / 2,
+            }
+      ),
+      bars.flatMap((bar, column) => {
+        const target = this.targetBox(bar);
+        return [...(bar.drawn && bar.height ? [bar] : []), ...(target ? [target] : [])].map(({ x, y, width, height }) => ({
+          column,
+          start: x,
+          end: x + width,
+          top: y,
+          bottom: y + height,
+        }));
+      }),
+      this.effectiveWidth()
+    );
+  });
+
+  /** The tick of a bar's target across the bar; `null` without a target. */
+  private targetBox(bar: { x: number; y: number; width: number; height: number; tick: number | null }) {
+    if (bar.tick === null) return null;
+    const vertical = this.isVertical();
+    const slot = (vertical ? this.plot().w : this.plot().h) / this.bars().length;
+    const thickness = vertical ? bar.width : bar.height;
+    // 2 to 3 px past the bar at each side, 1 px free between two ticks.
+    const past = Math.max(2, Math.min(3, (slot - thickness) / 2 - 0.5));
+    const across = { from: (vertical ? bar.x : bar.y) - past, size: thickness + 2 * past };
+    return vertical
+      ? { x: across.from, y: bar.tick - 1, width: across.size, height: 2 }
+      : { x: bar.tick - 1, y: across.from, width: 2, height: across.size };
+  }
+
+  /**
    * What the plot's one loop draws: the bars with their texts, then every tick,
    * so no bar covers a tick. One loop, because a block of its own would add a
    * comment anchor to the SVG of every chart without targets.
@@ -640,15 +695,16 @@ export class BarChartComponent {
   protected readonly marks = computed(() => {
     const bars = this.bars();
     const vertical = this.isVertical();
-    const slot = bars.length ? (vertical ? this.plot().w : this.plot().h) / bars.length : 0;
-    // What a step leaves out stays in the accessible name.
-    const { nameStep, valueStep } = vertical ? this.columns() : { nameStep: 1, valueStep: 1 };
+    // What is left out stays in the accessible name.
+    const { nameStep } = vertical ? this.columns() : { nameStep: 1 };
+    const middles = this.valueMiddles();
     return [
       ...bars.map((bar, i) =>
         bar.drawn
           ? {
               ...bar,
-              valueText: i % valueStep === 0 ? bar.valueText : null,
+              valueText: middles[i] === null ? null : bar.valueText,
+              valueX: middles[i] ?? bar.valueX,
               d: barPath(bar.x, bar.y, bar.width, bar.height, BAR_RADIUS, vertical ? (bar.value >= 0 ? 'up' : 'down') : bar.value >= 0 ? 'right' : 'left'),
               class: 'lc-bar-chart__bar',
               text: i % nameStep === 0,
@@ -656,15 +712,8 @@ export class BarChartComponent {
           : { ...bar, x: null, y: null, width: null, height: null, color: null, d: null, class: 'lc-bar-chart__no-value', valueText: null, text: i % nameStep === 0 }
       ),
       ...bars.flatMap((bar) => {
-        if (bar.tick === null) return [];
-        const thickness = vertical ? bar.width : bar.height;
-        // 2 to 3 px past the bar at each side, 1 px free between two ticks.
-        const past = Math.max(2, Math.min(3, (slot - thickness) / 2 - 0.5));
-        const across = { from: (vertical ? bar.x : bar.y) - past, size: thickness + 2 * past };
-        const box = vertical
-          ? { x: across.from, y: bar.tick - 1, width: across.size, height: 2 }
-          : { x: bar.tick - 1, y: across.from, width: 2, height: across.size };
-        return [{ ...bar, ...box, color: null, d: null, class: 'lc-bar-chart__target', valueText: null, text: false }];
+        const box = this.targetBox(bar);
+        return box ? [{ ...bar, ...box, color: null, d: null, class: 'lc-bar-chart__target', valueText: null, text: false }] : [];
       }),
     ];
   });

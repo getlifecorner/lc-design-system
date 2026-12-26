@@ -106,6 +106,44 @@ describe('BarChartComponent with enlarged text', () => {
     expect(all('.lc-bar-chart__bar')).toHaveLength(12);
   });
 
+  it('a value keeps clear of the bars and targets beside it, else it is left out', () => {
+    // A bar of the next column is painted over a value that is wider than its own column.
+    render(296, 20, { data: YEAR, labelLayout: 'thin' });
+    expect(texts('.lc-bar-chart__value')).toEqual(['148', '159']);
+    expect(all('svg')[0].getAttribute('aria-label')).toContain('November 169');
+
+    const PLAN: BarChartItem[] = [47, 48, 42, 45, 49, 44, 46, 52, 47, 43, 50, 49].map((value, i) => ({ label: MONTHS[i][0], value, target: 40 + ((i * 5) % 12) }));
+    let moved = 0;
+    for (const [width, px] of [
+      [296, 15],
+      [296, 20],
+      [256, 20],
+      [328, 10],
+    ]) {
+      for (const data of [PLAN, PLAN.map(({ label, value }) => ({ label, value }))]) {
+        render(width, px, { data });
+        const bars = fixture.componentInstance['bars']();
+        const ticks = at('.lc-bar-chart__target', 'x').map((x, i) => {
+          const [y, w] = [at('.lc-bar-chart__target', 'y')[i], at('.lc-bar-chart__target', 'width')[i]];
+          return { x, y, width: w, height: 2 };
+        });
+        const drawn = all('.lc-bar-chart__value').map((el) => ({ text: (el.textContent ?? '').trim(), x: Number(el.getAttribute('x')), y: Number(el.getAttribute('y')) }));
+        expect(drawn.length).toBeGreaterThan(1);
+        for (const { text, x, y } of drawn) {
+          const own = bars.findIndex((bar) => Math.abs(bar.valueX - x) <= bar.width / 2);
+          expect(bars[own].valueText).toBe(text);
+          moved += Number(Math.abs(bars[own].valueX - x) > 0.01);
+          const half = (text.length * 0.6 * 1.3 * px) / 2;
+          const others = [...bars, ...ticks].filter((_, i) => i % bars.length !== own);
+          const covering = others.filter((s) => s.x < x + half && s.x + s.width > x - half && s.y < y && s.y + s.height > y - 0.727 * 1.3 * px);
+          expect(px > 10 ? covering : []).toEqual([]);
+          if (px === 10) expect(x).toBeCloseTo(bars[own].valueX, 5);
+        }
+      }
+    }
+    expect(moved).toBeGreaterThan(0);
+  });
+
   it('axis shortens names to their column with enlarged text only', () => {
     render(312, 15, { data: DEPARTMENTS });
     expect(texts('.lc-bar-chart__label')).toEqual(['Planung', 'Gewäch…', 'Dachbe…']);

@@ -1,6 +1,6 @@
 import { CHART_LABEL_GAP, labelsApart, labelWidth, shortenToWidth } from './chart-text';
 
-/** The least gap in px between two neighbouring values: figures of one width need less than names. */
+/** The least gap in px between a value and the next one or a bar beside it: figures of one width need less than names. */
 const VALUE_GAP = 1;
 
 /** The bands and the columns depend on each other; after four rounds they move by less than half a pixel. */
@@ -105,4 +105,46 @@ export function layoutColumns(chart: ColumnChart): ColumnLayout {
     nameStep,
     valueStep,
   };
+}
+
+/** A value over its column, as {@link placeValues} reads it: its middle and the box of its figures, in px. */
+export interface ColumnValue {
+  middle: number;
+  /** Half the width of the text. */
+  half: number;
+  top: number;
+  bottom: number;
+  /** Half the width of its bar: how far the value may move aside. */
+  reach: number;
+}
+
+/** What a column paints: its bar, or its target. */
+export interface ColumnShape {
+  column: number;
+  start: number;
+  end: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * The middle of every value in a chart `width` px wide, `null` for one that is left out
+ * (since 4.1). A value that is wider than its column reaches over the columns beside it,
+ * and a higher bar or a target there is painted over it. Such a value moves aside until it
+ * is clear of them, as long as its middle stays over its own bar; else it is left out.
+ */
+export function placeValues(values: readonly (ColumnValue | null)[], shapes: readonly ColumnShape[], width: number): (number | null)[] {
+  let last = 0;
+  return values.map((value, column) => {
+    if (!value) return null;
+    const { middle, half, top, bottom, reach } = value;
+    const level = shapes.filter((shape) => shape.column !== column && shape.top < bottom && shape.bottom > top);
+    const before = level.filter((shape) => shape.column < column).map((shape) => shape.end + VALUE_GAP);
+    const after = level.filter((shape) => shape.column > column).map((shape) => shape.start - VALUE_GAP);
+    const least = Math.max(last, ...before) + half;
+    const place = Math.min(Math.max(middle, least), Math.min(width, ...after) - half);
+    if (place < least || Math.abs(place - middle) > reach) return null;
+    last = place + half + VALUE_GAP;
+    return place;
+  });
 }

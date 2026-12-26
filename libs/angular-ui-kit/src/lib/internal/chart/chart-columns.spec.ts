@@ -1,4 +1,4 @@
-import { ColumnChart, layoutColumns } from './chart-columns';
+import { ColumnChart, ColumnShape, ColumnValue, layoutColumns, placeValues } from './chart-columns';
 import { labelWidth } from './chart-text';
 
 /** Since 4.1: names and values of vertical columns stay inside the chart and apart. */
@@ -121,5 +121,43 @@ describe('layoutColumns', () => {
     const everyOther = COSTS.map((cost, i) => (i % 2 ? '' : cost));
     expect(layoutColumns(chart(328, 15, { names: SHORT.map(() => ''), values: COSTS })).valueStep).toBeGreaterThan(1);
     expect(layoutColumns(chart(328, 15, { names: SHORT.map(() => ''), values: everyOther })).valueStep).toBe(1);
+  });
+});
+
+/** Since 4.1: a value over its column keeps clear of what the columns beside it paint. */
+describe('placeValues', () => {
+  /** Columns of 20 px with bars of 14 px; the values are 30 px wide and stand at 40 to 60 px. */
+  const value = (column: number, part: Partial<ColumnValue> = {}): ColumnValue => ({
+    middle: 20 * column + 10,
+    half: 15,
+    top: 40,
+    bottom: 60,
+    reach: 7,
+    ...part,
+  });
+  const bar = (column: number, top: number, bottom = 200): ColumnShape => ({ column, start: 20 * column + 3, end: 20 * column + 17, top, bottom });
+
+  it('a value stays over the middle of its bar while nothing beside it is as high', () => {
+    expect(placeValues([null, value(1), null], [bar(0, 60), bar(1, 66), bar(2, 80)], 60)).toEqual([null, 30, null]);
+  });
+
+  it('its own bar and its own target never move it', () => {
+    expect(placeValues([null, value(1), null], [bar(1, 50), bar(1, 45, 47)], 60)).toEqual([null, 30, null]);
+  });
+
+  it('moves aside until it is 1 px clear of a higher bar or a target, on either side', () => {
+    // The next bar starts at 43, the one before ends at 17: the value (15 to 45 px) moves by 3 px.
+    expect(placeValues([null, value(1), null], [bar(2, 30)], 60)).toEqual([null, 27, null]);
+    expect(placeValues([null, value(1), null], [bar(0, 58, 59)], 60)).toEqual([null, 33, null]);
+  });
+
+  it('is left out where it would leave its bar, or has no room between two', () => {
+    expect(placeValues([null, value(1, { half: 20 }), null], [bar(2, 30)], 60)).toEqual([null, null, null]);
+    expect(placeValues([null, value(1), null], [bar(0, 30), bar(2, 30)], 60)).toEqual([null, null, null]);
+  });
+
+  it('keeps 1 px to the value before it and stays inside the chart', () => {
+    expect(placeValues([value(0, { middle: 16 }), value(1, { middle: 44 })], [], 80)).toEqual([16, 47]);
+    expect(placeValues([value(0), value(1, { middle: 50 })], [], 62)).toEqual([15, 47]);
   });
 });
