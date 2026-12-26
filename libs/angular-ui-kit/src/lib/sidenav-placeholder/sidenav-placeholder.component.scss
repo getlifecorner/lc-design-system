@@ -28,6 +28,7 @@
 
 .lc-sidenav__nav-item {
   @include docked.item;
+  @include docked.item-text;
 }
 
 @include docked.icon-boxes;
@@ -49,6 +50,12 @@
   @include docked.transparent-title;
 }
 
+.lc-sidenav__nav-loading {
+  @include docked.loading;
+}
+
+@include docked.foldable-title;
+@include docked.top;
 @include docked.items-sm-boxes;
 
 // ── Skeleton shapes ────────────────────────────────────────────────────────
@@ -73,8 +80,11 @@
 }
 
 // The label: a 10 px bar inside .lc-sidenav__nav-label; its width cycles per row.
+// It stands in the middle of one line of the row's text, so a row grows with the
+// text as the sidenav's does.
 .lc-sidenav-placeholder__label {
   height: 10px;
+  margin-block: calc((1lh - 10px) / 2);
   border-radius: var(--lc-radius-full);
 }
 
@@ -85,6 +95,19 @@
   width: 64px;
   height: 8px;
   border-radius: var(--lc-radius-full);
+}
+
+// The chevron of a foldable section's heading, at the end of its line.
+.lc-sidenav-placeholder__chevron {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: auto;
+  border-radius: var(--lc-radius-badge);
+}
+
+// What stands in `[sidenav-top]` of lc-sidenav, `topHeight` high.
+.lc-sidenav-placeholder__top {
+  border-radius: var(--lc-radius-control);
 }
 
 // The logo: 28 px high, inside the logo block; 32 × 32 on the rail.

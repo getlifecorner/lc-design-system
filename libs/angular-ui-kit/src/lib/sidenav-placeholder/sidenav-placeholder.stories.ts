@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
+import { IconComponent } from '../icon/icon.component';
 import { SidenavComponent } from '../sidenav/sidenav.component';
 import { SidenavPlaceholderComponent } from './sidenav-placeholder.component';
 
@@ -36,26 +37,129 @@ const sectioned: NavigationItem[] = [
   },
 ];
 
+/** A group with a page of its own, and a section of items with and without an icon (4.1). */
+const linked: NavigationItem[] = [
+  { id: 'overview', icon: 'home', label: 'Overview', route: '/overview', displayOrder: 1 },
+  {
+    id: 'projects', icon: 'folder', label: 'Projects', route: '/projects', displayOrder: 2,
+    children: [
+      { id: 'morgenbucht', icon: 'sun', label: 'Morgenbucht roof garden', route: '/projects/morgenbucht', displayOrder: 1 },
+      { id: 'ostkai', icon: 'building-library', label: 'Ostkai courtyard', route: '/projects/ostkai', displayOrder: 2 },
+    ],
+  },
+  {
+    id: 'office', icon: '', label: 'Office', route: '', displayOrder: 3, isSection: true,
+    children: [
+      { id: 'invoices', icon: 'document-text', label: 'Invoices', route: '/invoices', displayOrder: 1 },
+      { id: 'contracts', icon: '', label: 'Contracts', route: '/contracts', displayOrder: 2 },
+      {
+        id: 'support', icon: '', label: 'Support', route: '/support', displayOrder: 3,
+        children: [
+          { id: 'open', icon: 'bell', label: 'Open', route: '/support/open', displayOrder: 1 },
+          { id: 'solved', icon: '', label: 'Solved', route: '/support/solved', displayOrder: 2 },
+        ],
+      },
+    ],
+  },
+];
+
+/** Two sections that fold and one that doesn't (4.1). */
+const foldable: NavigationItem[] = [
+  { id: 'overview', icon: 'home', label: 'Overview', route: '/overview', displayOrder: 1 },
+  {
+    id: 'projects', icon: '', label: 'Projects', route: '', displayOrder: 2, isSection: true, collapsible: true,
+    children: [
+      { id: 'morgenbucht', icon: 'sun', label: 'Morgenbucht roof garden', route: '/projects/morgenbucht', displayOrder: 1 },
+      { id: 'halmgrund', icon: 'home', label: 'Halmgrund green roof', route: '/projects/halmgrund', displayOrder: 2 },
+    ],
+  },
+  {
+    id: 'office', icon: '', label: 'Office', route: '', displayOrder: 3, isSection: true, collapsible: true,
+    children: [
+      { id: 'invoices', icon: 'document-text', label: 'Invoices', route: '/invoices', displayOrder: 1 },
+      { id: 'contracts', icon: 'clipboard', label: 'Contracts', route: '/contracts', displayOrder: 2 },
+    ],
+  },
+  {
+    id: 'account', icon: '', label: 'Account', route: '', displayOrder: 4, isSection: true,
+    children: [{ id: 'settings', icon: 'settings', label: 'Settings', route: '/settings', displayOrder: 1 }],
+  },
+];
+
+/** Groups three levels deep, a group that is still loading, and a group in a section (4.1). */
+const tree: NavigationItem[] = [
+  { id: 'overview', icon: 'home', label: 'Overview', route: '/overview', displayOrder: 1 },
+  {
+    id: 'projects', icon: 'folder', label: 'Projects', route: '', displayOrder: 2,
+    children: [
+      { id: 'morgenbucht', icon: 'sun', label: 'Morgenbucht roof garden', route: '/projects/morgenbucht', displayOrder: 1 },
+      {
+        id: 'halmgrund', icon: 'home', label: 'Halmgrund green roof', route: '', displayOrder: 2,
+        children: [
+          { id: 'plans', icon: 'pencil', label: 'Plans', route: '/projects/halmgrund/plans', displayOrder: 1 },
+          {
+            id: 'visits', icon: 'calendar', label: 'Site visits', route: '', displayOrder: 2,
+            children: [
+              { id: 'done', icon: 'check', label: 'Done', route: '/projects/halmgrund/visits/done', displayOrder: 1 },
+              { id: 'planned', icon: 'clock', label: 'Planned', route: '/projects/halmgrund/visits/planned', displayOrder: 2 },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  { id: 'customers', icon: 'users', label: 'Customers', route: '', displayOrder: 3, hasChildren: true, childrenLoading: true },
+  { id: 'tasks', icon: 'check-circle', label: 'Tasks', route: '/tasks', displayOrder: 4 },
+  {
+    id: 'office', icon: '', label: 'Office', route: '', displayOrder: 5, isSection: true,
+    children: [
+      {
+        id: 'support', icon: 'envelope', label: 'Support', route: '', displayOrder: 1,
+        children: [
+          { id: 'open', icon: 'bell', label: 'Open', route: '/support/open', displayOrder: 1 },
+          { id: 'solved', icon: 'check', label: 'Solved', route: '/support/solved', displayOrder: 2 },
+        ],
+      },
+      { id: 'team', icon: 'users', label: 'Team', route: '/team', displayOrder: 2 },
+    ],
+  },
+];
+
 type Args = SidenavPlaceholderComponent & { items: NavigationItem[] };
+
+/** The sidenav's bindings that the placeholder takes too. */
+const BINDINGS = `[items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [open]="open"
+          [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize"
+          [expandedGroups]="expandedGroups" [collapsedSections]="collapsedSections" [groupLinks]="groupLinks" [reserveIcon]="reserveIcon"`;
+
+const PLACEHOLDER = `<lc-sidenav-placeholder ${BINDINGS} [topHeight]="topHeight" />`;
+
+/** The sidenav it stands in for; with a `topHeight` a search trigger of that height stands in `[sidenav-top]`. */
+const SIDENAV = `<lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK} mode="docked" [mobileBreakpoint]="0" ${BINDINGS}>
+          @if (topHeight) {
+            <button sidenav-top type="button" [style.height]="topHeight"
+                    style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 12px; border: 1px solid var(--lc-field-line); border-radius: var(--lc-radius-control); background: var(--lc-field); color: var(--lc-ink-2); font: inherit; cursor: pointer;">
+              <lc-icon name="search" size="sm" [decorative]="true" />Search
+            </button>
+          }
+        </lc-sidenav>`;
 
 /**
  * Placeholder and sidenav, side by side, with the same bindings; each in a
  * 480 px tall block column (like the app shell's: a percentage `width`
  * resolves against it).
  */
-const pair = (column = 'auto') => `
+const pair = (column = 'auto', height = '480px') => `
   <div style="display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap;">
     <figure style="margin: 0;">
-      <div class="story-column" style="height: 480px; width: ${column};">
-        <lc-sidenav-placeholder [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [open]="open"
-          [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize" />
+      <div class="story-column" style="height: ${height}; width: ${column};">
+        ${PLACEHOLDER}
       </div>
       <figcaption style="font-size: 12px; color: var(--lc-ink-3); margin-top: 8px;">lc-sidenav-placeholder</figcaption>
     </figure>
     <figure style="margin: 0;">
-      <div class="story-column" style="height: 480px; width: ${column};">
-        <lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK} mode="docked" [mobileBreakpoint]="0" [items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [open]="open"
-          [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize" />
+      <div class="story-column" style="height: ${height}; width: ${column};">
+        ${SIDENAV}
       </div>
       <figcaption style="font-size: 12px; color: var(--lc-ink-3); margin-top: 8px;">lc-sidenav</figcaption>
     </figure>
@@ -64,7 +168,7 @@ const pair = (column = 'auto') => `
 const meta: Meta<Args> = {
   title: 'Navigation/Sidenav Placeholder',
   component: SidenavPlaceholderComponent,
-  decorators: [moduleMetadata({ imports: [SidenavComponent] })],
+  decorators: [moduleMetadata({ imports: [SidenavComponent, IconComponent] })],
   args: {
     items,
     activeRoute: '/',
@@ -77,6 +181,11 @@ const meta: Meta<Args> = {
     showLogo: false,
     logoSize: 'md',
     itemSize: 'md',
+    topHeight: '',
+    expandedGroups: [],
+    collapsedSections: [],
+    groupLinks: false,
+    reserveIcon: false,
   },
   argTypes: {
     items: {
@@ -140,6 +249,35 @@ const meta: Meta<Args> = {
         "Height of the rows, as on `lc-sidenav` (since 3.65): `'sm'` draws 36 px rows from 1024 px window width with a mouse or trackpad. Give both the same value, else the rail shifts when it loads",
       table: { defaultValue: { summary: 'md' } },
     },
+    topHeight: {
+      control: 'text',
+      description:
+        "Since 4.1: height of what stands in `[sidenav-top]` of `lc-sidenav`, e.g. `'40px'` or `'2.5rem'`: draws a shape of that height above the rows. Empty: no room. Follows `--lc-sidenav-top`; not shown on the collapsed rail",
+      table: { defaultValue: { summary: "''" } },
+    },
+    expandedGroups: {
+      control: 'object',
+      description:
+        'Since 4.1: ids of the open groups, at any depth, as on `lc-sidenav`; the groups around the current item are open anyway. One-way here (a `model` on `lc-sidenav`)',
+      table: { defaultValue: { summary: '[]' } },
+    },
+    collapsedSections: {
+      control: 'object',
+      description:
+        'Since 4.1: ids of the folded sections, as on `lc-sidenav`: their items are left out. The section with the current item stays open, and the rail ignores folding. One-way here (a `model` on `lc-sidenav`)',
+      table: { defaultValue: { summary: '[]' } },
+    },
+    groupLinks: {
+      control: 'boolean',
+      description: 'Since 4.1: set it as on `lc-sidenav`: the same groups then stand open, also a group whose own page is current',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    reserveIcon: {
+      control: 'boolean',
+      description:
+        'Since 4.1: items of a section without an `icon` keep the icon column, as on `lc-sidenav`. Inside a group the column is kept when another item of the group has an icon. Not on the collapsed rail',
+      table: { defaultValue: { summary: 'false' } },
+    },
   },
   parameters: {
     docs: {
@@ -148,7 +286,8 @@ const meta: Meta<Args> = {
 \`lc-sidenav-placeholder\` is a stand-in for a docked \`lc-sidenav\`, shown while it loads (since 3.6). It is an inert skeleton
 of the rail with exactly the sidenav's boxes — the same container, width, logo block, rows, sections and
 expanded groups, from the same classes and the same box rules — so swapping it for the sidenav moves
-nothing (CLS 0). Give it the sidenav's bindings.
+nothing (CLS 0). Give it the sidenav's bindings, since 4.1 also \`expandedGroups\`, \`collapsedSections\`, \`groupLinks\`
+and \`reserveIcon\` where the app sets them. Content in \`[sidenav-top]\` needs its height in \`topHeight\` (since 4.1).
 
 Use it as the \`@placeholder\` of a \`@defer (on viewport)\` block. In the app shell the navigation column is
 hidden below 1024 px, so on a phone the trigger never fires and the sidenav's JavaScript never loads:
@@ -172,6 +311,10 @@ hidden below 1024 px, so on a phone the trigger never fires and the sidenav's Ja
   column is. In a shrink-to-fit container (a flex-row item, an inline block) the sidenav's width follows its
   labels, which the placeholder cannot know.
 - The section titles are 64 px bars: their line is the same height, the bar is not as wide as the text.
+- \`topHeight\` is the height of everything in \`[sidenav-top]\`: \`40px\` for a search field of that height, for two of
+  them also the 8 px between (\`88px\`). A length in \`rem\` grows with the text.
+- It leaves no room for \`railItems\`, \`[sidenav-rail-top]\` and \`[sidenav-bottom]\`. The bottom slot moves no row; a
+  collapsed rail with entries of its own does change when it loads.
 - Accessibility: \`aria-hidden="true"\` and \`inert\` — no landmark, no tab stop, nothing announced, so focus is
   never inside it when it is swapped. The landmark, \`aria-current\` and the tab order arrive with \`lc-sidenav\`.
   Static: no shimmer, nothing for reduced motion to stop.
@@ -283,5 +426,111 @@ export const ItemSizeSm: Story = {
     props: args,
     template: `${pair()}
       <div style="height: 32px;"></div>${pair().replace(/\[collapsed\]="collapsed"/g, '[collapsed]="true"')}`,
+  }),
+};
+
+/** Since 4.1: `groupLinks` and `reserveIcon` as on the sidenav. */
+export const GroupLinksAndReservedIcons: Story = {
+  name: 'Group links and reserved icons',
+  args: { items: linked, activeRoute: '/projects', groupLinks: true, reserveIcon: true, expandedGroups: ['support'], width: '280px' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: with `groupLinks` the page of a group can be the current one („Projects“), and the group then stands open in both. With `reserveIcon` the labels of a section start on one line in both: „Contracts“ and „Support“ have no icon, nor has „Solved“ inside the group.',
+      },
+    },
+  },
+  render: (args) => ({ props: args, template: pair('auto', '520px') }),
+};
+
+/** Since 4.1: the heading of a foldable section, and a folded one. */
+export const FoldableSections: Story = {
+  name: 'Foldable sections',
+  args: { items: foldable, activeRoute: '/overview', collapsedSections: ['office'], width: '280px' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a section with `collapsible: true` has the heading of `lc-sidenav`, a row of its own: a bar, and a square for the chevron at the end. „Office“ is folded by `collapsedSections`, so its items are left out; „Account“ cannot fold. The section with the current item stays open, and the collapsed rail shows every item.',
+      },
+    },
+  },
+  render: (args) => ({ props: args, template: pair() }),
+};
+
+type DensityArgs = Args & { density: 'compact' | 'roomy' };
+
+/** Since 4.1: open groups at any depth. */
+export const OpenGroups: StoryObj<DensityArgs> = {
+  name: 'Open groups',
+  args: {
+    items: tree, activeRoute: '/overview', expandedGroups: ['projects', 'halmgrund', 'visits', 'customers', 'support'], width: '280px', density: 'compact',
+  },
+  argTypes: {
+    density: {
+      control: 'inline-radio',
+      options: ['compact', 'roomy'],
+      description: '`data-lc-density` around both. Story only, not a component input',
+      table: { defaultValue: { summary: 'compact' } },
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `expandedGroups` takes the ids that `lc-sidenav` gets, e.g. the ones an app keeps from the last visit. „Projects“, „Halmgrund green roof“ and „Site visits“ stand open inside each other, „Customers“ is open and still loading, „Support“ stands in a section. The groups around the current item are added on their own. Every row has the top and the height it has in `lc-sidenav`, with `itemSize="sm"`, `variant="transparent"`, on the collapsed rail and in both densities.',
+      },
+    },
+  },
+  render: (args) => ({ props: args, template: `<div [attr.data-lc-density]="density">${pair('auto', '780px')}</div>` }),
+};
+
+/** Since 4.1: the room of `[sidenav-top]`. */
+export const TopSlot: Story = {
+  name: 'Top slot',
+  args: { items: linked, activeRoute: '/overview', topHeight: '40px', width: '240px' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `topHeight="40px"` for a search field of 40 px in `[sidenav-top]`: the first row starts where it starts in `lc-sidenav`. The second pair stands in an element with `--lc-sidenav-top: 12px`, the room above the slot, and follows it. On the collapsed rail the slot is hidden in both.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: flex; flex-wrap: wrap; gap: 32px;">
+        ${pair('auto', '360px')}
+        <div style="--lc-sidenav-top: 12px;">${pair('auto', '360px')}</div>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: the placeholder becomes the sidenav after 1.5 s, and nothing moves. */
+export const Swap: Story = {
+  name: 'Swap',
+  args: {
+    items: tree, activeRoute: '/overview', expandedGroups: ['projects', 'halmgrund', 'visits', 'customers', 'support'], topHeight: '40px', width: '280px',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@defer { <lc-sidenav …/> } @placeholder { <lc-sidenav-placeholder …same bindings… topHeight="40px" /> }` with open groups and a search field in `[sidenav-top]`. The search field and every row keep their place and their height when the sidenav comes (since 4.1). Here `on timer(1500ms)` stands in for `on viewport`, so both states can be seen; reload the story to see it again.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div class="story-column" style="height: 780px;">
+        @defer (on timer(1500ms)) {
+        ${SIDENAV}
+        } @placeholder {
+        ${PLACEHOLDER}
+        }
+      </div>`,
   }),
 };

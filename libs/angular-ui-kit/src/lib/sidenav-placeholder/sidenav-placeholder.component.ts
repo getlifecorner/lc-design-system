@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
@@ -6,8 +7,11 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 // Types only: a value import would load lc-sidenav eagerly.
 import type { SidenavItemSize, SidenavPosition, SidenavVariant } from '@lifecorner/angular-ui-kit/sidenav';
 import {
+  containsItem,
   currentItemParents,
   currentNavigationItem,
+  hasIconColumn,
+  isNavigationGroup,
   navigationLinks,
   navigationPath,
   sortNavigationItems,
@@ -21,7 +25,9 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
  * skeleton of the rail with exactly the sidenav's boxes — the same container,
  * width, logo block, rows, sections and expanded groups, built from the same
  * classes and the same box rules — so swapping it for the sidenav moves nothing
- * (CLS 0). Give it the sidenav's bindings.
+ * (CLS 0). Give it the sidenav's bindings, with `expandedGroups` and
+ * `collapsedSections` where the app sets them. Content in `[sidenav-top]` needs its
+ * height in `topHeight` (since 4.1), e.g. `topHeight="40px"` for a search field.
  *
  * Use it as the `@placeholder` of a `@defer (on viewport)` block. In the app
  * shell the navigation column is hidden below 1024 px, so on a phone the
@@ -56,6 +62,7 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
 @Component({
   selector: 'lc-sidenav-placeholder',
   standalone: true,
+  imports: [NgTemplateOutlet],
   templateUrl: './sidenav-placeholder.component.html',
   styleUrl: './sidenav-placeholder.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -147,16 +154,55 @@ export class SidenavPlaceholderComponent {
    */
   readonly logoSize = input<'xs' | 'sm' | 'md' | 'lg' | 'xl'>('md');
 
+  /**
+   * Height of what stands in `[sidenav-top]` of `lc-sidenav`, e.g. `'40px'` or
+   * `'2.5rem'` (since 4.1): draws a shape of that height above the rows. Empty:
+   * no room. Follows `--lc-sidenav-top`; not shown on the collapsed rail.
+   * @default ''
+   */
+  readonly topHeight = input('');
+
+  /**
+   * Ids of the open groups, at any depth, as on `lc-sidenav` (since 4.1); the
+   * groups around the current item are open anyway. One-way here.
+   * @default []
+   */
+  readonly expandedGroups = input<readonly string[]>([]);
+
+  /**
+   * Ids of the folded sections, as on `lc-sidenav` (since 4.1): their items are
+   * left out. The section with the current item stays open, and the rail ignores
+   * folding.
+   * @default []
+   */
+  readonly collapsedSections = input<readonly string[]>([]);
+
+  /**
+   * Set it as on `lc-sidenav`: the same groups then stand open (since 4.1).
+   * @default false
+   */
+  readonly groupLinks = input(false);
+
+  /**
+   * Items of a section without an `icon` keep the icon column, so all labels
+   * start on one line (since 4.1). Inside a group the column is kept when another
+   * item of the group has an icon. Not on the collapsed rail.
+   * @default false
+   */
+  readonly reserveIcon = input(false);
+
   /** The items in display order. @internal */
   protected readonly sortedItems = computed(() => sortNavigationItems(this.items()));
 
-  /** The groups `lc-sidenav` opens on load: the parents of the current item. @internal */
-  private readonly expanded = computed(() => {
+  /** The current item, by `lc-sidenav`'s rules. @internal */
+  private readonly current = computed(() => {
     const active = this.activeRoute();
     const path = active === '' && this.router ? navigationPath(this.router, this.routerUrl()) : '';
-    const current = currentNavigationItem(navigationLinks(this.sortedItems()), active, path);
-    return new Set(currentItemParents(this.items(), current));
+    return currentNavigationItem(navigationLinks(this.sortedItems(), this.groupLinks()), active, path);
   });
+
+  /** The groups `lc-sidenav` opens on load: `expandedGroups` and the groups of the current item. @internal */
+  private readonly expanded = computed(() => new Set([...this.expandedGroups(), ...currentItemParents(this.items(), this.current())]));
 
   /** The rail's classes, in `lc-sidenav`'s order, always docked. @internal */
   protected readonly railClasses = computed(() => {
@@ -181,9 +227,22 @@ export class SidenavPlaceholderComponent {
       .subscribe(() => this.routerUrl.set(this.router?.url ?? '/'));
   }
 
-  /** Whether a group starts expanded. @internal */
+  /** Whether the item is a group. @internal */
+  protected readonly isGroup = isNavigationGroup;
+
+  /** Whether an item of the group draws an icon. @internal */
+  protected readonly hasIconColumn = hasIconColumn;
+
+  /** Whether the item is a group that starts expanded. @internal */
   protected isExpanded(item: NavigationItem): boolean {
-    return this.expanded().has(item.id);
+    return isNavigationGroup(item) && this.expanded().has(item.id);
+  }
+
+  /** Whether a section starts folded: not on the rail, nor around the current item. @internal */
+  protected isFolded(section: NavigationItem): boolean {
+    if (!section.collapsible || this.collapsed() || !this.collapsedSections().includes(section.id)) return false;
+    const current = this.current();
+    return !current || !containsItem(section, current);
   }
 
   /** The label bar's width for the row at `index`. @internal */

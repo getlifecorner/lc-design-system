@@ -69,6 +69,7 @@ import { Probe363 } from './probe-363';
 import { Probe364 } from './probe-364';
 import { Probe365 } from './probe-365';
 import { Probe410Layout } from './probe-410-layout';
+import { Probe410Navigation } from './probe-410-navigation';
 
 /**
  * The broad page (route `''`): every component, imported from the PRIMARY
@@ -182,6 +183,8 @@ import { Probe410Layout } from './probe-410-layout';
     Probe365,
     // 4.1 (request 092, part A)
     Probe410Layout,
+    // 4.1 (request 092, side navigation)
+    Probe410Navigation,
   ],
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

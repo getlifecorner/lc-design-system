@@ -53,17 +53,75 @@ const nested: NavigationItem[] = [
   },
 ];
 
+/** Groups three levels deep, groups that load, a group and foldable headings in sections, items with an action or no icon. */
+const deep: NavigationItem[] = [
+  { id: 'overview', icon: 'home', label: 'Overview', route: '/', displayOrder: 1, badge: { value: 4 } },
+  {
+    id: 'projects', icon: 'folder', label: 'Projects', route: '/projects', displayOrder: 2, action: { icon: 'plus' },
+    children: [
+      { id: 'harbour', icon: '', label: 'Harbour roof', route: '/projects/harbour', displayOrder: 1, action: { icon: 'plus' } },
+      {
+        id: 'school', icon: 'folder', label: 'School yard', route: '/projects/school', displayOrder: 2,
+        children: [
+          { id: 'plans', icon: 'document', label: 'Plans', route: '/projects/school/plans', displayOrder: 1 },
+          {
+            id: 'visits', icon: 'calendar', label: 'Visits', route: '', displayOrder: 2,
+            children: [{ id: 'may', icon: '', label: 'May', route: '/projects/school/visits/may', displayOrder: 1 }],
+          },
+        ],
+      },
+      { id: 'archive', icon: 'archive-box', label: 'Archive', route: '', displayOrder: 3, hasChildren: true },
+    ],
+  },
+  { id: 'customers', icon: 'users', label: 'Customers', route: '', displayOrder: 3, hasChildren: true, childrenLoading: true },
+  {
+    id: 'team', icon: '', label: 'Team', route: '', displayOrder: 4, isSection: true, collapsible: true, action: { icon: 'plus' },
+    children: [
+      { id: 'people', icon: 'users', label: 'People', route: '/people', displayOrder: 1 },
+      { id: 'rota', icon: '', label: 'Rota', route: '/rota', displayOrder: 2, loading: true },
+      { id: 'photo', icon: '', iconUrl: '/sample/mark.svg', label: 'Photo wall', route: '/photo', displayOrder: 3 },
+    ],
+  },
+  {
+    id: 'office', icon: '', label: 'Office', route: '', displayOrder: 5, isSection: true, collapsible: true,
+    children: [
+      { id: 'mail', icon: '', label: 'Mail', route: '/mail', displayOrder: 1 },
+      {
+        id: 'papers', icon: '', label: 'Papers', route: '/papers', displayOrder: 2,
+        children: [
+          { id: 'contracts', icon: 'document', label: 'Contracts', route: '/papers/contracts', displayOrder: 1 },
+          { id: 'offers', icon: '', label: 'Offers', route: '/papers/offers', displayOrder: 2, action: { icon: 'plus' } },
+        ],
+      },
+      {
+        id: 'keys', icon: 'key', label: 'Keys', route: '', displayOrder: 3, childrenLoading: true,
+        children: [{ id: 'gate', icon: '', label: 'Gate', route: '/keys/gate', displayOrder: 1 }],
+      },
+    ],
+  },
+  {
+    id: 'plain', icon: '', label: 'Plain', route: '', displayOrder: 6, isSection: true,
+    children: [{ id: 'help', icon: '', label: 'Help', route: '/help', displayOrder: 1 }],
+  },
+];
+
 /** The same bindings on both, side by side. */
 @Component({
   selector: 'lc-test-pair',
   imports: [SidenavComponent, SidenavPlaceholderComponent],
   template: `
     <lc-sidenav class="real" mode="docked" [mobileBreakpoint]="0" [open]="isOpen()" [collapsed]="collapsed()"
-                [width]="width()" [variant]="variant()" [theme]="theme()" [position]="position()"
-                [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()" />
+                [width]="width()" [variant]="variant()" [theme]="theme()" [position]="position()" [itemSize]="itemSize()"
+                [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()"
+                [expandedGroups]="expandedGroups()" [collapsedSections]="collapsedSections()"
+                [groupLinks]="groupLinks()" [reserveIcon]="reserveIcon()">
+      @if (topHeight()) {<input sidenav-top [style.height]="topHeight()" />}
+    </lc-sidenav>
     <lc-sidenav-placeholder class="placeholder" [open]="isOpen()" [collapsed]="collapsed()"
-                [width]="width()" [variant]="variant()" [theme]="theme()" [position]="position()"
-                [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()" />
+                [width]="width()" [variant]="variant()" [theme]="theme()" [position]="position()" [itemSize]="itemSize()"
+                [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()"
+                [expandedGroups]="expandedGroups()" [collapsedSections]="collapsedSections()"
+                [groupLinks]="groupLinks()" [reserveIcon]="reserveIcon()" [topHeight]="topHeight()" />
   `,
 })
 class PairComponent {
@@ -77,6 +135,12 @@ class PairComponent {
   readonly logoSize = input<'xs' | 'sm' | 'md' | 'lg' | 'xl'>('md');
   readonly items = input<NavigationItem[]>(flat);
   readonly activeRoute = input('');
+  readonly itemSize = input<'md' | 'sm'>('md');
+  readonly expandedGroups = input<readonly string[]>([]);
+  readonly collapsedSections = input<readonly string[]>([]);
+  readonly groupLinks = input(false);
+  readonly reserveIcon = input(false);
+  readonly topHeight = input('');
 }
 
 describe('SidenavPlaceholderComponent (AS-18)', () => {
@@ -98,17 +162,24 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
   const real = () => (fixture.nativeElement as HTMLElement).querySelector('lc-sidenav') as HTMLElement;
   const placeholder = () => (fixture.nativeElement as HTMLElement).querySelector('lc-sidenav-placeholder') as HTMLElement;
 
-  /** What decides the boxes: the classes of every element that carries one of the shared box classes, in document order. */
+  /**
+   * What decides the boxes: the classes of every element that carries one of the shared box classes, in document order.
+   * Without what draws no box: a folded section's hidden list, and the `[sidenav-top]` box while it is empty.
+   */
   function boxes(host: HTMLElement): string[] {
-    const shared = /^lc-sidenav(__(logo(--size-\w+)?|nav|nav--docked|section|section-header|section-title|section-items|nav-item-row|nav-item|nav-icon|nav-label|nav-children|content|content--docked)|--\w+)?$/;
+    const shared = /^lc-sidenav(__(logo(--size-\w+)?|top|nav|nav--docked|section|section-header|section-title|section-title--foldable|section-toggle|section-items|nav-item-row|nav-item|nav-item--parent|nav-icon|nav-label|nav-children|nav-loading|content|content--docked)|--\w+)?$/;
     return [host, ...Array.from(host.querySelectorAll('*'))]
+      .filter((el) => !el.closest('[hidden]') && !(el.classList.contains('lc-sidenav__top') && el.children.length === 0))
       .map((el) => Array.from(el.classList).filter((c) => shared.test(c) || c.startsWith('lc-sidenav-container')).sort().join(' '))
-      .filter(Boolean)
-      .map((classes) => classes.replace(/ ?lc-sidenav__nav-item--(child|parent|expanded|active|has-active-child)/g, ''));
+      .filter(Boolean);
   }
+  const count = (host: HTMLElement, selector: string) => host.querySelectorAll(selector).length;
 
-  describe('AC-11: inert, hidden, no landmark, no tab stop', () => {
-    beforeEach(() => set({ items: nested, activeRoute: '/lists/shopping', showLogo: true }));
+  describe.each([
+    ['the inputs of 3.65', { items: nested, activeRoute: '/lists/shopping', showLogo: true }],
+    ['open groups, foldable headings and the room of the top slot (4.1)', { items: deep, expandedGroups: ['projects', 'school', 'customers', 'papers', 'keys'], collapsedSections: ['team'], topHeight: '40px', groupLinks: true, activeRoute: '/projects' }],
+  ])('AC-11: inert, hidden, no landmark, no tab stop: %s', (_label, inputs) => {
+    beforeEach(() => set(inputs));
 
     it('is aria-hidden and inert at its root', () => {
       expect(placeholder().getAttribute('aria-hidden')).toBe('true');
@@ -148,6 +219,43 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       expect(rail(placeholder()).style.width).toBe(rail(real()).style.width);
     });
 
+    const open = ['projects', 'school', 'visits', 'customers', 'papers', 'keys'];
+    it.each([
+      ['no group open', {}],
+      ['groups open three levels deep, a loading group, groups in a section', { expandedGroups: open }],
+      ['some of them, one below a closed group', { expandedGroups: ['visits', 'papers'] }],
+      ['ids that are no open group: unknown, an item, a group whose children are not there yet', { expandedGroups: ['unknown', 'overview', 'archive'] }],
+      ['the current item in a closed group', { expandedGroups: ['papers'], activeRoute: '/projects/school/visits/may' }],
+      ['on the collapsed rail', { expandedGroups: open, collapsed: true }],
+      ['36 px rows', { expandedGroups: open, itemSize: 'sm' }],
+      ['the transparent column', { expandedGroups: open, variant: 'transparent', width: '100%' }],
+      ['folded sections', { collapsedSections: ['team', 'office'] }],
+      ['a folded section around the current item', { collapsedSections: ['team', 'office'], activeRoute: '/papers/offers' }],
+      ['a section that cannot fold', { collapsedSections: ['plain'] }],
+      ['folded sections on the collapsed rail', { collapsedSections: ['team', 'office'], collapsed: true }],
+      ['the page of a group', { groupLinks: true, activeRoute: '/projects/school' }],
+      ['the page of a group without groupLinks', { activeRoute: '/projects/school' }],
+      ['the page of a group in a folded section', { groupLinks: true, activeRoute: '/papers', collapsedSections: ['office'] }],
+      ['the icon column of a section', { reserveIcon: true, expandedGroups: open }],
+      ['the icon column on the collapsed rail', { reserveIcon: true, expandedGroups: open, collapsed: true }],
+      ['content in the top slot', { topHeight: '40px', expandedGroups: open }],
+      ['everything at once', { topHeight: '2.5rem', expandedGroups: open, collapsedSections: ['team'], groupLinks: true, reserveIcon: true, itemSize: 'sm', activeRoute: '/mail', showLogo: true }],
+    ])('4.1: %s', (_label, inputs) => {
+      set({ items: deep, ...inputs });
+      expect(boxes(placeholder())).toEqual(boxes(real()));
+    });
+
+    it('follows the inputs when they change', () => {
+      set({ items: deep });
+      expect(count(placeholder(), '.lc-sidenav__nav-children')).toBe(0);
+      set({ expandedGroups: ['projects'], collapsedSections: ['office'] });
+      expect(count(placeholder(), '.lc-sidenav__nav-children')).toBe(1);
+      expect(boxes(placeholder())).toEqual(boxes(real()));
+      set({ expandedGroups: ['projects', 'school'], collapsedSections: [] });
+      expect(count(placeholder(), '.lc-sidenav__nav-children .lc-sidenav__nav-children')).toBe(1);
+      expect(boxes(placeholder())).toEqual(boxes(real()));
+    });
+
     it('follows the router when activeRoute is empty (3.5 rules)', async () => {
       set({ items: nested });
       await TestBed.inject(Router).navigateByUrl('/money/budget');
@@ -164,6 +272,92 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       solo.componentRef.setInput('open', true);
       solo.detectChanges();
       expect((solo.nativeElement as HTMLElement).querySelectorAll('.lc-sidenav__nav-item').length).toBe(4);
+    });
+  });
+
+  describe('4.1: what the new inputs draw', () => {
+    it('a foldable heading: the bar, then a square for the chevron; a folded section keeps only its heading', () => {
+      set({ items: deep, collapsedSections: ['team'] });
+      const [team, office, plain] = Array.from(placeholder().querySelectorAll('.lc-sidenav__section'));
+      const shapes = (section: Element) =>
+        Array.from(section.querySelectorAll('.lc-sidenav__section-header .lc-sidenav-placeholder__shape')).map((el) => el.className.split('__').pop());
+      expect(shapes(team)).toEqual(['title', 'chevron']);
+      expect(shapes(office)).toEqual(['title', 'chevron']);
+      expect(shapes(plain)).toEqual(['title']);
+      expect(team.querySelector('ul')).toBeNull();
+      expect(count(office as HTMLElement, 'li')).toBe(3);
+      expect(count(plain as HTMLElement, 'li')).toBe(1);
+    });
+
+    it('a loading row after the rows that are there: one icon, one label', () => {
+      set({ items: deep, expandedGroups: ['customers', 'keys'] });
+      const rows = Array.from(placeholder().querySelectorAll('.lc-sidenav__nav-children'))
+        .map((group) => Array.from(group.children).map((row) => row.className.split('__').pop()));
+      expect(rows).toEqual([['nav-loading'], ['nav-item', 'nav-loading']]);
+      const loading = placeholder().querySelector('.lc-sidenav__nav-loading') as HTMLElement;
+      expect(count(loading, '.lc-sidenav__nav-icon.lc-sidenav-placeholder__icon')).toBe(1);
+      expect(count(loading, '.lc-sidenav__nav-label > .lc-sidenav-placeholder__label')).toBe(1);
+    });
+
+    it('the icon column of a section: a shape for an icon, an image or a spinner, room without a shape with reserveIcon', () => {
+      set({ items: deep, expandedGroups: ['papers'] });
+      const icons = () =>
+        Array.from(placeholder().querySelectorAll('.lc-sidenav__section .lc-sidenav__nav-item')).map((row) => {
+          const icon = row.querySelector('.lc-sidenav__nav-icon');
+          return icon ? (icon.classList.contains('lc-sidenav-placeholder__shape') ? 'shape' : 'room') : '';
+        });
+      // people, rota (busy), photo (image) · mail, papers, contracts, offers, keys · help
+      expect(icons()).toEqual(['shape', 'shape', 'shape', '', '', 'shape', '', 'shape', '']);
+      set({ reserveIcon: true });
+      expect(icons()).toEqual(['shape', 'shape', 'shape', 'room', 'room', 'shape', 'room', 'shape', 'room']);
+      set({ collapsed: true });
+      expect(icons()).toEqual(['shape', 'shape', 'shape', '', '', 'shape', '', 'shape', '']);
+    });
+
+    it('the room of the top slot: only with topHeight, of that height, before the rows', () => {
+      set({ items: deep, showLogo: true });
+      expect(placeholder().querySelector('.lc-sidenav__top')).toBeNull();
+      set({ topHeight: '40px' });
+      const top = placeholder().querySelector('.lc-sidenav__top') as HTMLElement;
+      expect(top.children).toHaveLength(1);
+      expect((top.firstElementChild as HTMLElement).style.height).toBe('40px');
+      expect(top.previousElementSibling?.classList).toContain('lc-sidenav__logo');
+      expect(top.nextElementSibling?.classList).toContain('lc-sidenav__nav');
+      set({ topHeight: '2.5rem' });
+      expect((top.firstElementChild as HTMLElement).style.height).toBe('2.5rem');
+      set({ topHeight: '' });
+      expect(placeholder().querySelector('.lc-sidenav__top')).toBeNull();
+    });
+
+    it('without a new input: the elements of 4.0.0', () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ imports: [SidenavPlaceholderComponent] });
+      const solo = TestBed.createComponent(SidenavPlaceholderComponent);
+      solo.componentRef.setInput('items', nested);
+      solo.componentRef.setInput('activeRoute', '/lists/shopping');
+      solo.componentRef.setInput('open', true);
+      solo.detectChanges();
+      const shape = (name: string) => `span.lc-sidenav-placeholder__shape.lc-sidenav-placeholder__${name}`;
+      const describe = (el: Element): string => {
+        const name = `${el.tagName.toLowerCase()}.${Array.from(el.classList).join('.')}`;
+        const inner = Array.from(el.children).map(describe).join(' ');
+        return inner ? `${name}(${inner})` : name;
+      };
+      const icon = 'span.lc-sidenav__nav-icon.lc-sidenav-placeholder__shape.lc-sidenav-placeholder__icon';
+      const label = `span.lc-sidenav__nav-label(${shape('label')})`;
+      const item = `div.lc-sidenav__nav-item(${icon} ${label})`;
+      // 4.1 adds the class of a group (`--parent`), which gives it the sidenav's box.
+      const group = `div.lc-sidenav__nav-item.lc-sidenav__nav-item--parent(${icon} ${label})`;
+      const row = (inner: string) => `div.lc-sidenav__nav-item-row(${inner})`;
+      expect(Array.from((solo.nativeElement as HTMLElement).querySelectorAll('.lc-sidenav > *')).map(describe)).toEqual([
+        `div.lc-sidenav__nav.lc-sidenav__nav--docked(${row(item)} ${row(group)} ` +
+          `div.lc-sidenav__section(div.lc-sidenav__section-header(h2.lc-sidenav__section-title(${shape('title')})) ` +
+          `ul.lc-sidenav__section-items(li.(${row(item)}) li.(${row(group)} ` +
+          `div.lc-sidenav__nav-children(div.lc-sidenav__nav-item(${label}) div.lc-sidenav__nav-item(${label}))))))`,
+        'div.lc-sidenav__content.lc-sidenav__content--docked',
+      ]);
+      const widths = Array.from((solo.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.lc-sidenav-placeholder__label')).map((el) => el.style.width);
+      expect(widths).toEqual(['64%', '48%', '64%', '48%', '48%', '72%']);
     });
   });
 
@@ -184,6 +378,20 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
         .filter((r) => !sidenav.some((s) => s.selector === r.selector && r.declarations.every((d) => s.declarations.includes(d))))
         .map((r) => r.selector);
       expect(foreign).toEqual([]);
+    });
+
+    it('4.1: the label bar takes one line of the text, so a row grows with the text as the sidenav\'s does', () => {
+      const own = rules(css('sidenav-placeholder.component.scss'));
+      const label = own.find((r) => r.selector === '.lc-sidenav-placeholder__label')?.declarations;
+      expect(label).toEqual(expect.arrayContaining(['height: 10px', 'margin-block: calc((1lh - 10px) / 2)']));
+      const sizes = own.filter((r) => r.declarations.some((d) => d.startsWith('font-size'))).map((r) => r.selector);
+      expect(sizes).toEqual([
+        '.lc-sidenav__section-title',
+        '.lc-sidenav__nav-item',
+        '.lc-sidenav__nav-children .lc-sidenav__nav-item',
+        '.lc-sidenav--transparent .lc-sidenav__nav-item',
+        '.lc-sidenav__nav-loading',
+      ]);
     });
 
     it('fills the shapes through --lc-sidenav-placeholder-fill, GrayText in forced colours, no animation', () => {

@@ -264,11 +264,11 @@
 
 .lc-sidenav__nav-item {
   @include docked.item;
+  @include docked.item-text;
   text-decoration: none;
   color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
   border-radius: var(--lc-radius-control);
   transition: background-color 0.2s ease, color 0.2s ease;
-  font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-medium);
   cursor: pointer;
 
@@ -455,12 +455,6 @@
 }
 
 @include docked.children;
-
-// Only what stands inside a group is smaller; an item of a section has the size of a
-// loose one. At this weight the transparent rail's 16 px, further down, still win.
-.lc-sidenav__nav-children .lc-sidenav__nav-item {
-  font-size: var(--lc-font-size-sm);
-}
 
 @include docked.label;
 
@@ -896,9 +890,8 @@
 // The loading row of an open group (`childrenLoading`): a child item's box,
 // the spinner on the icon column, the text at the label's x.
 .lc-sidenav__nav-loading {
-  @include docked.item;
+  @include docked.loading;
   color: var(--lc-sidenav-section-fg, var(--_lc-sidenav-t-section-fg));
-  font-size: var(--lc-font-size-sm);
 }
 
 // Brand with a second line (`brandSubtitle`): one line each, same block height.
@@ -927,20 +920,9 @@
 // ── Foldable sections (3.45, backlog 064-n2) ─────────────────────────────
 // The heading keeps its type; its button is the whole row, at least 36 px (40 px roomy)
 // high, with a 16 px chevron at the end (turned −90° while folded).
-.lc-sidenav__section-title--foldable {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0;
-}
+@include docked.foldable-title;
 
 .lc-sidenav__section-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--lc-space-2);
-  width: 100%;
-  min-height: var(--lc-nav-item-height-nested);
-  margin: 0;
-  padding: 0 var(--lc-sidenav-item-padding-inline);
   border: 0;
   border-radius: var(--lc-radius-control);
   background: none;
@@ -999,24 +981,8 @@
 }
 
 // ── Sample Co fifth batch(3.47) ───────────────────────────
-// Row 38: the `[sidenav-top]` slot between the brand and the items, on the
-// nav's gutter, scrolling with the items. Projected children carry no
-// `_ngcontent`, so only the wrapper is styled; it is written on one line, so
-// `:empty` draws no box without content.
-.lc-sidenav__top {
-  display: flex;
-  flex-direction: column;
-  gap: var(--lc-space-2);
-  flex-shrink: 0;
-  // Since 4.0 `--lc-sidenav-top` is the room above the slot; an app shell with
-  // `navPlacement="full-height"` sets it, so the first row (42 px) and the
-  // header's row share one centre line.
-  padding: var(--lc-sidenav-top, var(--lc-card-padding)) var(--lc-sidenav-nav-padding-inline) 0;
-
-  &:empty {
-    display: none;
-  }
-}
+// Row 38: the `[sidenav-top]` slot; the drawer's room for its close button follows.
+@include docked.top;
 
 // A drawer without a text brand: room for the close button, as the nav has.
 // Since 4.0 `--lc-sidenav-drawer-top` moves the slot up when its first row
@@ -1027,24 +993,6 @@
 
 .lc-sidenav--drawer .lc-sidenav__logo--brand ~ .lc-sidenav__top {
   padding-top: var(--lc-card-padding);
-}
-
-// The nav after a filled slot keeps the slot's gap (also over the drawer's
-// 4rem and the transparent variant's 3rem).
-.lc-sidenav__top:not(:empty) ~ .lc-sidenav__nav {
-  padding-top: var(--lc-card-padding);
-}
-
-.lc-sidenav--transparent .lc-sidenav__top {
-  padding-inline: var(--lc-space-6);
-}
-
-.lc-sidenav--collapsed .lc-sidenav__top {
-  display: none;
-}
-
-.lc-sidenav--collapsed .lc-sidenav__top:not(:empty) ~ .lc-sidenav__nav {
-  padding-top: 0.5rem;
 }
 
 // Row 39: a brand that is no link keeps the link's box, without hover fill.

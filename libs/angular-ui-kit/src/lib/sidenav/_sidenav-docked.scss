@@ -13,7 +13,8 @@
 // sidenav-placeholder checks that against lc-sidenav's compiled CSS. What
 // stays in sidenav.component.scss draws no box of the docked rail: the
 // drawer, the overlay, buttons, chevrons, badges, the rail tooltip, hover,
-// focus and the current item's look.
+// focus and the current item's look. A row grows with its text, so the text
+// sizes of the rows are boxes too (4.1).
 
 // The public colour hooks (`--lc-sidenav-bg`, `-fg`, `-fg-active`, `-border`,
 // `-hover-bg`, `-section-fg`, `-active-bg`, `-active-fg`, `-active-icon`,
@@ -350,6 +351,19 @@
   padding: var(--lc-space-1) var(--lc-sidenav-item-padding-inline);
 }
 
+// Inside `.lc-sidenav__nav-item`: the text its row grows with. The text inside a
+// group is smaller (`children`, `loading`), on the transparent rail larger.
+@mixin item-text {
+  font-size: var(--lc-text);
+}
+
+// Inside `.lc-sidenav__nav-loading`, the loading row of an open group
+// (`childrenLoading`): the item's box with the text of a group.
+@mixin loading {
+  @include item;
+  font-size: var(--lc-font-size-sm);
+}
+
 // The public hook `--lc-sidenav-icon-size` (default
 // 20px) sizes the icon box (icon, image, spinner); an `lc-icon` glyph follows
 // through its own non-inherited `--lc-icon-size`, set on its host only while
@@ -392,9 +406,12 @@
     margin-inline-start: calc(var(--lc-space-2-5) + 9px);
   }
 
+  // Only what stands inside a group is smaller; an item of a section has the size
+  // of a loose one. At this weight the transparent rail's 16 px still win.
   .lc-sidenav__nav-children .lc-sidenav__nav-item {
     gap: var(--lc-space-2-5);
     padding-inline: var(--lc-space-2-5);
+    font-size: var(--lc-font-size-sm);
   }
 
   .lc-sidenav__nav-children .lc-sidenav__nav-icon {
@@ -521,6 +538,7 @@
     gap: var(--lc-space-3);
     min-height: 3rem;
     padding: 0 var(--lc-space-4);
+    font-size: var(--lc-font-size-base);
   }
 }
 
@@ -528,6 +546,66 @@
 @mixin transparent-title {
   .lc-sidenav__section-title {
     padding: 0 var(--lc-space-4);
+  }
+}
+
+// The heading of a foldable section (3.45): its button is the whole row, at
+// least 36 px (40 px roomy) high. In the placeholder since 4.1.
+@mixin foldable-title {
+  .lc-sidenav__section-title--foldable {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .lc-sidenav__section-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--lc-space-2);
+    width: 100%;
+    min-height: var(--lc-nav-item-height-nested);
+    margin: 0;
+    padding: 0 var(--lc-sidenav-item-padding-inline);
+  }
+}
+
+// The `[sidenav-top]` slot (3.47) between the brand and the items, on the nav's
+// gutter, scrolling with the items; in the placeholder the room for it (4.1).
+// Projected children carry no `_ngcontent`, so only the wrapper is styled; it is
+// written on one line, so `:empty` draws no box without content. The drawer's room
+// for the close button stays in sidenav.component.scss, after this.
+@mixin top {
+  .lc-sidenav__top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lc-space-2);
+    flex-shrink: 0;
+    // Since 4.0 `--lc-sidenav-top` is the room above the slot; an app shell with
+    // `navPlacement="full-height"` sets it, so the first row (42 px) and the
+    // header's row share one centre line.
+    padding: var(--lc-sidenav-top, var(--lc-card-padding)) var(--lc-sidenav-nav-padding-inline) 0;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // The nav after a filled slot keeps the slot's gap (also over the drawer's
+  // 4rem and the transparent variant's 3rem).
+  .lc-sidenav__top:not(:empty) ~ .lc-sidenav__nav {
+    padding-top: var(--lc-card-padding);
+  }
+
+  .lc-sidenav--transparent .lc-sidenav__top {
+    padding-inline: var(--lc-space-6);
+  }
+
+  .lc-sidenav--collapsed .lc-sidenav__top {
+    display: none;
+  }
+
+  .lc-sidenav--collapsed .lc-sidenav__top:not(:empty) ~ .lc-sidenav__nav {
+    padding-top: 0.5rem;
   }
 }
 
@@ -548,6 +626,19 @@
       .lc-sidenav__nav-item {
         min-height: 36px;
         padding-block: 4px;
+      }
+
+      .lc-sidenav__nav-loading {
+        min-height: 36px;
+        padding-block: 4px;
+      }
+
+      .lc-sidenav__section-toggle {
+        min-height: 36px;
+      }
+
+      &:not(.lc-sidenav--transparent) .lc-sidenav__section:not(:first-child) .lc-sidenav__section-title--foldable {
+        margin-block-start: -8px;
       }
 
       &:not(.lc-sidenav--transparent) .lc-sidenav__nav {
@@ -581,25 +672,12 @@
   }
 }
 
-// What only lc-sidenav draws: the loading row, foldable headings, the row
-// action's hit area (44 × 44: the 28 px button and an 8 px ring), the
-// collapse button (44 × 44 on the icon column) and an app's rail item.
+// What only lc-sidenav draws: the row action's hit area (44 × 44: the 28 px
+// button and an 8 px ring), the collapse button (44 × 44 on the icon column)
+// and an app's rail item.
 @mixin items-sm-rest {
   @include items-sm-query {
     .lc-sidenav--docked.lc-sidenav--items-sm {
-      .lc-sidenav__nav-loading {
-        min-height: 36px;
-        padding-block: 4px;
-      }
-
-      .lc-sidenav__section-toggle {
-        min-height: 36px;
-      }
-
-      &:not(.lc-sidenav--transparent) .lc-sidenav__section:not(:first-child) .lc-sidenav__section-title--foldable {
-        margin-block-start: -8px;
-      }
-
       .lc-sidenav__nav-item-row .lc-sidenav__action-btn::before {
         inset-block: -4px;
       }

@@ -798,6 +798,23 @@ const EXPECT_IN_HTML = [
     ];
     return layers.every((tag) => !!tag && !/\spopover(?=[\s=>])/.test(tag));
   }],
+  // 4.1 (request 092, probe-410-navigation.ts, AC-7): before JS.
+  ['sidenav groupLinks and reserveIcon: the current group is a link beside its button, its items are open, the icon column stays (092 AC-25, AC-26)', (html) => {
+    const nav = html.match(/<lc-sidenav(?=[^>]*\sid="compat-sidenav-410")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
+    const contracts = nav.match(/<a(?=[^>]*\shref="\/vertraege")[^>]*>([^]*?)<\/a>/)?.[1] ?? '';
+    return /<a(?=[^>]*\shref="\/projekte")(?=[^>]*\saria-current="page")[^>]*>/.test(nav)
+      && /<button(?=[^>]*\saria-label="Unterseiten von Projekte")(?=[^>]*\saria-expanded="true")[^>]*>/.test(nav)
+      && /<a(?=[^>]*\shref="\/projekte\/halmgrund")[^>]*>/.test(nav)
+      && /<span(?=[^>]*\sclass="lc-sidenav__nav-icon")[^>]*><\/span>/.test(contracts);
+  }],
+  ['sidenav placeholder: the room of topHeight, groups open two levels deep, a folded section without its items, nothing to focus (092 AC-73, AC-76, AC-77)', (html) => {
+    const [, host = '', rail = ''] = html.match(/<lc-sidenav-placeholder(?=[^>]*\sid="compat-placeholder-410")([^>]*)>([^]*?)<\/lc-sidenav-placeholder>/) ?? [];
+    return /\saria-hidden="true"/.test(host) && /\sinert\b/.test(host)
+      && /<div[^>]*\sclass="lc-sidenav__top"[^>]*><span(?=[^>]*\sclass="[^"]*\blc-sidenav-placeholder__top\b)(?=[^>]*\sstyle="height: ?40px;?")[^>]*>/.test(rail)
+      && (rail.match(/\sclass="lc-sidenav__nav-children"/g) ?? []).length === 2
+      && (rail.match(/\blc-sidenav__section-title--foldable\b/g) ?? []).length === 1
+      && !/<(?:ul|a|button|input|nav)\b/.test(rail);
+  }],
   // 3.65 (request 090, probe-365.ts, AC-58, AC-91): in the server HTML, before JS.
   ['sidenav itemSize="sm" and the content of the bottom slot in the rail', (html) => {
     const s = html.match(/<lc-app-shell(?=[^>]*\sid="compat-shell-365")[^>]*>([^]*?)<\/lc-app-shell>/)?.[1] ?? '';

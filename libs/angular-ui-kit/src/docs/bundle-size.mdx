@@ -135,6 +135,8 @@ fetched.
 
 - The placeholder takes the sidenav's bindings and has exactly its boxes (same width, rows, sections, expanded
   groups), so the swap moves nothing — CLS 0, also in prerendered HTML, where the placeholder is what renders.
+- Since 4.1 its bindings include `expandedGroups` and `collapsedSections`. Content in `[sidenav-top]` needs its height
+  in `topHeight`, e.g. `topHeight="40px"` for a search field.
 - It is `aria-hidden` and `inert`: no landmark, no tab stop, nothing announced. The landmark, `aria-current` and
   the tab order arrive with `lc-sidenav`.
 
