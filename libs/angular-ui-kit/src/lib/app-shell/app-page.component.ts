@@ -22,8 +22,9 @@ const HEADER_VAR = '--_lc-app-shell-header';
  * - `default`: the page padding of the density (since 4.0, `--lc-page-padding`:
  *   22 px compact, 27 px roomy, 16 px on a phone). Without the kit's global
  *   styles 24 · 32 · 48 · 56 · 72 · 96 px from 0 · 640 · 1024 · 1280 · 1440 · 1920 px.
- * - `header`: `lc-header`'s padding (16 px up to 768 px, 24 px above), so the
- *   content lines up with the header title and the user menu.
+ * - `header`: the padding `lc-header` has in `lc-app-shell` (16 px up to
+ *   768 px, 24 px above), so the content lines up with the header title and the
+ *   user menu.
  */
 export type AppPagePaddingX = 'default' | 'header';
 
@@ -204,8 +205,8 @@ export class AppPageComponent {
 
   /**
    * Horizontal page padding. `'default'`: `--lc-page-padding` of the density
-   * (22 px, 27 px roomy; 16 px below 768 px). `'header'`: the same padding as `lc-header`
-   * (16 px up to 768 px, 24 px above, from `--lc-card-padding`/`-lg`),
+   * (22 px, 27 px roomy; 16 px below 768 px). `'header'`: the padding `lc-header` has
+   * in `lc-app-shell` (16 px up to 768 px, 24 px above; roomy 16 and 30),
    * so the content lines up with the header title and the user menu. Combine
    * it with `contentMaxWidth="none"` (or a page narrower than the cap).
    * `--lc-app-page-padding-inline` wins over both.

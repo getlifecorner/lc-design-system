@@ -153,9 +153,11 @@ export interface HeaderContextBadge {
  *   each, set on `lc-header` or an ancestor. With
  *   `--lc-header-nav-link-padding-inline: var(--lc-space-2)` a German row (logo xs,
  *   five links, "English" and "Frühzugang anfragen" lg, `roomy`) needs 911
- *   instead of 951 of the 964 px it has in a 1024 px window. Every link
- *   keeps at least 44 × 44 px; below 1024 px the nav row's offset follows the
- *   padding, so the first label still lines up with the brand.
+ *   instead of 951 px and so fits the 944 px it has in a 1024 px window
+ *   (since 4.1; without the hook the end group takes a second row there, up to
+ *   1031 px). Every link keeps at least 44 × 44 px; below 1024 px the nav
+ *   row's offset follows the padding, so the first label still lines up with
+ *   the brand.
  * - On a dark ground: `theme="dark"`, or the class `lc-band` for a band in the
  *   brand colour; links and buttons in it take the band's colours.
  * App shell (since 3.3):
