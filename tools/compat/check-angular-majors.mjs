@@ -773,6 +773,13 @@ const EXPECT_IN_HTML = [
       && /\.lc-header--links-end \.lc-header__spacer\s*\{\s*flex:\s*0 0 0/.test(html)
       && /\.lc-header--no-desktop-logo \.lc-header__logo\s*,[^{}]*:has\(\s*>\s*\.lc-header__logo:only-child\)\s*\{\s*display:\s*none/.test(html);
   }],
+  ['bottom nav: the words beside each label are in the HTML, so the bar has its height before JS (092 AC-109)', (html) => {
+    const nav = html.match(/<nav(?=[^>]*\saria-label="Hauptnavigation unten")[^>]*>([^]*?)<\/nav>/)?.[1] ?? '';
+    const labels = [...nav.matchAll(/<span(?=[^>]*\sclass="lc-bottom-nav__label")[^>]*>([^<]*)</g)];
+    const beside = labels.map(([tag]) => tag.match(/\sdata-beside="([^"]*)"/)?.[1]);
+    const words = labels.map((label) => label[1].trim());
+    return words.length > 1 && beside.every((text, i) => text === [words[i - 1], words[i + 1]].filter(Boolean).join('\n'));
+  }],
   ['table rowHeaderKey: the cells of the column are row headers, the others are not (092 AC-35)', (html) => {
     const table = html.match(/<lc-table(?=[^>]*\sid="compat-table-410")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
     const body = table.match(/<tbody[^>]*>([^]*?)<\/tbody>/)?.[1] ?? '';

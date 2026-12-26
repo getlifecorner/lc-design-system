@@ -162,7 +162,7 @@ export const FiveDestinations: Story = {
     docs: {
       description: {
         story:
-          'Five destinations with German labels; "Dokumente" still fits on one line at 360 px. Label budget (since 3.62): labels never leave their column, so neighbours never overlap, and a current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. In columns under 67 px (five items at 360 px) labels are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Bauprojekt\\u00ADübersicht\'`). Known limits, re-measured in 3.63: five English items at 360 px keep 2.5 px between „Customers“ and „Documents“ (5.5 at 375); English at 320 px without `lang` breaks „Customer|s“ mid-word (gap 2.5 px, no overlap); raw German compounds without a soft hyphen keep 5.9 / 19.2 / 24.2 px at 320 / 360 / 375 px and never re-wrap when selected. In forced colours the current label is underlined, not bold, so selecting an item never re-wraps the bar there either.',
+          'Five destinations with German labels; "Dokumente" still fits on one line at 360 px. Label budget: on a 360 px phone five columns are 64 px wide with 11 px labels (in columns under 67 px), so „Dokumente“ (61.3 px, 9 characters) fits beside any label. A longer word may reach up to 4 px past its column on each side where the labels beside it are short („Rechnungen“, 66.7 px, between „Projekte“ and „Mehr“; since 4.1), and keeps at least 4 px to them. Otherwise it wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. A current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Bauprojekt\\u00ADübersicht\'`). Known limits, re-measured in 3.63: five English items at 360 px keep 2.5 px between „Customers“ and „Documents“ (5.5 at 375); English at 320 px without `lang` breaks „Customer|s“ mid-word (gap 2.5 px, no overlap); raw German compounds without a soft hyphen keep 5.9 / 19.2 / 24.2 px at 320 / 360 / 375 px and never re-wrap when selected. In forced colours the current label is underlined, not bold, so selecting an item never re-wraps the bar there either.',
       },
     },
   },
@@ -556,6 +556,45 @@ export const FloatingLargeText: LargeTextStory = {
         <lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [variant]="variant" [fixed]="fixed" [ariaLabel]="ariaLabel" />
       </div>
       ${largeTextStyle}`,
+  }),
+};
+
+/** Since 4.1: a label a few pixels wider than its column stands on one line beside short ones. */
+export const LongLabelDe: Story = {
+  name: 'Long Label Beside Short Ones (DE, fixed)',
+  args: {
+    items: [
+      { id: 'overview', label: 'Übersicht', icon: 'home', route: '/' },
+      { id: 'tasks', label: 'Aufgaben', icon: 'check-circle', route: '/tasks' },
+      { id: 'projects', label: 'Projekte', icon: 'folder', route: '/projects' },
+      { id: 'invoices', label: 'Rechnungen', icon: 'wallet', route: '/invoices' },
+    ],
+    activeRoute: '/invoices',
+    showMore: true,
+    moreLabel: 'Mehr',
+    variant: 'floating',
+    fixed: true,
+    ariaLabel: 'Hauptnavigation',
+  },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 4.1 a label may reach up to 4 px past its column on each side where the labels beside it are short. "Rechnungen" is 66.7 px wide at 11 px and 72.0 px at 12 px. On a phone of 360 px its column is 64.4 px, at 375 px 67.4 px and at 390 px 70.4 px: beside "Projekte" and "Mehr" it stands on one line, and the bar is 74 px high instead of 86. At 320 px (56.4 px) it still wraps. Two long labels side by side wrap as before, so they never touch. The sheet does this alone, so a prerendered bar has its final height.',
+      },
+      story: { inline: false, height: '260px' },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" style="min-height: 100vh; box-sizing: border-box; padding: 1rem; background: var(--lc-sheet); color: var(--lc-ink);">
+        <h1 style="margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.25;">Rechnungen</h1>
+        <p style="margin: 0; font-size: 1rem; line-height: 1.5;">Vier Rechnungen sind offen, eine davon seit dem 2. November.</p>
+        <lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [showMore]="showMore" [moreLabel]="moreLabel" [variant]="variant" [fixed]="fixed"
+                       [ariaLabel]="ariaLabel" (itemReselect)="itemReselect($event)" (moreClick)="moreClick()" />
+      </div>`,
   }),
 };
 

@@ -37,7 +37,7 @@
       </span>
     }
   </span>
-  <span class="lc-bottom-nav__label">{{ entry.item.label }}</span>
+  <span class="lc-bottom-nav__label" [attr.data-beside]="entry.beside">{{ entry.item.label }}</span>
   @if (entry.item.badge) {
     <span class="lc-bottom-nav__sr-only">{{ badgeText(entry.item) }}</span>
   }

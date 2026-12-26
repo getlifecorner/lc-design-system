@@ -337,9 +337,11 @@ describe('BottomNavComponent', () => {
     });
 
     // 3.62 (086 design §11, review r3 #5/#6): the 8 px reach at 100 % let two
-    // wrapped neighbours overlap; a label now stays inside its column (reach 0).
-    it('keeps the label inside its column at 100 % text and a 4 px gutter from 150 % (AS-31)', () => {
-      expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*--_reach: clamp\(-4px, 32px - 1\.5rem, 0px\);/s);
+    // wrapped neighbours overlap, so it became 0. Since 4.1 (092 AC-109) up to
+    // 8 px are back beside short labels only: two copies of the neighbours'
+    // words take off what they need (bottom-nav.narrow-label.spec.ts).
+    it('lets a label reach up to 4 px a side at 100 % text and keeps a 4 px gutter from 150 % (AS-31)', () => {
+      expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*--_reach: clamp\(-4px, 32px - 1\.5rem, 8px\);/s);
       expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*max-width: calc\(100% \+ var\(--_reach\)\);/s);
       expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*margin-inline: calc\(var\(--_reach\) \/ -2\);/s);
     });

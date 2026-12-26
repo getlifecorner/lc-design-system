@@ -41,6 +41,8 @@ interface BottomNavEntry {
   item: BottomNavItem;
   current: boolean;
   more: boolean;
+  /** The labels of the entries before and after, one per line: the styles take their width off the label's reach. */
+  beside: string;
 }
 
 /**
@@ -53,12 +55,14 @@ interface BottomNavEntry {
  *   `aria-current="page"` on the current destination.
  * - Items are at least 64 px high and 64 px wide: a 24 px icon over a 12 px
  *   label that is always visible and wraps at large text sizes.
- * - Label budget: labels never leave their column, so neighbours never
- *   overlap, and a current label is as wide as before (its emphasis is
- *   painted), so selecting an item never re-wraps the bar. In columns under
- *   67 px (five items at 360 px) labels are 11 px; one line holds about 61 px
- *   (≈ 9 characters, „Dokumente“ 61.3). A longer label wraps (hyphenated by
- *   the page `lang`) and every item grows from 74 to 86 px. Keep labels to one
+ * - Label budget: on a 360 px phone five columns are 64 px wide with 11 px
+ *   labels (in columns under 67 px), so „Dokumente“ (61.3 px, 9 characters)
+ *   fits beside any label. A longer word may reach up to 4 px past its column
+ *   on each side where the labels beside it are short („Rechnungen“, 66.7 px,
+ *   between „Projekte“ and „Mehr“; since 4.1), and keeps at least 4 px to them.
+ *   Otherwise it wraps (hyphenated by the page `lang`) and every item grows
+ *   from 74 to 86 px. A current label is as wide as before (its emphasis is
+ *   painted), so selecting an item never re-wraps the bar. Keep labels to one
  *   short word; give a long compound a soft hyphen at the joint
  *   (`'Bauprojekt\u00ADübersicht'`).
  * - The current item sits on a 56 × 32 px pill in `--lc-selected`,
@@ -227,11 +231,20 @@ export class BottomNavComponent {
   /** Path of `activeRoute` without query and fragment. */
   private readonly activePath = computed(() => this.activeRoute().split(/[?#]/)[0] || '/');
 
-  /**
-   * Entries as rendered: destinations plus, on overflow or with `showMore`,
-   * the "More" entry, which then takes one of the `maxItems` entries.
-   */
+  /** Entries as rendered, each with the labels of its neighbours. */
   protected readonly entries = computed<BottomNavEntry[]>(() => {
+    const entries = this.shownEntries();
+    return entries.map((entry, index) => ({
+      ...entry,
+      beside: [entries[index - 1], entries[index + 1]].flatMap((next) => next?.item.label ?? []).join('\n'),
+    }));
+  });
+
+  /**
+   * The destinations plus, on overflow or with `showMore`, the "More" entry,
+   * which then takes one of the `maxItems` entries.
+   */
+  private shownEntries(): Omit<BottomNavEntry, 'beside'>[] {
     const items = this.sortedItems();
     const max = Math.max(1, Math.floor(this.maxItems()));
     if (!this.showMore() && items.length <= max) {
@@ -253,7 +266,7 @@ export class BottomNavComponent {
       ...visible.map((item) => ({ item, current: this.matches(item.route), more: false })),
       { item: moreItem, current: moreCurrent, more: true },
     ];
-  });
+  }
 
   protected readonly navClasses = computed(() => {
     const classes = ['lc-bottom-nav', `lc-bottom-nav--${this.variant()}`];

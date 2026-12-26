@@ -141,22 +141,25 @@
   color: currentColor;
 }
 
-// The label never leaves its column (reach 0 at 100 % text; 3.62, 086 §11:
-// the former 8 px reach let two wrapped neighbours overlap). From 150 % text
-// the reach turns into a gutter (−4 px from a 24 px root: the label is 2 px
-// narrower than its column on each side), so at 200 % text neighbouring
-// labels keep ≥ 4 px of ink between them and never read as one word (AS-31).
-// Labels never leave their column, so neighbours never overlap, and a current
-// label is as wide as before (its emphasis is painted), so selecting an item
-// never re-wraps the bar. In columns under 67 px (five items at 360 px) labels
-// are 11 px; one line holds about 61 px (≈ 9 characters, „Dokumente“ 61.3). A
-// longer label wraps (hyphenated by the page `lang`) and every item grows from
-// 74 to 86 px. Keep labels to one short word; give a long compound a soft
-// hyphen at the joint (`'Haushalts\u00ADübersicht'`). (11 px rule at the end
-// of this file.)
+// One line of a label is as wide as its column. Where the words beside it are
+// short it may reach up to 4 px past the column on each side (4.1): on a 360 px
+// phone „Rechnungen“ (66.7 px) then stands on one line in its 64 px column and
+// the bar stays 74 px high. `::before` and `::after` hold the neighbours'
+// words, unseen: up to the column less 16 px they cost nothing, above that they
+// take back what they need. So a label that reaches keeps ≥ 4 px to the next
+// one, and two long labels wrap as before (3.62: a fixed reach let them
+// overlap). The reach ends with larger text: 0 from 133 %, and from 150 % a
+// label is 2 px narrower than its column on each side (AS-31). Nothing is
+// measured in JavaScript. A current label is as wide as the others (its
+// emphasis is painted). (11 px rule at the end of this file.)
 .lc-bottom-nav__label {
-  --_reach: clamp(-4px, 32px - 1.5rem, 0px);
+  --_reach: clamp(-4px, 32px - 1.5rem, 8px);
+  --_side: calc(max(var(--_reach), 0px) / 2);
+  // 100cqi is the column (the entry is the container).
+  --_room: calc(100cqi - 8px - 2 * var(--_side));
 
+  display: flex;
+  justify-content: center;
   max-width: calc(100% + var(--_reach));
   margin-inline: calc(var(--_reach) / -2);
   font-size: var(--lc-font-size-xs);
@@ -169,6 +172,20 @@
   // label out of the item's minimum width, so it can't widen the bar.
   overflow-wrap: anywhere;
   hyphens: auto;
+
+  &::before,
+  &::after {
+    content: attr(data-beside);
+    flex: none;
+    box-sizing: border-box;
+    min-width: var(--_room);
+    max-width: calc(var(--_room) + var(--_side));
+    height: 0;
+    margin-inline-start: calc(-1 * var(--_room));
+    overflow: hidden;
+    white-space: pre;
+    visibility: hidden;
+  }
 }
 
 // Current item: pill, heavier icon and emphasised ink (painted, bold in forced
