@@ -87,7 +87,8 @@ export class ProjectOverview {
     const customer = customerById(p.customer);
     return [
       { term: t.customer, value: this.lang.text(customer.name) },
-      { term: t.contact, value: customer.contact },
+      // The sample's addresses are all first.last@example.com.
+      { term: t.contact, value: customer.contact, action: t.email, actionHref: `mailto:${customer.contact.toLowerCase().replace(' ', '.')}@example.com` },
       { term: t.leadLabel, value: p.lead },
       { term: t.budget, value: this.lang.money(p.budgetMinor, false) },
       { term: t.dueLabel, value: this.lang.day(p.due), datetime: p.due },

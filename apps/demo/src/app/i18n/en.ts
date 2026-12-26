@@ -80,7 +80,7 @@ export const en = {
     tabs: { overview: 'Overview', plan: 'Plan', files: 'Files', activity: 'Activity' },
     nextText: '{person} has it, planned until {date}', openTask: 'Open tasks', remind: 'Send a reminder', reminded: 'Reminder sent to {name}',
     costs: 'Costs', costsOf: '{spent} of {budget}', budgetUse: 'of the budget spent', budget: 'Budget', planning: 'Planning', building: 'Construction', plants: 'Plants', rest: 'Left',
-    facts: 'Facts', customer: 'Customer', contact: 'Contact', leadLabel: 'Lead', dueLabel: 'Due', link: 'Link to the project',
+    facts: 'Facts', customer: 'Customer', contact: 'Contact', email: 'Email', leadLabel: 'Lead', dueLabel: 'Due', link: 'Link to the project',
     about: 'About the project', noteTitle: 'Access through the courtyard', noteDetail: 'Keys at the reception from 7:00',
     texts: {
     'morgenbucht-roof-garden': 'The hotel gets a **roof garden for its guests**: raised beds with herbs for the kitchen, seats between grasses, and light for the evening.\n\nThe roof load is checked and the planting plan is agreed. The raised beds are ordered next.',

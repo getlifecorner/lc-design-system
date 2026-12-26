@@ -82,7 +82,7 @@ export const de: Dict = {
     tabs: { overview: 'Überblick', plan: 'Plan', files: 'Dateien', activity: 'Aktivität' },
     nextText: '{person} ist dran, geplant bis {date}', openTask: 'Aufgaben öffnen', remind: 'Erinnerung senden', reminded: 'Erinnerung an {name} gesendet',
     costs: 'Kosten', costsOf: '{spent} von {budget}', budgetUse: 'vom Budget ausgegeben', budget: 'Budget', planning: 'Planung', building: 'Bau', plants: 'Pflanzen', rest: 'Rest',
-    facts: 'Eckdaten', customer: 'Kundschaft', contact: 'Kontakt', leadLabel: 'Leitung', dueLabel: 'Fällig', link: 'Link zum Projekt',
+    facts: 'Eckdaten', customer: 'Kundschaft', contact: 'Kontakt', email: 'E-Mail', leadLabel: 'Leitung', dueLabel: 'Fällig', link: 'Link zum Projekt',
     about: 'Über das Projekt', noteTitle: 'Zugang über den Innenhof', noteDetail: 'Schlüssel ab 7:00 am Empfang',
     texts: {
     'morgenbucht-roof-garden': 'Das Hotel bekommt einen **Dachgarten für seine Gäste**: Hochbeete mit Kräutern für die Küche, Sitzplätze zwischen Gräsern und Licht für den Abend.\n\nDie Traglast ist geprüft, der Pflanzplan ist abgestimmt. Als Nächstes werden die Hochbeete bestellt.',
