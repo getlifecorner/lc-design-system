@@ -49,6 +49,9 @@ The same goes for a component around `lc-drawer`, `lc-modal` or `lc-popover`. Wh
 template needs nothing. Leave it out where the component draws none of the four, or only sometimes: its content
 would have no frame at all. A part can decide for itself with `[framed]="true"`.
 
+In an element of your own inside the card a table no longer runs to the edges. If that element is only there for the
+distance, set `--lc-card-body-gap` on the card instead (since 4.1).
+
 ## Corners
 
 One value sets them all: `--lc-radius` on `:root`, 12px by default. `0` gives square corners everywhere, except

@@ -1787,6 +1787,68 @@ export const InAWrapper: Story = {
   }),
 };
 
+const euros = (value: unknown) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(Number(value));
+
+/** Since 4.1: the card sets the distance between its parts, so a table between two sentences keeps its edges. */
+export const BodyGap: Story = {
+  name: 'Gap Between the Parts',
+  decorators: [moduleMetadata({ imports: [TableComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `--lc-card-body-gap` is the distance between the parts projected into the body (default `0`). `var(--lc-gap)` is the usual one and follows the density; here it is set once, on the element around the cards. Directly in the body a table runs from edge to edge, its text lines up with the title, and as the last part it ends in the corners of the card. In an element of your own around the parts it does none of that, so the hook takes the place of such an element. Head and footer keep their distances, and a closed card shows no gap. The margin of a part adds to the gap, so the sentences here have none.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: [
+        { key: 'number', label: 'Invoice', phone: 'title' },
+        { key: 'customer', label: 'Customer', phone: 'meta' },
+        { key: 'amount', label: 'Amount', align: 'end', formatter: euros, phone: 'detail' },
+      ] satisfies TableColumn[],
+      open: [
+        { number: 'INV-2026-0409', customer: 'Tannlicht Cinema', amount: 1240.5 },
+        { number: 'INV-2026-0410', customer: 'Hotel Morgenbucht', amount: 29400 },
+        { number: 'INV-2026-0411', customer: 'Rotkessel Coffee Roasters', amount: 890 },
+      ],
+      openSum: { number: 'Total', amount: 31530.5 },
+      paid: [
+        { number: 'INV-2026-0405', customer: 'Talbrück City Library', amount: 12480 },
+        { number: 'INV-2026-0406', customer: 'Talbrück City Library', amount: 18720 },
+        { number: 'INV-2026-0407', customer: 'Hotel Morgenbucht', amount: 25200 },
+      ],
+      paidSum: { number: 'Total', amount: 56400 },
+    },
+    template: `
+      <div class="parts">
+        <lc-card title="Open invoices" variant="outlined">
+          <p>Each one is due 30 days after its date.</p>
+          <lc-table idKey="number" [columns]="columns" [data]="open" [footerRow]="openSum" caption="Open invoices" [showCaption]="false" />
+          <p>A reminder goes out one week later.</p>
+        </lc-card>
+        <lc-card title="Paid this month" variant="outlined">
+          <p>All three are booked.</p>
+          <lc-table idKey="number" [columns]="columns" [data]="paid" [footerRow]="paidSum" caption="Paid this month" [showCaption]="false" />
+        </lc-card>
+        <lc-card title="Site diary" variant="outlined" [collapsible]="true">
+          <p>The waterproofing on the north side passed its test.</p>
+          <p>The substrate comes on Wednesday, two days later than planned.</p>
+          <p>Rain from noon, so the crew built the plant boxes indoors.</p>
+          <div card-footer>Jonas Weber, 17 November</div>
+        </lc-card>
+      </div>
+      <style>
+        .parts { --lc-card-body-gap: var(--lc-gap); display: grid; align-items: start; gap: var(--lc-gap); }
+        .parts lc-card { height: auto; }
+        .parts p { margin: 0; }
+        @media (min-width: 768px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      </style>`,
+  }),
+};
+
 /** Since 4.1: the accent border on the one card that asks for something. */
 export const Highlighted: Story = {
   name: 'Highlighted',
@@ -1811,7 +1873,7 @@ export const Highlighted: Story = {
           </lc-card>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; align-items: start;">
-          <lc-card variant="outlined" [headingLevel]="2" title="Halmgrund green roof" subtitle="Wohnbau Halmgrund" [clickable]="true" [highlighted]="true">
+          <lc-card variant="outlined" [headingLevel]="2" title="Halmgrund green roof" subtitle="Halmgrund Housing" [clickable]="true" [highlighted]="true">
             <p style="margin: 0;">Delayed, due on 11 December.</p>
           </lc-card>
           <lc-card variant="outlined" [headingLevel]="2" title="Morgenbucht roof garden" subtitle="Hotel Morgenbucht" [clickable]="true">
@@ -1822,7 +1884,7 @@ export const Highlighted: Story = {
           <lc-card variant="outlined" [headingLevel]="2" title="Irrigation runs twice at night" subtitle="Hotel Morgenbucht" href="#/support/2041" [highlighted]="true">
             <p style="margin: 0;">High priority, nobody has it yet.</p>
           </lc-card>
-          <lc-card variant="outlined" [headingLevel]="2" title="Outdoor light flickers" subtitle="Tannlicht Lichtspiele" href="#/support/2046">
+          <lc-card variant="outlined" [headingLevel]="2" title="Outdoor light flickers" subtitle="Tannlicht Cinema" href="#/support/2046">
             <p style="margin: 0;">Medium priority, open since Monday.</p>
           </lc-card>
         </div>

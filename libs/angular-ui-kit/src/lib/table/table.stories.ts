@@ -2892,7 +2892,7 @@ export const InCard: Story = {
     docs: {
       description: {
         story:
-          'Since 4.0: in an `lc-card`, `lc-drawer`, `lc-modal` or `lc-popover` the table has no frame of its own. Directly in the body its rows run from edge to edge and the text lines up with the title; the sum row or the pagination ends in the corners of the card. A card without a title is only the table. In an element of your own inside the card the cells keep their padding; `--lc-table-edge-padding` sets it (since 4.1, see *Edge Padding De*).',
+          'Since 4.0: in an `lc-card`, `lc-drawer`, `lc-modal` or `lc-popover` the table has no frame of its own. Directly in the body its rows run from edge to edge and the text lines up with the title; the sum row or the pagination ends in the corners of the card. A card without a title is only the table. In an element of your own inside the card the cells keep their padding; `--lc-table-edge-padding` sets it (since 4.1, see *Edge Padding De*). If that element is only there for the distance, set `--lc-card-body-gap` on the card instead (since 4.1).',
       },
     },
   },

@@ -74,6 +74,11 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  * - Subtitle size hook (since 3.53):
  *   `--lc-card-subtitle-font-size` (default `.8125rem`, 13 px);
  * `var(--lc-font-size-xs)` sets the 12 px step of the type scale
+ * - Gap hook (since 4.1): `--lc-card-body-gap` (default `0`) is the distance
+ *   between the parts projected into the body; `var(--lc-gap)` follows the density.
+ *   Set it on the card or on any ancestor; cards inside take it too. Use it in
+ *   place of a wrapper of your own around the parts: in a wrapper an `lc-table`
+ *   no longer runs to the edges of the card
  * - `focusTitle()` (since 3.54): moves focus to the title's heading
  *   (`tabindex="-1"`, out of the Tab order) after an action replaced the card's
  *   content, so focus doesn't fall back to the page (WCAG 2.4.3); since 3.60: a
