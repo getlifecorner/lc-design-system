@@ -205,6 +205,190 @@ $_share: 1000000;
   }
 }
 
+// ── row action (4.1) ─────────────────────────────────────────────────────────
+// A button or a link at the row's end, 44 px high to touch. Half of what the box is
+// taller than a text line goes into the row's padding or over the next row, so a row is
+// 45.6 px high in `rows` (37 px without an action) and 62.6 px in `stacked` (62 px). A
+// value and an action that don't fit side by side stand under each other.
+.lc-dl__row--with-action {
+  --_area: max(0px, calc((44px - 1lh) / 2)); // 11.5 px; 1 px at 200 % text
+}
+
+.lc-dl__item-action {
+  --lc-button-flush-align: end;
+  --lc-button-flush-min-height: 44px;
+
+  // Over the next row, which it reaches by up to 8 px, and over the area of a link row.
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  margin: calc(-1 * var(--_area)) 0;
+  margin-inline-start: auto;
+  padding-inline-start: var(--lc-space-1);
+}
+
+.lc-dl:has(.lc-dl__item-action) {
+  isolation: isolate;
+}
+
+.lc-dl--rows > .lc-dl__row.lc-dl__row--with-action {
+  padding-block: max(var(--lc-space-2), var(--_area));
+  row-gap: var(--_area);
+
+  > .lc-dl__value {
+    margin-block-start: calc(-1 * var(--_area));
+    flex-basis: min(100%, 10em);
+  }
+}
+
+.lc-dl--stacked > .lc-dl__row.lc-dl__row--with-action {
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: var(--_area) var(--lc-space-3);
+
+  > .lc-dl__term {
+    flex: 0 0 100%;
+    margin-block-end: calc(var(--lc-space-1) - var(--_area));
+  }
+
+  > .lc-dl__value {
+    flex: 1 1 min(100%, 10em);
+  }
+
+  > .lc-dl__item-action {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
+
+// A long word in a stacked term breaks as in `rows` instead of running out of its box.
+.lc-dl--stacked > .lc-dl__row > .lc-dl__term {
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+}
+
+// Enlarged text: the action stands under the value, so it starts where the value starts.
+@include mix.enlarged-text {
+  .lc-dl--stacked .lc-dl__item-action {
+    --lc-button-flush-align: start;
+  }
+}
+
+// ── avatar before the term (4.1) ─────────────────────────────────────────────
+// Out of the flow, so the row keeps its height and its baseline; the row's padding
+// keeps its room, also under a value that wraps. `--lc-avatar-size` sizes both.
+.lc-dl__row--with-avatar {
+  --_avatar: var(--lc-avatar-size, 2rem);
+
+  position: relative;
+  box-sizing: border-box;
+  align-content: center;
+  min-height: calc(var(--_avatar) + 2 * var(--lc-space-1-5));
+  padding-inline-start: calc(var(--_avatar) + var(--lc-space-3));
+}
+
+.lc-dl--sm > .lc-dl__row--with-avatar {
+  --_avatar: var(--lc-avatar-size, 1.5rem);
+}
+
+.lc-dl__avatar,
+.lc-dl__chevron {
+  position: absolute;
+  inset-block: 0;
+  margin-block: auto;
+  block-size: fit-content;
+}
+
+.lc-dl__avatar {
+  display: flex;
+  inset-inline-start: 0;
+}
+
+// ── lines in the stacked layout (4.1) ────────────────────────────────────────
+// Only with `separator` set: 12 px above and below a row (`sm` 8 px), the line on the
+// row's end, none under the last one. A total's rule lies on the line before it.
+.lc-dl--stacked:is(.lc-dl--sep-line, .lc-dl--sep-divider) > .lc-dl__row {
+  --_line: 1px solid var(--lc-divider);
+
+  padding-block: var(--lc-space-3);
+
+  &:not(.lc-dl__row--total, :last-child) {
+    border-bottom: var(--_line);
+  }
+
+  &.lc-dl__row--total {
+    margin-block-start: -1px;
+  }
+
+  &.lc-dl__row--total.lc-dl__row--clickable {
+    margin-block: 0 3px;
+  }
+
+  // Rounded corners: a straight line, as in `rows`.
+  &.lc-dl__row--clickable:not(.lc-dl__row--total, :last-child) {
+    border-bottom: 0;
+    margin-block-end: 1px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: -1px;
+      border-bottom: var(--_line);
+      pointer-events: none;
+    }
+  }
+}
+
+.lc-dl--stacked.lc-dl--sep-divider > .lc-dl__row {
+  --_line: 1px dashed var(--lc-divider);
+}
+
+.lc-dl--sm.lc-dl--stacked:is(.lc-dl--sep-line, .lc-dl--sep-divider) > .lc-dl__row {
+  padding-block: var(--lc-space-2);
+}
+
+// ── chevron rows (4.1) ───────────────────────────────────────────────────────
+// `rows`: every row keeps the chevron's room, so all values end on one line.
+.lc-dl--chevrons.lc-dl--rows > .lc-dl__row,
+.lc-dl--chevrons.lc-dl--stacked > .lc-dl__row:has(> .lc-dl__chevron) {
+  padding-inline-end: calc(20px + var(--lc-space-2));
+}
+
+.lc-dl__chevron {
+  inset-inline-end: 0;
+  color: var(--lc-ink-3);
+  pointer-events: none;
+
+  &:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}
+
+// A link row: the link takes the press on the whole row, and its ring goes round it.
+.lc-dl__row--link .lc-dl__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--lc-radius-badge);
+}
+
+.lc-dl__row--link .lc-dl__link:focus-visible {
+  outline: none;
+
+  &::after {
+    outline: 2px solid var(--lc-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  .lc-dl__row--link .lc-dl__link:focus-visible::after {
+    outline-color: Highlight;
+  }
+}
+
 // ── clickable row target ────────────────────────────────────────────
 // A clickable row in the rows layout is at least 44 px tall: the padding grows
 // until one line plus both paddings reach --lc-touch (md 38 → 44,

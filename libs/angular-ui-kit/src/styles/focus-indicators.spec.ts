@@ -24,6 +24,7 @@ const NO_RING: Readonly<Record<string, string>> = {
   '.lc-accordion--plain > .lc-accordion__header:focus-visible': '.lc-accordion--plain > .lc-accordion__header:focus-visible::before',
   '.timeline__button:focus-visible': '.timeline__button:focus-visible::before',
   '.lc-table ::ng-deep .lc-table__row-link:focus-visible': '.lc-table tbody tr:has(.lc-table__row-link:focus-visible)',
+  '.lc-dl__row--link .lc-dl__link:focus-visible': '.lc-dl__row--link .lc-dl__link:focus-visible::after',
   '.lc-table-wrapper:focus-visible': 'the host draws the ring, above the sticky cells',
   '.lc-drp__trigger:focus': '.lc-drp__field:focus-within',
   '.lc-tabs__panel:focus': '.lc-tabs__panel:focus-visible',
@@ -100,7 +101,7 @@ describe('focus indicators', () => {
     expect(Object.keys(NO_RING).filter((selector) => !silent.some((rule) => rule.selector === selector))).toEqual([]);
 
     const standIns = silent.filter(({ selector }) => NO_RING[selector].startsWith('.'));
-    expect(standIns).toHaveLength(5);
+    expect(standIns).toHaveLength(6);
     for (const { file, selector } of standIns) {
       expect([selector, valuesOf(file, NO_RING[selector])['outline']]).toEqual([selector, RING]);
     }

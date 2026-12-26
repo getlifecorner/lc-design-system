@@ -5,9 +5,11 @@ import {
   output,
   computed,
 } from '@angular/core';
+import { AvatarComponent, type AvatarColor } from '@lifecorner/angular-ui-kit/avatar';
 import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
+import { ButtonComponent, ButtonLinkComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { ICON_EXTERNAL_LINK } from '@lifecorner/angular-ui-kit/icons';
+import { ICON_CHEVRON_RIGHT, ICON_EXTERNAL_LINK } from '@lifecorner/angular-ui-kit/icons';
 import { StatusDotComponent, type StatusDotTone } from '@lifecorner/angular-ui-kit/status-dot';
 
 /**
@@ -127,8 +129,47 @@ export interface DescriptionListItem {
    * @default undefined
    */
   statusTone?: StatusDotTone;
-  /** Optional opaque payload echoed back in `itemClick`. */
+  /**
+   * Label of an action at the row's end, e.g. "Change" (since 4.1): a button, or
+   * a link with `actionHref`. Emits `actionClick`. When the value and the action
+   * don't fit side by side, the action moves under the value. Ignored on a `total`.
+   * @default undefined
+   */
+  action?: string;
+  /**
+   * Kit icon name (`lc-icon`'s `name`), drawn before the label of `action` (since
+   * 4.1). Decorative. Register it as for any `lc-icon`.
+   * @default undefined
+   */
+  actionIcon?: string;
+  /** Address that makes `action` a link instead of a button (since 4.1). @default undefined */
+  actionHref?: string;
+  /**
+   * Accessible name of `action` (since 4.1). It has to contain the visible label.
+   * Unset: the label and the term, "Change: Project lead".
+   * @default undefined
+   */
+  actionAriaLabel?: string;
+  /**
+   * Picture (starts with `http`, `/` or `data:`) or initials before the term (since
+   * 4.1); an empty string draws the person. Decorative: the value names the person.
+   * The term starts after it, so give it to every row or to none. 32 px, in a small
+   * list 24 px, or `--lc-avatar-size` on the list. Ignored on a `total`.
+   * @default undefined
+   */
+  avatar?: string;
+  /** Colour of the initials in `avatar`, as `color` of `lc-avatar` (since 4.1). @default 'default' */
+  avatarColor?: AvatarColor;
+  /** Optional opaque payload echoed back in `itemClick` and `actionClick`. */
   id?: string;
+}
+
+/** What `actionClick` emits (since 4.1). */
+export interface DescriptionListActionEvent {
+  /** The item whose action was pressed. */
+  item: DescriptionListItem;
+  /** The native click; `preventDefault()` keeps a link from being followed. */
+  event: MouseEvent;
 }
 
 /** One line of a `total` item's `values` (since 3.53): a small term and its amount. */
@@ -143,10 +184,10 @@ export type DescriptionListLayout = 'rows' | 'stacked';
 export type DescriptionListSize = 'sm' | 'md';
 
 /**
- * Per-row separator style (applies to the `rows` layout).
- * - `line`    solid hairline under each row (default — unchanged look)
+ * Lines between the rows.
+ * - `line`    solid hairline under each row (the default in `rows`)
  * - `divider` subtle dashed line, for the dense card look
- * - `none`    no row separator
+ * - `none`    no row separator (the default in `stacked`)
  *
  * Orthogonal to `showLeaders`, which draws dotted leaders *between* term and value.
  */
@@ -186,6 +227,9 @@ let nextUniqueId = 0;
  *   other) and a status dot with the value in the tone's ink (`statusTone`).
  * - Since 3.54: a decorative icon in an item's badge (`badgeIcon`).
  * - Since 3.62: an item's icon can be announced (`iconLabel`, `role="img"`).
+ * - Since 4.1: an action at a row's end (`action`: a button or a link, 44 px to
+ *   touch), an avatar before the term (`avatar`), a chevron on rows that lead
+ *   somewhere (`showChevron`), and lines in the `stacked` layout too (`separator`).
  *
  * @example
  * ```html
@@ -201,9 +245,9 @@ let nextUniqueId = 0;
 @Component({
   selector: 'lc-description-list',
   standalone: true,
-  imports: [BadgeComponent, IconComponent, StatusDotComponent],
-  // Since 3.49: the external link's glyph renders without the app registering it.
-  viewProviders: [ɵprovideKitIcons([ICON_EXTERNAL_LINK])],
+  imports: [AvatarComponent, BadgeComponent, ButtonComponent, ButtonLinkComponent, IconComponent, StatusDotComponent],
+  // Since 3.49: the external link's glyph renders without the app registering it. Since 4.1: the chevron too.
+  viewProviders: [ɵprovideKitIcons([ICON_CHEVRON_RIGHT, ICON_EXTERNAL_LINK])],
   templateUrl: './description-list.component.html',
   styleUrls: ['./description-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -231,11 +275,21 @@ export class DescriptionListComponent {
   readonly size = input<DescriptionListSize>('md');
 
   /**
-   * Per-row separator style for the `rows` layout. Defaults to `line`, which is
-   * identical to the previous behavior. Orthogonal to `showLeaders`.
-   * @default 'line'
+   * Lines between the rows: `line`, `divider` (dashed) or `none`. Left out: `line`
+   * in `rows`, `none` in `stacked`. Since 4.1 a value also draws in `stacked`.
+   * Orthogonal to `showLeaders`.
+   * @default undefined
    */
-  readonly separator = input<DescriptionListSeparator>('line');
+  readonly separator = input<DescriptionListSeparator | undefined>(undefined);
+
+  /**
+   * Draws a chevron at the end of a row that leads somewhere: a link value, or
+   * every row when `clickable` (since 4.1). A link row then takes the press on
+   * its whole area, at least 44 px high. An `external` link keeps its own icon
+   * instead.
+   * @default false
+   */
+  readonly showChevron = input<boolean>(false);
 
   /**
    * Whether rows are interactive. When set, each row holds a native button,
@@ -262,8 +316,16 @@ export class DescriptionListComponent {
    */
   readonly externalLinkHint = input<string>('(opens in a new tab)');
 
-  /** Emitted when a row is clicked (or activated via keyboard when `clickable`). */
+  /** Emitted when a row is clicked (or activated via keyboard when `clickable`), not for its `action`. */
   readonly itemClick = output<DescriptionListItem>();
+
+  /**
+   * The action of a row was pressed (since 4.1); `itemClick` isn't emitted for it.
+   * Has the shape of `linkClick` of `lc-list`, because an action can be a link: in
+   * a router app call `event.preventDefault()` and navigate. A link emits plain
+   * clicks only, so a new tab (Ctrl, Cmd or the middle button) stays the browser's.
+   */
+  readonly actionClick = output<DescriptionListActionEvent>();
 
   /**
    * The visually hidden start of a total's term: „Summe,“ (since 3.36). The
@@ -307,6 +369,41 @@ export class DescriptionListComponent {
     return item.statusTone && !item.badge && !item.total ? item.statusTone : null;
   }
 
+  /** The label of the item's `action`, trimmed; empty when it has none, and on a `total`. */
+  protected actionOf(item: DescriptionListItem): string {
+    return item.total ? '' : (item.action?.trim() ?? '');
+  }
+
+  /** The action's name: "Change: Project lead", so every action of the list has its own. */
+  protected actionName(item: DescriptionListItem): string {
+    return item.actionAriaLabel?.trim() || `${this.actionOf(item)}: ${item.term}`;
+  }
+
+  /** Whether the row starts with an avatar: any `avatar`, also an empty one (the person). */
+  protected hasAvatar(item: DescriptionListItem): boolean {
+    return typeof item.avatar === 'string' && !item.total;
+  }
+
+  /** Whether `avatar` is the address of a picture, by the rule of `lc-list`; otherwise it holds initials. */
+  protected isPicture(avatar: string | undefined): boolean {
+    return /^(?:http|\/|data:)/.test(avatar ?? '');
+  }
+
+  /**
+   * A row whose link takes the press on the whole row: with `showChevron`, unless the
+   * row is `clickable` or the link opens a new tab. Not when a badge or the lines of a
+   * total stand in the link's place.
+   */
+  protected isLinkRow(item: DescriptionListItem): boolean {
+    const isDrawn = !this.hasLines(item) && (!item.badge || this.badgeShowsValue(item));
+    return this.showChevron() && !!item.href && !item.external && !this.clickable() && isDrawn;
+  }
+
+  /** Whether the row ends with a chevron. */
+  protected hasChevron(item: DescriptionListItem): boolean {
+    return (this.showChevron() && this.clickable()) || this.isLinkRow(item);
+  }
+
   /** Generated id prefix, taken once per instance, so later ids don't shift. */
   private readonly uid = `lc-dl-${nextUniqueId++}`;
 
@@ -325,8 +422,9 @@ export class DescriptionListComponent {
       'lc-dl',
       `lc-dl--${this.layout()}`,
       `lc-dl--${this.size()}`,
-      `lc-dl--sep-${this.separator()}`,
+      `lc-dl--sep-${this.separator() ?? (this.layout() === 'stacked' ? 'none' : 'line')}`,
       this.showLeaders() && this.layout() === 'rows' ? 'lc-dl--leaders' : '',
+      this.showChevron() ? 'lc-dl--chevrons' : '',
     ]
       .filter(Boolean)
       .join(' '),
@@ -346,6 +444,18 @@ export class DescriptionListComponent {
   /** Since 3.49: an `external` item with an `href` (without one, `external` is ignored). */
   protected isExternal(item: DescriptionListItem): boolean {
     return !!item.external && !!item.href;
+  }
+
+  /** A click anywhere on the row, except on its action. */
+  protected onRowClick(event: Event, item: DescriptionListItem): void {
+    if ((event.target as Element | null)?.closest('.lc-dl__item-action')) return;
+    this.itemClick.emit(item);
+  }
+
+  /** A press on the action. A link only reports what the browser would follow in this tab. */
+  protected onActionClick(event: MouseEvent, item: DescriptionListItem): void {
+    if (item.actionHref && (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+    this.actionClick.emit({ item, event });
   }
 
   /**

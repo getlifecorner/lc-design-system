@@ -46,6 +46,9 @@ Use for the fields of one record as term and value; a collection of items is \`l
   \`externalLinkHint\` (see *External Links*)
 - Since 3.53: a total's \`values\` put Plan and Ist under each other, each with its small term (see *Total With Value
   Lines (DE)*); \`statusTone\` shows a status dot with the value in the tone's ink (see *Status Tones (DE)*)
+- Since 4.1: an item's \`action\` at the row's end, a button or a link, 44 px to touch, with \`actionClick\` (see
+  *Row Actions*); an \`avatar\` before the term (see *Row Avatars*); \`separator\` in the \`stacked\` layout too (see
+  *Stacked Dividers*); \`showChevron\` on rows that lead somewhere (see *Chevron Rows*)
 `,
       },
     },
@@ -53,7 +56,7 @@ Use for the fields of one record as term and value; a collection of items is \`l
   argTypes: {
     items: {
       description:
-        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; since 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). Since 3.36: `badge` and `badgeTone` show the value as an `lc-badge`; `total` marks the sum item (ledger rules, semibold). Since 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). Since 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. Since 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“) under its rules; `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it). Since 3.54: `badgeIcon` draws a decorative kit icon before the badge\'s word, as `lc-badge`\'s `icon` (ignored without `badge`).',
+        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; since 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). Since 3.36: `badge` and `badgeTone` show the value as an `lc-badge`; `total` marks the sum item (ledger rules, semibold). Since 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). Since 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. Since 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“) under its rules; `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it). Since 3.54: `badgeIcon` draws a decorative kit icon before the badge\'s word, as `lc-badge`\'s `icon` (ignored without `badge`). Since 4.1: `action` puts an action at the row\'s end, a button, or a link with `actionHref`, with an optional `actionIcon` before its label; it is named by its label and the term („Ändern: Projektleitung“) or by `actionAriaLabel`. `avatar` draws a decorative avatar before the term: a picture (starts with `http`, `/` or `data:`), initials in `avatarColor`, or the person (empty string). Both are ignored on a `total`.',
       table: { defaultValue: { summary: 'required' } },
     },
     externalLinkHint: {
@@ -97,9 +100,22 @@ Use for the fields of one record as term and value; a collection of items is \`l
     },
     separator: {
       control: 'inline-radio',
-      options: ['line', 'divider', 'none'],
-      description: 'Per-row separator style (rows layout). Orthogonal to `showLeaders`.',
-      table: { defaultValue: { summary: 'line' } },
+      options: [undefined, 'line', 'divider', 'none'],
+      description:
+        'Lines between the rows: `line`, `divider` (dashed) or `none`. Left out: `line` in `rows`, `none` in `stacked`. Since 4.1 a value also draws in `stacked`. Orthogonal to `showLeaders`.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    showChevron: {
+      control: 'boolean',
+      description:
+        'Since 4.1: draws a decorative chevron at the end of a row that leads somewhere: a link value, or every row when `clickable`. A link row then takes the press on its whole area, at least 44 px high. An `external` link keeps its own icon instead.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    actionClick: {
+      action: 'actionClick',
+      description:
+        'Since 4.1: emitted with `{ item, event }` when the `action` of a row is pressed; `itemClick` is not emitted for it. A link emits plain clicks only: call `event.preventDefault()` and navigate in a router app.',
+      table: { defaultValue: { summary: '—' } },
     },
   },
 };
@@ -954,5 +970,240 @@ export const IconWithALabel: IconLabelStory = {
         </lc-card>
       </div>
     `,
+  }),
+};
+
+/** Two lists of the same items, in both layouts. */
+const bothLayouts = (attributes = '') => `
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+    <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows">
+      <lc-description-list [items]="items" layout="rows" [size]="size" ${attributes} />
+    </lc-card>
+    <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked">
+      <lc-description-list [items]="items" layout="stacked" [size]="size" ${attributes} />
+    </lc-card>
+  </div>`;
+
+/** Since 4.1: the facts of a project, most of them with an action. */
+export const RowActions: Story = {
+  name: 'Row Actions',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: {
+    items: [
+      { term: 'Project lead', value: 'Ben Ito', action: 'Change' },
+      { term: 'Due', value: '18 Dec 2026', datetime: '2026-12-18', action: 'Move the date' },
+      { term: 'Contact', value: 'Ida Falk', action: 'Email', actionIcon: 'mail', actionHref: 'mailto:ida.falk@example.com' },
+      { term: 'Customer', value: 'Hotel Morgenbucht' },
+    ],
+    size: 'md',
+  },
+  parameters: {
+    controls: { include: ['items', 'size', 'actionClick'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `action` puts a button at the end of a row, or a link with `actionHref`, with an optional `actionIcon`. Each is named by its label and its term, "Change: Project lead", so a list of actions stays clear in a screen reader; `actionAriaLabel` sets another name. A press emits `actionClick` with the item and the native event. The action is 44 px high to touch, while the row grows by less than 10 px; a row without an action keeps its height. When the value and the action do not fit side by side, the action moves under the value.',
+      },
+    },
+  },
+  render: (args) => ({ props: args, template: bothLayouts('(actionClick)="actionClick($event)"') }),
+};
+
+/** Since 4.1: long German labels, which wrap under their value. */
+export const RowActionsDe: Story = {
+  name: 'Row Actions (DE)',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: {
+    items: [
+      { term: 'Projektleitung', value: 'Ben Ito', action: 'Ändern' },
+      { term: 'Benachrichtigungen', value: 'Per E-Mail, jeden Tag', action: 'Benachrichtigungen bearbeiten' },
+      { term: 'Ansprechpartnerin', value: 'Ida Falk', action: 'E-Mail', actionIcon: 'mail', actionHref: 'mailto:ida.falk@example.com' },
+      { term: 'Kunde', value: 'Hotel Morgenbucht' },
+    ],
+    size: 'md',
+  },
+  parameters: {
+    lang: 'de',
+    controls: { include: ['items', 'size', 'actionClick'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: the actions with German labels. „Benachrichtigungen bearbeiten“ does not fit beside its value on a phone and stands under it: at the end of the row in `rows`, at the start in `stacked`. Nothing is cut at 320 px or with text at 200 %.',
+      },
+    },
+  },
+  render: (args) => ({ props: args, template: bothLayouts('(actionClick)="actionClick($event)"') }),
+};
+
+/** Since 4.1: roles and the people who hold them. */
+export const RowAvatars: Story = {
+  name: 'Row Avatars',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: {
+    items: [
+      { term: 'Project lead', value: 'Ben Ito', avatar: 'BI', avatarColor: 'member-2', action: 'Change' },
+      { term: 'Landscape architect', value: 'Aylin Demir', avatar: 'AD', avatarColor: 'member-3' },
+      { term: 'Gardener', value: 'Clara Bennett', avatar: '/sample/portrait.svg' },
+      { term: 'Site manager', value: 'Not assigned yet', emphasis: 'muted', avatar: '', action: 'Assign' },
+    ],
+  },
+  parameters: {
+    controls: { include: ['items', 'actionClick'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `avatar` draws a person before the term: initials (in `avatarColor`), a picture, or the person sign for an empty string. It is decorative, because the value names the person. The term starts after it, so every row of a list gets one, or none does. 32 px, in a small list 24 px; `--lc-avatar-size` on the list sets a size of your own, and the terms move with it.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · md">
+          <lc-description-list [items]="items" layout="rows" size="md" (actionClick)="actionClick($event)" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked · md">
+          <lc-description-list [items]="items" layout="stacked" size="md" (actionClick)="actionClick($event)" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows · sm">
+          <lc-description-list [items]="items" layout="rows" size="sm" (actionClick)="actionClick($event)" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked · sm">
+          <lc-description-list [items]="items" layout="stacked" size="sm" (actionClick)="actionClick($event)" />
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: lines between the rows of a stacked list. */
+export const StackedDividers: Story = {
+  name: 'Stacked Dividers',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `separator` also draws in the `stacked` layout, once it is set: `line` a hairline, `divider` a dashed one, in the colour of every divider. The rows then have 12 px above and below (8 px in a small list), and the last one has no line. Left out, a stacked list has no lines, as before. The rules of a `total` stand on the last line, and a `clickable` row keeps its rounded ground above the line.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      facts: [
+        { term: 'Customer', value: 'Hotel Morgenbucht' },
+        { term: 'Contact', value: 'Ida Falk', action: 'Email', actionHref: 'mailto:ida.falk@example.com' },
+        { term: 'Due', value: '18 Dec 2026', datetime: '2026-12-18' },
+      ],
+      invoices: [
+        { term: 'INV-2026-0407', value: '€25,200.00' },
+        { term: 'INV-2026-0410', value: '€29,400.00' },
+        { term: 'Invoiced so far', value: '€54,600.00', total: true },
+      ],
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;">
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="line · md">
+          <lc-description-list [items]="facts" layout="stacked" separator="line" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="line · total">
+          <lc-description-list [items]="invoices" layout="stacked" separator="line" totalAriaLabel="Sum" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="divider · sm">
+          <lc-description-list [items]="facts" layout="stacked" size="sm" separator="divider" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="line · clickable">
+          <lc-description-list [items]="invoices" layout="stacked" separator="line" totalAriaLabel="Sum" [clickable]="true" />
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Lists whose rows lead somewhere: links in both layouts, a small one, and clickable rows. */
+const chevronLists = `
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+    <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows">
+      <lc-description-list [items]="items" layout="rows" [showChevron]="showChevron" (actionClick)="actionClick($event)" />
+    </lc-card>
+    <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked">
+      <lc-description-list [items]="items" layout="stacked" [showChevron]="showChevron" (actionClick)="actionClick($event)" />
+    </lc-card>
+    <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows, sm">
+      <lc-description-list [items]="items" layout="rows" size="sm" [showChevron]="showChevron" (actionClick)="actionClick($event)" />
+    </lc-card>
+    <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows, clickable">
+      <lc-description-list [items]="steps" layout="rows" [clickable]="true" [showChevron]="showChevron" (itemClick)="itemClick($event)" />
+    </lc-card>
+  </div>`;
+
+/** Since 4.1: a chevron on every row that leads somewhere. */
+export const ChevronRows: Story = {
+  name: 'Chevron Rows',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: {
+    items: [
+      { term: 'Invoice', value: 'INV-2026-0410', href: '#invoice' },
+      { term: 'Proposal', value: 'Morgenbucht roof garden, second version', href: '#proposal' },
+      { term: 'Payment terms', value: '30 days' },
+      { term: 'Contact', value: 'Ida Falk', href: '#contact', action: 'Email', actionHref: 'mailto:ida.falk@example.com' },
+      { term: 'Planting plan', value: 'Second version', href: '#planting-plan', external: true },
+    ],
+    showChevron: true,
+  },
+  parameters: {
+    controls: { include: ['items', 'showChevron', 'actionClick', 'itemClick'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: with `showChevron` a row whose value is a link ends with a chevron and takes the press on its whole area, at least 44 px high; the focus ring goes round the row. The payment terms lead nowhere and get none, but their value ends on the same line as the others. An `external` link keeps its own icon and its own area. An `action` in a link row stays a target of its own. In a `clickable` list every row gets the chevron.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      ...args,
+      steps: [
+        { term: 'Tasks', value: '2 of 4 done' },
+        { term: 'Invoices', value: '€54,600.00' },
+        { term: 'Documents', value: '12 files' },
+      ],
+    },
+    template: chevronLists,
+  }),
+};
+
+/** Since 4.1: the chevrons in a right-to-left page. */
+export const ChevronRowsRtl: Story = {
+  name: 'Chevron Rows (RTL)',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: {
+    items: [
+      { term: 'الفاتورة', value: 'INV-2026-0410', href: '#invoice' },
+      { term: 'العرض', value: 'حديقة السطح، الإصدار الثاني بعد الموعد في الموقع', href: '#proposal' },
+      { term: 'شروط الدفع', value: '30 يوما' },
+      { term: 'المسؤول', value: 'بن إيتو', href: '#lead', action: 'تغيير' },
+    ],
+    showChevron: true,
+  },
+  parameters: {
+    lang: 'ar',
+    controls: { include: ['items', 'showChevron', 'actionClick', 'itemClick'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: under `dir="rtl"` the chevron stands at the left end of the row and points to the left, and an action stands before it. The avatars of the clickable list stand at the right, before their terms.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      ...args,
+      steps: [
+        { term: 'المسؤول', value: 'بن إيتو', avatar: '' },
+        { term: 'مدير الموقع', value: 'يوناس فيبر', avatar: '' },
+      ],
+    },
+    template: `<div dir="rtl">${chevronLists}</div>`,
   }),
 };

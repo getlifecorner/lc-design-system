@@ -159,12 +159,13 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by ten components, each in one block after the rules it changes', () => {
+    it('is read by eleven components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         'card/card.component.scss',
         'choice-prompt/choice-prompt.component.scss',
         'date-range-picker/date-range-picker.component.scss',
+        'description-list/description-list.component.scss',
         'empty-state/empty-state.component.scss',
         'header/header.component.scss',
         'pagination/pagination.component.scss',

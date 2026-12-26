@@ -3,15 +3,31 @@
     <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- the row stays a dt/dd group: its button is the focusable control, and its click and keys bubble here -->
     <div
       class="lc-dl__row"
-      [class.lc-dl__row--clickable]="clickable()"
+      [class.lc-dl__row--clickable]="clickable() || isLinkRow(item)"
       [class.lc-dl__row--total]="!!item.total"
-      (click)="itemClick.emit(item)"
+      [class.lc-dl__row--link]="isLinkRow(item)"
+      [class.lc-dl__row--with-action]="!!actionOf(item)"
+      [class.lc-dl__row--with-avatar]="hasAvatar(item)"
+      (click)="onRowClick($event, item)"
       (keydown)="onRowKeydown($event, item)"
     >
       <!-- Since 3.37: the &ngsp; spaces put word breaks into the text (textContent, names, copy); in the flex row they render nothing. -->
       <!-- Since 3.39: one space per break: none between the leader and the dd, none at the dd's edges. -->
       <!-- Since 3.60: termLines render inside the dt after the term, one block each, a space before each for the text (one comment anchor more per dt). -->
       <!-- Since 3.49: in each of the 4 links an external item adds a nowrap glue after the value (a 0 px space, the hidden hint, the icon), so the icon stays with the last word; without `external` the link keeps its attributes and text (one comment anchor more). -->
+      <!-- Since 4.1: the avatar, the action and the chevron stand beside the dt and the dd, each only with its field or input. `aria-hidden` on both hosts: a dl row may hold no other visible child. -->
+      @if (hasAvatar(item)) {
+        <lc-avatar
+          class="lc-dl__avatar"
+          aria-hidden="true"
+          [src]="isPicture(item.avatar) ? item.avatar : undefined"
+          [letters]="isPicture(item.avatar) ? '' : (item.avatar ?? '')"
+          [color]="item.avatarColor ?? 'default'"
+          [size]="size() === 'sm' ? 'xs' : 'sm'"
+          fallback="person"
+          [decorative]="true"
+        />
+      }
       <dt class="lc-dl__term" [attr.id]="clickable() ? termId(i) : null">@if (item.total && totalPrefix()) {<span class="lc-dl__sr-only">{{ totalPrefix() }}</span>&ngsp;}{{ item.term }}@for (line of item.termLines ?? []; track $index) {&ngsp;<span class="lc-dl__term-line">{{ line }}</span>}</dt>&ngsp;<span class="lc-dl__leader" aria-hidden="true"></span><dd [class]="valueClass(item)" [attr.id]="clickable() ? valueId(i) : null">
         <!-- Since 3.46: the icon branch sits inside the first one, so an item with neither icon nor badge keeps its DOM, comment anchors included. -->
         <!-- Since 3.53: so do the value lines of a total and the status tone (badge and icon items get two anchors more). -->
@@ -116,6 +132,16 @@
           ></button>
         }
       </dd>
+      @if (actionOf(item); as label) {&ngsp;<dd class="lc-dl__item-action">
+        @if (item.actionHref) {
+          <a lcButton variant="link" [size]="size() === 'sm' ? 'xs' : 'sm'" [flush]="true" [href]="item.actionHref" [attr.aria-label]="actionName(item)" (click)="onActionClick($event, item)">@if (item.actionIcon) {<lc-icon slot="icon-before" [name]="item.actionIcon" size="xs" [decorative]="true" />}{{ label }}</a>
+        } @else {
+          <lc-button variant="link" [size]="size() === 'sm' ? 'xs' : 'sm'" [flush]="true" [ariaLabel]="actionName(item)" (click)="onActionClick($event, item)">@if (item.actionIcon) {<lc-icon slot="icon-before" [name]="item.actionIcon" size="xs" [decorative]="true" />}{{ label }}</lc-button>
+        }
+      </dd>}
+      @if (hasChevron(item)) {
+        <lc-icon class="lc-dl__chevron" aria-hidden="true" name="chevron-right" size="sm" [decorative]="true" />
+      }
     </div>&ngsp;
   }
 </dl>
