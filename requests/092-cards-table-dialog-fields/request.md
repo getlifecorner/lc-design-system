@@ -2,7 +2,7 @@
 
 - **From:** bundle (life-os, finance-intelligence, owner)
 - **Received:** 2026-12-26
-- **Gap IDs:** K4-1 to K4-8, G-BA-avatar-size, G-CC-icons, CC-4 to CC-16, DP-1 to DP-22 (life-os); quellen-2026-12-21 rows 3 and 4, desktop-2026-12-22 rows 6 to 17 (finance-intelligence); 090-s1, backlog 091-n1 to 091-n12, 089-n1, 089-n5, 090-n1 to 090-n5 (owner)
+- **Gap IDs:** K4-1 to K4-22, FI4-1 to FI4-10, G-BA-avatar-size, G-CC-icons, CC-4 to CC-16, DP-1 to DP-22 (life-os); quellen-2026-12-21 rows 3 and 4, desktop-2026-12-22 rows 6 to 17 (finance-intelligence); 090-s1, backlog 091-n1 to 091-n12, 089-n1, 089-n5, 090-n1 to 090-n5 (owner)
 - **Referenced files:** /Users/eric/Documents/Projekte/usm/finance-intelligence/.claude/worktrees/048-column-mapping/docs/ux/gaps/quellen-2026-12-21.md (rows 3, 4); /Users/eric/Documents/Projekte/usm/finance-intelligence/.claude/worktrees/desktop-konzept/docs/ux/gaps/desktop-2026-12-22.md (rows 6 to 17); /Users/eric/Documents/Projekte/life-cockpit/life-os/docs/ux/concepts/bank-accounts.md (section 6.1d); /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/005-contract-discovery/docs/ux/concepts/contract-candidates.md; /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/012-desktop-pages/specs/012-desktop-pages/kit-gaps.md; requests/090-desktop-layout-assignment-touch-targets/review.md (round 3, finding 12); requests/BACKLOG.md
 - **Kit version at intake:** 4.0.0
 
@@ -22,7 +22,7 @@ The agents' memory holds names and values from 3.x (`--color-…`, `--spacing-�
 
 ## Requirement (verbatim)
 
-# Bundle of 10 collected requirements
+# Bundle of 10 collected requirements (items 11 to 14 came later)
 
 Started by the owner on 2026-12-26 15:04: one request and one version for all items. Each item keeps its requester (from:), its directory (dir:) and its date.
 
@@ -187,3 +187,67 @@ date: 2026-12-26 15:04
 file: /Users/eric/Documents/Projekte/life-cockpit/lc-design-system/requests/BACKLOG.md
 
 091-n1 to 091-n12, plus the older rows on components this bundle touches (089-n1, 089-n5, 090-n1 to 090-n5). Owner, 2026-12-26: implement everything directly, together with the inbox.
+
+## Item 11 (20261226-174240-48726)
+
+Added on 2026-12-26 19:23, while Part A was being built.
+
+from: life-os
+dir: /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/kit-4
+date: 2026-12-26 17:42
+file: /private/tmp/claude-501/s/886273333514/scratchpad/k4-more.txt
+
+K4-9 to K4-21: small gaps found while moving the app and the website to 4.0.0; the text is copied into the item below because the file is temporary. K4-9 to K4-21, found while moving the app and the website to kit 4.0.0 (measured in the browser). Most important first.
+K4-12 lc-sidenav-placeholder: it has no expandedGroups and no room for the sidenav-top slot, so an app with an open group or something above the items sees the navigation jump when the real one arrives. Proposal: expandedGroups like lc-sidenav, and a height (or slot) for sidenav-top.
+K4-13 lc-summary-band: (a) the value is one string, so an amount cannot give its spoken text (lc-money does); (b) no place for a status badge beside the value; (c) the note is cut after one line, a German sentence needs two at 360 px. Proposal: a value slot (or valueAriaLabel), a slot beside the value, a note that wraps.
+K4-14 density roomy keeps --lc-gap 20 px and --lc-card-padding 22 px at 360 px. The approved page design has 14 px and 17 px there; the app sets both itself below 768 px. Proposal: roomy goes down on a phone, as the other measures do.
+K4-9 icons: car, currency-euro and adjustments-horizontal are not among the inline icons, so the app registers them itself (car stands for a category of spending, the euro for the finance area). Proposal: add them to the inline set.
+K4-10 lc-icon-tile inside lc-card variant="muted": the glyph takes the card's muted colour and not the tile's. Proposal: the tile sets its glyph colour itself.
+K4-11 lc-card: no slot before the title (an icon tile beside the heading), so a card with a tile has to build its whole header. Proposal: a card-header-start slot.
+K4-15 lc-button in the frame colours: --lc-frame-selected as a button's ground gives 4.498:1 against its label (light theme, light frame), just under 4.5:1. Proposal: one step darker.
+K4-16 lc-hero: the title has no accent (a second colour for a part of it) and no size beyond lg, and the media slot has no layout for a computer and a phone picture one over the other. Goes with K4-5.
+K4-17 lc-note: no slot at the start for a picture of one's own (only the icon input).
+K4-18 lc-chip: no radius hook, so chips in a row of 12 px controls stay fully round.
+K4-19 lc-header: the links stand at the start only; a website wants them at the end, beside the action. Proposal: linksAlign="start | end".
+K4-20 lc-footer: no hook for the ground colour (--lc-footer-bg).
+K4-21 the semibold weight is 600; the approved design draws headings and values with 650. The app sets --lc-font-weight-semibold itself. Only a question: is 650 the kit's own look for these roles?
+
+## Item 12 (20261226-200431-79430)
+
+from: finance-intelligence
+dir: /Users/eric/Documents/Projekte/usm/finance-intelligence/.claude/worktrees/kit-4
+date: 2026-12-26 20:04
+
+FI4-1 to FI4-5, found while moving the app to kit 4.0.0 (checked in the browser at 360 and 1280 px). Most important first. Source: docs/ux/gaps/kit-4-2026-12-26.md in the worktree kit-4 of finance-intelligence (rows 4, 5, 1, 3, 6).
+FI4-1 (look) lc-description-list: a total item is a ledger sum with a line above and a double line below, while the total row of lc-table and the sum line of the approved design have a tinted ground (--lc-selected) and one 2 px line in --lc-mark. A list beside a table shows two kinds of total (about 40 places in the app). Proposal: the list's total in the look of the table's total, semibold, no double line; on a card from edge to edge like the table's last row. Accepted when a list with a total beside a table with a total row shows the same line, ground and weight at 360 and 1280 px, in both themes and in forced colours; totalAriaLabel is announced as before.
+FI4-2 (look) lc-empty-state is always a centred column. In a card whose title, text and rows start at the left edge it floats in the middle, and a card beside a taller one shows a large empty area. Proposal: align="start | center", default center; with start the icon tile, title, sentence and action stand at the start edge, the tile beside the text from about 480 px of its own width. Accepted when the tile stands on the edge of the card's title, nothing is cut at 360 px, and the default does not change.
+FI4-3 lc-card in a wrapper component of the app (title, footer and states in one form): projected content is no injection child of the card, so lists and tables in it draw a frame of their own, a card in a card. provideSurface() in the wrapper's providers solves it, but it is exported only from internal/surface, without a semver guarantee. Proposal: export it from a public entry (for example the card's) with a line of documentation for wrappers.
+FI4-4 lc-stat-trend: icon always stands in a tinted box; six figures with six tiles draw more attention than their values. Proposal: iconVariant="tile | plain", default tile; plain has the size of the label and no ground.
+FI4-5 (look) legends: the marks of lc-stacked-bar-chart (and the other charts with shares) are round dots. In the approved design a square with small corners stands for a category and a round dot for a state (lc-status-dot); in a table with states below a band of shares both look the same. Proposal: square marks (radius --lc-radius-mark) in the legends of shares and categories, or an option for it.
+
+## Item 13 (20261226-202426-2010)
+
+from: life-os
+dir: /Users/eric/Documents/Projekte/life-cockpit/lc-design-system
+date: 2026-12-26 20:24
+
+K4-22 (bug, look and equal choice), found while moving LifeCorner to kit 4.0.0. lc-next-step-card: `actionsLayout="stacked"` promises "one per line at equal width", but since 4.0.0 the card's own buttons (`primaryLabel`, `secondaryLabel`, both with `actionsStyle="default"` and `"equal"`) are only as wide as their words. The rule `.lc-next-step-card--actions-stacked .lc-next-step-card__actions > *` stretches the `lc-button` host, the button inside keeps its natural width; 3.65 had a second rule `… > lc-button > .btn { width: 100% }` that is gone. Measured at 390 px (WebKit, Chromium the same): "Teilen" 95 px, "Nicht teilen" 137 px instead of two equal buttons. With `actionsStyle="equal"` the difference in width works against the point of the option (two answers of the same weight).
+Accepted when, with `actionsLayout="stacked"`, the built-in buttons and links of the card fill the row and have the same width at 360, 390 and 1280 px for both `actionsStyle` values, with short and long labels, and a story or spec measures it. LifeCorner uses two projected `fullWidth` buttons until then.
+
+## Item 14 (20261226-203734-19378)
+
+from: finance-intelligence
+dir: /Users/eric/Documents/Projekte/usm/finance-intelligence/.claude/worktrees/kit-4
+date: 2026-12-26 20:37
+
+Second round from the move of finance-intelligence to kit 4.0.0 (2026-12-26), follows FI4-1 to FI4-5 of request 092. Meant for 4.1 if it still fits. Every point was read in the source of v4.0.0; FI4-9 and FI4-10 were measured in Chromium at 360 px with lang="de". Where a look changes, an optional input or hook with today's look as its default is fine.
+
+FI4-6 (lc-description-list, look): `statusTone` draws the dot and also sets the value in the tone's ink at weight 600 (description-list.component.scss, "status tone"). In our approved design a state is a coloured dot and a word in the normal ink and weight, in tables, lists and facts alike; `lc-status-dot` beside a word gives exactly that, only the facts rows differ, and there is no hook and no value template to change it. Wanted: an option (input such as `statusEmphasis="dot"`, or a hook for the colour and weight of the value) so that only the dot carries the tone. Accepted when: with the option the word of an item with `statusTone="danger"` has the ink and weight of a normal value and the dot keeps its tone, at 360 and 1280 px, both themes and forced colours; without it nothing changes.
+
+FI4-7 (lc-table): the head of the kit's own actions column can be hidden with a name for screen readers (`showActionsLabel=false`), the head of an own column cannot. An own column that only holds a button, a link or an icon (provenance, details, open) has either a visible head that says nothing new or an empty `th` without a name. Wanted: the same for a column, for example `TableColumn.labelHidden: true` (label stays as the accessible name of the column header, also for `phone` labels). Accepted when: the head cell shows no text, its accessible name is the label, and sorting, sticky and `hideBelow` work as before.
+
+FI4-8 (lc-card): the body of a card is a flex column without a gap and without a hook for one. A card with a sentence, a table and a "show more" button therefore needs a wrapper element with a gap, and as soon as there is one, a table or list in it is no direct child of the card's body any more and does not reach the edges (see also desktop row 6 to 17 and `--lc-table-edge-padding`). Wanted: a documented hook for the gap between the parts of a card's body (for example `--lc-card-body-gap`, default 0). Accepted when: with the hook set to `var(--lc-gap)` three projected parts stand 14 px apart at compact density, a table between them still runs from edge to edge, and as last part it closes the corners of the card.
+
+FI4-9 (lc-pipeline, belongs to AC-67 / desktop row 10): four steps, size="sm", with captions, inside a card on a phone page: the host is 292 px wide (360 px minus the page's and the card's padding), a step's text box 70 px, the caption "Freigegeben" (12 px) 70.7 px. It breaks into "Freigegebe" and "n", without a hyphen, twice in one row. In 3.65 it broke as "Freige-ben" with a hyphen. Captions compute `hyphens: manual`; only labels from five steps on hyphenate. Wanted: a caption (and a label) wider than its step breaks at a syllable with a hyphen (`hyphens: auto` before `overflow-wrap: anywhere`) for any number of steps, or uses the few pixels up to the next step first. Accepted when: at a host width of 292 px with four steps no caption or label ends in a single letter on its own line.
+
+FI4-10 (lc-bottom-nav, floating, five items): at 360 px an item is 64.4 px wide and the label "Maßnahmen" (11 px, medium) 65.8 px. It breaks into "Maßnah-" and "men" because of 1.4 px, and the bar becomes one line taller for all five. Wanted: a single long label may use a few pixels of the free space beside the neighbours' labels (they are 27 to 46 px wide in items of 64 px), for example up to 4 px on each side as long as the labels keep a visible distance. Accepted when: with the five items Cockpit, Services, Kosten, Maßnahmen, Mehr at 360 px every label stands on one line, no two labels are closer than 4 px, and 200 % text still wraps as today.
