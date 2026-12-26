@@ -409,6 +409,11 @@
   text-align: start;
 }
 
+// Centred, the one column of a grid would shrink to its content: 218 px in a form of 544.
+:where(.hero--align-center .hero__body) ::ng-deep > :where(form, fieldset) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @media (forced-colors: active) {
   .hero--grid::before,
   .hero--edge-curve::after {

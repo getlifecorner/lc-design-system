@@ -117,7 +117,7 @@ describe('lc-hero: align', () => {
 
     it('have no weight, so a rule of the app wins', () => {
       const rows = selectorsWith(':where(.hero--align-center');
-      expect(rows).toHaveLength(2);
+      expect(rows).toHaveLength(3);
       // everything but combinators and `*` stands inside `:where()`
       for (const selector of rows) {
         let rest = selector;
@@ -127,12 +127,26 @@ describe('lc-hero: align', () => {
     });
 
     it('a form and a group of fields keep the start edge', () => {
-      const [form] = selectorsWith('form, fieldset');
+      const [form] = selectorsWith('form, fieldset').filter((selector) => !selector.includes('>'));
       const host = centredHero();
       expect((host.querySelector('form') as HTMLElement).matches(form)).toBe(true);
       expect((host.querySelector('fieldset') as HTMLElement).matches(form)).toBe(true);
       expect((host.querySelector('p') as HTMLElement).matches(form)).toBe(false);
       expect(valuesOf(file, ':where(.hero--align-center .hero__body) ::ng-deep :where(form, fieldset)')).toEqual({ 'text-align': 'start' });
+    });
+
+    it('a form in the body keeps a column as wide as itself', () => {
+      // `justify-content: center` shrinks the one column of a grid to its content: at 1280 px the
+      // fields stood 218 px wide in a form of 544.
+      const [form] = selectorsWith('form, fieldset').filter((selector) => selector.includes('>'));
+      const host = centredHero();
+      expect((host.querySelector('form') as HTMLElement).matches(form)).toBe(true);
+      expect((host.querySelector('.actions') as HTMLElement).matches(form)).toBe(false);
+      // what stands inside a form lays itself out as before
+      expect((host.querySelector('fieldset') as HTMLElement).matches(form)).toBe(false);
+      expect(valuesOf(file, ':where(.hero--align-center .hero__body) ::ng-deep > :where(form, fieldset)')).toEqual({
+        'grid-template-columns': 'minmax(0, 1fr)',
+      });
     });
 
     it('the two columns from 1024 px are for a hero without the class', () => {

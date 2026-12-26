@@ -205,8 +205,9 @@ export class HeroComponent {
    * Where the text stands (since 4.1): at the `start` edge, or `center`: label,
    * title, body (at most 48rem) and the rows in it stand in the middle, and
    * `[hero-media]` follows below the text at every width. A form in the body
-   * stands in the middle, too; its labels stay at their fields. A paragraph with
-   * a `max-width` of its own needs `margin-inline: auto` from you.
+   * keeps its width and stands in the middle, too; its labels stay at their
+   * fields. A paragraph with a `max-width` of its own needs
+   * `margin-inline: auto` from you.
    * @default 'start'
    */
   align = input<HeroAlign>('start');
