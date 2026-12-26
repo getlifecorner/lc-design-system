@@ -224,7 +224,6 @@ $_share: 1000000;
   z-index: 1;
   flex: 0 1 auto;
   margin: calc(-1 * var(--_area)) 0;
-  margin-inline-start: auto;
   padding-inline-start: var(--lc-space-1);
 }
 
@@ -239,8 +238,13 @@ $_share: 1000000;
 }
 
 .lc-dl--rows > .lc-dl__row.lc-dl__row--with-action {
+  justify-content: flex-end; // an action alone on its line stands at the row's end
   padding-block: max(var(--lc-space-2), var(--_area));
   row-gap: var(--_area);
+
+  > .lc-dl__term {
+    margin-inline-end: auto; // a term alone on its line stays at the start
+  }
 
   > .lc-dl__value {
     margin-block-start: calc(-1 * var(--_area));
@@ -263,7 +267,6 @@ $_share: 1000000;
   }
 
   > .lc-dl__item-action {
-    margin-inline-start: 0;
     padding-inline-start: 0;
   }
 }
@@ -353,6 +356,14 @@ $_share: 1000000;
 .lc-dl--chevrons.lc-dl--rows > .lc-dl__row,
 .lc-dl--chevrons.lc-dl--stacked > .lc-dl__row:has(> .lc-dl__chevron) {
   padding-inline-end: calc(20px + var(--lc-space-2));
+}
+
+// An action, a person or a chevron takes room from term and value: there the invisible
+// leader gives up its 16 px, so a row breaks only when its texts need it (at least 16 px
+// between term and value, 32 px in a plain row).
+.lc-dl--rows:not(.lc-dl--leaders) > .lc-dl__row:is(.lc-dl__row--with-action, .lc-dl__row--with-avatar) > .lc-dl__leader,
+.lc-dl--chevrons.lc-dl--rows:not(.lc-dl--leaders) > .lc-dl__row > .lc-dl__leader {
+  min-width: 0;
 }
 
 .lc-dl__chevron {

@@ -145,7 +145,7 @@ Use for the fields of one record as term and value; a collection of items is \`l
     showChevron: {
       control: 'boolean',
       description:
-        'Since 4.1: draws a decorative chevron at the end of a row that leads somewhere: a link value, or every row when `clickable`. A link row then takes the press on its whole area, at least 44 px high. An `external` link keeps its own icon instead.',
+        'Since 4.1: draws a decorative chevron at the end of a row that leads somewhere: a link value, or every row when `clickable`. A link row then takes the press on its whole area, at least 44 px high. Without `clickable`, an `external` link keeps its own icon instead.',
       table: { defaultValue: { summary: 'false' } },
     },
     actionClick: {
@@ -847,7 +847,7 @@ const siteFacts: DescriptionListItem[] = [
   { term: 'Delivery', value: 'Delayed', statusTone: 'danger', valueSuffix: 'since 12 Nov' },
   { term: 'Handover', value: 'Open', statusTone: 'neutral' },
   { term: 'Contract', value: 'Signed', statusTone: 'success', href: '#contract' },
-  { term: 'Project lead', value: 'Nora Castellan' },
+  { term: 'Project lead', value: 'Ben Ito' },
 ];
 const siteFactsDe: DescriptionListItem[] = [
   { term: 'Freigabe', value: 'Freigegeben', statusTone: 'success' },
@@ -855,7 +855,7 @@ const siteFactsDe: DescriptionListItem[] = [
   { term: 'Lieferung', value: 'Verzögert', statusTone: 'danger', valueSuffix: 'seit 12.11.' },
   { term: 'Übergabe', value: 'Offen', statusTone: 'neutral' },
   { term: 'Vertrag', value: 'Unterschrieben', statusTone: 'success', href: '#vertrag' },
-  { term: 'Projektleitung', value: 'Nora Castellan' },
+  { term: 'Projektleitung', value: 'Ben Ito' },
 ];
 
 /** Since 4.1: a state as a dot and a plain word, as in a table beside the list. */

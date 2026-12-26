@@ -230,6 +230,23 @@ describe('DescriptionListComponent — action and avatar (4.1)', () => {
       expect(valuesOf(FILE, '.lc-dl--stacked .lc-dl__item-action', /--_lc-text-enlarged/)['--lc-button-flush-align']).toBe('start');
     });
 
+    it('value and action stand side by side at the end of the row, also on a line of their own', () => {
+      const row = '.lc-dl--rows > .lc-dl__row.lc-dl__row--with-action';
+      expect(valuesOf(FILE, row)['justify-content']).toBe('flex-end');
+      expect(valuesOf(FILE, `${row} > .lc-dl__term`)).toEqual({ 'margin-inline-end': 'auto' });
+      // An `auto` of the action beside the value's would halve the free room: the value stood in the middle.
+      expect(valuesOf(FILE, '.lc-dl__item-action')).not.toHaveProperty('margin-inline-start');
+      expect(valuesOf(FILE, '.lc-dl--stacked > .lc-dl__row.lc-dl__row--with-action > .lc-dl__item-action')).toEqual({ 'padding-inline-start': '0' });
+    });
+
+    it('an action, a person or a chevron takes the 16 px of the invisible leader, not of a dotted one', () => {
+      expect(valuesOf(FILE, '.lc-dl__leader')['min-width']).toBe('var(--lc-space-4)');
+      const rows = '.lc-dl--rows:not(.lc-dl--leaders) > .lc-dl__row';
+      for (const selector of [`${rows}:is(.lc-dl__row--with-action, .lc-dl__row--with-avatar) > .lc-dl__leader`, `.lc-dl--chevrons${rows} > .lc-dl__leader`]) {
+        expect([selector, valuesOf(FILE, selector)]).toEqual([selector, { 'min-width': '0' }]);
+      }
+    });
+
     it('the avatar follows `--lc-avatar-size` and takes no part in the height of the text', () => {
       expect(valuesOf(FILE, '.lc-dl__row--with-avatar')).toMatchObject({
         '--_avatar': 'var(--lc-avatar-size, 2rem)',

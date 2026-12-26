@@ -311,8 +311,8 @@ export class DescriptionListComponent {
   /**
    * Draws a chevron at the end of a row that leads somewhere: a link value, or
    * every row when `clickable` (since 4.1). A link row then takes the press on
-   * its whole area, at least 44 px high. An `external` link keeps its own icon
-   * instead.
+   * its whole area, at least 44 px high. Without `clickable`, an `external` link
+   * keeps its own icon instead.
    * @default false
    */
   readonly showChevron = input<boolean>(false);
