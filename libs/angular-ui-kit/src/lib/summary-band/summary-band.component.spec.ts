@@ -1,7 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { computeAccessibleName } from 'dom-accessibility-api';
 import { resolve } from 'path';
 import { compile } from 'sass';
+import { rulesOf, valuesOf } from '../../testing/css-rules';
+import { formatMoney } from '@lifecorner/angular-ui-kit/money';
 import { SummaryBandComponent } from './summary-band.component';
 
 @Component({
@@ -15,6 +18,25 @@ import { SummaryBandComponent } from './summary-band.component';
   `,
 })
 class SlotsHostComponent {}
+
+@Component({
+  standalone: true,
+  imports: [SummaryBandComponent],
+  template: `
+    <lc-summary-band label="Left in November" value="€1,236" [headingLevel]="2" [progress]="64" note="64% of the budget is spent">
+      @if (shown()) {
+        <span slot="status">On track</span>
+      }
+    </lc-summary-band>
+  `,
+})
+class StatusHostComponent {
+  readonly shown = signal(true);
+}
+
+/** The markup without comments and Angular's own attributes. */
+const markup = (el: Element | null): string =>
+  (el?.innerHTML ?? '').replace(/<!--[\s\S]*?-->/g, '').replace(/ (?:_ng\w+-[\w-]+|ng-reflect-[\w-]+)="[^"]*"/g, '');
 
 describe('SummaryBandComponent', () => {
   const render = (inputs: Record<string, unknown>): HTMLElement => {
@@ -39,6 +61,67 @@ describe('SummaryBandComponent', () => {
     const heading = render({ label: 'Left in November', value: '€1,236', headingLevel: 2 }).querySelector('.lc-summary-band__heading');
     expect(heading?.tagName).toBe('H2');
     expect(heading?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Left in November €1,236');
+  });
+
+  describe('the value in words (4.1)', () => {
+    const { text, spoken } = formatMoney(123600, 'EUR', { locale: 'en-US', precision: 'whole' })!;
+
+    it('is read instead of the shown value, which stays in the heading', () => {
+      const heading = render({ label: 'Left in November', value: text, valueAriaLabel: spoken, headingLevel: 2 }).querySelector('h2')!;
+      expect(computeAccessibleName(heading)).toBe('Left in November 1,236 euros');
+      expect(heading.querySelector('.lc-summary-band__value')?.textContent).toBe('€1,236');
+      expect(heading.querySelector('.lc-summary-band__value')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('is out of the layout and never selected with the amount', () => {
+      expect(valuesOf('summary-band/summary-band.component.scss', '.lc-summary-band__spoken')).toMatchObject({ position: 'absolute', width: '1px', height: '1px', 'user-select': 'none' });
+    });
+
+    it('without it the markup is the one of 4.0, but for the empty box of the status', () => {
+      const el = render({ label: 'Left in November', value: '€1,236', valueSize: 'lg', note: '64% of the budget is spent', headingLevel: 2 });
+      expect(markup(el.querySelector('.lc-summary-band__text'))).toBe(
+        '<h2 class="lc-summary-band__heading"><span class="lc-summary-band__label">Left in November</span> ' +
+          '<span class="lc-summary-band__value lc-summary-band__value--lg">€1,236</span></h2>' +
+          '<div class="lc-summary-band__status lc-summary-band__status--lg"></div>' +
+          '<p class="lc-summary-band__note">64% of the budget is spent</p>',
+      );
+    });
+  });
+
+  describe('the status beside the value (4.1)', () => {
+    const statusOf = (el: HTMLElement): Element | null => el.querySelector('.lc-summary-band__text > .lc-summary-band__status');
+
+    it('stands between the heading and the bar and is not part of the heading', () => {
+      const fixture = TestBed.createComponent(StatusHostComponent);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(statusOf(el)?.textContent).toBe('On track');
+      expect(statusOf(el)?.previousElementSibling?.tagName).toBe('H2');
+      expect(statusOf(el)?.nextElementSibling?.className).toBe('lc-summary-band__progress');
+      expect(computeAccessibleName(el.querySelector('h2')!)).toBe('Left in November €1,236');
+    });
+
+    it('leaves an empty box when it goes away, and an empty box takes no room', () => {
+      const fixture = TestBed.createComponent(StatusHostComponent);
+      fixture.componentInstance.shown.set(false);
+      fixture.detectChanges();
+      expect(statusOf(fixture.nativeElement)?.matches(':empty')).toBe(true);
+      expect(valuesOf('summary-band/summary-band.component.scss', '.lc-summary-band__status:empty')).toEqual({ display: 'none' });
+    });
+
+    it('changes the arrangement of the texts only when there is one', () => {
+      const flex = rulesOf('summary-band/summary-band.component.scss').filter((rule) => /__text/.test(rule.selectors.join()) && rule.body['display']);
+      expect(flex.map((rule) => rule.selectors)).toEqual([['.lc-summary-band__text:has(> .lc-summary-band__status:not(:empty))']]);
+      expect(flex[0].body).toMatchObject({ 'flex-wrap': 'wrap', 'align-items': 'last baseline', 'column-gap': '12px' });
+    });
+
+    it('is as tall as the figures of the value at every size, so it is centred on them', () => {
+      const file = 'summary-band/summary-band.component.scss';
+      const sizes = (selector: string, name: string): string[] => ['' as const, /min-width: 640px/].map((at) => valuesOf(file, selector, at)[name]);
+      expect(sizes('.lc-summary-band__status', '--_value')).toEqual(sizes('.lc-summary-band__value', 'font-size'));
+      expect(sizes('.lc-summary-band__status--lg', '--_value')).toEqual(sizes('.lc-summary-band__value--lg', 'font-size'));
+      expect(valuesOf(file, '.lc-summary-band__status::after')['block-size']).toBe('calc(0.7 * var(--_value))');
+    });
   });
 
   it('can be the title of the page', () => {
@@ -78,6 +161,13 @@ describe('SummaryBandComponent', () => {
       const wide = css.slice(css.indexOf('@container'));
       expect(wide).toMatch(/^@container lc-summary-band \(min-width: 640px\)/);
       expect(css.slice(0, css.indexOf('@container'))).not.toMatch(/__box--split \{/);
+    });
+
+    // At 200 % text on a phone a name ran out of its tile and an amount broke inside the number.
+    it('has two columns of figures, and one where a name of 6.5rem no longer fits', () => {
+      expect(valuesOf('summary-band/summary-band.component.scss', '.lc-summary-band__figures')['grid-template-columns']).toBe(
+        'repeat(auto-fit, minmax(max(min(100%, 6.5rem), 50% - 6px), 1fr))',
+      );
     });
 
     it('reads its ground from the roles and keeps an edge in forced colours', () => {

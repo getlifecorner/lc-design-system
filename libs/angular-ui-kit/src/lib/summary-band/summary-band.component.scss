@@ -83,6 +83,62 @@
   font-size: var(--lc-summary-band-value-font-size, 2.25rem);
 }
 
+// The value in words (`valueAriaLabel`): for screen readers only, never selected.
+.lc-summary-band__spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  user-select: none;
+}
+
+// The status (4.1) stands beside the value and goes under it where both don't fit.
+.lc-summary-band__status {
+  // The value's own size, at every step below.
+  --_value: var(--lc-summary-band-value-font-size, 1.5rem);
+
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 6px 4px;
+  font-size: var(--lc-text);
+  line-height: var(--lc-line-height-normal);
+
+  &:empty {
+    display: none;
+  }
+
+  // As tall as the figures of the value: its lower edge is the box's last baseline, so the
+  // status is centred on them.
+  &::after {
+    content: '';
+    block-size: calc(0.7 * var(--_value));
+  }
+}
+
+.lc-summary-band__status--lg {
+  --_value: var(--lc-summary-band-value-font-size, 2.25rem);
+}
+
+.lc-summary-band__text:has(> .lc-summary-band__status:not(:empty)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: last baseline;
+  column-gap: 12px;
+
+  // The bar and the note keep a row of their own.
+  > :not(.lc-summary-band__heading, .lc-summary-band__status) {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+}
+
 .lc-summary-band__progress {
   margin-block: 12px 8px;
 
@@ -116,7 +172,8 @@
 
 .lc-summary-band__figures {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  // Two columns, and one where a name of 6.5rem no longer fits: text at 200 % on a phone.
+  grid-template-columns: repeat(auto-fit, minmax(max(min(100%, 6.5rem), calc(50% - 6px)), 1fr));
   gap: 10px;
   margin: 0;
 
@@ -160,6 +217,14 @@
 
   .lc-summary-band__value--lg {
     font-size: var(--lc-summary-band-value-font-size, 2.75rem);
+  }
+
+  .lc-summary-band__status {
+    --_value: var(--lc-summary-band-value-font-size, 1.75rem);
+  }
+
+  .lc-summary-band__status--lg {
+    --_value: var(--lc-summary-band-value-font-size, 2.75rem);
   }
 
   .lc-summary-band__box:not(.lc-summary-band__box--split) {

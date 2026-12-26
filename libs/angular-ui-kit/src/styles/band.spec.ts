@@ -94,6 +94,17 @@ describe('contrast on a band', () => {
     expectAll(4.5, TONES.map((tone): Pair => [`${tone} on its soft ground`, band.contrast(role(tone), role(`${tone}-soft`))]));
   });
 
+  // `[slot=status]` of `lc-summary-band` (4.1): a badge of any tone (`_tones.scss`), or a dot with its text.
+  it.each(cases)('%s: a status beside a value: the badge of every tone and the text beside a dot reach 4.5:1, the dot 3:1', (_name, band) => {
+    const badges = [...TONES.map((tone) => [tone, `${tone}-soft`]), ['ink-2', 'tone-neutral-soft'], ['mark', 'selected']];
+    expectAll(4.5, GROUNDS.flatMap((ground) => [
+      ...badges.map(([text, soft]): Pair => [`${text} on ${soft} on ${ground}`, band.contrast(role(text), role(soft), role(ground))]),
+      [`ink on ${ground}`, band.contrast(role('ink'), role(ground))] as Pair,
+    ]));
+    const dots = ['mark', ...['neutral', 'success', 'warning', 'danger', 'info', 'pending'].map((tone) => `signal-${tone}`)];
+    expectAll(3, GROUNDS.flatMap((ground) => dots.map((dot): Pair => [`${dot} on ${ground}`, band.contrast(role(dot), role(ground))])));
+  });
+
   it.each(cases)('%s: the text of the main button reaches 4.5:1 at rest, hovered and pressed, its fill 3:1 on the band', (_name, band) => {
     const fills = ['fill', 'fill-hover', 'fill-active'];
     expectAll(4.5, fills.map((fill): Pair => [`on-fill on ${fill}`, band.contrast(role('on-fill'), role(fill))]));

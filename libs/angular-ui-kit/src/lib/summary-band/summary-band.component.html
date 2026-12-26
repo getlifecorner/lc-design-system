@@ -25,6 +25,8 @@
           <div class="lc-summary-band__heading"><ng-container [ngTemplateOutlet]="words" /></div>
         }
       }
+      <!-- On one line: without a status the box is `:empty`. -->
+      <div class="lc-summary-band__status" [class.lc-summary-band__status--lg]="valueSize() === 'lg'"><ng-content select="[slot=status]" /></div>
       @if (progress() !== undefined) {
         <div class="lc-summary-band__progress" [attr.aria-hidden]="progressAriaLabel() ? null : 'true'">
           <lc-progress-bar [value]="progress()!" [ariaLabel]="progressAriaLabel() ?? ''" />
@@ -55,5 +57,8 @@
   @if (label()) {
     <span class="lc-summary-band__label">{{ label() }}</span>&ngsp;
   }
-  <span class="lc-summary-band__value" [class.lc-summary-band__value--lg]="valueSize() === 'lg'">{{ value() }}</span>
+  <span class="lc-summary-band__value" [class.lc-summary-band__value--lg]="valueSize() === 'lg'" [attr.aria-hidden]="valueAriaLabel() ? 'true' : null">{{ value() }}</span>
+  @if (valueAriaLabel()) {
+    &ngsp;<span class="lc-summary-band__spoken">{{ valueAriaLabel() }}</span>
+  }
 </ng-template>

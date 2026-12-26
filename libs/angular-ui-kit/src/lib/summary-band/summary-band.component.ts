@@ -34,14 +34,21 @@ export type SummaryBandLayout = 'stacked' | 'split';
  * for a dark ground, so an outline button, a link, a status dot or a progress bar
  * needs no variant. It follows its own width, not the window's.
  *
- * Slots: the default slot (a hint or a status, below the figures) and
- * `[slot=action]` (one or two buttons).
+ * Slots:
+ * - `[slot=status]` (since 4.1): a status beside the value, an `lc-badge`
+ *   (`[wrap]="true"` for more than two words) or
+ *   `<span slot="status"><lc-status-dot tone="success" /> On track</span>`. It goes
+ *   under the value where both don't fit, and it isn't part of the heading.
+ * - `[slot=action]`: one or two buttons.
+ * - the default slot: a hint, below the figures.
  *
  * @example
  * ```html
  * <lc-summary-band label="Left in November" value="€1,236" valueSize="lg"
  *                  [progress]="64" note="64% of the budget is spent"
- *                  layout="split" [figures]="[{ label: 'Budget', value: '€3,420' }]" />
+ *                  layout="split" [figures]="[{ label: 'Budget', value: '€3,420' }]">
+ *   <lc-badge slot="status" tone="success">On track</lc-badge>
+ * </lc-summary-band>
  * ```
  */
 @Component({
@@ -64,13 +71,21 @@ export class SummaryBandComponent {
   readonly value = input.required<string>();
 
   /**
+   * Spoken text of the value, for an amount or a short form (since 4.1):
+   * `€1,236` is read as "1,236 euros". The shown value is then hidden from
+   * assistive technology. `formatMoney()` returns both texts.
+   * @default ''
+   */
+  readonly valueAriaLabel = input<string>('');
+
+  /**
    * Size of the value: `md` for a sentence, `lg` for one number.
    * @default 'md'
    */
   readonly valueSize = input<SummaryBandValueSize>('md');
 
   /**
-   * One line below the value (and below the bar).
+   * Text below the value and the bar; it wraps over as many lines as it needs.
    * @default undefined
    */
   readonly note = input<string>();
