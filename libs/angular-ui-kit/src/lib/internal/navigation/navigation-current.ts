@@ -31,13 +31,16 @@ export function sortRailNavigationItems(items: readonly NavigationItem[]): Navig
  * the children of a group, the children of a section, and the children of a
  * section's sub-group. Since 3.47: groups nest to any depth, so a group's child
  * with children is a group too (its children are the links); up to three levels
- * the list is the same as before.
+ * the list is the same as before. Since 4.1 (`groupLinks`): a group with a route
+ * is a link too and comes before its children, so it wins over a child with the
+ * same route.
  */
-export function navigationLinks(sortedItems: readonly NavigationItem[]): NavigationItem[] {
+export function navigationLinks(sortedItems: readonly NavigationItem[], groupLinks = false): NavigationItem[] {
   const links: NavigationItem[] = [];
   const collect = (item: NavigationItem): void => {
-    if (isNavigationGroup(item)) for (const child of item.children ?? []) collect(child);
-    else links.push(item);
+    const group = isNavigationGroup(item);
+    if (!group || isLinkedGroup(item, groupLinks)) links.push(item);
+    if (group) for (const child of item.children ?? []) collect(child);
   };
   for (const item of sortedItems) {
     if (item.isSection) for (const child of item.children ?? []) collect(child);
@@ -64,6 +67,25 @@ function ancestorsOf(items: readonly NavigationItem[], target: NavigationItem, p
  */
 export function isNavigationGroup(item: NavigationItem): boolean {
   return !!item.children?.length || !!item.hasChildren;
+}
+
+/**
+ * Whether a group is a link to its own page beside a button that unfolds it
+ * (since 4.1): with `groupLinks`, a group with a `route`. A section and an action
+ * item never are.
+ */
+export function isLinkedGroup(item: NavigationItem, groupLinks: boolean): boolean {
+  return groupLinks && !item.isSection && item.kind !== 'action' && !!item.route && isNavigationGroup(item);
+}
+
+/** Whether `target` is below `item`, at any depth (in the placeholder too since 4.1). */
+export function containsItem(item: NavigationItem, target: NavigationItem): boolean {
+  return !!item.children?.some((child) => child === target || containsItem(child, target));
+}
+
+/** Whether an item of the group draws an icon (since 4.1, `reserveIcon`): the others then keep the icon column. */
+export function hasIconColumn(group: NavigationItem): boolean {
+  return !!group.children?.some((child) => !!child.icon || !!child.iconUrl);
 }
 
 /** The routes an item is current for (since 3.44): `route`, then `matchRoutes`. Action items have none. */
@@ -113,9 +135,13 @@ export function currentNavigationItem(
 /**
  * Ids of the collapsible parents (top-level groups, section sub-groups) that
  * contain the current item. Since 3.47: every group above it, at any depth, top
- * down (sections are not groups).
+ * down (sections are not groups). Since 4.1 (`groupLinks`): the current item itself
+ * at the end when it is a group, so its own page opens it.
  */
 export function currentItemParents(items: readonly NavigationItem[], current: NavigationItem | null): string[] {
   if (!current) return [];
-  return (ancestorsOf(items, current, []) ?? []).filter((item) => !item.isSection).map((item) => item.id);
+  const above = ancestorsOf(items, current, []);
+  if (!above) return [];
+  const open = above.filter((item) => !item.isSection);
+  return (isNavigationGroup(current) ? [...open, current] : open).map((item) => item.id);
 }

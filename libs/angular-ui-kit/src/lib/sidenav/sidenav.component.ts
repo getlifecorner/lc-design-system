@@ -35,8 +35,11 @@ import {
   NavigationRailItemEvent,
 } from '@lifecorner/angular-ui-kit/models';
 import {
+  containsItem,
   currentItemParents,
   currentNavigationItem,
+  hasIconColumn,
+  isLinkedGroup,
   isNavigationGroup,
   navigationLinks,
   navigationPath,
@@ -90,20 +93,22 @@ const LONG_PRESS_SLOP_PX = 10;
 /** How long after an emitted long press a native `contextmenu` counts as its echo (since 3.45). */
 const LONG_PRESS_ECHO_MS = 1500;
 
-/** Whether `target` is `item` or below it. */
-function containsItem(item: NavigationItem, target: NavigationItem): boolean {
-  return !!item.children?.some((child) => child === target || containsItem(child, target));
-}
-
 /** Whether a list of ids and a set hold the same ids (since 3.47). */
 function sameIds(ids: readonly string[], set: ReadonlySet<string>): boolean {
   const unique = new Set(ids);
   return unique.size === set.size && ids.every((id) => set.has(id));
 }
 
-/** Since 3.51: the links of a rail group's menu, in menu order (sections and nested groups opened). */
-function menuLinks(items: readonly NavigationItem[]): NavigationItem[] {
-  return sortNavigationItems(items).flatMap((item) => (item.isSection || isNavigationGroup(item) ? menuLinks(item.children ?? []) : [item]));
+/**
+ * Since 3.51: the links of a rail group's menu, in menu order (sections and nested
+ * groups opened; since 4.1 a linked group before its children).
+ */
+function menuLinks(items: readonly NavigationItem[], groupLinks: boolean): NavigationItem[] {
+  return sortNavigationItems(items).flatMap((item) => {
+    if (!item.isSection && !isNavigationGroup(item)) return [item];
+    const inside = menuLinks(item.children ?? [], groupLinks);
+    return isLinkedGroup(item, groupLinks) ? [item, ...inside] : inside;
+  });
 }
 
 /** Since 3.51: the entry with this id below `items`, at any depth. */
@@ -230,9 +235,9 @@ interface LabelPart {
  *   rail shows `[sidenav-bottom]`, at most 44 px wide. A menu in the slot opens
  *   upwards with `lc-menu position="top-left"` and `[anchor]` (without an anchor
  *   the rail cuts its panel); in the drawer use it without `[anchor]`. The
- *   slot stands at the bottom of the window where the rail has a height, as in
- *   `lc-app-shell navPlacement="full-height"`; below a header the rail is as
- *   tall as its items, and the slot follows them
+ *   slot stands at the panel's bottom edge. The panel is as tall as its box:
+ *   in `lc-app-shell` the window below the header; elsewhere give the parent a
+ *   height
  * - Since 3.65: `itemSize="sm"`: 36 px rows and closer headings on the docked
  *   rail from 1024 px window width, with a mouse or trackpad only
  *   (`(pointer: fine)`); everywhere else the rows keep 44 px. 14 items under
@@ -249,6 +254,10 @@ interface LabelPart {
  *   `[sidenav-top]` and `[sidenav-rail-top]`; `lc-app-shell` with
  *   `navPlacement="full-height"` sets it, so a first row of 44 px stands on
  *   the centre line of the header
+ * - Since 4.1: `groupLinks`: a group with a `route` is a link to its own page,
+ *   beside a button that unfolds its items (`groupToggleAriaLabel`); its page
+ *   opens the group. `reserveIcon`: the items of a section without an icon keep
+ *   the icon column. Give `lc-sidenav-placeholder` the same values
  *
  * @example
  * ```html
@@ -671,6 +680,31 @@ export class SidenavComponent implements OnDestroy {
   readonly railGroupMenu = input(false);
 
   /**
+   * An item with `children` and a `route` is a link to its own page, beside a
+   * button that unfolds the children (since 4.1). With an empty `route` it stays
+   * a button. Off, the route of a group is ignored. With `railGroupMenu` the
+   * group's page is the first entry of its menu.
+   * @default false
+   */
+  readonly groupLinks = input(false);
+
+  /**
+   * Name of the button that unfolds a linked group (`groupLinks`, since 4.1).
+   * `{label}` is the group's label; `aria-expanded` says whether it is open.
+   * German: „Unterseiten von {label}“.
+   * @default 'Subpages of {label}'
+   */
+  readonly groupToggleAriaLabel = input('Subpages of {label}');
+
+  /**
+   * Items of a section without an `icon` keep the icon column, so all labels
+   * start on one line (since 4.1). Inside a group the column is kept when another
+   * item of the group has an icon. Not on the collapsed rail.
+   * @default false
+   */
+  readonly reserveIcon = input(false);
+
+  /**
    * Since 3.48: id of the item whose action popup is open. Its action button
    * gets `aria-expanded="true"` (and stays visible); the other buttons with
    * `action.hasPopup` get `"false"`, also in prerendered HTML. The `itemActionClick`
@@ -839,7 +873,7 @@ export class SidenavComponent implements OnDestroy {
     },
   });
 
-  /** Ids of the groups (any depth, since 3.47) that contain the current item, top down. */
+  /** Ids of the groups (any depth, since 3.47) that contain the current item, top down; since 4.1 the current item too when it is a group. */
   private readonly activeChildParents = computed(() => currentItemParents(this.items(), this.currentItem()));
 
   /** The current item's id (since 3.47): its groups open when it changes, not on every `items` update. */
@@ -853,9 +887,10 @@ export class SidenavComponent implements OnDestroy {
   /**
    * Every item rendered as a link, in display order (depth first): simple
    * items, the children of a group, the children of a section, and the
-   * children of a section's sub-group.
+   * children of a section's sub-group. Since 4.1 also a group with a route, before
+   * its children (`groupLinks`).
    */
-  private readonly linkItems = computed(() => navigationLinks(this.sortedItems()));
+  private readonly linkItems = computed(() => navigationLinks(this.sortedItems(), this.groupLinks()));
 
   /** The router URL's path: primary outlet only, no query, fragment or matrix parameters. */
   private readonly routerPath = computed(() => navigationPath(this.router, this.routerUrl()));
@@ -904,7 +939,9 @@ export class SidenavComponent implements OnDestroy {
 
   /**
    * A group that loads its children on demand (`hasChildren`) was opened while
-   * it has none (since 3.44): load them, set `childrenLoading` meanwhile.
+   * it has none (since 3.44): load them, set `childrenLoading` meanwhile. Since
+   * 4.1 also when a linked group (`groupLinks`) opens because it is the current
+   * page.
    */
   readonly expandRequest = output<NavigationItem>();
 
@@ -985,18 +1022,33 @@ export class SidenavComponent implements OnDestroy {
   /** Since 3.51: the group menu's `maxWidth` (`--lc-sidenav-rail-menu-max-width`, read on open). */
   protected readonly railMenuMaxWidth = signal(RAIL_MENU_MAX_WIDTH);
 
-  /** Since 3.51: the current link among the rail groups' entries (the rail rules: `current`, then by route). */
+  /**
+   * Since 3.51: the current link among the rail groups' entries (the rail rules:
+   * `current`, then by route). Since 4.1, with `groupLinks`, among all entries of
+   * the rail: a group's own page doesn't look current beside a plain entry with the
+   * longer route.
+   */
   private readonly railMenuCurrent = computed<NavigationItem | null>(() => {
     const rail = this.sortedRailItems();
     if (!rail || !this.railGroupMenu()) return null;
-    const links = rail.filter((item) => isNavigationGroup(item)).flatMap((group) => menuLinks(group.children ?? []));
+    const groupLinks = this.groupLinks();
+    const links = rail.filter((item) => groupLinks || isNavigationGroup(item)).flatMap((item) => menuLinks([item], groupLinks));
     return currentNavigationItem(links, this.activeRoute(), this.activeRoute() === '' ? this.routerPath() : '');
   });
 
-  /** Since 3.51: the open group's children as menu entries. */
+  /** Since 3.51: the open group's children as menu entries; since 4.1 a linked group's own page before them, with a line below it. */
   protected readonly railMenuItems = computed<MenuItem[]>(() => {
     const group = this.railMenuGroup();
-    return group ? this.toMenuItems(group.children ?? [], this.railMenuCurrent()) : [];
+    if (!group) return [];
+    const current = this.railMenuCurrent();
+    const items = this.toMenuItems(group.children ?? [], current);
+    return this.isLinkedGroup(group) ? [{ ...this.toMenuItem(group, current), dividerAfter: true }, ...items] : items;
+  });
+
+  /** The group whose icon and label head the menu (4.0); since 4.1 not a linked group: its page is the first entry. */
+  protected readonly railMenuHead = computed<NavigationItem | null>(() => {
+    const group = this.railMenuGroup();
+    return group && !this.isLinkedGroup(group) ? group : null;
   });
 
   /** Since 3.51: the open group loads its children (`childrenLoading`, or `hasChildren` without any yet). */
@@ -1054,15 +1106,21 @@ export class SidenavComponent implements OnDestroy {
     // expanded set. Only additive — the user's own collapses/expands of other
     // groups survive a route change. Since 3.47: only when the current item's
     // id changes; an `items` update (children loaded) keeps a group the user
-    // folded over the current item folded.
+    // folded over the current item folded. Since 4.1 the current item can be a
+    // group itself (`groupLinks`): one that loads its children on demand asks for
+    // them when its page opens it. The first open set holds it already, so there
+    // the app's own ids tell whether it was open.
+    let first = true;
     effect(() => {
       this.currentItemId();
       untracked(() => {
-        const parents = this.activeChildParents();
-        if (parents.length === 0) return;
         const expanded = this.expandedItems();
-        if (parents.every((id) => expanded.has(id))) return;
-        this.expandedItems.set(new Set([...expanded, ...parents]));
+        const before = first ? new Set(this.expandedGroups()) : expanded;
+        first = false;
+        const parents = this.activeChildParents();
+        if (parents.some((id) => !expanded.has(id))) this.expandedItems.set(new Set([...expanded, ...parents]));
+        const current = this.currentItem();
+        if (current && !before.has(current.id) && !current.childrenLoading) this.requestChildren(current);
       });
     });
 
@@ -1478,6 +1536,25 @@ export class SidenavComponent implements OnDestroy {
     return isNavigationGroup(item);
   }
 
+  /** Since 4.1 (`groupLinks`): the group is a link to its own page, beside the button that unfolds it. */
+  protected isLinkedGroup(item: NavigationItem): boolean {
+    return isLinkedGroup(item, this.groupLinks());
+  }
+
+  /** Since 4.1: the name of a linked group's button. */
+  protected groupToggleLabel(item: NavigationItem): string {
+    return this.groupToggleAriaLabel().replace('{label}', () => item.label);
+  }
+
+  /**
+   * Since 4.1 (`reserveIcon`): whether the items of this group without an icon keep
+   * the icon column. Only below a section (`optionalIcon`): elsewhere every item
+   * has the icon's box.
+   */
+  protected reservesIconIn(group: NavigationItem, optionalIcon: boolean): boolean {
+    return this.reserveIcon() && optionalIcon && hasIconColumn(group);
+  }
+
   /** Busy or disabled (since 3.44): `aria-disabled`, activation ignored. */
   protected isBlocked(item: NavigationItem): boolean {
     return !!item.loading || !!item.disabled;
@@ -1555,10 +1632,11 @@ export class SidenavComponent implements OnDestroy {
 
   /**
    * Since 3.51: `aria-current` of a rail group: `page` when it is current
-   * itself, `true` when its menu holds the current link.
+   * itself, `true` when its menu holds the current link. Since 4.1 a linked group
+   * is current itself only when its own entry in the menu is.
    */
   protected railGroupCurrent(item: NavigationItem): string | null {
-    if (this.isRailItemActive(item)) return 'page';
+    if (this.isLinkedGroup(item) ? this.railMenuCurrent() === item : this.isRailItemActive(item)) return 'page';
     return this.railGroupHoldsCurrent(item) ? 'true' : null;
   }
 
@@ -1586,7 +1664,8 @@ export class SidenavComponent implements OnDestroy {
   /** Since 3.51: an entry of the group menu was chosen: the menu closes, a link navigates, `itemClick`. */
   protected onRailMenuItem(entry: MenuItem): void {
     const group = this.railMenuGroup();
-    const item = group ? findNavigationItem(group.children ?? [], entry.id) : null;
+    if (!group) return;
+    const item = findNavigationItem(this.isLinkedGroup(group) ? [group] : (group.children ?? []), entry.id);
     if (!item) return;
     this.railMenuGroupId.set(null);
     if (item.kind !== 'action' && item.route) void this.router.navigateByUrl(item.route);
@@ -1650,30 +1729,38 @@ export class SidenavComponent implements OnDestroy {
   }
 
   /**
-   * Since 3.51: rail group entries as menu entries: label, icon, disabled /
-   * reason, tooltip, busy, hint (subtitle), badge (value, tone), current;
-   * nested groups and sections become sections.
+   * Since 3.51: rail group entries as menu entries; nested groups and sections
+   * become sections. Since 4.1 a nested linked group is the first entry of its
+   * section.
    */
   private toMenuItems(items: readonly NavigationItem[], current: NavigationItem | null): MenuItem[] {
     return sortNavigationItems(items).map((item): MenuItem => {
-      if (item.isSection || isNavigationGroup(item)) {
-        return { id: item.id, label: item.label, children: this.toMenuItems(item.children ?? [], current) };
-      }
-      const entry: MenuItem = { id: item.id, label: item.label };
-      if (item.icon) entry.icon = item.icon;
-      if (item.disabled) entry.disabled = true;
-      if (item.disabledReason) entry.disabledReason = item.disabledReason;
-      if (item.tooltip) entry.tooltip = item.tooltip;
-      if (item.loading) entry.loading = true;
-      if (item.hint || item.badge) {
-        entry.metadata = {};
-        if (item.hint) entry.metadata.subtitle = item.hint;
-        if (item.badge) entry.metadata.badge = String(item.badge.value);
-      }
-      if (item.badge) entry.badgeTone = item.badge.tone ?? 'neutral';
-      if (item.current || item === current) entry.current = true;
-      return entry;
+      if (!item.isSection && !isNavigationGroup(item)) return this.toMenuItem(item, current);
+      const children = this.toMenuItems(item.children ?? [], current);
+      if (this.isLinkedGroup(item)) children.unshift(this.toMenuItem(item, current));
+      return { id: item.id, label: item.label, children };
     });
+  }
+
+  /**
+   * Since 3.51: one rail group entry as a menu entry: label, icon, disabled /
+   * reason, tooltip, busy, hint (subtitle), badge (value, tone), current.
+   */
+  private toMenuItem(item: NavigationItem, current: NavigationItem | null): MenuItem {
+    const entry: MenuItem = { id: item.id, label: item.label };
+    if (item.icon) entry.icon = item.icon;
+    if (item.disabled) entry.disabled = true;
+    if (item.disabledReason) entry.disabledReason = item.disabledReason;
+    if (item.tooltip) entry.tooltip = item.tooltip;
+    if (item.loading) entry.loading = true;
+    if (item.hint || item.badge) {
+      entry.metadata = {};
+      if (item.hint) entry.metadata.subtitle = item.hint;
+      if (item.badge) entry.metadata.badge = String(item.badge.value);
+    }
+    if (item.badge) entry.badgeTone = item.badge.tone ?? 'neutral';
+    if (item.current || item === current) entry.current = true;
+    return entry;
   }
 
   /**

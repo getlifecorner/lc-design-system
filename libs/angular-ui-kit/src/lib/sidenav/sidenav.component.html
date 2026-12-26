@@ -272,7 +272,7 @@
           [returnFocusTo]="railMenuReturn()"
           (itemClick)="onRailMenuItem($event)"
           (closed)="railMenuGroupId.set(null)">
-          @if (railMenuGroup(); as group) {
+          @if (railMenuHead(); as group) {
             <!-- Since 4.0: the group's icon and label; the menu has the label as its name, so this is for the eye. -->
             <div header class="lc-sidenav__rail-menu-head" aria-hidden="true">
               @if (group.icon) {
@@ -336,7 +336,7 @@
                     <li>
                       @if (isGroup(child)) {
                         <!-- Section child with nested children (collapsible); since 3.47: groups nest to any depth -->
-                        <ng-container [ngTemplateOutlet]="groupItem" [ngTemplateOutletContext]="{ $implicit: child, level: 2, optionalIcon: true }" />
+                        <ng-container [ngTemplateOutlet]="groupItem" [ngTemplateOutletContext]="{ $implicit: child, level: 2, optionalIcon: true, reserve: reserveIcon() }" />
                       } @else {
                         <!-- Section child (simple link) -->
                         <div class="lc-sidenav__nav-item-row">
@@ -363,7 +363,7 @@
                               (contextmenu)="onContextMenu($event, child)"
                               [attr.aria-haspopup]="itemHasPopup(child)"
                               [attr.aria-expanded]="itemExpanded(child)">
-                              <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: child, optionalIcon: true, level: 2 }" />
+                              <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: child, optionalIcon: true, level: 2, reserve: reserveIcon() }" />
                             </button>
                           } @else {
                             <a
@@ -386,7 +386,7 @@
                               [tooltipDescription]="rowTooltipDescription(child, row)"
                               [tooltipPosition]="tooltipSide()"
                               (contextmenu)="onContextMenu($event, child)">
-                              <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: child, optionalIcon: true, level: 2 }" />
+                              <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: child, optionalIcon: true, level: 2, reserve: reserveIcon() }" />
                             </a>
                           }
                           @if (child.action) {
@@ -512,33 +512,62 @@
      child with an `action` sits in a row with its action button; any other
      child is the bare link or button (the 3.46 markup). `level`: 1 for a
      top-level group, +1 per group. `optionalIcon` comes from the level-1
-     parent (a section's groups draw no icon without one). -->
-<ng-template #groupItem let-item let-level="level" let-optionalIcon="optionalIcon">
+     parent (a section's groups draw no icon without one). `reserve` (since
+     4.1): this row keeps the icon column without an icon. -->
+<ng-template #groupItem let-item let-level="level" let-optionalIcon="optionalIcon" let-reserve="reserve">
   <div class="lc-sidenav__nav-item-row">
-    <button
-      #row
-      type="button"
-      class="lc-sidenav__nav-item lc-sidenav__nav-item--parent"
-      [class.lc-sidenav__nav-item--expanded]="isExpanded(item)"
-      [class.lc-sidenav__nav-item--has-active-child]="hasActiveChild(item)"
-      (click)="toggleExpanded(item)"
-      [attr.aria-expanded]="isExpanded(item)"
-      [title]="railTitle(item)"
-      [attr.data-tooltip]="collapsed() ? item.label : null"
-      [class.lc-sidenav__nav-item--busy]="!!item.loading"
-      [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
-      [class.lc-sidenav__nav-item--muted]="!!item.muted"
-      [class.lc-sidenav__nav-item--hint]="!!item.hint"
-      [attr.aria-busy]="item.loading ? 'true' : null"
-      [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
-      [attr.tabindex]="itemTabIndex(item)"
-      [lcTooltip]="rowTooltip(item, row)"
-      [tooltipDescription]="rowTooltipDescription(item, row)"
-      [tooltipPosition]="tooltipSide()"
-      (contextmenu)="onContextMenu($event, item)">
-      <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item, optionalIcon: optionalIcon, level: level }" />
-      <lc-icon name="chevron-down" size="xs" [decorative]="true" class="lc-sidenav__nav-chevron" />
-    </button>
+    @if (isLinkedGroup(item)) {
+      <!-- Since 4.1 (`groupLinks`): the group is a link to its own page; the button at the row's end unfolds the children. -->
+      <a
+        #row
+        [routerLink]="item.route"
+        class="lc-sidenav__nav-item lc-sidenav__nav-item--parent"
+        (click)="handleItemClick(item)"
+        [class.lc-sidenav__nav-item--active]="isItemActive(item)"
+        [attr.aria-current]="isItemActive(item) ? 'page' : null"
+        [class.lc-sidenav__nav-item--expanded]="isExpanded(item)"
+        [class.lc-sidenav__nav-item--has-active-child]="hasActiveChild(item)"
+        [title]="railTitle(item)"
+        [attr.data-tooltip]="collapsed() ? item.label : null"
+        [class.lc-sidenav__nav-item--busy]="!!item.loading"
+        [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
+        [class.lc-sidenav__nav-item--muted]="!!item.muted"
+        [class.lc-sidenav__nav-item--hint]="!!item.hint"
+        [attr.aria-busy]="item.loading ? 'true' : null"
+        [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
+        [attr.tabindex]="itemTabIndex(item)"
+        [lcTooltip]="rowTooltip(item, row)"
+        [tooltipDescription]="rowTooltipDescription(item, row)"
+        [tooltipPosition]="tooltipSide()"
+        (contextmenu)="onContextMenu($event, item)">
+        <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item, optionalIcon: optionalIcon, level: level, reserve: reserve }" />
+      </a>
+    } @else {
+      <button
+        #row
+        type="button"
+        class="lc-sidenav__nav-item lc-sidenav__nav-item--parent"
+        [class.lc-sidenav__nav-item--expanded]="isExpanded(item)"
+        [class.lc-sidenav__nav-item--has-active-child]="hasActiveChild(item)"
+        (click)="toggleExpanded(item)"
+        [attr.aria-expanded]="isExpanded(item)"
+        [title]="railTitle(item)"
+        [attr.data-tooltip]="collapsed() ? item.label : null"
+        [class.lc-sidenav__nav-item--busy]="!!item.loading"
+        [class.lc-sidenav__nav-item--disabled]="!!item.disabled"
+        [class.lc-sidenav__nav-item--muted]="!!item.muted"
+        [class.lc-sidenav__nav-item--hint]="!!item.hint"
+        [attr.aria-busy]="item.loading ? 'true' : null"
+        [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
+        [attr.tabindex]="itemTabIndex(item)"
+        [lcTooltip]="rowTooltip(item, row)"
+        [tooltipDescription]="rowTooltipDescription(item, row)"
+        [tooltipPosition]="tooltipSide()"
+        (contextmenu)="onContextMenu($event, item)">
+        <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item, optionalIcon: optionalIcon, level: level, reserve: reserve }" />
+        <lc-icon name="chevron-down" size="xs" [decorative]="true" class="lc-sidenav__nav-chevron" />
+      </button>
+    }
     @if (item.action) {
       <button
         type="button"
@@ -550,16 +579,29 @@
         <lc-icon [name]="item.action.icon" size="xs" [decorative]="true" />
       </button>
     }
+    @if (isLinkedGroup(item) && !isRail()) {
+      <button
+        type="button"
+        class="lc-sidenav__action-btn lc-sidenav__disclosure"
+        (click)="toggleExpanded(item)"
+        [attr.aria-expanded]="isExpanded(item)"
+        [attr.aria-label]="groupToggleLabel(item)"
+        [attr.aria-disabled]="isBlocked(item) ? 'true' : null"
+        [attr.tabindex]="itemTabIndex(item)">
+        <lc-icon name="chevron-down" size="xs" [decorative]="true" class="lc-sidenav__nav-chevron" />
+      </button>
+    }
   </div>
   @if (isExpanded(item) && (item.children?.length || item.childrenLoading)) {
+    @let reserveInside = reservesIconIn(item, optionalIcon);
     <div class="lc-sidenav__nav-children" [attr.aria-busy]="item.childrenLoading ? 'true' : null">
       @for (child of item.children; track child.id) {
         @if (isGroup(child)) {
-          <ng-container [ngTemplateOutlet]="groupItem" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1, optionalIcon: optionalIcon }" />
+          <ng-container [ngTemplateOutlet]="groupItem" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1, optionalIcon: optionalIcon, reserve: reserveInside }" />
         } @else if (child.action) {
           <!-- Since 3.47: the action at every level. -->
           <div class="lc-sidenav__nav-item-row">
-            <ng-container [ngTemplateOutlet]="childItem" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1, optionalIcon: optionalIcon }" />
+            <ng-container [ngTemplateOutlet]="childItem" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1, optionalIcon: optionalIcon, reserve: reserveInside }" />
             <button
               type="button"
               class="lc-sidenav__action-btn"
@@ -571,7 +613,7 @@
             </button>
           </div>
         } @else {
-          <ng-container [ngTemplateOutlet]="childItem" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1, optionalIcon: optionalIcon }" />
+          <ng-container [ngTemplateOutlet]="childItem" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1, optionalIcon: optionalIcon, reserve: reserveInside }" />
         }
       }
       @if (item.childrenLoading) {
@@ -582,7 +624,7 @@
 </ng-template>
 
 <!-- A group's child without children (the 3.46 grandchild markup): a link, or a button for an action item. -->
-<ng-template #childItem let-item let-level="level" let-optionalIcon="optionalIcon">
+<ng-template #childItem let-item let-level="level" let-optionalIcon="optionalIcon" let-reserve="reserve">
   @if (item.kind === 'action') {
     <button
       #row
@@ -604,7 +646,7 @@
       (contextmenu)="onContextMenu($event, item)"
       [attr.aria-haspopup]="itemHasPopup(item)"
       [attr.aria-expanded]="itemExpanded(item)">
-      <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item, optionalIcon: optionalIcon, level: level }" />
+      <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item, optionalIcon: optionalIcon, level: level, reserve: reserve }" />
     </button>
   } @else {
     <a
@@ -625,7 +667,7 @@
       [tooltipDescription]="rowTooltipDescription(item, row)"
       [tooltipPosition]="tooltipSide()"
       (contextmenu)="onContextMenu($event, item)">
-      <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item, optionalIcon: optionalIcon, level: level }" />
+      <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: item, optionalIcon: optionalIcon, level: level, reserve: reserve }" />
     </a>
   }
 </ng-template>
@@ -675,14 +717,18 @@
      together (check-angular-majors.mjs reads it). Since 3.47: the
      label is the `lcSidenavLabel` template, the label with `highlight`
      marked, or the plain label (one text node, as before); a cut label gets
-     its full text as `title` (`labelTitle`). `level`: the template's. -->
-<ng-template #itemContent let-item let-optionalIcon="optionalIcon" let-level="level">
+     its full text as `title` (`labelTitle`). `level`: the template's.
+     `reserve` (since 4.1, `reserveIcon`): without an icon the empty box stays,
+     so the label stands on the line of the others; not on the rail. -->
+<ng-template #itemContent let-item let-optionalIcon="optionalIcon" let-level="level" let-reserve="reserve">
   @if (item.loading) {
     <span class="lc-sidenav__nav-icon lc-sidenav__nav-spinner" aria-hidden="true"><lc-spinner size="xs" /></span>
   } @else if (item.iconUrl) {
     <img class="lc-sidenav__nav-icon lc-sidenav__nav-img" [src]="item.iconUrl" alt="" />
   } @else if (item.icon || !optionalIcon) {
     <lc-icon [name]="item.icon" size="sm" [decorative]="true" class="lc-sidenav__nav-icon" [class.lc-sidenav__nav-icon--accent]="!!item.accent" [style.--_lc-sidenav-accent]="item.accent ? 'var(--lc-area-' + item.accent + ')' : null" />
+  } @else if (reserve && !isRail()) {
+    <span class="lc-sidenav__nav-icon" aria-hidden="true"></span>
   }
   <span #navLabel class="lc-sidenav__nav-label" [attr.title]="labelTitle(item, navLabel)">@if (labelTemplate(); as tpl) {<ng-container [ngTemplateOutlet]="tpl.template" [ngTemplateOutletContext]="{ $implicit: item, level: level, highlight: highlightText() }" />} @else if (highlightText()) {@for (part of labelParts(item.label); track $index) {@if (part.mark) {<mark class="lc-sidenav__mark">{{ part.text }}</mark>} @else {{{ part.text }}}}} @else {{{ item.label }}}</span>
   @if (item.hint) {

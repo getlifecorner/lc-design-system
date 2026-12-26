@@ -9,6 +9,8 @@ import { SidenavComponent } from './sidenav.component';
 import { IconComponent } from '../icon/icon.component';
 import { SidenavLabelDirective } from './sidenav-label.directive';
 import { SidenavRailDirective } from './sidenav-rail.directive';
+import { AppShellComponent } from '../app-shell/app-shell.component';
+import { AppPageComponent } from '../app-shell/app-page.component';
 import { HeaderComponent } from '../header/header.component';
 import { MenuComponent, type MenuItem } from '../menu/menu.component';
 import { SelectComponent, type SelectOption } from '../select/select.component';
@@ -244,6 +246,24 @@ const meta: Meta<SidenavComponent> = {
         'Since 3.51: on the docked, collapsed rail a `railItems` entry with `children` (or `hasChildren`) is a menu button: a press, Enter, Space or the arrow towards the menu opens its children in an `lc-menu` beside the rail (8 px outside its edge, top aligned with the item, on the side away from the nearer viewport edge), named by the entry\'s label, at most `--lc-sidenav-rail-menu-max-width` wide (default `20rem`). Label, icon, disabled / reason, tooltip, busy, hint, badge, current and nested groups are kept; a link entry navigates with the router and emits `itemClick`. Escape closes and returns the focus to the rail item; `railItemClick` is still emitted. Not with `lcSidenavRail`. `false`: as before',
       table: { defaultValue: { summary: 'false' } },
     },
+    groupLinks: {
+      control: 'boolean',
+      description:
+        'Since 4.1: an item with `children` and a `route` is a link to its own page, beside a button that unfolds the children: two tab stops, the second named by `groupToggleAriaLabel`. `aria-current="page"` stands on the link; the group wins over a child with the same route and opens once when its page becomes current. With an empty `route` a group stays one button. Off, the route of a group is ignored. On the collapsed rail the icon is the link; with `railGroupMenu` the group\'s page is the first entry of its menu',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    groupToggleAriaLabel: {
+      control: 'text',
+      description:
+        'Since 4.1: name of the button that unfolds a linked group (`groupLinks`). `{label}` is the group\'s label; `aria-expanded` says whether it is open. German „Unterseiten von {label}“',
+      table: { defaultValue: { summary: "'Subpages of {label}'" } },
+    },
+    reserveIcon: {
+      control: 'boolean',
+      description:
+        'Since 4.1: items of a section without an `icon` keep the icon column, so all labels start on one line. Inside a group the column is kept when another item of the group has an icon. Not on the collapsed rail',
+      table: { defaultValue: { summary: 'false' } },
+    },
     expandedGroups: {
       control: 'object',
       description:
@@ -289,7 +309,7 @@ Use for the sidebar navigation of an app from 1024 px; the destinations on a pho
 - **Responsive mobile mode** — docked automatically switches to drawer below \`mobileBreakpoint\` (default 768px); auto-closes after navigation
 - **Collapsed icon-rail** mode (66 px wide, icons only, the names as tooltips); clicking a collapsible parent auto-expands the sidebar
 - **Integrated logo** area (\`showLogo\`) with full logo / emblem toggle and a dedicated collapse chevron in the brand row (docked + expanded). Click the logo or chevron to collapse/expand in sidebar-first layouts. Use \`logoSize\` (\`xs | sm | md | lg | xl\`) to scale the brand block — the area grows automatically to fit the logo.
-- **Hierarchical navigation** with collapsible groups (since 3.47: nested to any depth, 26 px more indent per level; see *Deep Tree*)
+- **Hierarchical navigation** with collapsible groups (since 3.47: nested to any depth, 26 px more indent per level; see *Deep Tree*); since 4.1 a group can be a link to its own page (\`groupLinks\`, see *Group Links*)
 - **Section headlines** for item grouping with optional action buttons (\`item.action\`)
 - **Action buttons** on any item — hover-reveal icon buttons that emit \`itemActionClick\`
 - **Badges** on items (\`item.badge\`) for counts or status indicators with tones, read after the label with \`badgeAriaLabel\` (on the collapsed rail the label and the badge text name the item)
@@ -332,8 +352,11 @@ Use for the sidebar navigation of an app from 1024 px; the destinations on a pho
 | \`expandedGroups\` | \`readonly string[]\` | \`[]\` | 3.47: ids of the open groups, any depth (two-way) |
 | \`highlight\` | \`string\` | \`''\` | 3.47: text marked in every label (\`<mark>\`) |
 | \`railGroupMenu\` | \`boolean\` | \`false\` | 3.51: \`railItems\` groups open their children in an \`lc-menu\` beside the rail |
+| \`groupLinks\` | \`boolean\` | \`false\` | 4.1: a group with a \`route\` is a link to its page, beside a button that unfolds it |
+| \`groupToggleAriaLabel\` | \`string\` | \`'Subpages of {label}'\` | 4.1: name of that button; \`{label}\` is the group's label |
+| \`reserveIcon\` | \`boolean\` | \`false\` | 4.1: items of a section without an \`icon\` keep the icon column |
 
-**Slots:** the default slot below the items; 3.47 \`[sidenav-top]\` between the brand and the items (an area picker, a search), in the docked rail and the drawer, hidden on the collapsed rail, no box without content. 3.51 \`[sidenav-brand-mark]\`: the app's mark instead of the brand tile (32 × 32, decorative; the brand keeps its name). **Rail template (since 3.51):** \`<ng-template lcSidenavRail let-entries let-current="current" let-railWidth="railWidth">\` (\`SidenavRailDirective\`) draws the docked, collapsed rail's navigation; \`lc-sidenav__rail-item\` gives a link or button the rail item's look. **Label template (since 3.47):** \`<ng-template lcSidenavLabel let-item let-level="level" let-highlight="highlight">\` (\`SidenavLabelDirective\`) replaces every label; it must show the label text (the link's name). A label cut by its ellipsis gets its full text as \`title\` when the pointer enters the item (not on the rail, not with a row tooltip).
+**Slots:** the default slot below the items; 3.47 \`[sidenav-top]\` between the brand and the items (an area picker, a search), in the docked rail and the drawer, hidden on the collapsed rail, no box without content. 3.51 \`[sidenav-brand-mark]\`: the app's mark instead of the brand tile (32 × 32, decorative; the brand keeps its name). 3.65 \`[sidenav-bottom]\` stands at the panel's bottom edge. The panel is as tall as its box: in \`lc-app-shell\` the window below the header; elsewhere give the parent a height. **Rail template (since 3.51):** \`<ng-template lcSidenavRail let-entries let-current="current" let-railWidth="railWidth">\` (\`SidenavRailDirective\`) draws the docked, collapsed rail's navigation; \`lc-sidenav__rail-item\` gives a link or button the rail item's look. **Label template (since 3.47):** \`<ng-template lcSidenavLabel let-item let-level="level" let-highlight="highlight">\` (\`SidenavLabelDirective\`) replaces every label; it must show the label text (the link's name). A label cut by its ellipsis gets its full text as \`title\` when the pointer enters the item (not on the rail, not with a row tooltip).
 
 **Outputs:**
 | Output | Payload | Description |
@@ -2605,5 +2628,281 @@ export const SectionsAndLooseItems: Story = {
         <lc-sidenav mode="docked" width="264px" [open]="true" [mobileBreakpoint]="0" [items]="items" [expandedGroups]="open"
                     activeRoute="/projects" ariaLabel="Main navigation" />
       </div>`,
+  }),
+};
+
+/**
+ * Groups with a page of their own (since 4.1): „Projects“ with a group inside, „Customers“ with an
+ * action, „Money“ without a page (`route: ''`), and one in a section.
+ */
+const LINKED_GROUPS: NavigationItem[] = [
+  { id: 'overview', icon: 'home', label: 'Overview', route: '/overview', displayOrder: 1 },
+  {
+    id: 'projects', icon: 'folder', label: 'Projects', route: '/projects', displayOrder: 2,
+    children: [
+      { id: 'morgenbucht', icon: 'sun', label: 'Morgenbucht roof garden', route: '/projects/morgenbucht', displayOrder: 1 },
+      {
+        id: 'halmgrund', icon: 'home', label: 'Halmgrund green roof', route: '/projects/halmgrund', displayOrder: 2,
+        action: { icon: 'plus', ariaLabel: 'New task for Halmgrund green roof' },
+        children: [
+          { id: 'plans', icon: 'pencil', label: 'Plans', route: '/projects/halmgrund/plans', displayOrder: 1 },
+          { id: 'visits', icon: 'calendar', label: 'Visits', route: '/projects/halmgrund/visits', displayOrder: 2 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'customers', icon: 'users', label: 'Customers', route: '/customers', displayOrder: 3,
+    action: { icon: 'plus', ariaLabel: 'New customer' },
+    children: [
+      { id: 'hotel', icon: 'user', label: 'Hotel Morgenbucht', route: '/customers/morgenbucht', displayOrder: 1 },
+      { id: 'housing', icon: 'user', label: 'Halmgrund Housing', route: '/customers/halmgrund', displayOrder: 2 },
+    ],
+  },
+  {
+    id: 'money', icon: 'wallet', label: 'Money', route: '', displayOrder: 4,
+    children: [
+      { id: 'invoices', icon: 'document-text', label: 'Invoices', route: '/invoices', displayOrder: 1 },
+      { id: 'costs', icon: 'chart-bar', label: 'Costs', route: '/costs', displayOrder: 2 },
+    ],
+  },
+  {
+    id: 'office', icon: '', label: 'Office', route: '', displayOrder: 5, isSection: true,
+    children: [
+      {
+        id: 'support', icon: 'envelope', label: 'Support', route: '/support', displayOrder: 1, badge: { value: 3 },
+        children: [
+          { id: 'open', icon: 'bell', label: 'Open', route: '/support/open', displayOrder: 1 },
+          { id: 'solved', icon: 'check', label: 'Solved', route: '/support/solved', displayOrder: 2 },
+        ],
+      },
+      { id: 'team', icon: 'users', label: 'Team', route: '/team', displayOrder: 2 },
+    ],
+  },
+];
+
+type GroupLinksStory = StoryObj<SidenavComponent & { dir: 'ltr' | 'rtl' }>;
+
+/** Since 4.1: a group is a link to its own page, and a button beside it unfolds its items. */
+export const GroupLinks: GroupLinksStory = {
+  name: 'Group Links',
+  args: { groupLinks: true, groupToggleAriaLabel: 'Subpages of {label}', itemSize: 'md', dir: 'ltr' },
+  argTypes: {
+    dir: { control: 'inline-radio', options: ['ltr', 'rtl'], description: 'Direction of the story', table: { defaultValue: { summary: 'ltr' } } },
+  },
+  parameters: {
+    controls: { include: ['groupLinks', 'groupToggleAriaLabel', 'itemSize', 'dir'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[groupLinks]="true"`: „Projects“, „Halmgrund green roof“, „Customers“ and „Support“ have `children` and a `route`, so each is a link to its page and, at the end of the row, a button that unfolds its items. Tab reaches „Projects“ (link), then „Subpages of Projects“ (button, `aria-expanded`); a row action stands between them. The page of a group is current on its link, and the group opens once when that happens. „Money“ has no page (`route: \'\'`) and stays one button. The arrow stands where it stood; its hit area and that of the action are 44 px wide each and touch without overlapping. In the story a press on a link makes it the current page.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, items: LINKED_GROUPS, open: ['halmgrund'], route: '/projects' },
+    template: `
+      <div [attr.dir]="dir" style="display: flex; flex-wrap: wrap; height: 640px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
+        <lc-sidenav [open]="true" mode="docked" [position]="dir === 'rtl' ? 'right' : 'left'" width="280px" [mobileBreakpoint]="0" [items]="items"
+                    [groupLinks]="groupLinks" [groupToggleAriaLabel]="groupToggleAriaLabel" [itemSize]="itemSize" [(expandedGroups)]="open"
+                    [activeRoute]="route" ariaLabel="Main navigation" (itemClick)="route = $event.route" />
+        <p role="status" style="flex: 1; min-width: 12rem; margin: 0; padding: 24px; color: var(--lc-ink-2);">Page: <bdi>{{ route }}</bdi></p>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: linked groups in 36 px rows with long German labels. */
+export const GroupLinksGerman: Story = {
+  name: 'Group Links (German)',
+  parameters: {
+    lang: 'de',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: the same with `itemSize="sm"` (36 px rows) and `groupToggleAriaLabel="Unterseiten von {label}"`. A long label ends in „…“ before the action and the arrow and shows its full text as `title`; „Rechnungseingangsprüfung“ is the current page of its group.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      open: ['stammdaten', 'pruefung'],
+      items: [
+        { id: 'start', icon: 'home', label: 'Übersicht', route: '/start', displayOrder: 1 },
+        {
+          id: 'pruefung', icon: 'check-circle', label: 'Rechnungseingangsprüfung', route: '/rechnungseingang', displayOrder: 2, badge: { value: 12, tone: 'warning', ariaLabel: '12 Rechnungen zu prüfen' },
+          children: [
+            { id: 'offen', icon: 'bell', label: 'Offene Rechnungen', route: '/rechnungseingang/offen', displayOrder: 1 },
+            { id: 'freigabe', icon: 'check', label: 'Rechnungsfreigabe Kostenstelle 4711', route: '/rechnungseingang/freigabe', displayOrder: 2 },
+          ],
+        },
+        {
+          id: 'stammdaten', icon: 'folder', label: 'Lieferantenstammdaten und Verträge', route: '/stammdaten', displayOrder: 3,
+          action: { icon: 'plus', ariaLabel: 'Lieferanten anlegen' },
+          children: [
+            {
+              id: 'vertraege', icon: 'clipboard', label: 'Wartungs- und Pflegeverträge', route: '/stammdaten/vertraege', displayOrder: 1,
+              action: { icon: 'plus', ariaLabel: 'Vertrag anlegen' },
+              children: [{ id: 'fristen', icon: 'clock', label: 'Fristen', route: '/stammdaten/vertraege/fristen', displayOrder: 1 }],
+            },
+            { id: 'kostenstellen', icon: 'chart-bar', label: 'Kostenstellen', route: '/stammdaten/kostenstellen', displayOrder: 2 },
+          ],
+        },
+        {
+          id: 'auswertungen', icon: 'chart-pie', label: 'Auswertungen', route: '', displayOrder: 4,
+          children: [{ id: 'monat', icon: 'chart-bar', label: 'Monatsbericht', route: '/auswertungen/monat', displayOrder: 1 }],
+        },
+      ] as NavigationItem[],
+    },
+    template: `
+      <div lang="de" style="display: flex; flex-wrap: wrap; height: 520px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
+        <lc-sidenav [open]="true" mode="docked" width="264px" [mobileBreakpoint]="0" itemSize="sm" [items]="items" [(expandedGroups)]="open"
+                    [groupLinks]="true" groupToggleAriaLabel="Unterseiten von {label}" activeRoute="/rechnungseingang" ariaLabel="Hauptnavigation" />
+        <div style="flex: 1; min-width: 12rem; padding: 24px; color: var(--lc-ink-2);">Rechnungseingangsprüfung</div>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: linked groups on the collapsed rail, with the group menu and without. */
+export const RailGroupLinks: Story = {
+  name: 'Rail Group Links',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `groupLinks` on the collapsed rail. Left with `railItems` and `railGroupMenu`: the page of a group is the first entry of its menu, with a line below it, instead of the menu\'s head; „Halmgrund green roof“, a group inside, starts its section the same way. „Money“ has no page and keeps its head. The current page marks the entry in the menu and the icon on the rail (`aria-current="page"`). The story opens „Projects“; the arrow keys go through the entries, Escape closes the menu and returns to the rail. Right without `railItems`: the icon of a group is the link to its page, and the rail stays collapsed.',
+      },
+    },
+  },
+  render: () => ({
+    props: { items: LINKED_GROUPS, rail: LINKED_GROUPS.filter((item) => !item.isSection), route: '/projects', folded: true, plainFolded: true },
+    template: `
+      <div style="display: flex; flex-wrap: wrap; gap: 24px;">
+        <div style="flex: 1 1 320px; max-width: 560px; display: flex; height: 440px; border: 1px solid var(--lc-hairline); border-radius: 8px; overflow: hidden;">
+          <lc-sidenav [open]="true" mode="docked" width="264px" [mobileBreakpoint]="0" [(collapsed)]="folded" [showCollapseToggle]="true" [items]="items" [railItems]="rail"
+                      [railGroupMenu]="true" [groupLinks]="true" [activeRoute]="route" ariaLabel="Main navigation" (itemClick)="route = $event.route || route" />
+          <p role="status" style="flex: 1; align-self: flex-end; margin: 0; padding: 24px; color: var(--lc-ink-2);">Page: {{ route }}</p>
+        </div>
+        <div style="flex: none; display: flex; height: 440px; border: 1px solid var(--lc-hairline); border-radius: 8px;">
+          <lc-sidenav [open]="true" mode="docked" width="264px" [mobileBreakpoint]="0" [(collapsed)]="plainFolded" [showCollapseToggle]="true" [items]="items"
+                      [groupLinks]="true" [activeRoute]="route" ariaLabel="Main navigation without rail entries" (itemClick)="route = $event.route || route" />
+        </div>
+      </div>`,
+  }),
+  play: openFirstRailGroup,
+};
+
+/** Items with and without an icon in one section (since 4.1). */
+const MIXED_ICONS: NavigationItem[] = [
+  {
+    id: 'project', icon: '', label: 'Morgenbucht roof garden', route: '', displayOrder: 1, isSection: true,
+    children: [
+      { id: 'overview', icon: 'home', label: 'Overview', route: '/overview', displayOrder: 1 },
+      { id: 'plan', icon: '', label: 'Planting plan', route: '/planting-plan', displayOrder: 2 },
+      { id: 'visits', icon: 'calendar', label: 'Site visits', route: '/visits', displayOrder: 3 },
+      {
+        id: 'invoices', icon: '', label: 'Invoices', route: '', displayOrder: 4,
+        children: [
+          { id: 'due', icon: 'clock', label: 'Due', route: '/invoices/due', displayOrder: 1, badge: { value: 2 } },
+          { id: 'paid', icon: '', label: 'Paid', route: '/invoices/paid', displayOrder: 2 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'more', icon: '', label: 'More', route: '', displayOrder: 2, isSection: true,
+    children: [
+      { id: 'team', icon: '', label: 'Team', route: '/team', displayOrder: 1 },
+      { id: 'settings', icon: 'settings', label: 'Settings', route: '/settings', displayOrder: 2 },
+    ],
+  },
+];
+
+const iconRail = (caption: string, attrs: string, width = 'width: 264px;') => `
+  <figure style="margin: 0;">
+    <div class="lc-frame" style="${width} height: 470px;">
+      <lc-sidenav mode="docked" width="264px" [open]="true" [mobileBreakpoint]="0" [items]="items" [expandedGroups]="['invoices']"
+                  activeRoute="/planting-plan" ariaLabel="${caption}" ${attrs} />
+    </div>
+    <figcaption style="margin-top: 8px; font-size: 12px; color: var(--lc-ink-2);">${caption}</figcaption>
+  </figure>`;
+
+/** Since 4.1: items without an icon keep its column. */
+export const ReserveIcon: Story = {
+  name: 'Reserve Icon',
+  args: { reserveIcon: true, mode: 'docked' },
+  parameters: {
+    controls: { include: ['reserveIcon', 'mode'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a section draws no icon for an item without one, so its label starts further left (the rail in the middle, the default). With `[reserveIcon]="true"` the item keeps the icon column, and all labels of the section start on one line, also inside the group „Invoices“, because „Due“ has an icon. The collapsed rail draws icons only and is the same with and without it: an item without an icon is an empty tile there. `mode="drawer"` shows the same in the drawer.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, items: MIXED_ICONS },
+    template: `
+      @if (mode === 'drawer') {
+        <lc-sidenav mode="drawer" [open]="true" [items]="items" [expandedGroups]="['invoices']" [reserveIcon]="reserveIcon" activeRoute="/planting-plan" ariaLabel="Drawer" />
+      } @else {
+        <div style="display: flex; flex-wrap: wrap; gap: 24px;">
+          ${iconRail('With reserveIcon', '[reserveIcon]="reserveIcon"')}
+          ${iconRail('Default', '')}
+          ${iconRail('Collapsed, with reserveIcon', '[reserveIcon]="reserveIcon" [collapsed]="true"', 'width: 66px;')}
+        </div>
+      }`,
+  }),
+};
+
+/** 13 areas; the badge of the 11th has a text for screen readers. */
+const SHELL_AREAS: NavigationItem[] = [
+  ['home', 'Overview'], ['folder', 'Projects'], ['check-circle', 'Tasks'], ['calendar', 'Site visits'], ['users', 'Customers'], ['document-text', 'Invoices'], ['chart-bar', 'Costs'],
+  ['clipboard', 'Contracts'], ['truck', 'Deliveries'], ['file', 'Files'], ['envelope', 'Support'], ['user', 'Team'], ['settings', 'Settings'],
+].map(([icon, label], i) => ({
+  id: `area-${i + 1}`,
+  icon,
+  label,
+  route: `/area-${i + 1}`,
+  displayOrder: i + 1,
+  ...(i === 10 ? { badge: { value: 3, tone: 'warning', ariaLabel: '3 requests waiting for an answer' } } : {}),
+}));
+
+/** Since 4.1: the slot's place below a header, with few and with many items. */
+export const BottomSlotBelowHeader: StoryObj<SidenavComponent & { entries: 3 | 13 }> = {
+  name: 'Bottom Slot Below Header',
+  args: { entries: 3 },
+  argTypes: {
+    entries: { control: 'inline-radio', options: [3, 13], description: 'Number of items in the story', table: { defaultValue: { summary: '3' } } },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['entries'] },
+    docs: {
+      description: {
+        story:
+          '`[sidenav-bottom]` stands at the bottom edge of the panel, and the panel is as tall as its box. In the side column of `lc-app-shell` that box is the window below the header, so the slot stands at the lower edge of the window with three items as with 13 (`entries`). When the items need more room, only their list scrolls. Outside the shell give the parent of `lc-sidenav` a height. The side column shows from 1024 px window width.',
+      },
+    },
+  },
+  render: ({ entries }) => ({
+    moduleMetadata: { imports: [AppShellComponent, AppPageComponent, HeaderComponent] },
+    props: { items: SHELL_AREAS.slice(0, entries) },
+    styles: [ACCOUNT_STYLES],
+    template: `
+      <lc-app-shell>
+        <lc-header shell-header ${SAMPLE_MARK} [sticky]="false" title="Farnholm Workspace" titleTag="span" brandAriaLabel="Farnholm Workspace – home" />
+        <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" [items]="items" activeRoute="/area-1" ariaLabel="Main navigation">
+          <button sidenav-bottom type="button" class="story-account" aria-label="Account of Marlene Lindqvist">
+            <span class="story-account__avatar" data-initials="ML" aria-hidden="true"></span>
+            <span class="story-account__name">Marlene Lindqvist</span>
+          </button>
+        </lc-sidenav>
+        <lc-app-page>
+          <h1 style="margin: 0; color: var(--lc-ink);">Overview</h1>
+          <p style="margin: 0; color: var(--lc-ink-2);">Three projects are running, two site visits are planned for this week.</p>
+        </lc-app-page>
+      </lc-app-shell>`,
   }),
 };

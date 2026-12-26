@@ -35,7 +35,8 @@ export interface NavigationItem extends ItemRowState {
 
   /**
    * Angular route path (e.g., '/', '/tasks'). Ignored on `kind: 'action'`
-   * (pass `''`).
+   * (pass `''`). On an item with `children` it is used with `groupLinks`
+   * (since 4.1).
    */
   route: string;
 

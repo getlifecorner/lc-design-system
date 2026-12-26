@@ -1137,6 +1137,80 @@
   }
 }
 
+// Since 4.1 (`groupLinks`): a linked group ends in the button that unfolds it, where
+// the arrow of an unlinked one stands: 28 px with a 44 px layer (43 … 87 px from the
+// row's end for the action, −1 … 43 px for this one, so the two never overlap).
+.lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item-row:has(> .lc-sidenav__disclosure) {
+  > .lc-sidenav__nav-item--parent {
+    padding-inline-end: calc(var(--_row-end) + 26px);
+  }
+
+  // The disclosure is the third child when the row has an action.
+  &:has(> .lc-sidenav__disclosure:nth-child(3)) > .lc-sidenav__nav-item--parent {
+    padding-inline-end: calc(var(--_row-end) + 66px);
+  }
+
+  // The link stays in each selector: Angular weighs every compound, and the rule
+  // `--parent + action-btn` above has four.
+  > .lc-sidenav__nav-item--parent ~ .lc-sidenav__disclosure {
+    inset-inline-end: calc(var(--_row-end) - 6px);
+    color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
+    opacity: 1;
+
+    &::before {
+      inset-inline: -8px;
+    }
+  }
+
+  > .lc-sidenav__nav-item--parent + .lc-sidenav__action-btn:not(.lc-sidenav__disclosure) {
+    inset-inline-end: calc(var(--_row-end) + 34px);
+  }
+
+  // The arrow has the ink of the group's label. Busy and disabled groups have no hover
+  // look (`:where()`: the exception adds no weight, the current group's rule stays last).
+  &:hover
+    > .lc-sidenav__nav-item--parent:where(:not(.lc-sidenav__nav-item--busy, .lc-sidenav__nav-item--disabled))
+    ~ .lc-sidenav__disclosure,
+  > .lc-sidenav__nav-item--has-active-child ~ .lc-sidenav__disclosure {
+    color: var(--lc-sidenav-strong-fg, var(--_lc-sidenav-t-strong-fg));
+  }
+
+  > .lc-sidenav__nav-item--muted ~ .lc-sidenav__disclosure {
+    color: var(--lc-sidenav-muted-fg, var(--lc-sidenav-section-fg, var(--_lc-sidenav-t-section-fg)));
+  }
+
+  > .lc-sidenav__nav-item[aria-current='page'] ~ .lc-sidenav__disclosure {
+    color: var(--lc-sidenav-active-fg, var(--_lc-sidenav-t-active-fg));
+  }
+
+  // Busy or disabled with its group: no ground of its own; the arrow is dimmed as the label.
+  > .lc-sidenav__nav-item--parent ~ .lc-sidenav__disclosure[aria-disabled='true'] {
+    cursor: progress;
+
+    &:hover {
+      background-color: transparent;
+    }
+  }
+
+  > .lc-sidenav__nav-item--disabled ~ .lc-sidenav__disclosure[aria-disabled='true'] {
+    cursor: not-allowed;
+
+    > .lc-sidenav__nav-chevron {
+      opacity: var(--lc-disabled-opacity);
+
+      @media (forced-colors: active) {
+        color: GrayText;
+        opacity: 1;
+      }
+    }
+  }
+}
+
+// Down while open, as a group's arrow.
+.lc-sidenav__disclosure[aria-expanded='true'] > .lc-sidenav__nav-chevron {
+  transform: none;
+}
+
 // Row 46: a `highlight` match, in the label's own ink (bold and underlined,
 // no fill to lose in forced colours).
 .lc-sidenav__mark {
