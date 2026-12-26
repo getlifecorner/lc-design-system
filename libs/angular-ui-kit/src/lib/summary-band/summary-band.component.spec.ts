@@ -64,10 +64,10 @@ describe('SummaryBandComponent', () => {
   });
 
   describe('the value in words (4.1)', () => {
-    const { text, spoken } = formatMoney(123600, 'EUR', { locale: 'en-US', precision: 'whole' })!;
+    const { text, spoken } = formatMoney(123600, 'EUR', { locale: 'en-US', precision: 'whole' }) ?? { text: '', spoken: '' };
 
     it('is read instead of the shown value, which stays in the heading', () => {
-      const heading = render({ label: 'Left in November', value: text, valueAriaLabel: spoken, headingLevel: 2 }).querySelector('h2')!;
+      const heading = render({ label: 'Left in November', value: text, valueAriaLabel: spoken, headingLevel: 2 }).querySelector('h2') as HTMLElement;
       expect(computeAccessibleName(heading)).toBe('Left in November 1,236 euros');
       expect(heading.querySelector('.lc-summary-band__value')?.textContent).toBe('€1,236');
       expect(heading.querySelector('.lc-summary-band__value')?.getAttribute('aria-hidden')).toBe('true');
@@ -98,7 +98,7 @@ describe('SummaryBandComponent', () => {
       expect(statusOf(el)?.textContent).toBe('On track');
       expect(statusOf(el)?.previousElementSibling?.tagName).toBe('H2');
       expect(statusOf(el)?.nextElementSibling?.className).toBe('lc-summary-band__progress');
-      expect(computeAccessibleName(el.querySelector('h2')!)).toBe('Left in November €1,236');
+      expect(computeAccessibleName(el.querySelector('h2') as HTMLElement)).toBe('Left in November €1,236');
     });
 
     it('leaves an empty box when it goes away, and an empty box takes no room', () => {
