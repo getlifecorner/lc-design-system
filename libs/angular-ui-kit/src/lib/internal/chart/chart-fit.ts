@@ -43,7 +43,10 @@ export function observeSvgWidth(host: HTMLElement, report: (width: number) => vo
  * the stop function. No event tells that a visitor changed the text size, so a
  * hidden box of 1em in `host` is watched for its width: absolute and without
  * height, it moves nothing. A width of 0 (a hidden tab) is not a text size and
- * is not reported. Browser only, and nothing happens without `ResizeObserver`.
+ * is not reported. The report comes in the next frame: the charts read their font
+ * size with a text they add for a moment, and a page that answers a change of the
+ * document with an observer of its own would get the browser's "ResizeObserver loop"
+ * error. Browser only, and nothing happens without `ResizeObserver`.
  */
 export function observeTextSize(host: HTMLElement, report: (px: number) => void): () => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
@@ -59,12 +62,16 @@ export function observeTextSize(host: HTMLElement, report: (px: number) => void)
     fontSize: 'var(--lc-font-size-3xs)',
   });
   host.append(probe);
+  let frame = 0;
   const observer = new ResizeObserver(([entry]) => {
     const px = entry.contentRect.width;
-    if (px > 0) report(px);
+    if (!(px > 0)) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => report(px));
   });
   observer.observe(probe);
   return () => {
+    cancelAnimationFrame(frame);
     observer.disconnect();
     probe.remove();
   };

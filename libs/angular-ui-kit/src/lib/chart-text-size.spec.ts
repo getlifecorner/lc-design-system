@@ -81,7 +81,7 @@ describe('charts follow a text size that changes on the open page (4.1)', () => 
     return fixture;
   }
 
-  it.each(CHARTS)('%s', (_name, component, inputs) => {
+  it.each(CHARTS)('%s', async (_name, component, inputs) => {
     TestBed.configureTestingModule({ imports: [component] });
     const small = create(component, inputs, 10);
     const before = drawing(small);
@@ -90,6 +90,8 @@ describe('charts follow a text size that changes on the open page (4.1)', () => 
     const probe = probeOf(small);
     expect(probe).toBeDefined();
     watched.get(probe as Element)?.(20);
+    // The size is reported in the next frame.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     small.detectChanges();
     const after = drawing(small);
 

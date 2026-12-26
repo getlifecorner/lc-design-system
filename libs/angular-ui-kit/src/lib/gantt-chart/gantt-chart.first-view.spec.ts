@@ -140,8 +140,10 @@ describe('GanttChartComponent (4.1)', () => {
     const deps = [{ from: '1', to: '3' }];
     /** The hidden box whose width is the text size. */
     const probe = () => one('.lc-gantt').parentElement?.querySelector(':scope > span[aria-hidden="true"]') as Element;
-    const grow = (px: number) => {
+    const grow = async (px: number) => {
       watched.get(probe())?.(px);
+      // The size is reported in the next frame.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
       fixture.detectChanges();
       watched.get(one('.lc-gantt__label-text'))?.(0);
       fixture.detectChanges();
@@ -158,10 +160,10 @@ describe('GanttChartComponent (4.1)', () => {
       });
     });
 
-    it('draws the rows of 4.0 up to 124 % text', () => {
+    it('draws the rows of 4.0 up to 124 % text', async () => {
       render({ tasks: grouped, dependencies: deps });
       for (const px of [10, 7.5, 12.4]) {
-        grow(px);
+        await grow(px);
         expect(one('.lc-gantt').className).toBe('lc-gantt');
         expect(heights('.lc-gantt__label-row')).toEqual([42, 42, 42]);
         expect(heights('.lc-gantt__group-row')).toEqual([32, 32]);
@@ -171,9 +173,9 @@ describe('GanttChartComponent (4.1)', () => {
       }
     });
 
-    it('grows names, bars, bands, arrows and lines by the same number', () => {
+    it('grows names, bars, bands, arrows and lines by the same number', async () => {
       render({ tasks: grouped, dependencies: deps });
-      grow(15);
+      await grow(15);
       expect(one('.lc-gantt').className).toBe('lc-gantt lc-gantt--enlarged');
       expect(heights('.lc-gantt__label-row')).toEqual([63, 63, 63]);
       expect(heights('.lc-gantt__group-row')).toEqual([48, 48]);
@@ -186,10 +188,10 @@ describe('GanttChartComponent (4.1)', () => {
       expect(heights('.lc-gantt__today')).toEqual([285]);
     });
 
-    it('makes every row as tall as the tallest name and 8 px, and keeps the bar of the grown row in its middle', () => {
+    it('makes every row as tall as the tallest name and 8 px, and keeps the bar of the grown row in its middle', async () => {
       render({ dependencies: deps });
       tallest = 130;
-      grow(20);
+      await grow(20);
       expect(heights('.lc-gantt__label-row')).toEqual([138, 138, 138]);
       // A row of 84 px has a bar of 50 px.
       expect(heights('.lc-gantt__bar')).toEqual([50, 50, 50]);
@@ -200,46 +202,46 @@ describe('GanttChartComponent (4.1)', () => {
     // 36 px per day from 31 October; today is the 17th, the 18th column.
     const header = () => all('.lc-gantt__day-cell').map((el) => ({ text: el.textContent?.trim(), left: parseFloat(el.style.left), width: parseFloat(el.style.width) }));
 
-    it('gives the word for today the next days it needs, and only their numbers give way', () => {
+    it('gives the word for today the next days it needs, and only their numbers give way', async () => {
       render({});
       const before = header();
       expect(before.length).toBe(31);
       expect(before[17]).toEqual({ text: 'Today', left: 17 * 36, width: 36 });
       for (const [px, days] of [[12.5, 2], [20, 2], [25, 3]]) {
-        grow(px);
+        await grow(px);
         const word = { text: 'Today', left: 17 * 36, width: days * 36 };
         expect(header()).toEqual([...before.slice(0, 17), word, ...before.slice(17 + days)]);
       }
     });
 
-    it('keeps every number where the word fits, and without the today marker', () => {
+    it('keeps every number where the word fits, and without the today marker', async () => {
       room = 31 * 80;
       render({});
-      grow(20);
+      await grow(20);
       expect(header().map((cell) => cell.width)).toEqual(Array(31).fill(80));
       expect(header()[18].text).toBe('18');
       room = 178;
       render({ showToday: false });
-      grow(20);
+      await grow(20);
       expect(header().map((cell) => cell.text).slice(16, 19)).toEqual(['16', '17', '18']);
     });
 
-    it('starts the word before its day at the end of the timeline', () => {
+    it('starts the word before its day at the end of the timeline', async () => {
       render({ today: new Date(2026, 10, 30) });
-      grow(20);
+      await grow(20);
       expect(header().slice(-2)).toEqual([
         { text: '28', left: 28 * 36, width: 36 },
         { text: 'Today', left: 29 * 36, width: 72 },
       ]);
     });
 
-    it('goes back with the text, and stops watching', () => {
+    it('goes back with the text, and stops watching', async () => {
       render({});
       const before = one('.lc-gantt').outerHTML;
       tallest = 130;
-      grow(20);
+      await grow(20);
       expect(watched.has(one('.lc-gantt__label-text'))).toBe(true);
-      grow(10);
+      await grow(10);
       expect(one('.lc-gantt').outerHTML).toBe(before);
       expect(watched.has(one('.lc-gantt__label-text'))).toBe(false);
       fixture.destroy();

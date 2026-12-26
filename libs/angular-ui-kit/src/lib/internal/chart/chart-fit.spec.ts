@@ -74,11 +74,32 @@ describe('observeSvgWidth (3.65)', () => {
 
 describe('observeTextSize (4.1)', () => {
   const original = globalThis.ResizeObserver;
-  afterEach(() => {
-    globalThis.ResizeObserver = original;
+  /** What waits for the next frame, by the number of its request. */
+  let frames: Map<number, FrameRequestCallback>;
+  const nextFrame = () => {
+    const due = [...frames.values()];
+    frames.clear();
+    due.forEach((callback) => callback(0));
+  };
+
+  beforeEach(() => {
+    frames = new Map();
+    let requests = 0;
+    jest.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.set(++requests, callback);
+      return requests;
+    });
+    jest.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation((request) => {
+      frames.delete(request);
+    });
   });
 
-  it('watches a hidden box of 1em, reports its width on every change and stops', () => {
+  afterEach(() => {
+    globalThis.ResizeObserver = original;
+    jest.restoreAllMocks();
+  });
+
+  it('watches a hidden box of 1em, reports its width in the frame after every change and stops', () => {
     let fire: (width: number) => void = () => undefined;
     const disconnect = jest.fn();
     const observe = jest.fn();
@@ -104,13 +125,26 @@ describe('observeTextSize (4.1)', () => {
     expect(probe.textContent).toBe('');
 
     fire(10);
+    // Not while the observer delivers: a chart adds a text to read its font size.
+    expect(sizes).toEqual([]);
+    nextFrame();
+    expect(sizes).toEqual([10]);
+    // Two changes in one frame are one report.
+    fire(12);
     fire(15);
+    nextFrame();
     // A hidden tab measures 0: no text has that size.
     fire(0);
+    nextFrame();
     fire(20);
+    nextFrame();
     expect(sizes).toEqual([10, 15, 20]);
 
+    // Destroyed before the frame came: nothing is reported any more.
+    fire(25);
     stop();
+    nextFrame();
+    expect(sizes).toEqual([10, 15, 20]);
     expect(disconnect).toHaveBeenCalled();
     expect(host.innerHTML).toBe('<svg></svg>');
   });
