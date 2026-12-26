@@ -183,7 +183,7 @@ export const LongLabelsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.64: a horizontal label or caption wider than its column breaks inside the column instead of running into the next step. A word breaks only when it alone is wider than its column (no hyphens; since 4.0 the text uses the full step); at 360 px „Bestandsaufnahme“, „Pflanzplanung“ and „Pflegevertrag“ break inside their columns and every label ends at least 12 px plus the gap before the next one. At 1280 px each label is one line. Keep horizontal labels short: a word wider than its column is cut. The vertical orientation is unchanged.',
+          'Since 3.64: a horizontal label or caption wider than its column breaks inside the column instead of running into the next step. A word breaks only when it alone is wider than its column, at a syllable, with a hyphen, since 4.1; at 360 px „Bestandsaufnahme“, „Pflanzplanung“ and „Pflegevertrag“ break inside their columns and every label ends at least 12 px plus the gap before the next one. At 1280 px each label is one line. Keep horizontal labels short: a word wider than its column is cut. The vertical orientation is unchanged.',
       },
     },
   },
@@ -214,5 +214,39 @@ export const MonthsDeCompact: Story = {
       ],
     },
     template: `<div lang="de" style="inline-size: 360px; max-inline-size: 100%;"><lc-pipeline [steps]="steps" size="sm" /></div>`,
+  }),
+};
+
+export const NarrowDe: Story = {
+  name: 'Narrow DE (292 px)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Four steps in the room of a card on a 360 px page. A word wider than its step breaks at a syllable, with a hyphen („Freigege-ben“, since 4.1); one that fits stays whole. The page or a part of it has to name the language of the words (`lang`): without it a single word breaks into even halves, in Safari where the step ends. In a text of several words Firefox and Safari may also hyphenate a word that would fit the next line. Six `md` steps in less than 290 px have no room for a syllable with its hyphen: use `size="sm"`.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      phases: [
+        { label: 'Angebot', caption: 'Genehmigt', status: 'complete' },
+        { label: 'Planung', caption: 'Freigegeben', status: 'complete' },
+        { label: 'Pflanzung', caption: 'Freigegeben', status: 'current' },
+        { label: 'Abnahme', caption: 'Offen', status: 'pending' },
+      ],
+      months: [
+        { label: 'August', caption: 'Freigegeben', status: 'complete' },
+        { label: 'September', caption: 'Freigegeben', status: 'complete' },
+        { label: 'Oktober', caption: 'Genehmigt', status: 'complete' },
+        { label: 'November', caption: 'In Prüfung', status: 'current' },
+      ],
+      statusLabels: STATUS_LABELS_DE,
+    },
+    template: `
+      <div lang="de" style="inline-size: 292px; max-inline-size: 100%; display: flex; flex-direction: column; gap: 24px;">
+        <lc-pipeline [steps]="phases" [statusLabels]="statusLabels" />
+        <lc-pipeline [steps]="months" [statusLabels]="statusLabels" size="sm" />
+      </div>`,
   }),
 };

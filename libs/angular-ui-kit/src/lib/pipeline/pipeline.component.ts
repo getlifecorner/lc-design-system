@@ -183,6 +183,11 @@ export class PipelineComponent {
     return `lc-pipeline__step lc-pipeline__step--${status}`;
   }
 
+  /** Whether a text is one word: no space, hyphen or soft hyphen to break at (since 4.1). */
+  protected oneWord(text: string): boolean {
+    return !/[\s\u00AD-]/.test(text.trim());
+  }
+
   protected onActivate(step: PipelineStep): void {
     if (this.clickable() && !this.progress()) {
       this.stepClick.emit(step);

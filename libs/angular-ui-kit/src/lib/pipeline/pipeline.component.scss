@@ -147,23 +147,29 @@
       margin-top: var(--lc-space-2);
     }
 
-    // A label or caption wider than its column breaks inside the column
-    // (3.64): it used to run into the next step's label. The progress rule
-    // (3.63) widened to every horizontal line; the vertical one is unchanged.
-    // Anywhere, so the minimum width is the column's: a word breaks only when it
-    // is wider than the column (the text uses the whole step, no padding).
+    // A word wider than its step breaks at a syllable with a hyphen (4.1), in
+    // the language of the page (`lang`); one that fits stays whole. `anywhere`
+    // is the way out for a word without syllables and keeps the text out of the
+    // step's minimum width (3.64).
     .lc-pipeline__label,
     .lc-pipeline__caption {
       overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+
+    // Without a `lang` there are no syllables: a text of one word breaks into
+    // even halves instead (Chromium, Firefox; Safari has no rule for it).
+    .lc-pipeline__word:not([lang] *) {
+      word-break: break-all;
+      text-wrap: balance;
     }
   }
 
-  // Five steps and more on a phone have about 67 px each: the small size and
-  // hyphens keep "Planung" and "Angebot" in one piece.
+  // Five steps and more on a phone have about 67 px each: the small size keeps
+  // "Planung" and "Angebot" in one piece.
   @media (max-width: 30rem) {
     &--horizontal:has(.lc-pipeline__step:nth-child(5)) .lc-pipeline__label {
       font-size: var(--lc-font-size-2xs);
-      hyphens: auto;
     }
   }
 
