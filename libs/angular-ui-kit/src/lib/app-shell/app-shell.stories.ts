@@ -1499,7 +1499,7 @@ const railBrandShell = (headerAttrs = '') => `
                  userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
                  userMenuAriaLabel="Menü für Marlene Lindqvist" profileLabel="Einstellungen" logoutLabel="Abmelden" />
       <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
-                  brandName="Farnholm" brandLetter="F" brandAriaLabel="Farnholm – Startseite"
+                  brandName="Farnholm" brandLetter="F"
                   ariaLabel="Hauptnavigation" [items]="workspaceNav" activeRoute="/" />
       <lc-app-page paddingTop="md">
         <lc-page-header title="Übersicht" subtitle="Dienstag, 17. November" size="title-compact" [noPaddingX]="true" paddingTop="none" />
@@ -1553,7 +1553,7 @@ export const HeaderLinksAtTheEnd: StoryObj<AppShellComponent & { linksAlign: Hea
     docs: {
       description: {
         story:
-          'Since 4.1: a header with links beside a full-height rail, with `linksAlign="end"` and `[showLogoOnDesktop]="false"`. The five website links stand one gap before the 36 px account button, in one 64 px row, also at 1024 px, where the header is 760 px wide beside the rail. An end group from about 150 px would push the links onto a second row there, as with `linksAlign="start"`. The two navigations have names of their own (`navAriaLabel="Website"`). Below 1024 px the links have a row of their own under the brand.',
+          'Since 4.1: a header with links beside a full-height rail, with `linksAlign="end"` and `[showLogoOnDesktop]="false"`. The five website links stand one gap before the 36 px account button, in one 64 px row, also at 1024 px, where the header is 760 px wide beside the rail. An end group wider than 126 px would push the links onto a second row there, as with `linksAlign="start"`. The two navigations have names of their own (`navAriaLabel="Website"`). Below 1024 px the links have a row of their own under the brand.',
       },
     },
   },
