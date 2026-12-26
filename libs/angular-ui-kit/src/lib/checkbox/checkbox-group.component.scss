@@ -22,6 +22,12 @@
   @include mix.field-label;
 }
 
+// The question stands above the group already.
+.lc-checkbox-group__legend--muted {
+  color: var(--lc-ink-3);
+  font-weight: var(--lc-font-weight-normal);
+}
+
 .lc-checkbox-group__legend--hidden,
 .lc-checkbox-group__required-text {
   position: absolute;

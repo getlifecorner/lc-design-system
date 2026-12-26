@@ -59,6 +59,12 @@ const meta: Meta<AccordionComponent> = {
         'With an `lcAccordionContent` template, discards the body on collapse and recreates it on reopen. Takes precedence over `lazy`.',
       table: { defaultValue: { summary: 'false' } },
     },
+    animated: {
+      control: 'boolean',
+      description:
+        'Lets the body grow and shrink (since 4.1). Off, it opens and closes at once, for long content that would push the page through many steps. A group that is not animated counts for all of its items. Shown in *Opens At Once*',
+      table: { defaultValue: { summary: 'true' } },
+    },
     ariaLabel: {
       description:
         "Start of the header's accessible name; falls back to `title`. A plain `title` is appended unless contained; with a rich template, the template's text follows it (`aria-labelledby`), so set it only for context the template doesn't show.",
@@ -82,6 +88,9 @@ and Enter, Space and screen readers need nothing else.
   and the focus ring reach 8 px past it (\`--lc-accordion-header-bleed\`)
 - Several items that belong together, e.g. an FAQ: \`lc-accordion-group\`
 - An accordion in the body of another one keeps its own variant, size and state
+- \`[animated]="false"\` opens and closes at once (since 4.1), for a body of many lines
+- A line in the body that never wraps doesn't widen the page (since 4.1). Give it its own
+  \`overflow: hidden\`, in a flex row also \`min-width: 0\`
 
 **Rich header + lazy body**
 
@@ -457,6 +466,90 @@ export const ProjectedFileNamesDe: Story = {
         <lc-note title="Anhang zur Pflege im November">
           <span style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">pflegeplan-dachgarten-morgenbucht-2026-11-17.pdf</span>
         </lc-note>
+      </div>`,
+  }),
+};
+
+const LONG_NAME = 'Morgenbucht_roof_garden_planting_plan_north_terrace_2026-11-17_revision_4.pdf';
+
+/** The three variants, each in a box with this layout. */
+const longLineItems = (layout: string): string =>
+  (['plain', 'outlined', 'flat'] as const)
+    .map(
+      (variant) => `
+        <div style="${layout}">
+          <lc-accordion title="Planting plan (${variant})" variant="${variant}" [headingLevel]="4" [expanded]="true">
+            <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${LONG_NAME}</div>
+            <p style="margin: 8px 0 0;">The site team works with ${LONG_NAME} from today.</p>
+          </lc-accordion>
+        </div>`,
+    )
+    .join('');
+
+/** Since 4.1: a line that never wraps ends with an ellipsis and doesn't widen the page. */
+export const LongLine: Story = {
+  name: 'Long Line',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'A file name of 77 characters in the body, once on one line (`white-space: nowrap` with its own `overflow: hidden`) and once in a paragraph. Since 4.1 the accordion never gets wider than its column, whether it stands in a grid, in a `1fr` column (here inside a box of its own) or in a flex row: at 360 px the page stays 360 px wide.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <h3 style="margin: 0; font-size: 1rem;">In a grid</h3>
+        ${longLineItems('display: grid;')}
+        <h3 style="margin: 0; font-size: 1rem;">In a 1fr column</h3>
+        <div style="display: grid; grid-template-columns: 1fr; gap: 16px;">
+          <div>${longLineItems('margin-block-end: 16px;')}</div>
+        </div>
+        <h3 style="margin: 0; font-size: 1rem;">In a flex row</h3>
+        ${longLineItems('display: flex;')}
+      </div>`,
+  }),
+};
+
+const STEPS = [
+  'Measure the roof and note every outlet',
+  'Check the load with the structural engineer',
+  'Agree on the planting plan with the customer',
+  'Order the drainage layer and the substrate',
+  'Book the crane for the first delivery',
+  'Protect the facade and the stairwell',
+  'Lay the root barrier',
+  'Lay the drainage layer',
+  'Set the edges and the paths',
+  'Spread the substrate in two layers',
+  'Plant the hedges along the north side',
+  'Plant the perennials in groups of five',
+  'Connect the irrigation and test each circuit',
+  'Mulch the beds',
+  'Walk through the garden with the customer',
+  'Hand over the care plan',
+];
+const STEP_LIST = `<ol style="margin: 0; padding-inline-start: 1.5rem;">${STEPS.map((step) => `<li>${step}</li>`).join('')}</ol>`;
+
+/** Since 4.1: long content without the steps between closed and open. */
+export const OpensAtOnce: Story = {
+  name: 'Opens At Once',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[animated]="false"` opens and closes the section at once, so a long body doesn\'t push the rest of the page through many steps. The second section below grows and shrinks in 150 ms as before. With reduced motion both open at once.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px; max-width: 640px;">
+        <lc-accordion title="All steps of the roof garden" [animated]="false" [expanded]="true">${STEP_LIST}</lc-accordion>
+        <lc-accordion title="All steps, growing and shrinking" [expanded]="true">${STEP_LIST}</lc-accordion>
       </div>`,
   }),
 };

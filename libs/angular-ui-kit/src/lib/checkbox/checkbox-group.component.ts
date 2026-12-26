@@ -65,6 +65,13 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
   readonly legendHidden = input<boolean>(false);
 
   /**
+   * Shows the legend in quiet ink and regular weight (since 4.1), for a group
+   * whose question already stands above it. It stays the group's `<legend>`.
+   * @default false
+   */
+  readonly legendMuted = input<boolean>(false);
+
+  /**
    * Help for the whole group, below the legend; describes the group. An error text
    * replaces it.
    * @default undefined

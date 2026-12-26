@@ -45,6 +45,12 @@ Rows sit 7 px apart (\`--lc-gap-sm\`, 10 px in the roomy density).
       description: 'Hides the legend visually; screen readers still read it',
       table: { defaultValue: { summary: 'false' } },
     },
+    legendMuted: {
+      control: 'boolean',
+      description:
+        'Shows the legend in quiet ink and regular weight (since 4.1), for a group whose question already stands above it. It stays the group’s `<legend>`. Shown in *Muted Legend*',
+      table: { defaultValue: { summary: 'false' } },
+    },
     name: { control: 'text', description: 'The `name` of every radio in the group. Unset = a generated one', table: { defaultValue: { summary: "''" } } },
     helperText: {
       control: 'text',
@@ -126,6 +132,45 @@ export const WithHelpAndError: Story = {
 export const HiddenLegend: Story = {
   name: 'Legend for Screen Readers Only',
   args: { legendHidden: true },
+};
+
+/** Since 4.1: the question stands above as a heading, the legend only says how to answer. */
+const mutedLegend = (lang: 'en' | 'de', texts: { heading: string; legend: string; options: string[] }): Story => ({
+  parameters: {
+    lang,
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[legendMuted]="true"` shows the legend in `--lc-ink-3` and regular weight, because the question already stands above the group as a heading. It stays the `<legend>`, so a screen reader reads it as the name of the group.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [RadioGroupComponent, RadioComponent] },
+    template: `
+      <div style="max-width: 480px;">
+        <h2 style="margin: 0 0 4px; font-size: 1.125rem;">${texts.heading}</h2>
+        <lc-radio-group legend="${texts.legend}" [legendMuted]="true" value="0">
+          ${texts.options.map((option, i) => `<lc-radio value="${i}" label="${option}" size="lg" />`).join('')}
+        </lc-radio-group>
+      </div>`,
+  }),
+});
+
+export const MutedLegend: Story = mutedLegend('en', {
+  heading: 'How often should we look after the roof garden?',
+  legend: 'Choose one',
+  options: ['Every month', 'In spring and autumn', 'Only when you call'],
+});
+
+export const MutedLegendDe: Story = {
+  name: 'Muted Legend (DE)',
+  ...mutedLegend('de', {
+    heading: 'Wie oft sollen wir den Dachgarten pflegen?',
+    legend: 'Eine Antwort wählen, Änderungen sind bis zum Beginn der Pflegesaison möglich',
+    options: ['Jeden Monat', 'Im Frühjahr und im Herbst', 'Nur nach Anruf'],
+  }),
 };
 
 export const Horizontal: Story = {

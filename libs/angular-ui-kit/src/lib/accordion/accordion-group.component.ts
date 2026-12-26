@@ -58,6 +58,13 @@ export class AccordionGroupComponent implements AccordionGroupRef {
    */
   readonly variant = input<AccordionGroupVariant>('separate');
 
+  /**
+   * Lets the bodies of the group's items grow and shrink (since 4.1). Off, all of
+   * them open and close at once.
+   * @default true
+   */
+  readonly animated = input<boolean>(true);
+
   private readonly name = `lc-accordion-group-${groupUid++}`;
 
   /** The items share a `name` when one is open at a time: the browser then closes the others itself. */

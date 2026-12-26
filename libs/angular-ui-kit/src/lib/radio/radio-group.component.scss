@@ -30,6 +30,12 @@
     white-space: nowrap;
     border: 0;
   }
+
+  // The question stands above the group already.
+  &--muted {
+    color: var(--lc-ink-3);
+    font-weight: var(--lc-font-weight-normal);
+  }
 }
 
 .lc-radio-group__required {

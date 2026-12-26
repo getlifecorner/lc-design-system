@@ -44,7 +44,8 @@ export type AccordionHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
  * - Plain `title` **or** a rich projected header (`lcAccordionHeader`)
  * - Body in the page from the start (`<ng-content>`, for search engines and the
  *   browser's page search, which opens the section), or a lazy or destroyable
- *   one (`lcAccordionContent` + `[lazy]` / `[destroyOnClose]`)
+ *   one (`lcAccordionContent` + `[lazy]` / `[destroyOnClose]`). A line that never
+ *   wraps needs its own `overflow: hidden`, in a flex row also `min-width: 0`.
  * - Accessible: the header is the native `<summary>` with a real heading
  *   (`headingLevel`) in it; the closed body is out of the tab order
  * - CSS hooks, set on the host or an ancestor: `--lc-accordion-border` (frame
@@ -172,6 +173,14 @@ export class AccordionComponent implements OnInit {
    */
   readonly destroyOnClose = input<boolean>(false);
 
+  /**
+   * Lets the body grow and shrink (since 4.1). Off, it opens and closes at once,
+   * for long content that would push the page through many steps. A group that is
+   * not animated counts for all of its items.
+   * @default true
+   */
+  readonly animated = input<boolean>(true);
+
   /** Rich header template, if projected via `lcAccordionHeader`. */
   readonly headerTemplate = contentChild(AccordionHeaderDirective);
 
@@ -256,6 +265,7 @@ export class AccordionComponent implements OnInit {
     if (frame !== 'separate') classes.push('lc-accordion--grouped');
     if (this.expanded()) classes.push('lc-accordion--expanded');
     if (this.disabled()) classes.push('lc-accordion--disabled');
+    if (!this.animated() || this.group()?.animated() === false) classes.push('lc-accordion--instant');
     return classes.join(' ');
   });
 

@@ -36,6 +36,12 @@ const meta: Meta<AccordionGroupComponent> = {
         "`'separate'`: every item keeps its own `variant`, with a gap between them. `'outlined'`: one card with 1 px dividers. `'plain'`: only the dividers, with a rule above the first and below the last item",
       table: { defaultValue: { summary: "'separate'" } },
     },
+    animated: {
+      control: 'boolean',
+      description:
+        "Lets the bodies of the group's items grow and shrink (since 4.1). Off, all of them open and close at once. Shown in *Opens At Once*",
+      table: { defaultValue: { summary: 'true' } },
+    },
   },
   parameters: {
     docs: {
@@ -46,6 +52,7 @@ Several \`lc-accordion\` items that belong together. One is open at a time, or s
 
 The group has no role and is no landmark: put its heading before it, the items are the next level.
 \`collapseAll()\` and \`expandAll()\` set all of them. Items from an \`@for\` that change later are followed.
+\`[animated]="false"\` opens and closes every item at once (since 4.1), for long bodies.
 `,
       },
     },
@@ -240,6 +247,32 @@ export const RichHeaderList: Story = {
               <p style="margin: 0; color: var(--lc-ink-2);">Body for item three — created lazily on first open.</p>
             </ng-template>
           </lc-accordion>
+        </lc-accordion-group>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: one input on the group for all of its items. */
+export const OpensAtOnce: Story = {
+  name: 'Opens At Once',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[animated]="false"` on the group: opening one item and closing the other happen at once, so the page moves one time only. It counts for every item, also for one with `[animated]="true"`.',
+      },
+    },
+  },
+  render: () => ({
+    props: { faq: FAQ_EN },
+    moduleMetadata: { imports: [AccordionGroupComponent, AccordionComponent] },
+    template: `
+      <div style="max-width: 640px;">
+        <lc-accordion-group variant="outlined" [animated]="false">
+          @for (item of faq; track item.q) {
+            <lc-accordion [title]="item.q" [expanded]="$first"><p style="margin: 0;">{{ item.a }}</p></lc-accordion>
+          }
         </lc-accordion-group>
       </div>`,
   }),

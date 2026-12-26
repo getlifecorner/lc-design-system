@@ -6,6 +6,7 @@ import { resolve } from 'path';
 import { audit, computedName, violations } from '../../testing/axe-jsdom';
 import { CheckboxComponent, CheckboxSize } from './checkbox.component';
 import { CheckboxGroupComponent, CheckboxGroupOrientation } from './checkbox-group.component';
+import { valuesOf } from '../../testing/css-rules';
 
 @Component({
   imports: [CheckboxGroupComponent, CheckboxComponent],
@@ -14,6 +15,7 @@ import { CheckboxGroupComponent, CheckboxGroupOrientation } from './checkbox-gro
     <lc-checkbox-group
       legend="Rollen"
       [legendHidden]="legendHidden()"
+      [legendMuted]="legendMuted()"
       [helperText]="helperText()"
       [error]="error()"
       [required]="required()"
@@ -33,6 +35,7 @@ import { CheckboxGroupComponent, CheckboxGroupOrientation } from './checkbox-gro
 })
 class HostComponent {
   readonly legendHidden = signal(false);
+  readonly legendMuted = signal(false);
   readonly helperText = signal('');
   readonly error = signal('');
   readonly required = signal(false);
@@ -127,6 +130,18 @@ describe('CheckboxGroupComponent (lc-checkbox-group)', () => {
       const legend = fieldset().querySelector('legend') as HTMLElement;
       expect(legend.classList).toContain('lc-checkbox-group__legend--hidden');
       expect(computedName(el(), fieldset())).toBe('Rollen');
+    });
+
+    it('legendMuted: quiet ink and regular weight as in lc-radio-group, still the name of the group (4.1)', () => {
+      const legend = fieldset().querySelector('legend') as HTMLElement;
+      expect(legend.className).toBe('lc-checkbox-group__legend');
+      host.legendMuted.set(true);
+      render();
+      expect(legend.className).toBe('lc-checkbox-group__legend lc-checkbox-group__legend--muted');
+      expect(computedName(el(), fieldset())).toBe('Rollen');
+      expect(valuesOf('checkbox/checkbox-group.component.scss', '.lc-checkbox-group__legend--muted')).toEqual(
+        valuesOf('radio/radio-group.component.scss', '.lc-radio-group__legend--muted'),
+      );
     });
 
     it('AC-3: help text renders once below the legend and describes the group', () => {

@@ -47,4 +47,22 @@ describe('SpinnerComponent', () => {
     expect(el.querySelector('.spinner__message')?.textContent?.trim()).toBe('Loading data...');
     expect(el.querySelector('.spinner__sr-only')).toBeNull();
   });
+
+  it('decorative: hidden from screen readers, no live region and no text of its own (4.1)', () => {
+    fixture.componentRef.setInput('decorative', true);
+    fixture.detectChanges();
+    const root = el.querySelector('.spinner') as HTMLElement;
+    expect([root.getAttribute('role'), root.getAttribute('aria-live'), root.getAttribute('aria-hidden')]).toEqual([null, null, 'true']);
+    expect(root.textContent?.trim()).toBe('');
+    expect(root.querySelector('.spinner__circle')).toBeTruthy();
+
+    fixture.componentRef.setInput('message', 'Loading data...');
+    fixture.detectChanges();
+    expect(root.querySelector('.spinner__message')?.textContent).toBe('Loading data...');
+    expect(root.getAttribute('aria-hidden')).toBe('true');
+
+    fixture.componentRef.setInput('decorative', false);
+    fixture.detectChanges();
+    expect([root.getAttribute('role'), root.getAttribute('aria-live'), root.getAttribute('aria-hidden')]).toEqual(['status', 'polite', null]);
+  });
 });

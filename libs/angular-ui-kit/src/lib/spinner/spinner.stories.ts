@@ -15,6 +15,7 @@ Use it for a wait without a known shape or length: an async action or a request 
 - 4 sizes (sm, md, lg, and since 3.42 the inline \`xs\` for rows, tabs and button-sized slots)
 - Optional message text
 - Accessible with ARIA attributes
+- \`decorative\` (since 4.1) for a page that announces the wait itself: hidden from screen readers, no second live region
         `,
       },
     },
@@ -28,6 +29,12 @@ Use it for a wait without a known shape or length: an async action or a request 
       table: { defaultValue: { summary: 'md' } },
     },
     message: { control: 'text', description: 'Loading message displayed below the spinner', table: { defaultValue: { summary: 'undefined' } } },
+    decorative: {
+      control: 'boolean',
+      description:
+        'Hides the spinner from screen readers (since 4.1): no live region and no built-in text. For a page that announces the wait in a region of its own. A `message` is shown, but not read. Shown in *Decorative*',
+      table: { defaultValue: { summary: 'false' } },
+    },
   },
 };
 
@@ -121,6 +128,26 @@ export const InlineWithButton: Story = {
         <lc-button variant="primary" [disabled]="true">Submitting...</lc-button>
         <lc-spinner size="sm"></lc-spinner>
         <span style="font-size: 14px; color: var(--lc-ink-2);">Please wait</span>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: the page's own status line says what is going on, the spinner only shows it. */
+export const Decorative: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[decorative]="true"` beside a status line of the page. The spinner has no `role`, no `aria-live` and no built-in text, and is `aria-hidden`, so a screen reader hears the line once and no “Loading” after it.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--lc-ink);">
+        <lc-spinner size="xs" [decorative]="true"></lc-spinner>
+        <span role="status">Saving the care plan …</span>
       </div>`,
   }),
 };

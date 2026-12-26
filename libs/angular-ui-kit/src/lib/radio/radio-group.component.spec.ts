@@ -5,6 +5,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { RadioComponent } from './radio.component';
 import { RadioGroupComponent } from './radio-group.component';
+import { valuesOf } from '../../testing/css-rules';
 
 @Component({
   imports: [RadioGroupComponent, RadioComponent],
@@ -13,6 +14,7 @@ import { RadioGroupComponent } from './radio-group.component';
     <lc-radio-group
       legend="Language"
       [legendHidden]="legendHidden()"
+      [legendMuted]="legendMuted()"
       [helperText]="helperText()"
       [error]="error()"
       [required]="required()"
@@ -29,6 +31,7 @@ import { RadioGroupComponent } from './radio-group.component';
 })
 class HostComponent {
   readonly legendHidden = signal(false);
+  readonly legendMuted = signal(false);
   readonly helperText = signal('');
   readonly error = signal('');
   readonly required = signal(false);
@@ -80,6 +83,19 @@ describe('RadioGroupComponent (lc-radio-group, AC-6)', () => {
       const legend = fieldset().querySelector('legend') as HTMLElement;
       expect(legend.textContent?.trim()).toBe('Language');
       expect(legend.classList).toContain('lc-radio-group__legend--hidden');
+    });
+
+    it('can mute the legend: quiet ink and regular weight, still the name of the group (4.1)', () => {
+      const legend = fieldset().querySelector('legend') as HTMLElement;
+      expect(legend.className).toBe('lc-radio-group__legend');
+      host.legendMuted.set(true);
+      fixture.detectChanges();
+      expect(legend.className).toBe('lc-radio-group__legend lc-radio-group__legend--muted');
+      expect(legend.textContent?.trim()).toBe('Language');
+      expect(valuesOf('radio/radio-group.component.scss', '.lc-radio-group__legend--muted')).toEqual({
+        color: 'var(--lc-ink-3)',
+        'font-weight': 'var(--lc-font-weight-normal)',
+      });
     });
 
     it('gives every radio the same generated name', () => {

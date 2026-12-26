@@ -15,8 +15,12 @@
 //                                    ring reach past the text (8 px)
 //   --lc-accordion-body-padding      body padding shorthand
 
+// One column that may be narrower than its content: a line that never wraps in the
+// body doesn't widen the grid or the flex row the accordion stands in.
 :host {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
 }
 
 .lc-accordion {
@@ -267,6 +271,12 @@
 
   .lc-accordion[open]::details-content {
     block-size: auto;
+  }
+
+  // Without the steps between (`animated`), for its own body and chevron only.
+  .lc-accordion--instant::details-content,
+  .lc-accordion--instant > .lc-accordion__header > .lc-accordion__icon {
+    transition-duration: 0s;
   }
 }
 

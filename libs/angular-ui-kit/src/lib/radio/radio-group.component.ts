@@ -63,6 +63,13 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
   readonly legendHidden = input<boolean>(false);
 
   /**
+   * Shows the legend in quiet ink and regular weight (since 4.1), for a group
+   * whose question already stands above it. It stays the group's `<legend>`.
+   * @default false
+   */
+  readonly legendMuted = input<boolean>(false);
+
+  /**
    * The `name` of every radio in the group. Unset = a generated one.
    * @default ''
    */

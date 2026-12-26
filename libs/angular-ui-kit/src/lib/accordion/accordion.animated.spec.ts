@@ -1,0 +1,108 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AccordionComponent } from './accordion.component';
+import { AccordionGroupComponent } from './accordion-group.component';
+import { rulesOf, valuesOf } from '../../testing/css-rules';
+
+/**
+ * 4.1: `animated` on an item or its group, and a host that may be narrower than a
+ * line in the body that never wraps (jsdom has no layout, so the rules are checked).
+ */
+@Component({
+  imports: [AccordionComponent, AccordionGroupComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-accordion class="alone" title="Alone" [(expanded)]="open" [animated]="alone()"><p>Body</p></lc-accordion>
+    <lc-accordion-group [animated]="group()">
+      <lc-accordion class="first" title="First" [animated]="first()">
+        <lc-accordion class="nested" title="Nested"><p>Body</p></lc-accordion>
+      </lc-accordion>
+      <lc-accordion class="second" title="Second"><p>Body</p></lc-accordion>
+    </lc-accordion-group>
+  `,
+})
+class HostComponent {
+  readonly open = signal(false);
+  readonly alone = signal(true);
+  readonly group = signal(true);
+  readonly first = signal(true);
+}
+
+const SHEET = 'accordion/accordion.component.scss';
+const MOTION = /prefers-reduced-motion: no-preference/;
+
+describe('lc-accordion animated (4.1)', () => {
+  let fixture: ComponentFixture<HostComponent>;
+  let host: HostComponent;
+
+  /** The accordions that open and close at once. */
+  const instant = () =>
+    ['alone', 'first', 'nested', 'second'].filter((name) =>
+      fixture.nativeElement.querySelector(`.${name} > details`).classList.contains('lc-accordion--instant'),
+    );
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(HostComponent);
+    host = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('is on by default: no class, the element looks as in 4.0', () => {
+    expect(instant()).toEqual([]);
+    expect([...fixture.nativeElement.querySelector('.alone > details').classList].sort()).toEqual([
+      'lc-accordion',
+      'lc-accordion--chevron-end',
+      'lc-accordion--md',
+      'lc-accordion--outlined',
+    ]);
+  });
+
+  it('off, marks the item and still opens and closes it with its model', () => {
+    host.alone.set(false);
+    fixture.detectChanges();
+    expect(instant()).toEqual(['alone']);
+
+    const details: HTMLDetailsElement = fixture.nativeElement.querySelector('.alone > details');
+    details.querySelector<HTMLElement>('summary')?.click();
+    fixture.detectChanges();
+    expect([details.open, host.open()]).toEqual([true, true]);
+  });
+
+  it('off on the group, counts for all of its items and not for one in the body of an item', () => {
+    host.group.set(false);
+    fixture.detectChanges();
+    expect(instant()).toEqual(['first', 'second']);
+  });
+
+  it('off on one item, leaves the others of an animated group as they are', () => {
+    host.first.set(false);
+    fixture.detectChanges();
+    expect(instant()).toEqual(['first']);
+  });
+
+  it('takes the time from the body and the chevron, after the rules that give it', () => {
+    const body = '.lc-accordion--instant::details-content';
+    const chevron = '.lc-accordion--instant > .lc-accordion__header > .lc-accordion__icon';
+    expect(valuesOf(SHEET, body, MOTION)).toEqual({ 'transition-duration': '0s' });
+    expect(valuesOf(SHEET, chevron, MOTION)).toEqual({ 'transition-duration': '0s' });
+
+    const moving = rulesOf(SHEET).filter((rule) => MOTION.test(rule.at)).map((rule) => rule.selectors);
+    const at = (selector: string) => moving.findIndex((selectors) => selectors.includes(selector));
+    expect(at(body)).toBeGreaterThan(Math.max(at('.lc-accordion::details-content'), at('.lc-accordion__icon')));
+  });
+});
+
+describe('lc-accordion with a line that never wraps (4.1)', () => {
+  it('lays its host out as one column that may be narrower than the content', () => {
+    expect(valuesOf(SHEET, ':host')).toEqual({
+      display: 'grid',
+      'grid-template-columns': 'minmax(0, 1fr)',
+      'align-content': 'start',
+    });
+  });
+
+  it('still breaks a long word in the title and the body, never a short one', () => {
+    expect(valuesOf(SHEET, '.lc-accordion__body')['overflow-wrap']).toBe('break-word');
+    expect(valuesOf(SHEET, '.lc-accordion__title')['overflow-wrap']).toBe('break-word');
+  });
+});

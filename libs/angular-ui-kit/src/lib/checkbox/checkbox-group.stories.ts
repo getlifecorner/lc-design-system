@@ -61,6 +61,12 @@ A \`size\` bound on a checkbox wins over the group's.
       description: 'Hides the legend visually; screen readers still read it',
       table: { defaultValue: { summary: 'false' } },
     },
+    legendMuted: {
+      control: 'boolean',
+      description:
+        'Shows the legend in quiet ink and regular weight (since 4.1), for a group whose question already stands above it. It stays the group’s `<legend>`. Shown in *Muted Legend*',
+      table: { defaultValue: { summary: 'false' } },
+    },
     helperText: {
       control: 'text',
       description: 'Help for the whole group, below the legend; describes the group. Since 4.0 an error text replaces it',
@@ -238,6 +244,31 @@ export const HiddenLegend: Story = {
     docs: { description: { story: 'The legend is hidden visually (the help text moves to the top); the group keeps its name.' } },
   },
   args: { legendHidden: true },
+};
+
+/** Since 4.1: the question stands above as a heading, the legend only says how to answer. */
+export const MutedLegend: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[legendMuted]="true"`, as in `lc-radio-group`: the legend in `--lc-ink-3` and regular weight, because the question already stands above the group. It stays the `<legend>` and the name of the group; the `*` of a required group keeps its colour.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [CheckboxGroupComponent, CheckboxComponent] },
+    template: `
+      <div style="max-width: 480px;">
+        <h2 style="margin: 0 0 4px; font-size: 1.125rem;">What should we look after on the roof?</h2>
+        <lc-checkbox-group legend="Choose one or more" [legendMuted]="true" [required]="true" size="lg" [value]="['beds']">
+          <lc-checkbox value="beds" label="Beds and hedges" />
+          <lc-checkbox value="irrigation" label="Irrigation" />
+          <lc-checkbox value="paths" label="Paths and edges" />
+        </lc-checkbox-group>
+      </div>`,
+  }),
 };
 
 export const FormControl: Story = {

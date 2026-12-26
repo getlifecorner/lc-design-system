@@ -51,5 +51,13 @@ export class SpinnerComponent {
    */
   readonly loadingLabel = input('Loading');
 
+  /**
+   * Hides the spinner from screen readers (since 4.1): no live region and no
+   * built-in text. For a page that announces the wait in a region of its own. A
+   * `message` is shown, but not read.
+   * @default false
+   */
+  readonly decorative = input<boolean>(false);
+
   protected readonly hostClasses = computed(() => `spinner spinner--${this.size()}`);
 }

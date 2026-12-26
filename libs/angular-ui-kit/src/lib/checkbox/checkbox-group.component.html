@@ -1,5 +1,5 @@
 <fieldset class="lc-checkbox-group" [attr.aria-describedby]="describedBy()" [disabled]="groupDisabled()">
-  <legend class="lc-checkbox-group__legend" [class.lc-checkbox-group__legend--hidden]="legendHidden()">
+  <legend class="lc-checkbox-group__legend" [class.lc-checkbox-group__legend--hidden]="legendHidden()" [class.lc-checkbox-group__legend--muted]="legendMuted()">
     {{ legend() }}@if (required() && showRequiredIndicator()) {<span class="lc-checkbox-group__required" aria-hidden="true">*</span>&ngsp;<span class="lc-checkbox-group__required-text">{{ requiredAriaLabel() }}</span>}
   </legend>
 
