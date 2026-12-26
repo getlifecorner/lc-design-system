@@ -18,6 +18,9 @@ export type StatTrendTone = Extract<Tone, 'success' | 'danger' | 'neutral'>;
 /** Where the header `icon` sits (since 3.52): at the end of the header, or right after the label. */
 export type StatTrendIconPosition = 'end' | 'after-label';
 
+/** Look of the header `icon` of `lc-stat-trend` (since 4.1). */
+export type StatTrendIconVariant = 'tile' | 'plain';
+
 /**
  * Words of the screen-reader text that `lc-stat-trend` adds to the change when
  * `tone` is set (", up, unfavourable"). Override single keys via `labels`.
@@ -59,6 +62,8 @@ const DEFAULT_LABELS: StatTrendLabels = {
  *   when a rise is bad (costs) or a fall is good (churn)
  * - Optional embedded sparkline chart
  * - A tone for the sparkline (`sparklineTone`)
+ * - `iconVariant="plain"` shows the header icon without its tile, for a row of
+ *   figures (since 4.1)
  *
  * With `tone` set, the arrow is hidden from screen readers and a visually
  * hidden text names the direction and what it means ("+3.1 %, up, unfavourable"),
@@ -96,6 +101,7 @@ const DEFAULT_LABELS: StatTrendLabels = {
   host: {
     '[class.lc-stat-trend--full-width]': 'fullWidth()',
     '[class.lc-stat-trend--icon-after-label]': "iconPosition() === 'after-label'",
+    '[class.lc-stat-trend--icon-plain]': "iconVariant() === 'plain'",
   },
 })
 export class StatTrendComponent {
@@ -168,6 +174,13 @@ export class StatTrendComponent {
    * @default 'end'
    */
   iconPosition = input<StatTrendIconPosition>('end');
+
+  /**
+   * Look of the header `icon` (since 4.1): `'tile'` on a tinted 26 px tile; `'plain'` the glyph alone,
+   * as large as the label's text and in its colour, for a row of figures whose values should lead.
+   * @default 'tile'
+   */
+  iconVariant = input<StatTrendIconVariant>('tile');
 
   /**
    * Whether the tile takes the full width of its container (since 3.52): the

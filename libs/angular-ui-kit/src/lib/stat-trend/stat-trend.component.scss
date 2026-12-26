@@ -208,3 +208,22 @@
     hyphens: auto;
   }
 }
+
+// `iconVariant="plain"` (4.1): the glyph alone, as large as the label's text and in its
+// ink. The header is as high with such an icon as without an icon.
+:host(.lc-stat-trend--icon-plain) .lc-stat-trend__header-icon {
+  --lc-icon-size: var(--lc-text-sm);
+
+  inline-size: auto;
+  block-size: auto;
+  padding: 0;
+  background: none;
+  color: var(--lc-ink-2);
+}
+
+// Beside a slot the label leaves room for the glyph, which grows with the text.
+:host(.lc-stat-trend--icon-plain)
+  .lc-stat-trend__header:has(> [stat-trend-end])
+  > .lc-stat-trend__label:has(+ .lc-stat-trend__header-icon) {
+  max-inline-size: calc(100% - var(--lc-text-sm) - 0.5rem);
+}

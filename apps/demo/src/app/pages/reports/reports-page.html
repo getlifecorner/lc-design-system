@@ -23,7 +23,7 @@
   <div class="demo-grid figures">
     @for (figure of figures(); track figure.id) {
       <lc-card class="demo-span-3" variant="outlined">
-        <lc-stat-trend [fullWidth]="true" [label]="figure.label" [value]="figure.value" [change]="figure.change" [direction]="figure.direction" [tone]="figure.tone" [labels]="trendWords()" [sparklineData]="figure.data" [sparklineAriaLabel]="figure.name" />
+        <lc-stat-trend [fullWidth]="true" [icon]="figure.icon" iconVariant="plain" [label]="figure.label" [value]="figure.value" [change]="figure.change" [direction]="figure.direction" [tone]="figure.tone" [labels]="trendWords()" [sparklineData]="figure.data" [sparklineAriaLabel]="figure.name" />
       </lc-card>
     }
   </div>

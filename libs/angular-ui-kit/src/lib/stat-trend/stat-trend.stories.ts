@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { StatTrendComponent, StatTrendLabels } from './stat-trend.component';
+import { StatTrendComponent, StatTrendDirection, StatTrendLabels, StatTrendTone } from './stat-trend.component';
 import { SparklineComponent } from '../sparkline/sparkline.component';
 import { CardComponent } from '../card/card.component';
 import { BadgeComponent } from '../badge/badge.component';
@@ -47,6 +47,13 @@ const meta: Meta<StatTrendComponent> = {
         "Since 3.52: where the header `icon` sits. `'end'` at the end of the header, before a `[stat-trend-end]` element (as before); `'after-label'` 8 px after the label, also in a wide (`fullWidth`) header.",
       table: { defaultValue: { summary: 'end' } },
     },
+    iconVariant: {
+      control: 'select',
+      options: ['tile', 'plain'],
+      description:
+        "Since 4.1: look of the header `icon`. `'tile'` on a tinted 26 px tile; `'plain'` the glyph alone, as large as the label's text and in its colour, for a row of figures whose values should lead.",
+      table: { defaultValue: { summary: 'tile' } },
+    },
     fullWidth: {
       control: 'boolean',
       description:
@@ -70,6 +77,7 @@ Use for each figure of a grid with a change, for pages with more than four figur
 - \`tone\` colours by good or bad instead (costs rising = \`danger\`); the arrow keeps the direction and a screen-reader text names both
 - Optional embedded sparkline chart
 - Configurable sparkline color theme
+- Since 4.1: \`iconVariant="plain"\` shows the header icon without its tile, for a row of figures
 - Since 3.60.1: from 125 % text size the change moves under the value where both don't fit, so a tile keeps its text inside a narrow card
 - Since 3.52: header arrangement. \`fullWidth\` fills the container, \`iconPosition="after-label"\` puts the icon 8 px after the label, and the \`[stat-trend-end]\` slot takes one element (a state \`lc-badge\`) at the end of the header, vertically centred on the label row
 
@@ -609,6 +617,88 @@ export const HeaderRtl: Story = {
     `,
     moduleMetadata: {
       imports: [StatTrendComponent, CardComponent, BadgeComponent, SparklineComponent],
+    },
+  }),
+};
+
+/** One figure of *Six Figures with Plain Icons*. */
+interface PlainFigure {
+  icon: string;
+  label: string;
+  value: string;
+  change: string;
+  direction: StatTrendDirection;
+  tone: StatTrendTone;
+}
+
+const figure = (icon: string, label: string, value: string, change: string, direction: StatTrendDirection, tone: StatTrendTone): PlainFigure => ({
+  icon,
+  label,
+  value,
+  change,
+  direction,
+  tone,
+});
+
+const FIGURES_EN: readonly PlainFigure[] = [
+  figure('folder', 'Projects', '5', '+1', 'up', 'success'),
+  figure('file-text', 'Open invoices', '9', '−2', 'down', 'success'),
+  figure('wallet', 'Budget used', '63%', '+5%', 'up', 'neutral'),
+  figure('clock', 'Hours', '412', '+3.0%', 'up', 'neutral'),
+  figure('checklist', 'Open tasks', '18', '−4', 'down', 'success'),
+  figure('target', 'On time', '96%', '+1%', 'up', 'success'),
+];
+
+const FIGURES_DE: readonly PlainFigure[] = [
+  figure('folder', 'Projekte', '5', '+1', 'up', 'success'),
+  figure('file-text', 'Offene Rechnungen', '9', '−2', 'down', 'success'),
+  figure('wallet', 'Budget verbraucht', '63\u00A0%', '+5\u00A0%', 'up', 'neutral'),
+  figure('clock', 'Stunden', '412', '+3,0\u00A0%', 'up', 'neutral'),
+  figure('checklist', 'Offene Aufgaben', '18', '−4', 'down', 'success'),
+  figure('target', 'Termingerecht', '96\u00A0%', '+1\u00A0%', 'up', 'success'),
+];
+
+/** Six figures of one language in cards, as many in a row as fit. */
+const plainFigures = (lang: 'en' | 'de') => `
+        <div lang="${lang}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--lc-gap);">
+          @for (figure of ${lang}; track figure.icon) {
+            <lc-card variant="outlined">
+              <lc-stat-trend
+                [fullWidth]="true"
+                [icon]="figure.icon"
+                [iconVariant]="iconVariant"
+                [label]="figure.label"
+                [value]="figure.value"
+                [change]="figure.change"
+                [direction]="figure.direction"
+                [tone]="figure.tone"${lang === 'de' ? `
+                [labels]="deLabels"` : ''}
+              />
+            </lc-card>
+          }
+        </div>`;
+
+/** A row of figures with their icons (since 4.1): without the tiles the values lead. */
+export const PlainIcons: Story = {
+  name: 'Six Figures with Plain Icons (EN, DE)',
+  args: { iconVariant: 'plain' },
+  parameters: {
+    controls: { include: ['iconVariant'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `iconVariant="plain"` shows the header icon without its tile, as large as the label\'s text and in its colour, so in a row of figures the values lead. The header is as high as one without an icon. Switch the control to `tile` to compare: label, value and change keep their start edge. Six figures stand in a row at 1280 px and in two columns at 360 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, en: FIGURES_EN, de: FIGURES_DE, deLabels: DE_LABELS },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 2rem;">${plainFigures('en')}${plainFigures('de')}
+      </div>
+    `,
+    moduleMetadata: {
+      imports: [StatTrendComponent, CardComponent],
     },
   }),
 };

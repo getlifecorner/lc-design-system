@@ -148,9 +148,9 @@ describe('lc-stat-trend — header arrangement (3.52)', () => {
 
     it('each new selector needs a 3.52 host class or [stat-trend-end] content', () => {
       const added = selectors(css.slice(NEW));
-      // 3.64: + the wrapping row of a full-width tile, appended last.
-      expect(added).toHaveLength(9);
-      for (const s of added) expect(s).toMatch(/:host\(\.lc-stat-trend--(full-width|icon-after-label)\)|:host\(:not\(\.lc-stat-trend--icon-after-label\)\) .*\[stat-trend-end\]|\[stat-trend-end\]/);
+      // 3.64: + the wrapping row of a full-width tile; 4.1: + the two rules of the plain icon, appended last.
+      expect(added).toHaveLength(11);
+      for (const s of added) expect(s).toMatch(/:host\(\.lc-stat-trend--(full-width|icon-after-label|icon-plain)\)|:host\(:not\(\.lc-stat-trend--icon-after-label\)\) .*\[stat-trend-end\]|\[stat-trend-end\]/);
     });
 
     it('pins the values of design §3', () => {
@@ -174,14 +174,14 @@ describe('lc-stat-trend — header arrangement (3.52)', () => {
         h.fullWidth.set(true);
       });
       const rules = selectors(encapsulateStyle(css.slice(NEW), 'c1'));
-      expect(rules).toHaveLength(9); // 3.64: + the full-width row (last)
+      expect(rules).toHaveLength(11); // 3.64: + the full-width row; 4.1: + the plain icon (last)
       expect(rules[4]).toBe('.lc-stat-trend__header[_ngcontent-c1]:has(> [stat-trend-end])');
       // No scope attribute inside any:has(): the projected element carries the consumer's, not ours.
       for (const s of rules) for (const m of s.matchAll(/:has\(([^)]*)\)/g)) expect(m[1]).not.toContain('_ng');
       // The test renderer adds no scope attributes: map them back onto the plain DOM to match.
       const plain = (s: string) => s.replace(/([^\s>]*)\[_nghost-c1\]/g, 'lc-stat-trend$1').replaceAll('[_ngcontent-c1]', '');
-      // Slot present, icon at the end, fullWidth: every rule but after-label's matches.
-      expect(rules.map((s) => root().querySelectorAll(plain(s)).length > 0)).toEqual([true, true, false, true, true, true, true, true, true]);
+      // Slot present, icon at the end on its tile, fullWidth: every rule but after-label's and the plain icon's matches.
+      expect(rules.map((s) => root().querySelectorAll(plain(s)).length > 0)).toEqual([true, true, false, true, true, true, true, true, true, false, false]);
     });
   });
 });

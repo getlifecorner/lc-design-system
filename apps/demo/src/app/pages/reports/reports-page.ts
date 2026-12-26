@@ -83,10 +83,10 @@ export class ReportsPage {
     const openInvoices = invoices.filter(({ status }) => status === 'open' || status === 'overdue').length;
     const percent = new Intl.NumberFormat(this.lang.locale(), { style: 'percent', maximumFractionDigits: 1 });
     return [
-      { id: 'budget', label: t.budgetAll, value: this.lang.money(budgetTotalMinor, false), change: percent.format(308.6 / 296 - 1), direction: 'up' as const, tone: 'success' as const, data: trends.budget },
-      { id: 'invoices', label: t.invoices, value: String(openInvoices), change: '1', direction: 'up' as const, tone: 'danger' as const, data: trends.invoices },
-      { id: 'tasks', label: t.tasks, value: String(openTasks.length), change: '1', direction: 'down' as const, tone: 'success' as const, data: trends.tasks },
-      { id: 'tickets', label: t.tickets, value: String(openTickets.length), change: '1', direction: 'down' as const, tone: 'success' as const, data: trends.tickets },
+      { id: 'budget', icon: 'wallet', label: t.budgetAll, value: this.lang.money(budgetTotalMinor, false), change: percent.format(308.6 / 296 - 1), direction: 'up' as const, tone: 'success' as const, data: trends.budget },
+      { id: 'invoices', icon: 'file-text', label: t.invoices, value: String(openInvoices), change: '1', direction: 'up' as const, tone: 'danger' as const, data: trends.invoices },
+      { id: 'tasks', icon: 'checklist', label: t.tasks, value: String(openTasks.length), change: '1', direction: 'down' as const, tone: 'success' as const, data: trends.tasks },
+      { id: 'tickets', icon: 'mail', label: t.tickets, value: String(openTickets.length), change: '1', direction: 'down' as const, tone: 'success' as const, data: trends.tickets },
     ].map((figure) => ({ ...figure, data: [...figure.data], name: this.trendName(figure.data) }));
   });
   protected readonly trendWords = computed(() =>
