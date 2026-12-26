@@ -20,7 +20,10 @@
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
+  // With a height set by the hook (since 4.1) the actions of a narrow card stay at its end.
+  align-content: space-between;
   gap: var(--lc-gap);
+  min-block-size: var(--lc-next-step-card-min-height, auto);
   padding: var(--lc-card-padding);
   background: var(--lc-surface);
   border: 1px solid var(--lc-hairline);
@@ -122,18 +125,25 @@
     }
   }
 
+  // The buttons, and below them the lines that belong to them (since 4.1).
   &__actions {
     display: flex;
     flex: 0 0 auto;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
+    flex-direction: column;
     gap: 0.5rem;
     margin-inline-start: auto;
 
     &--empty {
       display: none;
     }
+  }
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
   }
 
   &__actions-slot {
@@ -146,10 +156,33 @@
     gap: 0.375rem;
   }
 
+  // Why a button is disabled, and what else belongs to the action. As wide as the buttons; a
+  // longer line widens the column to 16rem at most and wraps then.
+  &__reason,
+  &__note {
+    min-inline-size: 100%;
+    max-inline-size: 16rem;
+    margin: 0;
+    font-size: var(--lc-text-sm);
+    line-height: var(--lc-line-height-normal);
+    color: var(--lc-ink-2);
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  &__note:empty {
+    display: none;
+  }
+
   // The dismiss ×: a 44 px target in the 20 px slot of its glyph.
   &__dismiss {
     @include parts.close(20px);
   }
+}
+
+// With a line below them the buttons start where the line starts.
+.lc-next-step-card__actions:has(> .lc-next-step-card__note:not(:empty), > .lc-next-step-card__reason) > .lc-next-step-card__buttons {
+  justify-content: flex-start;
 }
 
 // The tone sets the private colours of the icon tile on the card itself.
@@ -170,20 +203,23 @@
 .lc-next-step-card--actions-stacked .lc-next-step-card__actions {
   order: 1;
   flex: 1 1 100%;
-  flex-direction: column;
-  align-items: stretch;
   margin-inline-start: 0;
   padding-inline-start: var(--_nsc-indent);
 }
 
-:host ::ng-deep .lc-next-step-card--actions-stacked .lc-next-step-card__actions > * {
+.lc-next-step-card--actions-stacked .lc-next-step-card__buttons {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+:host ::ng-deep .lc-next-step-card--actions-stacked .lc-next-step-card__buttons > * {
   inline-size: 100%;
 }
 
 // Since 4.1 the button fills its line, not only its host: the built-in ones, and the
 // projected ones in the slot (`display: contents`). Child selectors, so the two parts of
 // a split button keep their own widths.
-:host ::ng-deep .lc-next-step-card--actions-stacked .lc-next-step-card__actions {
+:host ::ng-deep .lc-next-step-card--actions-stacked .lc-next-step-card__buttons {
   > .btn,
   > lc-button > .btn,
   > .lc-next-step-card__actions-slot > .btn,
@@ -200,9 +236,12 @@
 
     order: 1;
     flex: 1 1 100%;
-    justify-content: flex-start;
     margin-inline-start: 0;
     padding-inline-start: var(--_nsc-indent);
+  }
+
+  .lc-next-step-card__buttons {
+    justify-content: flex-start;
   }
 
   .lc-next-step-card__body {
@@ -216,18 +255,22 @@
   .lc-next-step-card--dismissible .lc-next-step-card__actions {
     order: 1;
     flex: 1 1 100%;
-    justify-content: flex-start;
     margin-inline-start: 0;
     padding-inline-start: var(--_nsc-indent);
   }
+
+  .lc-next-step-card--dismissible .lc-next-step-card__buttons {
+    justify-content: flex-start;
+  }
 }
 
-// Wide: a row without a border; a card of the row layout is at least 5 rem high.
+// Wide: a row without a border; a card of the row layout is at least 5 rem high, or as
+// high as the hook says.
 @container lc-next-step-card (width >= 44rem) {
   .lc-next-step-card--row {
     flex-wrap: nowrap;
     align-items: center;
-    min-block-size: 5rem;
+    min-block-size: var(--lc-next-step-card-min-height, 5rem);
   }
 
   .lc-next-step-card--row .lc-next-step-card__body {

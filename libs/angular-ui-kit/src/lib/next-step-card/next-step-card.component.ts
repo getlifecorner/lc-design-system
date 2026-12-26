@@ -56,6 +56,9 @@ export type NextStepCardHeadingLevel = 2 | 3 | 4 | 5 | 6;
 /** Size of the built-in action buttons (`sm`, `md`, `lg`; `lg` meets the 44 px touch target). */
 export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
 
+/** Counts the cards for the ids of their reason lines. */
+let nextCardId = 0;
+
 /**
  * Next-step card — the single status-and-action surface of a page: "where does
  * this stand, and what is the one next step?".
@@ -73,6 +76,9 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  *   blockers are rows IN the card, never additional banners
  * - `[slot='meta']`: one footer line (icon + text)
  * - `[slot='actions']`: fully replaces the built-in action buttons
+ * - `[slot='actions-note']` (since 4.1): a line under the buttons that starts
+ *   where they start, in every layout. For a hint that belongs to the action, or
+ *   for the reason of a projected disabled button. Shows only with actions
  * - `[slot='body']`: content below the message without the message's text
  *   styles, so form fields, lists or a description list keep their own look
  * - `role="region"` labelled by the title; optional polite live announcement
@@ -91,6 +97,10 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  * - `focusTitle()` (since 3.33): moves focus to the title (`tabindex="-1"`, out
  *   of the Tab order) after an action replaced the card's state, so focus
  *   doesn't fall back to the page (WCAG 2.4.3)
+ * - CSS hook `--lc-next-step-card-min-height` (since 4.1; unset, with
+ *   `layout="row"` from 44rem `5rem`): smallest height of the card in every
+ *   layout, so a text that changes its length doesn't move the page. The card
+ *   still grows with larger text
  *
  * The host is a size container (`container-type: inline-size`) and takes the
  * full inline size of its parent.
@@ -228,7 +238,8 @@ export class NextStepCardComponent implements AfterViewChecked {
   primaryDisabled = input<boolean>(false);
 
   /**
-   * Why the primary action is disabled — shown as tooltip on the button.
+   * Why the primary action is disabled — shown as tooltip on the button. With
+   * `showDisabledReason` a line under the buttons instead of the tooltip (since 4.1).
    * @default ''
    */
   primaryDisabledReason = input<string>('');
@@ -253,10 +264,19 @@ export class NextStepCardComponent implements AfterViewChecked {
 
   /**
    * Why the secondary action is disabled (since 3.61), reachable on the button
-   * as the primary's reason is (`lc-button` `disabledReason`).
+   * as the primary's reason is (`lc-button` `disabledReason`). With
+   * `showDisabledReason` a line under the buttons instead of the tooltip (since 4.1).
    * @default ''
    */
   secondaryDisabledReason = input<string>('');
+
+  /**
+   * Shows `primaryDisabledReason` and `secondaryDisabledReason` as a line under
+   * the buttons while the button is disabled, instead of as its tooltip
+   * (since 4.1). The line is tied to its button by `aria-describedby` and read once.
+   * @default false
+   */
+  showDisabledReason = input<boolean>(false);
 
   /**
    * Label of an external link rendered instead of the primary button
@@ -363,6 +383,38 @@ export class NextStepCardComponent implements AfterViewChecked {
       !!this.secondaryLabel() ||
       this.showLink() ||
       !!this.primaryLabel(),
+  );
+
+  private readonly uid = `lc-next-step-card-${nextCardId++}`;
+
+  /** Projected actions bring their reason themselves, in `[slot='actions-note']`. */
+  private showsReasons = computed(() => this.showDisabledReason() && !this.hasProjectedActions());
+
+  /** The primary's reason while it stands as a line (since 4.1): only for a button that is there and disabled. */
+  private primaryReason = computed(() =>
+    this.showsReasons() && this.primaryLabel() && !this.showLink() && this.primaryDisabled() ? this.primaryDisabledReason() : '',
+  );
+
+  /** The secondary's reason while it stands as a line (since 4.1). */
+  private secondaryReason = computed(() =>
+    this.showsReasons() && this.secondaryLabel() && this.secondaryDisabled() ? this.secondaryDisabledReason() : '',
+  );
+
+  /** Id of the line that describes the primary; empty without one. */
+  protected primaryReasonId = computed(() => (this.primaryReason() ? `${this.uid}-primary-reason` : ''));
+
+  /** Id of the line that describes the secondary: the primary's, when both have the same text. */
+  protected secondaryReasonId = computed(() => {
+    if (!this.secondaryReason()) return '';
+    return this.secondaryReason() === this.primaryReason() ? this.primaryReasonId() : `${this.uid}-secondary-reason`;
+  });
+
+  /** The lines under the buttons: the primary's first, the same text once (since 4.1). */
+  protected reasons = computed(() =>
+    [
+      { id: this.primaryReasonId(), text: this.primaryReason() },
+      { id: this.secondaryReasonId(), text: this.secondaryReason() },
+    ].filter((line, index, lines) => line.id && lines.findIndex(({ id }) => id === line.id) === index),
   );
 
   constructor() {

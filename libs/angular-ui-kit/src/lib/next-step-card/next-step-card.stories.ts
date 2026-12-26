@@ -174,6 +174,12 @@ const meta: Meta<NextStepCardComponent> = {
     },
     primaryLoading: { control: 'boolean', description: 'Shows a spinner on the primary action.', table: { defaultValue: { summary: 'false' } } },
     primaryDisabled: { control: 'boolean', description: 'Disables the primary action. A disabled primary REQUIRES `primaryDisabledReason`; disabled without a reason logs a dev warning.', table: { defaultValue: { summary: 'false' } } },
+    primaryDisabledReason: {
+      control: 'text',
+      description:
+        "Why the primary action is disabled, as the button's tooltip. With `showDisabledReason` a line under the buttons instead of the tooltip (since 4.1).",
+      table: { defaultValue: { summary: "''" } },
+    },
     secondaryDisabled: {
       control: 'boolean',
       description:
@@ -182,8 +188,15 @@ const meta: Meta<NextStepCardComponent> = {
     },
     secondaryDisabledReason: {
       control: 'text',
-      description: 'Since 3.61: why the secondary action is disabled, reachable on the button like the primary\'s reason (`lc-button` `disabledReason`).',
+      description:
+        "Since 3.61: why the secondary action is disabled, reachable on the button like the primary's reason (`lc-button` `disabledReason`). With `showDisabledReason` a line under the buttons instead of the tooltip (since 4.1).",
       table: { defaultValue: { summary: "''" } },
+    },
+    showDisabledReason: {
+      control: 'boolean',
+      description:
+        'Since 4.1: shows `primaryDisabledReason` and `secondaryDisabledReason` as a line under the buttons while the button is disabled, instead of as its tooltip. The line is tied to its button by `aria-describedby` and read once.',
+      table: { defaultValue: { summary: 'false' } },
     },
     announce: { control: 'boolean', description: 'Announce title changes to screen readers via `aria-live="polite"` — for cards whose state advances in place.', table: { defaultValue: { summary: 'false' } } },
     dismissible: {
@@ -196,7 +209,14 @@ const meta: Meta<NextStepCardComponent> = {
       description: 'Since 4.0: accessible name of the ✕.',
       table: { defaultValue: { summary: 'Dismiss' } },
     },
-  },
+    // The hook, documented here (it is CSS, not an input).
+    '--lc-next-step-card-min-height': {
+      control: false,
+      description:
+        "CSS hook on `lc-next-step-card` (since 4.1): smallest height of the card in every layout, so a text that changes its length doesn't move the page. The card still grows with larger text.",
+      table: { category: 'CSS hooks', defaultValue: { summary: 'unset; `layout="row"` from 44rem: 5rem' } },
+    },
+  } as Meta<NextStepCardComponent>['argTypes'],
   parameters: {
     docs: {
       description: {
@@ -214,6 +234,8 @@ Use for the status of a page and its one next step; a message that reports one e
 - \`[slot='blockers']\`: what still stands in the way, one line per projected element
 - \`[slot='meta']\`: one quiet line below the text, with an icon if you like
 - \`[slot='actions']\`: replaces the built-in buttons
+- \`[slot='actions-note']\` (since 4.1): a line under the buttons that starts where they start, in every layout. For
+  a hint that belongs to the action, or for the reason of a projected disabled button. Shows only with actions
 - \`[slot='body']\` (since 3.3): content below the message without its text styles, so form fields and lists keep
   their own look
 - \`role="region"\` with the title as its name; \`announce\` reports a new title (\`aria-live="polite"\`)
@@ -229,6 +251,10 @@ Use for the status of a page and its one next step; a message that reports one e
 - **\`layout="row"\` (since 3.65; since 4.0 for both variants):** the card as one row at least 80 px high, for a page whose content should
   start high up, from 704 px of card width. A longer message wraps and the row
   grows. Narrower, and at 200 % text, the card looks as without the input.
+- **\`showDisabledReason\` (since 4.1):** the reasons of the built-in buttons as a line under them while they are
+  disabled, instead of as a tooltip that touch and keyboard don't reach.
+- **\`--lc-next-step-card-min-height\` (since 4.1):** a CSS hook for the smallest height, in every layout. For a card
+  whose text changes in place: what stands below it stays where it is.
 - **\`dismissible\` (since 4.0):** a quiet × that emits \`dismissed\`; the page hides the card.
 - **\`focusTitle()\` (since 3.33):** moves focus to the title (\`tabindex="-1"\`, out of the Tab order),
   e.g. after an action replaced the card's state, so focus doesn't fall back to the page
@@ -941,5 +967,179 @@ export const HeadingLevels: Story = {
         <lc-next-step-card variant="soft" tone="neutral" icon="check" title="Level 5" message="Sections of the page" [headingLevel]="5" />
         <lc-next-step-card variant="soft" tone="neutral" icon="check" title="Level 6" message="Sections of the page" [headingLevel]="6" />
       </div>`,
+  }),
+};
+
+// ── 4.1 ────────────────────────────────────────────────────────────────────
+
+/** The message of *Min Height De* while the import goes on: one, two and three lines. */
+const IMPORT_MESSAGES = [
+  '3 von 5 Lieferscheinen sind gelesen.',
+  '4 von 5 Lieferscheinen sind gelesen, der letzte braucht noch einen Moment.',
+  'Alle 5 Lieferscheine sind gelesen. Zwei passen zu keiner Bestellung, ordne sie zu, bevor du den Import abschließt.',
+] as const;
+
+/** Since 4.1: the hook for the smallest height, on a card and on a row whose message changes its length. */
+export const MinHeightDe: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Since 4.1: `--lc-next-step-card-min-height` on the card. „Nächster Stand“ goes through messages of one, two and three lines: both cards keep their height, so nothing below them moves. Give the hook the height of the longest text you expect in each width, here with a container query: 13rem while the button stands below the text, 8rem beside it, 7rem for the row. With larger text the card grows past it and nothing is cut. Unset, the card is as high as its content, and the row at least 5rem.",
+      },
+    },
+  },
+  render: () => ({
+    props: { messages: IMPORT_MESSAGES, step: 0 },
+    template: `
+      <div lang="de" class="import">
+        <lc-button variant="outline" size="lg" (clicked)="step = (step + 1) % messages.length">Nächster Stand</lc-button>
+        <lc-next-step-card class="import__card" tone="primary" icon="arrow-up-tray" title="Lieferscheine importieren"
+          [message]="messages[step]" primaryLabel="Import abschließen" actionSize="lg" />
+        <lc-next-step-card class="import__row" layout="row" variant="soft" tone="primary" icon="arrow-up-tray" title="Lieferscheine importieren"
+          [message]="messages[step]" primaryLabel="Import abschließen" actionSize="lg" />
+      </div>
+      <style>
+        .import { container-type: inline-size; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+        .import__card { max-inline-size: 560px; --lc-next-step-card-min-height: 13rem; }
+        .import__row { max-inline-size: 992px; --lc-next-step-card-min-height: 13rem; }
+        @container (width >= 35rem) {
+          .import__card, .import__row { --lc-next-step-card-min-height: 8rem; }
+        }
+        @container (width >= 44rem) {
+          .import__row { --lc-next-step-card-min-height: 7rem; }
+        }
+      </style>
+    `,
+  }),
+};
+
+/** Since 4.1: why a button is disabled, as a line under the buttons. */
+export const DisabledReason: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[showDisabledReason]="true"` shows the reason of a disabled built-in button as a line under the buttons instead of as its tooltip, which touch and keyboard never reach. The line stands only while the button is disabled ("Match them" switches that here) and is tied to it by `aria-describedby`, so it is read once. Two buttons with the same reason share one line. The second card has buttons of its own in `[slot=actions]`: render the reason in `[slot=actions-note]` under the condition that disables the button (`@if`), and name its `id` in the button\'s `ariaDescribedBy`. Remove it rather than hide it, because a hidden element is still read through `aria-describedby`. The third card is stacked, with a note below the reason.',
+      },
+    },
+  },
+  render: () => ({
+    props: { open: true },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 1rem; max-width: 560px;">
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Import delivery notes"
+          [message]="open ? '2 of 5 delivery notes match no order.' : 'All 5 delivery notes are matched.'"
+          primaryLabel="Finish the import" [primaryDisabled]="open" primaryDisabledReason="Match 2 delivery notes first." [showDisabledReason]="true"
+          secondaryLabel="Match them" (secondaryClick)="open = !open" actionSize="lg" />
+
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Import delivery notes"
+          [message]="open ? '2 of 5 delivery notes match no order.' : 'All 5 delivery notes are matched.'">
+          <lc-button slot="actions" variant="outline" size="lg" (clicked)="open = !open">Match them</lc-button>
+          <lc-button slot="actions" size="lg" [disabled]="open" [ariaDescribedBy]="open ? 'open-notes' : ''">Finish the import</lc-button>
+          @if (open) {
+            <span slot="actions-note" id="open-notes">Match 2 delivery notes first.</span>
+          }
+        </lc-next-step-card>
+
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Import delivery notes" actionsLayout="stacked"
+          [message]="open ? '2 of 5 delivery notes match no order.' : 'All 5 delivery notes are matched.'"
+          primaryLabel="Finish the import" [primaryDisabled]="open" primaryDisabledReason="Match 2 delivery notes first." [showDisabledReason]="true"
+          secondaryLabel="Match them" (secondaryClick)="open = !open" actionSize="lg">
+          <span slot="actions-note">The approval goes to purchasing.</span>
+        </lc-next-step-card>
+      </div>
+    `,
+  }),
+};
+
+/** The same cards in German. */
+export const DisabledReasonDe: Story = {
+  render: () => ({
+    props: { open: true },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 1rem; max-width: 560px;">
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Lieferscheine importieren"
+          [message]="open ? '2 von 5 Lieferscheinen passen zu keiner Bestellung.' : 'Alle 5 Lieferscheine sind zugeordnet.'"
+          primaryLabel="Import abschließen" [primaryDisabled]="open" primaryDisabledReason="Ordne zuerst 2 Lieferscheine zu." [showDisabledReason]="true"
+          secondaryLabel="Zuordnen" (secondaryClick)="open = !open" actionSize="lg" />
+
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Lieferscheine importieren"
+          [message]="open ? '2 von 5 Lieferscheinen passen zu keiner Bestellung.' : 'Alle 5 Lieferscheine sind zugeordnet.'">
+          <lc-button slot="actions" variant="outline" size="lg" (clicked)="open = !open">Zuordnen</lc-button>
+          <lc-button slot="actions" size="lg" [disabled]="open" [ariaDescribedBy]="open ? 'open-notes-de' : ''">Import abschließen</lc-button>
+          @if (open) {
+            <span slot="actions-note" id="open-notes-de">Ordne zuerst 2 Lieferscheine zu.</span>
+          }
+        </lc-next-step-card>
+
+        <lc-next-step-card tone="primary" icon="arrow-up-tray" title="Lieferscheine importieren" actionsLayout="stacked"
+          [message]="open ? '2 von 5 Lieferscheinen passen zu keiner Bestellung.' : 'Alle 5 Lieferscheine sind zugeordnet.'"
+          primaryLabel="Import abschließen" [primaryDisabled]="open" primaryDisabledReason="Ordne zuerst 2 Lieferscheine zu." [showDisabledReason]="true"
+          secondaryLabel="Zuordnen" (secondaryClick)="open = !open" actionSize="lg">
+          <span slot="actions-note">Die Freigabe geht an den Einkauf.</span>
+        </lc-next-step-card>
+      </div>
+    `,
+  }),
+};
+
+/** Since 4.1: a hint that belongs to the action, under the buttons of a row and of a card. */
+export const ActionsNote: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[slot=actions-note]` is a line under the buttons, for what belongs to the action rather than to the message. It starts where the buttons start, 8 px below them: in the row, in the card, and below the text of a narrow card. A line longer than the buttons wraps at 16rem. Without actions it is not shown. The last two cards stand in a right-to-left block.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <lc-next-step-card layout="row" variant="soft" tone="warning" icon="clock" title="Order the substrate" style="max-inline-size: 992px;"
+          message="Jonas Weber has checked the quantity for the Halmgrund green roof."
+          primaryLabel="Approve" secondaryLabel="Change it" actionSize="lg">
+          <span slot="actions-note">The approval goes to purchasing.</span>
+        </lc-next-step-card>
+        <lc-next-step-card tone="warning" icon="clock" title="Order the substrate" style="max-inline-size: 560px;"
+          message="Jonas Weber has checked the quantity for the Halmgrund green roof."
+          primaryLabel="Approve" secondaryLabel="Change it" actionSize="lg">
+          <span slot="actions-note">The approval goes to purchasing.</span>
+        </lc-next-step-card>
+        <div dir="rtl" style="display: flex; flex-direction: column; gap: 1rem;">
+          <lc-next-step-card layout="row" variant="soft" tone="warning" icon="clock" title="Order the substrate" style="max-inline-size: 992px;"
+            message="Jonas Weber has checked the quantity for the Halmgrund green roof."
+            primaryLabel="Approve" secondaryLabel="Change it" actionSize="lg">
+            <span slot="actions-note">The approval goes to purchasing.</span>
+          </lc-next-step-card>
+          <lc-next-step-card tone="warning" icon="clock" title="Order the substrate" style="max-inline-size: 560px;"
+            message="Jonas Weber has checked the quantity for the Halmgrund green roof."
+            primaryLabel="Approve" secondaryLabel="Change it" actionSize="lg">
+            <span slot="actions-note">The approval goes to purchasing.</span>
+          </lc-next-step-card>
+        </div>
+      </div>
+    `,
+  }),
+};
+
+/** The note in German. */
+export const ActionsNoteDe: Story = {
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 1rem;">
+        <lc-next-step-card layout="row" variant="soft" tone="warning" icon="clock" title="Substrat bestellen" style="max-inline-size: 992px;"
+          message="Jonas Weber hat die Menge für das Gründach Halmgrund geprüft."
+          primaryLabel="Freigeben" secondaryLabel="Ändern" actionSize="lg">
+          <span slot="actions-note">Die Freigabe geht an den Einkauf.</span>
+        </lc-next-step-card>
+        <lc-next-step-card tone="warning" icon="clock" title="Substrat bestellen" style="max-inline-size: 560px;"
+          message="Jonas Weber hat die Menge für das Gründach Halmgrund geprüft."
+          primaryLabel="Freigeben" secondaryLabel="Ändern" actionSize="lg">
+          <span slot="actions-note">Die Freigabe geht an den Einkauf.</span>
+        </lc-next-step-card>
+      </div>
+    `,
   }),
 };

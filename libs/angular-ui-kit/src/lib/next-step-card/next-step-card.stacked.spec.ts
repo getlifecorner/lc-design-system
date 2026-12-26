@@ -43,10 +43,10 @@ class Host {
 }
 
 const SHEET = 'next-step-card/next-step-card.component.scss';
-const AREA = ':host ::ng-deep .lc-next-step-card--actions-stacked .lc-next-step-card__actions';
+const AREA = ':host ::ng-deep .lc-next-step-card--actions-stacked .lc-next-step-card__buttons';
 const FILLS = ['> .btn', '> lc-button > .btn', '> .lc-next-step-card__actions-slot > .btn', '> .lc-next-step-card__actions-slot > lc-button > .btn'];
 /** The rule as the browser matches it: Angular replaces `:host`, and `::ng-deep` leaves the rest unscoped. */
-const SELECTOR = FILLS.map((part) => `lc-next-step-card .lc-next-step-card--actions-stacked .lc-next-step-card__actions ${part}`).join(', ');
+const SELECTOR = FILLS.map((part) => `lc-next-step-card .lc-next-step-card--actions-stacked .lc-next-step-card__buttons ${part}`).join(', ');
 
 describe('lc-next-step-card: stacked buttons fill their line (since 4.1)', () => {
   const render = (set: (host: Host) => void = () => undefined) => {

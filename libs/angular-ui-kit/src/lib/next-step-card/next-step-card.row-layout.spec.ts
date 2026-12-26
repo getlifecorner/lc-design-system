@@ -36,7 +36,8 @@ describe('lc-next-step-card layout="row" (3.65)', () => {
   it('CSS (4.0): one row from 44rem of card width, a 5rem minimum height, the icon tile and the actions at the end', () => {
     expect(start).toBeGreaterThan(-1);
     const flat = block.replace(/\s+/g, ' ');
-    expect(flat).toContain('.lc-next-step-card--row { flex-wrap: nowrap; align-items: center; min-block-size: 5rem; }');
+    // Since 4.1 the hook for the smallest height stands in front of the 5rem.
+    expect(flat).toContain('.lc-next-step-card--row { flex-wrap: nowrap; align-items: center; min-block-size: var(--lc-next-step-card-min-height, 5rem); }');
   });
 
   it('CSS: every rule of the row stands in that container query and comes after the wide soft card', () => {

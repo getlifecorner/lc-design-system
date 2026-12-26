@@ -362,7 +362,7 @@ describe('NextStepCardComponent', () => {
 
     it('stacks actions one per line at equal width in the stacked layout', () => {
       expect(css).toMatch(
-        /\.lc-next-step-card--actions-stacked \.lc-next-step-card__actions\s*{[^}]*flex-direction:\s*column[^}]*align-items:\s*stretch/,
+        /\.lc-next-step-card--actions-stacked \.lc-next-step-card__buttons\s*{[^}]*flex-direction:\s*column[^}]*align-items:\s*stretch/,
       );
     });
 

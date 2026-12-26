@@ -55,86 +55,98 @@
   </div>
 
   <div class="lc-next-step-card__actions" [class.lc-next-step-card__actions--empty]="!hasActions()">
-    <div #actionsSlot class="lc-next-step-card__actions-slot">
-      <ng-content select="[slot='actions']" />
+    <!-- The buttons have a box of their own (since 4.1): a line below starts where they start. -->
+    <div class="lc-next-step-card__buttons">
+      <div #actionsSlot class="lc-next-step-card__actions-slot">
+        <ng-content select="[slot='actions']" />
+      </div>
+      @if (!hasProjectedActions() && actionsStyle() === 'equal') {
+        <!-- Two answers of the same weight (since 3.16): the primary first, both outline in the primary tone. -->
+        @if (showLink()) {
+          <a
+            class="btn btn-secondary btn-hit-touch btn-{{ actionSize() }} lc-next-step-card__link"
+            [href]="linkHref()"
+            [attr.target]="linkTarget()"
+            [attr.rel]="linkRel()"
+          >
+            <lc-icon name="external-link" size="sm" [decorative]="true" />
+            {{ linkLabel() }}
+          </a>
+        } @else if (primaryLabel()) {
+          <lc-button
+            variant="outline"
+            tone="primary"
+            [size]="actionSize()"
+            hitArea="touch"
+            [loading]="primaryLoading()"
+            [disabled]="primaryDisabled()"
+            [disabledReason]="showDisabledReason() ? '' : primaryDisabledReason()"
+            [ariaDescribedBy]="primaryReasonId()"
+            (clicked)="primaryClick.emit()"
+          >
+            @if (primaryIcon()) {
+              <lc-icon slot="icon-before" [name]="primaryIcon()!" size="sm" [decorative]="true" />
+            }
+            {{ primaryLabel() }}
+          </lc-button>
+        }
+        @if (secondaryLabel()) {
+          <lc-button
+            variant="outline"
+            tone="primary"
+            [size]="actionSize()"
+            hitArea="touch"
+            [disabled]="secondaryDisabled()"
+            [disabledReason]="showDisabledReason() ? '' : secondaryDisabledReason()"
+            [ariaDescribedBy]="secondaryReasonId()"
+            (clicked)="secondaryClick.emit()"
+          >
+            {{ secondaryLabel() }}
+          </lc-button>
+        }
+      } @else if (!hasProjectedActions()) {
+        <!-- Since 3.61: inline puts the secondary before the primary; stacked after it (primary first). -->
+        @if (secondaryLabel() && actionsLayout() !== 'stacked') {
+          <ng-container *ngTemplateOutlet="secondaryButton" />
+        }
+        @if (showLink()) {
+          <a
+            class="btn btn-secondary btn-hit-touch btn-{{ actionSize() }} lc-next-step-card__link"
+            [href]="linkHref()"
+            [attr.target]="linkTarget()"
+            [attr.rel]="linkRel()"
+          >
+            <lc-icon name="external-link" size="sm" [decorative]="true" />
+            {{ linkLabel() }}
+          </a>
+        } @else if (primaryLabel()) {
+          <lc-button
+            variant="primary"
+            [size]="actionSize()"
+            hitArea="touch"
+            [loading]="primaryLoading()"
+            [disabled]="primaryDisabled()"
+            [disabledReason]="showDisabledReason() ? '' : primaryDisabledReason()"
+            [ariaDescribedBy]="primaryReasonId()"
+            (clicked)="primaryClick.emit()"
+          >
+            @if (primaryIcon()) {
+              <lc-icon slot="icon-before" [name]="primaryIcon()!" size="sm" [decorative]="true" />
+            }
+            {{ primaryLabel() }}
+          </lc-button>
+        }
+        @if (secondaryLabel() && actionsLayout() === 'stacked') {
+          <ng-container *ngTemplateOutlet="secondaryButton" />
+        }
+      }
     </div>
-    @if (!hasProjectedActions() && actionsStyle() === 'equal') {
-      <!-- Two answers of the same weight (since 3.16): the primary first, both outline in the primary tone. -->
-      @if (showLink()) {
-        <a
-          class="btn btn-secondary btn-hit-touch btn-{{ actionSize() }} lc-next-step-card__link"
-          [href]="linkHref()"
-          [attr.target]="linkTarget()"
-          [attr.rel]="linkRel()"
-        >
-          <lc-icon name="external-link" size="sm" [decorative]="true" />
-          {{ linkLabel() }}
-        </a>
-      } @else if (primaryLabel()) {
-        <lc-button
-          variant="outline"
-          tone="primary"
-          [size]="actionSize()"
-          hitArea="touch"
-          [loading]="primaryLoading()"
-          [disabled]="primaryDisabled()"
-          [disabledReason]="primaryDisabledReason()"
-          (clicked)="primaryClick.emit()"
-        >
-          @if (primaryIcon()) {
-            <lc-icon slot="icon-before" [name]="primaryIcon()!" size="sm" [decorative]="true" />
-          }
-          {{ primaryLabel() }}
-        </lc-button>
-      }
-      @if (secondaryLabel()) {
-        <lc-button
-          variant="outline"
-          tone="primary"
-          [size]="actionSize()"
-          hitArea="touch"
-          [disabled]="secondaryDisabled()"
-          [disabledReason]="secondaryDisabledReason()"
-          (clicked)="secondaryClick.emit()"
-        >
-          {{ secondaryLabel() }}
-        </lc-button>
-      }
-    } @else if (!hasProjectedActions()) {
-      <!-- Since 3.61: inline puts the secondary before the primary; stacked after it (primary first). -->
-      @if (secondaryLabel() && actionsLayout() !== 'stacked') {
-        <ng-container *ngTemplateOutlet="secondaryButton" />
-      }
-      @if (showLink()) {
-        <a
-          class="btn btn-secondary btn-hit-touch btn-{{ actionSize() }} lc-next-step-card__link"
-          [href]="linkHref()"
-          [attr.target]="linkTarget()"
-          [attr.rel]="linkRel()"
-        >
-          <lc-icon name="external-link" size="sm" [decorative]="true" />
-          {{ linkLabel() }}
-        </a>
-      } @else if (primaryLabel()) {
-        <lc-button
-          variant="primary"
-          [size]="actionSize()"
-          hitArea="touch"
-          [loading]="primaryLoading()"
-          [disabled]="primaryDisabled()"
-          [disabledReason]="primaryDisabledReason()"
-          (clicked)="primaryClick.emit()"
-        >
-          @if (primaryIcon()) {
-            <lc-icon slot="icon-before" [name]="primaryIcon()!" size="sm" [decorative]="true" />
-          }
-          {{ primaryLabel() }}
-        </lc-button>
-      }
-      @if (secondaryLabel() && actionsLayout() === 'stacked') {
-        <ng-container *ngTemplateOutlet="secondaryButton" />
-      }
+    @for (reason of reasons(); track reason.id) {
+      <p class="lc-next-step-card__reason" [id]="reason.id">{{ reason.text }}</p>
     }
+    <div class="lc-next-step-card__note">
+      <ng-content select="[slot='actions-note']" />
+    </div>
   </div>
   @if (dismissible()) {
     <button type="button" class="lc-next-step-card__dismiss" [attr.aria-label]="dismissAriaLabel()" (click)="dismissed.emit()">
@@ -149,7 +161,8 @@
     [size]="actionSize()"
     hitArea="touch"
     [disabled]="secondaryDisabled()"
-    [disabledReason]="secondaryDisabledReason()"
+    [disabledReason]="showDisabledReason() ? '' : secondaryDisabledReason()"
+    [ariaDescribedBy]="secondaryReasonId()"
     (clicked)="secondaryClick.emit()"
   >
     {{ secondaryLabel() }}
