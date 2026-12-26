@@ -68,7 +68,7 @@ describe('ButtonComponent loading keeps focus (3.17, request 021)', () => {
 
   it('AC-14: a button without loading keeps the attributes of 3.16', () => {
     const attrs = Object.fromEntries(button().getAttributeNames().map((n) => [n, button().getAttribute(n)]));
-    expect(attrs.type).toBe('button');
+    expect(attrs['type']).toBe('button');
     expect(attrs['aria-disabled']).toBe('false');
     expect(attrs['aria-busy']).toBe('false');
     expect([...button().classList].sort()).toEqual(['btn', 'btn-md', 'btn-primary']);

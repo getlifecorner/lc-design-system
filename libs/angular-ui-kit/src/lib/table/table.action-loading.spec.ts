@@ -114,7 +114,7 @@ describe('lc-table — TableAction.loading and focusAction (3.58)', () => {
       const seen: [unknown, number][] = [];
       await create({
         data: flat,
-        actions: [upload({ loading: true }), { id: 'x', label: 'X', loading: (row, i) => (seen.push([row['id'], i]), false) }],
+        actions: [upload({ loading: true }), { id: 'x', label: 'X', loading: (row: Record<string, unknown>, i: number) => (seen.push([row['id'], i]), false) }],
       });
       expect(flat.map((r) => buttonOf(r.name).getAttribute('aria-busy'))).toEqual(['true', 'true', 'true']);
       // the template reads it twice per row (input and content wrapper)

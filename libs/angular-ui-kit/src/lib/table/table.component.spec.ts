@@ -101,7 +101,7 @@ describe('TableComponent', () => {
       rows.forEach((row, rowIndex) => {
         const cells = row.queryAll(By.css('td'));
         cells.forEach((cell, colIndex) => {
-          const key = mockColumns[colIndex].key;
+          const key = mockColumns[colIndex].key as keyof (typeof mockData)[number];
           const expectedValue = mockData[rowIndex][key];
           expect(cell.nativeElement.textContent.trim()).toBe(String(expectedValue));
         });

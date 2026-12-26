@@ -27,7 +27,7 @@ const TOUCH = 'var(--lc-touch)';
 describe('lc-chat pending-attachment remove target (request 044, F-28)', () => {
   it('AC-1: a positioned 20 px button with a transparent ::before of exactly 44 × 44 px, centred', () => {
     const button = fills('.lc-chat__pending-remove');
-    expect([button.position, button.width, button.height, button['border-radius']]).toEqual(['relative', '1.25rem', '1.25rem', '50%']);
+    expect([button['position'], button['width'], button['height'], button['border-radius']]).toEqual(['relative', '1.25rem', '1.25rem', '50%']);
     expect(fills('.lc-chat__pending-remove::before')).toEqual({
       content: '""',
       position: 'absolute',
@@ -71,7 +71,7 @@ describe('lc-chat pending-attachment remove target (request 044, F-28)', () => {
 
   it('AC-3: the ring stays on the 20 px button (kit ring) and turns Highlight in forced colours', () => {
     const ring = fills('.lc-chat__pending-remove:focus-visible');
-    expect([ring.outline, ring['outline-offset']]).toEqual(['2px solid var(--lc-focus)', '2px']);
+    expect([ring['outline'], ring['outline-offset']]).toEqual(['2px solid var(--lc-focus)', '2px']);
     const forced = [...css.matchAll(forcedBlock)].map((m) => m[1]).join('\n');
     expect(fills('.lc-chat__pending-remove:focus-visible', forced)).toEqual({ 'outline-color': 'Highlight' });
   });
@@ -79,6 +79,6 @@ describe('lc-chat pending-attachment remove target (request 044, F-28)', () => {
   it('AC-1: the hover fill and colours of the button are unchanged', () => {
     expect(fills('.lc-chat__pending-remove:hover')).toEqual({ background: 'var(--lc-hover)', color: 'var(--lc-ink)' });
     const button = fills('.lc-chat__pending-remove');
-    expect([button.background, button.color, button.border, button.cursor]).toEqual(['transparent', 'var(--lc-ink-3)', 'none', 'pointer']);
+    expect([button['background'], button['color'], button['border'], button['cursor']]).toEqual(['transparent', 'var(--lc-ink-3)', 'none', 'pointer']);
   });
 });

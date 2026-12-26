@@ -25,6 +25,11 @@ jobs:
       - name: Run tests
         run: npx nx run angular-ui-kit:test --ci
 
+      # Since 4.1: Jest translates each spec file on its own and never sees a
+      # type error in it.
+      - name: Check the types of the spec files
+        run: npx nx run angular-ui-kit:typecheck
+
       # The tests of the docs host's templates (tools/infra/test) read them with aws-cdk-lib.
       - name: Install the dependencies of the infrastructure tests
         run: npm ci --prefix tools/infra
@@ -43,6 +48,8 @@ jobs:
 
       # Since 3.64: every manifest component is placed in the demo or excluded
       # with a reason, and every docs link of the demo's overview exists.
+      # Since 4.1 the manifest step also fails when an input that has a
+      # description is missing from the Docs table of its component.
       - name: Demo coverage guard
         run: |
           node tools/generate-components-manifest.mjs

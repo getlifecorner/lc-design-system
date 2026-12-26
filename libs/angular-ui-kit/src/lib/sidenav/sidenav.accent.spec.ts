@@ -8,19 +8,21 @@ import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 import { SidenavComponent } from './sidenav.component';
 
 const ITEMS: NavigationItem[] = [
-  { id: 'start', label: 'Start', icon: 'home', route: '/start' },
+  { id: 'start', label: 'Start', icon: 'home', route: '/start', displayOrder: 1 },
   {
     id: 'support',
     label: 'Support',
     icon: 'lifebuoy',
+    route: '',
+    displayOrder: 2,
     accent: 2,
     badge: { value: 8 },
     children: [
-      { id: 'open', label: 'Open', icon: 'inbox', route: '/open', badge: { value: 5 } },
-      { id: 'waiting', label: 'Waiting', icon: 'clock', route: '/waiting', badge: { value: 3, tone: 'warning', ariaLabel: '3 waiting for you' } },
+      { id: 'open', label: 'Open', icon: 'inbox', route: '/open', displayOrder: 1, badge: { value: 5 } },
+      { id: 'waiting', label: 'Waiting', icon: 'clock', route: '/waiting', displayOrder: 2, badge: { value: 3, tone: 'warning', ariaLabel: '3 waiting for you' } },
     ],
   },
-  { id: 'projects', label: 'Projects', icon: 'folder', accent: 4, children: [{ id: 'all', label: 'All', icon: 'list', route: '/all' }] },
+  { id: 'projects', label: 'Projects', icon: 'folder', route: '', displayOrder: 3, accent: 4, children: [{ id: 'all', label: 'All', icon: 'list', route: '/all', displayOrder: 1 }] },
 ];
 
 @Component({

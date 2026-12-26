@@ -40,7 +40,7 @@ describe('ComboboxComponent', () => {
       imports: [ComboboxComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ComboboxComponent);
+    fixture = TestBed.createComponent<ComboboxComponent>(ComboboxComponent);
     component = fixture.componentInstance;
   });
 

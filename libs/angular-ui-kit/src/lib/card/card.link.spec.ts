@@ -70,7 +70,8 @@ function plain(el: Element): string {
 function roleOf(root: Element, el: Element): string | null {
   axe.setup(root);
   try {
-    return axe.commons.aria.getRole(el);
+    // axe's types leave `getRole` out.
+    return (axe.commons.aria as unknown as { getRole(el: Element): string | null }).getRole(el);
   } finally {
     axe.teardown();
   }

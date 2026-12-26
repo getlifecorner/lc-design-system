@@ -33,7 +33,7 @@ class TestHost {
   readonly size = signal<PipelineSize>('md');
   readonly clickable = signal(false);
 
-  readonly onStepClick = jest.fn<(step: PipelineStep) => void>();
+  readonly onStepClick = jest.fn<void, [PipelineStep]>();
 }
 
 describe('PipelineComponent', () => {

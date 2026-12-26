@@ -49,18 +49,19 @@ const STAMM: NavigationItem = {
   children: [
     {
       id: 'objekte',
+      icon: '',
       label: 'Objekte',
       route: '',
       displayOrder: 1,
       children: [
-        { id: 'objekttypen', label: 'Objekttypen', route: '/stamm/objekttypen', displayOrder: 1 },
-        { id: 'felder', label: 'Felder', route: '/stamm/felder', displayOrder: 2 },
+        { id: 'objekttypen', icon: '', label: 'Objekttypen', route: '/stamm/objekttypen', displayOrder: 1 },
+        { id: 'felder', icon: '', label: 'Felder', route: '/stamm/felder', displayOrder: 2 },
       ],
     },
     { id: 'zaehler', icon: 'clock', label: 'Zähler', route: '/stamm/zaehler', displayOrder: 2, loading: true },
-    { id: 'pruefungen', label: 'Prüfungen', route: '/stamm/pruefungen', displayOrder: 3, badge: { value: 12, tone: 'warning' }, hint: 'offen' },
-    { id: 'archiv', label: 'Archiv', route: '/stamm/archiv', displayOrder: 4, disabled: true, disabledReason: 'Kein Recht für diesen Bereich' },
-    { id: 'neu', label: 'Neu anlegen', route: '', kind: 'action', displayOrder: 5, tooltip: 'Öffnet den Assistenten' },
+    { id: 'pruefungen', icon: '', label: 'Prüfungen', route: '/stamm/pruefungen', displayOrder: 3, badge: { value: 12, tone: 'warning' }, hint: 'offen' },
+    { id: 'archiv', icon: '', label: 'Archiv', route: '/stamm/archiv', displayOrder: 4, disabled: true, disabledReason: 'Kein Recht für diesen Bereich' },
+    { id: 'neu', icon: '', label: 'Neu anlegen', route: '', kind: 'action', displayOrder: 5, tooltip: 'Öffnet den Assistenten' },
   ],
 };
 
@@ -69,7 +70,7 @@ const RAIL: NavigationItem[] = [
   STAMM,
   { id: 'system', icon: 'cog', label: 'System', route: '', displayOrder: 3, hasChildren: true },
   { id: 'leer', icon: 'folder', label: 'Leer', route: '/leer', displayOrder: 4, children: [] },
-  { id: 'gesperrt', icon: 'lock', label: 'Gesperrt', route: '', displayOrder: 5, disabled: true, children: [{ id: 'g1', label: 'G1', route: '/g1', displayOrder: 1 }] },
+  { id: 'gesperrt', icon: 'lock', label: 'Gesperrt', route: '', displayOrder: 5, disabled: true, children: [{ id: 'g1', icon: '', label: 'G1', route: '/g1', displayOrder: 1 }] },
 ];
 
 @Component({

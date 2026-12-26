@@ -41,8 +41,17 @@
         "tsConfig": "libs/angular-ui-kit/tsconfig.spec.json"
       }
     },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "{workspaceRoot}/tsconfig.base.json"],
+      "options": {
+        "command": "tsc -p libs/angular-ui-kit/tsconfig.types.json"
+      }
+    },
     "lint": {
-      "executor": "@nx/eslint:lint"
+      "executor": "@nx/eslint:lint",
+      "dependsOn": ["typecheck"]
     },
     "storybook": {
       "executor": "@storybook/angular:start-storybook",

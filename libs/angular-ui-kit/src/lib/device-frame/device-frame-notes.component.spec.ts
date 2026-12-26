@@ -139,7 +139,7 @@ describe('DeviceFrameNotesComponent (3.55)', () => {
       ['laptop lg', ['lg', 'laptop', 'laptop.lc-device-frame--lg'], 32, 864],
     ])('%s: overlap %s px, side by side from %s px', (_, rules, overlap, room) => {
       // The cascade of the:has() rules for this frame, in stylesheet order (each later one wins).
-      const value = { 'frame-width': defaults('[_nghost-c1]', 'frame-width'), bezel: defaults('[_nghost-c1]', 'bezel'), overhang: 0 };
+      const value: Record<'frame-width' | 'bezel' | 'overhang', number | undefined> = { 'frame-width': defaults('[_nghost-c1]', 'frame-width'), bezel: defaults('[_nghost-c1]', 'bezel'), overhang: 0 };
       for (const r of rules as string[]) {
         const selector = `[_nghost-c1]:has(> lc-device-frame.lc-device-frame--${r})`;
         for (const name of ['frame-width', 'bezel', 'overhang'] as const) value[name] = defaults(selector, name) ?? value[name];

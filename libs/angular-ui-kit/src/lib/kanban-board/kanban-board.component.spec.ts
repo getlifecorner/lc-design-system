@@ -191,7 +191,7 @@ describe('KanbanBoardComponent', () => {
       expect(enter.defaultPrevented).toBe(true);
       expect(host.lastClick?.card.id).toBe('1');
 
-      host.lastClick = null;
+      host.lastClick = null as TestHost['lastClick'];
       key(card, ' ');
       expect(host.lastClick?.card.id).toBe('1');
     });

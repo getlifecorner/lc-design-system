@@ -66,7 +66,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
       const seen: number[] = [];
       const columns: TableColumn[] = [
         { key: 'name', label: 'Service', cellClass: (_v, _r, _c, i) => (seen.push(i), i < 0 ? 'is-sum' : '') },
-        { key: 'actual', label: 'Ist', cellStyle: (_v, _r, _c, i) => (i < 0 ? { 'font-style': 'italic' } : {}), formatter: (v, _r, _c, i) => `${v}${i < 0 ? ' Σ' : ''}` },
+        { key: 'actual', label: 'Ist', cellStyle: (_v, _r, _c, i): Record<string, string> => (i < 0 ? { 'font-style': 'italic' } : {}), formatter: (v, _r, _c, i) => `${v}${i < 0 ? ' Σ' : ''}` },
       ];
       render({ columns, footerRow: FOOTER });
       const [th, td] = Array.from(footerRows()[0].children) as HTMLElement[];
@@ -209,7 +209,7 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
         data: DATA.slice(0, 2),
         actions: [
           { id: 'a', label: 'Öffnen', tooltip: 'Tip', ariaLabel: 'Öffnen, Liste' },
-          { id: 'b', label: 'Herkunft', ariaLabel: (_row, i) => (indexes.push(i), i === 0 ? '' : 'Herkunft von WAN') },
+          { id: 'b', label: 'Herkunft', ariaLabel: (_row: Record<string, unknown>, i: number) => (indexes.push(i), i === 0 ? '' : 'Herkunft von WAN') },
         ],
       });
       expect(names()).toEqual(['Öffnen, Liste', 'Herkunft', 'Öffnen, Liste', 'Herkunft von WAN']);

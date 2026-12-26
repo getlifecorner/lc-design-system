@@ -19,7 +19,7 @@ describe('ComboboxComponent — announceError (3.36, request 056)', () => {
 
   const render = (inputs: Record<string, unknown>) => {
     TestBed.configureTestingModule({ imports: [ComboboxComponent] });
-    fixture = TestBed.createComponent(ComboboxComponent);
+    fixture = TestBed.createComponent<ComboboxComponent>(ComboboxComponent);
     fixture.componentRef.setInput('options', OPTIONS);
     fixture.componentRef.setInput('label', 'Kostenstelle');
     for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);

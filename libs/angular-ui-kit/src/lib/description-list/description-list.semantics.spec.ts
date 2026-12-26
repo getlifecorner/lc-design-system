@@ -27,7 +27,7 @@ class Host {
   ]);
   readonly layout = signal<DescriptionListLayout>('rows');
   readonly clickable = signal(true);
-  readonly onItemClick = jest.fn<(item: DescriptionListItem) => void>();
+  readonly onItemClick = jest.fn<void, [DescriptionListItem]>();
 }
 
 describe('DescriptionListComponent clickable row semantics', () => {

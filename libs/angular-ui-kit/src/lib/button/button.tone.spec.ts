@@ -39,7 +39,7 @@ describe('lc-button / a[lcButton] — tone on the outline and ghost forms', () =
 
   it('adds an optional `tone` input to both, unset by default, documented with @default', () => {
     for (const [type, file] of [[ButtonComponent, 'button.component.ts'], [ButtonLinkComponent, 'button-link.component.ts']] as const) {
-      expect(reflectComponentType(type)?.inputs.map((i) => i.propName)).toContain('tone');
+      expect(reflectComponentType<ButtonComponent | ButtonLinkComponent>(type)?.inputs.map((i) => i.propName)).toContain('tone');
       const source = readFileSync(resolve(__dirname, file), 'utf-8');
       expect(source).toMatch(/@default undefined\s*\*\/\s*readonly tone = input<ButtonTone \| undefined>\(undefined\);/);
     }

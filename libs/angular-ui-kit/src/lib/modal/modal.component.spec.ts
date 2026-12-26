@@ -47,7 +47,7 @@ describe('ModalComponent', () => {
 
   describe('Open/Close State', () => {
     it('should not be open by default', () => {
-      expect(component._open()).toBe(false);
+      expect(component['_open']()).toBe(false);
     });
 
     it('should not render modal content when closed', () => {
@@ -162,7 +162,7 @@ describe('ModalComponent', () => {
       backdrop.nativeElement.click();
       fixture.detectChanges();
 
-      expect(component._open()).toBe(false);
+      expect(component['_open']()).toBe(false);
     });
 
     it('should not close when backdrop is clicked if closeOnBackdropClick is false', () => {
@@ -174,7 +174,7 @@ describe('ModalComponent', () => {
       backdrop.nativeElement.click();
       fixture.detectChanges();
 
-      expect(component._open()).toBe(true);
+      expect(component['_open']()).toBe(true);
     });
 
     it('should emit backdropClick event when backdrop is clicked', () => {
@@ -215,7 +215,7 @@ describe('ModalComponent', () => {
       closeBtn.nativeElement.click();
       fixture.detectChanges();
 
-      expect(component._open()).toBe(false);
+      expect(component['_open']()).toBe(false);
     });
   });
 
@@ -228,7 +228,7 @@ describe('ModalComponent', () => {
       document.dispatchEvent(event);
       fixture.detectChanges();
 
-      expect(component._open()).toBe(false);
+      expect(component['_open']()).toBe(false);
     });
 
     it('should not close when Escape is pressed if closeOnEscape is false', () => {
@@ -240,7 +240,7 @@ describe('ModalComponent', () => {
       document.dispatchEvent(event);
       fixture.detectChanges();
 
-      expect(component._open()).toBe(true);
+      expect(component['_open']()).toBe(true);
     });
 
     it('should stop the Escape from propagating when it handles it', () => {
@@ -251,7 +251,7 @@ describe('ModalComponent', () => {
 
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
-      expect(component._open()).toBe(false);
+      expect(component['_open']()).toBe(false);
       expect(reachedWindow).not.toHaveBeenCalled();
       window.removeEventListener('keydown', reachedWindow);
     });
@@ -267,7 +267,7 @@ describe('ModalComponent', () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       fixture.detectChanges();
 
-      expect(component._open()).toBe(true);
+      expect(component['_open']()).toBe(true);
       expect(reachedWindow).toHaveBeenCalled();
       window.removeEventListener('keydown', reachedWindow);
       stack.remove('overlay-above-the-modal');
@@ -283,7 +283,7 @@ describe('ModalComponent', () => {
       const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
       document.dispatchEvent(event);
 
-      expect(component._open()).toBe(true);
+      expect(component['_open']()).toBe(true);
       expect(stack.claim('overlay-below-the-modal', event)).toBe(false);
       stack.remove('overlay-below-the-modal');
     });
@@ -317,7 +317,7 @@ describe('ModalComponent', () => {
       fixture.debugElement.query(By.css('.lc-modal-backdrop')).nativeElement.click();
       fixture.detectChanges();
 
-      expect(component._open()).toBe(true);
+      expect(component['_open']()).toBe(true);
       expect(backdropClicked).toBe(false);
       stack.remove('overlay-above-the-modal');
     });
@@ -458,7 +458,7 @@ describe('ModalComponent', () => {
   describe('Methods', () => {
     it('should open modal programmatically', () => {
       component.openModal();
-      expect(component._open()).toBe(true);
+      expect(component['_open']()).toBe(true);
     });
 
     it('should close modal programmatically', () => {
@@ -467,7 +467,7 @@ describe('ModalComponent', () => {
 
       component.closeModal();
 
-      expect(component._open()).toBe(false);
+      expect(component['_open']()).toBe(false);
     });
   });
 

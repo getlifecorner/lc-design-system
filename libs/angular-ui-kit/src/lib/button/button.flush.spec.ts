@@ -58,7 +58,7 @@ describe('flush link buttons (AS-26)', () => {
       ['lc-button', ButtonComponent, 'button.component.ts'],
       ['a[lcButton]', ButtonLinkComponent, 'button-link.component.ts'],
     ] as const)('%s: an optional boolean signal input, false by default, documented with @default false', (_, type, file) => {
-      const instance = TestBed.createComponent(type).componentInstance;
+      const instance = TestBed.createComponent<ButtonComponent | ButtonLinkComponent>(type).componentInstance;
       expect(isSignal(instance.flush)).toBe(true);
       expect(instance.flush()).toBe(false);
       const source = readFileSync(resolve(__dirname, file), 'utf-8');

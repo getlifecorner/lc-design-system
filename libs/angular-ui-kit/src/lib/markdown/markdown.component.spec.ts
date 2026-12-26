@@ -354,13 +354,13 @@ describe('MarkdownComponent', () => {
       fixture.componentRef.setInput('highlightChanges', false);
       fixture.detectChanges();
       expect(changed().length).toBe(0);
-      expect(component.changedCount()).toBe(0);
+      expect(component['changedCount']()).toBe(0);
     });
 
     it('produces no highlights when previousContent equals content', () => {
       enableHighlight('Same text', 'Same text');
       expect(changed().length).toBe(0);
-      expect(component.changedCount()).toBe(0);
+      expect(component['changedCount']()).toBe(0);
     });
 
     it('adds a screen-reader "(changed)" affordance to changed blocks', () => {

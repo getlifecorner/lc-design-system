@@ -116,7 +116,7 @@ describe('TableComponent sticky first column', () => {
       head.getBoundingClientRect = () => box as DOMRect;
       const matches = head.matches.bind(head);
       let keyboard = false;
-      head.matches = (selector: string) => (selector === ':focus-visible' ? keyboard : matches(selector));
+      head.matches = ((selector: string) => (selector === ':focus-visible' ? keyboard : matches(selector))) as typeof head.matches;
       head.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
       expect(wrapper.scrollLeft).toBe(300);
       keyboard = true;

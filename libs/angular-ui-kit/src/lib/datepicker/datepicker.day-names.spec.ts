@@ -22,7 +22,7 @@ describe('lc-datepicker 3.30.1 day button names (request 048)', () => {
   /** Opens the day panel on `month` of `year` (July 2026 by default: 29 June … 9 August, Monday first). */
   const openAt = (inputs: Record<string, unknown> = {}, year = 2026, month = 6) => {
     TestBed.configureTestingModule({ imports: [DatepickerComponent] });
-    fixture = TestBed.createComponent(DatepickerComponent);
+    fixture = TestBed.createComponent<DatepickerComponent>(DatepickerComponent);
     for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
     fixture.detectChanges();
     fixture.componentInstance.currentYear.set(year);

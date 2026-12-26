@@ -35,7 +35,7 @@ class TestHost {
   readonly separator = signal<DescriptionListSeparator>('line');
   readonly clickable = signal(false);
 
-  readonly onItemClick = jest.fn<(item: DescriptionListItem) => void>();
+  readonly onItemClick = jest.fn<void, [DescriptionListItem]>();
 }
 
 describe('DescriptionListComponent', () => {

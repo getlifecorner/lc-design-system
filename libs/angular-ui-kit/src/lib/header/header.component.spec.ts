@@ -233,13 +233,13 @@ describe('HeaderComponent', () => {
     it('should render menu items when dropdown is open', () => {
       component.toggleDropdown();
       fixture.detectChanges();
-      const menuItems = component.menuItems();
+      const menuItems = component['menuItems']();
       expect(menuItems.length).toBeGreaterThan(0);
       expect(menuItems.some(item => item.id === 'logout')).toBe(true);
     });
 
     it('should include Profile menu item by default', () => {
-      const items = component.menuItems();
+      const items = component['menuItems']();
       expect(items.some(item => item.id === 'profile')).toBe(true);
     });
   });

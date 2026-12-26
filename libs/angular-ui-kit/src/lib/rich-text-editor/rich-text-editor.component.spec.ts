@@ -112,7 +112,7 @@ describe('RichTextEditorComponent', () => {
       textarea.nativeElement.dispatchEvent(new Event('input'));
       fixture.detectChanges();
 
-      expect(component.wordCount()).toBe(2);
+      expect(component['wordCount']()).toBe(2);
     });
 
     it('should emit valueChange on input', () => {
@@ -131,7 +131,7 @@ describe('RichTextEditorComponent', () => {
       textarea.nativeElement.dispatchEvent(new Event('input'));
       fixture.detectChanges();
 
-      expect(component.wordCount()).toBe(5);
+      expect(component['wordCount']()).toBe(5);
     });
 
     it('should show character count', () => {
@@ -140,7 +140,7 @@ describe('RichTextEditorComponent', () => {
       textarea.nativeElement.dispatchEvent(new Event('input'));
       fixture.detectChanges();
 
-      expect(component.charCount()).toBe(5);
+      expect(component['charCount']()).toBe(5);
     });
   });
 
@@ -404,7 +404,7 @@ describe('RichTextEditorComponent', () => {
   describe('ControlValueAccessor', () => {
     it('should write value', () => {
       writeValue(fixture, 'Hello World');
-      expect(component.wordCount()).toBe(2);
+      expect(component['wordCount']()).toBe(2);
     });
 
     it('should register onChange', () => {

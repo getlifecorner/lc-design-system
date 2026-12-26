@@ -17,7 +17,7 @@ describe('ComboboxComponent required (3.53, AC-11)', () => {
   const mark = () => host().querySelector('.lc-combobox__required');
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ComboboxComponent);
+    fixture = TestBed.createComponent<ComboboxComponent>(ComboboxComponent);
     setInput('options', [{ value: '4711', label: '4711 Verwaltung' }]);
   });
 

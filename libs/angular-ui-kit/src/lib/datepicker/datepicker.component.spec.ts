@@ -35,7 +35,7 @@ describe('DatepickerComponent', () => {
       imports: [DatepickerComponent, ReactiveFormsModule],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DatepickerComponent);
+    fixture = TestBed.createComponent<DatepickerComponent>(DatepickerComponent);
     component = fixture.componentInstance;
     // 4.0: without a `format` the text follows the language (datepicker.format.spec.ts).
     fixture.componentRef.setInput('format', 'YYYY-MM-DD');
@@ -332,6 +332,9 @@ describe('DatepickerComponent', () => {
   });
 
   describe('value model and outputs (4.0)', () => {
+    /** The component as `valueType="string"` types it: its value is a text. */
+    const withTexts = () => component as unknown as DatepickerComponent<'string'>;
+
     it('should take a Date value through the value model', () => {
       const date = new Date(2024, 0, 15);
       component.value.set(date);
@@ -340,7 +343,7 @@ describe('DatepickerComponent', () => {
     });
 
     it('should take a string value through the value model', () => {
-      component.value.set('2024-01-15');
+      withTexts().value.set('2024-01-15');
       expect(component.selectedDate()?.getFullYear()).toBe(2024);
       expect(component.selectedDate()?.getMonth()).toBe(0);
       expect(component.selectedDate()?.getDate()).toBe(15);
@@ -355,7 +358,7 @@ describe('DatepickerComponent', () => {
 
     it('should clear the selection when an unparsable string is set', () => {
       component.selectDate(new Date(2024, 0, 15));
-      component.value.set('not a date');
+      withTexts().value.set('not a date');
       expect(component.selectedDate()).toBeNull();
     });
 

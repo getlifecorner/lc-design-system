@@ -139,7 +139,7 @@ describe('lc-timeline selectable items (3.45)', () => {
       // Chromium's focus() left a partly visible button 60 px past the
       // horizontal scroller's edge. jsdom has no scrollIntoView: spy on it.
       const targets: Element[] = [];
-      const spy = jest.fn(function (this: Element) {
+      const spy = jest.fn<void, [options?: boolean | ScrollIntoViewOptions], Element>(function () {
         targets.push(this);
       });
       Element.prototype.scrollIntoView = spy;

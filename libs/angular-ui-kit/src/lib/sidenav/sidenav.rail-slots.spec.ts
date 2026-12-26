@@ -46,7 +46,7 @@ const ITEMS: NavigationItem[] = [
 
 const RAIL: NavigationItem[] = [
   { id: 'r-start', icon: 'home', label: 'Übersicht', route: '/start', displayOrder: 1 },
-  { id: 'r-stamm', icon: 'folder', label: 'Stammdaten', route: '', kind: 'action', hasPopup: 'menu', displayOrder: 3, children: [{ id: 'x', label: 'ignored', route: '/x', displayOrder: 1 }] },
+  { id: 'r-stamm', icon: 'folder', label: 'Stammdaten', route: '', kind: 'action', hasPopup: 'menu', displayOrder: 3, children: [{ id: 'x', icon: '', label: 'ignored', route: '/x', displayOrder: 1 }] },
   { id: 'r-pruef', icon: 'check', label: 'Prüfungen', route: '/pruef', matchRoutes: ['/stamm/objekttypen'], displayOrder: 2, badge: { value: 3 } },
   { id: 'r-hilfe', icon: 'question', label: 'Hilfe', route: '', kind: 'action', displayOrder: 4 },
 ];
