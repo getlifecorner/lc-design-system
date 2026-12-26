@@ -69,6 +69,7 @@ const LABELS_DE: AssignmentLabels = {
   used: 'Verwendet: {n}',
   required: 'Pflicht',
   placeholder: 'Element ablegen oder wählen',
+  missing: 'Element wählen',
   target: 'Hier ablegen',
   targetReplace: '{item} ersetzen',
   blocked: 'Nicht zuordenbar',
@@ -112,7 +113,7 @@ Assigns the items of a pool to slots: the columns of an imported table to the fi
 Use to pair a pool of items with one slot each, such as table columns to fields. Cards that move between status columns are \`lc-kanban-board\`.
 
 **Four ways to the same value:**
-- choose the item in the slot's select (searchable from 10 items, by name and sample)
+- choose the item in the slot's select (searchable from 10 items, by name and sample). Since 4.1 it offers what the pool shows, plus the item the slot holds
 - pick an item, then a slot: by tap, by click, or with Space or Enter and the arrow keys
 - drag an item onto a slot with the mouse
 - drag an item from a slot to another slot (moves it) or back to the pool (empties the slot); × empties it too
@@ -127,7 +128,7 @@ Use to pair a pool of items with one slot each, such as table columns to fields.
 
 **Hooks:** \`--lc-assignment-pool-max-height\` (default \`min(40dvh, 14rem)\`) and \`--lc-assignment-pool-top\` (below the header of \`lc-app-shell\`).
 
-**Checking:** it is not a form control. Read \`value\`, check it on submit and report with \`invalidSlots\`. While the items load, show \`lc-skeleton\` in its place.
+**Checking:** it is not a form control. Read \`value\`, check it on submit and report with \`invalidSlots\`: a message of your own per slot or, since 4.1, \`true\` for a slot that is only empty. It then shows the short text of \`labels.missing\`, until an item is in it. While the items load, show \`lc-skeleton\` in its place.
 
 **Accessibility:** pool and slots are named lists; the pool and the targets are one tab stop each. Every slot's select is named by the slot and described by "Required" and the description. A \`role="status"\` region announces every pick, change and cancel. Touch and pen never drag, so the page scrolls as usual; below 1024 px every target is at least 44 px.
         `,
@@ -143,10 +144,10 @@ Use to pair a pool of items with one slot each, such as table columns to fields.
     slots: { control: 'object', description: 'The slots to fill, in order: `key`, `label`, `required`, `description`, `disabled`, `group`', table: { defaultValue: { summary: '[]' } } },
     items: { control: 'object', description: 'The pool: `key`, `label`, `sample`. An item can fill several slots', table: { defaultValue: { summary: '[]' } } },
     value: { control: 'object', description: 'Slot key → item key or `null` (two-way). Every change emits a new object', table: { defaultValue: { summary: '{}' } } },
-    invalidSlots: { control: 'object', description: 'Error message per slot key, shown at the slot', table: { defaultValue: { summary: '{}' } } },
+    invalidSlots: { control: 'object', description: 'What is wrong per slot key: a message or, since 4.1, `true` for the short text of `labels.missing`. A message stands in the empty place, or below the item the slot holds. `true` is for an empty slot and goes when the slot is filled. Shown in *Required After Submit* and *Required Short Text (DE)*', table: { defaultValue: { summary: '{}' } } },
     size: { control: 'select', options: ['sm', 'md', 'lg'], description: 'Height of items and fields from 1024 px window width: 32, 36 or 44 px; below it at least 44 px', table: { defaultValue: { summary: 'md' } } },
     searchFrom: { control: 'number', description: 'Number of items from which the pool and the selects offer a search', table: { defaultValue: { summary: '10' } } },
-    poolShows: { control: 'inline-radio', options: ['free', 'all'], description: 'Which items the pool shows: the free ones, or all with a mark on the assigned (two-way; the button in the pool switches it)', table: { defaultValue: { summary: 'free' } } },
+    poolShows: { control: 'inline-radio', options: ['free', 'all'], description: 'Which items the pool shows: the free ones, or all with a mark on the assigned (two-way; the button in the pool switches it). Since 4.1 the list of a slot offers the same items, plus the one it holds', table: { defaultValue: { summary: 'free' } } },
     stickyPool: { control: 'boolean', description: 'Keeps the pool in view while the slots scroll', table: { defaultValue: { summary: 'true' } } },
     poolLabel: { control: 'text', description: 'Name and heading of the pool', table: { defaultValue: { summary: 'Items' } } },
     slotsLabel: { control: 'text', description: 'Name and heading of the slots', table: { defaultValue: { summary: 'Slots' } } },
@@ -208,6 +209,31 @@ export const RequiredAfterSubmit: Story = {
   args: {
     value: { task: null, person: 'responsible', date: null },
     invalidSlots: { task: 'Choose the column with the title.', date: 'Choose the column with the due date.' },
+  },
+};
+
+/** Since 4.1 a slot's list offers the free items, plus the one it holds: here five of the seven columns. */
+export const FreeItemsInASlot: Story = {
+  name: 'Free Items In A Slot',
+  play: async ({ canvasElement }) => {
+    await userEvent.click(canvasElement.querySelector('[data-slot-key="person"] .lc-select') as HTMLElement);
+  },
+};
+
+/** Since 4.1: `true` in `invalidSlots` marks a required slot that is still empty with the short text of `labels.missing`, until an item is in it. */
+export const RequiredShortTextDe: Story = {
+  ...De,
+  name: 'Required Short Text (DE)',
+  args: { ...De.args, value: { person: 'responsible', project: 'project' }, invalidSlots: { task: true, date: true, care: true } },
+};
+
+/** Since 4.1 the text on a slot wraps while an item is picked, so none is cut in a narrow column or at 200 % text size. */
+export const LongTargetsDe: Story = {
+  ...De,
+  name: 'Long Targets (DE)',
+  args: { ...De.args, value: { task: 'members', person: 'responsible', date: 'effort', project: 'project' } },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(canvasElement.querySelector('[data-item-key="created-by"]') as HTMLElement);
   },
 };
 

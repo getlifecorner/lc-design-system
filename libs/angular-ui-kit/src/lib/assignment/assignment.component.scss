@@ -556,7 +556,8 @@
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: var(--_field);
-  padding: 0 var(--lc-space-3);
+  // Two lines of 200 % text fit the height the row has.
+  padding: 4px var(--lc-space-3);
   border-radius: var(--lc-radius-control);
   font-size: var(--lc-text-sm);
   font-weight: var(--lc-font-weight-medium);
@@ -590,9 +591,8 @@
 
 .lc-assignment__target-text {
   min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .lc-assignment__action {

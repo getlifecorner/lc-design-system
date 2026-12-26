@@ -144,11 +144,12 @@
                 </div>
 
                 <div class="lc-assignment__drop" (pointerdown)="onSlotPress(row.slot, row.item, $event)">
+                  @let list = lists().get(row.slot.key) ?? [];
                   <lc-select
                     class="lc-assignment__select"
                     [lcAssignmentValue]="row"
                     [size]="size()"
-                    [options]="options()"
+                    [options]="list"
                     [disabled]="!!row.slot.disabled"
                     [searchable]="searchable()"
                     [placeholder]="row.slot.disabled ? texts().blocked : texts().placeholder"
@@ -158,7 +159,7 @@
                     [clearAriaLabel]="row.remove"
                     [searchPlaceholder]="texts().search"
                     [searchAriaLabel]="texts().search"
-                    [emptyMessage]="items().length ? texts().searchEmpty : texts().poolEmpty"
+                    [emptyMessage]="list.length ? texts().searchEmpty : items().length ? texts().allAssigned : texts().poolEmpty"
                     [attr.inert]="active() ? '' : null"
                     (valueChange)="onSelect(row.slot, $event)"
                   />
@@ -187,6 +188,10 @@
                   }
                   @if (row.error) {
                     <div class="lc-assignment__error" role="alert" [id]="row.id + '-error'">
+                      @if (row.missing) {
+                        <!-- The short text is the same at every slot, so the announcement says which one. -->
+                        <span class="lc-assignment__sr-only">{{ row.slot.label }}:</span>&ngsp;
+                      }
                       <lc-icon name="alert-circle" size="xs" [decorative]="true" />
                       <span class="lc-assignment__error-text">{{ row.error }}</span>
                     </div>

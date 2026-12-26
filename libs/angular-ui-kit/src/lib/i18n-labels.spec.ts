@@ -819,6 +819,12 @@ describe('Translatable labels (i18n)', () => {
       attr(el, '.lc-assignment__search', 'placeholder'),
     ];
     expect(headings()).toEqual(['Items', 'Slots']);
+    // 4.1: the short text of an empty slot the page marks.
+    set(f, { invalidSlots: { title: true } });
+    expect(text(el, '.lc-assignment__error-text')).toBe('Choose an item');
+    set(f, { labels: { missing: 'Element wählen' } });
+    expect(text(el, '.lc-assignment__error-text')).toBe('Element wählen');
+    set(f, { invalidSlots: {}, labels: {} });
     const counts = () => [...el.querySelectorAll('.lc-assignment__tally')].map((tally) => tally.textContent?.trim());
     const toggle = () => text(el, '.lc-assignment__toggle');
     expect(texts()).toEqual(['Select an item, then a slot, or drag it with the mouse.', 'Required', 'Search items', 'Search items']);

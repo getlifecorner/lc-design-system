@@ -98,6 +98,8 @@ export interface AssignmentLabels {
   required: string;
   /** In an empty slot. */
   placeholder: string;
+  /** In an empty slot that `invalidSlots` marks with `true` (since 4.1). */
+  missing?: string;
   /** On a slot while an item is picked. */
   target: string;
   /** On a filled slot while another item is picked: `{item}` is the one it holds. */
@@ -123,7 +125,7 @@ export interface AssignmentLabels {
 }
 
 /** English texts of `lc-assignment`; pass `labels` for another language (since 3.65). */
-export const DEFAULT_ASSIGNMENT_LABELS: Readonly<AssignmentLabels> = {
+export const DEFAULT_ASSIGNMENT_LABELS: Readonly<Required<AssignmentLabels>> = {
   poolHint: 'Select an item, then a slot, or drag it with the mouse.',
   poolHintPicked: '{item} selected. Now choose a slot.',
   poolEmpty: 'No items',
@@ -137,6 +139,7 @@ export const DEFAULT_ASSIGNMENT_LABELS: Readonly<AssignmentLabels> = {
   used: 'In use: {n}',
   required: 'Required',
   placeholder: 'Drop or choose an item',
+  missing: 'Choose an item',
   target: 'Place here',
   targetReplace: 'Replace {item}',
   blocked: 'Not assignable',
@@ -202,7 +205,7 @@ let nextId = 0;
  * Below 1024 px every target is at least 44 px.
  *
  * Not a form control: read `value`, check it and report errors with
- * `invalidSlots`.
+ * `invalidSlots`, as a message or as `true` for a slot that is only empty.
  *
  * Hooks: `--lc-assignment-pool-max-height` (default `min(40dvh, 14rem)`),
  * `--lc-assignment-pool-top` (below the header of `lc-app-shell`).
@@ -270,17 +273,19 @@ export class AssignmentComponent {
   /**
    * Which items the pool shows (since 4.0, two-way): the ones no slot holds
    * (`'free'`), or all, the ones in use with a check mark. The button in the
-   * pool's head switches it.
+   * pool's head switches it. Since 4.1 the list of a slot offers the same items,
+   * plus the one it holds.
    * @default 'free'
    */
   readonly poolShows = model<AssignmentPoolShows>('free');
 
   /**
-   * Error message per slot key. It stands in the empty place, or below the item
-   * the slot holds.
+   * What is wrong per slot key: a message or, since 4.1, `true` for the short text
+   * of `labels.missing`. A message stands in the empty place, or below the item the
+   * slot holds. `true` is for an empty slot and goes when the slot is filled.
    * @default {}
    */
-  readonly invalidSlots = input<Record<string, string>>({});
+  readonly invalidSlots = input<Record<string, string | true>>({});
 
   /**
    * Height of the fields from 1024 px window width: 32, 36 or 44 px.
@@ -337,7 +342,7 @@ export class AssignmentComponent {
   private ghostView: EmbeddedViewRef<unknown> | null = null;
   private running: MouseDrag | null = null;
 
-  protected readonly texts = computed<AssignmentLabels>(() => {
+  protected readonly texts = computed<Required<AssignmentLabels>>(() => {
     const texts = { ...DEFAULT_ASSIGNMENT_LABELS };
     const given = this.labels() ?? {};
     for (const key of Object.keys(texts) as (keyof AssignmentLabels)[]) {
@@ -354,8 +359,8 @@ export class AssignmentComponent {
 
   protected readonly searchable = computed(() => this.itemsByKey().size > 0 && this.itemsByKey().size >= this.searchFrom());
 
-  protected readonly options = computed<SelectOption[]>(() =>
-    [...this.itemsByKey().values()].map(({ key, label, sample }) => ({ value: key, label, description: sample })),
+  private readonly options = computed(() =>
+    [...this.itemsByKey().values()].map(({ key, label, sample }) => ({ value: key, label, description: sample }) satisfies SelectOption),
   );
 
   protected readonly pickedHint = computed(() => {
@@ -370,6 +375,19 @@ export class AssignmentComponent {
       if (row.item) uses.set(row.item.key, (uses.get(row.item.key) ?? 0) + 1);
     }
     return uses;
+  });
+
+  /** What the list of each slot offers: the items the pool shows, and the one the slot holds. */
+  protected readonly lists = computed(() => {
+    const all = this.options();
+    const uses = this.uses();
+    const shown = this.poolShows() === 'all' ? all : all.filter(({ value }) => !uses.has(value));
+    return new Map<string, SelectOption[]>(
+      this.rows().map(({ slot, item }) => [
+        slot.key,
+        item && shown !== all ? all.filter(({ value }) => value === item.key || !uses.has(value)) : shown,
+      ]),
+    );
   });
 
   /** The count and the button in the pool's head; nothing without items. */
@@ -430,7 +448,10 @@ export class AssignmentComponent {
       const item = items.get(value[slot.key] ?? '') ?? null;
       const id = `${this.uid}-slot-${index}`;
       const group = groupOf(slot);
-      const error = errors[slot.key]?.trim() ?? '';
+      const wrong = errors[slot.key];
+      // A filled slot misses nothing, whatever the page still says.
+      const missing = wrong === true && !item;
+      const error = missing ? texts.missing : typeof wrong === 'string' ? wrong.trim() : '';
       // In a group of required slots only, the group's heading says it once.
       const byGroup = !!slot.required && !!group && allRequired(group);
       const describedBy = [
@@ -449,6 +470,7 @@ export class AssignmentComponent {
         describedBy: describedBy.filter(Boolean).join(' ') || undefined,
         remove: item ? fill(texts.remove, { item: item.label, slot: slot.label }) : '',
         error,
+        missing,
         context: { $implicit: slot, item } satisfies AssignmentActionContext,
       };
     });

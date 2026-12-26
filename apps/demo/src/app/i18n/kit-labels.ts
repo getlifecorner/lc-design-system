@@ -124,7 +124,7 @@ export const kitDe: KitLabels = {
   assignment: {
     poolHint: 'Element wählen und dann ein Feld, oder mit der Maus ziehen.', poolHintPicked: '{item} ausgewählt. Jetzt ein Feld wählen.', poolEmpty: 'Keine Elemente',
     allAssigned: 'Alle Elemente sind zugeordnet.', free: '{n} frei', showAll: 'Alle {n} anzeigen', showFree: 'Nur freie anzeigen', assignedCount: '{n} von {m} zugeordnet',
-    searchEmpty: 'Keine passenden Elemente', search: 'Elemente suchen', used: 'Verwendet: {n}', required: 'Pflicht', placeholder: 'Element ablegen oder wählen', target: 'Hier ablegen',
+    searchEmpty: 'Keine passenden Elemente', search: 'Elemente suchen', used: 'Verwendet: {n}', required: 'Pflicht', placeholder: 'Element ablegen oder wählen', missing: 'Element wählen', target: 'Hier ablegen',
     targetReplace: '{item} ersetzen', blocked: 'Nicht zuordenbar', remove: '{item} aus {slot} entfernen', picked: '{item} ausgewählt. Feld wählen oder mit Escape abbrechen.',
     assigned: '{item} ist {slot} zugeordnet.', replaced: '{item} ist {slot} zugeordnet. {previous} ersetzt.', moved: '{item} von {from} nach {slot} verschoben.', movedReplaced: '{item} von {from} nach {slot} verschoben. {previous} ersetzt.', removed: '{item} aus {slot} entfernt.',
     cancelled: 'Auswahl abgebrochen.',

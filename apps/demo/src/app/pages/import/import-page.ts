@@ -44,13 +44,13 @@ export class ImportPage {
   );
   protected readonly labels = computed((): Partial<AssignmentLabels> => {
     const t = this.t();
-    return { ...this.kit().assignment, poolHint: t.pick, poolHintPicked: t.picked, search: t.search, placeholder: t.place };
+    return { ...this.kit().assignment, poolHint: t.pick, poolHintPicked: t.picked, search: t.search, placeholder: t.place, missing: t.missing };
   });
 
   private readonly tried = signal(false);
   private readonly open = computed(() => fields.filter(({ key, required }) => required && !this.value()[key]).map(({ key }) => key));
   /** A field is marked after the first try, until it has a column. */
-  protected readonly missing = computed((): Record<string, string> => (this.tried() ? Object.fromEntries(this.open().map((key) => [key, this.t().missing])) : {}));
+  protected readonly missing = computed((): Record<string, true> => (this.tried() ? Object.fromEntries(this.open().map((key) => [key, true as const])) : {}));
 
   // ── The file ──
   protected readonly source = computed((): ListItem[] => [

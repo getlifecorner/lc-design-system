@@ -55,7 +55,7 @@ class HostComponent {
   readonly slots = signal(SLOTS);
   readonly items = signal(ITEMS);
   readonly value = signal<AssignmentValue>({});
-  readonly invalid = signal<Record<string, string>>({});
+  readonly invalid = signal<Record<string, string | true>>({});
   readonly labels = signal<Partial<AssignmentLabels>>({});
   readonly size = signal<AssignmentSize>('md');
   readonly searchFrom = signal(10);
@@ -223,6 +223,41 @@ describe('AssignmentComponent', () => {
       expect(text(one('[role="alert"]', slot('person')))).toBe('Choose a person.');
       expect(face('task')).toBe('Title Order the raised beds');
       expect(text(one('[role="alert"]', slot('task')))).toBe('Choose another one.');
+    });
+
+    it('`true` marks an empty slot with the short text and its name, until the slot is filled (4.1)', async () => {
+      create((h) => {
+        h.value.set({ task: 'title', person: 'gone' });
+        h.invalid.set({ task: true, person: true, date: 'Choose a date.' });
+      });
+      const alert = (name: string) => one('[role="alert"]', slot(name));
+      // A filled slot misses nothing.
+      expect([slot('task').className, alert('task'), select('task').getAttribute('aria-invalid')]).toEqual([
+        'lc-assignment__slot lc-assignment__slot--filled',
+        null,
+        null,
+      ]);
+      expect(slot('person').className).toBe('lc-assignment__slot lc-assignment__slot--invalid');
+      expect(one('.lc-assignment__face', slot('person'))).toBeNull();
+      // Announced with the slot's name, because the text is the same at every slot; seen without it.
+      expect(text(alert('person'))).toBe('Person: Choose an item');
+      expect(text(one('.lc-assignment__sr-only', alert('person') as HTMLElement))).toBe('Person:');
+      expect(text(one('.lc-assignment__error-text', slot('person')))).toBe('Choose an item');
+      expect(select('person').getAttribute('aria-invalid')).toBe('true');
+      expect(select('person').getAttribute('aria-describedby')).toBe(alert('person')?.id);
+      // A message of the page stays as it is.
+      expect(text(alert('date'))).toBe('Choose a date.');
+
+      host.labels.set({ missing: 'Element wählen' });
+      await settle();
+      expect(text(alert('person'))).toBe('Person: Element wählen');
+      expect(violations(await audit(root))).toEqual([]);
+
+      // `invalidSlots` still says `true`.
+      host.value.set({ task: null, person: 'due' });
+      await settle();
+      expect([alert('person'), select('person').getAttribute('aria-invalid')]).toEqual([null, null]);
+      expect(text(alert('task'))).toBe('Task: Element wählen');
     });
 
     it('shows the trailing action per slot with the slot and what it holds', () => {
@@ -434,6 +469,82 @@ describe('AssignmentComponent', () => {
       await settle();
       expect(host.emitted.at(-1)).toEqual({ task: 'due' });
       expect(status()).toBe('Due on assigned to Task. Title replaced.');
+    });
+
+    const closeList = async (name: string) => {
+      key(select(name), 'Escape');
+      await settle();
+    };
+
+    it('offers the free items and the one the slot holds, in the order of the items; with the whole pool all (4.1)', async () => {
+      create((h) => h.value.set({ task: 'title', person: 'due' }));
+      const offered = async (name: string) => {
+        const list = (await openList(name)).map((option) => [text(option), option.getAttribute('aria-selected')]);
+        await closeList(name);
+        return list;
+      };
+      expect(await offered('task')).toEqual([['Title Order the raised beds', 'true'], ['Responsible Ben Ito', 'false']]);
+      expect(await offered('person')).toEqual([['Responsible Ben Ito', 'false'], ['Due on', 'true']]);
+      expect(await offered('date')).toEqual([['Responsible Ben Ito', 'false']]);
+
+      host.poolShows.set('all');
+      await settle();
+      expect((await offered('date')).map(([name]) => name)).toEqual(['Title Order the raised beds', 'Responsible Ben Ito', 'Due on']);
+      expect(host.emitted).toEqual([]);
+    });
+
+    it('an item in two slots stays in both lists, and is free only when both are empty (4.1)', async () => {
+      create((h) => h.value.set({ task: 'title', person: 'title' }));
+      expect((await openList('person')).map(text)).toContain('Title Order the raised beds');
+      await closeList('person');
+      expect((await openList('date')).map(text)).toEqual(['Responsible Ben Ito', 'Due on']);
+      await closeList('date');
+      host.value.set({ person: 'title' });
+      await settle();
+      expect((await openList('task')).map(text)).toEqual(['Responsible Ben Ito', 'Due on']);
+      await closeList('task');
+      host.value.set({});
+      await settle();
+      expect((await openList('date')).map(text)).toHaveLength(3);
+    });
+
+    it('takes a free item by keyboard and by tap, and gives the old one back to the pool (4.1)', async () => {
+      create((h) => h.value.set({ task: 'title' }));
+      select('task').focus();
+      key(select('task'), 'Enter');
+      await settle();
+      key(select('task'), 'End');
+      key(select('task'), 'Enter');
+      await settle();
+      expect(host.value()).toEqual({ task: 'due' });
+      expect(pool()).toEqual(['title', 'responsible']);
+      expect(face('task')).toBe('Due on');
+
+      await click((await openList('person'))[0]);
+      expect(host.value()).toEqual({ task: 'due', person: 'title' });
+      expect(pool()).toEqual(['responsible']);
+    });
+
+    it('says why a list is empty: nothing free, nothing found, no items; the search counts all items (4.1)', async () => {
+      create((h) => {
+        h.value.set({ task: 'title', person: 'responsible', project: 'due' });
+        h.searchFrom.set(3);
+      });
+      expect((await openList('date')).map(text)).toEqual(['All items are assigned.']);
+      await closeList('date');
+
+      expect((await openList('task')).map(text)).toEqual(['Title Order the raised beds']);
+      const search = document.querySelector<HTMLInputElement>('.lc-select__search-input') as HTMLInputElement;
+      search.value = 'zzz';
+      search.dispatchEvent(new Event('input'));
+      await settle();
+      expect([...document.querySelectorAll('.lc-select__option')].map(text)).toEqual(['No matching items']);
+      key(search, 'Escape');
+      await settle();
+
+      host.items.set([]);
+      await settle();
+      expect((await openList('date')).map(text)).toEqual(['No items']);
     });
 
     it('empties a slot with ×, named by item and slot, and keeps the focus at the slot', async () => {
@@ -850,6 +961,13 @@ describe('assignment.component.scss', () => {
 
   it('gives the finger one row of tiles that scrolls sideways', () => {
     expect(block('@media (pointer: coarse)')).toMatch(/\.lc-assignment__items \{\s*flex-wrap: nowrap;/);
+  });
+
+  it('wraps the text on a slot while an item is picked, with room for two lines in the height of the row (4.1)', () => {
+    const text = block('.lc-assignment__target-text {');
+    expect(text).toMatch(/overflow-wrap: anywhere;\s*text-align: center;/);
+    expect(text).not.toMatch(/ellipsis|nowrap|overflow: hidden/);
+    expect(block('.lc-assignment__target,\n.lc-assignment__blocked {')).toContain('padding: 4px var(--lc-space-3);');
   });
 
   it('moves nothing and uses roles only', () => {
