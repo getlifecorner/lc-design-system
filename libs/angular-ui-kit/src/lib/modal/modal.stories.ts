@@ -41,7 +41,8 @@ Use it for forms and other interactions that need the user's full attention. For
 
 **Key Features:**
 - 5 sizes (sm, md, lg, xl, full)
-- Header, body, and footer slots
+- Header, body, and footer slots. Buttons that stay side by side on a phone go into one element with
+  \`slot="footer"\`, \`display: flex\` and \`flex-wrap: wrap\`, so they still fit at a large text size.
 - Backdrop click to close
 - Keyboard escape support
 - Focus trapping for accessibility

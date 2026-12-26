@@ -67,9 +67,10 @@ export type ModalBodyPadding = 'default' | 'none';
  *   keeps it on the page (`z-index` 999 and 1000, as up to 4.0); who needs that
  *   is in the docs under *Surfaces*, *Order of the layers*
  * - Two-way open binding
- * - Header, body, and footer content slots. Up to 480 px, buttons put straight
- *   into the footer stand one below the other. To keep the buttons side by side
- *   on a phone, put them into one element with `display: flex; flex-wrap: wrap`
+ * - Header, body, and footer content slots. Up to 480 px, buttons with a
+ *   `slot="footer"` of their own stand one below the other. Buttons that stay
+ *   side by side on a phone go into one element with `slot="footer"`,
+ *   `display: flex` and `flex-wrap: wrap`, so they still fit at a large text size
  * - Optional close button
  * - Accessible with ARIA dialog role
  * - `bodyPadding="none"` lets a chat or a list fill the body edge
