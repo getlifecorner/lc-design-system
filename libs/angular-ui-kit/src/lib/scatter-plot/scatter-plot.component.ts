@@ -13,11 +13,15 @@ import {
 import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
   CHART_TICK_FONT_PX,
+  chartNameStart,
   ChartValueFormatter,
   estimateTextWidth,
+  fillLabel,
   formatChartValue,
   niceScale,
   observeSvgWidth,
+  observeTextSize,
+  pointsText,
   readSvgTextFontPx,
   shortenToWidth,
   thinTickLabels,
@@ -99,7 +103,7 @@ const within = (a: Box, b: Box) => a.x1 >= b.x1 && a.x2 <= b.x2 && a.y1 >= b.y1 
 export class ScatterPlotComponent {
   private readonly _el = inject(ElementRef);
 
-  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read in the browser, again when the text size changes (since 4.1); 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   /** Rendered width of the SVG in px; 0 before it is measured. */
@@ -108,7 +112,9 @@ export class ScatterPlotComponent {
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-scatter-plot__label'));
+      const readTextSize = () => this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-scatter-plot__label'));
+      readTextSize();
+      destroyRef.onDestroy(observeTextSize(this._el.nativeElement, readTextSize));
       destroyRef.onDestroy(observeSvgWidth(this._el.nativeElement, (width) => this._svgWidth.set(width)));
     });
   }
@@ -211,6 +217,35 @@ export class ScatterPlotComponent {
    * @default ''
    */
   readonly ariaLabel = input<string>('');
+  /**
+   * The words the generated name starts with (since 4.1); German „Streudiagramm“. An empty
+   * string leaves them and the colon out. Not used with `ariaLabel`.
+   * @default 'Scatter plot'
+   */
+  readonly chartLabel = input('Scatter plot');
+  /**
+   * Words for a chart without data in the generated name (since 4.1); German „keine Daten“.
+   * @default 'no data'
+   */
+  readonly emptyMessage = input('no data');
+  /**
+   * Name of a series without `label` in the generated name (since 4.1); `{n}` is its position
+   * from 1. German „Reihe {n}“.
+   * @default 'Series {n}'
+   */
+  readonly unnamedSeriesLabel = input('Series {n}');
+  /**
+   * Number of points in the generated name (since 4.1). A function, because the word changes
+   * with the number; German „1 Punkt“, „12 Punkte“.
+   * @default (count) => count === 1 ? '1 point' : `${count} points`
+   */
+  readonly pointsLabel = input<(count: number) => string>(pointsText);
+  /**
+   * How the names of the two axes are joined in the generated name (since 4.1); German „{x} zu
+   * {y}“.
+   * @default '{x} vs {y}'
+   */
+  readonly axesLabel = input('{x} vs {y}');
 
   readonly pointClick = output<{ series: string; point: ScatterPoint }>();
 
@@ -392,13 +427,13 @@ export class ScatterPlotComponent {
     const series = this.cleanSeries();
     const xl = this.xAxisLabel();
     const yl = this.yAxisLabel();
-    const axes = xl || yl ? ` (${xl || 'x'} vs ${yl || 'y'})` : '';
-    if (!series.length) return `Scatter plot${axes}: no data`;
-    const parts = series.map((s, i) => {
-      const n = s.data.length;
-      return `${s.label || `Series ${i + 1}`} ${n} ${n === 1 ? 'point' : 'points'}`;
-    });
-    return `Scatter plot${axes}: ${parts.join(', ')}`;
+    const axes = xl || yl ? fillLabel(this.axesLabel(), { x: xl || 'x', y: yl || 'y' }) : '';
+    const start = chartNameStart(this.chartLabel(), axes);
+    if (!series.length) return `${start}${this.emptyMessage()}`;
+    const parts = series.map(
+      (s, i) => `${s.label || fillLabel(this.unnamedSeriesLabel(), { n: i + 1 })} ${this.pointsLabel()(s.data.length)}`
+    );
+    return `${start}${parts.join(', ')}`;
   });
 
   protected onDotEnter(dot: { cx: number; cy: number; r: number; name: string; coords: string; orig: ScatterPoint }): void {

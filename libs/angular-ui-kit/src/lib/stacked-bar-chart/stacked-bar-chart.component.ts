@@ -14,9 +14,11 @@ import {
 import { chartColor, readableInk } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
   CHART_TICK_FONT_PX,
+  chartNameStart,
   ChartValueFormatter,
   formatChartValue,
   niceScale,
+  observeTextSize,
   readSvgTextFontPx,
   thinTickLabels,
   tickBandEnd,
@@ -101,7 +103,7 @@ export class StackedBarChartComponent {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _containerWidth = signal<number>(0);
 
-  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read in the browser, again when the text size changes (since 4.1); 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   constructor() {
@@ -111,7 +113,9 @@ export class StackedBarChartComponent {
       });
       obs.observe(this._el.nativeElement);
       this._destroyRef.onDestroy(() => obs.disconnect());
-      this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-stacked-bar-chart__grid-label'));
+      const readTextSize = () => this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-stacked-bar-chart__grid-label'));
+      readTextSize();
+      this._destroyRef.onDestroy(observeTextSize(this._el.nativeElement, readTextSize));
     });
     if (isDevMode()) {
       effect(() => {
@@ -201,6 +205,19 @@ export class StackedBarChartComponent {
    * @default ''
    */
   ariaLabel = input<string>('');
+
+  /**
+   * The words the generated name starts with (since 4.1); German „Gestapeltes Balkendiagramm“.
+   * An empty string leaves them and the colon out. Not used with `ariaLabel`.
+   * @default 'Stacked bar chart'
+   */
+  readonly chartLabel = input('Stacked bar chart');
+
+  /**
+   * Words for a chart without data in the generated name (since 4.1); German „keine Daten“.
+   * @default 'no data'
+   */
+  readonly emptyMessage = input('no data');
 
   /**
    * Form of the chart (since 3.36). `chart`: axes, grid, labels and paddings,
@@ -445,12 +462,11 @@ export class StackedBarChartComponent {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
     const cats = this.categories() ?? [];
-    if (!cats.length) return 'Stacked bar chart: no data';
+    if (!cats.length) return `${chartNameStart(this.chartLabel())}${this.emptyMessage()}`;
     const fmt = this.formatValue();
     const ext = this.extents();
-    const seriesNames = this.legends().map((l) => l.label).filter(Boolean);
-    const series = seriesNames.length ? ` (${seriesNames.join(', ')})` : '';
+    const series = this.legends().map((l) => l.label).filter(Boolean).join(', ');
     const totals = cats.map((c, i) => `${c.label} ${fmt(ext[i].total)}`).join(', ');
-    return `Stacked bar chart${series}: ${totals}`;
+    return `${chartNameStart(this.chartLabel(), series)}${totals}`;
   });
 }

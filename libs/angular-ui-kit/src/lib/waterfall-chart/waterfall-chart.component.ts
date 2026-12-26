@@ -11,10 +11,13 @@ import {
 } from '@angular/core';
 import {
   CHART_TICK_FONT_PX,
+  chartNameStart,
   ChartValueFormatter,
   estimateTextWidth,
+  fillLabel,
   formatChartValue,
   niceScale,
+  observeTextSize,
   readSvgTextFontPx,
   tickBandStart,
   toFinite,
@@ -122,10 +125,10 @@ export class WaterfallChartComponent {
    */
   private readonly _measure = signal<((text: string) => number) | null>(null);
 
-  /** The label font size in px (since 3.47): computed in the browser, 11 before. */
+  /** The label font size in px (since 3.47): computed in the browser, again when the text size changes (since 4.1); 11 before. */
   private readonly _labelFontPx = signal<number>(WATERFALL_LABEL_FONT_PX);
 
-  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read in the browser, again when the text size changes (since 4.1); 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   constructor() {
@@ -139,9 +142,13 @@ export class WaterfallChartComponent {
         destroyed = true;
         obs.disconnect();
       });
-      this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-waterfall-chart__grid-label'));
-      // Since 3.47: real label widths, again once the web fonts are in.
-      this.installMeasure();
+      // Since 3.47: real label widths, again once the web fonts are in and, since 4.1, when the text size changes.
+      const readTextSize = () => {
+        this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-waterfall-chart__grid-label'));
+        this.installMeasure();
+      };
+      readTextSize();
+      this._destroyRef.onDestroy(observeTextSize(this._el.nativeElement, readTextSize));
       (this._el.nativeElement as HTMLElement).ownerDocument?.fonts?.ready?.then(() => {
         if (!destroyed) this.installMeasure();
       });
@@ -262,6 +269,23 @@ export class WaterfallChartComponent {
    * @default ''
    */
   ariaLabel = input<string>('');
+  /**
+   * The words the generated name starts with (since 4.1); German „Wasserfalldiagramm“. An empty
+   * string leaves them and the colon out. Not used with `ariaLabel`.
+   * @default 'Waterfall chart'
+   */
+  readonly chartLabel = input('Waterfall chart');
+  /**
+   * Words for a chart without data in the generated name (since 4.1); German „keine Daten“.
+   * @default 'no data'
+   */
+  readonly emptyMessage = input('no data');
+  /**
+   * Name of a bar without `label` in the generated name (since 4.1); `{n}` is its position from
+   * 1. German „Balken {n}“.
+   * @default 'Bar {n}'
+   */
+  readonly unnamedBarLabel = input('Bar {n}');
   /**
    * A category label that would run into a neighbour wraps onto a second line
    * at a space, after a hyphen or at a soft hyphen (U+00AD, drawn as „-“); a
@@ -483,10 +507,11 @@ export class WaterfallChartComponent {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
     const entries = this.entries();
-    if (!entries.length) return 'Waterfall chart: no data';
+    const start = chartNameStart(this.chartLabel());
+    if (!entries.length) return `${start}${this.emptyMessage()}`;
     // Since 3.47: soft hyphens (break hints for wrapping) are not read.
-    return `Waterfall chart: ${entries
-      .map((e, i) => `${plainLabel(e.label) || `Bar ${i + 1}`} ${this.valueLabel(e)}`)
+    return `${start}${entries
+      .map((e, i) => `${plainLabel(e.label) || fillLabel(this.unnamedBarLabel(), { n: i + 1 })} ${this.valueLabel(e)}`)
       .join(', ')}`;
   });
 }

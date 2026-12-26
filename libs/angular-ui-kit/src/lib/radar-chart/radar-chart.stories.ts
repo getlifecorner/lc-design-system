@@ -46,6 +46,10 @@ For one value per name, \`lc-bar-chart\` or \`lc-bar-list\` is easier to read.
     },
     formatValue: { control: false, description: 'Formats the values in the generated summary.', table: { defaultValue: { summary: 'String(value)' } } },
     ariaLabel: { control: 'text', description: 'Accessible name; empty: a generated summary of all series.', table: { defaultValue: { summary: "''" } } },
+    chartLabel: { control: 'text', description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`.', table: { defaultValue: { summary: "'Radar chart'" } } },
+    emptyMessage: { control: 'text', description: 'Words for a chart without data in the generated name (since 4.1).', table: { defaultValue: { summary: "'no data'" } } },
+    unnamedSeriesLabel: { control: 'text', description: 'Name of a series without `label` in the generated name (since 4.1); `{n}` is its position.', table: { defaultValue: { summary: "'Series {n}'" } } },
+    unnamedAxisLabel: { control: 'text', description: 'Name of an axis without a label, drawn and in the generated name (since 4.1); `{n}` is its position.', table: { defaultValue: { summary: "'Axis {n}'" } } },
   },
 };
 export default meta;
@@ -103,12 +107,14 @@ export const LongNamesDe: Story = {
     docs: {
       description: {
         story:
-          'Long names in a card of 420 px and in one of 260 px (since 4.0). The web gives the names the room they need; where that is not enough, a name ends with an ellipsis, and the summary for screen readers has it whole. The text has the same size in both.',
+          'Long names in a card of 420 px and in one of 260 px (since 4.0). The web gives the names the room they need; where that is not enough, a name ends with an ellipsis, and the summary for screen readers has it whole. The text has the same size in both. The words of that summary are inputs (since 4.1), so it is German too.',
       },
     },
   },
-  render: () => ({
+  args: { chartLabel: 'Netzdiagramm', emptyMessage: 'keine Daten', unnamedSeriesLabel: 'Reihe {n}', unnamedAxisLabel: 'Achse {n}' },
+  render: (args) => ({
     props: {
+      ...args,
       series: [{ label: 'November', data: [85, 60, 70, 55, 30, 75] }],
       axes: ['Planung', 'Dachbegrünung', 'Innenhöfe', 'Bewässerung', 'Beleuchtung', 'Gartenpflege'],
       widths: [420, 260],
@@ -118,7 +124,8 @@ export const LongNamesDe: Story = {
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         @for (width of widths; track width) {
           <lc-card title="Auslastung nach Leistung" [style.max-width.px]="width">
-            <lc-radar-chart [series]="series" [axes]="axes" />
+            <lc-radar-chart [series]="series" [axes]="axes" [chartLabel]="chartLabel" [emptyMessage]="emptyMessage"
+                            [unnamedSeriesLabel]="unnamedSeriesLabel" [unnamedAxisLabel]="unnamedAxisLabel" />
           </lc-card>
         }
       </div>`,

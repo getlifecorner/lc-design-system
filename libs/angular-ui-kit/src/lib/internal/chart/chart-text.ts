@@ -110,19 +110,26 @@ export const CHART_LABEL_GAP = 4;
  * can fill in the ones between.
  */
 export function labelStep(labels: readonly string[], slot: number, fontPx: number, gap = CHART_LABEL_GAP): number {
-  const widths = labels.map((label) => SAFETY * estimateTextWidth(label.trim(), fontPx));
-  const fits = (step: number) => {
-    let last = -1;
-    for (let i = 0; i < widths.length; i += step) {
-      if (!widths[i]) continue;
-      if (last >= 0 && (i - last) * slot - (widths[last] + widths[i]) / 2 < gap) return false;
-      last = i;
-    }
-    return true;
-  };
+  const widths = labels.map((label) => labelWidth(label, fontPx));
   let step = 1;
-  while (step < labels.length && !fits(step)) step++;
+  while (step < labels.length && !labelsApart(widths, slot, step, gap)) step++;
   return step;
+}
+
+/** The room in px that `label` needs on one line: the estimate with its safety factor, 0 for an empty label. */
+export function labelWidth(label: string, fontPx: number): number {
+  return SAFETY * estimateTextWidth(label.trim(), fontPx);
+}
+
+/** Whether the labels 0, n, 2n, … (n = `step`), centred under slots of `slot` px, stand at least `gap` px apart. */
+export function labelsApart(widths: readonly number[], slot: number, step: number, gap: number): boolean {
+  let last = -1;
+  for (let i = 0; i < widths.length; i += step) {
+    if (!widths[i]) continue;
+    if (last >= 0 && (i - last) * slot - (widths[last] + widths[i]) / 2 < gap) return false;
+    last = i;
+  }
+  return true;
 }
 
 /**

@@ -36,3 +36,36 @@ export function observeSvgWidth(host: HTMLElement, report: (width: number) => vo
   observer.observe(svg);
   return () => observer.disconnect();
 }
+
+/**
+ * Reports the size of the smallest text (`--lc-font-size-3xs`, 10 px at a root of
+ * 16 px) in px, now and whenever it changes on the open page (since 4.1); returns
+ * the stop function. No event tells that a visitor changed the text size, so a
+ * hidden box of 1em in `host` is watched for its width: absolute and without
+ * height, it moves nothing. A width of 0 (a hidden tab) is not a text size and
+ * is not reported. Browser only, and nothing happens without `ResizeObserver`.
+ */
+export function observeTextSize(host: HTMLElement, report: (px: number) => void): () => void {
+  if (typeof ResizeObserver === 'undefined') return () => undefined;
+  const probe = host.ownerDocument.createElement('span');
+  probe.setAttribute('aria-hidden', 'true');
+  // Set one by one: a `style` attribute in the markup would need a CSP exception.
+  Object.assign(probe.style, {
+    position: 'absolute',
+    visibility: 'hidden',
+    pointerEvents: 'none',
+    inlineSize: '1em',
+    blockSize: '0',
+    fontSize: 'var(--lc-font-size-3xs)',
+  });
+  host.append(probe);
+  const observer = new ResizeObserver(([entry]) => {
+    const px = entry.contentRect.width;
+    if (px > 0) report(px);
+  });
+  observer.observe(probe);
+  return () => {
+    observer.disconnect();
+    probe.remove();
+  };
+}

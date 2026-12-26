@@ -48,6 +48,17 @@ import { PageLayoutComponent } from './page-layout/page-layout.component';
 import { TargetBarComponent } from './target-bar/target-bar.component';
 import { TermBandComponent } from './term-band/term-band.component';
 import { TermScaleComponent } from './term-band/term-scale.component';
+import { AreaChartComponent } from './area-chart/area-chart.component';
+import { DonutChartComponent } from './donut-chart/donut-chart.component';
+import { FunnelChartComponent } from './funnel-chart/funnel-chart.component';
+import { GaugeComponent } from './gauge/gauge.component';
+import { HeatmapComponent } from './heatmap/heatmap.component';
+import { LineChartComponent } from './line-chart/line-chart.component';
+import { RadarChartComponent } from './radar-chart/radar-chart.component';
+import { ScatterPlotComponent } from './scatter-plot/scatter-plot.component';
+import { SparklineComponent } from './sparkline/sparkline.component';
+import { StackedBarChartComponent } from './stacked-bar-chart/stacked-bar-chart.component';
+import { WaterfallChartComponent } from './waterfall-chart/waterfall-chart.component';
 import { computedName } from '../testing/axe-jsdom';
 
 /**
@@ -885,6 +896,152 @@ describe('Translatable labels (i18n)', () => {
     expect(legend()).not.toMatch(/Value|Target/);
     set(f, { data: [] });
     expect(name()).toBe('Balkendiagramm: keine Daten');
+  });
+
+  // Every other chart names itself from the same set of labels (4.1): the English name is the one of 4.0,
+  // and with the German labels no English word is left.
+  const chartName = (root: HTMLElement) => attr(root, '[aria-label]') ?? '';
+  const punkte = (count: number) => (count === 1 ? '1 Punkt' : `${count} Punkte`);
+
+  it('lc-area-chart: chartLabel, emptyMessage, unnamedSeriesLabel, pointsLabel, rangeLabel (4.1)', () => {
+    const f = create(AreaChartComponent, { series: [{ label: 'Planung', data: [3, 9] }, { label: '', data: [4] }, { label: 'Pflege', data: [] }] });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toBe('Area chart: Planung (2 points, 3 to 9), Series 2 (1 point, 4 to 4), Pflege (no data)');
+    set(f, { stacked: true });
+    expect(name()).toMatch(/^Stacked area chart: /);
+    set(f, { chartLabel: 'Gestapeltes Flächendiagramm', emptyMessage: 'keine Daten', unnamedSeriesLabel: 'Reihe {n}', pointsLabel: punkte, rangeLabel: '{min} bis {max}' });
+    expect(name()).toBe('Gestapeltes Flächendiagramm: Planung (2 Punkte, 3 bis 9), Reihe 2 (1 Punkt, 4 bis 4), Pflege (keine Daten)');
+    set(f, { chartLabel: '' });
+    expect(name()).toMatch(/^Planung \(2 Punkte/);
+    set(f, { chartLabel: 'Flächendiagramm', series: [] });
+    expect(name()).toBe('Flächendiagramm: keine Daten');
+  });
+
+  it('lc-line-chart: the labels of the area chart and noValueLabel (4.1)', () => {
+    const f = create(LineChartComponent, {
+      series: [{ label: 'Ist', data: [38, null, 52] }, { label: '', data: [4] }, { label: 'Plan', data: [null, null] }, { label: 'Prognose', data: [] }],
+    });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toBe('Line chart: Ist (2 points, 1 with no value, 38 to 52), Series 2 (1 point, 4 to 4), Plan (2 points with no value), Prognose (no data)');
+    set(f, {
+      chartLabel: 'Liniendiagramm',
+      emptyMessage: 'keine Daten',
+      unnamedSeriesLabel: 'Reihe {n}',
+      pointsLabel: punkte,
+      rangeLabel: '{min} bis {max}',
+      noValueLabel: 'ohne Wert',
+    });
+    expect(name()).toBe('Liniendiagramm: Ist (2 Punkte, 1 ohne Wert, 38 bis 52), Reihe 2 (1 Punkt, 4 bis 4), Plan (2 Punkte ohne Wert), Prognose (keine Daten)');
+    set(f, { series: [] });
+    expect(name()).toBe('Liniendiagramm: keine Daten');
+  });
+
+  it('lc-stacked-bar-chart: chartLabel, emptyMessage (4.1)', () => {
+    const f = create(StackedBarChartComponent, {
+      categories: [{ label: 'Okt', values: [3, 4] }],
+      legends: [{ label: 'Planung' }, { label: 'Pflege' }],
+    });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toBe('Stacked bar chart (Planung, Pflege): Okt 7');
+    set(f, { chartLabel: 'Gestapeltes Balkendiagramm', emptyMessage: 'keine Daten' });
+    expect(name()).toBe('Gestapeltes Balkendiagramm (Planung, Pflege): Okt 7');
+    set(f, { categories: [] });
+    expect(name()).toBe('Gestapeltes Balkendiagramm: keine Daten');
+  });
+
+  it('lc-scatter-plot: chartLabel, emptyMessage, unnamedSeriesLabel, pointsLabel, axesLabel (4.1)', () => {
+    const f = create(ScatterPlotComponent, {
+      series: [{ label: 'Projekte', data: [{ x: 1, y: 2 }, { x: 2, y: 3 }] }, { label: '', data: [{ x: 3, y: 1 }] }],
+      xAxisLabel: 'Fläche',
+      yAxisLabel: 'Kosten',
+    });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toBe('Scatter plot (Fläche vs Kosten): Projekte 2 points, Series 2 1 point');
+    set(f, { chartLabel: 'Streudiagramm', emptyMessage: 'keine Daten', unnamedSeriesLabel: 'Reihe {n}', pointsLabel: punkte, axesLabel: '{x} zu {y}' });
+    expect(name()).toBe('Streudiagramm (Fläche zu Kosten): Projekte 2 Punkte, Reihe 2 1 Punkt');
+    set(f, { series: [] });
+    expect(name()).toBe('Streudiagramm (Fläche zu Kosten): keine Daten');
+  });
+
+  it('lc-radar-chart: chartLabel, emptyMessage, unnamedSeriesLabel, unnamedAxisLabel (4.1)', () => {
+    const f = create(RadarChartComponent, { series: [{ label: 'Team', data: [3, 4, 5] }, { label: '', data: [1, 2, 3] }], axes: ['Planung', 'Pflege'] });
+    const name = () => chartName(f.nativeElement);
+    const drawn = () => [...(f.nativeElement as HTMLElement).querySelectorAll('.lc-radar-chart__label')].map((t) => t.textContent?.trim() ?? '').join('|');
+    expect(name()).toBe('Radar chart: Team (Planung 3, Pflege 4, Axis 3 5); Series 2 (Planung 1, Pflege 2, Axis 3 3)');
+    expect(drawn()).toContain('Axis 3');
+    set(f, { chartLabel: 'Netzdiagramm', emptyMessage: 'keine Daten', unnamedSeriesLabel: 'Reihe {n}', unnamedAxisLabel: 'Achse {n}' });
+    expect(name()).toBe('Netzdiagramm: Team (Planung 3, Pflege 4, Achse 3 5); Reihe 2 (Planung 1, Pflege 2, Achse 3 3)');
+    expect(drawn()).toContain('Achse 3');
+    expect(drawn()).not.toContain('Axis');
+    set(f, { series: [] });
+    expect(name()).toBe('Netzdiagramm: keine Daten');
+  });
+
+  it('lc-waterfall-chart: chartLabel, emptyMessage, unnamedBarLabel (4.1)', () => {
+    const f = create(WaterfallChartComponent, { data: [{ label: 'Start', value: 10, type: 'total' }, { label: '', value: 5 }] });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toMatch(/^Waterfall chart: Start 10, Bar 2 \+5/);
+    set(f, { chartLabel: 'Wasserfalldiagramm', emptyMessage: 'keine Daten', unnamedBarLabel: 'Balken {n}' });
+    expect(name()).toMatch(/^Wasserfalldiagramm: Start 10, Balken 2 \+5/);
+    set(f, { data: [] });
+    expect(name()).toBe('Wasserfalldiagramm: keine Daten');
+  });
+
+  it('lc-donut-chart: chartLabel, emptyMessage, unnamedSegmentLabel (4.1)', () => {
+    const f = create(DonutChartComponent, { segments: [{ label: 'Material', value: 3 }, { label: '', value: 1 }] });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toBe('Donut chart: Material 75%, Segment 2 25%');
+    set(f, { thickness: 1 });
+    expect(name()).toMatch(/^Pie chart: /);
+    set(f, { chartLabel: 'Kreisdiagramm', emptyMessage: 'keine Daten', unnamedSegmentLabel: 'Teil {n}' });
+    expect(name()).toBe('Kreisdiagramm: Material 75%, Teil 2 25%');
+    set(f, { segments: [] });
+    expect(name()).toBe('Kreisdiagramm: keine Daten');
+  });
+
+  it('lc-funnel-chart: chartLabel, emptyMessage (4.1)', () => {
+    const f = create(FunnelChartComponent, { steps: [{ label: 'Anfragen', value: 200 }, { label: 'Aufträge', value: 50 }] });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toBe('Funnel chart: Anfragen 200 (100%), Aufträge 50 (25%)');
+    set(f, { chartLabel: 'Trichterdiagramm', emptyMessage: 'keine Daten' });
+    expect(name()).toBe('Trichterdiagramm: Anfragen 200 (100%), Aufträge 50 (25%)');
+    set(f, { steps: [] });
+    expect(name()).toBe('Trichterdiagramm: keine Daten');
+  });
+
+  it('lc-gauge: chartLabel, valueOfLabel (4.1)', () => {
+    const f = create(GaugeComponent, { value: 72 });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toBe('Gauge: 72% of 100%');
+    set(f, { chartLabel: 'Anzeige', valueOfLabel: '{value} von {max}' });
+    expect(name()).toBe('Anzeige: 72% von 100%');
+    set(f, { label: 'Auslastung' });
+    expect(name()).toBe('Auslastung: 72% von 100%');
+  });
+
+  it('lc-heatmap: chartLabel, emptyMessage, sizeLabel, rangeLabel (4.1)', () => {
+    const f = create(HeatmapComponent, { data: [[2, 5, 8]] });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toBe('Heatmap: 1 row by 3 columns, values from 2 to 8');
+    set(f, {
+      chartLabel: 'Auslastung',
+      emptyMessage: 'keine Daten',
+      sizeLabel: (rows: number, columns: number) => `${rows} ${rows === 1 ? 'Zeile' : 'Zeilen'} mal ${columns} ${columns === 1 ? 'Spalte' : 'Spalten'}`,
+      rangeLabel: 'Werte von {min} bis {max}',
+    });
+    expect(name()).toBe('Auslastung: 1 Zeile mal 3 Spalten, Werte von 2 bis 8');
+    set(f, { data: [] });
+    expect(name()).toBe('Auslastung: keine Daten');
+  });
+
+  it('lc-sparkline: chartLabel, emptyMessage, pointsLabel, rangeLabel (4.1)', () => {
+    const f = create(SparklineComponent, { data: [4, 18, 9] });
+    const name = () => chartName(f.nativeElement);
+    expect(name()).toBe('Sparkline: 3 points, min 4, max 18, last 9');
+    set(f, { chartLabel: 'Verlauf', emptyMessage: 'keine Daten', pointsLabel: punkte, rangeLabel: 'min. {min}, max. {max}, zuletzt {last}' });
+    expect(name()).toBe('Verlauf: 3 Punkte, min. 4, max. 18, zuletzt 9');
+    set(f, { data: [] });
+    expect(name()).toBe('Verlauf: keine Daten');
   });
 
   it('lc-term-band: locale and labels (3.65)', () => {

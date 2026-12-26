@@ -24,6 +24,21 @@ const meta: Meta<DonutChartComponent> = {
         'Since 3.53: `start` puts the legend at the chart\'s start edge (the right in RTL), wrapping from there; `center` as before',
       table: { defaultValue: { summary: "'center'" } },
     },
+    chartLabel: {
+      control: 'text',
+      description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`',
+      table: { defaultValue: { summary: "'Donut chart', with a `thickness` of 1 'Pie chart'" } },
+    },
+    emptyMessage: {
+      control: 'text',
+      description: 'Words for a chart without data in the generated name (since 4.1)',
+      table: { defaultValue: { summary: "'no data'" } },
+    },
+    unnamedSegmentLabel: {
+      control: 'text',
+      description: 'Name of a segment without `label` in the generated name (since 4.1); `{n}` is its position',
+      table: { defaultValue: { summary: "'Segment {n}'" } },
+    },
   },
 
   parameters: {
@@ -176,7 +191,7 @@ export const LegendAtTheStartDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53: `legendAlign="start"` stretches the legend to the chart\'s width and starts it at the start edge (the ring stays centred), so it lines up with card content that starts at the left; a wrapped line starts there too. In RTL it sits at the right edge. Order, colours, dots and percentages stay; the default `center` is unchanged.',
+          'Since 3.53: `legendAlign="start"` stretches the legend to the chart\'s width and starts it at the start edge (the ring stays centred), so it lines up with card content that starts at the left; a wrapped line starts there too. In RTL it sits at the right edge. Order, colours, dots and percentages stay; the default `center` is unchanged. The words of the generated name are inputs (since 4.1), so it is German and follows the data.',
       },
     },
   },
@@ -193,13 +208,16 @@ export const LegendAtTheStartDe: Story = {
     showLegend: true,
     legendAlign: 'start',
     size: 'md',
-    ariaLabel: 'Ringdiagramm: Dachbegrünung 35 %, Gartenpflegeservice 27 %, Lizenzen Bürosoftware 20 %, Dachbewässerung 11 %, Sonstiges 7 %',
+    chartLabel: 'Ringdiagramm',
+    emptyMessage: 'keine Daten',
+    unnamedSegmentLabel: 'Segment {n}',
   },
   render: (args) => ({
     props: args,
     template: `
       <div lang="de">
-        <lc-donut-chart [segments]="segments" [centerValue]="centerValue" [centerLabel]="centerLabel" [showLegend]="showLegend" [legendAlign]="legendAlign" [size]="size" [ariaLabel]="ariaLabel" />
+        <lc-donut-chart [segments]="segments" [centerValue]="centerValue" [centerLabel]="centerLabel" [showLegend]="showLegend" [legendAlign]="legendAlign" [size]="size"
+                        [chartLabel]="chartLabel" [emptyMessage]="emptyMessage" [unnamedSegmentLabel]="unnamedSegmentLabel" />
       </div>
     `,
   }),

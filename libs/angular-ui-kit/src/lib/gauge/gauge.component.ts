@@ -5,7 +5,7 @@ import {
   computed,
 } from '@angular/core';
 import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { ChartValueFormatter, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
+import { chartNameStart, ChartValueFormatter, fillLabel, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** Tone of the value arc. */
@@ -102,6 +102,19 @@ export class GaugeComponent {
    */
   ariaLabel = input<string>('');
 
+  /**
+   * The words the generated name starts with (since 4.1); German „Anzeige“. An empty string
+   * leaves them and the colon out. Not used with `ariaLabel`, nor with `label`.
+   * @default 'Gauge'
+   */
+  readonly chartLabel = input('Gauge');
+
+  /**
+   * The value and its maximum in the generated name (since 4.1); German „{value} von {max}“.
+   * @default '{value} of {max}'
+   */
+  readonly valueOfLabel = input('{value} of {max}');
+
   private readonly SIZE_MAP: Record<GaugeSize, number> = { sm: 100, md: 160, lg: 220 };
 
   protected readonly svgSize = computed(() => this.SIZE_MAP[this.size()]);
@@ -168,9 +181,8 @@ export class GaugeComponent {
   protected readonly effectiveAriaLabel = computed(() => {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
-    const label = this.label();
-    const summary = `${this.displayValue()} of ${this.formatted(this.max())}`;
-    return label ? `${label}: ${summary}` : `Gauge: ${summary}`;
+    const summary = fillLabel(this.valueOfLabel(), { value: this.displayValue(), max: this.formatted(this.max()) });
+    return `${chartNameStart(this.label() || this.chartLabel())}${summary}`;
   });
 
   protected readonly valueFontSize = computed(() => {

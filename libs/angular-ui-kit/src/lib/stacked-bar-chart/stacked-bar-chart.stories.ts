@@ -48,6 +48,16 @@ Use for categories made of parts that add up to a total, or \`variant="band"\` f
         'Since 3.53: `start` puts the legend at the chart\'s start edge (the right in RTL), wrapping from there; `center` as before',
       table: { defaultValue: { summary: "'center'" } },
     },
+    chartLabel: {
+      control: 'text',
+      description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`',
+      table: { defaultValue: { summary: "'Stacked bar chart'" } },
+    },
+    emptyMessage: {
+      control: 'text',
+      description: 'Words for a chart without data in the generated name (since 4.1)',
+      table: { defaultValue: { summary: "'no data'" } },
+    },
   },
 };
 export default meta;
@@ -173,15 +183,20 @@ export const Band: Story = {
 export const LegendAtTheStartDe: Story = {
   name: 'Legend at the Start (DE)',
   parameters: {
-    controls: { include: ['legendAlign', 'showLegend'] },
+    controls: { include: ['legendAlign', 'showLegend', 'chartLabel', 'emptyMessage'] },
     docs: {
       description: {
         story:
-          'Since 3.53: `legendAlign="start"` puts the legend at the chart\'s start edge, so it lines up with card content that starts at the left; a wrapped second line starts there too (at 360 px). In RTL it sits at the right edge. Order, colours, dots and gaps stay; the default `center` is unchanged.',
+          'Since 3.53: `legendAlign="start"` puts the legend at the chart\'s start edge, so it lines up with card content that starts at the left; a wrapped second line starts there too (at 360 px). In RTL it sits at the right edge. Order, colours, dots and gaps stay; the default `center` is unchanged. The words of the generated name are inputs (since 4.1), so it is German: „Gestapeltes Säulendiagramm, Kosten in Tausend Euro (Dachbegrünung, …): Jul 110, Aug 115, …“.',
       },
     },
   },
-  args: { legendAlign: 'start', showLegend: true },
+  args: {
+    legendAlign: 'start',
+    showLegend: true,
+    chartLabel: 'Gestapeltes Säulendiagramm, Kosten in Tausend Euro',
+    emptyMessage: 'keine Daten',
+  },
   render: (args) => ({
     // The data as story constants: args left out of `controls.include` reach the template undefined.
     props: {
@@ -203,7 +218,7 @@ export const LegendAtTheStartDe: Story = {
     template: `
       <div lang="de">
         <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showLegend]="showLegend" [legendAlign]="legendAlign"
-                              ariaLabel="Gestapeltes Säulendiagramm, Kosten in Tausend Euro nach Bereich, Juli bis Oktober" />
+                              [chartLabel]="chartLabel" [emptyMessage]="emptyMessage" />
       </div>`,
   }),
 };
@@ -268,8 +283,10 @@ export const WideAxisLabelsDe: Story = {
       },
     },
   },
-  render: () => ({
+  args: { chartLabel: 'Gestapeltes Balkendiagramm', emptyMessage: 'keine Daten' },
+  render: (args) => ({
     props: {
+      ...args,
       ticks: WIDE_TICKS,
       categories: TOKENS_IN_OUT,
       legends: IN_OUT_LEGENDS,
@@ -281,9 +298,11 @@ export const WideAxisLabelsDe: Story = {
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         @for (t of ticks; track t.axis) {
-          ${wideCard("'Tokens pro Tag'", "'Achse ' + t.axis", `<lc-stacked-bar-chart [categories]="categories" [legends]="legends" [formatValue]="t.format" [ariaLabel]="'Tokens pro Tag, Achse ' + t.axis" />`)}
+          ${wideCard("'Tokens pro Tag'", "'Achse ' + t.axis", `<lc-stacked-bar-chart [categories]="categories" [legends]="legends" [formatValue]="t.format"
+              [chartLabel]="chartLabel + ', Achse ' + t.axis" [emptyMessage]="emptyMessage" />`)}
         }
-        ${wideCard("'Buchungen pro Tag'", "'Horizontal, Achse „4.000.000 Tokens“'", `<lc-stacked-bar-chart [categories]="booked" [legends]="bookedLegends" orientation="horizontal" [formatValue]="horizontal" ariaLabel="Buchungen pro Tag" />`)}
+        ${wideCard("'Buchungen pro Tag'", "'Horizontal, Achse „4.000.000 Tokens“'", `<lc-stacked-bar-chart [categories]="booked" [legends]="bookedLegends" orientation="horizontal" [formatValue]="horizontal"
+              chartLabel="Buchungen pro Tag" [emptyMessage]="emptyMessage" />`)}
       </div>`,
   }),
 };
@@ -305,7 +324,8 @@ export const PlainDe: Story = {
       { label: 'Nov', values: [980, 512, 236, 214, 142, 100] },
     ],
     legends: ['Planung', 'Bau', 'Pflege', 'Lager', 'Beleuchtung', 'Übriges'].map((label, i) => ({ label, color: `var(--lc-area-${(i + 1) % 6})` })),
-    ariaLabel: 'Ausgaben je Monat in Euro: Juni 2.050, Juli 2.410, August 2.260, September 2.140, Oktober 2.320, November 2.184',
+    chartLabel: 'Ausgaben je Monat in Euro',
+    emptyMessage: 'keine Daten',
   },
   render: (args) => ({
     // The formatter is a prop, not an arg: Storybook passes no functions through the args.
@@ -314,7 +334,7 @@ export const PlainDe: Story = {
     template: `
       <lc-card lang="de" variant="outlined" title="Ausgaben je Monat" style="display: block; max-width: 560px">
         <lc-stacked-bar-chart [variant]="variant" [height]="height" [emphasized]="emphasized" [legendAlign]="legendAlign"
-          [categories]="categories" [legends]="legends" [formatValue]="formatValue" [ariaLabel]="ariaLabel" />
+          [categories]="categories" [legends]="legends" [formatValue]="formatValue" [chartLabel]="chartLabel" [emptyMessage]="emptyMessage" />
       </lc-card>`,
   }),
 };

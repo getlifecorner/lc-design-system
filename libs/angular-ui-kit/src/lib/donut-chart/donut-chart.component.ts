@@ -5,7 +5,7 @@ import {
   computed,
 } from '@angular/core';
 import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { chartColor, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
+import { chartColor, chartNameStart, fillLabel, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
 
 export interface DonutSegment {
   /** Share of the whole. Non-finite and negative values count as 0. */
@@ -99,6 +99,26 @@ export class DonutChartComponent {
    * @default ''
    */
   ariaLabel = input<string>('');
+
+  /**
+   * The words the generated name starts with (since 4.1); German „Ringdiagramm“ or
+   * „Kreisdiagramm“. An empty string leaves them and the colon out. Not used with `ariaLabel`.
+   * @default 'Donut chart', with a `thickness` of 1 'Pie chart'
+   */
+  readonly chartLabel = input<string | undefined>(undefined);
+
+  /**
+   * Words for a chart without data in the generated name (since 4.1); German „keine Daten“.
+   * @default 'no data'
+   */
+  readonly emptyMessage = input('no data');
+
+  /**
+   * Name of a segment without `label` in the generated name (since 4.1); `{n}` is its position
+   * from 1. German „Segment {n}“.
+   * @default 'Segment {n}'
+   */
+  readonly unnamedSegmentLabel = input('Segment {n}');
 
   protected readonly sizeMap: Record<DonutChartSize, number> = {
     sm: 96,
@@ -201,10 +221,10 @@ export class DonutChartComponent {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
     const arcs = this.arcs();
-    const kind = this.thickness() >= 1 ? 'Pie chart' : 'Donut chart';
-    if (!arcs.length) return `${kind}: no data`;
-    return `${kind}: ${arcs
-      .map((a, i) => `${a.label || `Segment ${i + 1}`} ${percentText(a.percentage, this.lang())}`)
+    const start = chartNameStart(this.chartLabel() ?? (this.thickness() >= 1 ? 'Pie chart' : 'Donut chart'));
+    if (!arcs.length) return `${start}${this.emptyMessage()}`;
+    return `${start}${arcs
+      .map((a, i) => `${a.label || fillLabel(this.unnamedSegmentLabel(), { n: i + 1 })} ${percentText(a.percentage, this.lang())}`)
       .join(', ')}`;
   });
 }

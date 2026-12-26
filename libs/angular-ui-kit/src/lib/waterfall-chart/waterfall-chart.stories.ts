@@ -25,6 +25,21 @@ const meta: Meta<WaterfallChartComponent> = {
         'Since 3.47: a category label that would run into a neighbour wraps onto a second line at a space, after a hyphen or at a soft hyphen (U+00AD in the label, drawn as „-“); a line still too wide, or a single word, ends in „…“ with the full label as SVG `<title>` (a tooltip on hover). The chart grows by one line (14 px at 11 px text) only when a label wraps; labels that fit draw as before. Prerendered with estimated widths, measured in the browser. `false`: one line each, as before 3.47',
       table: { defaultValue: { summary: 'true' } },
     },
+    chartLabel: {
+      control: 'text',
+      description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`',
+      table: { defaultValue: { summary: "'Waterfall chart'" } },
+    },
+    emptyMessage: {
+      control: 'text',
+      description: 'Words for a chart without data in the generated name (since 4.1)',
+      table: { defaultValue: { summary: "'no data'" } },
+    },
+    unnamedBarLabel: {
+      control: 'text',
+      description: 'Name of a bar without `label` in the generated name (since 4.1); `{n}` is its position',
+      table: { defaultValue: { summary: "'Bar {n}'" } },
+    },
   },
   parameters: {
     docs: {
@@ -97,6 +112,9 @@ export const MonthlyPL: Story = {
   },
 };
 
+/** The words of the generated name in German (since 4.1). */
+const NAME_DE = { chartLabel: 'Wasserfalldiagramm', emptyMessage: 'keine Daten', unnamedBarLabel: 'Balken {n}' };
+
 /** U+00AD: where a long single word may break (drawn as „-“ there only). */
 const SHY = '­';
 
@@ -107,7 +125,7 @@ export const GermanCauseNames: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: the variance causes of a cost page, nine bars at 564 px (each bar 56 px of room). Labels that would run into a neighbour wrap: „Periodi-/sierung“, „Verschie-/bung“ and „Unge-/plant“ break at their soft hyphen (U+00AD in the data), „Nicht/erklärt“ at the space; „Nicht/eingetr…“ still does not fit and shows the full label as a tooltip (SVG `<title>`). „Preis“, „Menge“, „Einmalig“ and „Summe“ fit and draw as before. The chart grows by one line (264 instead of 250 px). The name of the chart (`role="img"`) lists the full labels. `layout="columns"` keeps the columns here; by default the chart takes rows as soon as a name would be cut (see *Nine Causes*). Switch `wrapLabels` off for the one-line drawing of 3.46.',
+          'Since 3.47: the variance causes of a cost page, nine bars at 564 px (each bar 56 px of room). Labels that would run into a neighbour wrap: „Periodi-/sierung“, „Verschie-/bung“ and „Unge-/plant“ break at their soft hyphen (U+00AD in the data), „Nicht/erklärt“ at the space; „Nicht/eingetr…“ still does not fit and shows the full label as a tooltip (SVG `<title>`). „Preis“, „Menge“, „Einmalig“ and „Summe“ fit and draw as before. The chart grows by one line (264 instead of 250 px). The generated name of the chart lists the full labels, in German through `chartLabel` (since 4.1). `layout="columns"` keeps the columns here; by default the chart takes rows as soon as a name would be cut (see *Nine Causes*). Switch `wrapLabels` off for the one-line drawing of 3.46.',
       },
     },
   },
@@ -127,12 +145,11 @@ export const GermanCauseNames: Story = {
       { label: 'Nicht erklärt', value: 6370 },
       { label: 'Summe', value: 43830, type: 'total' },
     ],
-    ariaLabel:
-      'Wasserfalldiagramm: Periodisierung +6.000, Verschiebung +1.200, Ungeplant +25.200, Nicht eingetreten −2.400, Preis +2.960, Menge +1.500, Einmalig +3.000, Nicht erklärt +6.370, Summe 43.830',
+    ...NAME_DE,
   },
   render: (args) => ({
     props: args,
-    template: `<div lang="de"><lc-waterfall-chart [data]="data" [width]="width" [height]="height" [layout]="layout" [wrapLabels]="wrapLabels" [ariaLabel]="ariaLabel" /></div>`,
+    template: `<div lang="de"><lc-waterfall-chart [data]="data" [width]="width" [height]="height" [layout]="layout" [wrapLabels]="wrapLabels" [chartLabel]="chartLabel" [emptyMessage]="emptyMessage" [unnamedBarLabel]="unnamedBarLabel" /></div>`,
   }),
 };
 
@@ -156,11 +173,11 @@ export const FiveCauses: Story = {
       { label: 'Nicht erklärt', value: 6370 },
       { label: 'Summe', value: 12930, type: 'total' },
     ],
-    ariaLabel: 'Wasserfalldiagramm: Periodisierung +6.000, Nicht eingetreten −2.400, Preis +2.960, Nicht erklärt +6.370, Summe 12.930',
+    ...NAME_DE,
   },
   render: (args) => ({
     props: args,
-    template: `<div lang="de"><lc-waterfall-chart [data]="data" [wrapLabels]="wrapLabels" [ariaLabel]="ariaLabel" /></div>`,
+    template: `<div lang="de"><lc-waterfall-chart [data]="data" [wrapLabels]="wrapLabels" [chartLabel]="chartLabel" [emptyMessage]="emptyMessage" [unnamedBarLabel]="unnamedBarLabel" /></div>`,
   }),
 };
 
@@ -177,7 +194,7 @@ export const NineCauses: Story = {
   },
   args: {
     data: GermanCauseNames.args?.data,
-    ariaLabel: GermanCauseNames.args?.ariaLabel,
+    ...NAME_DE,
     formatValue: (value: number) => value.toLocaleString('de-DE').replace('-', '−'),
   },
   render: (args) => ({
@@ -185,9 +202,11 @@ export const NineCauses: Story = {
     moduleMetadata: { imports: [WaterfallChartComponent, CardComponent] },
     template: `
       <div lang="de" style="display: grid; gap: 24px;">
-        <lc-waterfall-chart [data]="data" [formatValue]="formatValue" [ariaLabel]="ariaLabel" />
+        <lc-waterfall-chart [data]="data" [formatValue]="formatValue"
+                            [chartLabel]="chartLabel" [emptyMessage]="emptyMessage" [unnamedBarLabel]="unnamedBarLabel" />
         <lc-card title="Abweichung nach Ursache" subtitle="Plan 2026 gegen Ist, in €" style="max-width: 400px;">
-          <lc-waterfall-chart layout="rows" [data]="data" [formatValue]="formatValue" [ariaLabel]="ariaLabel" />
+          <lc-waterfall-chart layout="rows" [data]="data" [formatValue]="formatValue"
+                              [chartLabel]="chartLabel" [emptyMessage]="emptyMessage" [unnamedBarLabel]="unnamedBarLabel" />
         </lc-card>
       </div>`,
   }),
@@ -232,13 +251,15 @@ const TOKEN_BUDGET = [
 export const WideAxisLabelsDe: Story = {
   name: 'Wide Axis Labels (DE)',
   parameters: { docs: { description: { story: WIDE_DOCS.replace('40 px while every tick fits; 47, 76 and 98 px here', '50 px while every tick fits; 50, 76 and 98 px here') } } },
-  render: () => ({
-    props: { ticks: WIDE_TICKS, data: TOKEN_BUDGET },
+  args: NAME_DE,
+  render: (args) => ({
+    props: { ...args, ticks: WIDE_TICKS, data: TOKEN_BUDGET },
     moduleMetadata: { imports: [WaterfallChartComponent, CardComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         @for (t of ticks; track t.axis) {
-          ${wideCard("'Token-Budget im Monat'", "'Achse ' + t.axis", `<lc-waterfall-chart [data]="data" [showValues]="false" [formatValue]="t.format" [ariaLabel]="'Token-Budget im Monat, Achse ' + t.axis" />`)}
+          ${wideCard("'Token-Budget im Monat'", "'Achse ' + t.axis", `<lc-waterfall-chart [data]="data" [showValues]="false" [formatValue]="t.format"
+              [chartLabel]="chartLabel + ', Achse ' + t.axis" [emptyMessage]="emptyMessage" [unnamedBarLabel]="unnamedBarLabel" />`)}
         }
       </div>`,
   }),

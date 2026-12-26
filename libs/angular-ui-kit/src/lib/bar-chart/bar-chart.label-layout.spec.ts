@@ -21,6 +21,8 @@ describe('BarChartComponent labelLayout, valueText and the item formatter', () =
   const all = (selector: string) => Array.from(el().querySelectorAll(selector)) as HTMLElement[];
   const one = (selector: string) => el().querySelector(selector) as HTMLElement;
   const texts = (selector: string) => all(selector).map((e) => (e.textContent ?? '').trim());
+  /** What the chart draws: the host's children without the hidden box that watches the text size (4.1). */
+  const parts = () => Array.from(el().children).filter((child) => !child.matches('span[aria-hidden="true"]'));
   const imgName = () => one('[role="img"]').getAttribute('aria-label');
   const num = (e: Element, name: string) => parseFloat(e.getAttribute(name) ?? 'NaN');
   const set = (inputs: Record<string, unknown>) => {
@@ -42,8 +44,8 @@ describe('BarChartComponent labelLayout, valueText and the item formatter', () =
     it('labelLayout defaults to axis: one SVG, no rows and no label row', () => {
       set({ data: DATA });
       expect(fixture.componentInstance.labelLayout()).toBe('axis');
-      expect(el().children.length).toBe(1);
-      expect(el().children[0].tagName.toLowerCase()).toBe('svg');
+      expect(parts().length).toBe(1);
+      expect(parts()[0].tagName.toLowerCase()).toBe('svg');
       expect(all('.lc-bar-chart__row, .lc-bar-chart--rows, .lc-bar-chart__category-labels').length).toBe(0);
       expect(texts('.lc-bar-chart__label')).toEqual(['Q1', 'Q2', 'Q3']);
     });
@@ -159,7 +161,7 @@ describe('BarChartComponent labelLayout, valueText and the item formatter', () =
 
     it('AC-13: no inline style in the rows (strict CSP writes style="" on the server)', () => {
       set({ data: RANKING, orientation: 'horizontal', labelLayout: 'wrap', color: 'var(--lc-mark)' });
-      expect(el().querySelectorAll('[style]').length).toBe(0);
+      expect(parts().flatMap((part) => [part, ...Array.from(part.querySelectorAll('*'))]).filter((part) => part.hasAttribute('style')).length).toBe(0);
       expect(all('.lc-bar-chart__row-bar').map((r) => r.getAttribute('fill'))).toEqual(Array(3).fill('var(--lc-mark)'));
     });
 
@@ -280,7 +282,7 @@ describe('BarChartComponent labelLayout, valueText and the item formatter', () =
     it('showLabels=false: no label row', () => {
       set({ data: data([1, 2, 3]), labelLayout: 'wrap', showLabels: false });
       expect(el().querySelector('.lc-bar-chart__category-labels')).toBeNull();
-      expect(el().children.length).toBe(1);
+      expect(parts().length).toBe(1);
     });
 
     it('a horizontal axis chart never renders the label row', () => {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import {
+  chartNameStart,
   ChartValueFormatter,
   formatChartValue,
   toFinite,
@@ -97,6 +98,19 @@ export class FunnelChartComponent {
    */
   readonly ariaLabel = input<string>('');
 
+  /**
+   * The words the generated name starts with (since 4.1); German „Trichterdiagramm“. An empty
+   * string leaves them and the colon out. Not used with `ariaLabel`.
+   * @default 'Funnel chart'
+   */
+  readonly chartLabel = input('Funnel chart');
+
+  /**
+   * Words for a chart without data in the generated name (since 4.1); German „keine Daten“.
+   * @default 'no data'
+   */
+  readonly emptyMessage = input('no data');
+
   private readonly lang = injectLang();
 
   protected readonly rows = computed<readonly FunnelRow[]>(() => {
@@ -127,7 +141,8 @@ export class FunnelChartComponent {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
     const rows = this.rows();
-    if (!rows.length) return 'Funnel chart: no data';
-    return `Funnel chart: ${rows.map((row) => `${row.label} ${row.valueText} (${row.shareText})`).join(', ')}`;
+    const start = chartNameStart(this.chartLabel());
+    if (!rows.length) return `${start}${this.emptyMessage()}`;
+    return `${start}${rows.map((row) => `${row.label} ${row.valueText} (${row.shareText})`).join(', ')}`;
   });
 }

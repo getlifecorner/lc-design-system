@@ -10,9 +10,11 @@ import {
   signal,
 } from '@angular/core';
 import {
-  ChartValueFormatter,
+  chartNameStart,
   chartTextScale,
+  ChartValueFormatter,
   cleanNumber,
+  fillLabel,
   formatChartValue,
   observeSvgWidth,
   toFinite,
@@ -23,6 +25,10 @@ export interface HeatmapCell {
   col: number;
   value: number;
 }
+
+/** The default of `sizeLabel`: `5 rows by 7 columns`. */
+const sizeText = (rows: number, columns: number): string =>
+  `${rows} ${rows === 1 ? 'row' : 'rows'} by ${columns} ${columns === 1 ? 'column' : 'columns'}`;
 
 /**
  * Heatmap component for visualizing 2D data density.
@@ -141,6 +147,33 @@ export class HeatmapComponent {
    * @default ''
    */
   ariaLabel = input<string>('');
+
+  /**
+   * The words the generated name starts with (since 4.1); German „Heatmap“. An empty string
+   * leaves them and the colon out. Not used with `ariaLabel`.
+   * @default 'Heatmap'
+   */
+  readonly chartLabel = input('Heatmap');
+
+  /**
+   * Words for a chart without data in the generated name (since 4.1); German „keine Daten“.
+   * @default 'no data'
+   */
+  readonly emptyMessage = input('no data');
+
+  /**
+   * Size of the grid in the generated name (since 4.1). A function, because the words change
+   * with the numbers; German „1 Zeile mal 7 Spalten“.
+   * @default (rows, columns) => `${rows} rows by ${columns} columns`, with 'row' and 'column' for 1
+   */
+  readonly sizeLabel = input<(rows: number, columns: number) => string>(sizeText);
+
+  /**
+   * Lowest and highest value in the generated name (since 4.1); German „Werte von {min} bis
+   * {max}“.
+   * @default 'values from {min} to {max}'
+   */
+  readonly rangeLabel = input('values from {min} to {max}');
 
   private readonly LABEL_W = 60;
   private readonly LABEL_H = 20;
@@ -275,8 +308,10 @@ export class HeatmapComponent {
     if (explicit) return explicit;
     const rows = this.rows();
     const cols = this.cols();
-    if (!rows || !cols) return 'Heatmap: no data';
+    const start = chartNameStart(this.chartLabel());
+    if (!rows || !cols) return `${start}${this.emptyMessage()}`;
     const fmt = this.formatValue();
-    return `Heatmap: ${rows} ${rows === 1 ? 'row' : 'rows'} by ${cols} ${cols === 1 ? 'column' : 'columns'}, values from ${fmt(this.minVal())} to ${fmt(this.maxVal())}`;
+    const range = fillLabel(this.rangeLabel(), { min: fmt(this.minVal()), max: fmt(this.maxVal()) });
+    return `${start}${this.sizeLabel()(rows, cols)}, ${range}`;
   });
 }

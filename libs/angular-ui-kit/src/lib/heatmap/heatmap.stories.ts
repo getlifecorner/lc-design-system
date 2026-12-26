@@ -35,6 +35,10 @@ Use for a count over two categories, shown as a grid; two measures of the same t
     showValues: { control: 'boolean', description: 'Shows the values inside the cells', table: { defaultValue: { summary: 'false' } } },
     showScale: { control: 'boolean', description: 'Shows the scale under the cells, from the low to the high colour (since 4.0)', table: { defaultValue: { summary: 'true' } } },
     scaleLabels: { control: 'object', description: 'The words at the low and the high end of the scale', table: { defaultValue: { summary: "['Less', 'More']" } } },
+    chartLabel: { control: 'text', description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`', table: { defaultValue: { summary: "'Heatmap'" } } },
+    emptyMessage: { control: 'text', description: 'Words for a chart without data in the generated name (since 4.1)', table: { defaultValue: { summary: "'no data'" } } },
+    sizeLabel: { control: false, description: 'Size of the grid in the generated name (since 4.1): `(rows, columns) => string`', table: { defaultValue: { summary: "'5 rows by 7 columns'" } } },
+    rangeLabel: { control: 'text', description: 'Lowest and highest value in the generated name (since 4.1)', table: { defaultValue: { summary: "'values from {min} to {max}'" } } },
   },
 };
 export default meta;
@@ -91,6 +95,29 @@ export const CompactGrid: Story = {
     cellGap: 2,
     cellRadius: 2,
     colorMax: 'var(--lc-tone-success)',
+  },
+};
+
+/** Every word in German: the ends of the scale and the generated name. */
+export const German: Story = {
+  parameters: {
+    lang: 'de',
+    docs: {
+      description: {
+        story:
+          'The words at the ends of the scale and, since 4.1, every word of the generated name are inputs. It reads „Heatmap: 5 Zeilen mal 7 Spalten, Werte von 0 bis 15“.',
+      },
+    },
+  },
+  args: {
+    data: weekData,
+    rowLabels: ['Mo', 'Di', 'Mi', 'Do', 'Fr'],
+    colLabels: ['6 Uhr', '8 Uhr', '10 Uhr', '12 Uhr', '14 Uhr', '16 Uhr', '18 Uhr'],
+    scaleLabels: ['weniger', 'mehr'],
+    chartLabel: 'Heatmap',
+    emptyMessage: 'keine Daten',
+    sizeLabel: (rows: number, columns: number) => `${rows} ${rows === 1 ? 'Zeile' : 'Zeilen'} mal ${columns} ${columns === 1 ? 'Spalte' : 'Spalten'}`,
+    rangeLabel: 'Werte von {min} bis {max}',
   },
 };
 

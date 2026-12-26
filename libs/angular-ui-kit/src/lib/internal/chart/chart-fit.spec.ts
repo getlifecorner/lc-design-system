@@ -1,4 +1,4 @@
-import { chartTextScale, observeSvgWidth } from './chart-fit';
+import { chartTextScale, observeSvgWidth, observeTextSize } from './chart-fit';
 
 describe('chartTextScale (3.65)', () => {
   it('is 1 before the chart is measured, at full size and down to 90 % of it', () => {
@@ -68,6 +68,59 @@ describe('observeSvgWidth (3.65)', () => {
     const report = jest.fn();
     expect(() => observeSvgWidth(host, report)()).not.toThrow();
     expect(() => observeSvgWidth(document.createElement('div'), report)()).not.toThrow();
+    expect(report).not.toHaveBeenCalled();
+  });
+});
+
+describe('observeTextSize (4.1)', () => {
+  const original = globalThis.ResizeObserver;
+  afterEach(() => {
+    globalThis.ResizeObserver = original;
+  });
+
+  it('watches a hidden box of 1em, reports its width on every change and stops', () => {
+    let fire: (width: number) => void = () => undefined;
+    const disconnect = jest.fn();
+    const observe = jest.fn();
+    globalThis.ResizeObserver = class {
+      constructor(callback: ResizeObserverCallback) {
+        fire = (width) => callback([{ contentRect: { width } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+      }
+      observe = observe;
+      unobserve = jest.fn();
+      disconnect = disconnect;
+    } as unknown as typeof ResizeObserver;
+    const host = document.createElement('div');
+    host.innerHTML = '<svg></svg>';
+    const sizes: number[] = [];
+    const stop = observeTextSize(host, (px) => sizes.push(px));
+
+    const probe = host.lastElementChild as HTMLElement;
+    expect(observe).toHaveBeenCalledWith(probe);
+    expect(probe.tagName).toBe('SPAN');
+    expect(probe.getAttribute('aria-hidden')).toBe('true');
+    expect(probe.style.position).toBe('absolute');
+    expect(probe.style.visibility).toBe('hidden');
+    expect(probe.textContent).toBe('');
+
+    fire(10);
+    fire(15);
+    // A hidden tab measures 0: no text has that size.
+    fire(0);
+    fire(20);
+    expect(sizes).toEqual([10, 15, 20]);
+
+    stop();
+    expect(disconnect).toHaveBeenCalled();
+    expect(host.innerHTML).toBe('<svg></svg>');
+  });
+
+  it('does nothing without ResizeObserver', () => {
+    globalThis.ResizeObserver = undefined as unknown as typeof ResizeObserver;
+    const host = document.createElement('div');
+    const report = jest.fn();
+    expect(() => observeTextSize(host, report)()).not.toThrow();
+    expect(host.childElementCount).toBe(0);
     expect(report).not.toHaveBeenCalled();
   });
 });

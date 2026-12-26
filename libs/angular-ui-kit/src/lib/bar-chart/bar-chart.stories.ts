@@ -23,8 +23,14 @@ const meta: Meta<BarChartComponent> = {
       control: 'select',
       options: ['axis', 'thin', 'wrap'],
       description:
-        "How the category labels are set. `'axis'`: one line of SVG text on the category axis (beside horizontal bars the band is as wide as the longest label needs, 40 px to 40 % of the chart). `'thin'` (since 3.65): the same, but only every second (third, …) label where the labels under vertical columns would come closer than 4 px, for a sequence such as months or days. `'wrap'`: HTML text that wraps and follows the text size; a horizontal chart becomes rows (label and value on a line, the bar below across the full width; `height`, `barGap` and `showGrid` don't apply), a vertical chart wraps each label within its column",
+        "How the category labels are set. `'axis'`: one line of SVG text on the category axis (beside horizontal bars the band is as wide as the longest label needs, 40 px to 40 % of the chart). `'thin'` (since 3.65): the same, but only every second (third, …) label where the labels under vertical columns would come closer than 4 px, for a sequence such as months or days. In both, the last label under the columns ends inside the chart (since 4.1), and with enlarged text long names under `'axis'` end in an ellipsis. `'wrap'`: HTML text that wraps and follows the text size; a horizontal chart becomes rows (label and value on a line, the bar below across the full width; `height`, `barGap` and `showGrid` don't apply), a vertical chart wraps each label within its column",
       table: { defaultValue: { summary: "'axis'" } },
+    },
+    showValues: {
+      control: 'boolean',
+      description:
+        'Show the value of each bar. Values that would run into each other are left out in steps (since 4.1); the generated name keeps every one',
+      table: { defaultValue: { summary: 'true' } },
     },
     formatValue: {
       control: false,
@@ -621,6 +627,49 @@ export const HorizontalLongNames: Story = {
     valueLegend: 'Costs',
     targetLabel: 'Budget',
   },
+};
+
+/** January to December; December has the longest name and the widest value, at the end of the chart. */
+const BILLED_DE: BarChartItem[] = [148, 162, 155, 171, 168, 159, 143, 151, 176, 182, 169, 1204].map((value, i) => ({
+  value,
+  label: MONTHS_DE[(i + 1) % 12],
+}));
+
+const HOURS_DE: BarChartItem[] = [
+  { value: 148, label: 'Planung' },
+  { value: 162, label: 'Gewächshaus' },
+  { value: 1204, label: 'Dachbegrünung' },
+];
+
+export const LongNamesAtTheEdgesDe: Story = {
+  name: 'Long Names At The Edges De',
+  parameters: {
+    lang: 'de',
+    docs: {
+      description: {
+        story:
+          "Long names at both ends of the category axis, with values (since 4.1). `labelLayout=\"thin\"` draws as many months as the width and the text size allow, and the last drawn one ends inside the chart: the plot makes room at the edge. The three names below stay whole while they fit; with enlarged text on a phone `'axis'` ends them in an ellipsis. Values that would run into each other are left out in steps. The accessible names keep every name and every value.",
+      },
+    },
+  },
+  args: {
+    showValues: true,
+    formatValue: (value: number) => value.toLocaleString('de-DE'),
+  },
+  render: (args) => ({
+    props: { ...args, billed: BILLED_DE, hours: HOURS_DE },
+    template: `
+      <div style="display: grid; gap: var(--lc-space-8); max-inline-size: 40rem;">
+        <section>
+          <h3 style="margin: 0 0 var(--lc-space-3)">Abgerechnet je Monat in Tsd. €</h3>
+          <lc-bar-chart [data]="billed" [showValues]="showValues" [formatValue]="formatValue" labelLayout="thin" chartLabel="Abgerechnet je Monat in Tausend Euro" />
+        </section>
+        <section>
+          <h3 style="margin: 0 0 var(--lc-space-3)">Arbeitsstunden im November</h3>
+          <lc-bar-chart [data]="hours" [showValues]="showValues" [formatValue]="formatValue" labelLayout="axis" chartLabel="Arbeitsstunden im November" />
+        </section>
+      </div>`,
+  }),
 };
 
 export const ActualsAndPlanRowsDe: Story = {

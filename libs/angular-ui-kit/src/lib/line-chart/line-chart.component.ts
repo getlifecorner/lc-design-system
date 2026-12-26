@@ -19,9 +19,13 @@ import {
 } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
   CHART_TICK_FONT_PX,
+  chartNameStart,
   ChartValueFormatter,
+  fillLabel,
   formatChartValue,
   niceScale,
+  observeTextSize,
+  pointsText,
   readSvgTextFontPx,
   tickBandStart,
   toFinite,
@@ -94,7 +98,7 @@ export class LineChartComponent {
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _containerWidth = signal<number>(0);
 
-  /** The tick label font size in px (since 3.63): read once in the browser, 10 before. */
+  /** The tick label font size in px (since 3.63): read in the browser, again when the text size changes (since 4.1); 10 before. */
   private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
 
   constructor() {
@@ -104,7 +108,9 @@ export class LineChartComponent {
       });
       obs.observe(this._el.nativeElement);
       this._destroyRef.onDestroy(() => obs.disconnect());
-      this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-line-chart__y-label'));
+      const readTextSize = () => this._tickFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-line-chart__y-label'));
+      readTextSize();
+      this._destroyRef.onDestroy(observeTextSize(this._el.nativeElement, readTextSize));
     });
   }
 
@@ -212,6 +218,47 @@ export class LineChartComponent {
    * @default ''
    */
   ariaLabel = input<string>('');
+
+  /**
+   * The words the generated name starts with (since 4.1); German „Liniendiagramm“. An empty
+   * string leaves them and the colon out. Not used with `ariaLabel`.
+   * @default 'Line chart'
+   */
+  readonly chartLabel = input('Line chart');
+
+  /**
+   * Words for a chart, or a series, without data in the generated name (since 4.1); German
+   * „keine Daten“.
+   * @default 'no data'
+   */
+  readonly emptyMessage = input('no data');
+
+  /**
+   * Name of a series without `label` in the generated name (since 4.1); `{n}` is its position
+   * from 1. German „Reihe {n}“.
+   * @default 'Series {n}'
+   */
+  readonly unnamedSeriesLabel = input('Series {n}');
+
+  /**
+   * Number of points in the generated name (since 4.1). A function, because the word changes
+   * with the number; German „1 Punkt“, „12 Punkte“.
+   * @default (count) => count === 1 ? '1 point' : `${count} points`
+   */
+  readonly pointsLabel = input<(count: number) => string>(pointsText);
+
+  /**
+   * Lowest and highest value in the generated name (since 4.1); German „{min} bis {max}“.
+   * @default '{min} to {max}'
+   */
+  readonly rangeLabel = input('{min} to {max}');
+
+  /**
+   * Words after the number of points without a value in the generated name ("3 points, 2 with
+   * no value"), since 4.1; German „ohne Wert“.
+   * @default 'with no value'
+   */
+  readonly noValueLabel = input('with no value');
 
   private readonly PL = 40;
   private readonly PR = 10;
@@ -401,20 +448,23 @@ export class LineChartComponent {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
     const series = this.cleanSeries();
-    if (!series.length) return 'Line chart: no data';
+    const start = chartNameStart(this.chartLabel());
+    if (!series.length) return `${start}${this.emptyMessage()}`;
     const fmt = this.formatValue();
+    const points = this.pointsLabel();
     const parts = series.map((s, i) => {
-      const name = s.label || `Series ${i + 1}`;
-      if (!s.data.length) return `${name} (no data)`;
+      const name = s.label || fillLabel(this.unnamedSeriesLabel(), { n: i + 1 });
+      if (!s.data.length) return `${name} (${this.emptyMessage()})`;
       const values = s.data.filter((v): v is number => v !== null);
       const total = s.data.length;
       const n = values.length;
       const k = total - n;
       // Since 3.43: gaps are named and left out of the range.
-      if (!n) return `${name} (${total} ${total === 1 ? 'point' : 'points'} with no value)`;
-      const gaps = k ? `, ${k} with no value` : '';
-      return `${name} (${n} ${n === 1 ? 'point' : 'points'}${gaps}, ${fmt(Math.min(...values))} to ${fmt(Math.max(...values))})`;
+      if (!n) return `${name} (${points(total)} ${this.noValueLabel()})`;
+      const gaps = k ? `, ${k} ${this.noValueLabel()}` : '';
+      const range = fillLabel(this.rangeLabel(), { min: fmt(Math.min(...values)), max: fmt(Math.max(...values)) });
+      return `${name} (${points(n)}${gaps}, ${range})`;
     });
-    return `Line chart: ${parts.join(', ')}`;
+    return `${start}${parts.join(', ')}`;
   });
 }

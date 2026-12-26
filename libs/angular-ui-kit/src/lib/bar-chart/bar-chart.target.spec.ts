@@ -155,7 +155,8 @@ describe('BarChartComponent target and noValue (3.65)', () => {
 
   it('without targets the scale, the plot and the DOM hold no target parts', () => {
     const { bars, host } = render({ data: [{ value: 45 }] });
-    expect(host.children).toHaveLength(1);
+    // Beside the hidden box that watches the text size (4.1).
+    expect(host.querySelectorAll(':scope > :not(span[aria-hidden="true"])')).toHaveLength(1);
     expect(host.querySelector('.lc-bar-chart__target, .lc-bar-chart__no-value')).toBeNull();
     // 10 px above and 30 px below the plot.
     expect(bars()[0].y + bars()[0].h).toBeCloseTo(170, 5);

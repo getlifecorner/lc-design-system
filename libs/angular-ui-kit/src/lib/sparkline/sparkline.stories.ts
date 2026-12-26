@@ -17,6 +17,26 @@ const meta: Meta<SparklineComponent> = {
       description: 'Draw the line as a smooth curve instead of straight segments.',
       table: { defaultValue: { summary: 'true' } },
     },
+    chartLabel: {
+      control: 'text',
+      description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`.',
+      table: { defaultValue: { summary: "'Sparkline'" } },
+    },
+    emptyMessage: {
+      control: 'text',
+      description: 'Words for a chart without data in the generated name (since 4.1).',
+      table: { defaultValue: { summary: "'no data'" } },
+    },
+    pointsLabel: {
+      control: false,
+      description: 'Number of points in the generated name (since 4.1): `(count) => string`, because the word changes with the number.',
+      table: { defaultValue: { summary: "'1 point', '12 points'" } },
+    },
+    rangeLabel: {
+      control: 'text',
+      description: 'Lowest, highest and last value in the generated name (since 4.1).',
+      table: { defaultValue: { summary: "'min {min}, max {max}, last {last}'" } },
+    },
   },
 
   parameters: {
@@ -92,6 +112,26 @@ export const Downtrend: Story = {
     filled: true,
     showEndDot: true,
     tone: 'danger',
+  },
+};
+
+export const German: Story = {
+  parameters: {
+    lang: 'de',
+    docs: {
+      description: {
+        story: 'The words of the generated name are inputs (since 4.1). It reads „Verlauf: 10 Punkte, min. 4, max. 18, zuletzt 18“.',
+      },
+    },
+  },
+  args: {
+    data: sampleData,
+    filled: true,
+    showEndDot: true,
+    chartLabel: 'Verlauf',
+    emptyMessage: 'keine Daten',
+    pointsLabel: (count: number) => (count === 1 ? '1 Punkt' : `${count} Punkte`),
+    rangeLabel: 'min. {min}, max. {max}, zuletzt {last}',
   },
 };
 

@@ -50,6 +50,11 @@ Use for two measures of the same things, one dot each; a count over two categori
     height: { control: 'number', description: 'Height in px, at every width (since 4.0)', table: { defaultValue: { summary: '300' } } },
     formatValue: { control: false, description: 'Formats the ticks and the values of a dot', table: { defaultValue: { summary: 'String(value)' } } },
     ariaLabel: { control: 'text', description: 'Accessible name; empty: a generated summary', table: { defaultValue: { summary: "''" } } },
+    chartLabel: { control: 'text', description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`', table: { defaultValue: { summary: "'Scatter plot'" } } },
+    emptyMessage: { control: 'text', description: 'Words for a chart without data in the generated name (since 4.1)', table: { defaultValue: { summary: "'no data'" } } },
+    unnamedSeriesLabel: { control: 'text', description: 'Name of a series without `label` in the generated name (since 4.1); `{n}` is its position', table: { defaultValue: { summary: "'Series {n}'" } } },
+    pointsLabel: { control: false, description: 'Number of points in the generated name (since 4.1): `(count) => string`, because the word changes with the number', table: { defaultValue: { summary: "'1 point', '12 points'" } } },
+    axesLabel: { control: 'text', description: 'How the names of the two axes are joined in the generated name (since 4.1)', table: { defaultValue: { summary: "'{x} vs {y}'" } } },
   },
 };
 export default meta;
@@ -220,17 +225,27 @@ export const WideAxisLabelsDe: Story = {
     docs: {
       description: {
         story:
-          WIDE_DOCS.replace('40 px while every tick fits; 47, 76 and 98 px here', '48 px while every tick fits; with the y axis title its 20 px column comes first'),
+          WIDE_DOCS.replace('40 px while every tick fits; 47, 76 and 98 px here', '48 px while every tick fits; with the y axis title its 20 px column comes first') +
+          ' Every word of the generated name is an input (since 4.1), so the name is German too.',
       },
     },
   },
-  render: () => ({
-    props: { ticks: WIDE_TICKS, series: TOKENS_BY_DAY },
+  args: {
+    chartLabel: 'Streudiagramm',
+    emptyMessage: 'keine Daten',
+    unnamedSeriesLabel: 'Reihe {n}',
+    pointsLabel: (count: number) => (count === 1 ? '1 Punkt' : `${count} Punkte`),
+    axesLabel: '{x} zu {y}',
+  },
+  render: (args) => ({
+    props: { ...args, ticks: WIDE_TICKS, series: TOKENS_BY_DAY },
     moduleMetadata: { imports: [ScatterPlotComponent, CardComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         @for (t of ticks; track t.axis) {
-          ${wideCard("'Tokens nach Tag'", "'Achse ' + t.axis", `<lc-scatter-plot [series]="series" [height]="220" xAxisLabel="Tag" yAxisLabel="Tokens" [formatValue]="t.format" [interactive]="false" [ariaLabel]="'Tokens nach Tag, Achse ' + t.axis" />`)}
+          ${wideCard("'Tokens nach Tag'", "'Achse ' + t.axis", `<lc-scatter-plot [series]="series" [height]="220" xAxisLabel="Tag" yAxisLabel="Tokens" [formatValue]="t.format" [interactive]="false"
+              [chartLabel]="chartLabel + ', Achse ' + t.axis" [emptyMessage]="emptyMessage" [unnamedSeriesLabel]="unnamedSeriesLabel"
+              [pointsLabel]="pointsLabel" [axesLabel]="axesLabel" />`)}
         }
       </div>`,
   }),

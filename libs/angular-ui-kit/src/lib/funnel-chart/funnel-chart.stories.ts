@@ -16,6 +16,8 @@ const meta: Meta<FunnelChartComponent> = {
     rateLabel: { control: 'text', description: 'Text of a rate; `{rate}` is the rounded percentage', table: { defaultValue: { summary: "'{rate}% continue'" } } },
     formatValue: { control: false, description: 'Formats the numbers', table: { defaultValue: { summary: 'String(value)' } } },
     ariaLabel: { control: 'text', description: 'Accessible name of the list of steps', table: { defaultValue: { summary: "'' (a generated summary)" } } },
+    chartLabel: { control: 'text', description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`', table: { defaultValue: { summary: "'Funnel chart'" } } },
+    emptyMessage: { control: 'text', description: 'Words for a chart without data in the generated name (since 4.1)', table: { defaultValue: { summary: "'no data'" } } },
   },
   parameters: {
     docs: {
@@ -62,7 +64,7 @@ export const Default: Story = {
   }),
 };
 
-/** The same steps in German: the rate text comes from the language of the page. */
+/** The same steps in German: the percentages follow the language of the page, and the words are inputs. */
 export const GermanDe: Story = {
   name: 'German (DE)',
   args: { steps: [
@@ -70,13 +72,13 @@ export const GermanDe: Story = {
     { label: 'Ortstermine', value: 255 },
     { label: 'Angebote versendet', value: 118 },
     { label: 'Aufträge', value: 46 },
-  ], rateLabel: '{rate} % gehen weiter' },
+  ], rateLabel: '{rate} % gehen weiter', chartLabel: 'Trichterdiagramm', emptyMessage: 'keine Daten' },
   render: (args) => ({
     props: args,
     template: `
       <div lang="de" style="max-width: 640px">
         <lc-card variant="outlined" title="Von der Anfrage zum Auftrag" [headingLevel]="3">
-          <lc-funnel-chart [steps]="steps" [rateLabel]="rateLabel" />
+          <lc-funnel-chart [steps]="steps" [rateLabel]="rateLabel" [chartLabel]="chartLabel" [emptyMessage]="emptyMessage" />
         </lc-card>
       </div>`,
   }),

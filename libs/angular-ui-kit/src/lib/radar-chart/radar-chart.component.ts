@@ -10,10 +10,13 @@ import {
   signal,
 } from '@angular/core';
 import {
+  chartNameStart,
   ChartValueFormatter,
   estimateTextWidth,
+  fillLabel,
   formatChartValue,
   observeSvgWidth,
+  observeTextSize,
   readSvgTextFontPx,
   shortenToWidth,
   toFinite,
@@ -69,7 +72,7 @@ const LABEL_FONT_PX = 11;
 export class RadarChartComponent {
   private readonly _el = inject(ElementRef);
 
-  /** Font size of the names in px: read once in the browser. */
+  /** Font size of the names in px: read in the browser, again when the text size changes (since 4.1). */
   private readonly _labelFontPx = signal(LABEL_FONT_PX);
 
   /** Rendered width of the SVG in px; 0 before it is measured. */
@@ -78,7 +81,9 @@ export class RadarChartComponent {
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      this._labelFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-radar-chart__label', LABEL_FONT_PX));
+      const readTextSize = () => this._labelFontPx.set(readSvgTextFontPx(this._el.nativeElement, 'lc-radar-chart__label', LABEL_FONT_PX));
+      readTextSize();
+      destroyRef.onDestroy(observeTextSize(this._el.nativeElement, readTextSize));
       destroyRef.onDestroy(observeSvgWidth(this._el.nativeElement, (width) => this._svgWidth.set(width)));
     });
   }
@@ -143,6 +148,29 @@ export class RadarChartComponent {
    * @default ''
    */
   readonly ariaLabel = input<string>('');
+  /**
+   * The words the generated name starts with (since 4.1); German „Netzdiagramm“. An empty
+   * string leaves them and the colon out. Not used with `ariaLabel`.
+   * @default 'Radar chart'
+   */
+  readonly chartLabel = input('Radar chart');
+  /**
+   * Words for a chart without data in the generated name (since 4.1); German „keine Daten“.
+   * @default 'no data'
+   */
+  readonly emptyMessage = input('no data');
+  /**
+   * Name of a series without `label` in the generated name (since 4.1); `{n}` is its position
+   * from 1. German „Reihe {n}“.
+   * @default 'Series {n}'
+   */
+  readonly unnamedSeriesLabel = input('Series {n}');
+  /**
+   * Name of an axis without a label, drawn and in the generated name (since 4.1); `{n}` is its
+   * position from 1. German „Achse {n}“.
+   * @default 'Axis {n}'
+   */
+  readonly unnamedAxisLabel = input('Axis {n}');
 
   protected readonly center = computed(() => this.height() / 2);
 
@@ -154,7 +182,7 @@ export class RadarChartComponent {
     return Array.from({ length: count }, (_, i) => {
       const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
       const cos = Math.cos(angle);
-      const label = names[i] || `Axis ${i + 1}`;
+      const label = names[i] || fillLabel(this.unnamedAxisLabel(), { n: i + 1 });
       const width = this.showLabels() ? Math.ceil(1.04 * estimateTextWidth(label, px)) : 0;
       return { label, cos, sin: Math.sin(angle), middle: Math.abs(cos) < 0.01, width };
     });
@@ -287,13 +315,16 @@ export class RadarChartComponent {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
     const series = this.cleanSeries();
-    if (!series.length || !this.axisCount()) return 'Radar chart: no data';
+    const start = chartNameStart(this.chartLabel());
+    if (!series.length || !this.axisCount()) return `${start}${this.emptyMessage()}`;
     const fmt = this.formatValue();
     const axes = this.axes();
     const parts = series.map((s, si) => {
-      const values = s.data.map((v, i) => `${axes[i] || `Axis ${i + 1}`} ${fmt(v)}`).join(', ');
-      return `${s.label || `Series ${si + 1}`} (${values})`;
+      const values = s.data
+        .map((v, i) => `${axes[i] || fillLabel(this.unnamedAxisLabel(), { n: i + 1 })} ${fmt(v)}`)
+        .join(', ');
+      return `${s.label || fillLabel(this.unnamedSeriesLabel(), { n: si + 1 })} (${values})`;
     });
-    return `Radar chart: ${parts.join('; ')}`;
+    return `${start}${parts.join('; ')}`;
   });
 }

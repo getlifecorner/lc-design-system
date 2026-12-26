@@ -8,6 +8,8 @@ const meta: Meta<GaugeComponent> = {
   argTypes: {
     tone: { control: 'select', options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'], description: 'Tone of the value arc.', table: { defaultValue: { summary: 'primary' } } },
     size: { control: 'select', options: ['sm', 'md', 'lg'], description: "Size preset: the arc's diameter is 100, 160 or 220 px at most; the gauge takes less than its cell, never more.", table: { defaultValue: { summary: 'md' } } },
+    chartLabel: { control: 'text', description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`, nor with `label`.', table: { defaultValue: { summary: "'Gauge'" } } },
+    valueOfLabel: { control: 'text', description: 'The value and its maximum in the generated name (since 4.1).', table: { defaultValue: { summary: "'{value} of {max}'" } } },
   },
 
   parameters: {
@@ -40,6 +42,29 @@ export const Error: Story = { args: { value: 18, label: 'Battery', tone: 'danger
 export const Small: Story = { args: { value: 60, label: 'CPU', size: 'sm' } };
 export const Large: Story = { args: { value: 82, label: 'Progress', size: 'lg', tone: 'info' } };
 export const CustomSuffix: Story = { args: { value: 37, suffix: '°C', label: 'Temperature', max: 50 } };
+
+/** The generated name in German: with a `label` it starts with it, without one with `chartLabel`. */
+export const German: Story = {
+  parameters: {
+    lang: 'de',
+    docs: {
+      description: {
+        story:
+          'The words of the generated name are inputs (since 4.1). The first gauge has a `label`, so its name is „Auslastung: 72 % von 100 %“; the second has none and starts with `chartLabel`: „Anzeige: 37 °C von 50 °C“. The percent sign follows the language of the page.',
+      },
+    },
+  },
+  args: { chartLabel: 'Anzeige', valueOfLabel: '{value} von {max}' },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [GaugeComponent] },
+    template: `
+      <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+        <lc-gauge [value]="72" label="Auslastung" [chartLabel]="chartLabel" [valueOfLabel]="valueOfLabel" />
+        <lc-gauge [value]="37" [max]="50" suffix="&nbsp;°C" [chartLabel]="chartLabel" [valueOfLabel]="valueOfLabel" />
+      </div>`,
+  }),
+};
 
 export const Dashboard: Story = {
   render: () => ({

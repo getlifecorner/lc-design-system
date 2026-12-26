@@ -10,7 +10,14 @@ import {
   signal,
 } from '@angular/core';
 import { linearPath, smoothPath } from '@lifecorner/angular-ui-kit/internal/chart';
-import { ChartValueFormatter, formatChartValue, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
+import {
+  chartNameStart,
+  ChartValueFormatter,
+  fillLabel,
+  formatChartValue,
+  pointsText,
+  toFinite,
+} from '@lifecorner/angular-ui-kit/internal/chart';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** Tone of the line. */
@@ -127,6 +134,33 @@ export class SparklineComponent {
    */
   ariaLabel = input<string>('');
 
+  /**
+   * The words the generated name starts with (since 4.1); German „Verlauf“. An empty string
+   * leaves them and the colon out. Not used with `ariaLabel`.
+   * @default 'Sparkline'
+   */
+  readonly chartLabel = input('Sparkline');
+
+  /**
+   * Words for a chart without data in the generated name (since 4.1); German „keine Daten“.
+   * @default 'no data'
+   */
+  readonly emptyMessage = input('no data');
+
+  /**
+   * Number of points in the generated name (since 4.1). A function, because the word changes
+   * with the number; German „1 Punkt“, „12 Punkte“.
+   * @default (count) => count === 1 ? '1 point' : `${count} points`
+   */
+  readonly pointsLabel = input<(count: number) => string>(pointsText);
+
+  /**
+   * Lowest, highest and last value in the generated name (since 4.1); German „min. {min}, max.
+   * {max}, zuletzt {last}“.
+   * @default 'min {min}, max {max}, last {last}'
+   */
+  readonly rangeLabel = input('min {min}, max {max}, last {last}');
+
   private readonly values = computed(() => (this.data() ?? []).map((v) => toFinite(v)));
 
   protected readonly effectiveWidth = computed(() =>
@@ -185,8 +219,14 @@ export class SparklineComponent {
     const explicit = this.ariaLabel();
     if (explicit) return explicit;
     const d = this.values();
-    if (!d.length) return 'Sparkline: no data';
+    const start = chartNameStart(this.chartLabel());
+    if (!d.length) return `${start}${this.emptyMessage()}`;
     const fmt = this.formatValue();
-    return `Sparkline: ${d.length} ${d.length === 1 ? 'point' : 'points'}, min ${fmt(Math.min(...d))}, max ${fmt(Math.max(...d))}, last ${fmt(d[d.length - 1])}`;
+    const range = fillLabel(this.rangeLabel(), {
+      min: fmt(Math.min(...d)),
+      max: fmt(Math.max(...d)),
+      last: fmt(d[d.length - 1]),
+    });
+    return `${start}${this.pointsLabel()(d.length)}, ${range}`;
   });
 }

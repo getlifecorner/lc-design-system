@@ -48,6 +48,11 @@ To compare lines without their areas, take \`lc-line-chart\`.
     height: { control: 'number', description: 'Height in px.', table: { defaultValue: { summary: '200' } } },
     formatValue: { control: false, description: 'Formats the tick labels and the values in the summary.', table: { defaultValue: { summary: 'String(value)' } } },
     ariaLabel: { control: 'text', description: 'Accessible name; empty: a generated summary of all series.', table: { defaultValue: { summary: "''" } } },
+    chartLabel: { control: 'text', description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`.', table: { defaultValue: { summary: "'Area chart', with `stacked` 'Stacked area chart'" } } },
+    emptyMessage: { control: 'text', description: 'Words for a chart, or a series, without data in the generated name (since 4.1).', table: { defaultValue: { summary: "'no data'" } } },
+    unnamedSeriesLabel: { control: 'text', description: 'Name of a series without `label` in the generated name (since 4.1); `{n}` is its position.', table: { defaultValue: { summary: "'Series {n}'" } } },
+    pointsLabel: { control: false, description: 'Number of points in the generated name (since 4.1): `(count) => string`, because the word changes with the number.', table: { defaultValue: { summary: "'1 point', '12 points'" } } },
+    rangeLabel: { control: 'text', description: 'Lowest and highest value in the generated name (since 4.1).', table: { defaultValue: { summary: "'{min} to {max}'" } } },
   },
 };
 export default meta;
@@ -148,14 +153,23 @@ const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 export const WideAxisLabelsDe: Story = {
   name: 'Wide Axis Labels (DE)',
-  parameters: { docs: { description: { story: WIDE_DOCS } } },
-  render: () => ({
-    props: { ticks: WIDE_TICKS, series: TOKENS_SERIES, labels: WEEKDAYS },
+  parameters: { docs: { description: { story: `${WIDE_DOCS} Every word of the generated name is an input (since 4.1), so the name is German too.` } } },
+  args: {
+    chartLabel: 'Flächendiagramm',
+    emptyMessage: 'keine Daten',
+    unnamedSeriesLabel: 'Reihe {n}',
+    pointsLabel: (count: number) => (count === 1 ? '1 Punkt' : `${count} Punkte`),
+    rangeLabel: '{min} bis {max}',
+  },
+  render: (args) => ({
+    props: { ...args, ticks: WIDE_TICKS, series: TOKENS_SERIES, labels: WEEKDAYS },
     moduleMetadata: { imports: [AreaChartComponent, CardComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         @for (t of ticks; track t.axis) {
-          ${wideCard("'Tokens pro Tag'", "'Achse ' + t.axis", `<lc-area-chart [series]="series" [labels]="labels" [formatValue]="t.format" [ariaLabel]="'Tokens pro Tag, Achse ' + t.axis" />`)}
+          ${wideCard("'Tokens pro Tag'", "'Achse ' + t.axis", `<lc-area-chart [series]="series" [labels]="labels" [formatValue]="t.format"
+              [chartLabel]="chartLabel + ', Achse ' + t.axis" [emptyMessage]="emptyMessage" [unnamedSeriesLabel]="unnamedSeriesLabel"
+              [pointsLabel]="pointsLabel" [rangeLabel]="rangeLabel" />`)}
         }
       </div>`,
   }),

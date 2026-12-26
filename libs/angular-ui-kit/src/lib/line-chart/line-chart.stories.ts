@@ -37,8 +37,38 @@ Use for a trend the reader reads from axes; a trend without axes is \`lc-sparkli
     ariaLabel: {
       control: 'text',
       description:
-        "Accessible name; empty generates an English summary per series (since 3.43: '8 points, 4 with no value, 38 to 52'). Pass a German text here",
+        "Accessible name; empty generates a summary per series (since 3.43: '8 points, 4 with no value, 38 to 52'), whose words are the inputs below",
       table: { defaultValue: { summary: "''" } },
+    },
+    chartLabel: {
+      control: 'text',
+      description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`',
+      table: { defaultValue: { summary: "'Line chart'" } },
+    },
+    emptyMessage: {
+      control: 'text',
+      description: 'Words for a chart, or a series, without data in the generated name (since 4.1)',
+      table: { defaultValue: { summary: "'no data'" } },
+    },
+    unnamedSeriesLabel: {
+      control: 'text',
+      description: 'Name of a series without `label` in the generated name (since 4.1); `{n}` is its position',
+      table: { defaultValue: { summary: "'Series {n}'" } },
+    },
+    pointsLabel: {
+      control: false,
+      description: 'Number of points in the generated name (since 4.1): `(count) => string`, because the word changes with the number',
+      table: { defaultValue: { summary: "'1 point', '12 points'" } },
+    },
+    rangeLabel: {
+      control: 'text',
+      description: 'Lowest and highest value in the generated name (since 4.1)',
+      table: { defaultValue: { summary: "'{min} to {max}'" } },
+    },
+    noValueLabel: {
+      control: 'text',
+      description: 'Words after the number of points without a value in the generated name (since 4.1)',
+      table: { defaultValue: { summary: "'with no value'" } },
     },
     legendAlign: {
       control: 'inline-radio',
@@ -130,6 +160,16 @@ export const Compact: Story = {
 
 const PLAN = [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 50];
 
+/** The words of the generated name in German (since 4.1). */
+const NAME_DE = {
+  chartLabel: 'Liniendiagramm',
+  emptyMessage: 'keine Daten',
+  unnamedSeriesLabel: 'Reihe {n}',
+  pointsLabel: (count: number) => (count === 1 ? '1 Punkt' : `${count} Punkte`),
+  rangeLabel: '{min} bis {max}',
+  noValueLabel: 'ohne Wert',
+};
+
 export const GapsAndForecast: Story = {
   name: 'Gaps And Forecast',
   parameters: {
@@ -165,7 +205,7 @@ export const GapsAndForecastDe: Story = {
     docs: {
       description: {
         story:
-          'The „Kosten“ chart in German. *Ist* runs through October, *Prognose* is dashed from October to December, *Plan* is dotted all year (since 3.45, before, solid). The chart has no locale input: the German name comes through `ariaLabel`.',
+          'The „Kosten“ chart in German. *Ist* runs through October, *Prognose* is dashed from October to December, *Plan* is dotted all year (since 3.45, before, solid). Every word of the generated name is an input (since 4.1), so the name is German and follows the data: „Liniendiagramm, Kosten in Tausend Euro: Plan (12 Punkte, 40 bis 50), Ist (10 Punkte, 2 ohne Wert, 38 bis 52), Prognose (3 Punkte, 9 ohne Wert, 52 bis 55)“.',
       },
     },
   },
@@ -184,8 +224,8 @@ export const GapsAndForecastDe: Story = {
     showLegend: true,
     width: 500,
     height: 240,
-    ariaLabel:
-      'Liniendiagramm, Kosten in Tausend Euro: Plan (12 Werte, 40 bis 50), Ist (10 Werte, 2 ohne Wert, 38 bis 52), Prognose (3 Werte, 9 ohne Wert, 52 bis 55)',
+    ...NAME_DE,
+    chartLabel: 'Liniendiagramm, Kosten in Tausend Euro',
   },
   render: (args) => ({
     props: args,
@@ -198,7 +238,12 @@ export const GapsAndForecastDe: Story = {
           [showLegend]="showLegend"
           [width]="width"
           [height]="height"
-          [ariaLabel]="ariaLabel"
+          [chartLabel]="chartLabel"
+          [emptyMessage]="emptyMessage"
+          [unnamedSeriesLabel]="unnamedSeriesLabel"
+          [pointsLabel]="pointsLabel"
+          [rangeLabel]="rangeLabel"
+          [noValueLabel]="noValueLabel"
         />
       </figure>
     `,
@@ -231,13 +276,16 @@ export const LegendAtTheStartDe: Story = {
     showLegend: true,
     legendAlign: 'start',
     height: 220,
-    ariaLabel: 'Liniendiagramm, Kosten in Tausend Euro nach Bereich, Juli bis Dezember',
+    ...NAME_DE,
+    chartLabel: 'Liniendiagramm, Kosten in Tausend Euro nach Bereich, Juli bis Dezember',
   },
   render: (args) => ({
     props: args,
     template: `
       <div lang="de">
-        <lc-line-chart [series]="series" [labels]="labels" [showLegend]="showLegend" [legendAlign]="legendAlign" [height]="height" [ariaLabel]="ariaLabel" />
+        <lc-line-chart [series]="series" [labels]="labels" [showLegend]="showLegend" [legendAlign]="legendAlign" [height]="height"
+                       [chartLabel]="chartLabel" [emptyMessage]="emptyMessage" [unnamedSeriesLabel]="unnamedSeriesLabel"
+                       [pointsLabel]="pointsLabel" [rangeLabel]="rangeLabel" [noValueLabel]="noValueLabel" />
       </div>
     `,
   }),
@@ -276,14 +324,17 @@ const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 export const WideAxisLabelsDe: Story = {
   name: 'Wide Axis Labels (DE)',
-  parameters: { docs: { description: { story: WIDE_DOCS } } },
-  render: () => ({
-    props: { ticks: WIDE_TICKS, series: TOKENS_SERIES, labels: WEEKDAYS },
+  parameters: { docs: { description: { story: `${WIDE_DOCS} The name of each chart is generated in German (since 4.1).` } } },
+  args: NAME_DE,
+  render: (args) => ({
+    props: { ...args, ticks: WIDE_TICKS, series: TOKENS_SERIES, labels: WEEKDAYS },
     moduleMetadata: { imports: [LineChartComponent, CardComponent] },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
         @for (t of ticks; track t.axis) {
-          ${wideCard("'Tokens pro Tag'", "'Achse ' + t.axis", `<lc-line-chart [series]="series" [labels]="labels" [yMin]="0" [formatValue]="t.format" [ariaLabel]="'Tokens pro Tag, Achse ' + t.axis" />`)}
+          ${wideCard("'Tokens pro Tag'", "'Achse ' + t.axis", `<lc-line-chart [series]="series" [labels]="labels" [yMin]="0" [formatValue]="t.format"
+              [chartLabel]="chartLabel + ', Achse ' + t.axis" [emptyMessage]="emptyMessage" [unnamedSeriesLabel]="unnamedSeriesLabel"
+              [pointsLabel]="pointsLabel" [rangeLabel]="rangeLabel" [noValueLabel]="noValueLabel" />`)}
         }
       </div>`,
   }),
