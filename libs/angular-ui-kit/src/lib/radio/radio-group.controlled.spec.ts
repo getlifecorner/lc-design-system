@@ -10,7 +10,6 @@ import { RadioGroupComponent } from './radio-group.component';
  * Who decides which option is marked (4.1): the page through `value` with `controlled`,
  * the form in a form, and the person's tap in a group that has neither.
  */
-const OPTIONS = '<lc-radio value="a" label="A" /><lc-radio value="b" label="B" /><lc-radio value="c" label="C" />';
 
 /** What the page does with a `valueChange`. */
 type Answer = 'keeps its value' | 'writes the new value and the old one again' | 'writes the old value' | 'accepts';
@@ -18,7 +17,11 @@ type Answer = 'keeps its value' | 'writes the new value and the old one again' |
 @Component({
   imports: [RadioComponent, RadioGroupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<lc-radio-group legend="Plan" [value]="v()" [controlled]="controlled()" (valueChange)="on($event)">${OPTIONS}</lc-radio-group>`,
+  template: `
+    <lc-radio-group legend="Plan" [value]="v()" [controlled]="controlled()" (valueChange)="on($event)">
+      <lc-radio value="a" label="A" /><lc-radio value="b" label="B" /><lc-radio value="c" label="C" />
+    </lc-radio-group>
+  `,
 })
 class OneWay {
   readonly v = signal('a');
@@ -36,7 +39,11 @@ class OneWay {
 @Component({
   imports: [RadioComponent, RadioGroupComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<lc-radio-group legend="Plan" [(value)]="v" [controlled]="controlled()" (valueChange)="on($event)">${OPTIONS}</lc-radio-group>`,
+  template: `
+    <lc-radio-group legend="Plan" [(value)]="v" [controlled]="controlled()" (valueChange)="on($event)">
+      <lc-radio value="a" label="A" /><lc-radio value="b" label="B" /><lc-radio value="c" label="C" />
+    </lc-radio-group>
+  `,
 })
 class TwoWay {
   readonly v = signal('a');
@@ -53,7 +60,11 @@ class TwoWay {
 @Component({
   imports: [RadioComponent, RadioGroupComponent, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<lc-radio-group legend="Plan" [formControl]="c" (valueChange)="events.push($event)">${OPTIONS}</lc-radio-group>`,
+  template: `
+    <lc-radio-group legend="Plan" [formControl]="c" (valueChange)="events.push($event)">
+      <lc-radio value="a" label="A" /><lc-radio value="b" label="B" /><lc-radio value="c" label="C" />
+    </lc-radio-group>
+  `,
 })
 class Reactive {
   c = new FormControl<string | null>('a');
@@ -63,7 +74,11 @@ class Reactive {
 @Component({
   imports: [RadioComponent, RadioGroupComponent, FormField],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<lc-radio-group legend="Plan" [formField]="f.plan" (valueChange)="events.push($event)">${OPTIONS}</lc-radio-group>`,
+  template: `
+    <lc-radio-group legend="Plan" [formField]="f.plan" (valueChange)="events.push($event)">
+      <lc-radio value="a" label="A" /><lc-radio value="b" label="B" /><lc-radio value="c" label="C" />
+    </lc-radio-group>
+  `,
 })
 class Signals {
   readonly model = signal({ plan: 'a' });
@@ -87,7 +102,11 @@ class Signals {
 @Component({
   imports: [RadioComponent, RadioGroupComponent, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<lc-radio-group legend="Plan" [(ngModel)]="v">${OPTIONS}</lc-radio-group>`,
+  template: `
+    <lc-radio-group legend="Plan" [(ngModel)]="v">
+      <lc-radio value="a" label="A" /><lc-radio value="b" label="B" /><lc-radio value="c" label="C" />
+    </lc-radio-group>
+  `,
 })
 class Model {
   readonly v = signal('a');

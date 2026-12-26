@@ -15,6 +15,7 @@ import { DrawerComponent } from './drawer.component';
   imports: [DrawerComponent, ModalComponent],
   template: `
     <lc-drawer [open]="open()" [showBackdrop]="showBackdrop()" [title]="title()">
+      <!-- eslint-disable-next-line @angular-eslint/template/no-autofocus -- an app may set it, and showPopover() reads it -->
       <input class="field" autofocus (focus)="log.push('focus')" />
       <button type="button" class="action">Apply</button>
     </lc-drawer>

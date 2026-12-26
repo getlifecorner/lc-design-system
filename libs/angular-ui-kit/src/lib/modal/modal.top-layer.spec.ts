@@ -19,6 +19,7 @@ import { ModalComponent } from './modal.component';
     <lc-modal [open]="open()" [size]="size()" ariaLabel="Rename the file">
       <div slot="body">
         <button type="button" class="first">Names</button>
+        <!-- eslint-disable-next-line @angular-eslint/template/no-autofocus -- an app may set it, and showPopover() reads it -->
         <input class="field" autofocus (focus)="log.push('focus')" (blur)="log.push('blur')" />
       </div>
     </lc-modal>
