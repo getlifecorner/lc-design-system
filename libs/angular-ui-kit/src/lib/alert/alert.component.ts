@@ -90,6 +90,8 @@ let nextAlertId = 0;
  *   density step smaller (`--lc-card-padding-sm`), and long words hyphenate
  *   (`hyphens: auto`, needs the page's `lang`) or break instead of leaving the
  *   box
+ * - Since 4.1: from 16rem too, a word longer than its line (an address, a
+ *   German compound) breaks inside the text box, there without a hyphen
  * - The icon is decorative unless `iconAriaLabel` names it (the
  *   title and the colour carry the tone; no built-in English word)
  * - Accessible: `role="alert"` for danger / warning, `role="status"` otherwise

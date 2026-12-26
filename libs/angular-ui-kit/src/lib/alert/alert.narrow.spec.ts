@@ -89,14 +89,19 @@ describe('AlertComponent 3.13.1: narrow container (G-WL4)', () => {
       expect(rule).toMatch(/hyphens:\s*auto;/);
     });
 
-    it('keeps the text column shrinkable: .lc-alert__body { flex: 1; min-width: 0 } unchanged', () => {
-      expect(baseRule('.lc-alert__body')).toMatch(/\{\s*flex:\s*1;\s*min-width:\s*0;\s*\}/);
+    // Changed in 4.1: `break-word` on the column. From 16rem to about 300 px a German
+    // word of 29 letters stood 15 px outside the alert.
+    it('keeps the text column shrinkable, with a word longer than its line inside it at every width', () => {
+      expect(baseRule('.lc-alert__body')).toMatch(
+        /\{\s*flex:\s*1;\s*min-width:\s*0;\s*overflow-wrap:\s*break-word;\s*\}/,
+      );
     });
 
-    it('wide layout unchanged (R3): no word breaking outside the narrow query', () => {
+    // Changed in 4.1 with it: hyphens would re-break existing alerts, that rule doesn't.
+    it('wide layout (R3): no hyphens outside the narrow query, and no other rule that breaks a word', () => {
       const outside = css.replace(narrow, '');
-      expect(outside).not.toMatch(/hyphens/);
-      expect(outside).not.toMatch(/\soverflow-wrap:\s*break-word/);
+      expect(outside).not.toMatch(/hyphens|word-break/);
+      expect(outside.match(/\soverflow-wrap:\s*break-word/g)).toHaveLength(1);
     });
   });
 

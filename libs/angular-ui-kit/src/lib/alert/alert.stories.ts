@@ -93,6 +93,8 @@ Use it to inform users about important state changes, errors, warnings, or confi
   message and actions take the full width below, and the padding is one density step smaller. There, long words
   hyphenate with \`hyphens: auto\`, which needs the page's \`lang\` (for example \`<html lang="de">\`). Without a
   \`lang\`, a word wider than the line still breaks, without a hyphen, so no text leaves the alert
+- Since 4.1: from 16rem too, a word longer than its line (an address, a German compound) breaks inside the text
+  box, there without a hyphen
 - Since 3.3: the variant icon is decorative unless \`iconAriaLabel\` names it — no built-in English word
 - Accessible: role="alert" for danger / warning, role="status" otherwise; \`visible\` is two-way bindable
         `,

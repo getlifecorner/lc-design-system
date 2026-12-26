@@ -57,9 +57,12 @@
   color: var(--lc-alert-on-icon, var(--lc-on-tone));
 }
 
+// A word longer than its line breaks inside the text box (since 4.1). Where the words
+// fit, nothing changes.
 .lc-alert__body {
   flex: 1;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 // One or two lines stand in the middle of the icon's box; a longer text starts
@@ -237,7 +240,7 @@ $text-link: 'a:where(:not(.btn))';
 // 30rem: the default `md` button "Erneut versuchen" plus the × still leave the
 // message 200 px. A band, not `width < 30rem`: the `:has()` makes these
 // (0,7,1), which would beat the narrow layout's (0,6,0) below 16rem.
-// No word breaking here (see the narrow layout).
+// No hyphens here (see the narrow layout).
 @container lc-alert (16rem <= width < 30rem) {
   .lc-alert:not(.lc-alert--actions-stacked)
     .lc-alert__container:has(> .lc-alert__action:not(:empty)):not(:has(> .lc-alert__action > #{$text-link})) {
@@ -313,8 +316,8 @@ $text-link: 'a:where(:not(.btn))';
 // only when its smallest unbreakable piece doesn't fit beside it. Message and
 // actions take full-width rows below (`order: 1`, the 3.3 mechanism; DOM and
 // focus order are unchanged), and the padding drops one density step.
-// Word breaking stays inside this query: in the wide layout `hyphens` and
-// `break-word` would re-break existing alerts.
+// Hyphens stay inside this query: in the wide layout they would re-break existing
+// alerts, where `overflow-wrap: break-word` only breaks a word longer than its line.
 // This block comes after `.lc-alert__close`, so the × margin and the link's
 // min-width cap win by source order.
 @container lc-alert (width < 16rem) {
