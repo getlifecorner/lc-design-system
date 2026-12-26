@@ -67,7 +67,7 @@
   flex-shrink: 0;
 
   h1, h2, h3, h4, h5, h6 {
-    font-size: var(--lc-font-size-lg);
+    font-size: var(--lc-modal-title-font-size, var(--lc-font-size-lg));
     font-weight: var(--lc-font-weight-semibold);
     line-height: var(--lc-line-height-tight);
     margin: 0;
@@ -301,4 +301,28 @@
 .lc-modal--body-flush .lc-modal__body {
   @include parts.surface-flush;
   padding: 0;
+}
+
+// ── showDividers="false" ────────────────────────────────────────────────
+// A short question or a small form as one piece: no line under the head and above the
+// footer, so title and buttons stand closer to the text.
+.lc-modal--no-dividers {
+  .lc-modal__header {
+    padding-block-end: var(--lc-space-1);
+    border-block-end: 0;
+  }
+
+  .lc-modal__footer {
+    padding-block: var(--lc-card-padding);
+    border-block-start: 0;
+  }
+
+  // Not 0: the body scrolls, and it would cut the focus ring of a field at its edge.
+  &:not(.lc-modal--body-flush) .lc-modal__body {
+    padding-block-start: var(--lc-space-1);
+  }
+
+  &:not(.lc-modal--body-flush) .lc-modal__body:has(+ .lc-modal__footer:not(:empty)) {
+    padding-block-end: var(--lc-space-1);
+  }
 }

@@ -57,6 +57,8 @@ Use it for forms and other interactions that need the user's full attention. For
   e.g. „Abbrechen“ in a confirmation (see *Initial Focus*).
 - Since 4.1: the dialog stands in the browser's top layer, above every \`z-index\` of the page and wherever it was opened
   (see *Over a Sticky Column*); the last dialog lies on top, and panels and toasts that open meanwhile lie above it.
+- Since 4.1: \`[showDividers]="false"\` leaves out the lines under the head and above the footer, for a short question or
+  a small form; \`--lc-modal-title-font-size\` on \`lc-modal\` sets the size of the title (see *Small Without Dividers*).
 
 Click the **Open Modal** button in each story to see the modal in action.
         `,
@@ -86,6 +88,12 @@ Click the **Open Modal** button in each story to see the modal in action.
         "`'none'` removes the body's padding in every placement (the gap between body children stays), so a chat or a list fills the body edge to edge. `'default'`: `--lc-card-padding`.",
       table: { defaultValue: { summary: "'default'" } },
     },
+    showDividers: {
+      control: 'boolean',
+      description:
+        'Since 4.1: draws the lines under the head and above the footer. Without them a short question or a small form reads as one piece, and title and buttons stand closer to the text. Keep them where the body scrolls.',
+      table: { defaultValue: { summary: 'true' } },
+    },
     returnFocusTo: {
       control: false,
       description:
@@ -98,7 +106,13 @@ Click the **Open Modal** button in each story to see the modal in action.
         'Since 3.53: the element that gets the focus when the dialog opens, instead of the first focusable one (the ×): an element inside the dialog, or a CSS selector matched inside it (`[data-autofocus]`). An `<lc-button>` host hands it to its `<button>`. Read at every opening; ignored when nothing matches or it can\'t take focus. `null`: as before.',
       table: { defaultValue: { summary: 'null' } },
     },
-  },
+    // The hook, documented here (it is CSS, not an input).
+    '--lc-modal-title-font-size': {
+      control: false,
+      description: 'CSS hook on `lc-modal` (since 4.1): size of the title.',
+      table: { category: 'CSS hooks', defaultValue: { summary: 'var(--lc-font-size-lg), 18px' } },
+    },
+  } as Meta<ModalComponent>['argTypes'],
 };
 
 export default meta;
@@ -569,5 +583,87 @@ export const PanelsInADialogDe: Story = {
         </div>
       </lc-modal>
       <lc-toast-outlet closeAriaLabel="Benachrichtigung schließen" />`,
+  }),
+};
+
+/** Since 4.1: a small form and a short question without the lines. */
+export const SmallWithoutDividers: Story = {
+  name: 'Small Without Dividers',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[showDividers]="false"` leaves out the lines under the head and above the footer, and title and buttons stand closer to the text, so a small form or a short question reads as one piece. Keep the lines where the body scrolls. „Archive the project?“ also sets `--lc-modal-title-font-size: var(--lc-heading)`: its title is as large as the title of a card instead of 18px.',
+      },
+      story: { inline: false, height: '360px' },
+    },
+  },
+  render: () => ({
+    props: { renameOpen: true, archiveOpen: false, renameTrigger: null, archiveTrigger: null },
+    template: `
+      <div style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm);">
+        <lc-button variant="outline" (click)="renameTrigger = $any($event.currentTarget); renameOpen = true">Rename project</lc-button>
+        <lc-button variant="outline" (click)="archiveTrigger = $any($event.currentTarget); archiveOpen = true">Archive project</lc-button>
+      </div>
+      <lc-modal size="sm" [showDividers]="false" initialFocus="input" ariaLabelledBy="rename-project-title"
+        [open]="renameOpen" (openChange)="renameOpen = $event" [returnFocusTo]="renameTrigger">
+        <h2 slot="header" id="rename-project-title">Rename project</h2>
+        <lc-input slot="body" label="Name" value="Morgenbucht roof garden"></lc-input>
+        <div slot="footer" style="display: flex; gap: var(--lc-gap-sm); justify-content: flex-end;">
+          <lc-button variant="outline" (click)="renameOpen = false">Cancel</lc-button>
+          <lc-button variant="primary" (click)="renameOpen = false">Save</lc-button>
+        </div>
+      </lc-modal>
+      <lc-modal size="sm" [showDividers]="false" style="--lc-modal-title-font-size: var(--lc-heading)" ariaLabelledBy="archive-project-title"
+        [open]="archiveOpen" (openChange)="archiveOpen = $event" [returnFocusTo]="archiveTrigger">
+        <h2 slot="header" id="archive-project-title">Archive the project?</h2>
+        <p slot="body" style="margin: 0; line-height: 1.5; color: var(--lc-ink-2);">Morgenbucht roof garden moves to the archive. You can bring it back at any time.</p>
+        <div slot="footer" style="display: flex; gap: var(--lc-gap-sm); justify-content: flex-end;">
+          <lc-button variant="outline" (click)="archiveOpen = false">Cancel</lc-button>
+          <lc-button variant="primary" (click)="archiveOpen = false">Archive</lc-button>
+        </div>
+      </lc-modal>`,
+  }),
+};
+
+/** The same in German. */
+export const SmallWithoutDividersDe: Story = {
+  name: 'Small Without Dividers DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '*Small Without Dividers* in German: „Projekt umbenennen“ is the small form, „Projekt archivieren?“ the short question with the smaller title.',
+      },
+      story: { inline: false, height: '360px' },
+    },
+  },
+  render: () => ({
+    props: { renameOpen: true, archiveOpen: false, renameTrigger: null, archiveTrigger: null },
+    template: `
+      <div lang="de" style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm);">
+        <lc-button variant="outline" (click)="renameTrigger = $any($event.currentTarget); renameOpen = true">Projekt umbenennen</lc-button>
+        <lc-button variant="outline" (click)="archiveTrigger = $any($event.currentTarget); archiveOpen = true">Projekt archivieren</lc-button>
+      </div>
+      <lc-modal lang="de" size="sm" [showDividers]="false" initialFocus="input" ariaLabelledBy="rename-project-title" closeAriaLabel="Schließen"
+        [open]="renameOpen" (openChange)="renameOpen = $event" [returnFocusTo]="renameTrigger">
+        <h2 slot="header" id="rename-project-title">Projekt umbenennen</h2>
+        <lc-input slot="body" label="Name" value="Dachgarten Morgenbucht"></lc-input>
+        <div slot="footer" style="display: flex; gap: var(--lc-gap-sm); justify-content: flex-end;">
+          <lc-button variant="outline" (click)="renameOpen = false">Abbrechen</lc-button>
+          <lc-button variant="primary" (click)="renameOpen = false">Speichern</lc-button>
+        </div>
+      </lc-modal>
+      <lc-modal lang="de" size="sm" [showDividers]="false" style="--lc-modal-title-font-size: var(--lc-heading)" ariaLabelledBy="archive-project-title"
+        closeAriaLabel="Schließen" [open]="archiveOpen" (openChange)="archiveOpen = $event" [returnFocusTo]="archiveTrigger">
+        <h2 slot="header" id="archive-project-title">Projekt archivieren?</h2>
+        <p slot="body" style="margin: 0; line-height: 1.5; color: var(--lc-ink-2);">Dachgarten Morgenbucht liegt danach im Archiv. Du kannst es jederzeit zurückholen.</p>
+        <div slot="footer" style="display: flex; gap: var(--lc-gap-sm); justify-content: flex-end;">
+          <lc-button variant="outline" (click)="archiveOpen = false">Abbrechen</lc-button>
+          <lc-button variant="primary" (click)="archiveOpen = false">Archivieren</lc-button>
+        </div>
+      </lc-modal>`,
   }),
 };

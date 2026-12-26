@@ -7,6 +7,7 @@ import { compile } from 'sass';
 import { ToastComponent } from './toast.component';
 import { ToastOutletComponent } from './toast-outlet.component';
 import { ToastService, type Toast } from './toast.service';
+import { valuesOf } from '../../testing/css-rules';
 
 /**
  * 3.19.1:
@@ -45,6 +46,17 @@ describe('ToastComponent layout', () => {
     expect(message).toMatch(/overflow-wrap: break-word;/);
     expect(message).toMatch(/hyphens: auto;/);
     expect(message).toMatch(/hyphenate-limit-chars: 12 4 3;/);
+  });
+
+  it('4.1: from 125 % text on the parts wrap, and what wraps stands at the end; on one line nothing changes', () => {
+    const SHEET = 'toast/toast.component.scss';
+    expect(valuesOf(SHEET, '.lc-toast__container', /--_lc-text-enlarged: 1px/)).toEqual({ 'flex-wrap': 'wrap', 'justify-content': 'flex-end' });
+    expect(valuesOf(SHEET, '.lc-toast__container')).toEqual({
+      display: 'flex',
+      'align-items': 'center',
+      gap: 'var(--lc-space-3)',
+      padding: '0.75rem 0.875rem',
+    });
   });
 
   describe('which toasts the rule reaches', () => {

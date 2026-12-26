@@ -73,6 +73,10 @@ export type ModalBodyPadding = 'default' | 'none';
  * - `bodyPadding="none"` lets a chat or a list fill the body edge
  *   to edge on `--lc-surface` (a sheet with a chat: set the chat's `--lc-chat-messages-padding-inline` and `-input-area-pad` to
  *   `var(--lc-card-padding)`, the head's inline edge)
+ * - `[showDividers]="false"` (since 4.1) leaves the lines out for a short
+ *   question or a small form
+ * - `--lc-modal-title-font-size` on `lc-modal` (since 4.1) sets the size of the
+ *   title; the default is `--lc-font-size-lg`
  *
  * @example
  * ```html
@@ -173,6 +177,14 @@ export class ModalComponent implements OnDestroy {
   bodyPadding = input<ModalBodyPadding>('default');
 
   /**
+   * Draws the lines under the head and above the footer (since 4.1). Without
+   * them a short question or a small form reads as one piece, and title and
+   * buttons stand closer to the text. Keep them where the body scrolls.
+   * @default true
+   */
+  readonly showDividers = input<boolean>(true);
+
+  /**
    * Element that gets the focus back after the dialog closed (since 3.34),
    * instead of the one that had it at open. Set it to the trigger: WebKit
    * (Safari, every iOS browser) doesn't focus a tapped button, so the captured
@@ -231,6 +243,7 @@ export class ModalComponent implements OnDestroy {
     let cls = `lc-modal lc-surface lc-modal--${this.size()} lc-modal--placement-${this.placement()}`;
     // Since 3.63: classes only for non-default values, so the default DOM is as before.
     if (this.bodyPadding() === 'none') cls += ' lc-modal--body-flush';
+    if (!this.showDividers()) cls += ' lc-modal--no-dividers';
     return cls;
   });
 

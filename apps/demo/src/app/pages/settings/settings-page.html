@@ -267,7 +267,7 @@
   }
 </lc-app-page>
 
-<lc-modal [open]="verifyOpen()" size="sm" initialFocus="lc-verification-code-input input" [ariaLabel]="t().verifyTitle" [closeAriaLabel]="t().close" (openChange)="verifyOpen.set($event)">
+<lc-modal [open]="verifyOpen()" size="sm" [showDividers]="false" initialFocus="lc-verification-code-input input" [ariaLabel]="t().verifyTitle" [closeAriaLabel]="t().close" (openChange)="verifyOpen.set($event)">
   <h2 slot="header" class="demo-dialog-title">{{ t().verifyTitle }}</h2>
   <lc-verification-code-input slot="body" [label]="t().code" [helperText]="t().codeHint" [length]="6" [digitAriaLabel]="kit().code.digit" (completed)="verified()" />
 </lc-modal>

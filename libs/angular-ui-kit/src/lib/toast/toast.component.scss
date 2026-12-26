@@ -140,10 +140,12 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   }
 }
 
-// Enlarged text: the message keeps room for a word, and the action goes below it.
+// Enlarged text: the message keeps room for a word, and the action goes below it. What
+// wraps stands at the end, where the × is on one line too.
 @include mix.enlarged-text {
   .lc-toast__container {
     flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .lc-toast__message {

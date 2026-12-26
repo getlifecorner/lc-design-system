@@ -33,6 +33,10 @@ and no margins.
 | `.lc-auth-title` | 30px, 34px from 1024 px | Sign-in, registration, invitation |
 | `.lc-overline` | 13px, semibold, `--lc-mark` | The line above a title: a date, a section |
 
+A title inside a component has its size built in. Another size for one place comes from a hook on the component:
+`--lc-page-header-title-font-size`, `--lc-card-title-font-size` (default `--lc-heading`) or
+`--lc-modal-title-font-size` (default `--lc-font-size-lg`, 18px; since 4.1).
+
 <Sheet>
   <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 8 }}>
     <div className="lc-display">Good morning, Marlene</div>

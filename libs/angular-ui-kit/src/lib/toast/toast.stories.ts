@@ -110,6 +110,49 @@ export const WithAction: Story = {
   }),
 };
 
+const archivedDe: Toast = {
+  id: '8',
+  message: 'Drei Lieferscheine sind jetzt im Archiv und nicht mehr hier.',
+  tone: 'success',
+  position: 'top-right',
+  duration: 0,
+  showCloseButton: true,
+  action: { label: 'Rückgängig', onClick: () => undefined },
+};
+
+/** Since 4.1: a long message with an action at 200 % text; the × stays at the end edge. */
+export const ActionLargeTextDe: StoryObj<ToastComponent & { textSize: '200%' | '100%' }> = {
+  name: 'Action at 200 % Text DE (phone)',
+  args: { textSize: '200%' },
+  argTypes: {
+    textSize: {
+      control: 'inline-radio',
+      options: ['200%', '100%'],
+      description:
+        "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+      table: { defaultValue: { summary: "'200%'" } },
+    },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          'A message of 60 characters with an action at 200 % root text (`textSize`): nothing is cut, the message has room for a word, and the action goes below it. Since 4.1 the × stands at the end edge there too; up to 4.0 it stood at the start of its line. Open it in the canvas at 360 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, archivedDe },
+    template: `
+      <div lang="de" [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px;">
+        <lc-toast [toast]="archivedDe" closeAriaLabel="Benachrichtigung schließen"></lc-toast>
+      </div>
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+  }),
+};
+
 export const AllVariants: Story = {
   parameters: {
     docs: { description: { story: 'All toast variants stacked together for comparison.' } },
