@@ -131,7 +131,7 @@ export const Default: Story = {
             Are you sure you want to proceed? This action will update your billing settings and cannot be undone.
           </p>
         </div>
-        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-button variant="outline" (click)="isOpen = false">Cancel</lc-button>
           <lc-button variant="primary" (click)="isOpen = false">Confirm</lc-button>
         </div>
@@ -153,7 +153,7 @@ export const Small: Story = {
         <div slot="body">
           <p style="margin: 0; color: var(--lc-ink-2);">This item will be permanently removed.</p>
         </div>
-        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-button variant="ghost" size="sm" (click)="isOpen = false">Keep</lc-button>
           <lc-button tone="danger" size="sm" (click)="isOpen = false">Delete</lc-button>
         </div>
@@ -182,7 +182,7 @@ export const Large: Story = {
             <lc-input label="Job Title" value="Gardener"></lc-input>
           </div>
         </div>
-        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-button variant="ghost" (click)="isOpen = false">Cancel</lc-button>
           <lc-button variant="primary" (click)="isOpen = false">Save Changes</lc-button>
         </div>
@@ -216,7 +216,7 @@ export const DestructiveConfirmation: Story = {
             <li>Billing history</li>
           </ul>
         </div>
-        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-button variant="outline" (click)="isOpen = false">Cancel</lc-button>
           <lc-button tone="danger" (click)="isOpen = false">Delete Forever</lc-button>
         </div>
@@ -288,7 +288,7 @@ export const TopPlacement: Story = {
             }
           </ul>
         </div>
-        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-button variant="outline" (click)="results = results.concat(more)">Add results</lc-button>
           <lc-button variant="primary" (click)="isOpen = false">Close</lc-button>
         </div>
@@ -324,7 +324,7 @@ export const ReturnFocusTo: Story = {
         <div slot="body">
           <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">August 2026 · Fassung 1</p>
         </div>
-        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-button variant="ghost" (click)="renameOpen = false">Abbrechen</lc-button>
           <lc-button variant="primary" (click)="renameOpen = false">Speichern</lc-button>
         </div>
@@ -367,7 +367,7 @@ export const InitialFocus: Story = {
         <div slot="body">
           <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">Marlene Lindqvist verliert den Zugriff auf den Teilbaum „Kostenstellen Nord“.</p>
         </div>
-        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-button data-autofocus variant="ghost" (click)="open = false">Abbrechen</lc-button>
           <lc-button tone="danger" (click)="open = false">Entziehen</lc-button>
         </div>
@@ -456,7 +456,7 @@ export const OverAStickyColumn: Story = {
           <lc-modal [open]="open" (openChange)="open = $event" size="sm" [returnFocusTo]="trigger" ariaLabelledBy="new-task-title">
             <div slot="header"><h2 id="new-task-title">New task</h2></div>
             <div slot="body"><lc-input label="Title" placeholder="What has to be done?"></lc-input></div>
-            <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+            <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
               <lc-button variant="ghost" (click)="open = false">Cancel</lc-button>
               <lc-button variant="primary" (click)="open = false">Create</lc-button>
             </div>
@@ -506,7 +506,7 @@ export const DialogOverDialog: Story = {
       <lc-modal [open]="editOpen" (openChange)="editOpen = $event" [returnFocusTo]="editTrigger" ariaLabelledBy="edit-contract-title">
         <div slot="header"><h2 id="edit-contract-title">Edit the contract</h2></div>
         <div slot="body"><lc-input label="Notice by" value="31 Dec 2027"></lc-input></div>
-        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-button variant="ghost" (click)="discardTrigger = $any($event.currentTarget); discardOpen = true">Cancel</lc-button>
           <lc-button variant="primary" (click)="editOpen = false">Save</lc-button>
         </div>
@@ -610,7 +610,7 @@ export const SmallWithoutDividers: Story = {
         [open]="renameOpen" (openChange)="renameOpen = $event" [returnFocusTo]="renameTrigger">
         <h2 slot="header" id="rename-project-title">Rename project</h2>
         <lc-input slot="body" label="Name" value="Morgenbucht roof garden"></lc-input>
-        <div slot="footer" style="display: flex; gap: var(--lc-gap-sm); justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm); justify-content: flex-end;">
           <lc-button variant="outline" (click)="renameOpen = false">Cancel</lc-button>
           <lc-button variant="primary" (click)="renameOpen = false">Save</lc-button>
         </div>
@@ -619,7 +619,7 @@ export const SmallWithoutDividers: Story = {
         [open]="archiveOpen" (openChange)="archiveOpen = $event" [returnFocusTo]="archiveTrigger">
         <h2 slot="header" id="archive-project-title">Archive the project?</h2>
         <p slot="body" style="margin: 0; line-height: 1.5; color: var(--lc-ink-2);">Morgenbucht roof garden moves to the archive. You can bring it back at any time.</p>
-        <div slot="footer" style="display: flex; gap: var(--lc-gap-sm); justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm); justify-content: flex-end;">
           <lc-button variant="outline" (click)="archiveOpen = false">Cancel</lc-button>
           <lc-button variant="primary" (click)="archiveOpen = false">Archive</lc-button>
         </div>
@@ -651,7 +651,7 @@ export const SmallWithoutDividersDe: Story = {
         [open]="renameOpen" (openChange)="renameOpen = $event" [returnFocusTo]="renameTrigger">
         <h2 slot="header" id="rename-project-title">Projekt umbenennen</h2>
         <lc-input slot="body" label="Name" value="Dachgarten Morgenbucht"></lc-input>
-        <div slot="footer" style="display: flex; gap: var(--lc-gap-sm); justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm); justify-content: flex-end;">
           <lc-button variant="outline" (click)="renameOpen = false">Abbrechen</lc-button>
           <lc-button variant="primary" (click)="renameOpen = false">Speichern</lc-button>
         </div>
@@ -660,7 +660,7 @@ export const SmallWithoutDividersDe: Story = {
         closeAriaLabel="Schließen" [open]="archiveOpen" (openChange)="archiveOpen = $event" [returnFocusTo]="archiveTrigger">
         <h2 slot="header" id="archive-project-title">Projekt archivieren?</h2>
         <p slot="body" style="margin: 0; line-height: 1.5; color: var(--lc-ink-2);">Dachgarten Morgenbucht liegt danach im Archiv. Du kannst es jederzeit zurückholen.</p>
-        <div slot="footer" style="display: flex; gap: var(--lc-gap-sm); justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm); justify-content: flex-end;">
           <lc-button variant="outline" (click)="archiveOpen = false">Abbrechen</lc-button>
           <lc-button variant="primary" (click)="archiveOpen = false">Archivieren</lc-button>
         </div>

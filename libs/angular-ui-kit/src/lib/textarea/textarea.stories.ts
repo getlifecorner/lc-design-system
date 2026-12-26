@@ -44,7 +44,7 @@ import { IconComponent } from '../icon/icon.component';
             [(value)]="note"
           />
         </div>
-        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-button variant="ghost" (click)="open.set(false)">Abbrechen</lc-button>
           <lc-button variant="primary" (click)="release()">Veröffentlichen</lc-button>
         </div>

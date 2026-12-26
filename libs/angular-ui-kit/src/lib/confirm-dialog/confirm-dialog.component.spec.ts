@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
+import { valuesOf } from '../../testing/css-rules';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { IconComponent } from '../icon/icon.component';
 
@@ -188,6 +189,16 @@ describe('ConfirmDialogComponent', () => {
       const icon = fixture.debugElement.query(By.css('.lc-confirm__header lc-icon'))
         .componentInstance as IconComponent;
       expect(icon.decorative()).toBe(true);
+    });
+  });
+
+  // 4.1: at 200 % text two long answers are wider than a dialog on a phone.
+  it('CSS: answers that do not fit beside each other take a line each', () => {
+    expect(valuesOf('confirm-dialog/confirm-dialog.component.scss', '.lc-confirm__footer')).toEqual({
+      display: 'flex',
+      'flex-wrap': 'wrap',
+      gap: 'var(--lc-gap-sm)',
+      'justify-content': 'flex-end',
     });
   });
 });

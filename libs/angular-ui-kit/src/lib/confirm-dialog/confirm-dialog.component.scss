@@ -30,8 +30,10 @@
   margin-top: var(--lc-gap);
 }
 
+// Two long answers at enlarged text take a line each instead of leaving the dialog.
 .lc-confirm__footer {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--lc-gap-sm);
   justify-content: flex-end;
 }
