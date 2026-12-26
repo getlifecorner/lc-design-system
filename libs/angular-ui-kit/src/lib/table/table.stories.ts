@@ -188,6 +188,7 @@ Use for rows with columns to compare, sort, filter or select; one name per item 
 - Since 4.1: the CSS hook \`--lc-table-edge-padding\` is the distance of the first and last cell, the caption and the pagination from the table's edge. Not set, it is \`--lc-card-padding\` where the table is a card or stands directly in one, and \`--lc-cell-padding\` in an element of its own there. Set it on the card or the table, for example to \`var(--lc-card-padding)\` below a head of your own in a card with \`padding="none"\` (see *Edge Padding De*). Write \`0px\`, not \`0\`
 - Since 4.1: \`size="sm"\` has the documented rows: 34 px with a mouse, 48 px roomy, 44 px to touch, the head as low as the rows (before, 42, 56 and 48 px)
 - Since 4.1: \`focusRow()\` reaches a row that isn't clickable too, and its ring shows after a click as well (see *Focus A Plain Row*)
+- Since 4.1: \`TableColumn.labelHidden\` hides the label of a column that holds only a button, a link or an icon. Screen readers still read it, and a sortable column shows an arrow (see *Hidden Column Heads (EN, DE)*)
         `,
       },
     },
@@ -1762,6 +1763,91 @@ export const HiddenActionsHead: Story = {
           sortedAscendingLabel="aufsteigend sortiert"
           sortedDescendingLabel="absteigend sortiert"
         ></lc-table>
+      </div>`,
+  }),
+};
+
+/** Invoices to approve, English and German: what a row holds besides its text is an icon, a link and a button. */
+const APPROVAL_TEXTS = {
+  en: {
+    locale: 'en-GB',
+    caption: 'Invoices to approve',
+    heads: { number: 'Invoice', customer: 'Customer', amount: 'Amount', attachment: 'Attachment', document: 'Document', approve: 'Approve' },
+    button: 'Approve',
+    pdfOf: 'PDF of',
+    sorted: ['sorted ascending', 'sorted descending'],
+    rows: [
+      { number: 'INV-2026-0408', customer: 'Halmgrund Housing', amount: 38400, attachment: 'Site report', icon: 'clipboard' },
+      { number: 'INV-2026-0409', customer: 'Tannlicht Cinema', amount: 1240.5, attachment: 'Delivery note', icon: 'file-text' },
+      { number: 'INV-2026-0410', customer: 'Hotel Morgenbucht', amount: 29400, attachment: 'Photos', icon: 'photo' },
+      { number: 'INV-2026-0411', customer: 'Rotkessel Coffee Roasters', amount: 890, attachment: 'Delivery note', icon: 'file-text' },
+    ],
+  },
+  de: {
+    locale: 'de-DE',
+    caption: 'Rechnungen zur Freigabe',
+    heads: { number: 'Rechnung', customer: 'Kunde', amount: 'Betrag', attachment: 'Anhang', document: 'Beleg', approve: 'Freigabe' },
+    button: 'Freigeben',
+    pdfOf: 'PDF zu',
+    sorted: ['aufsteigend sortiert', 'absteigend sortiert'],
+    rows: [
+      { number: 'RE-2026-0408', customer: 'Wohnbau Halmgrund', amount: 38400, attachment: 'Baustellenbericht', icon: 'clipboard' },
+      { number: 'RE-2026-0409', customer: 'Tannlicht Lichtspiele', amount: 1240.5, attachment: 'Lieferschein', icon: 'file-text' },
+      { number: 'RE-2026-0410', customer: 'Hotel Morgenbucht', amount: 29400, attachment: 'Fotos', icon: 'photo' },
+      { number: 'RE-2026-0411', customer: 'Rösterei Rotkessel', amount: 890, attachment: 'Lieferschein', icon: 'file-text' },
+    ],
+  },
+};
+
+function approvalColumns(lang: 'en' | 'de', labelHidden: boolean): TableColumn[] {
+  const { heads, locale } = APPROVAL_TEXTS[lang];
+  const euro = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' });
+  return [
+    { key: 'number', label: heads.number, phone: 'title' },
+    { key: 'customer', label: heads.customer, phone: 'meta' },
+    { key: 'amount', label: heads.amount, align: 'end', formatter: (value) => euro.format(Number(value)), phone: 'detail' },
+    { key: 'attachment', label: heads.attachment, labelHidden, sortable: true, width: '56px', phone: 'meta' },
+    { key: 'document', label: heads.document, labelHidden, width: '72px', phone: 'detail' },
+    { key: 'approve', label: heads.approve, labelHidden, width: '128px', phone: 'detail' },
+  ];
+}
+
+/** Since 4.1: `TableColumn.labelHidden`, for a column whose cells say what they are. */
+export const HiddenColumnHeads: StoryObj<TableComponent & { labelHidden: boolean }> = {
+  name: 'Hidden Column Heads (EN, DE)',
+  args: { labelHidden: true },
+  argTypes: {
+    labelHidden: {
+      control: 'boolean',
+      description: '`TableColumn.labelHidden` of the last three columns (since 4.1): the head shows no label and keeps it as its name',
+      table: { defaultValue: { summary: 'false' } },
+    },
+  },
+  parameters: {
+    controls: { include: ['labelHidden'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a column that holds only an icon, a link or a button needs no visible label: `labelHidden: true` on the column hides it. The label stays the name of the column for screen readers, in the head and in the phone list. "Attachment" can be sorted: its head shows a quiet `↕`, and `↑` or `↓` once it is sorted, because without a label nothing else would say that the head can be pressed. Give such a column a `width` (56 px here): the head no longer widens it. Each control still names its row ("Approve INV-2026-0408"). For the column of `actions` the same is `[showActionsLabel]="false"`.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      tables: (['en', 'de'] as const).map((lang) => ({ lang, ...APPROVAL_TEXTS[lang], columns: approvalColumns(lang, args.labelHidden) })),
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px;">
+        @for (table of tables; track table.lang) {
+          <lc-table [attr.lang]="table.lang" idKey="number" [caption]="table.caption" [columns]="table.columns" [data]="table.rows" [framed]="true"
+            [sortedAscendingLabel]="table.sorted[0]" [sortedDescendingLabel]="table.sorted[1]">
+            <ng-template lcTableCell="attachment" let-row><lc-icon [name]="row.icon" size="sm" [ariaLabel]="row.attachment" style="display: flex;" /></ng-template>
+            <ng-template lcTableCell="document" let-row>
+              <a [href]="'#' + row.number" [attr.aria-label]="table.pdfOf + ' ' + row.number" style="display: inline-flex; align-items: center; min-height: var(--lc-control-height-sm); color: var(--lc-mark); text-decoration: underline;">PDF</a>
+            </ng-template>
+            <ng-template lcTableCell="approve" let-row><lc-button variant="outline" size="sm" [ariaLabel]="table.button + ' ' + row.number">{{ table.button }}</lc-button></ng-template>
+          </lc-table>
+        }
       </div>`,
   }),
 };

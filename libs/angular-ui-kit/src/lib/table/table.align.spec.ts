@@ -105,10 +105,15 @@ describe('TableComponent column alignment (3.17)', () => {
       const label = th.querySelector('.lc-table__sort-label') as HTMLElement;
       const indicator = label.querySelector(':scope > .sort-indicator') as HTMLElement;
       expect(indicator.getAttribute('aria-label')).toBe('sorted ascending');
-      // The label text is the first node, the arrow follows with no text node between.
-      expect(label.firstChild?.textContent).toBe('Betrag');
-      const between = [...label.childNodes].slice(1, [...label.childNodes].indexOf(indicator));
-      expect(between.every((n) => n.nodeType === Node.COMMENT_NODE)).toBe(true);
+      // The label text is the first node, the arrow follows with no text node between. Stated
+      // reason (4.1): the label stands in a condition (`labelHidden`), whose comment anchor comes
+      // before it, so the rendered nodes are compared, all of them.
+      const rendered = [...label.childNodes].filter((n) => n.nodeType !== Node.COMMENT_NODE);
+      expect(rendered.map((n) => [n.nodeName, n.textContent])).toEqual([
+        ['#text', 'Betrag'],
+        ['SPAN', ' ↑ '],
+      ]);
+      expect(rendered[1]).toBe(indicator);
       expect(label.textContent).toBe('Betrag ↑ ');
       expect(cells(1).map((td) => td.textContent?.trim())).toEqual(['1111.11', '8888.88', '87000']);
       th.click();

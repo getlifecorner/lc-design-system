@@ -128,6 +128,15 @@ export interface TableColumn {
    * @default undefined
    */
   phone?: TableColumnPhone;
+  /**
+   * Hides the label in the head of the column (since 4.1), for a column that
+   * holds only a button, a link or an icon. The label stays the name of the
+   * column for screen readers, in the head and in the phone list. A `sortable`
+   * column shows its arrow, and `↕` while it isn't sorted. Give the column a
+   * `width`: the head no longer widens it.
+   * @default false
+   */
+  labelHidden?: boolean;
 }
 
 /** The table width below which a column is hidden: 560, 760 or 900 px (since 4.0). */
@@ -390,6 +399,8 @@ function isFromNestedControl(event: Event): boolean {
  *   in one, and `--lc-cell-padding` in an element of its own there. Set it on the
  *   table or around it, for example to `var(--lc-card-padding)` in a card with
  *   `padding="none"`; write `0px`, not `0`
+ * - Since 4.1: `TableColumn.labelHidden` hides the label of a column that holds
+ *   only a button, a link or an icon; screen readers still read it
  * - Accessible with proper table semantics
  *
  * @example
@@ -735,7 +746,7 @@ export class TableComponent {
    * Since 3.48: `false` keeps `actionsLabel` as the actions head's name in
    * visually hidden text and shows none, like `showCaption`; the column keeps
    * `actionsWidth`. For rows whose buttons say what they do („Erklären“,
-   * „Zurückziehen“).
+   * „Zurückziehen“). For a column of your own: `labelHidden` on the column.
    * @default true
    */
   showActionsLabel = input<boolean>(true);
@@ -1426,6 +1437,7 @@ export class TableComponent {
     if (sortState) classes.push(`sorted-${sortState}`);
     if (column.align === 'end') classes.push('lc-table__cell--end');
     if (this.isStickyColumn(column)) classes.push('lc-table__cell--sticky');
+    if (column.labelHidden) classes.push('lc-table__cell--label-hidden');
     classes.push(...this.adaptiveClasses(column));
     return classes.join(' ');
   }

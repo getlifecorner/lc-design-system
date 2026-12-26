@@ -70,16 +70,21 @@
             @if (column.align === 'end' || headExtra()) {
               <!-- Since 3.17: the arrow is placed before the label (CSS), so the label stays
                    flush with the figures; in the DOM it still follows the label. No
-                   whitespace between the label and the arrow. -->
-              <span class="lc-table__sort-label">{{ column.label }}@if (column.sortable && getSortState(column.key)) {<span class="sort-indicator" [attr.aria-label]="getSortState(column.key) === 'asc' ? sortedAscendingLabel() : sortedDescendingLabel()">
+                   whitespace between the label and the arrow. Since 4.1 a label can be
+                   hidden (`labelHidden`); `↕` then says that the head sorts. -->
+              <span class="lc-table__sort-label">@if (column.labelHidden) {<span class="lc-table__sr-only">{{ column.label }}</span>} @else {{{ column.label }}}@if (column.sortable && getSortState(column.key)) {<span class="sort-indicator" [attr.aria-label]="getSortState(column.key) === 'asc' ? sortedAscendingLabel() : sortedDescendingLabel()">
                   @if (getSortState(column.key) === 'asc') {
                     ↑
                   } @else {
                     ↓
                   }
-                </span>}</span>
+                </span>} @else if (column.sortable && column.labelHidden) {<span class="sort-indicator lc-table__sort-idle" aria-hidden="true">↕&#xFE0E;</span>}</span>
             } @else {
-            {{ column.label }}
+            @if (column.labelHidden) {
+              <span class="lc-table__sr-only">{{ column.label }}</span>
+            } @else {
+              {{ column.label }}
+            }
             @if (column.sortable && getSortState(column.key)) {
               <span class="sort-indicator" [attr.aria-label]="getSortState(column.key) === 'asc' ? sortedAscendingLabel() : sortedDescendingLabel()">
                 @if (getSortState(column.key) === 'asc') {
@@ -88,6 +93,8 @@
                   ↓
                 }
               </span>
+            } @else if (column.sortable && column.labelHidden) {
+              <span class="sort-indicator lc-table__sort-idle" aria-hidden="true">↕&#xFE0E;</span>
             }
             }
             @if (getHeadTemplate(column.key); as extra) {

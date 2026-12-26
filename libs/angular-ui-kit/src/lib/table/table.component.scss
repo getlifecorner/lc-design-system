@@ -698,6 +698,22 @@
   position: relative;
 }
 
+// 4.1: a column with `labelHidden`. The head is the box of the hidden label, as the actions
+// head is; `sticky` still wins. An empty label keeps its line, for the arrow and `lcTableHead`.
+.lc-table__cell--label-hidden {
+  position: relative;
+
+  .lc-table__sort-label {
+    min-height: 1lh;
+    vertical-align: top;
+  }
+}
+
+// The quiet sign of a head that can be sorted and has no visible label.
+.lc-table thead tr th.sortable .lc-table__sort-idle {
+  color: var(--lc-ink-3);
+}
+
 // 3.51: the head in RTL. Appended after the
 // pinned rules; each selector is the LTR rule it mirrors plus
 // `:where(:dir(rtl))` (no weight), so it wins by order and an app's
