@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal, viewChild, viewChildren } from '@angular/core';
 import { provideRouter, withHashLocation } from '@angular/router';
 import { expect, userEvent, waitFor } from 'storybook/test';
+import { provideSurface } from '@lifecorner/angular-ui-kit/card';
 import { CardComponent } from './card.component';
 import { IconComponent } from '../icon/icon.component';
 import { BadgeComponent } from '../badge/badge.component';
@@ -17,7 +18,9 @@ import { ProgressRingComponent } from '../progress-ring/progress-ring.component'
 import { ChatComponent, type ChatMessage } from '../chat/chat.component';
 import { DiffViewerComponent } from '../diff-viewer/diff-viewer.component';
 import { GanttChartComponent, type GanttTask } from '../gantt-chart/gantt-chart.component';
+import { ListComponent, type ListItem } from '../list/list.component';
 import { LogViewerComponent, type LogLine } from '../log-viewer/log-viewer.component';
+import { TableComponent, type TableColumn } from '../table/table.component';
 import { TreeViewComponent, type TreeNode } from '../tree-view/tree-view.component';
 import { IconTileComponent } from '../icon-tile/icon-tile.component';
 
@@ -206,6 +209,9 @@ Use it for content sections, dashboard widgets, and list items.
   projected into a link card stay clickable above the link. \`muted\` never links.
 - Since 3.54: \`focusTitle()\` moves focus to the title's heading (\`tabindex="-1"\`, no Tab stop)
   after an action replaced the card's content (WCAG 2.4.3); see *Focus Title After Action*
+- Since 4.1: a component of your own around the card takes \`providers: [provideSurface()]\`
+  (\`import { CardComponent, provideSurface } from '@lifecorner/angular-ui-kit/card'\`), so that a list, a table
+  or a chart projected through it draws no second frame; see *In A Wrapper*
 
 **Header Structure:**
 - \`title\` — Main heading
@@ -1720,6 +1726,67 @@ export const PartsInACard: Story = {
   }),
 };
 
+/** A component of a page around the card: what the page projects through it stands in the card. */
+@Component({
+  selector: 'lc-story-panel',
+  imports: [CardComponent],
+  providers: [provideSurface()],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<lc-card variant="outlined" [title]="title()"><ng-content /></lc-card>`,
+})
+class StoryPanelComponent {
+  readonly title = input.required<string>();
+}
+
+/** Since 4.1: a list, a table and a chart look the same in a card and in a component around it. */
+export const InAWrapper: Story = {
+  name: 'In A Wrapper',
+  decorators: [moduleMetadata({ imports: [GanttChartComponent, ListComponent, TableComponent, StoryPanelComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a component of your own around the card. A list, a table or a chart leaves its own frame out in a card, but what a page projects through a component can\'t see the card in it and draws a second frame. `provideSurface()` in the `providers` of that component tells it (`import { CardComponent, provideSurface } from \'@lifecorner/angular-ui-kit/card\'`). Here each part stands directly in an `lc-card` and then in `lc-story-panel`, a component with that line and the template `<lc-card [title]="title()"><ng-content /></lc-card>`: both look the same. It serves a component around `lc-drawer`, `lc-modal` or `lc-popover` too. Leave it out where the component draws none of the four, because its content would have no frame at all; `[framed]="true"` gives one part its frame back.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      today: day(17),
+      items: [
+        { label: 'Have the substrate delivered', subtitle: 'Jonas Weber', metadata: '25 Nov' },
+        { label: 'Book the crane for Monday', subtitle: 'Jonas Weber', metadata: '17 Nov' },
+        { label: 'Sign off the waterproofing', subtitle: 'Emil Sandoval', metadata: '24 Nov' },
+      ] satisfies ListItem[],
+      columns: [
+        { key: 'task', label: 'Task', phone: 'title' },
+        { key: 'assignee', label: 'Assignee', phone: 'meta' },
+        { key: 'due', label: 'Due', align: 'end', phone: 'detail' },
+      ] satisfies TableColumn[],
+      rows: [
+        { id: 't9', task: 'Have the substrate delivered', assignee: 'Jonas Weber', due: '25 Nov' },
+        { id: 't10', task: 'Book the crane for Monday', assignee: 'Jonas Weber', due: '17 Nov' },
+        { id: 't11', task: 'Sign off the waterproofing', assignee: 'Emil Sandoval', due: '24 Nov' },
+      ],
+      tasks: [
+        { id: 't9', title: 'Have the substrate delivered', start: day(17), end: day(25), progress: 50 },
+        { id: 't10', title: 'Book the crane for Monday', start: day(12), end: day(17), progress: 0 },
+        { id: 't11', title: 'Sign off the waterproofing', start: day(10), end: day(24), progress: 80 },
+      ] satisfies GanttTask[],
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; align-items: start;">
+        <lc-card title="List in a card" variant="outlined"><lc-list [items]="items" [showDividers]="true" /></lc-card>
+        <lc-story-panel title="List through a component"><lc-list [items]="items" [showDividers]="true" /></lc-story-panel>
+        <lc-card title="Table in a card" variant="outlined"><lc-table idKey="id" [columns]="columns" [data]="rows" caption="Tasks" [showCaption]="false" /></lc-card>
+        <lc-story-panel title="Table through a component"><lc-table idKey="id" [columns]="columns" [data]="rows" caption="Tasks" [showCaption]="false" /></lc-story-panel>
+        <lc-card title="Schedule in a card" variant="outlined"><lc-gantt-chart [tasks]="tasks" [today]="today" labelsHeader="Tasks" /></lc-card>
+        <lc-story-panel title="Schedule through a component"><lc-gantt-chart [tasks]="tasks" [today]="today" labelsHeader="Tasks" /></lc-story-panel>
+      </div>`,
+  }),
+};
+
 /** Since 4.1: the accent border on the one card that asks for something. */
 export const Highlighted: Story = {
   name: 'Highlighted',
@@ -1789,46 +1856,6 @@ export const MutedWithIconTile: Story = {
   }),
 };
 
-/** What a service card says in each language. */
-interface ServiceTexts {
-  irrigation: [title: string, project: string, text: string];
-  lighting: [title: string, text: string];
-  care: [title: string, text: string];
-  roofs: [title: string, project: string, text: string, action: string];
-  courtyards: [title: string, text: string];
-  planning: [title: string, text: string];
-}
-
-/** Services with a picture before the title: 38 and 26 px, with an action, collapsible and as a link. */
-const serviceCards = (t: ServiceTexts) => `
-        <lc-card variant="outlined" [headingLevel]="2" title="${t.irrigation[0]}" subtitle="${t.irrigation[1]}">
-          <lc-icon-tile card-header-start icon="droplet" [accent]="5" />
-          <p style="margin: 0;">${t.irrigation[2]}</p>
-        </lc-card>
-        <lc-card variant="outlined" [headingLevel]="2" title="${t.lighting[0]}">
-          <lc-icon-tile card-header-start icon="light-bulb" [accent]="4" />
-          <p style="margin: 0;">${t.lighting[1]}</p>
-        </lc-card>
-        <lc-card variant="outlined" [headingLevel]="2" title="${t.care[0]}">
-          <lc-icon-tile card-header-start icon="heart" size="sm" [accent]="3" />
-          <p style="margin: 0;">${t.care[1]}</p>
-        </lc-card>
-        <lc-card variant="outlined" [headingLevel]="2" title="${t.roofs[0]}" subtitle="${t.roofs[1]}">
-          <lc-icon-tile card-header-start icon="home" [accent]="2" />
-          <lc-button card-header-action variant="ghost" [iconOnly]="true" ariaLabel="${t.roofs[3]}"><lc-icon name="plus" size="sm" [decorative]="true" /></lc-button>
-          <p style="margin: 0;">${t.roofs[2]}</p>
-        </lc-card>
-        <lc-card variant="outlined" [headingLevel]="2" title="${t.courtyards[0]}" [collapsible]="true">
-          <lc-icon-tile card-header-start icon="building-library" [accent]="1" />
-          <p style="margin: 0;">${t.courtyards[1]}</p>
-        </lc-card>
-        <lc-card variant="outlined" [headingLevel]="2" title="${t.planning[0]}" href="#/services/planning">
-          <lc-icon-tile card-header-start icon="pencil" [accent]="6" />
-          <p style="margin: 0;">${t.planning[1]}</p>
-        </lc-card>`;
-
-const SERVICE_GRID = 'display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; align-items: start;';
-
 /** Since 4.1: a picture of your own before the title. */
 export const HeaderStart: Story = {
   name: 'Header Start',
@@ -1845,14 +1872,32 @@ export const HeaderStart: Story = {
   render: () => ({
     props: { starred: true },
     template: `
-      <div style="${SERVICE_GRID}">${serviceCards({
-        irrigation: ['Irrigation', 'Ostkai courtyard', 'Drip lines and sensors that water only when the soil is dry.'],
-        lighting: ['Lighting', 'Path and accent lights on timers, low voltage throughout.'],
-        care: ['Garden care', '14 visits a month.'],
-        roofs: ['Green roofs', 'Halmgrund green roof', 'Extensive or intensive, from sedum mats to roof gardens.', 'Add a roof'],
-        courtyards: ['Courtyards', 'The Ostkai courtyard is being planned.'],
-        planning: ['Planning', 'Aylin Demir draws the plans.'],
-      })}
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; align-items: start;">
+        <lc-card variant="outlined" [headingLevel]="2" title="Irrigation" subtitle="Ostkai courtyard">
+          <lc-icon-tile card-header-start icon="droplet" [accent]="5" />
+          <p style="margin: 0;">Drip lines and sensors that water only when the soil is dry.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Lighting">
+          <lc-icon-tile card-header-start icon="light-bulb" [accent]="4" />
+          <p style="margin: 0;">Path and accent lights on timers, low voltage throughout.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Garden care">
+          <lc-icon-tile card-header-start icon="heart" size="sm" [accent]="3" />
+          <p style="margin: 0;">14 visits a month.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Green roofs" subtitle="Halmgrund green roof">
+          <lc-icon-tile card-header-start icon="home" [accent]="2" />
+          <lc-button card-header-action variant="ghost" [iconOnly]="true" ariaLabel="Add a roof"><lc-icon name="plus" size="sm" [decorative]="true" /></lc-button>
+          <p style="margin: 0;">Extensive or intensive, from sedum mats to roof gardens.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Courtyards" [collapsible]="true">
+          <lc-icon-tile card-header-start icon="building-library" [accent]="1" />
+          <p style="margin: 0;">The Ostkai courtyard is being planned.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Planning" href="#/services/planning">
+          <lc-icon-tile card-header-start icon="pencil" [accent]="6" />
+          <p style="margin: 0;">Aylin Demir draws the plans.</p>
+        </lc-card>
         <div dir="rtl">
           <lc-card variant="outlined" [headingLevel]="2" title="Irrigation" subtitle="Right to left">
             <lc-icon-tile card-header-start icon="droplet" [accent]="5" />
@@ -1883,14 +1928,32 @@ export const HeaderStartDe: Story = {
   },
   render: () => ({
     template: `
-      <div lang="de" style="${SERVICE_GRID}">${serviceCards({
-        irrigation: ['Bewässerung', 'Innenhof Ostkai', 'Tropfleitungen und Sensoren, die nur bei trockenem Boden gießen.'],
-        lighting: ['Beleuchtung', 'Weg- und Akzentlicht mit Zeitschaltung, durchgehend Niedervolt.'],
-        care: ['Gartenpflege', '14 Termine im Monat.'],
-        roofs: ['Dachbegrünung', 'Gründach Halmgrund', 'Extensiv oder intensiv, von der Sedummatte bis zum Dachgarten.', 'Dach hinzufügen'],
-        courtyards: ['Innenhöfe', 'Der Innenhof Ostkai ist in Planung.'],
-        planning: ['Planung', 'Aylin Demir zeichnet die Pläne.'],
-      })}
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; align-items: start;">
+        <lc-card variant="outlined" [headingLevel]="2" title="Bewässerung" subtitle="Innenhof Ostkai">
+          <lc-icon-tile card-header-start icon="droplet" [accent]="5" />
+          <p style="margin: 0;">Tropfleitungen und Sensoren, die nur bei trockenem Boden gießen.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Beleuchtung">
+          <lc-icon-tile card-header-start icon="light-bulb" [accent]="4" />
+          <p style="margin: 0;">Weg- und Akzentlicht mit Zeitschaltung, durchgehend Niedervolt.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Gartenpflege">
+          <lc-icon-tile card-header-start icon="heart" size="sm" [accent]="3" />
+          <p style="margin: 0;">14 Termine im Monat.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Dachbegrünung" subtitle="Gründach Halmgrund">
+          <lc-icon-tile card-header-start icon="home" [accent]="2" />
+          <lc-button card-header-action variant="ghost" [iconOnly]="true" ariaLabel="Dach hinzufügen"><lc-icon name="plus" size="sm" [decorative]="true" /></lc-button>
+          <p style="margin: 0;">Extensiv oder intensiv, von der Sedummatte bis zum Dachgarten.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Innenhöfe" [collapsible]="true">
+          <lc-icon-tile card-header-start icon="building-library" [accent]="1" />
+          <p style="margin: 0;">Der Innenhof Ostkai ist in Planung.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Planung" href="#/services/planning">
+          <lc-icon-tile card-header-start icon="pencil" [accent]="6" />
+          <p style="margin: 0;">Aylin Demir zeichnet die Pläne.</p>
+        </lc-card>
       </div>`,
   }),
 };

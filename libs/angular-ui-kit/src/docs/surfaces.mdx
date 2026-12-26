@@ -28,6 +28,27 @@ page has a shadow.
 [`lc-card`](?path=/docs/components-card--docs) does the same and adds a header, actions and a link for the
 whole card.
 
+## A card in a component of your own
+
+A list, a table or a chart leaves its own frame out in a card. What a page projects through a component of yours
+into the card can't see the card, so it draws a second frame. Put `provideSurface()` into the `providers` of
+that component (since 4.1):
+
+```ts
+import { CardComponent, provideSurface } from '@lifecorner/angular-ui-kit/card';
+
+@Component({
+  selector: 'app-panel',
+  imports: [CardComponent],
+  providers: [provideSurface()],
+  template: `<lc-card variant="outlined" [title]="title()"><ng-content /></lc-card>`,
+})
+```
+
+The same goes for a component around `lc-drawer`, `lc-modal` or `lc-popover`. What stands in the component's own
+template needs nothing. Leave it out where the component draws none of the four, or only sometimes: its content
+would have no frame at all. A part can decide for itself with `[framed]="true"`.
+
 ## Corners
 
 One value sets them all: `--lc-radius` on `:root`, 12px by default. `0` gives square corners everywhere, except

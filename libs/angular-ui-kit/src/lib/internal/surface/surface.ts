@@ -7,9 +7,15 @@ import { InjectionToken, computed, inject, type Signal, type ValueProvider } fro
 const SURFACE = new InjectionToken<true>('LC_SURFACE');
 
 /**
- * For the `providers` of such a part. Its sheet includes `parts.surface(<padding>)`
- * where it sets the padding of its body, so a child can take the padding back and
- * use the whole width, and `parts.surface-flush` for a body without padding.
+ * For the `providers` of a component of your own around `lc-card`, `lc-drawer`,
+ * `lc-modal` or `lc-popover` (public since 4.1): what a page projects through it then
+ * stands in the card, so lists, tables and charts leave their own frame out. Without one
+ * of the four in it, its content would have no frame at all. `framed` on a part decides
+ * for that part.
+ *
+ * In the kit, the sheet of such a part includes `parts.surface(<padding>)` where it sets
+ * the padding of its body, so a child can take the padding back and use the whole width,
+ * and `parts.surface-flush` for a body without padding.
  */
 export function provideSurface(): ValueProvider {
   return { provide: SURFACE, useValue: true };
