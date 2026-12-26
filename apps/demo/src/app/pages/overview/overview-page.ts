@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AppPageComponent } from '@lifecorner/angular-ui-kit/app-shell';
+import { BadgeComponent } from '@lifecorner/angular-ui-kit/badge';
 import { BarListComponent, type BarListItem } from '@lifecorner/angular-ui-kit/bar-list';
 import { ButtonLinkComponent } from '@lifecorner/angular-ui-kit/button';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
@@ -22,7 +23,7 @@ import { LangService } from '../../i18n/lang.service';
 @Component({
   selector: 'demo-overview-page',
   imports: [
-    RouterLink, AppPageComponent, BarListComponent, ButtonLinkComponent, CardComponent, IconComponent, IconTileComponent, ListComponent, ProgressBarComponent, StackedBarChartComponent,
+    RouterLink, AppPageComponent, BadgeComponent, BarListComponent, ButtonLinkComponent, CardComponent, IconComponent, IconTileComponent, ListComponent, ProgressBarComponent, StackedBarChartComponent,
     StatusDotComponent, SummaryBandComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

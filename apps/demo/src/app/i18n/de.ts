@@ -51,7 +51,7 @@ export const de: Dict = {
   },
   overview: {
     title: 'Übersicht', greeting: 'Guten Morgen, Marlene',
-    note: 'Dienstag, 17. November 2026 · 1 Projekt ist verzögert, 1 Rechnung überfällig.', newTask: 'Neue Aufgabe',
+    note: 'Dienstag, 17. November 2026 · 1 Rechnung ist überfällig.', delayed: '1 Projekt verzögert', newTask: 'Neue Aufgabe',
     spentShare: 'Ausgaben · {share}', openTasks: 'Offene Aufgaben', overdue: 'Überfällig', openTickets: 'Offene Anfragen', projects: 'Projekte', due: 'fällig {date}', done: 'fertig seit {date}',
     next: 'Was jetzt ansteht', invoiceRow: '{number} ist überfällig', asksReview: '{name} bittet um Prüfung', remindShort: 'Erinnern', markDone: 'Erledigt', review: 'Prüfen', open: 'Öffnen',
     reminded: 'Erinnerung an {name} gesendet', craneDone: 'Kran für Montag gebucht', visits: 'Nächste Termine', all: 'Alle', allVisits: 'Alle Termine',

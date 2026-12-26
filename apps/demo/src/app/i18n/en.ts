@@ -49,7 +49,7 @@ export const en = {
   },
   overview: {
     title: 'Overview', greeting: 'Good morning, Marlene',
-    note: 'Tuesday, 17 November 2026 · 1 project is delayed, 1 invoice is overdue.', newTask: 'New task',
+    note: 'Tuesday, 17 November 2026 · 1 invoice is overdue.', delayed: '1 project delayed', newTask: 'New task',
     spentShare: 'Spent · {share}', openTasks: 'Open tasks', overdue: 'Overdue', openTickets: 'Open tickets', projects: 'Projects', due: 'due {date}', done: 'finished {date}',
     next: 'What comes next', invoiceRow: '{number} is overdue', asksReview: '{name} asks for a review', remindShort: 'Remind', markDone: 'Done', review: 'Review', open: 'Open',
     reminded: 'Reminder sent to {name}', craneDone: 'Crane booked for Monday', visits: 'Next visits', all: 'All', allVisits: 'All visits',

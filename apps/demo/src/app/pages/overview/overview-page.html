@@ -1,5 +1,6 @@
 <lc-app-page contentMaxWidth="none">
   <lc-summary-band [value]="o().greeting" [note]="o().note" [figures]="figures()" [headingLevel]="1">
+    <lc-badge slot="status" tone="warning">{{ o().delayed }}</lc-badge>
     <a slot="action" lcButton variant="outline" routerLink="/tasks" [queryParams]="{ new: 1 }"><lc-icon slot="icon-before" name="plus" size="xs" [decorative]="true" />{{ o().newTask }}</a>
   </lc-summary-band>
 
