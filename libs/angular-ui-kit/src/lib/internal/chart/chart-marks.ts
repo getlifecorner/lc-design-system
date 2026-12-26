@@ -1,5 +1,7 @@
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
+export { dateOfDay, dayNumber } from '@lifecorner/angular-ui-kit/internal/date';
+
 /**
  * Shared by the drawings of values on one scale (since 3.65): `lc-target-bar`,
  * the bar column and the head of `lc-table`, `lc-term-band`, `lc-bar-chart`.
@@ -10,9 +12,6 @@ import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** The tones of a mark. Each entry exports its own alias. */
 export type ChartTone = Exclude<Tone, 'pending'>;
-
-/** Milliseconds of a day. */
-const DAY_MS = 86_400_000;
 
 /**
  * Where `value` stands on the scale from `min` to `max`, as a percentage for an
@@ -30,34 +29,7 @@ export function joinParts(parts: readonly (string | null | undefined | false)[],
   return parts.filter((part): part is string => !!part).join(separator);
 }
 
-/**
- * A calendar day as a number of days since 1 January 1970, the same in every
- * time zone. `YYYY-MM-DD` is that calendar day; a `Date` or a string with a
- * time is the day it falls on in the local time zone. Missing or invalid:
- * `null`.
- */
-export function dayNumber(value: string | Date | null | undefined): number | null {
-  if (value === null || value === undefined || value === '') return null;
-  if (typeof value === 'string') {
-    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-    if (iso) {
-      const [year, month, day] = iso.slice(1).map(Number);
-      const time = Date.UTC(year, month - 1, day);
-      // 2026-02-30 is no day: Date.UTC would silently roll over to 2 March.
-      return new Date(time).getUTCMonth() === month - 1 ? time / DAY_MS : null;
-    }
-  }
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
-}
-
-/** The date of a {@link dayNumber}, at midnight UTC: format it with `timeZone: 'UTC'`. */
-export function dateOfDay(day: number): Date {
-  return new Date(day * DAY_MS);
-}
-
-/** `Intl.DateTimeFormat` for {@link dateOfDay} dates; an invalid locale falls back to English. */
+/** `Intl.DateTimeFormat` for the dates of `dateOfDay`; an invalid locale falls back to English. */
 export function dayFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
   const utc: Intl.DateTimeFormatOptions = { ...options, timeZone: 'UTC' };
   try {

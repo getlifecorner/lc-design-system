@@ -1,8 +1,9 @@
 /**
- * Reads the texts the components manifest needs from a `*.stories.ts` file:
+ * Reads what the components manifest needs from a `*.stories.ts` file:
  * the component description (`parameters.docs.description.component` of the
  * default-exported meta), each story's description
- * (`parameters.docs.description.story`) and each story's template snippet.
+ * (`parameters.docs.description.story`) and each story's template snippet, and for
+ * the check of the Docs tables the component and the rows a story limits them to.
  *
  * Parsed with the TypeScript compiler, not regular expressions: the regex this
  * replaces read template literals up to the first backtick, so every
@@ -197,14 +198,22 @@ function createContext(sourceFile) {
     return found;
   }
 
-  return { consts, stringOf, objectOf, pathOf, findTemplate };
+  /** Static list of strings (`['src', 'alt']`), or undefined. */
+  function stringsOf(expr) {
+    const list = expr && unwrap(expr);
+    return list && ts.isArrayLiteralExpression(list) ? list.elements.map((el) => stringOf(el)) : undefined;
+  }
+
+  return { consts, stringOf, stringsOf, objectOf, pathOf, findTemplate };
 }
 
 /**
  * @param {string} source       TypeScript source of a `*.stories.ts` file
  * @param {string[]} exportNames story exports to read (from Storybook's index)
  * @param {string} [fileName]
- * @returns {{ description: string, snippets: Record<string, string>, storyDescriptions: Record<string, string>, localImports: string[] }}
+ * @returns {{ description: string, component?: string, snippets: Record<string, string>, storyDescriptions: Record<string, string>, rowLimits: Record<string, { include?: string[], exclude?: string[] }>, localImports: string[] }}
+ *   `component`: the class of the meta's `component`. `rowLimits`: `parameters.controls`
+ *   of each story (its own list replaces the meta's, as in Storybook).
  *   `localImports`: the same-folder `*.component` / `*.directive` modules the
  *   file imports (`./app-page.component`) — the subcomponents its stories use.
  */
@@ -219,9 +228,11 @@ export function extractStoryData(source, exportNames, fileName = 'component.stor
 
   const componentDesc = meta && ctx.stringOf(ctx.pathOf(meta, ['parameters', 'docs', 'description', 'component']));
   const metaTemplate = meta ? ctx.findTemplate(meta) : undefined;
+  const component = meta && ctx.pathOf(meta, ['component'])?.getText(sourceFile);
 
   const snippets = {};
   const storyDescriptions = {};
+  const rowLimits = {};
   for (const name of exportNames) {
     const init = ctx.consts.get(name);
     if (!init) continue;
@@ -230,6 +241,8 @@ export function extractStoryData(source, exportNames, fileName = 'component.stor
     const story = ctx.objectOf(init);
     const desc = story && ctx.stringOf(ctx.pathOf(story, ['parameters', 'docs', 'description', 'story']));
     if (desc && desc.trim()) storyDescriptions[name] = dedent(desc);
+    const limit = (key) => ctx.stringsOf(ctx.pathOf(story, ['parameters', 'controls', key]) ?? ctx.pathOf(meta, ['parameters', 'controls', key]));
+    rowLimits[name] = { include: limit('include'), exclude: limit('exclude') };
   }
 
   const localImports = sourceFile.statements
@@ -237,5 +250,5 @@ export function extractStoryData(source, exportNames, fileName = 'component.stor
     .map((st) => st.moduleSpecifier.text)
     .filter((spec) => /^\.\/[^/]+\.(component|directive)$/.test(spec));
 
-  return { description: componentDesc ? dedent(componentDesc) : '', snippets, storyDescriptions, localImports };
+  return { description: componentDesc ? dedent(componentDesc) : '', component, snippets, storyDescriptions, rowLimits, localImports };
 }

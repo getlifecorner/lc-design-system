@@ -22,6 +22,7 @@ import { OverlayModule } from '@angular/cdk/overlay';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CALENDAR } from '@lifecorner/angular-ui-kit/icons';
 import { injectLang, openPanelLang, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { isSameDay, isoDateOf, parseIsoDate, startOfDay } from '@lifecorner/angular-ui-kit/internal/date';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { DatepickerValidator } from './datepicker-validator';
 
@@ -105,19 +106,6 @@ export function parseDatepickerTime(text: string): string | null {
   const h = Number(hours);
   const m = Number(minutes);
   return h <= 23 && m <= 59 ? timeOf(h * 60 + m) : null;
-}
-
-/** `YYYY-MM-DD` of a local date. */
-function isoDateOf(date: Date): string {
-  return `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
-/** A local date from `YYYY-MM-DD`, or `null` (no rollover: `2026-02-31` is `null`). */
-function parseIsoDate(text: string): Date | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text.trim());
-  if (!match) return null;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return isoDateOf(date) === text.trim() ? date : null;
 }
 
 /** `text` with the marks of `format` where it has `.`, `/` or `-` in their place. */
@@ -924,20 +912,20 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   isDateDisabled(date: Date): boolean {
     // min/max are compared by calendar day: consumers typically pass `new Date()`
     // (which carries the current time) while calendar cells sit at midnight.
-    const day = this.startOfDay(date);
+    const day = startOfDay(date);
 
     const min = this.minDate();
-    if (min && day < this.startOfDay(min)) {
+    if (min && day < startOfDay(min)) {
       return true;
     }
 
     const max = this.maxDate();
-    if (max && day > this.startOfDay(max)) {
+    if (max && day > startOfDay(max)) {
       return true;
     }
 
     // Check disabled dates
-    if (this.disabledDates().some((d) => this.isSameDate(d, date))) {
+    if (this.disabledDates().some((d) => isSameDay(d, date))) {
       return true;
     }
 
@@ -956,8 +944,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
    * Check if date is today
    */
   isToday(date: Date): boolean {
-    const today = new Date();
-    return this.isSameDate(date, today);
+    return isSameDay(date, new Date());
   }
 
   /**
@@ -979,8 +966,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
    * Check if date is selected
    */
   isSelectedDate(date: Date): boolean {
-    const selected = this.selectedDate();
-    return selected ? this.isSameDate(date, selected) : false;
+    return isSameDay(date, this.selectedDate());
   }
 
   /**
@@ -1347,12 +1333,12 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
     if (this.mode() === 'datetime' && !parse && !!date !== !!time) errors['lcDatepickerIncomplete'] = true;
     const minDate = this.minDate();
     const maxDate = this.maxDate();
-    if (date && minDate && this.startOfDay(date) < this.startOfDay(minDate)) {
+    if (date && minDate && startOfDay(date) < startOfDay(minDate)) {
       errors['lcDatepickerMin'] = { min: isoDateOf(minDate), actual: isoDateOf(date) };
     } else if (time && this.minTime() && time < this.minTime()) {
       errors['lcDatepickerMin'] = { min: this.minTime(), actual: time };
     }
-    if (date && maxDate && this.startOfDay(date) > this.startOfDay(maxDate)) {
+    if (date && maxDate && startOfDay(date) > startOfDay(maxDate)) {
       errors['lcDatepickerMax'] = { max: isoDateOf(maxDate), actual: isoDateOf(date) };
     } else if (time && this.maxTime() && time > this.maxTime()) {
       errors['lcDatepickerMax'] = { max: this.maxTime(), actual: time };
@@ -1581,11 +1567,11 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
    */
   private isMonthDisabled(year: number, month: number): boolean {
     const min = this.minDate();
-    if (min && new Date(year, month + 1, 0).getTime() < this.startOfDay(min)) {
+    if (min && new Date(year, month + 1, 0) < startOfDay(min)) {
       return true;
     }
     const max = this.maxDate();
-    if (max && new Date(year, month, 1).getTime() > this.startOfDay(max)) {
+    if (max && new Date(year, month, 1) > startOfDay(max)) {
       return true;
     }
     return this.disabledDates().some((d) => d.getFullYear() === year && d.getMonth() === month);
@@ -1669,21 +1655,6 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
     if (panel && active && panel.contains(active)) {
       this.datepickerInput()?.nativeElement.focus();
     }
-  }
-
-  private startOfDay(date: Date): number {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  }
-
-  /**
-   * Check if two dates are the same day
-   */
-  private isSameDate(date1: Date, date2: Date): boolean {
-    return (
-      date1.getFullYear() === date2.getFullYear() &&
-      date1.getMonth() === date2.getMonth() &&
-      date1.getDate() === date2.getDate()
-    );
   }
 
   private formatDate(date: Date, format: string): string {

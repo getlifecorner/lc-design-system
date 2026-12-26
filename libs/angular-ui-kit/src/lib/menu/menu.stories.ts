@@ -66,7 +66,7 @@ const meta: Meta<MenuComponent> = {
     items: {
       control: 'object',
       description:
-        '`MenuItem[]`. Since 3.43: an item with `children` is a section: its `label` is a heading (not focusable, not an action) and the children are its items, in a `role="group"` named by the heading; one level. `indentChildren: true` indents them one step (md 16, sm 12, lg 20 px); `dividerAfter` on a section follows the whole group. The arrow keys, Home and End run over the items of every section. Since 3.45: `type: \'checkbox\' | \'radio\'` with `checked` (controlled), `radioGroup` (the exclusive set) and `closeOnSelect` (`true`: the menu emits `closed` after the item acts). Since 3.48: `tooltip` (kit tooltip on hover and focus), `disabledReason` (a `disabled` item with a reason stays in the arrow order as `aria-disabled` and shows the reason), `emphasis` (bold label, visual only), `swatch` (a colour sample or two halves before the label, decorative); `dividerAfter` on a member draws between members of a section. Since 3.50: `current` (`aria-current`, a 3 px bar, semibold), `loading` (spinner, `aria-busy`, not activatable), `badgeTone` (the badge as an `lc-badge` variant), `attrs` (`id` and `data-*` only), `control` (inline control rows); a member with `children` is a section again, to any depth. Since 3.51: `partLabel` on the first entry of a `role="menu"` part after a control row names that part',
+        '`MenuItem[]`. Since 3.43: an item with `children` is a section: its `label` is a heading (not focusable, not an action) and the children are its items, in a `role="group"` named by the heading; one level. `indentChildren: true` indents them one step (md 16, sm 12, lg 20 px); `dividerAfter` on a section follows the whole group. The arrow keys, Home and End run over the items of every section. Since 3.45: `type: \'checkbox\' | \'radio\'` with `checked` (controlled), `radioGroup` (the exclusive set) and `closeOnSelect` (`true`: the menu emits `closed` after the item acts). Since 3.48: `tooltip` (kit tooltip on hover and focus), `disabledReason` (a `disabled` item with a reason stays in the arrow order as `aria-disabled` and shows the reason), `emphasis` (bold label, visual only), `swatch` (a colour sample or two halves before the label, decorative); `dividerAfter` on a member draws between members of a section. Since 3.50: `current` (`aria-current`, a 3 px bar, semibold), `loading` (spinner, `aria-busy`, not activatable), `badgeTone` (the badge as an `lc-badge` variant), `attrs` (`id` and `data-*` only), `control` (inline control rows); a member with `children` is a section again, to any depth. Since 3.51: `partLabel` on the first entry of a `role="menu"` part after a control row names that part. Since 4.1: `iconMirrorInRtl` mirrors the icon where the text runs from right to left',
       table: { defaultValue: { summary: '[]' } },
     },
     anchor: {
@@ -1301,6 +1301,32 @@ export const FullWidth: Story = {
         <lc-menu [items]="items" [fullWidth]="true">
           <lc-button trigger variant="outline" [fullWidth]="true">All customers</lc-button>
         </lc-menu>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: an icon that points sideways follows the direction of the text. */
+export const MirroredIconRtl: Story = {
+  name: 'Mirrored Icon RTL',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a menu in `dir="rtl"`. „Next page“ has `iconMirrorInRtl: true`, so its `arrow-right` points to the left, the way the page is read. „Page settings“ has an icon without a direction and needs nothing. Outside `rtl` the field changes nothing.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      items: [
+        { id: 'next', label: 'Next page', icon: 'arrow-right', iconMirrorInRtl: true },
+        { id: 'settings', label: 'Page settings', icon: 'settings' },
+      ],
+    },
+    template: `
+      <div dir="rtl" style="${PANEL_BOX}">
+        <lc-menu [inline]="true" [items]="items" ariaLabel="Page" />
       </div>`,
   }),
 };

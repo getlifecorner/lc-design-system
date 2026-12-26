@@ -171,7 +171,8 @@ const publicEntries = entries.filter((e) => !e.startsWith('internal/'));
 numbers.entries = { total: entries.length, public: publicEntries.length, internal: entries.length - publicEntries.length };
 // 131 since 4.0: + summary-band, icon-tile, action-bar, bar-list, tone, internal/forms;
 // - area-map, character, character-svg, tokens, callout, disclosure, pie-chart, error-display, field-group, stage-list.
-check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 131 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
+// 133 since 4.1: + internal/date, internal/zoom.
+check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 133 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
 const declaredIn = [];
 const entryExports = exportsOf(subpaths.map((k) => join(next.root, next.pkg.exports[k].types)), declaredIn);
 const unresolved = subpaths.filter((_, i) => !entryExports[i]);

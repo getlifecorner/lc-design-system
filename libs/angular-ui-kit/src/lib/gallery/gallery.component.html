@@ -78,14 +78,14 @@
     <div class="gallery__lightbox-toolbar">
       <div class="gallery__lightbox-counter">{{ lightboxCounter() }}</div>
       <div class="gallery__lightbox-actions">
-        <button type="button" class="gallery__lightbox-btn" [attr.aria-label]="zoomOutAriaLabel()" (click)="zoomOut()">
+        <button type="button" class="gallery__lightbox-btn" [attr.aria-label]="zoomOutAriaLabel()" (click)="zoomControl.out()">
           <lc-icon name="minus" size="sm" [decorative]="true" />
         </button>
-        <span class="gallery__lightbox-zoom">{{ lightboxZoomText() }}</span>
-        <button type="button" class="gallery__lightbox-btn" [attr.aria-label]="zoomInAriaLabel()" (click)="zoomIn()">
+        <span class="gallery__lightbox-zoom">{{ zoomControl.text() }}</span>
+        <button type="button" class="gallery__lightbox-btn" [attr.aria-label]="zoomInAriaLabel()" (click)="zoomControl.in()">
           <lc-icon name="plus" size="sm" [decorative]="true" />
         </button>
-        <button type="button" class="gallery__lightbox-btn" [attr.aria-label]="resetZoomAriaLabel()" (click)="resetZoom()">
+        <button type="button" class="gallery__lightbox-btn" [attr.aria-label]="resetZoomAriaLabel()" (click)="zoomControl.reset()">
           <lc-icon name="arrows-pointing-out" size="xs" [decorative]="true" />
         </button>
         <button type="button" class="gallery__lightbox-btn" [attr.aria-label]="downloadAriaLabel()" (click)="downloadCurrent()">
@@ -131,7 +131,7 @@
         class="gallery__lightbox-image"
         [src]="item.src"
         [alt]="item.alt || ''"
-        [style.--gallery-zoom]="lightboxZoomFactor()"
+        [style.--gallery-zoom]="zoomControl.factor()"
       />
     </div>
 

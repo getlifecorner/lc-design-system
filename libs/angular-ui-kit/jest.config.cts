@@ -1,6 +1,7 @@
 module.exports = {
   displayName: 'angular-ui-kit',
   preset: '../../jest.preset.js',
+  globalSetup: '<rootDir>/jest.global-setup.mjs',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory: '../../coverage/libs/angular-ui-kit',
   transform: {

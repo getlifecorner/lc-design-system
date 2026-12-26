@@ -320,6 +320,14 @@ export class IconComponent {
   readonly color = input<string>('currentColor');
 
   /**
+   * Mirrors the glyph where the text runs from right to left (since 4.1). For an
+   * icon that points sideways, such as an arrow to the next page; the kit's own
+   * arrows are mirrored already.
+   * @default false
+   */
+  readonly mirrorInRtl = input<boolean>(false);
+
+  /**
    * Accessible name when the icon carries meaning; without it the icon is not announced.
    * @default undefined
    */
@@ -405,6 +413,7 @@ export class IconComponent {
    */
   readonly computedClasses = computed(() => {
     const classes = ['icon-container', `icon-${this.size()}`, `icon-${this.variant()}`];
+    if (this.mirrorInRtl()) classes.push('icon-mirror-in-rtl');
 
     return classes.join(' ');
   });

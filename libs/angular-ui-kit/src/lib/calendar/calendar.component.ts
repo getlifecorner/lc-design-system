@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { addDays, isSameDay, toDate } from '@lifecorner/angular-ui-kit/internal/date';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
@@ -135,8 +136,6 @@ const SHORTEST = 24;
 /** A line of text and the padding of a block, in minutes at the default height of an hour. */
 const LINE = 19.5;
 const PADDING = 6;
-
-const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /**
  * Calendar component for date-based event display and navigation.
@@ -552,24 +551,8 @@ export class CalendarComponent {
   }
 }
 
-/** A date without a time is that day in the visitor's time zone, not midnight in UTC. */
-function toDate(value: Date | string): Date {
-  if (value instanceof Date) return value;
-  const day = DATE_ONLY.exec(value);
-  return day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])) : new Date(value);
-}
-
-/** Midnight of the day `days` after `date`. */
-function addDays(date: Date, days: number): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
 function weekStart(date: Date, firstDayOfWeek: number): Date {
   return addDays(date, -((date.getDay() - firstDayOfWeek + 7) % 7));
-}
-
-function isSameDay(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
 function minutesOf(date: Date): number {

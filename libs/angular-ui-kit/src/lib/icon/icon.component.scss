@@ -51,6 +51,11 @@ $icon-sizes: (
   }
 }
 
+// Since 4.1, `mirrorInRtl`: an icon that points sideways follows the direction of the text.
+.icon-mirror-in-rtl:dir(rtl) {
+  transform: scaleX(-1);
+}
+
 // Variant styles (for reference)
 .icon-outline {
   // Outline icons from Tabler Icons

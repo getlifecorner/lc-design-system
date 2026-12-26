@@ -144,8 +144,14 @@ export const Default: Story = {
     srcset: `${shot('360w', 'light', 360)} 360w, ${shot('720w', 'light', 720)} 720w`,
     sizes: '(min-width: 1024px) 360px, 100vw',
   },
+  // The template below doesn't set these four: they are in the table without a control.
+  argTypes: {
+    sources: { control: false },
+    darkSrc: { control: false },
+    darkSrcset: { control: false },
+    unavailableLabel: { control: false },
+  },
   parameters: {
-    controls: { include: ['src', 'alt', 'width', 'height', 'loading', 'decoding', 'fetchpriority', 'srcset', 'sizes'] },
     docs: {
       description: {
         story:

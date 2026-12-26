@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
-import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import {
   ICON_ARROWS_MAXIMIZE,
   ICON_ARROWS_MINIMIZE,
@@ -31,6 +30,7 @@ import { CodeBlockComponent, CodeBlockLanguage } from '@lifecorner/angular-ui-ki
 import { MarkdownComponent } from '@lifecorner/angular-ui-kit/markdown';
 import { isSafeResourceUrl } from '@lifecorner/angular-ui-kit/internal/url';
 import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
+import { ZoomControl } from '@lifecorner/angular-ui-kit/internal/zoom';
 
 export type DocumentType = 'pdf' | 'markdown' | 'image' | 'text' | 'code' | 'auto';
 
@@ -337,9 +337,8 @@ export class DocumentViewerComponent implements OnDestroy {
   protected loading = signal(true);
   protected error = signal<string | null>(null);
   protected fetchedContent = signal<string>('');
-  protected zoom = signal(100);
-  private readonly lang = injectLang();
-  protected readonly zoomText = computed(() => percentText(this.zoom(), this.lang()));
+  protected readonly zoomControl = new ZoomControl();
+  protected readonly zoom = this.zoomControl.level;
   protected isFullscreen = signal(false);
 
   private readonly sanitizer = inject(DomSanitizer);
@@ -411,9 +410,6 @@ export class DocumentViewerComponent implements OnDestroy {
   protected effectiveContent = computed(() => {
     return this.content() || this.fetchedContent();
   });
-
-  /** The zoom as a factor (1 = 100 %), handed to the image's box as a custom property. */
-  protected zoomFactor = computed(() => this.zoom() / 100);
 
   /** The region's name: `regionLabel`, then the toolbar's file name (`''` falls through). */
   protected regionName = computed(() => this.regionLabel() || this.displayName());
@@ -505,18 +501,6 @@ export class DocumentViewerComponent implements OnDestroy {
   }
 
   // ── Actions ──────────────────────────────────────────────────────────────
-
-  protected zoomIn(): void {
-    this.zoom.update(z => Math.min(z + 25, 500));
-  }
-
-  protected zoomOut(): void {
-    this.zoom.update(z => Math.max(z - 25, 25));
-  }
-
-  protected resetZoom(): void {
-    this.zoom.set(100);
-  }
 
   protected download(): void {
     const src = this.src();

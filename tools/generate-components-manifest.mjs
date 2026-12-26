@@ -11,20 +11,26 @@
  * TypeScript compiler (components-manifest/extract-story-data.mjs) — and the
  * import line from the component's secondary entry (an "Import" doc entry,
  * components-manifest/import-line.mjs).
+ *
+ * Checks: every described input in the manifest has its row in the component's Docs
+ * table (components-manifest/input-rows.mjs); exit 1 with the list otherwise.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { dirname, join, relative, resolve } from 'path';
+import { collectInputs } from './components-manifest/collect-inputs.mjs';
 import { extractComponentApi, formatApiSummary, kitInterfaceResolver, toComponentMeta } from './components-manifest/extract-props.mjs';
 import { extractStoryData } from './components-manifest/extract-story-data.mjs';
 import { importDoc } from './components-manifest/import-line.mjs';
+import { missingRows } from './components-manifest/input-rows.mjs';
 
 const ROOT = process.cwd();
 const STORYBOOK_OUTPUT = join(ROOT, 'dist/storybook/angular-ui-kit');
 const INDEX_PATH = join(STORYBOOK_OUTPUT, 'index.json');
 const MANIFESTS_DIR = join(STORYBOOK_OUTPUT, 'manifests');
 const OUTPUT_PATH = join(MANIFESTS_DIR, 'components.json');
+const LIB = join(ROOT, 'libs/angular-ui-kit/src/lib');
 // 3.61 (request 085, ST-4): inherited members of kit interfaces (ListItem extends ItemRowState)
-const resolveInterface = kitInterfaceResolver(join(ROOT, 'libs/angular-ui-kit/src/lib'));
+const resolveInterface = kitInterfaceResolver(LIB);
 
 // --- Helpers ---
 
@@ -116,7 +122,7 @@ function documentationFields(id, name, api) {
 /** Component description, story descriptions and template snippets of a .stories.ts file */
 function readStoryData(storiesPath, exportNames) {
   const absPath = resolve(ROOT, storiesPath.replace(/^\.\//, ''));
-  if (!existsSync(absPath)) return { snippets: {}, description: '', storyDescriptions: {}, localImports: [] };
+  if (!existsSync(absPath)) return { snippets: {}, description: '', storyDescriptions: {}, rowLimits: {}, localImports: [] };
   const data = extractStoryData(readFileSync(absPath, 'utf-8'), exportNames, absPath);
   data.localImports = data.localImports.map((spec) => resolve(dirname(absPath), `${spec}.ts`));
   return data;
@@ -148,6 +154,9 @@ const components = {};
 let totalInputs = 0;
 let totalRequired = 0;
 let totalModels = 0;
+// The rows the static Storybook writes into its Docs tables come from the same data.
+const kitInputs = collectInputs(LIB);
+const withoutRow = [];
 for (const group of componentGroups.values()) {
   const titleParts = group.title.split('/');
   const name = titleParts[titleParts.length - 1];
@@ -155,7 +164,7 @@ for (const group of componentGroups.values()) {
 
   // Extract story snippets and descriptions from the stories file
   const exportNames = group.stories.map(s => s.exportName);
-  const { snippets, description, storyDescriptions, localImports } = readStoryData(group.importPath, exportNames);
+  const { snippets, description, component, storyDescriptions, rowLimits, localImports } = readStoryData(group.importPath, exportNames);
 
   // Extract props from component source (+ the subcomponents the stories import)
   const props = group.componentPath ? extractProps(group.componentPath, localImports) : null;
@@ -168,6 +177,13 @@ for (const group of componentGroups.values()) {
         if (p.kind === 'model') totalModels++;
       }
     }
+  }
+
+  if (props) {
+    const described = props.classes.find((cls) => cls.name === component)?.inputs.filter((p) => p.description);
+    // The Docs table of a title is the one of its first story.
+    const missing = described ? missingRows(described.map((p) => p.name), kitInputs[component], rowLimits[exportNames[0]]) : [`all of ${component}`];
+    if (missing.length) withoutRow.push(`${group.title} (${group.importPath}): ${missing.join(', ')}`);
   }
 
   const fields = props ? documentationFields(id, name, props) : {};
@@ -226,3 +242,7 @@ console.log(
   `Generated components.json: ${Object.keys(components).length} components, ${totalSnippets} snippets, ` +
     `${totalWithProps} with props (${totalInputs} inputs, ${totalRequired} required, ${totalModels} models)`,
 );
+if (withoutRow.length) {
+  console.error(`Described inputs without a row in the Docs table of their component:\n- ${withoutRow.join('\n- ')}`);
+  process.exitCode = 1;
+}

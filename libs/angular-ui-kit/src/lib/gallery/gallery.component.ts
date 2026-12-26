@@ -26,7 +26,8 @@ import {
 } from '@lifecorner/angular-ui-kit/icons';
 import { NgStyle } from '@angular/common';
 import { isSafeImageUrl } from '@lifecorner/angular-ui-kit/internal/url';
-import { injectLang, nameWithText, percentText, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { nameWithText, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { ZoomControl } from '@lifecorner/angular-ui-kit/internal/zoom';
 
 export type GalleryLayout = 'grid' | 'masonry';
 export type GallerySize = 'sm' | 'md' | 'lg';
@@ -233,7 +234,8 @@ export class GalleryComponent implements OnDestroy {
   private triggerElement: HTMLElement | null = null;
 
   protected lightboxIndex = signal<number | null>(null);
-  protected lightboxZoom = signal(100);
+  protected readonly zoomControl = new ZoomControl();
+  protected readonly lightboxZoom = this.zoomControl.level;
   protected loadedImages = signal<Set<number>>(new Set());
   protected activeFilter = signal<string | null>(null);
 
@@ -303,11 +305,6 @@ export class GalleryComponent implements OnDestroy {
     return `${idx + 1} / ${this.filteredItems().length}`;
   });
 
-  /** The zoom as a factor (1 = 100 %), handed to the image as a custom property. */
-  private readonly lang = injectLang();
-  protected lightboxZoomText = computed(() => percentText(this.lightboxZoom(), this.lang()));
-  protected lightboxZoomFactor = computed(() => this.lightboxZoom() / 100);
-
   /** A zoomed-in image scrolls, so its box is a named tab stop (WCAG 2.1.1). */
   protected lightboxScrolls = computed(() => this.lightboxZoom() > 100);
 
@@ -346,7 +343,7 @@ export class GalleryComponent implements OnDestroy {
       (event?.currentTarget as HTMLElement | null) ??
       (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     this.lightboxIndex.set(index);
-    this.lightboxZoom.set(100);
+    this.zoomControl.reset();
     this.lightboxOpen.emit(index);
     document.body.style.overflow = 'hidden';
     // The dialog is `@if`-rendered — move focus in once it exists.
@@ -356,7 +353,7 @@ export class GalleryComponent implements OnDestroy {
   protected closeLightbox(restoreFocus = true): void {
     if (this.lightboxIndex() === null) return;
     this.lightboxIndex.set(null);
-    this.lightboxZoom.set(100);
+    this.zoomControl.reset();
     this.lightboxClose.emit();
     document.body.style.overflow = '';
     const trigger = this.triggerElement;
@@ -370,7 +367,7 @@ export class GalleryComponent implements OnDestroy {
     const idx = this.lightboxIndex();
     if (idx !== null && idx > 0) {
       this.lightboxIndex.set(idx - 1);
-      this.lightboxZoom.set(100);
+      this.zoomControl.reset();
     }
   }
 
@@ -378,20 +375,8 @@ export class GalleryComponent implements OnDestroy {
     const idx = this.lightboxIndex();
     if (idx !== null && idx < this.filteredItems().length - 1) {
       this.lightboxIndex.set(idx + 1);
-      this.lightboxZoom.set(100);
+      this.zoomControl.reset();
     }
-  }
-
-  protected zoomIn(): void {
-    this.lightboxZoom.update(z => Math.min(z + 25, 500));
-  }
-
-  protected zoomOut(): void {
-    this.lightboxZoom.update(z => Math.max(z - 25, 25));
-  }
-
-  protected resetZoom(): void {
-    this.lightboxZoom.set(100);
   }
 
   protected downloadCurrent(): void {

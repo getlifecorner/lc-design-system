@@ -5,6 +5,9 @@ import { provideRouter, withRouterConfig } from '@angular/router';
 import { withThemeByClassName } from '@storybook/addon-themes';
 import { create } from 'storybook/theming/create';
 import type { Preview } from '@storybook/angular';
+// The tools have no package name, so they are reached by path.
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { sourceName, withInputRows, type InputRows } from '../../../tools/components-manifest/input-rows.mjs';
 
 // Import all components so render templates in stories can use any selector
 import { AccordionComponent } from '../src/lib/accordion/accordion.component';
@@ -70,8 +73,19 @@ const lcDocsTheme = create({
   fontCode: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
 });
 
+// The described inputs of every component, as JSON (written into the bundle by main.ts).
+declare const LC_INPUTS: string;
+const inputs: InputRows = JSON.parse(LC_INPUTS);
+
 const preview: Preview = {
   tags: ['autodocs', '!dev'],
+  // The Docs table shows every described input. A story's own argTypes win field by field.
+  argTypesEnhancers: [
+    ({ argTypes, component, initialArgs }) => {
+      const name = sourceName((component as { name?: string } | undefined)?.name, inputs);
+      return name ? withInputRows(argTypes, inputs[name], initialArgs) : argTypes;
+    },
+  ],
   decorators: [
     moduleMetadata({
       imports: [

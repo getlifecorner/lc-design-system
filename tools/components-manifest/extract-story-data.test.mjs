@@ -99,6 +99,27 @@ test('reads story descriptions, resolving top-level constants', () => {
   assert.deepEqual(storyDescriptions, { Padded: 'Shared text for the padded frame.' });
 });
 
+test('reads the component and the rows a story limits its Docs table to', () => {
+  const { component, rowLimits } = extractStoryData(FIXTURE, ['Default']);
+  assert.equal(component, 'ShellComponent');
+  assert.deepEqual(rowLimits, { Default: { include: undefined, exclude: undefined } });
+
+  // A list of the story replaces the one of the meta, as in Storybook.
+  const limited = extractStoryData(
+    [
+      "const meta = { component: ShellComponent, parameters: { controls: { include: ['horizon', 'mode'], exclude: ['mode'] } } };",
+      'export default meta;',
+      'export const Default = { args: {} };',
+      "export const Own = { parameters: { controls: { include: ['mode'] } } };",
+    ].join('\n'),
+    ['Default', 'Own'],
+  );
+  assert.deepEqual(limited.rowLimits, {
+    Default: { include: ['horizon', 'mode'], exclude: ['mode'] },
+    Own: { include: ['mode'], exclude: ['mode'] },
+  });
+});
+
 test('lists the same-folder components and directives the stories import', () => {
   assert.deepEqual(extractStoryData(FIXTURE, []).localImports, ['./shell.component', './page.component']);
 });

@@ -269,7 +269,7 @@
       <span class="lc-menu__item-swatch" aria-hidden="true" [style.background]="swatchBackground(swatch)"></span>
     }
     @if (item.icon) {
-      <lc-icon [name]="item.icon" [size]="item.iconSize || 'sm'" [decorative]="true" />
+      <lc-icon [name]="item.icon" [size]="item.iconSize || 'sm'" [mirrorInRtl]="item.iconMirrorInRtl ?? false" [decorative]="true" />
     }
     <span class="lc-menu__item-content">
       <span class="lc-menu__item-label">{{ item.label }}</span>

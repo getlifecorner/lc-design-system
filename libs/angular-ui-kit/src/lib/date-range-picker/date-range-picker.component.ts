@@ -21,6 +21,7 @@ import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_X } from '@lifecorner/angular-ui-kit/icons';
 import { injectLang, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { isSameDay, startOfDay } from '@lifecorner/angular-ui-kit/internal/date';
 import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface DateRange {
@@ -419,11 +420,11 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
   }
 
   protected isStart(date: Date): boolean {
-    return this.sameDay(date, this.range().start);
+    return isSameDay(date, this.range().start);
   }
 
   protected isEnd(date: Date): boolean {
-    return this.sameDay(date, this.range().end);
+    return isSameDay(date, this.range().end);
   }
 
   protected isInRange(date: Date): boolean {
@@ -438,7 +439,7 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
   }
 
   protected isToday(date: Date): boolean {
-    return this.sameDay(date, new Date());
+    return isSameDay(date, new Date());
   }
 
   /**
@@ -462,18 +463,9 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
   private isDateDisabled(date: Date): boolean {
     const min = this.minDate();
     const max = this.maxDate();
-    const day = this.dayStamp(date);
-    if (min && day < this.dayStamp(min)) return true;
-    if (max && day > this.dayStamp(max)) return true;
+    const day = startOfDay(date);
+    if (min && day < startOfDay(min)) return true;
+    if (max && day > startOfDay(max)) return true;
     return false;
-  }
-
-  private dayStamp(d: Date): number {
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  }
-
-  private sameDay(a: Date | null, b: Date | null): boolean {
-    if (!a || !b) return false;
-    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   }
 }

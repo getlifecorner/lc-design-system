@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { CHART_TICK_FONT_PX, estimateTextWidth, observeTextSize } from '@lifecorner/angular-ui-kit/internal/chart';
+import { addDays, daysBetween, startOfDay, toDate } from '@lifecorner/angular-ui-kit/internal/date';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
@@ -79,19 +80,6 @@ const NAME_GAP_PX = 8;
 
 /** Text size of the days in the header in px at a 16 px root (`--lc-font-size-xs`). */
 const DAY_FONT_PX = 12;
-
-/** `YYYY-MM-DD` is that day in the visitor's time zone, as in `lc-calendar`, not midnight in UTC. */
-function toDate(value: Date | string): Date {
-  if (value instanceof Date) return value;
-  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  return day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])) : new Date(value);
-}
-
-/** The days between two dates by the visitor's clock: the night it changes is as long as any other. */
-function daysBetween(from: Date, to: Date): number {
-  const change = (from.getTimezoneOffset() - to.getTimezoneOffset()) * 60_000;
-  return (to.getTime() - from.getTime() + change) / 86_400_000;
-}
 
 /**
  * Gantt chart component for project timeline visualization.
@@ -230,19 +218,13 @@ export class GanttChartComponent {
   protected readonly timelineStart = computed(() => {
     const tasks = this.normalizedTasks();
     if (!tasks.length) return new Date();
-    const min = Math.min(...tasks.map(t => t.start.getTime()));
-    const d = new Date(min);
-    d.setDate(d.getDate() - 2);
-    return this.startOfDay(d);
+    return addDays(new Date(Math.min(...tasks.map(t => t.start.getTime()))), -2);
   });
 
   protected readonly timelineEnd = computed(() => {
     const tasks = this.normalizedTasks();
     if (!tasks.length) return new Date();
-    const max = Math.max(...tasks.map(t => t.end.getTime()));
-    const d = new Date(max);
-    d.setDate(d.getDate() + 3);
-    return this.startOfDay(d);
+    return addDays(new Date(Math.max(...tasks.map(t => t.end.getTime()))), 3);
   });
 
   protected readonly totalDays = computed(() => {
@@ -299,7 +281,7 @@ export class GanttChartComponent {
     });
   }
 
-  private readonly now = computed(() => this.startOfDay(this.today() ?? new Date()));
+  private readonly now = computed(() => startOfDay(this.today() ?? new Date()));
 
   /** The day `initialView` asks for; null for the start, also when every task is finished. */
   private firstDayInView(): Date | null {
@@ -466,9 +448,5 @@ export class GanttChartComponent {
       event.preventDefault();
       this.onTaskClick(task);
     }
-  }
-
-  private startOfDay(d: Date): Date {
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
 }

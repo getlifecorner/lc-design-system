@@ -131,6 +131,12 @@ const meta: Meta<IconComponent> = {
         "Default: inherits the text colour through CSS, no style attribute (works under `style-src 'self'`). Other values (`#FF5733`, `var(--lc-mark)`) are an inline colour on the svg, set through CSSOM; in prerendered HTML that is a style attribute",
       table: { defaultValue: { summary: "'currentColor'" } },
     },
+    mirrorInRtl: {
+      control: 'boolean',
+      description:
+        "Since 4.1: mirrors the glyph where the text runs from right to left. For an icon that points sideways, such as an arrow to the next page; the kit's own arrows are mirrored already (see *Mirror In RTL*)",
+      table: { defaultValue: { summary: 'false' } },
+    },
     ariaLabel: { description: 'Accessible label for screen readers (omit for decorative icons)', table: { defaultValue: { summary: 'undefined' } } },
     decorative: { description: 'If true, icon is hidden from screen readers (aria-hidden)', table: { defaultValue: { summary: 'false' } } },
     strict: {
@@ -800,3 +806,28 @@ export const SizeHook: Story = {
   }),
 };
 
+/** Since 4.1: an icon that points sideways follows the direction of the text. */
+export const MirrorInRtl: Story = {
+  name: 'Mirror In RTL',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `mirrorInRtl` turns the glyph round where the text runs from right to left. `arrow-right` with and without it, in `dir="ltr"` and in `dir="rtl"`: only the arrow with the input in the right-to-left row points to the left, the way that page is read. Use it for an icon that points sideways, such as an arrow to the next page. An icon without a direction (a gear, a clock) needs nothing, and the arrows the kit draws itself are mirrored already. In a menu, `iconMirrorInRtl` of the item does the same (Navigation/Menu, *Mirrored Icon RTL*).',
+      },
+    },
+  },
+  render: () => ({
+    props: { rows: ['ltr', 'rtl'], caption },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 24px; color: var(--lc-ink);">
+        @for (dir of rows; track dir) {
+          <div [attr.dir]="dir" style="display: flex; flex-wrap: wrap; gap: 24px;">
+            <div><lc-icon name="arrow-right" [mirrorInRtl]="true" [decorative]="true" /><div [style]="caption">{{ dir }} · mirrorInRtl</div></div>
+            <div><lc-icon name="arrow-right" [decorative]="true" /><div [style]="caption">{{ dir }} · without it</div></div>
+          </div>
+        }
+      </div>`,
+  }),
+};

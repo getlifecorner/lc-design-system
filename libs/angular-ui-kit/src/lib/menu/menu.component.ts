@@ -59,6 +59,12 @@ export interface MenuItem {
   label: string;
   icon?: string;
   iconSize?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  /**
+   * Mirrors `icon` where the text runs from right to left, as `mirrorInRtl` of
+   * `lc-icon` (since 4.1).
+   * @default false
+   */
+  iconMirrorInRtl?: boolean;
   href?: string;
   target?: '_blank' | '_self' | '_parent' | '_top';
   /** `danger` for an action that destroys something. @default 'neutral' */

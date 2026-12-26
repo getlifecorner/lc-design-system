@@ -168,7 +168,6 @@ const meta: Meta<CommandPaletteComponent> = {
   },
   parameters: {
     layout: 'fullscreen',
-    controls: { include: ['open', 'groups', 'query', 'debounceMs', 'shortcut', 'labels', 'highlightMatches', 'activeId', 'itemSelect', 'groupRetry', 'searchChange'] },
     docs: {
       description: {
         component: `

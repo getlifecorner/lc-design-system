@@ -12,9 +12,9 @@ import {
   viewChild,
   HostListener,
 } from '@angular/core';
-import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
+import { ZoomControl } from '@lifecorner/angular-ui-kit/internal/zoom';
 
 // ── Public types ─────────────────────────────────────────────────────────────
 
@@ -1692,7 +1692,8 @@ export class DependencyViewerComponent {
   /** Fires on double-click — the hook for "expand this node's neighbourhood". */
   readonly nodeExpand = output<DependencyNode>();
 
-  protected zoom = signal(100);
+  protected readonly zoomControl = new ZoomControl({ max: 300 });
+  protected readonly zoom = this.zoomControl.level;
   protected panX = signal(40);
   protected panY = signal(40);
   protected selectedNodeId = signal<string | null>(null);
@@ -1871,7 +1872,7 @@ export class DependencyViewerComponent {
   protected scrollWidth = computed(() => {
     const box = this.scrollBox();
     if (!box) return null;
-    return `${Math.ceil(this.panX() + (box.x + box.width) * (this.zoom() / 100))}px`;
+    return `${Math.ceil(this.panX() + (box.x + box.width) * this.zoomControl.factor())}px`;
   });
 
   /** `minNodeSize` expressed as the scale it forbids fitting to go below. */
@@ -1910,7 +1911,7 @@ export class DependencyViewerComponent {
         // `transform: translate(pan px) scale(z)` with `transform-origin: 0 0`, so
         // screen = pan + z * layout — a layout delta moves the node by z * delta.
         untracked(() => {
-          const z = this.zoom() / 100;
+          const z = this.zoomControl.factor();
           this.panX.set(this.panX() - dx * z);
           this.panY.set(this.panY() - dy * z);
         });
@@ -1953,14 +1954,9 @@ export class DependencyViewerComponent {
   protected svgHeight = computed(() => this.graph().height + 80);
   protected viewBox = computed(() => `0 0 ${this.svgWidth()} ${this.svgHeight()}`);
   protected transform = computed(() => {
-    const z = this.zoom() / 100;
+    const z = this.zoomControl.factor();
     return `translate(${this.panX()}px, ${this.panY()}px) scale(${z})`;
   });
-
-  // A fitted scale is an arbitrary fraction; the readout is not the source of
-  // truth, so it rounds rather than printing "63.41999999%".
-  private readonly lang = injectLang();
-  protected zoomLabel = computed(() => percentText(this.zoom(), this.lang()));
 
   protected selectedNode = computed<LayoutNode | null>(() => {
     const id = this.selectedNodeId();
@@ -2060,9 +2056,6 @@ export class DependencyViewerComponent {
   }
 
   protected deselectNode(): void { this.selectedNodeId.set(null); }
-  protected zoomIn(): void { this.zoom.update(z => Math.min(z + 25, 300)); }
-  protected zoomOut(): void { this.zoom.update(z => Math.max(z - 25, 25)); }
-  protected resetZoom(): void { this.resetView(); }
 
   // ── Imperative API ─────────────────────────────────────────────────────────
   // For deep links (?anchor=<key> → centre on that node) and programmatic
@@ -2072,7 +2065,7 @@ export class DependencyViewerComponent {
   focusNode(id: string): void {
     const node = this.graph().nodeMap.get(id);
     if (!node) return;
-    const z = this.zoom() / 100;
+    const z = this.zoomControl.factor();
     const el = this.canvasEl();
     const viewW = el?.clientWidth ?? 0;
     const viewH = el?.clientHeight ?? 0;
@@ -2149,7 +2142,7 @@ export class DependencyViewerComponent {
       this.fit();
       return;
     }
-    this.zoom.set(100);
+    this.zoomControl.reset();
     this.panX.set(40);
     this.panY.set(40);
   }
@@ -2271,7 +2264,7 @@ export class DependencyViewerComponent {
     // scrolls sideways; the vertical wheel zooms as before.
     if (this.scrolling() && (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY))) return;
     event.preventDefault();
-    this.zoom.update(z => event.deltaY < 0 ? Math.min(z + 10, 300) : Math.max(z - 10, 25));
+    this.zoomControl.by(event.deltaY < 0 ? 10 : -10);
   }
 
   // `type` is the category (Class/Table/Feature/…), `tone` what the node says
