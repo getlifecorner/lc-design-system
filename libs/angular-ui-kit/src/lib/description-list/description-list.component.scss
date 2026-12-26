@@ -231,6 +231,12 @@ $_share: 1000000;
   isolation: isolate;
 }
 
+// A button that starts with an icon has the icon's bottom edge as its baseline: its word
+// would stand 3 px above the value. An empty line of text gives the icon the word's.
+.lc-dl__item-action-icon::before {
+  content: '\200b';
+}
+
 .lc-dl--rows > .lc-dl__row.lc-dl__row--with-action {
   padding-block: max(var(--lc-space-2), var(--_area));
   row-gap: var(--_area);

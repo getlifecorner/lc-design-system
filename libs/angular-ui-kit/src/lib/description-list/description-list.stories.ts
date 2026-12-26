@@ -1002,7 +1002,7 @@ export const RowActions: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: `action` puts a button at the end of a row, or a link with `actionHref`, with an optional `actionIcon`. Each is named by its label and its term, "Change: Project lead", so a list of actions stays clear in a screen reader; `actionAriaLabel` sets another name. A press emits `actionClick` with the item and the native event. The action is 44 px high to touch, while the row grows by less than 10 px; a row without an action keeps its height. When the value and the action do not fit side by side, the action moves under the value.',
+          'Since 4.1: `action` puts a button at the end of a row, or a link with `actionHref`, with an optional `actionIcon`. Each is named by its label and its term, "Change: Project lead", so a list of actions stays clear in a screen reader; `actionAriaLabel` sets another name. A press emits `actionClick` with the item and the native event. The action is 44 px high to touch. That makes a row in `rows` 46 px high instead of 38 (27 in a small list) and a stacked row less than 1 px higher; a row without an action keeps its height. When the value and the action do not fit side by side, the action moves under the value.',
       },
     },
   },

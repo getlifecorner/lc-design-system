@@ -134,9 +134,9 @@
       </dd>
       @if (actionOf(item); as label) {&ngsp;<dd class="lc-dl__item-action">
         @if (item.actionHref) {
-          <a lcButton variant="link" [size]="size() === 'sm' ? 'xs' : 'sm'" [flush]="true" [href]="item.actionHref" [attr.aria-label]="actionName(item)" (click)="onActionClick($event, item)">@if (item.actionIcon) {<lc-icon slot="icon-before" [name]="item.actionIcon" size="xs" [decorative]="true" />}{{ label }}</a>
+          <a lcButton variant="link" [size]="size() === 'sm' ? 'xs' : 'sm'" [flush]="true" [href]="item.actionHref" [attr.aria-label]="actionName(item)" (click)="onActionClick($event, item)">@if (item.actionIcon) {<lc-icon class="lc-dl__item-action-icon" slot="icon-before" aria-hidden="true" [name]="item.actionIcon" size="xs" [decorative]="true" />}{{ label }}</a>
         } @else {
-          <lc-button variant="link" [size]="size() === 'sm' ? 'xs' : 'sm'" [flush]="true" [ariaLabel]="actionName(item)" (click)="onActionClick($event, item)">@if (item.actionIcon) {<lc-icon slot="icon-before" [name]="item.actionIcon" size="xs" [decorative]="true" />}{{ label }}</lc-button>
+          <lc-button variant="link" [size]="size() === 'sm' ? 'xs' : 'sm'" [flush]="true" [ariaLabel]="actionName(item)" (click)="onActionClick($event, item)">@if (item.actionIcon) {<lc-icon class="lc-dl__item-action-icon" slot="icon-before" aria-hidden="true" [name]="item.actionIcon" size="xs" [decorative]="true" />}{{ label }}</lc-button>
         }
       </dd>}
       @if (hasChevron(item)) {

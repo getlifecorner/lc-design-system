@@ -84,6 +84,10 @@ describe('DescriptionListComponent — action and avatar (4.1)', () => {
       expect(icon.tagName).toBe('LC-ICON');
       expect([instance.name(), instance.size(), instance.decorative()]).toEqual(['mail', 'xs', true]);
       expect(controls()[0].querySelector('lc-icon')).toBeNull();
+      // A line of text without a glyph, so the button's baseline is the word's and not the
+      // icon's bottom edge, 3 px off. The host is hidden: the character is in no name.
+      expect(valuesOf(FILE, '.lc-dl__item-action-icon::before')['content']).toMatch(/^["']\u200b["']$/);
+      expect([icon.classList.contains('lc-dl__item-action-icon'), icon.getAttribute('aria-hidden')]).toEqual([true, 'true']);
     });
 
     it('is named by its label and its term, or by `actionAriaLabel`', () => {
