@@ -3,10 +3,10 @@ export const en = {
   locale: 'en-GB',
   skipLink: 'Skip to content',
   nav: {
-    overview: 'Overview', work: 'Work', projects: 'Projects', allProjects: 'All projects', tasks: 'Tasks', visits: 'Visits', money: 'Money', costs: 'Costs', reports: 'Reports',
+    overview: 'Overview', work: 'Work', projects: 'Projects', tasks: 'Tasks', visits: 'Visits', money: 'Money', costs: 'Costs', reports: 'Reports',
     other: 'More', settings: 'Settings', components: 'Components', pages: 'Pages', more: 'More', workspace: 'Workspace',
     main: 'Main navigation', home: 'Farnholm Workspace, start page', brand: 'Farnholm Workspace, to the overview',
-    fold: 'Fold the navigation', unfold: 'Unfold the navigation', open: 'Open the navigation', close: 'Close the navigation', closePanel: 'Close',
+    fold: 'Fold the navigation', unfold: 'Unfold the navigation', open: 'Open the navigation', close: 'Close the navigation', closePanel: 'Close', subpages: 'Subpages of {label}',
     openCount: '{n} open tasks', projectCount: '{n} projects', visitCount: '{n} upcoming visits', overdueCount: '{n} overdue invoice',
   },
   lang: { label: 'Deutsch', short: 'DE', ariaLabel: 'Auf Deutsch anzeigen, DE', code: 'de' },

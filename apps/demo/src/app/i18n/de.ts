@@ -5,10 +5,10 @@ export const de: Dict = {
   locale: 'de-DE',
   skipLink: 'Zum Inhalt springen',
   nav: {
-    overview: 'Übersicht', work: 'Arbeit', projects: 'Projekte', allProjects: 'Alle Projekte', tasks: 'Aufgaben', visits: 'Termine', money: 'Geld', costs: 'Kosten', reports: 'Berichte',
+    overview: 'Übersicht', work: 'Arbeit', projects: 'Projekte', tasks: 'Aufgaben', visits: 'Termine', money: 'Geld', costs: 'Kosten', reports: 'Berichte',
     other: 'Mehr', settings: 'Einstellungen', components: 'Komponenten', pages: 'Seiten', more: 'Mehr', workspace: 'Projektraum',
     main: 'Hauptnavigation', home: 'Farnholm Projektraum, Startseite', brand: 'Farnholm Projektraum, zur Übersicht',
-    fold: 'Navigation einklappen', unfold: 'Navigation ausklappen', open: 'Navigation öffnen', close: 'Navigation schließen', closePanel: 'Schließen',
+    fold: 'Navigation einklappen', unfold: 'Navigation ausklappen', open: 'Navigation öffnen', close: 'Navigation schließen', closePanel: 'Schließen', subpages: 'Unterseiten von {label}',
     openCount: '{n} offene Aufgaben', projectCount: '{n} Projekte', visitCount: '{n} nächste Termine', overdueCount: '{n} überfällige Rechnung',
   },
   lang: { label: 'English', short: 'EN', ariaLabel: 'Show in English, EN', code: 'en' },

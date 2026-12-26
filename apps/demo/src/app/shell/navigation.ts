@@ -27,17 +27,14 @@ export function navigationTree({ t, text }: Words): NavigationItem[] {
       id: 'work', icon: '', label: n.work, route: '', displayOrder: 2, isSection: true,
       children: [
         {
-          id: 'projects', icon: 'folder', label: n.projects, route: '', displayOrder: 1, accent: 5,
+          id: 'projects', icon: 'folder', label: n.projects, route: '/projects', displayOrder: 1, accent: 5,
           badge: { value: projects.length, ariaLabel: n.projectCount.replace('{n}', String(projects.length)) },
-          children: [
-            { id: 'all-projects', icon: 'list', label: n.allProjects, route: '/projects', displayOrder: 0 },
-            ...projects.map((project, i): NavigationItem => ({
-              id: project.slug, icon: project.icon, label: project.short, tooltip: text(project.name), route: `/projects/${project.slug}`, displayOrder: i + 1, accent: project.accent,
-              ...(project.status === 'delayed'
-                ? { badge: { value: openIn(project.slug), tone: 'warning', ariaLabel: n.openCount.replace('{n}', String(openIn(project.slug))) } }
-                : openIn(project.slug) ? { badge: count(openIn(project.slug)) } : {}),
-            })),
-          ],
+          children: projects.map((project, i): NavigationItem => ({
+            id: project.slug, icon: project.icon, label: project.short, tooltip: text(project.name), route: `/projects/${project.slug}`, displayOrder: i + 1, accent: project.accent,
+            ...(project.status === 'delayed'
+              ? { badge: { value: openIn(project.slug), tone: 'warning', ariaLabel: n.openCount.replace('{n}', String(openIn(project.slug))) } }
+              : openIn(project.slug) ? { badge: count(openIn(project.slug)) } : {}),
+          })),
         },
         { id: 'tasks', icon: 'checklist', label: n.tasks, route: '/tasks', matchRoutes: ['/tasks'], displayOrder: 2, accent: 3, badge: count(openTasks.length) },
         { id: 'visits', icon: 'calendar', label: n.visits, route: '/visits', displayOrder: 3, accent: 2, badge: { value: nextVisits.length, ariaLabel: n.visitCount.replace('{n}', String(nextVisits.length)) } },
@@ -80,7 +77,7 @@ export function paletteGroups(words: Words, query: string): CommandPaletteGroup<
   const q = query.trim().toLowerCase();
   const match = (...values: string[]) => !q || values.some((value) => value.toLowerCase().includes(q));
   const n = t.nav;
-  const pages = railItems(navigationTree(words)).map((item) => ({ id: `p-${item.id}`, label: item.label, icon: item.icon, data: item.route || '/projects' }));
+  const pages = railItems(navigationTree(words)).map((item) => ({ id: `p-${item.id}`, label: item.label, icon: item.icon, data: item.route }));
   return [
     { id: 'pages', heading: n.pages, items: pages.filter((item) => match(item.label)) },
     {
