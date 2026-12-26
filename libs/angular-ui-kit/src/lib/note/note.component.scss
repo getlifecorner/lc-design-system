@@ -55,6 +55,12 @@
   hyphenate-limit-chars: 12 4 3;
 }
 
+// Text written directly in the body hyphenates; a projected element starts anew (since
+// 4.1), so a file name on one line gets no hyphen. Zero weight: a class of the app wins.
+:where(.lc-note__body) ::ng-deep > * {
+  hyphens: manual;
+}
+
 .lc-note__body:empty {
   display: none;
 }

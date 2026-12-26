@@ -381,6 +381,15 @@ function isFromNestedControl(event: Event): boolean {
  * - Since 3.65: `TableColumn.sticky` keeps the first column while the table
  *   scrolls, `TableColumn.bar` draws a bar beside a number, and an
  *   `lcTableHead` template puts content under a column's label
+ * - Since 4.1: `rowHeaderKey` names the column whose cells are the row headers,
+ *   and a table that is wider than its place can be scrolled with the keys
+ *   (`regionLabel`)
+ * - Since 4.1: the CSS hook `--lc-table-edge-padding` is the distance of the first
+ *   and last cell, the caption and the pagination from the table's edge. Unset it
+ *   is `--lc-card-padding` where the table is a card (`framed`) or stands directly
+ *   in one, and `--lc-cell-padding` in an element of its own there. Set it on the
+ *   table or around it, for example to `var(--lc-card-padding)` in a card with
+ *   `padding="none"`; write `0px`, not `0`
  * - Accessible with proper table semantics
  *
  * @example
@@ -529,6 +538,22 @@ export class TableComponent {
    * @default true
    */
   showCaption = input<boolean>(true);
+
+  /**
+   * Name of the scroll area (since 4.1). Where the table is wider than its place,
+   * the area is a tab stop and the arrow keys scroll it. Unset, `caption` names it,
+   * else "Table".
+   * @default undefined
+   */
+  readonly regionLabel = input<string | undefined>(undefined);
+
+  /**
+   * The column whose cells name their row (since 4.1), such as the name of a
+   * project: its cells become `<th scope="row">`, so a screen reader reads them with
+   * the other cells of the row. They look like the other cells.
+   * @default undefined
+   */
+  readonly rowHeaderKey = input<string | undefined>(undefined);
 
   /**
    * Whether table should be responsive (horizontal scroll on mobile)
@@ -900,6 +925,9 @@ export class TableComponent {
   /** Since 3.65: the wrapper's scroll padding, so a focused cell scrolls clear of the sticky columns. */
   protected readonly stickyScrollPadding = computed(() => (this.stickyOn() ? (this.stickyBox()?.width ?? null) : null));
 
+  /** Since 4.1: the table is wider than its place. Then the wrapper is a tab stop with a name. */
+  protected readonly scrolls = signal(false);
+
   /** Since 4.0: the end of the shown rows, while there are more (`loadOnScroll`). */
   private readonly moreEnd = viewChild<ElementRef<HTMLElement>>('moreEnd');
 
@@ -929,6 +957,22 @@ export class TableComponent {
           return;
         }
       });
+    });
+
+    // Since 4.1: whether the wrapper scrolls (WCAG 2.1.1: then it has to take the keys).
+    // The table is observed too: it grows with its rows while the wrapper keeps its size.
+    // Browser only; without ResizeObserver the wrapper is no stop, as up to 4.0.
+    afterRenderEffect((onCleanup) => {
+      const wrapper = this.wrapperEl()?.nativeElement;
+      const table = wrapper?.querySelector('table');
+      if (!wrapper || !table || !this.responsive() || typeof ResizeObserver === 'undefined') {
+        this.scrolls.set(false);
+        return;
+      }
+      const observer = new ResizeObserver(() => this.scrolls.set(wrapper.scrollWidth > wrapper.clientWidth + 1));
+      observer.observe(wrapper);
+      observer.observe(table);
+      onCleanup(() => observer.disconnect());
     });
 
     // Since 3.65: measures the sticky columns (their width does not depend on
@@ -1806,11 +1850,13 @@ export class TableComponent {
   /**
    * Moves the focus to the row whose `idKey` value is `rowId` (since 4.0): onto
    * its link where it has one (`lcTableRowLink`), else onto the row itself, and
-   * in tree mode the roving tab stop moves there too. A row that is not rendered
-   * now (another page, a filter, a collapsed group) or that is not focusable
-   * (no link, not clickable in flat mode) is left alone, and so is an unknown
-   * or empty `rowId`; nothing is thrown. Synchronous: call it after the render
-   * that shows the row, e.g. from `afterNextRender`.
+   * in tree mode the roving tab stop moves there too. Since 4.1 a row that isn't
+   * clickable takes `tabindex="-1"`: it holds the focus without being a tab stop,
+   * and Tab goes on to the next control. The focus ring always shows, also after a
+   * click. A row that is not rendered now (another page, a filter, a collapsed
+   * group) is left alone, and so is an unknown or empty `rowId`; nothing is
+   * thrown. Synchronous: call it after the render that shows the row, e.g. from
+   * `afterNextRender`.
    * @param rowId The row's `idKey` value, compared as text.
    */
   focusRow(rowId: string): void {
@@ -1822,7 +1868,8 @@ export class TableComponent {
     if (!element) return;
     const link = element.querySelector<HTMLElement>('.lc-table__row-link');
     if (this.treeMode()) this.focusedRowKey.set(rows[index].key);
-    (link ?? element).focus();
+    if (!link && !element.hasAttribute('tabindex')) element.tabIndex = -1;
+    (link ?? element).focus({ focusVisible: true });
   }
 
   // -- Tree expand / collapse --------------------------------------------------

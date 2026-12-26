@@ -5,6 +5,7 @@
  * entry and without a semver guarantee.
  */
 export * from './overlay-stack.service';
+export * from './top-layer.service';
 export * from './overlay-insets.service';
 export * from './focus-return';
 export * from './field-list-positions';

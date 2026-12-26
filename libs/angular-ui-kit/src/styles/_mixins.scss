@@ -62,16 +62,42 @@
   }
 }
 
-// The content of a full-bleed part (header, hero, footer) on the column of
-// `lc-container`: the same sides at every width, and the same measure at most.
-@mixin page-column($max) {
-  padding-inline: var(--lc-card-padding);
+// `popover` puts an element into the browser's top layer and gives it a box of the browser:
+// in the middle, as wide as its content, with a border, a padding and the colours of the
+// system. The base rule of a dialog, a drawer or the toasts takes all of it back first, so
+// they look there as on the page; their place, size and colours follow.
+@mixin popover-reset {
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+}
+
+// The one side edge of a page: `lc-container`, the header, the footer and the page header
+// stand on it, so the logo, the text and the footer's first link share a line. An app moves
+// them all with `--lc-content-padding-inline`. A part with a hook of its own takes the edge
+// into a private property and reads it as that hook's default.
+@mixin side-edge($property: padding-inline) {
+  #{$property}: var(--lc-content-padding-inline, var(--lc-card-padding));
 
   @media (min-width: 640px) {
-    padding-inline: var(--lc-card-padding-lg);
+    #{$property}: var(--lc-content-padding-inline, var(--lc-card-padding-lg));
   }
 
   @media (min-width: 1024px) {
-    padding-inline: calc(max(0px, (100% - #{$max}) / 2) + var(--lc-card-padding-xl));
+    #{$property}: var(--lc-content-padding-inline, var(--lc-card-padding-xl));
   }
+}
+
+// The content of a full-bleed part (header, hero, footer) on the column of
+// `lc-container`: the same side edge at every width, and the same measure at most.
+@mixin page-column($max) {
+  padding-inline: calc(max(0px, (100% - #{$max}) / 2) + var(--_side-edge));
+
+  @include side-edge(--_side-edge);
 }

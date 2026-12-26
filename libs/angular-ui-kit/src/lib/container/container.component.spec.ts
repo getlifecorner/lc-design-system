@@ -3,6 +3,7 @@ import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { valuesOf } from '../../testing/css-rules';
 import { ContainerComponent, ContainerSize, ContainerSpacing } from './container.component';
 
 @Component({
@@ -152,9 +153,12 @@ describe('ContainerComponent', () => {
 
     it('should centre the host and pad it from density tokens', () => {
       expect(scss).toMatch(/:host\s*\{[^}]*margin-inline:\s*auto/);
-      expect(scss).toMatch(/:host\s*\{[^}]*padding-inline:\s*var\(--lc-card-padding/);
-      expect(scss).toMatch(/@media \(min-width: 640px\)[^}]*\{[^}]*padding-inline:\s*var\(--lc-card-padding-lg/);
-      expect(scss).toMatch(/@media \(min-width: 1024px\)[^}]*\{[^}]*padding-inline:\s*var\(--lc-card-padding-xl/);
+      // Stated reason (4.1): the steps come from the mixin the header and the footer use
+      // too, behind `--lc-content-padding-inline`, so they are read from the compiled sheet.
+      const side = (at: RegExp | ''): string => valuesOf('container/container.component.scss', ':host', at)['padding-inline'];
+      expect(side('')).toBe('var(--lc-content-padding-inline, var(--lc-card-padding))');
+      expect(side(/min-width: 640px/)).toBe('var(--lc-content-padding-inline, var(--lc-card-padding-lg))');
+      expect(side(/min-width: 1024px/)).toBe('var(--lc-content-padding-inline, var(--lc-card-padding-xl))');
       expect(scss).toMatch(/:host\(\.container--no-padding\)\s*\{[^}]*padding-inline:\s*0/);
       expect(scss).toMatch(/:host\(\.container-spacing-md\)\s*\{[^}]*padding-block:\s*var\(--lc-card-padding-lg/);
       expect(scss).toMatch(/:host\(\.container-spacing-xl\)\s*\{[^}]*padding-block:\s*calc\(var\(--lc-card-padding-xl\) \* 1\.5\)/);

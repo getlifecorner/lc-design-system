@@ -21,6 +21,9 @@ export type HeroVariant = 'default' | 'slim' | 'light';
 /** Bottom edge of `lc-hero` (since 3.55): `straight`, or a `curve` into the next section. */
 export type HeroEdge = 'straight' | 'curve';
 
+/** Where the text of `lc-hero` stands (since 4.1): at the `start` edge or in the `center`. */
+export type HeroAlign = 'start' | 'center';
+
 /**
  * Width of the hero's content box.
  * - `full`: the content runs to the hero's own padding (default, as before 3.4)
@@ -52,6 +55,8 @@ let nextHeroId = 0;
  * elements with the class `lc-surface` keep the page's colours.
  * - `[hero-media]`: a visual below the text on small screens and beside it from
  * 1024 px. `[hero-footer]`: stats, metadata or actions.
+ * - `align="center"`: the text in the middle and the visual below it at every width,
+ * for the closing band of a page.
  * - `contentWidth="lg"`: a full-bleed band whose text lines up with the page column.
  * - `color="aurora"` with `showGrid` and `edge="curve"` for the start of a website. CSS
  * only, so prerendered HTML is right before JavaScript runs.
@@ -196,6 +201,16 @@ export class HeroComponent {
    */
   edge = input<HeroEdge>('straight');
 
+  /**
+   * Where the text stands (since 4.1): at the `start` edge, or `center`: label,
+   * title, body (at most 48rem) and the rows in it stand in the middle, and
+   * `[hero-media]` follows below the text at every width. A form in the body
+   * stands in the middle, too; its labels stay at their fields. A paragraph with
+   * a `max-width` of its own needs `margin-inline: auto` from you.
+   * @default 'start'
+   */
+  align = input<HeroAlign>('start');
+
   /** A dark shade of an orange or an amber is a brown: these bands are bright, with dark text. */
   protected readonly bright = computed(() => {
     if (this.variant() === 'light') return false;
@@ -244,6 +259,7 @@ export class HeroComponent {
     // Since 3.55: only when set, so the default class string stays as before.
     if (this.showGrid()) classes.push('hero--grid');
     if (this.edge() === 'curve') classes.push('hero--edge-curve');
+    if (this.align() === 'center') classes.push('hero--align-center');
     return classes.join(' ');
   });
 }

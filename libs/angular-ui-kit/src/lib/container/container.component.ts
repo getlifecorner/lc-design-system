@@ -24,6 +24,11 @@ export type ContainerSpacing = SectionSpacing;
  * 640px / 1024px; below 481 px the gutter doesn't grow with the text size
  * (since 3.60.1).
  *
+ * The same edge carries `lc-header`, `lc-footer` and `lc-page-header` (since 4.1), so the
+ * logo, the text and the footer's first link share a line. The CSS hook
+ * `--lc-content-padding-inline` on `:root` or any ancestor moves them all (default: the
+ * steps, 17 / 24 / 32 px compact, 22 / 30 / 40 px roomy).
+ *
  * @example
  * ```html
  * <lc-container size="lg">Content here</lc-container>

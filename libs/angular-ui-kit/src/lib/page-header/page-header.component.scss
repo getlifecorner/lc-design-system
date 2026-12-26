@@ -9,21 +9,15 @@
   // 4.0: a container with its own padding and gap (lc-app-page) sets both hooks
   // to 0, so the header starts at the content's edge.
   padding-block: var(--lc-page-header-padding-block, var(--lc-card-padding));
-  // Density-aware horizontal padding so the header content never touches the
-  // container edge. The divider (border-bottom on this full-width element)
-  // still spans edge-to-edge; only the content is inset.
-  padding-inline: var(--lc-page-header-padding-inline, var(--lc-card-padding));
+  // The page's side edge, so the header content never touches the container
+  // edge. The divider (border-bottom on this full-width element) still spans
+  // edge-to-edge; only the content is inset.
+  padding-inline: var(--lc-page-header-padding-inline, var(--_side-edge));
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
 
-  @media (min-width: 640px) {
-    padding-inline: var(--lc-page-header-padding-inline, var(--lc-card-padding-lg));
-  }
-
-  @media (min-width: 1024px) {
-    padding-inline: var(--lc-page-header-padding-inline, var(--lc-card-padding-xl));
-  }
+  @include mix.side-edge(--_side-edge);
 
   // Opt out when the header is already inside a padded container.
   &--flush-x {
@@ -213,12 +207,13 @@
   }
 
   // Inline row of status chips/badges beside the title. Hidden when nothing is
-  // projected so it never adds stray gap.
+  // projected so it never adds stray gap. The title's hyphenation stops here (since 4.1).
   &__title-suffix {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--lc-gap-sm);
+    hyphens: manual;
   }
 
   &__title-suffix:empty {

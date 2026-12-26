@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { RadioComponent } from './radio.component';
 import { RadioGroupComponent } from './radio-group.component';
 
@@ -27,6 +27,10 @@ Use for a form question with a legend, help text and an error. A row of segments
   <lc-radio value="de" label="Deutsch" size="lg" lang="de" />
 </lc-radio-group>
 \`\`\`
+
+**A choice the page can refuse (since 4.1):** with \`[controlled]="true"\` the marked option follows \`value\` alone. When the page
+keeps its value after \`valueChange\`, or writes the old one back, the old option is marked again (*Controlled*). Without it the tapped option stays
+marked until \`value\` changes. In a form the group always follows the form, so a control or a model that is set back needs no \`controlled\` (*Signal Form Taken Back*).
 
 **Touch targets:** \`lc-radio size="lg"\` rows are 44 px high, and below 1024 px every size is at least 44 px high. The whole row is the target.
 Rows sit 7 px apart (\`--lc-gap-sm\`, 10 px in the roomy density).
@@ -71,6 +75,12 @@ Rows sit 7 px apart (\`--lc-gap-sm\`, 10 px in the roomy density).
       table: { defaultValue: { summary: 'vertical' } },
     },
     value: { control: 'text', description: 'Selected value (two-way bindable via [(value)]); empty = none', table: { defaultValue: { summary: "''" } } },
+    controlled: {
+      control: 'boolean',
+      description:
+        'The marked option follows `value` alone (since 4.1): when the page keeps or writes back the old value after `valueChange`, the old option is marked again. In a form the group always follows the form. Shown in *Controlled*',
+      table: { defaultValue: { summary: 'false' } },
+    },
   },
   args: {
     legend: 'Language',
@@ -159,4 +169,146 @@ export const SignalForm: Story = {
     },
   },
   render: () => ({ template: '<lc-story-radio-group-signal-form />' }),
+};
+
+/** The refusal of the page: one cost centre has no budget left, so the delivery stays where it was. */
+const COST_CENTRES = [
+  { value: '4711', label: '4711 Garden care' },
+  { value: '4713', label: '4713 Construction' },
+  { value: '4718', label: '4718 Lighting' },
+];
+const refusal = (kept: string) =>
+  `4718 Lighting has no budget left for 2026. It stays with ${COST_CENTRES.find((option) => option.value === kept)?.label}.`;
+
+/** The page refuses one option and keeps its value: `controlled` marks the old option again. */
+@Component({
+  selector: 'lc-story-radio-group-controlled',
+  imports: [RadioComponent, RadioGroupComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-radio-group legend="Cost centre of the delivery" [controlled]="true" [value]="costCentre()" [error]="error()" (valueChange)="choose($event)">
+      @for (option of options; track option.value) {
+        <lc-radio [value]="option.value" [label]="option.label" size="lg" />
+      }
+    </lc-radio-group>
+    <p style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Booked on: {{ costCentre() }}</p>
+  `,
+})
+class RadioGroupControlledStoryComponent {
+  readonly options = COST_CENTRES;
+  readonly costCentre = signal('4713');
+  readonly error = signal('');
+
+  choose(next: string): void {
+    const refused = next === '4718';
+    this.error.set(refused ? refusal(this.costCentre()) : '');
+    if (!refused) this.costCentre.set(next);
+  }
+}
+
+/** The same rule in a Signal Form: the model writes the old value back, and the group follows it without `controlled`. */
+@Component({
+  selector: 'lc-story-radio-group-taken-back',
+  imports: [RadioComponent, RadioGroupComponent, FormField],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-radio-group legend="Cost centre of the delivery" [formField]="f.costCentre" [error]="error()">
+      @for (option of options; track option.value) {
+        <lc-radio [value]="option.value" [label]="option.label" size="lg" />
+      }
+    </lc-radio-group>
+    <p style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">In the form: {{ model().costCentre }}</p>
+  `,
+})
+class RadioGroupTakenBackStoryComponent {
+  readonly options = COST_CENTRES;
+  readonly model = signal({ costCentre: '4713' });
+  readonly f = form(this.model);
+  readonly error = signal('');
+
+  /** The last cost centre the model took. */
+  private taken = '4713';
+
+  constructor() {
+    effect(() => {
+      const { costCentre } = this.model();
+      if (costCentre === this.taken) return;
+      if (costCentre === '4718') {
+        this.error.set(refusal(this.taken));
+        this.model.set({ costCentre: this.taken });
+      } else {
+        this.taken = costCentre;
+        this.error.set('');
+      }
+    });
+  }
+}
+
+/** A tap on the refused option, then the arrow keys: the old option is marked each time, and the browser agrees. */
+const refusedByTapAndKeys: Story['play'] = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const radio = (name: string) => canvas.getByRole('radio', { name });
+  const stays = async (name: string) => {
+    await waitFor(() => expect(radio(name)).toBeChecked());
+    await expect(radio('4718 Lighting')).not.toBeChecked();
+    await expect(canvas.getByRole('alert')).toHaveTextContent(`It stays with ${name}.`);
+  };
+  await userEvent.click(radio('4718 Lighting'));
+  await stays('4713 Construction');
+  // From the refused option: up to the chosen one, up to an accepted one, down twice to the refused one.
+  await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+  await waitFor(() => expect(radio('4711 Garden care')).toBeChecked());
+  await expect(canvas.queryByRole('alert')).toBeNull();
+  await userEvent.keyboard('{ArrowDown}');
+  await waitFor(() => expect(radio('4713 Construction')).toBeChecked());
+  await userEvent.keyboard('{ArrowDown}');
+  await stays('4713 Construction');
+};
+
+export const Controlled: Story = {
+  decorators: [moduleMetadata({ imports: [RadioGroupControlledStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a page that can refuse a choice sets `[controlled]="true"`. *4718 Lighting* has no budget left, so the page answers `valueChange` with an `error` and keeps its value, and the group marks the old option again. Every tap emits one `valueChange`, a second tap on the refused option too.',
+      },
+      source: {
+        code: `<lc-radio-group legend="Cost centre of the delivery" [controlled]="true"
+                [value]="costCentre()" [error]="error()" (valueChange)="choose($event)">
+  <lc-radio value="4711" label="4711 Garden care" size="lg" />
+  <lc-radio value="4713" label="4713 Construction" size="lg" />
+  <lc-radio value="4718" label="4718 Lighting" size="lg" />
+</lc-radio-group>
+
+// choose(next): set the error and keep costCentre, or take the new value.`,
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-radio-group-controlled />' }),
+  play: refusedByTapAndKeys,
+};
+
+export const SignalFormTakenBack: Story = {
+  name: 'Signal Form Taken Back',
+  decorators: [moduleMetadata({ imports: [RadioGroupTakenBackStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'The same rule in a Signal Form (since 4.1): an `effect` on the model writes the old cost centre back, and the group marks it again without `controlled`. A rule of the schema (`validate`) is something else: it never changes a value, so the rejected option stays marked, with its message.',
+      },
+      source: {
+        code: `<lc-radio-group legend="Cost centre of the delivery" [formField]="f.costCentre" [error]="error()">…</lc-radio-group>
+
+readonly model = signal({ costCentre: '4713' });
+readonly f = form(this.model);
+// effect(() => …): when the model holds a refused cost centre, set the error and write the old one back.`,
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-radio-group-taken-back />' }),
+  play: refusedByTapAndKeys,
 };

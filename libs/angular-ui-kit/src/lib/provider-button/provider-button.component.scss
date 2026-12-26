@@ -103,6 +103,11 @@
 }
 
 // ---------------------------------------------------------------- shapes
+// The kit's buttons and fields (since 4.1, the default); icon-only a square with that corner.
+.lc-provider-button--control {
+  border-radius: var(--lc-radius-control);
+}
+
 .lc-provider-button--pill {
   border-radius: var(--lc-radius-full);
 }

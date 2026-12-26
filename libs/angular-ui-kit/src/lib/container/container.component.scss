@@ -2,26 +2,16 @@
 // library doesn't ship Tailwind, so the old `mx-auto max-w-screen-* px-4 …`
 // utilities never applied in consuming apps without it.
 
+@use '../../styles/mixins' as mix;
+
 :host {
   display: block;
   box-sizing: border-box;
   width: 100%;
   margin-inline: auto;
-  // Horizontal padding steps up with the viewport (was px-4 / sm:px-6 / lg:px-8)
-  // and follows the density scale.
-  padding-inline: var(--lc-card-padding);
-}
-
-@media (min-width: 640px) {
-  :host {
-    padding-inline: var(--lc-card-padding-lg);
-  }
-}
-
-@media (min-width: 1024px) {
-  :host {
-    padding-inline: var(--lc-card-padding-xl);
-  }
+  // Steps up with the viewport and follows the density scale; the header and the
+  // footer stand on the same edge.
+  @include mix.side-edge;
 }
 
 // ── Max-width presets (Tailwind screen scale) ────────────────────────────────
@@ -52,7 +42,7 @@
 }
 
 // ── Padding modifiers ────────────────────────────────────────────────────────
-// `:host(.x)` (0,2,0) beats the bare `:host` media rules above (0,1,0).
+// `:host(.x)` (0,2,0) beats the bare `:host` rules above (0,1,0), also in a media query.
 :host(.container--no-padding) {
   padding-inline: 0;
 }

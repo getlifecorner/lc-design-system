@@ -337,6 +337,12 @@ $text-link: 'a:where(:not(.btn))';
     hyphens: auto;
   }
 
+  // Only the message's own text: a projected element starts anew (since 4.1), so a file
+  // name on one line gets no hyphen. Zero weight: a class of the app wins.
+  :where(.lc-alert__content) > * {
+    hyphens: manual;
+  }
+
   .lc-alert__title {
     flex: 1 1 0%;
     max-width: 100%;

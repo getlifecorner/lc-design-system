@@ -86,7 +86,8 @@
       height: var(--lc-row-height);
 
       // Font size and colour: the zero-specificity rules after this block.
-      td {
+      // `th`: a row header (`rowHeaderKey`, 4.1), in every rule of a cell like a `td`.
+      :is(td, th) {
         padding: var(--lc-space-2) var(--lc-card-padding);
         vertical-align: middle;
       }
@@ -116,7 +117,7 @@
     border: 1px solid var(--lc-hairline);
     
     thead tr th,
-    tbody tr td {
+    tbody tr :is(td, th) {
       border-inline-end: 1px solid var(--lc-divider);
       
       &:last-child {
@@ -144,7 +145,7 @@
   // Sizes (the body-cell font sizes are in the `:where()` rules below)
   &--sm {
     thead tr th,
-    tbody tr td {
+    tbody tr :is(td, th) {
       @include sortable-head.size-sm;
     }
 
@@ -159,7 +160,7 @@
 
   &--lg {
     thead tr th,
-    tbody tr td {
+    tbody tr :is(td, th) {
       @include sortable-head.size-lg;
     }
 
@@ -174,17 +175,24 @@
 // and `cellStyle` (inline) wins over both. Angular's emulation scopes the
 // selector inside `:where()`, so its attributes add no weight. Same weight:
 // the order base → sm → lg decides.
-:where(.lc-table tbody tr td) {
+:where(.lc-table tbody tr :is(td, th)) {
   font-size: var(--lc-font-size-sm);
   color: var(--lc-ink);
 }
 
-:where(.lc-table--sm tbody tr td) {
+:where(.lc-table--sm tbody tr :is(td, th)) {
   font-size: var(--lc-font-size-xs);
 }
 
-:where(.lc-table--lg tbody tr td) {
+:where(.lc-table--lg tbody tr :is(td, th)) {
   font-size: var(--lc-font-size-base);
+}
+
+// 4.1: a row header (`rowHeaderKey`) looks like the other cells of its row: without
+// the bold and centred text the browser gives a `th`.
+:where(.lc-table tbody tr th) {
+  font-weight: inherit;
+  text-align: inherit;
 }
 
 // End-aligned columns (3.17, `TableColumn.align: 'end'`): header and cells at
@@ -194,7 +202,7 @@
 // `text-align`; `cellStyle` (inline) still wins.
 .lc-table {
   thead tr th.lc-table__cell--end,
-  tbody tr td.lc-table__cell--end {
+  tbody tr :is(td, th).lc-table__cell--end {
     @include sortable-head.end-cell;
   }
 
@@ -341,17 +349,17 @@
 
 .lc-table {
   thead tr th.lc-table__actions-cell--start,
-  tbody tr td.lc-table__actions-cell--start {
+  tbody tr :is(td, th).lc-table__actions-cell--start {
     text-align: left;
   }
 
   thead tr th.lc-table__actions-cell--center,
-  tbody tr td.lc-table__actions-cell--center {
+  tbody tr :is(td, th).lc-table__actions-cell--center {
     text-align: center;
   }
 
   thead tr th.lc-table__actions-cell--end,
-  tbody tr td.lc-table__actions-cell--end {
+  tbody tr :is(td, th).lc-table__actions-cell--end {
     text-align: right;
   }
 }
@@ -610,7 +618,7 @@
         border-radius: var(--lc-radius-control);
       }
       
-      tbody tr td {
+      tbody tr :is(td, th) {
         display: block;
         text-align: right;
         padding: var(--lc-space-2) var(--lc-space-4);
@@ -757,12 +765,12 @@
   }
 
   thead tr th.lc-table__actions-cell--start:where(:dir(rtl)),
-  tbody tr td.lc-table__actions-cell--start:where(:dir(rtl)) {
+  tbody tr :is(td, th).lc-table__actions-cell--start:where(:dir(rtl)) {
     text-align: right;
   }
 
   thead tr th.lc-table__actions-cell--end:where(:dir(rtl)),
-  tbody tr td.lc-table__actions-cell--end:where(:dir(rtl)) {
+  tbody tr :is(td, th).lc-table__actions-cell--end:where(:dir(rtl)) {
     text-align: left;
   }
 }
@@ -826,7 +834,7 @@
 
 .lc-table {
   thead tr th.lc-table__cell--sticky,
-  tbody tr td.lc-table__cell--sticky,
+  tbody tr :is(td, th).lc-table__cell--sticky,
   tfoot tr > .lc-table__cell--sticky {
     position: sticky;
     inset-inline-start: 0;
@@ -862,7 +870,7 @@
 
   // 4.0: the figures and the text keep air from the hairline of the pinned column.
   thead tr th.lc-table__cell--sticky,
-  tbody tr td.lc-table__cell--sticky {
+  tbody tr :is(td, th).lc-table__cell--sticky {
     padding-inline-end: calc(var(--lc-card-padding) + var(--lc-space-2));
   }
 
@@ -898,7 +906,7 @@
 @media (forced-colors: active) {
   .lc-table {
     thead tr th.lc-table__cell--sticky.lc-table__cell--sticky,
-    tbody tr td.lc-table__cell--sticky,
+    tbody tr :is(td, th).lc-table__cell--sticky,
     tfoot tr > .lc-table__cell--sticky {
       background-color: Canvas;
       background-image: none;
@@ -1040,18 +1048,26 @@
     border-bottom: 0;
   }
 
-  > tbody > tr > td {
+  > tbody > tr > :is(td, th) {
     height: var(--lc-row-height);
     padding: 0.25rem var(--lc-cell-padding);
   }
 
+  // The row as well as its cells: a row keeps the taller of the two. Never lower
+  // than a small control, so 44 px to touch.
+  &--sm > thead > tr,
   &--sm > thead > tr > th,
-  &--sm > tbody > tr > td {
-    height: calc(var(--lc-row-height) - 0.5rem);
+  &--sm > tbody > tr,
+  &--sm > tbody > tr > :is(td, th) {
+    height: max(var(--lc-control-height-sm), calc(var(--lc-row-height) - 0.5rem));
+  }
+
+  &--sm > thead > tr > th {
+    font-size: var(--lc-font-size-xs);
   }
 
   &--lg > thead > tr > th,
-  &--lg > tbody > tr > td {
+  &--lg > tbody > tr > :is(td, th) {
     height: calc(var(--lc-row-height) + 0.875rem);
   }
 
@@ -1176,6 +1192,14 @@
   --_lc-table-end: initial;
 }
 
+// `--lc-table-edge-padding` (since 4.1): the distance of the first and the last
+// cell, the caption and the pagination from the table's edge. It may be set on any
+// ancestor, so the rules below read it on the host and end it at the table: one
+// inside a cell stands in a place of its own and starts anew.
+.lc-table {
+  --lc-table-edge-padding: initial;
+}
+
 // 4.0: `framed`, the table as a card. `clip` keeps the corners without a
 // scroll container, so the selection bar can stick to the page.
 :host(.lc-table-host--framed) {
@@ -1185,8 +1209,8 @@
   border-radius: var(--lc-radius-card);
   background-color: var(--lc-surface);
 
-  --_lc-table-in: var(--lc-card-padding);
-  --_lc-table-edge: var(--lc-card-padding);
+  --_lc-table-in: var(--lc-table-edge-padding, var(--lc-card-padding));
+  --_lc-table-edge: var(--lc-table-edge-padding, var(--lc-card-padding));
 }
 
 // 4.0: no card in a card. In a card, a drawer, a dialog or a popover the table has
@@ -1194,15 +1218,15 @@
 :host(.lc-table-host--bare) {
   display: block;
 
-  --_lc-table-in: var(--lc-cell-padding);
-  --_lc-table-edge: var(--lc-cell-padding);
+  --_lc-table-in: var(--lc-table-edge-padding, var(--lc-cell-padding));
+  --_lc-table-edge: var(--lc-table-edge-padding, var(--lc-cell-padding));
 }
 
 // Directly in their body its rows run from edge to edge, and the text lines up with
 // the heading.
 @include parts.on-surface('.lc-table-host--bare') {
-  --_lc-table-in: var(--_lc-surface-in, var(--lc-card-padding));
-  --_lc-table-edge: var(--_lc-surface-in, var(--lc-card-padding));
+  --_lc-table-in: var(--lc-table-edge-padding, var(--_lc-surface-in, var(--lc-card-padding)));
+  --_lc-table-edge: var(--lc-table-edge-padding, var(--_lc-surface-in, var(--lc-card-padding)));
 }
 
 :host(.lc-table-host--framed),
@@ -1316,6 +1340,32 @@
   color: var(--lc-ink);
 }
 
+// 4.1: the wrapper that scrolls has the focus (it is a tab stop only then). The host
+// draws the ring: an outline of the wrapper would lie below its sticky cells.
+:host(:has(> .lc-table-wrapper:focus-visible)) {
+  display: block;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    border-radius: inherit;
+    outline: 2px solid var(--lc-focus);
+    outline-offset: -2px;
+
+    @media (forced-colors: active) {
+      outline-color: Highlight;
+    }
+  }
+}
+
+.lc-table-wrapper:focus-visible {
+  outline: none;
+}
+
 // 4.0: columns by the table's own width (`hideBelow`) and the phone list
 // (`phone`). Pure CSS on one DOM, so it holds in prerendered HTML.
 .lc-table-wrapper--adaptive {
@@ -1413,9 +1463,9 @@
       }
     }
 
-    tbody tr td.lc-table__cell--phone-title,
-    tbody tr td.lc-table__cell--phone-detail,
-    tbody tr td.lc-table__cell--phone-meta {
+    tbody tr :is(td, th).lc-table__cell--phone-title,
+    tbody tr :is(td, th).lc-table__cell--phone-detail,
+    tbody tr :is(td, th).lc-table__cell--phone-meta {
       display: block;
       width: auto;
       height: auto;
@@ -1423,7 +1473,7 @@
       text-align: start;
     }
 
-    tbody tr td.lc-table__cell--phone-title {
+    tbody tr :is(td, th).lc-table__cell--phone-title {
       order: 1;
       flex: 0 0 100%;
       display: -webkit-box;
@@ -1437,12 +1487,12 @@
       white-space: normal;
     }
 
-    tbody tr td.lc-table__cell--phone-detail {
+    tbody tr :is(td, th).lc-table__cell--phone-detail {
       order: 2;
       margin-inline-end: 1rem;
     }
 
-    tbody tr td.lc-table__cell--phone-meta {
+    tbody tr :is(td, th).lc-table__cell--phone-meta {
       display: flex;
       align-items: center;
       order: 4;
@@ -1451,15 +1501,15 @@
 
     // Size and colour without specificity, so a cell's own class wins (3.19).
     @at-root {
-      :where(#{&} tbody tr td.lc-table__cell--phone-title) {
+      :where(#{&} tbody tr :is(td, th).lc-table__cell--phone-title) {
         font-size: var(--lc-font-size-base);
       }
 
-      :where(#{&} tbody tr td.lc-table__cell--phone-detail) {
+      :where(#{&} tbody tr :is(td, th).lc-table__cell--phone-detail) {
         font-size: var(--lc-font-size-sm);
       }
 
-      :where(#{&} tbody tr td.lc-table__cell--phone-meta) {
+      :where(#{&} tbody tr :is(td, th).lc-table__cell--phone-meta) {
         font-size: var(--lc-text-sm);
         color: var(--lc-ink-2);
       }
@@ -1474,7 +1524,7 @@
 
     // Nothing scrolls sideways here, so the sticky column (3.65) is an
     // ordinary line of the row: no ground, no divider.
-    tbody tr td.lc-table__cell--sticky,
+    tbody tr :is(td, th).lc-table__cell--sticky,
     tfoot tr th.lc-table__cell--sticky {
       position: static;
       background: none;

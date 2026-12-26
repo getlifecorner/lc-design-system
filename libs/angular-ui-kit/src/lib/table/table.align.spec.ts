@@ -176,7 +176,8 @@ describe('TableComponent alignment styles (3.17)', () => {
   // Each selector repeats the base path `.lc-table thead tr th` (0,5,3 under
   // emulation) and adds one class, so it is (0,6,3) and wins without !important.
   it('aligns the end th and td at the end with tabular figures, above the base th rule', () => {
-    const end = rule('.lc-table thead tr th.lc-table__cell--end,\n.lc-table tbody tr td.lc-table__cell--end');
+    // Stated reason (4.1): with `rowHeaderKey` a body cell may be a `th`, so its rules read `:is(td, th)` (the same weight).
+    const end = rule('.lc-table thead tr th.lc-table__cell--end,\n.lc-table tbody tr :is(td, th).lc-table__cell--end');
     expect(end).toMatch(/text-align: end;/);
     expect(end).toMatch(/font-variant-numeric: tabular-nums;/);
     expect(rule('.lc-table thead tr th')).toMatch(/text-align: left;/);
@@ -193,9 +194,9 @@ describe('TableComponent alignment styles (3.17)', () => {
     expect(rule('.lc-table--lg thead tr th.sortable.lc-table__cell--end')).toMatch(/padding-inline-end: var\(--lc-space-5\);/);
     // The same end padding as the td of each size.
     // 4.0: a body row is `--lc-row-height` (42 px) with `--lc-space-2` above and below.
-    expect(rule('.lc-table tbody tr td')).toMatch(/padding: var\(--lc-space-2\) var\(--lc-card-padding\);/);
-    expect(rule('.lc-table--sm thead tr th,\n.lc-table--sm tbody tr td')).toMatch(/var\(--lc-card-padding-sm\);/);
-    expect(rule('.lc-table--lg thead tr th,\n.lc-table--lg tbody tr td')).toMatch(/var\(--lc-space-5\);/);
+    expect(rule('.lc-table tbody tr :is(td, th)')).toMatch(/padding: var\(--lc-space-2\) var\(--lc-card-padding\);/);
+    expect(rule('.lc-table--sm thead tr th,\n.lc-table--sm tbody tr :is(td, th)')).toMatch(/var\(--lc-card-padding-sm\);/);
+    expect(rule('.lc-table--lg thead tr th,\n.lc-table--lg tbody tr :is(td, th)')).toMatch(/var\(--lc-space-5\);/);
   });
 
   it('places the arrow 8 px before the label, in the label box', () => {
@@ -211,9 +212,9 @@ describe('TableComponent alignment styles (3.17)', () => {
   });
 
   it('022 N1: the actions header and cells follow actionsAlign at the weight of the base th rule', () => {
-    expect(rule('.lc-table thead tr th.lc-table__actions-cell--start,\n.lc-table tbody tr td.lc-table__actions-cell--start')).toMatch(/text-align: left;/);
-    expect(rule('.lc-table thead tr th.lc-table__actions-cell--center,\n.lc-table tbody tr td.lc-table__actions-cell--center')).toMatch(/text-align: center;/);
-    expect(rule('.lc-table thead tr th.lc-table__actions-cell--end,\n.lc-table tbody tr td.lc-table__actions-cell--end')).toMatch(/text-align: right;/);
+    expect(rule('.lc-table thead tr th.lc-table__actions-cell--start,\n.lc-table tbody tr :is(td, th).lc-table__actions-cell--start')).toMatch(/text-align: left;/);
+    expect(rule('.lc-table thead tr th.lc-table__actions-cell--center,\n.lc-table tbody tr :is(td, th).lc-table__actions-cell--center')).toMatch(/text-align: center;/);
+    expect(rule('.lc-table thead tr th.lc-table__actions-cell--end,\n.lc-table tbody tr :is(td, th).lc-table__actions-cell--end')).toMatch(/text-align: right;/);
     expect(css).not.toMatch(/\n\.lc-table th\.lc-table__actions-cell/);
   });
 });

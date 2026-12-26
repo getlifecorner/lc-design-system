@@ -33,9 +33,10 @@ describe('table head in RTL (3.51)', () => {
       expect(rule(tail, `.lc-table--lg thead tr th.sortable${RTL}`)).toBe('padding-right: var(--lc-space-5);');
     });
 
+    // Stated reason (4.1): with `rowHeaderKey` a body cell may be a `th`, so its rules read `:is(td, th)` (the same weight).
     it('actions: start goes right, end goes left (head and body cells)', () => {
-      expect(rule(tail, `.lc-table thead tr th.lc-table__actions-cell--start${RTL},\n.lc-table tbody tr td.lc-table__actions-cell--start${RTL}`)).toBe('text-align: right;');
-      expect(rule(tail, `.lc-table thead tr th.lc-table__actions-cell--end${RTL},\n.lc-table tbody tr td.lc-table__actions-cell--end${RTL}`)).toBe('text-align: left;');
+      expect(rule(tail, `.lc-table thead tr th.lc-table__actions-cell--start${RTL},\n.lc-table tbody tr :is(td, th).lc-table__actions-cell--start${RTL}`)).toBe('text-align: right;');
+      expect(rule(tail, `.lc-table thead tr th.lc-table__actions-cell--end${RTL},\n.lc-table tbody tr :is(td, th).lc-table__actions-cell--end${RTL}`)).toBe('text-align: left;');
     });
 
     it('every RTL rule is an LTR rule of the sheet plus :where(:dir(rtl)), after it (same weight, wins by order)', () => {
@@ -43,7 +44,7 @@ describe('table head in RTL (3.51)', () => {
       // 3.61: + the current-row bar on the physical right, same contract
       expect(selectors).toHaveLength(8);
       for (const list of selectors) {
-        for (const selector of list.split(/,\s*/)) {
+        for (const selector of list.split(/,\s*(?![^(]*\))/)) {
           const ltr = selector.replace(RTL, '');
           const at = tableCss.indexOf(ltr);
           expect([ltr, at > -1 && at < tableCss.indexOf(selector)]).toEqual([ltr, true]);
@@ -54,7 +55,7 @@ describe('table head in RTL (3.51)', () => {
     it('the LTR head rules are unchanged (left; the end cells were logical already)', () => {
       expect(rule(tableCss, '.lc-table thead tr th')).toMatch(/text-align: left;/);
       expect(rule(tableCss, '.lc-table thead tr th.sortable')).toMatch(/padding-inline-end: var\(--lc-space-8\);/);
-      expect(rule(tableCss, '.lc-table thead tr th.lc-table__cell--end,\n.lc-table tbody tr td.lc-table__cell--end')).toMatch(/text-align: end;/);
+      expect(rule(tableCss, '.lc-table thead tr th.lc-table__cell--end,\n.lc-table tbody tr :is(td, th).lc-table__cell--end')).toMatch(/text-align: end;/);
       // the RTL rules sit after the byte-pinned part
       expect(tableCss.indexOf(RTL)).toBeGreaterThan(tableCss.search(/\n\.lc-table__sr-only \{/));
     });

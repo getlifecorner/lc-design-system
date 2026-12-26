@@ -3,6 +3,7 @@ import { reflectComponentType } from '@angular/core';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
+import { valuesOf } from '../../testing/css-rules';
 import { AppPageComponent } from './app-page.component';
 
 /** Request 020, rows 1 and 2: `paddingX`, `paddingTop` and the documented hooks (AC-1, AC-3, AC-4). */
@@ -59,16 +60,18 @@ describe('AppPageComponent — paddingX and paddingTop (020)', () => {
     expect([...page().classList].sort().join(' ')).toBe(classes.split(' ').sort().join(' '));
   });
 
-  it('AC-2: paddingX="header" uses lc-header\'s padding (same vars, same 768 px step), behind the hook', () => {
-    const header = compile(resolve(__dirname, '../header/header.component.scss')).css;
-    const wide = header.match(/--lc-header-padding-inline: (var\(--lc-card-padding-lg\));/)?.[1];
-    const narrow = header.match(/@media \(max-width: 768px\) \{\s*\.lc-header \{\s*--lc-header-padding-inline: (var\([^;]+\));/)?.[1] ?? '';
-    expect(wide).toBe('var(--lc-card-padding-lg)');
+  // Stated reason (4.1): on its own the header stands on the edge of `lc-container`; in the
+  // shell it keeps the values of 4.0, and the shell holds them. The page's values are the same.
+  it('AC-2: paddingX="header" uses the padding lc-header has in the shell (same vars, same 768 px step), behind the hook', () => {
+    const shell = 'app-shell/app-shell.component.scss';
+    const edge = '--_lc-app-shell-side-edge';
+    expect(valuesOf(shell, '.lc-app-shell__header')[edge]).toBe('var(--lc-card-padding-lg)');
     // 4.0: on a phone the header lines up with the page below it, in both densities.
-    expect(narrow).toBe('var(--lc-page-padding)');
-    expect(css).toContain(`\n.lc-app-page.lc-app-page--pad-x-header {\n  --_pad-x: var(--lc-app-page-padding-inline, ${wide});`);
+    expect(valuesOf(shell, '.lc-app-shell__header', /^@media \(max-width: 768px\)$/)[edge]).toBe('var(--lc-page-padding)');
+    expect(valuesOf('header/header.component.scss', '.lc-header')['--_lc-header-padding-inline']).toBe(`var(--lc-header-padding-inline, var(${edge}, var(--_side-edge)))`);
+    expect(css).toContain('\n.lc-app-page.lc-app-page--pad-x-header {\n  --_pad-x: var(--lc-app-page-padding-inline, var(--lc-card-padding-lg));');
     expect(css).toMatch(
-      new RegExp(`@media \\(max-width: 768px\\) \\{\\s*\\.lc-app-page\\.lc-app-page--pad-x-header \\{\\s*--_pad-x: var\\(--lc-app-page-padding-inline, ${narrow.replace(/[()]/g, '\\$&')}\\);`),
+      /@media \(max-width: 768px\) \{\s*\.lc-app-page\.lc-app-page--pad-x-header \{\s*--_pad-x: var\(--lc-app-page-padding-inline, var\(--lc-page-padding\)\);/,
     );
   });
 

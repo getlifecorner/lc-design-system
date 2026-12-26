@@ -62,6 +62,8 @@ Use for the link sections and copyright line at the end of a website; the phone 
 - Row layout (\`layout="row"\`): the links of all sections in one wrapping row with the copyright, no titles (a legal footer)
 - Color variants (\`default\`, \`primary\`, \`dark\`, \`neutral\`)
 - Optional top border
+- One side edge with \`lc-header\` and \`lc-container\` (since 4.1): the first link stands under the logo at every width;
+  \`--lc-content-padding-inline\` on an ancestor moves all of them
 
 **Links** (\`FooterLink\`: \`{ label, href, external?, current?, rel? }\`)
 - On phones (up to 640 px) every link is at least 44 px high (\`--lc-touch\`).
@@ -518,14 +520,14 @@ export const RowGutter: Story = {
     docs: {
       description: {
         story:
-          "Since 3.59: the row's inline padding is the header's gutter: `--lc-card-padding` up to 768 px and `--lc-card-padding-lg` from 769 px (17 / 24 px in the compact density, 22 / 30 px in the roomy one). Set on a wrapper around the header and the footer (here 20 and 40 px), the first link starts at the logo's x at every width, so the footer lines up with the header.",
+          "Since 4.1: the header, the footer (columns and row) and `lc-container` stand on one side edge: 17 px, 24 px from 640 px and 32 px from 1024 px (22, 30 and 40 px in the roomy density). `--lc-content-padding-inline` on a wrapper around them moves the edge of all (here 40 px), so the first link starts at the logo's x at every width.",
       },
     },
   },
   render: () => ({
     props: { legalDe },
     template: `
-      <div lang="de" style="--lc-card-padding: 20px; --lc-card-padding-lg: 40px; display: flex; flex-direction: column; min-height: 320px; justify-content: space-between;">
+      <div lang="de" style="--lc-content-padding-inline: 40px; display: flex; flex-direction: column; min-height: 320px; justify-content: space-between;">
         <lc-header ${SAMPLE_LOGO} size="sm" logo="full" brandHref="#start" brandAriaLabel="Zur Startseite" [showUserMenu]="false" [sticky]="false" />
         <lc-footer [sections]="legalDe" layout="row" navAriaLabel="Rechtliches und Kontakt" externalLinkHint="(öffnet in neuem Tab)" copyright="© 2026 Farnholm" />
       </div>`,

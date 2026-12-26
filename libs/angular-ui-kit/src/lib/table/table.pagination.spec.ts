@@ -144,32 +144,33 @@ describe('TableComponent 3.19 styles', () => {
   describe('body-cell typography has zero specificity', () => {
     it('every rule that sets a td colour or font size is a :where() rule', () => {
       const typography = rules.filter((r) => /(^|\s)(color|font-size):/.test(r.body));
+      // Stated reason (4.1): with `rowHeaderKey` a body cell may be a `th`, so its rules read `:is(td, th)` (the same weight).
       const onCells = typography.filter((r) =>
-        r.selector.split(/,(?![^(]*\))/).some((s) => /tbody tr td(\.[\w-]+)*\)?$/.test(s.trim())),
+        r.selector.split(/,(?![^(]*\))/).some((s) => /tbody tr (?:td|:is\(td, th\))(\.[\w-]+)*\)?$/.test(s.trim())),
       );
       expect(onCells.map((r) => r.selector)).toEqual([
-        ':where(.lc-table tbody tr td)',
-        ':where(.lc-table--sm tbody tr td)',
-        ':where(.lc-table--lg tbody tr td)',
+        ':where(.lc-table tbody tr :is(td, th))',
+        ':where(.lc-table--sm tbody tr :is(td, th))',
+        ':where(.lc-table--lg tbody tr :is(td, th))',
         // 4.0: the three parts of a row in the phone list.
-        ':where(.lc-table--phone-list tbody tr td.lc-table__cell--phone-title)',
-        ':where(.lc-table--phone-list tbody tr td.lc-table__cell--phone-detail)',
-        ':where(.lc-table--phone-list tbody tr td.lc-table__cell--phone-meta)',
+        ':where(.lc-table--phone-list tbody tr :is(td, th).lc-table__cell--phone-title)',
+        ':where(.lc-table--phone-list tbody tr :is(td, th).lc-table__cell--phone-detail)',
+        ':where(.lc-table--phone-list tbody tr :is(td, th).lc-table__cell--phone-meta)',
       ]);
     });
 
     it('keeps the defaults of 3.18: 14 px text-primary, 12 px at sm, 16 px at lg, in that order', () => {
-      const base = rule(':where(.lc-table tbody tr td)');
+      const base = rule(':where(.lc-table tbody tr :is(td, th))');
       expect(base).toMatch(/font-size: var\(--lc-font-size-sm\);/);
       expect(base).toMatch(/\scolor: var\(--lc-ink\);/);
-      expect(rule(':where(.lc-table--sm tbody tr td)')).toMatch(/font-size: var\(--lc-font-size-xs\);/);
-      expect(rule(':where(.lc-table--lg tbody tr td)')).toMatch(/font-size: var\(--lc-font-size-base\);/);
+      expect(rule(':where(.lc-table--sm tbody tr :is(td, th))')).toMatch(/font-size: var\(--lc-font-size-xs\);/);
+      expect(rule(':where(.lc-table--lg tbody tr :is(td, th))')).toMatch(/font-size: var\(--lc-font-size-base\);/);
       const order = ['base', 'sm', 'lg'].map((s) =>
         css.indexOf(s === 'base' ? ':where(.lc-table tbody' : `:where(.lc-table--${s} tbody`),
       );
       expect(order).toEqual([...order].sort((a, b) => a - b));
       // The padding stays at full weight.
-      expect(rule('.lc-table tbody tr td')).not.toMatch(/(^|\s)(color|font-size):/);
+      expect(rule('.lc-table tbody tr :is(td, th)')).not.toMatch(/(^|\s)(color|font-size):/);
     });
 
     it('gives the header cells a size of their own per table size (4.0: the small text of the density)', () => {

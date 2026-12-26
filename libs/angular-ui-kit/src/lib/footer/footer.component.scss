@@ -1,9 +1,13 @@
 @use '../../styles/mixins' as mix;
 
 .footer {
-  padding: var(--lc-card-padding-xl) var(--lc-card-padding-lg) var(--lc-card-padding-lg);
+  // The first link under the logo and the text of `lc-container`; in lc-app-shell on
+  // the edge of its page.
+  padding: var(--lc-card-padding-xl) var(--_lc-app-shell-side-edge, var(--_side-edge)) var(--lc-card-padding-lg);
   color: var(--lc-ink-2);
   font-size: var(--lc-text-sm);
+
+  @include mix.side-edge(--_side-edge);
 
   &--bordered {
     border-top: 1px solid var(--lc-hairline);
@@ -131,12 +135,7 @@
     align-items: center;
     column-gap: var(--lc-gap-xl);
     row-gap: var(--lc-gap-sm);
-    padding: var(--lc-card-padding) var(--lc-card-padding-lg);
-
-    // The header's gutter: the first link lines up with the logo on phones too.
-    @media (max-width: 768px) {
-      padding-inline: var(--lc-card-padding);
-    }
+    padding-block: var(--lc-card-padding);
 
     .footer__sections--row {
       display: block;

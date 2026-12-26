@@ -141,7 +141,7 @@ const meta: Meta<NextStepCardComponent> = {
       control: 'select',
       options: ['inline', 'stacked'],
       description:
-        'Since 3.3: `inline` — side by side at the end of the card, below 480 px card width in their own row, aligned with the text. `stacked` — always in their own row, one per line at equal width, 8 px apart.',
+        'Since 3.3: `inline` — side by side at the end of the card, below 480 px card width in their own row, aligned with the text. `stacked` — always in their own row, one per line, each as wide as the line, 8 px apart.',
       table: { defaultValue: { summary: 'inline' } },
     },
     actionSize: {

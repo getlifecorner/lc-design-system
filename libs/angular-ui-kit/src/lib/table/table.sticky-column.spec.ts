@@ -63,15 +63,17 @@ describe('TableComponent sticky first column', () => {
   describe('measured', () => {
     const original = globalThis.ResizeObserver;
     let notify: Callback[];
+    let observed: string[];
     let disconnected: number;
     beforeEach(() => {
       notify = [];
+      observed = [];
       disconnected = 0;
       globalThis.ResizeObserver = class {
         constructor(callback: Callback) {
           notify.push(callback);
         }
-        observe = jest.fn();
+        observe = (element: Element) => void observed.push(element.tagName);
         unobserve = jest.fn();
         disconnect = () => void disconnected++;
       } as unknown as typeof ResizeObserver;
@@ -134,19 +136,25 @@ describe('TableComponent sticky first column', () => {
     });
 
     it('stops observing with the option and with the table', () => {
+      // Stated reason (4.1): a responsive table also watches whether it scrolls, with an
+      // observer of its own that stays until the table goes. The one of the option is the second.
       render({ columns: sticky });
-      expect(notify.length).toBe(1);
+      expect(notify.length).toBe(2);
       fixture.componentRef.setInput('columns', plain);
       fixture.detectChanges();
       expect(disconnected).toBe(1);
       render({ columns: sticky });
       fixture.destroy();
-      expect(disconnected).toBe(2);
+      expect(disconnected).toBe(3);
     });
 
-    it('observes nothing without the option', () => {
+    it('observes no column without the option', () => {
+      // Stated reason (4.1): the scroll area is watched in every responsive table, the columns only with the option.
       render({ columns: plain });
-      expect(notify.length).toBe(0);
+      expect(observed).toEqual(['DIV', 'TABLE']);
+      observed.length = 0;
+      render({ columns: plain, responsive: false });
+      expect(observed).toEqual([]);
     });
   });
 
@@ -172,7 +180,9 @@ describe('TableComponent sticky first column', () => {
     it('drops the ground and the divider in the phone list', () => {
       const phone = css.slice(css.indexOf('@container lc-table (width < 560px)'));
       // The label of the sum row is a line of the list too (its cell is a `th`).
-      const both = (after = '') => ['tbody tr td', 'tfoot tr th'].map((cell) => `\\.lc-table--phone-list ${cell}\\.lc-table__cell--sticky${after}`).join(',\\s*');
+      // Stated reason (4.1): the cell that names a row may be a `th` in the body too.
+      const both = (after = '') =>
+        ['tbody tr :is\\(td, th\\)', 'tfoot tr th'].map((cell) => `\\.lc-table--phone-list ${cell}\\.lc-table__cell--sticky${after}`).join(',\\s*');
       expect(phone).toMatch(new RegExp(`${both()} \\{\\s*position: static;\\s*background: none;\\s*\\}`));
       expect(phone).toMatch(new RegExp(`${both('::after')} \\{\\s*content: none;\\s*\\}`));
     });

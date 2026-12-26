@@ -1,4 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, forwardRef, inject, input, model, output } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  forwardRef,
+  inject,
+  Injector,
+  input,
+  model,
+  OnChanges,
+  output,
+  SimpleChanges,
+} from '@angular/core';
+import { SIGNAL, signalSetFn } from '@angular/core/primitives/signals';
+import { NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { RADIO_GROUP, RadioGroupContext } from './radio-group.token';
@@ -33,7 +49,7 @@ export type RadioGroupOrientation = 'vertical' | 'horizontal';
   hostDirectives: [FieldValidatorsDirective],
   providers: [{ provide: RADIO_GROUP, useExisting: forwardRef(() => RadioGroupComponent) }],
 })
-export class RadioGroupComponent implements RadioGroupContext, FormValueControl<string> {
+export class RadioGroupComponent implements RadioGroupContext, FormValueControl<string>, OnChanges {
   /**
    * The group's question, rendered as the `<legend>` (its accessible name).
    * @default ''
@@ -106,6 +122,15 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
   readonly value = model<string>('');
 
   /**
+   * The marked option follows `value` alone (since 4.1): when the page keeps or
+   * writes back the old value after `valueChange`, the old option is marked again.
+   * Off, the tapped option stays marked until `value` changes. In a form
+   * (`[formField]`, `[formControl]`, `[(ngModel)]`) the group always follows the form.
+   * @default false
+   */
+  readonly controlled = input<boolean>(false);
+
+  /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the options once the user has been in it.
@@ -140,6 +165,13 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
   readonly errorId = `${this.groupId}-error`;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  /** The form directive on the group, if any. */
+  private readonly form = inject(NgControl, { self: true, optional: true });
+
+  /** The `value` a binding or a form wrote last; `undefined` while none has. */
+  private written: string | undefined;
 
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
@@ -163,9 +195,25 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
     return ids.length ? ids.join(' ') : null;
   });
 
+  ngOnChanges(changes: SimpleChanges): void {
+    // Signal inputs trigger ngOnChanges too. A binding whose value did not change writes nothing.
+    if (changes['value']) this.written = this.value();
+  }
+
   select(value: string): void {
     if (this.groupDisabled()) return;
     this.value.set(value);
+    if (this.controlled() || this.form) afterNextRender(() => this.followWritten(value), { injector: this.injector });
+  }
+
+  /**
+   * Once the page or the form had its say about the tapped value: another value written
+   * last means that the tap was not taken, so that one is marked again. No `valueChange`,
+   * as for every value the page writes (`model.set()` would emit one).
+   */
+  private followWritten(tapped: string): void {
+    if (this.written === undefined || this.written === tapped || this.value() !== tapped) return;
+    signalSetFn(this.value[SIGNAL], this.written);
   }
 
   /** Called by a radio that loses the focus: the group is left only when the focus goes elsewhere. */

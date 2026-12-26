@@ -7,6 +7,7 @@ import { BadgeComponent } from '../badge/badge.component';
 import { CardComponent } from '../card/card.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
 import { ButtonComponent } from '../button/button.component';
+import { NoteComponent } from '../note/note.component';
 
 /**
  * Accordions expand and collapse sections of content, helping users focus on
@@ -429,6 +430,33 @@ export const NestedVariants: Story = {
             </lc-accordion>
           </div>
         </lc-accordion>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a projected element isn't hyphenated; the title and the app's own prose are. */
+export const ProjectedFileNamesDe: Story = {
+  name: 'Projected File Names (DE)',
+  decorators: [moduleMetadata({ imports: [NoteComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'A long file name on one line, in the body of an accordion and of a note: it ends with an ellipsis and gets no hyphen (since 4.1). The title hyphenates, and so does the paragraph, which has `hyphens: auto` from the app.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: grid; gap: 16px; max-width: 18rem;">
+        <lc-accordion title="Dachgartenpflegedienstleistungsvereinbarung" [expanded]="true">
+          <span style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">pflegeplan-dachgarten-morgenbucht-2026-11-17.pdf</span>
+          <p style="margin: 8px 0 0; hyphens: auto;">Die Dachgartenpflegedienstleistungsvereinbarung gilt bis Dezember.</p>
+        </lc-accordion>
+        <lc-note title="Anhang zur Pflege im November">
+          <span style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">pflegeplan-dachgarten-morgenbucht-2026-11-17.pdf</span>
+        </lc-note>
       </div>`,
   }),
 };

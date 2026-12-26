@@ -179,7 +179,8 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
       expect(css).toMatch(/\.lc-table tfoot tr \{\s*border-top: 1px solid var\(--lc-field-line\);\s*background-color: var\(--lc-sunken\);\s*\}/);
       expect(css).not.toMatch(/border-bottom: 3px double/);
       expect(css).toMatch(/\.lc-table tfoot tr th,\s*\.lc-table tfoot tr td \{\s*padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);/);
-      expect(css).toMatch(/\.lc-table tbody tr td \{\s*padding: var\(--lc-space-2\) var\(--lc-card-padding\);/);
+      // Stated reason (4.1): with `rowHeaderKey` a body cell may be a `th`; same padding, same weight.
+      expect(css).toMatch(/\.lc-table tbody tr :is\(td, th\) \{\s*padding: var\(--lc-space-2\) var\(--lc-card-padding\);/);
     });
   });
 

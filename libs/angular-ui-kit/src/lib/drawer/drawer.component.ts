@@ -14,6 +14,7 @@ import {
   OnDestroy,
   afterEveryRender,
   afterNextRender,
+  afterRenderEffect,
   viewChild,
   EnvironmentInjector,
 } from '@angular/core';
@@ -21,7 +22,7 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
-import { OverlayStackService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { OverlayStackService, TopLayerService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { provideSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type DrawerPosition = 'left' | 'right';
@@ -218,6 +219,9 @@ export class DrawerComponent implements OnDestroy {
     return cls.join(' ');
   });
 
+  private readonly topLayer = inject(TopLayerService);
+  /** The wrapper of overlay and panel, while it is in the document. */
+  private readonly layer = viewChild<ElementRef<HTMLElement>>('layer');
   private readonly overlayStack = inject(OverlayStackService);
   /** Identifies this instance in the overlay stack. */
   private readonly drawerId = `lc-drawer-${++DrawerComponent.nextId}`;
@@ -231,6 +235,14 @@ export class DrawerComponent implements OnDestroy {
   private destroyed = false;
 
   constructor() {
+    // Only with an overlay: without one the drawer is a part of the page. In the render
+    // that puts it into the document, before the focus trap moves the focus in.
+    afterRenderEffect({
+      write: (onCleanup) => {
+        const layer = this.layer()?.nativeElement;
+        if (layer && this.showBackdrop()) onCleanup(this.topLayer.raise(layer));
+      },
+    });
     // After every render: the body can change without the drawer's inputs changing.
     afterEveryRender(() => this.updateBodyStop());
     effect(() => {

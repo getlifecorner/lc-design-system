@@ -2559,3 +2559,51 @@ export const AreaColours: Story = {
       </div>`,
   }),
 };
+
+const SECTION_ITEMS: NavigationItem[] = [
+  { id: 'start', label: 'Start', icon: 'home', route: '/', displayOrder: 1 },
+  { id: 'tasks', label: 'Tasks', icon: 'check', route: '/tasks', displayOrder: 2, badge: { value: 5 } },
+  {
+    id: 'work', label: 'Work', icon: '', route: '', displayOrder: 3, isSection: true,
+    children: [
+      { id: 'projects', label: 'Projects', icon: 'folder', route: '/projects', displayOrder: 1 },
+      { id: 'invoices', label: 'Invoices', icon: 'document-text', route: '/invoices', displayOrder: 2 },
+      { id: 'support', label: 'Support', icon: 'envelope', route: '/support', displayOrder: 3 },
+    ],
+  },
+  {
+    id: 'reports', label: 'Reports', icon: '', route: '', displayOrder: 4, isSection: true,
+    children: [
+      {
+        id: 'costs', label: 'Costs', icon: 'chart-bar', route: '', displayOrder: 1,
+        children: [
+          { id: 'centres', label: 'Cost centres', icon: '', route: '/costs/centres', displayOrder: 1 },
+          { id: 'forecast', label: 'Forecast', icon: '', route: '/costs/forecast', displayOrder: 2 },
+        ],
+      },
+      { id: 'exports', label: 'Exports', icon: 'file', route: '/exports', displayOrder: 2 },
+    ],
+  },
+];
+
+/** Loose items, a section and a section with a group, docked and in the drawer's rows. */
+export const SectionsAndLooseItems: Story = {
+  name: 'Sections and Loose Items',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1 an item of a section looks like a loose one: the same font size, row height and gap (docked the rows touch; in the drawer they stand 4 px apart). A section with groups is a tree with its closer rows, and only what stands inside a group is a step smaller in the roomy density and on a touch screen.',
+      },
+    },
+  },
+  render: () => ({
+    props: { items: SECTION_ITEMS, open: ['costs'] },
+    template: `
+      <div class="lc-frame" style="width: 264px; height: 560px;">
+        <lc-sidenav mode="docked" width="264px" [open]="true" [mobileBreakpoint]="0" [items]="items" [expandedGroups]="open"
+                    activeRoute="/projects" ariaLabel="Main navigation" />
+      </div>`,
+  }),
+};

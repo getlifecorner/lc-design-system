@@ -380,11 +380,11 @@
 // Equal columns at every card width (since 3.65, `footerLayout="equal-inline"`):
 // each child starts at its equal share and never gets narrower than its longest
 // word, so the row wraps only when a word does not fit its column. The buttons
-// take the row's height; the 8 px inline padding only decides where a label
-// wraps, and the radius cap keeps the corner out of a two-line label. The
-// automatic minimum is the longest word, but at most the row's width. In a
-// footer below 12rem (a phone card at 200 % text) the buttons always stack and
-// a word that is wider than the footer breaks instead of leaving its button.
+// take the row's height and keep the button's own corner (since 4.1); the 8 px
+// inline padding only decides where a label wraps. The automatic minimum is the
+// longest word, but at most the row's width. In a footer below 12rem (a phone
+// card at 200 % text) the buttons always stack and a word that is wider than
+// the footer breaks instead of leaving its button.
 :host(.lc-card--footer-equal-inline) > .card > ::ng-deep :is([card-footer], .card-footer) {
   container: lc-card-footer / inline-size;
   display: flex;
@@ -411,7 +411,6 @@
     inline-size: 100%;
     block-size: 100%;
     padding-inline: 8px;
-    border-radius: min(var(--lc-radius-full), var(--lc-radius-card));
     white-space: normal;
   }
 }

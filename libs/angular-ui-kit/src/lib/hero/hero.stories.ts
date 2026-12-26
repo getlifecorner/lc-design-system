@@ -49,6 +49,7 @@ Use it at the top of pages to introduce content, highlight key information, or s
 - Since 3.37: components in the default slot keep full opacity, and badges in a hero take the colours of the band, the same in both themes (see *Badges in the Body*); \`fill\` takes the height of a stretching grid or flex row (see *Fill*)
 - Since 3.38: label, title and body have the full strength of the band’s text colour. Since 4.0 every band is computed from one colour (\`--lc-band-1\` → \`--lc-band-2\`), and its text reads at least 4.5:1 at both ends: white on a dark band, dark on a bright one (see *All Colors*)
 - Since 3.55: \`color="aurora"\`, two glows in the brand colour over a dark band, the same in both themes (text at least 4.5:1 everywhere; a pastel aurora in the light variant); \`showGrid\` draws a decorative 56 px line grid on it; \`edge="curve"\` lets the next surface rise into the band as a wide arc in \`--lc-hero-edge-color\` (default \`var(--lc-sheet)\`), inside the bottom padding, so the height stays. All CSS, right in prerendered HTML. The host keeps no \`title\` attribute, so a static \`title="…"\` shows no browser tooltip over the band (see *Aurora*, *Curved Edge*)
+- Since 4.1: \`align="center"\` puts the text and the rows below it in the middle, and the media below the text at every width: for the closing band of a page (see *Centered*)
         `,
       },
     },
@@ -132,6 +133,13 @@ Use it at the top of pages to introduce content, highlight key information, or s
       description:
         'Since 3.55: shape of the bottom edge. `curve`: the next surface rises into the band as a wide arc in `--lc-hero-edge-color` (default `var(--lc-sheet)`). The hero keeps its height and its content its padding (the arc is the bottom padding less 8 px). Best with `borderRadius="none"`; flat in forced colours',
       table: { defaultValue: { summary: 'straight' } },
+    },
+    align: {
+      control: 'inline-radio',
+      options: ['start', 'center'],
+      description:
+        'Since 4.1: where the text stands. `center`: label, title, body (at most 48rem) and the rows in it stand in the middle, and `[hero-media]` follows below the text at every width. A form in the body stands in the middle, its labels stay at their fields',
+      table: { defaultValue: { summary: 'start' } },
     },
   },
 };
@@ -452,6 +460,156 @@ export const PageBand: Story = {
       <lc-container size="lg" spacing="md">
         <p style="margin: 0;">Page content on the same column.</p>
       </lc-container>`,
+  }),
+};
+
+/** Since 4.1: the closing band of a page, with its text in the middle. */
+export const Centered: Story = {
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `align="center"` for the closing band of a page. Label, title, body and the rows in it (badges, actions) stand in the middle of the band; the body is at most 48rem wide. The cells of `[hero-footer]` keep their grid, and the text stands in the middle of each. The rows are flex rows of your own: they need no `justify-content`, and one you set wins.',
+      },
+    },
+  },
+  args: {
+    label: 'Farnholm Workspace',
+    title: 'More green for the roof.',
+    color: 'primary',
+    size: 'md',
+    borderRadius: 'none',
+    align: 'center',
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [ButtonComponent, BadgeComponent] },
+    template: `
+      <lc-hero [label]="label" [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius" [align]="align">
+        <p style="margin: 0 0 16px;">
+          Farnholm plans, builds and looks after roof gardens and green courtyards.
+          The team and its customers follow every project in one place.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-block: 0 24px;">
+          <lc-badge tone="success">Green roofs</lc-badge>
+          <lc-badge tone="info">Irrigation</lc-badge>
+          <lc-badge>Garden care</lc-badge>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+          <lc-button variant="primary" size="lg">Request early access</lc-button>
+          <lc-button variant="outline" size="lg">See the projects</lc-button>
+        </div>
+        <div hero-footer>
+          <div style="${footerStatStyle}">
+            <span style="${statLabelStyle}">Roof gardens</span>
+            <span style="${statValueStyle}">128</span>
+          </div>
+          <div style="${footerStatStyle}">
+            <span style="${statLabelStyle}">Courtyards</span>
+            <span style="${statValueStyle}">46</span>
+          </div>
+          <div style="${footerStatStyle}">
+            <span style="${statLabelStyle}">In garden care</span>
+            <span style="${statValueStyle}">93%</span>
+          </div>
+        </div>
+      </lc-hero>`,
+  }),
+};
+
+/** The stand-in of a visual below centred text: two lines of text above the rows. */
+const centeredMedia = (title: string, line: string) => `
+        <div hero-media style="${mediaCardStyle}">
+          <strong>${title}</strong>
+          <span>${line}</span>
+          <div style="${mediaRowStyle} width: 60%;"></div>
+          <div style="${mediaRowStyle}"></div>
+          <div style="${mediaRowStyle} width: 80%;"></div>
+        </div>`;
+
+/** Since 4.1: the visual follows below centred text at every width. */
+export const CenteredWithMediaDe: Story = {
+  name: 'Centered with Media (DE)',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: with `align="center"` the visual stands below the text at every width, in the middle and at most as wide as `--lc-hero-media-width` (23rem), without the line that separates it in a hero with `align="start"`. Its own content keeps the start edge.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ButtonComponent] },
+    template: `
+      <div lang="de">
+        <lc-hero label="Farnholm Projektraum" title="Alles, was eure Projekte am Laufen hält." color="aurora" size="md" borderRadius="none" align="center">
+          <p style="margin: 0 0 24px;">Das Team und seine Kundschaft verfolgen dort Projekte, Aufgaben, Rechnungen und Supportanfragen.</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <lc-button variant="primary" size="lg">Frühzugang anfragen</lc-button>
+            <lc-button variant="outline" size="lg">Projekte ansehen</lc-button>
+          </div>${centeredMedia('Dachgarten Morgenbucht', 'Abnahme am 11. Dezember 2026')}
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a request form in a centred hero. */
+export const CenteredWithFormDe: Story = {
+  name: 'Centered with a Form (DE)',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a form with a `max-width` of its own stands in the middle of a centred hero, while its labels, help and errors stay at the start edge of their fields. The paragraph above has a `max-width` of its own as well: a `p` needs `margin-inline: auto` from you, because the page\'s reset sets its margins.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ButtonComponent, InputComponent] },
+    template: `
+      <div lang="de">
+        <lc-hero label="Farnholm" title="Mehr Grün fürs Dach." color="primary" size="md" borderRadius="none" align="center">
+          <p style="max-width: 30rem; margin: 0 auto 24px;">Farnholm plant, baut und pflegt Dachgärten und grüne Innenhöfe.</p>
+          <form style="display: grid; gap: 16px; max-width: 34rem;" (submit)="$event.preventDefault()">
+            <lc-input type="email" label="E-Mail-Adresse" placeholder="name@beispiel.de" [required]="true" helperText="Wir schreiben dir einmal zum Start." />
+            <lc-input label="Vorname" value="Jo" error="Bitte gib deinen ganzen Vornamen ein." />
+            <lc-button type="submit" variant="primary" size="lg" [fullWidth]="true">Frühzugang anfragen</lc-button>
+          </form>
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a centred hero in a right-to-left page. */
+export const CenteredRtl: Story = {
+  name: 'Centered (RTL)',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a centred hero under `dir="rtl"`. The text, the rows and the visual stand in the middle as in a left-to-right page, and the content of the visual starts at the right.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ButtonComponent] },
+    template: `
+      <div lang="ar" dir="rtl">
+        <lc-hero label="فارنهولم" title="المزيد من الخضرة على السطح" color="primary" size="md" borderRadius="none" align="center">
+          <p style="margin: 0 0 24px;">نخطط حدائق الأسطح والأفنية الخضراء ونبنيها ونعتني بها.</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <lc-button variant="primary" size="lg">اطلب وصولا مبكرا</lc-button>
+            <lc-button variant="outline" size="lg">عرض المشاريع</lc-button>
+          </div>${centeredMedia('حديقة السطح', 'التسليم في 11 ديسمبر 2026')}
+        </lc-hero>
+      </div>`,
   }),
 };
 

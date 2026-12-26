@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy, computed, inject, input } from '@angular/core';
-import { OverlayInsetsService } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { Component, ChangeDetectionStrategy, ElementRef, afterRenderEffect, computed, inject, input } from '@angular/core';
+import { OverlayInsetsService, TopLayerService, lowerToPage, raiseToTopLayer } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { ToastComponent } from './toast.component';
 import { ToastService, type Toast, type ToastPosition } from './toast.service';
 
@@ -119,6 +119,21 @@ export class ToastOutletComponent {
     }
     return latest;
   });
+
+  constructor() {
+    const host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const topLayer = inject(TopLayerService);
+    let above = 0;
+    // Above every dialog that opens, and back on the page after the last one closed.
+    afterRenderEffect({
+      write: () => {
+        const top = topLayer.top();
+        if (top > above) raiseToTopLayer(host);
+        else if (!top && above) lowerToPage(host);
+        above = top;
+      },
+    });
+  }
 
   protected toastsFor(position: ToastPosition, live: ToastLive): readonly Toast[] {
     return this.groups().get(`${position}:${live}`) ?? [];

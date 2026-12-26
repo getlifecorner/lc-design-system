@@ -25,8 +25,11 @@ export type ProviderButtonTheme = 'auto' | 'light' | 'dark' | 'neutral';
 /** `md` is Google's standard 40 px; `lg` is the height of `lc-button size="lg"`. */
 export type ProviderButtonSize = 'md' | 'lg';
 
-/** `pill` (the kit's button shape) or `rectangular` (Google's 4 px corners). */
-export type ProviderButtonShape = 'pill' | 'rectangular';
+/**
+ * `control` (the corners of the kit's buttons and fields, since 4.1), `pill` (fully
+ * round) or `rectangular` (the provider's 4 px corners).
+ */
+export type ProviderButtonShape = 'control' | 'pill' | 'rectangular';
 
 export type ProviderButtonType = 'button' | 'submit';
 
@@ -109,10 +112,12 @@ export class ProviderButtonComponent {
   readonly size = input<ProviderButtonSize>('md');
 
   /**
-   * `pill` is fully round, `rectangular` has 4 px corners (Google's).
-   * @default 'pill'
+   * Corners of the button. `control` (since 4.1) has the corners of the kit's buttons and
+   * fields (12 px, follows `--lc-radius`), `pill` is fully round, the default up to 4.0,
+   * and `rectangular` has the provider's 4 px.
+   * @default 'control'
    */
-  readonly shape = input<ProviderButtonShape>('pill');
+  readonly shape = input<ProviderButtonShape>('control');
 
   /**
    * Takes the full width of its container.

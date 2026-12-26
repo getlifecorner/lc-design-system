@@ -1,5 +1,22 @@
+@use '../../styles/mixins' as mix;
+
 :host {
   display: contents;
+}
+
+// While a dialog is open the host stands above it in the browser's top layer: a box over
+// the window that paints nothing and lets every click through, so no toast moves.
+:host([popover]) {
+  @include mix.popover-reset;
+
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+:host([popover])::backdrop {
+  display: none;
 }
 
 // The space kept free above the top stacks and below the bottom stacks (
@@ -26,7 +43,7 @@
   --_lc-toast-outlet-bottom: var(--lc-toast-outlet-offset-bottom, var(--_lc-toast-outlet-frame-bottom, 0px));
 
   position: fixed;
-  z-index: 1200; // above lc-modal (1000) and lc-drawer (1100)
+  z-index: 1200; // on the page; the dialogs stand in the top layer, and the host follows them there
   display: flex;
   flex-direction: column;
   width: 100%;

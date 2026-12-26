@@ -68,6 +68,17 @@
   padding-right: env(safe-area-inset-right, 0px);
 }
 
+// The header and the footer of an app stand on the edge of its page (`lc-app-page`), not on
+// the edge of `lc-container`.
+.lc-app-shell__header,
+.lc-app-shell__footer {
+  --_lc-app-shell-side-edge: var(--lc-card-padding-lg);
+
+  @media (max-width: 768px) {
+    --_lc-app-shell-side-edge: var(--lc-page-padding);
+  }
+}
+
 // Without a closing block the page takes the free height, so what stands at its
 // lower end (lc-action-bar) is at the window's edge on a short page too.
 .lc-app-shell:has(> .lc-app-shell__end:empty) {

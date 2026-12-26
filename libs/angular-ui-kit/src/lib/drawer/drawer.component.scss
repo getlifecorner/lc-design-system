@@ -2,13 +2,23 @@
    Drawer Component Styles
    ───────────────────────────────────────────────── */
 
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 
 .lc-drawer {
+  @include mix.popover-reset;
+
   position: fixed;
   inset: 0;
+  // With an overlay it stands in the browser's top layer, above every `z-index`. The number
+  // is for a drawer without one, and for a browser or an app without the top layer.
   z-index: 1100;
   pointer-events: none;
+
+  // An app's own rule for `::backdrop` would dim the page twice.
+  &::backdrop {
+    display: none;
+  }
 
   &__overlay {
     position: absolute;

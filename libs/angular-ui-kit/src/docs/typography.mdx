@@ -94,3 +94,20 @@ Fixed sizes, for what the measures above don't cover.
 
 The heading variants of `lc-typography` have the sizes of the plain elements: `h1` is `--lc-title`, `h2` 20px,
 `h3` `--lc-heading`, `h4` to `h6` `--lc-text`. For one large line put `.lc-display` on the heading element.
+
+## Hyphenation
+
+The kit hyphenates its own titles, labels and messages, so a long German word breaks with a hyphen instead of
+running out of a narrow column. The browser needs the language for that: set `lang` on `<html>`, or on the part
+that has another one.
+
+What you put into a component isn't hyphenated (since 4.1, also in `lc-accordion`, `lc-note` and a narrow
+`lc-alert`), so a file name or an ID on one line never gets a hyphen. Longer text hyphenates with a class of
+your own:
+
+```scss
+.contract__text {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+```

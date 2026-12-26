@@ -227,9 +227,13 @@
 // Navigation section
 @mixin nav {
   .lc-sidenav__nav {
+    // One gap for the loose items and the items of a section: docked the rows touch,
+    // in the drawer they stand apart.
+    --_lc-sidenav-item-gap: var(--lc-gap-xs);
+
     display: flex;
     flex-direction: column;
-    gap: var(--lc-gap-xs);
+    gap: var(--_lc-sidenav-item-gap);
     // Horizontal gutter is shared with the collapsed rail (see the geometry
     // block on .lc-sidenav) so the icon column never moves; vertical padding
     // stays on the density scale.
@@ -238,8 +242,9 @@
 
     // Docked mode: no close button, start from top
     &--docked {
+      --_lc-sidenav-item-gap: 0px;
+
       padding-top: var(--lc-space-2);
-      gap: 0;
     }
   }
 }
@@ -278,7 +283,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--lc-gap-xs);
+    gap: var(--_lc-sidenav-item-gap);
   }
 
   // Since 4.0 a section with groups is a tree: its first level has the height
@@ -317,7 +322,7 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--lc-gap-xs);
+    gap: var(--_lc-sidenav-item-gap);
   }
 
   // Since 4.0 a section with groups is a tree: its first level has the height

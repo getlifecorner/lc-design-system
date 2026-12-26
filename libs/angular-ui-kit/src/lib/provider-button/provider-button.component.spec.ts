@@ -12,6 +12,7 @@ import {
   ProviderButtonType,
 } from './provider-button.component';
 import { GOOGLE_G_LOGO_DATA_URI } from './google-logo';
+import { valuesOf } from '../../testing/css-rules';
 
 @Component({
   imports: [ProviderButtonComponent],
@@ -38,7 +39,7 @@ class HostComponent {
   readonly label = signal('');
   readonly theme = signal<ProviderButtonTheme>('auto');
   readonly size = signal<ProviderButtonSize>('md');
-  readonly shape = signal<ProviderButtonShape>('pill');
+  readonly shape = signal<ProviderButtonShape>('control');
   readonly fullWidth = signal(false);
   readonly iconOnly = signal(false);
   readonly loading = signal(false);
@@ -202,7 +203,8 @@ describe('ProviderButtonComponent (lc-provider-button)', () => {
       expect(button().classList).toContain('lc-provider-button--google');
       expect(button().classList).toContain('lc-provider-button--auto');
       expect(button().classList).toContain('lc-provider-button--md');
-      expect(button().classList).toContain('lc-provider-button--pill');
+      // 4.1: the default shape is `control`, the corners of the kit's buttons; up to 4.0 `pill`.
+      expect(button().classList).toContain('lc-provider-button--control');
 
       host.theme.set('neutral');
       host.size.set('lg');
@@ -212,6 +214,27 @@ describe('ProviderButtonComponent (lc-provider-button)', () => {
       expect(button().classList).toContain('lc-provider-button--lg');
       expect(button().classList).toContain('lc-provider-button--rectangular');
       expect(button().classList).not.toContain('lc-provider-button--auto');
+      expect(button().classList).not.toContain('lc-provider-button--control');
+
+      host.shape.set('pill');
+      fixture.detectChanges();
+      expect(button().classList).toContain('lc-provider-button--pill');
+    });
+
+    it('has the corners of the kit’s buttons and fields unless `shape` says otherwise (since 4.1)', () => {
+      TestBed.configureTestingModule({ imports: [ProviderButtonComponent] });
+      const fixture = TestBed.createComponent(ProviderButtonComponent);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.shape()).toBe('control');
+      expect(fixture.nativeElement.querySelector('button').classList).toContain('lc-provider-button--control');
+
+      const corner = (shape: ProviderButtonShape) =>
+        valuesOf('provider-button/provider-button.component.scss', `.lc-provider-button--${shape}`)['border-radius'];
+      expect(corner('control')).toBe('var(--lc-radius-control)');
+      expect(corner('pill')).toBe('var(--lc-radius-full)');
+      expect(corner('rectangular')).toBe('4px');
+      // The same corner as `lc-button`, which reads it through its own hook.
+      expect(valuesOf('button/button.component.scss', '.btn')['border-radius']).toBe('var(--lc-button-radius, var(--lc-radius-control))');
     });
 
     it('fullWidth stretches the host and the button', () => {

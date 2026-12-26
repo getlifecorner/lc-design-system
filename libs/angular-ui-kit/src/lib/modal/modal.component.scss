@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 
 :host {
@@ -8,7 +9,13 @@
 // here: modal.component uses ViewEncapsulation.None, so a global selector
 // would leak onto every CDK overlay backdrop (select, datepicker, tooltip)
 // and produce phantom dark flashes when they open.
+//
+// The component shows both parts in the browser's top layer (`popover`), above every
+// `z-index`. The numbers are for a browser without it and for
+// `<html data-lc-top-layer="off">`.
 .lc-modal-backdrop {
+  @include mix.popover-reset;
+
   position: fixed;
   top: 0;
   left: 0;
@@ -21,6 +28,8 @@
 }
 
 .lc-modal {
+  @include mix.popover-reset;
+
   position: fixed;
   top: 50%;
   left: 50%;
@@ -39,6 +48,12 @@
   display: flex;
   flex-direction: column;
   animation: modalFadeIn 0.15s ease-out;
+}
+
+// An app's own rule for `::backdrop` would dim the page twice.
+.lc-modal-backdrop::backdrop,
+.lc-modal::backdrop {
+  display: none;
 }
 
 .lc-modal__header {

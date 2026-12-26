@@ -1,4 +1,12 @@
-<div #wrapper [class]="wrapperClasses()" [style.scroll-padding-inline-start.px]="stickyScrollPadding()">
+<!-- Since 4.1: a wrapper that scrolls is a tab stop with a name, so the arrow keys reach every column. -->
+<div
+  #wrapper
+  [class]="wrapperClasses()"
+  [style.scroll-padding-inline-start.px]="stickyScrollPadding()"
+  [attr.tabindex]="scrolls() ? 0 : null"
+  [attr.role]="scrolls() ? 'region' : null"
+  [attr.aria-label]="scrolls() ? regionLabel() || caption() || 'Table' : null"
+>
   <table [class]="tableClasses()" [attr.role]="treeMode() ? 'treegrid' : 'table'" [attr.aria-rowcount]="ariaRowCount()">
     @if (caption()) {
       <!-- First child of the table, so it names the table (and the treegrid). -->
@@ -157,47 +165,27 @@
               </td>
             }
             @for (column of columns(); track column.key) {
-              <td
-                [class]="getCellClasses(dr.row, column, dr.absIndex)"
-                [ngStyle]="getCellStyles(dr.row, column, dr.absIndex)"
-                [attr.role]="treeMode() ? 'gridcell' : phoneList() ? 'cell' : null"
-                (dblclick)="editable() ? startEdit(dr.row, column.key, getCellValue(dr.row, column.key)) : null"
-              >
-                @if (phoneList() && (column.phone === 'detail' || column.phone === 'meta')) {
-                  <!-- Since 4.0: the phone list has no head, so its values bring their name along -->
-                  <span class="lc-table__phone-label">{{ column.label }}: </span>
-                }
-                @if (isTreeColumn(column.key)) {
-                  <span class="lc-table__tree-cell">
-                    @for (lvl of indentLevels(dr.depth); track lvl) {
-                      <span class="lc-table__tree-indent" [style.width.px]="indentSize()"></span>
-                    }
-                    <span class="lc-table__tree-chevron" [style.width.px]="indentSize()">
-                      @if (dr.hasChildren) {
-                        <button
-                          type="button"
-                          class="lc-table__chevron-btn"
-                          [class.lc-table__chevron-btn--expanded]="dr.expanded"
-                          [attr.aria-label]="(dr.expanded ? collapseRowAriaLabel() : expandRowAriaLabel()) + ' ' + treeCellLabel(dr.row)"
-                          [attr.aria-expanded]="dr.expanded"
-                          (click)="onChevronClick(dr, $event)"
-                        >
-                          <lc-icon name="chevron-right" size="xs" [decorative]="true" />
-                        </button>
-                      }
-                    </span>
-                    <span class="lc-table__tree-content">
-                      <ng-container
-                        *ngTemplateOutlet="cellContent; context: { row: dr.row, column: column, absIndex: dr.absIndex }"
-                      ></ng-container>
-                    </span>
-                  </span>
-                } @else {
-                  <ng-container
-                    *ngTemplateOutlet="cellContent; context: { row: dr.row, column: column, absIndex: dr.absIndex }"
-                  ></ng-container>
-                }
-              </td>
+              @if (column.key === rowHeaderKey()) {
+                <!-- Since 4.1: the cell that names its row (`rowHeaderKey`); it looks like the others. -->
+                <th
+                  scope="row"
+                  [class]="getCellClasses(dr.row, column, dr.absIndex)"
+                  [ngStyle]="getCellStyles(dr.row, column, dr.absIndex)"
+                  [attr.role]="treeMode() || phoneList() ? 'rowheader' : null"
+                  (dblclick)="editable() ? startEdit(dr.row, column.key, getCellValue(dr.row, column.key)) : null"
+                >
+                  <ng-container *ngTemplateOutlet="bodyCell; context: { dr: dr, column: column }"></ng-container>
+                </th>
+              } @else {
+                <td
+                  [class]="getCellClasses(dr.row, column, dr.absIndex)"
+                  [ngStyle]="getCellStyles(dr.row, column, dr.absIndex)"
+                  [attr.role]="treeMode() ? 'gridcell' : phoneList() ? 'cell' : null"
+                  (dblclick)="editable() ? startEdit(dr.row, column.key, getCellValue(dr.row, column.key)) : null"
+                >
+                  <ng-container *ngTemplateOutlet="bodyCell; context: { dr: dr, column: column }"></ng-container>
+                </td>
+              }
             }
             @if (hasActions()) {
               <td
@@ -295,6 +283,44 @@
     }
   </div>
 }
+
+<!-- Since 4.1: what stands in a cell of the rows, the same for a `td` and for the `th` of `rowHeaderKey`. -->
+<ng-template #bodyCell let-dr="dr" let-column="column">
+  @if (phoneList() && (column.phone === 'detail' || column.phone === 'meta')) {
+    <!-- Since 4.0: the phone list has no head, so its values bring their name along -->
+    <span class="lc-table__phone-label">{{ column.label }}: </span>
+  }
+  @if (isTreeColumn(column.key)) {
+    <span class="lc-table__tree-cell">
+      @for (lvl of indentLevels(dr.depth); track lvl) {
+        <span class="lc-table__tree-indent" [style.width.px]="indentSize()"></span>
+      }
+      <span class="lc-table__tree-chevron" [style.width.px]="indentSize()">
+        @if (dr.hasChildren) {
+          <button
+            type="button"
+            class="lc-table__chevron-btn"
+            [class.lc-table__chevron-btn--expanded]="dr.expanded"
+            [attr.aria-label]="(dr.expanded ? collapseRowAriaLabel() : expandRowAriaLabel()) + ' ' + treeCellLabel(dr.row)"
+            [attr.aria-expanded]="dr.expanded"
+            (click)="onChevronClick(dr, $event)"
+          >
+            <lc-icon name="chevron-right" size="xs" [decorative]="true" />
+          </button>
+        }
+      </span>
+      <span class="lc-table__tree-content">
+        <ng-container
+          *ngTemplateOutlet="cellContent; context: { row: dr.row, column: column, absIndex: dr.absIndex }"
+        ></ng-container>
+      </span>
+    </span>
+  } @else {
+    <ng-container
+      *ngTemplateOutlet="cellContent; context: { row: dr.row, column: column, absIndex: dr.absIndex }"
+    ></ng-container>
+  }
+</ng-template>
 
 <!-- Since 3.36: a footer cell. In the tree column the empty disclosure slot is hidden (4.0),
      so the label starts at the head's edge. Templates get `footer: true`. -->

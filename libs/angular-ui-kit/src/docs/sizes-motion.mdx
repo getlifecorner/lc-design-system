@@ -46,6 +46,20 @@ as a check box, has a larger area around it. Use the token for a target of your 
 }
 ```
 
+The sides of a page are one edge (since 4.1). `lc-container`, `lc-header`, `lc-footer` and `lc-page-header`
+stand on it, so the logo, the text and the footer's first link share a line at every width: 17 px, 24 px from
+640 px and 32 px from 1024 px (22, 30 and 40 px in the roomy density). `--lc-content-padding-inline` moves them
+all; set it once, on `:root` or around a part of the page:
+
+```scss
+:root {
+  --lc-content-padding-inline: 40px;
+}
+```
+
+One part alone has its own hook: `--lc-header-padding-inline`, `--lc-page-header-padding-inline`. In `lc-app-shell`
+the header and the footer stand on the edge of `lc-app-page` instead, whose hook is `--lc-app-page-padding-inline`.
+
 # Motion
 
 | Token | Value | Use |

@@ -174,7 +174,9 @@ describe('lc-card footerLayout="equal-inline" (since 3.65)', () => {
     expect(button).toContain('white-space: normal');
     expect(button).toContain('inline-size: 100%');
     expect(button).toContain('block-size: 100%');
-    expect(button).toContain('border-radius: min(var(--lc-radius-full), var(--lc-radius-card))');
+    // 4.1: this rule had a corner of its own, 20 px beside the 12 px of every other button
+    // of the kit. Without it the button keeps `.btn`'s (`--lc-button-radius`).
+    expect(button).not.toContain('border-radius');
   });
 
   it('stacks a footer below 12rem and breaks a word that is wider than it', () => {

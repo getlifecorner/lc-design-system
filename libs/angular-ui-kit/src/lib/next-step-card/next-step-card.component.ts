@@ -29,17 +29,16 @@ export type NextStepCardVariant = 'default' | 'soft';
  * How several actions are laid out.
  * - `inline`: side by side at the end of the card; below 480 px card width in
  *   their own row, aligned with the text
- * - `stacked`: always in their own row, one per line at equal width, 8 px apart
+ * - `stacked`: always in their own row, one per line, each as wide as the line, 8 px apart
  */
 export type NextStepCardActionsLayout = 'inline' | 'stacked';
 
 /**
  * Weight of the two built-in actions.
- * - `default`: a filled primary and a ghost secondary with a chevron, the
- *   primary last
+ * - `default`: a filled primary and an `outline` secondary, the primary last
+ *   (stacked: the primary first)
  * - `equal`: two answers of the same weight (a question such as „Teilen?“):
- *   both `outline` in the primary tone at `actionSize`, the primary first,
- *   no chevron
+ *   both `outline` in the primary tone at `actionSize`, the primary first
  */
 export type NextStepCardActionsStyle = 'default' | 'equal';
 
@@ -68,7 +67,7 @@ export type NextStepCardActionSize = 'sm' | 'md' | 'lg';
  * - Icon tile in the tone, role colours only; no accent rail (since 4.0)
  * - Title, message (string input or default slot for markup)
  * - Primary action (with loading / disabled + mandatory disabled reason),
- *   ghost secondary action, or an external link instead of the primary button
+ *   outline secondary action, or an external link instead of the primary button
  * - `[slot='blockers']`: rows inside the card under a subtle divider (dot
  *   prefix); each projected element with `slot="blockers"` becomes one row —
  *   blockers are rows IN the card, never additional banners
@@ -163,8 +162,8 @@ export class NextStepCardComponent implements AfterViewChecked {
   /**
    * Layout of several actions. `inline`: side by side at the end of the card
    * (below 480 px card width in their own row, aligned with the text). `stacked`: always
-   * in their own row, one per line at equal width, 8 px apart (e.g. a list of
-   * sign-in methods).
+   * in their own row, one per line, each as wide as the line, 8 px apart (e.g. a
+   * list of sign-in methods).
    * @default 'inline'
    */
   actionsLayout = input<NextStepCardActionsLayout>('inline');
@@ -177,9 +176,9 @@ export class NextStepCardComponent implements AfterViewChecked {
   actionSize = input<NextStepCardActionSize>('sm');
 
   /**
-   * Weight of the built-in actions. `default`: filled primary, ghost secondary
-   * with a chevron, primary last. `equal`: two answers of the same weight, both
-   * `outline` in the primary tone at `actionSize`, primary first, no chevron
+   * Weight of the built-in actions. `default`: filled primary, `outline`
+   * secondary, primary last (stacked: first). `equal`: two answers of the same
+   * weight, both `outline` in the primary tone at `actionSize`, primary first
    * (`primaryClick`, `secondaryClick`, `primaryLoading`, `primaryDisabled` and
    * `announce` work as before). Use `actionSize="lg"` (the 44 px
    * target; a dev warning otherwise). No effect on `[slot='actions']`.
@@ -235,9 +234,9 @@ export class NextStepCardComponent implements AfterViewChecked {
   primaryDisabledReason = input<string>('');
 
   /**
-   * Label of the ghost secondary action (rendered with a chevron). Inline it
-   * stands before the primary; with `actionsLayout="stacked"` after it (3.61:
-   * the primary first). `[slot='actions']` replaces all built-in actions:
+   * Label of the secondary action, an `outline` button. Inline it stands
+   * before the primary; with `actionsLayout="stacked"` after it (since 3.61 the
+   * primary is first). `[slot='actions']` replaces all built-in actions:
    * `secondaryLabel` isn't rendered beside projected actions; project the
    * secondary too.
    * @default undefined

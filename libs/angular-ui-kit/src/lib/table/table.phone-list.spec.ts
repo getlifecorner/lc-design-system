@@ -68,7 +68,8 @@ describe('lc-table by its own width (4.0)', () => {
   });
 
   it('starts the title on the line of the details: in the list the row has the padding, not its first and last cell', () => {
-    expect(css).toMatch(/:host\(\.lc-table-host--framed\) \{[^}]*--_lc-table-edge: var\(--lc-card-padding\);/);
+    // Stated reason (4.1): the hook `--lc-table-edge-padding` stands in front of the same value.
+    expect(css).toMatch(/:host\(\.lc-table-host--framed\) \{[^}]*--_lc-table-edge: var\(--lc-table-edge-padding, var\(--lc-card-padding\)\);/);
     expect(css).toMatch(/tr > :first-child:not\(\.lc-table__select-cell\) \{\s*padding-inline-start: var\(--_lc-table-edge\);/);
     const list = css.slice(css.indexOf('.lc-table--phone-list {', css.indexOf('@container lc-table (width < 560px)')));
     expect(list.slice(0, list.indexOf('}'))).toContain('--_lc-table-edge: 0px;');

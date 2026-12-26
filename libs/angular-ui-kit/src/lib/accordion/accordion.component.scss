@@ -144,6 +144,12 @@
   hyphenate-limit-chars: 12 4 3;
 }
 
+// Text written directly in the body hyphenates; a projected element starts anew (since
+// 4.1), so a file name on one line gets no hyphen. Zero weight: a class of the app wins.
+:where(.lc-accordion__body) ::ng-deep > * {
+  hyphens: manual;
+}
+
 .lc-accordion__title {
   display: block;
 }

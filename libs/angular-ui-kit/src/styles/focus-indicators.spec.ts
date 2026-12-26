@@ -24,6 +24,7 @@ const NO_RING: Readonly<Record<string, string>> = {
   '.lc-accordion--plain > .lc-accordion__header:focus-visible': '.lc-accordion--plain > .lc-accordion__header:focus-visible::before',
   '.timeline__button:focus-visible': '.timeline__button:focus-visible::before',
   '.lc-table ::ng-deep .lc-table__row-link:focus-visible': '.lc-table tbody tr:has(.lc-table__row-link:focus-visible)',
+  '.lc-table-wrapper:focus-visible': 'the host draws the ring, above the sticky cells',
   '.lc-drp__trigger:focus': '.lc-drp__field:focus-within',
   '.lc-tabs__panel:focus': '.lc-tabs__panel:focus-visible',
   '.lc-app-page__main:focus': 'takes the focus from code only, after a skip link or a page change',

@@ -66,6 +66,11 @@ export type FooterHeadingLevel = 2 | 3 | 4 | 5 | 6;
  *   copyright, no section titles (a legal footer)
  * - Color variants (default, primary, dark, neutral)
  * - Optional top border
+ * - The sides (since 4.1) are the edge of `lc-container` and `lc-header`, for the
+ *   columns and the row, so the first link stands under the logo at every width.
+ *   `--lc-content-padding-inline` on an ancestor moves all of them; in
+ *   `lc-app-shell` the footer stands on the edge of the app's page. The compact
+ *   footer is centred and keeps its own padding.
  *
  * @example
  * ```html

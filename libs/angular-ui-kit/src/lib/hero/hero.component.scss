@@ -326,7 +326,8 @@
 }
 
 @media (min-width: 1024px) {
-  .hero__inner:has(> .hero__media:not(:empty)) {
+  // A centred hero keeps one column: its media stays below the text.
+  :where(.hero:not(.hero--align-center)) .hero__inner:has(> .hero__media:not(:empty)) {
     display: grid;
     // At most 62 % of the row: at 200 % text neither the media nor the title is cut.
     grid-template-columns: minmax(0, 1fr) min(var(--lc-hero-media-width, 23rem), 62%);
@@ -377,6 +378,35 @@
     margin-top: 1rem;
     padding-top: 0.75rem;
   }
+}
+
+// Since 4.1. After the slim hero, which sets the media's padding.
+.hero--align-center {
+  text-align: center;
+
+  .hero__body {
+    margin-inline: auto;
+  }
+
+  // Below the text at every width, without the line above it.
+  .hero__media {
+    margin-inline: auto;
+    padding-top: 0;
+    border-top: 0;
+    text-align: start;
+  }
+}
+
+// The app's rows (actions, badges) and its blocks with a width of their own. Without
+// weight, so a rule of the app wins.
+:where(.hero--align-center .hero__body) ::ng-deep > * {
+  justify-content: center;
+  margin-inline: auto;
+}
+
+// A form stands in the middle; its labels and messages stay at their fields.
+:where(.hero--align-center .hero__body) ::ng-deep :where(form, fieldset) {
+  text-align: start;
 }
 
 @media (forced-colors: active) {

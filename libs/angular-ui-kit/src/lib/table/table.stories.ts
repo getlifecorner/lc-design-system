@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal, type OnDestroy } from '@angular/core';
 import { TableComponent, type ActionClickEvent, type RowToggleEvent, type SortEvent, type TableAction, type TableBarTone, type TableColumn } from './table.component';
 import { TableCellDirective } from './table-cell.directive';
@@ -183,6 +183,11 @@ Use for rows with columns to compare, sort, filter or select; one name per item 
 - Since 4.0: a table that fits its place: \`TableColumn.hideBelow\` drops a column when the table itself gets narrow, \`TableColumn.phone\` turns the rows into a list below 560 px, and the table is a card of its own, but not inside one (see *Worklist De* and *In a card*)
 - Since 4.0: \`loadOnScroll\`, one list that goes on instead of pages: the next \`pageSize\` rows come when the end is near, or with the button below (see *Load On Scroll De*)
 - Since 4.0: \`<a lcTableRowLink>\` makes a whole row the target of its link, and \`lcTableSelectionBar\` holds the actions for the selected rows (see *Worklist De*)
+- Since 4.1: \`rowHeaderKey\` names the column whose cells are the row headers, so a screen reader says the project or the cost centre with every number of its row; the cells look like the others (see *Row Header De*)
+- Since 4.1: a table that is wider than its place is a tab stop with a name (\`regionLabel\`, else the \`caption\`), and the arrow keys scroll it; a table that fits is none (see *Scroll Region De*)
+- Since 4.1: the CSS hook \`--lc-table-edge-padding\` is the distance of the first and last cell, the caption and the pagination from the table's edge. Not set, it is \`--lc-card-padding\` where the table is a card or stands directly in one, and \`--lc-cell-padding\` in an element of its own there. Set it on the card or the table, for example to \`var(--lc-card-padding)\` below a head of your own in a card with \`padding="none"\` (see *Edge Padding De*). Write \`0px\`, not \`0\`
+- Since 4.1: \`size="sm"\` has the documented rows: 34 px with a mouse, 48 px roomy, 44 px to touch, the head as low as the rows (before, 42, 56 and 48 px)
+- Since 4.1: \`focusRow()\` reaches a row that isn't clickable too, and its ring shows after a click as well (see *Focus A Plain Row*)
         `,
       },
     },
@@ -271,6 +276,16 @@ Use for rows with columns to compare, sort, filter or select; one name per item 
       control: 'boolean',
       description: 'false keeps the caption for screen readers only (since 3.16)',
       table: { defaultValue: { summary: 'true' } },
+    },
+    rowHeaderKey: {
+      control: 'text',
+      description: 'Since 4.1: the `key` of the column whose cells name their row; they become `<th scope="row">` and look like the other cells',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
+    regionLabel: {
+      control: 'text',
+      description: "Since 4.1: the name of the table's scroll area, a tab stop only while the table is wider than its place. Unset, the `caption` names it, else `Table`; German 'Tabelle'",
+      table: { defaultValue: { summary: 'undefined' } },
     },
     showActionsLabel: {
       control: 'boolean',
@@ -2775,7 +2790,7 @@ export const InCard: Story = {
     docs: {
       description: {
         story:
-          'Since 4.0: in an `lc-card`, `lc-drawer`, `lc-modal` or `lc-popover` the table has no frame of its own. Directly in the body its rows run from edge to edge and the text lines up with the title; the sum row or the pagination ends in the corners of the card. A card without a title is only the table. In an element of your own inside the card the cells keep their padding.',
+          'Since 4.0: in an `lc-card`, `lc-drawer`, `lc-modal` or `lc-popover` the table has no frame of its own. Directly in the body its rows run from edge to edge and the text lines up with the title; the sum row or the pagination ends in the corners of the card. A card without a title is only the table. In an element of your own inside the card the cells keep their padding; `--lc-table-edge-padding` sets it (since 4.1, see *Edge Padding De*).',
       },
     },
   },
@@ -2903,3 +2918,234 @@ export const PhoneDe: Story = {
   }),
 };
 
+/** The projects of the sample company, for a table at the edge of a card. */
+const EDGE_TEXTS = {
+  en: {
+    dir: 'ltr',
+    locale: 'en-GB',
+    title: 'Projects 2026',
+    count: '5 projects',
+    total: 'Total',
+    columns: ['Project', 'Lead', 'Budget'],
+    names: ['Morgenbucht roof garden', 'Ostkai courtyard', 'Talbrück reading garden', 'Halmgrund green roof', 'Rotkessel terrace'],
+    leads: ['Ben Ito', 'Aylin Demir', 'Jonas Weber', 'Jonas Weber', 'Aylin Demir'],
+  },
+  de: {
+    dir: 'ltr',
+    locale: 'de-DE',
+    title: 'Projekte 2026',
+    count: '5 Projekte',
+    total: 'Summe',
+    columns: ['Projekt', 'Verantwortlich', 'Budget'],
+    names: ['Dachgarten Morgenbucht', 'Innenhof Ostkai', 'Lesegarten Talbrück', 'Gründach Halmgrund', 'Terrasse Rotkessel'],
+    leads: ['Ben Ito', 'Aylin Demir', 'Jonas Weber', 'Jonas Weber', 'Aylin Demir'],
+  },
+  ar: {
+    dir: 'rtl',
+    locale: 'ar-EG-u-nu-latn',
+    title: 'مشاريع 2026',
+    count: '5 مشاريع',
+    total: 'المجموع',
+    columns: ['المشروع', 'المسؤول', 'الميزانية'],
+    names: ['حديقة السطح', 'الفناء الأخضر', 'حديقة القراءة', 'السطح الأخضر', 'الشرفة'],
+    leads: ['بن إيتو', 'أيلين دمير', 'يوناس فيبر', 'يوناس فيبر', 'أيلين دمير'],
+  },
+};
+
+const EDGE_BUDGETS = [84000, 46500, 31200, 128000, 18900];
+
+const edgeProps = (lang: 'en' | 'de' | 'ar') => {
+  const texts = EDGE_TEXTS[lang];
+  const amount = new Intl.NumberFormat(texts.locale, { style: 'currency', currency: 'EUR' });
+  return {
+    texts,
+    columns: [
+      { key: 'name', label: texts.columns[0], phone: 'title' },
+      { key: 'lead', label: texts.columns[1], phone: 'detail' },
+      { key: 'budget', label: texts.columns[2], align: 'end', phone: 'detail', formatter: (value) => amount.format(Number(value)) },
+    ] satisfies TableColumn[],
+    data: texts.names.map((name, i) => ({ id: String(i + 1), name, lead: texts.leads[i], budget: EDGE_BUDGETS[i] })),
+    sum: { name: texts.total, budget: EDGE_BUDGETS.reduce((sum, budget) => sum + budget, 0) },
+  };
+};
+
+/** A card without padding: a head of the app, then the table in an element of its own. */
+const edgeCard = (attributes = '') => `
+  <lc-card variant="outlined" padding="none" style="--lc-table-edge-padding: var(--lc-card-padding);">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--lc-gap); padding: var(--lc-card-padding);">
+      <h3 style="margin: 0; font-size: var(--lc-heading); font-weight: 600; line-height: 1.3;">{{ texts.title }}</h3>
+      <span style="font-size: var(--lc-text-sm); color: var(--lc-ink-2);">{{ texts.count }}</span>
+    </div>
+    <div>
+      <lc-table ${attributes} idKey="id" rowHeaderKey="name" [caption]="texts.title" [showCaption]="false" [columns]="columns" [data]="data" [footerRow]="sum" />
+    </div>
+  </lc-card>`;
+
+/** Since 4.1: the text of the table lines up with the head of the card around it. */
+export const EdgePaddingDe: Story = {
+  name: 'Edge Padding De',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a card with `padding="none"` holds a head of the app and, in an element of its own, the table. `--lc-table-edge-padding: var(--lc-card-padding)` on the card puts the first and the last cell, the head and the sum row on the line of the text above, in both densities and in the phone list. Without it the cells keep `--lc-cell-padding`.',
+      },
+    },
+  },
+  render: () => ({ props: edgeProps('de'), template: `<div lang="de">${edgeCard()}</div>` }),
+};
+
+/** Since 4.1: the same from right to left. */
+export const EdgePaddingRtl: Story = {
+  ...EdgePaddingDe,
+  name: 'Edge Padding Rtl',
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: 'Since 4.1: `--lc-table-edge-padding` under `dir="rtl"`: the first cell at the right edge, the last one at the left, both on the line of the head of the card.' } },
+  },
+  render: () => ({ props: edgeProps('ar'), template: `<div lang="ar" dir="rtl">${edgeCard()}</div>` }),
+};
+
+/** Since 4.1: a compact table at the edge of a card. */
+export const CompactAtTheEdge: Story = {
+  ...EdgePaddingDe,
+  name: 'Compact At The Edge',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `size="sm"` with `--lc-table-edge-padding: var(--lc-card-padding)`: rows of 34 px (48 px roomy, 44 px to touch), the head as low as the rows and in their size, and the text on the line of the card\'s head. Beside it the same table directly in a card with a `title`: it needs no hook.',
+      },
+    },
+  },
+  render: () => ({
+    props: edgeProps('en'),
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; gap: var(--lc-gap);">
+        ${edgeCard('size="sm"')}
+        <lc-card variant="outlined" [title]="texts.title">
+          <lc-table size="sm" idKey="id" rowHeaderKey="name" [caption]="texts.title" [showCaption]="false" [columns]="columns" [data]="data" [footerRow]="sum" />
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: `focusRow()` on a row that isn't clickable. */
+export const FocusAPlainRow: Story = {
+  name: 'Focus A Plain Row',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `focusRow(rowId)` in a table whose rows aren\'t clickable, for example to show the task that was just saved. The row takes `tabindex="-1"`: it holds the focus and its ring, also after a click on the button, and it is no tab stop. Tab goes on to the link below, Shift+Tab back to the button.',
+      },
+    },
+  },
+  render: () => ({
+    props: { columns: taskColumns.map((column) => ({ ...column, sortable: false })), data: taskRows },
+    template: `
+      <div style="display: grid; gap: var(--lc-gap); max-width: 46rem;">
+        <div>
+          <lc-button variant="outline" (clicked)="tasks.focusRow('3')">Show the saved task</lc-button>
+        </div>
+        <lc-table #tasks caption="Tasks" idKey="id" rowHeaderKey="name" [columns]="columns" [data]="data" />
+        <a href="#all-tasks" style="justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--lc-mark); text-decoration: underline;">All tasks of the project</a>
+      </div>`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Show the saved task' }));
+    const row = canvas.getByRole('rowheader', { name: 'Choose the lighting' }).closest('tr') as HTMLElement;
+    await expect(row).toHaveFocus();
+    await expect(row.matches(':focus-visible')).toBe(true);
+  },
+};
+
+const deDay = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+const deDate = (value: unknown): string => (value ? deDay.format(new Date(String(value))) : '–');
+
+/** Seven columns of a cost centre, German. */
+const centreColumns = (): TableColumn[] => [
+  { key: 'name', label: 'Kostenstelle', sticky: 'start' },
+  { key: 'budget', label: 'Budget', align: 'end', formatter: wholeEuro('de-DE') },
+  { key: 'actual', label: 'Ist', align: 'end', formatter: wholeEuro('de-DE') },
+  { key: 'forecast', label: 'Prognose', align: 'end', formatter: wholeEuro('de-DE') },
+  { key: 'variance', label: 'Abweichung', align: 'end', formatter: wholeEuro('de-DE', true) },
+  { key: 'end', label: 'Vertrag bis', cellStyle: { whiteSpace: 'nowrap' }, formatter: deDate },
+  { key: 'notice', label: 'Kündigung bis', cellStyle: { whiteSpace: 'nowrap' }, formatter: deDate },
+];
+
+/** Since 4.1: the cells that name their row. */
+export const RowHeaderDe: Story = {
+  name: 'Row Header De',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `rowHeaderKey="name"` makes the cells of „Kostenstelle“ the row headers (`<th scope="row">`): a screen reader says „Gartenpflege“ with every number of the row. They look like the other cells. First as the second column, then as the sticky first one (scroll it sideways), and last in the phone list, where the table names the role itself (`rowheader`). In a tree the tree column is the usual one.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      plain: [
+        { key: 'id', label: 'Nr.', width: '80px' },
+        ...centreColumns().slice(0, 4).map((column) => ({ ...column, sticky: undefined })),
+      ] satisfies TableColumn[],
+      wide: centreColumns(),
+      phone: [
+        { key: 'name', label: 'Kostenstelle', phone: 'title' },
+        { key: 'actual', label: 'Ist', align: 'end', phone: 'detail', formatter: wholeEuro('de-DE') },
+        { key: 'budget', label: 'Budget', align: 'end', phone: 'meta', formatter: wholeEuro('de-DE') },
+      ] satisfies TableColumn[],
+      data: varianceRows('de').slice(0, 4),
+    },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px;">
+        <lc-table caption="Kostenstellen 2026" idKey="id" rowHeaderKey="name" [columns]="plain" [data]="data" />
+        <div style="max-width: 34rem;">
+          <lc-table caption="Budget und Vertrag je Kostenstelle" idKey="id" rowHeaderKey="name" [columns]="wide" [data]="data" />
+        </div>
+        <div style="max-width: 360px;">
+          <lc-table caption="Ausgaben je Kostenstelle" idKey="id" rowHeaderKey="name" [columns]="phone" [data]="data" />
+        </div>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a table that scrolls takes the keys. */
+export const ScrollRegionDe: Story = {
+  name: 'Scroll Region De',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: where the first table is wider than its place, for example at 360 px, Tab stops at it, a screen reader says the `caption` as its name (or `regionLabel`), and the arrow keys scroll it to the last column. The ring stands around the whole table, above the sticky column. At 1280 px it fits and is no stop. The second table always fits: none either.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      wide: centreColumns(),
+      small: [
+        { key: 'id', label: 'Nr.' },
+        { key: 'actual', label: 'Ist', align: 'end', formatter: wholeEuro('de-DE') },
+      ] satisfies TableColumn[],
+      data: varianceRows('de').slice(0, 5),
+    },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px;">
+        <lc-table caption="Budget und Vertrag je Kostenstelle, 2026" idKey="id" rowHeaderKey="name" [columns]="wide" [data]="data" />
+        <div style="max-width: 24rem;">
+          <lc-table caption="Ist je Kostenstelle" idKey="id" rowHeaderKey="id" [columns]="small" [data]="data" />
+        </div>
+      </div>`,
+  }),
+};

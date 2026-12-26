@@ -17,13 +17,14 @@ import {
   Injector,
   viewChild,
   afterEveryRender,
+  afterRenderEffect,
   Renderer2,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
 import { needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
-import { OverlayStackService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { OverlayStackService, TopLayerService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { provideSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
@@ -239,6 +240,8 @@ export class ModalComponent implements OnDestroy {
   private readonly environmentInjector = inject(EnvironmentInjector);
   /** Whether `showModal()` ran without a `hideModal()` after it. */
   private shown = false;
+  private readonly topLayer = inject(TopLayerService);
+  private readonly backdrop = viewChild<ElementRef<HTMLElement>>('backdrop');
   /** The dialog box (`role="dialog"`), while open. */
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
 
@@ -253,6 +256,15 @@ export class ModalComponent implements OnDestroy {
   private initialFocusTarget: HTMLElement | null = null;
 
   constructor() {
+    // In the render that puts the dialog into the document, and in its first phase
+    // to write: the focus trap moves the focus in after it.
+    afterRenderEffect({
+      write: (onCleanup) => {
+        const backdrop = this.backdrop()?.nativeElement;
+        const dialog = this.dialog()?.nativeElement;
+        if (backdrop && dialog) onCleanup(this.topLayer.raise(backdrop, dialog));
+      },
+    });
     // After every render: the body can change without the modal's inputs changing.
     afterEveryRender(() => this.updateBodyStop());
     // Watch for open state changes

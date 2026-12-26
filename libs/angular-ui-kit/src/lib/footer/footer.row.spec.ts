@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { compile } from 'sass';
 import { FooterComponent, FooterLayout, FooterSection } from './footer.component';
 import { audit, violations } from '../../testing/axe-jsdom';
+import { rulesOf } from '../../testing/css-rules';
 
 /**
  * lc-footer `layout="row"` (3.59):
@@ -164,14 +165,17 @@ describe('lc-footer layout="row" (3.59, request 082 A)', () => {
       expect(row).toContain('align-items: center;');
       expect(row).toContain('column-gap: var(--lc-gap-xl);');
       expect(row).toContain('row-gap: var(--lc-gap-sm);');
-      // AC-5: the inline padding is the density hook a page aligns with its header logo.
-      expect(row).toContain('padding: var(--lc-card-padding) var(--lc-card-padding-lg);');
+      expect(row).toContain('padding-block: var(--lc-card-padding);');
     });
 
-    it("AC-5 (r1): takes the header's gutter, --lc-card-padding, up to 768 px", () => {
-      const media = css.indexOf('\n@media (max-width: 768px) {');
-      expect(media).toBeGreaterThan(-1);
-      expect(rule('  .footer--row', media)).toContain('padding-inline: var(--lc-card-padding);');
+    // Stated reason (4.1): the row has no side padding of its own any more. It stands on the
+    // edge of the footer, which is the one of `lc-container` and the header at every width
+    // (4.0: `--lc-card-padding` up to 768 px, `-lg` above).
+    it('AC-5: stands on the side edge of the footer, at every width', () => {
+      const own = rulesOf('footer/footer.component.scss').filter((r) => r.selectors.includes('.footer--row'));
+      expect(own.length).toBeGreaterThan(0);
+      expect(own.flatMap((r) => Object.keys(r.body)).filter((name) => /^padding(?!-block)/.test(name))).toEqual([]);
+      expect(rule('.footer')).toContain('padding: var(--lc-card-padding-xl) var(--_lc-app-shell-side-edge, var(--_side-edge)) var(--lc-card-padding-lg);');
     });
 
     it('drops the section grid and its margin on the row nav', () => {

@@ -129,6 +129,12 @@ export interface HeaderContextBadge {
  *   (the page keeps its own `<h1>`), `sticky` can be switched off.
  * - `[slot='row']` (since 4.0) takes a row of its own under the first one, e.g.
  *   the open pages of an app on a phone.
+ * - The sides (since 4.1) are the edge of `lc-container`: 17 px, 24 px from
+ *   640 px and 32 px from 1024 px (roomy 22 / 30 / 40), so the logo stands over
+ *   the page's text and the footer's first link. `--lc-content-padding-inline`
+ *   on an ancestor moves all of them, `--lc-header-padding-inline` only the
+ *   header; the hamburger stays on the side navigation's icons. In
+ *   `lc-app-shell` the header stands on the edge of the app's page.
  * - The end content (slot, theme button, context, account menu) is one group:
  *   when it doesn't fit beside the logo and the title's longest word (200 %
  *   text on a phone), it takes the end of a second row instead of covering the

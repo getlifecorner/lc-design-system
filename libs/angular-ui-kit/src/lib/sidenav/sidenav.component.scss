@@ -456,7 +456,9 @@
 
 @include docked.children;
 
-.lc-sidenav__nav-item--child {
+// Only what stands inside a group is smaller; an item of a section has the size of a
+// loose one. At this weight the transparent rail's 16 px, further down, still win.
+.lc-sidenav__nav-children .lc-sidenav__nav-item {
   font-size: var(--lc-font-size-sm);
 }
 

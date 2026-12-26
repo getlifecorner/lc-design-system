@@ -48,8 +48,9 @@ Source: https://developers.google.com/identity/branding-guidelines (last updated
   „Weiter mit Google“. Never "Google" alone.
 - **Prominence:** at least as prominent as any other third-party sign-in button — give them the
   same \`size\` and \`fullWidth\`.
-- **Shape:** \`pill\` (the kit's shape) or \`rectangular\`. \`iconOnly\` shows the "G" alone inside
-  the button boundary; \`label\` becomes its accessible name.
+- **Shape:** \`control\` (since 4.1 the default: the 12 px corners of the kit's buttons and fields),
+  \`pill\` (fully round, the look up to 4.0) or \`rectangular\` (the provider's 4 px). \`iconOnly\`
+  shows the "G" alone inside the button boundary; \`label\` becomes its accessible name.
 
 **Accessibility:** native \`<button>\`; the visible title is the accessible name; the kit focus
 ring; \`loading\` sets \`aria-busy\`, blocks clicks and submits, and keeps the focus on the button;
@@ -92,9 +93,10 @@ long or enlarged titles wrap (WCAG 1.4.4, 1.4.10); \`lg\` meets the 44 px touch 
     },
     shape: {
       control: 'select',
-      options: ['pill', 'rectangular'],
-      description: '`pill` (kit shape) or `rectangular` (4 px corners)',
-      table: { defaultValue: { summary: 'pill' } },
+      options: ['control', 'pill', 'rectangular'],
+      description:
+        '`control` (since 4.1) has the corners of the kit’s buttons and fields (12 px, follows `--lc-radius`), `pill` is fully round, the default up to 4.0, and `rectangular` has the provider’s 4 px.',
+      table: { defaultValue: { summary: 'control' } },
     },
     fullWidth: {
       control: 'boolean',
@@ -130,7 +132,7 @@ long or enlarged titles wrap (WCAG 1.4.4, 1.4.10); \`lg\` meets the 44 px touch 
     label: '',
     theme: 'auto',
     size: 'md',
-    shape: 'pill',
+    shape: 'control',
     fullWidth: false,
     iconOnly: false,
     loading: false,
@@ -203,18 +205,29 @@ export const Titles: Story = {
   }),
 };
 
+/** One row per shape: `control` (the default since 4.1), `pill` and `rectangular`, each at `md`, `lg` and icon-only. */
 export const SizesAndShapes: Story = {
   name: 'Sizes and Shapes',
   render: () => ({
     template: `
-      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
-        <lc-provider-button size="md" />
-        <lc-provider-button size="lg" />
-        <lc-provider-button size="md" shape="rectangular" />
-        <lc-provider-button size="lg" shape="rectangular" />
-        <lc-provider-button size="md" [iconOnly]="true" label="Sign in with Google" />
-        <lc-provider-button size="lg" [iconOnly]="true" label="Sign in with Google" />
-        <lc-provider-button size="lg" shape="rectangular" [iconOnly]="true" label="Sign in with Google" />
+      <div style="display: grid; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <lc-provider-button size="md" />
+          <lc-provider-button size="lg" />
+          <lc-provider-button size="md" [iconOnly]="true" label="Sign in with Google" />
+          <lc-provider-button size="lg" [iconOnly]="true" label="Sign in with Google" />
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <lc-provider-button size="md" shape="pill" />
+          <lc-provider-button size="lg" shape="pill" />
+          <lc-provider-button size="md" shape="pill" [iconOnly]="true" label="Sign in with Google" />
+          <lc-provider-button size="lg" shape="pill" [iconOnly]="true" label="Sign in with Google" />
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <lc-provider-button size="md" shape="rectangular" />
+          <lc-provider-button size="lg" shape="rectangular" />
+          <lc-provider-button size="lg" shape="rectangular" [iconOnly]="true" label="Sign in with Google" />
+        </div>
       </div>
     `,
   }),

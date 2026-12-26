@@ -6,7 +6,9 @@
  * --lc-header-bg (painted with `background`, so a gradient works),
  * --lc-header-fg, --lc-header-muted-fg, --lc-header-border,
  * --lc-header-hover-bg, --lc-header-trigger-border, --lc-header-trigger-fg,
- * --lc-header-z (stack level, default 901: over the bottom bar, below lc-modal's 999/1000).
+ * --lc-header-z (stack level, default 901: over the bottom bar, below lc-modal's 999/1000),
+ * --lc-header-padding-inline (the sides; default: the edge of the page, see
+ * `side-edge` in `_mixins.scss`, and inside lc-app-shell the edge of its page).
  *
  * The hooks are never declared here: each is read once into a private
  * `--_lc-header-*` value with the variant default as its fallback (request
@@ -27,9 +29,10 @@
   --_lc-header-trigger-border: var(--lc-header-trigger-border, var(--lc-hairline));
   --_lc-header-trigger-fg: var(--lc-header-trigger-fg, var(--lc-ink-2));
 
-  // Horizontal padding lives in a var so the hamburger slot below can
-  // compensate it exactly (including the responsive value).
-  --lc-header-padding-inline: var(--lc-card-padding-lg);
+  // The side edge: the header's own hook, the edge of lc-app-shell around it, or the
+  // edge of the page (`--_side-edge`, below). Read once, because the hamburger slot
+  // compensates it exactly.
+  --_lc-header-padding-inline: var(--lc-header-padding-inline, var(--_lc-app-shell-side-edge, var(--_side-edge)));
   // The row gap, read once (3.56, request 077, D-5): the phone end-slot rule
   // below 480 px narrows it, and the hamburger, brand, title and end group
   // that compensate the gap follow.
@@ -43,7 +46,7 @@
   // instead of covering the brand or running past the screen (AS-31, AS-30).
   flex-wrap: wrap;
   row-gap: 0;
-  padding: 0 var(--lc-header-padding-inline);
+  padding: 0 var(--_lc-header-padding-inline);
   background: var(--_lc-header-bg);
   border-bottom: 1px solid var(--_lc-header-border);
   min-height: 64px;
@@ -61,10 +64,7 @@
   &.lc-header--size-lg { min-height: 80px; --lc-header-row-height: 80px; }
   &.lc-header--size-xl { min-height: 112px; --lc-header-row-height: 112px; }
 
-  @media (max-width: 768px) {
-    // In line with the page below it (4.0).
-    --lc-header-padding-inline: var(--lc-page-padding);
-  }
+  @include mix.side-edge(--_side-edge);
 }
 
 // `contentWidth` (4.0): the logo and the end group on the column of `lc-container`.
@@ -235,7 +235,7 @@ $hamburger-box: 36px;
   width: $hamburger-box;
   height: $hamburger-box;
   margin-inline-start: calc(
-    var(--lc-header-hamburger-slot, 66px) / 2 - var(--lc-header-padding-inline) - #{$hamburger-box * 0.5}
+    var(--lc-header-hamburger-slot, 66px) / 2 - var(--_lc-header-padding-inline) - #{$hamburger-box * 0.5}
   );
   // Trade the row's flex gap for the (smaller) toggle-to-brand gap.
   margin-inline-end: calc(var(--lc-header-hamburger-gap, 0.5rem) - var(--_lc-header-gap));

@@ -79,7 +79,8 @@ export type AppShellNavPlacement = 'below-header' | 'full-height';
  *   like the bottom nav; an empty element takes no space. Focus order: the bar
  *   before the nav.
  * - `[shell-footer]` — e.g. a compact `lc-footer`; the last row, at the bottom
- *   of the window on a short page.
+ *   of the window on a short page. A footer with columns or a row of links stands
+ *   on the header's edge (since 4.1).
  * - `[shell-end]` (since 4.0) — a decorative block that closes the page, such
  *   as a brand's illustration: full width, between the page and the footer, as
  *   high as the rest of the window. The wrapper is `aria-hidden`, so put

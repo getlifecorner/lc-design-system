@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { ContainerComponent } from './container.component';
+import { FooterComponent, type FooterSection } from '../footer/footer.component';
+import { HeaderComponent, type HeaderNavItem } from '../header/header.component';
 
 /**
  * Container constrains content width and centers it horizontally.
@@ -39,6 +42,9 @@ Use for a max-width wrapper of content; the main column of an app page inside lc
 - Optional horizontal padding removal
 - Vertical padding in the scale of \`lc-section\` (\`spacing\`)
 - Centered content alignment
+- One side edge with \`lc-header\`, \`lc-footer\` and \`lc-page-header\` (since 4.1): 17 px, 24 px from 640 px and
+  32 px from 1024 px (22, 30 and 40 px in the roomy density). \`--lc-content-padding-inline\` on \`:root\` or any
+  ancestor moves all of them
 
 **Choosing between \`xxl\` and \`full\`:** \`xxl\` caps content at the
 \`--lc-content-max-width\` token (1536px) and keeps it centred — the right choice for
@@ -145,4 +151,61 @@ export const PageLayout: Story = {
         </lc-container>
       </div>`,
   }),
+};
+
+/** The sample company's lockup (served for the stories only). */
+const SAMPLE_LOGO = 'logoSrc="/sample/logo.svg" logoDarkSrc="/sample/logo-dark.svg" logoSrcWidth="485" logoSrcHeight="100"';
+
+const NAV: HeaderNavItem[] = [
+  { label: 'Services', href: '#services', current: true },
+  { label: 'Projects', href: '#projects' },
+  { label: 'About us', href: '#about' },
+];
+
+const SECTIONS: FooterSection[] = [
+  { title: 'Services', links: [{ label: 'Planning', href: '#planning' }, { label: 'Green roofs', href: '#green-roofs' }, { label: 'Garden care', href: '#garden-care' }] },
+  { title: 'Company', links: [{ label: 'About us', href: '#about' }, { label: 'Contact', href: '#contact' }] },
+];
+
+/** A page of a website from edge to edge: no part has a `contentWidth`. */
+const website = (style: string) => `
+      <div style="${style}display: flex; flex-direction: column; min-height: 100dvh; background: var(--lc-sheet);">
+        <lc-header logo="full" ${SAMPLE_LOGO} logoAlt="Farnholm" brandHref="#start" brandAriaLabel="Farnholm, start page" [showUserMenu]="false" [sticky]="false" [navItems]="nav" />
+        <lc-container size="full" spacing="lg" style="flex: 1 1 auto;">
+          <h1 style="margin: 0 0 8px; font-size: var(--lc-title); line-height: var(--lc-title-line-height); color: var(--lc-ink);">More green for the roof.</h1>
+          <p style="margin: 0; max-width: 60ch; color: var(--lc-ink-2);">Farnholm plans, builds and looks after roof gardens and green courtyards. Site visit, plant list and a plan the building can carry.</p>
+        </lc-container>
+        <lc-footer [sections]="sections" [headingLevel]="2" copyright="© 2026 Farnholm" />
+      </div>`;
+
+export const OneEdge: Story = {
+  name: 'One Edge',
+  decorators: [moduleMetadata({ imports: [HeaderComponent, FooterComponent] })],
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `lc-header`, `lc-container` and `lc-footer` stand on one side edge without any setting. The logo, the text and the first link of the footer share a line at every width: 17 px, 24 px from 640 px and 32 px from 1024 px (22, 30 and 40 px in the roomy density).',
+      },
+    },
+  },
+  render: () => ({ props: { nav: NAV, sections: SECTIONS }, template: website('') }),
+};
+
+export const ContentPaddingHook: Story = {
+  name: 'Content Padding Hook',
+  decorators: [moduleMetadata({ imports: [HeaderComponent, FooterComponent] })],
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `--lc-content-padding-inline` on `:root` or on an element around the page (here 40 px) moves the edge of the header, the content and the footer together, at every width and in both densities.',
+      },
+    },
+  },
+  render: () => ({ props: { nav: NAV, sections: SECTIONS }, template: website('--lc-content-padding-inline: 40px; ') }),
 };

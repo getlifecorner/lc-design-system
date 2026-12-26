@@ -81,7 +81,8 @@ describe('insets at large text', () => {
     for (const [size, step] of [['xs', '-xs'], ['sm', '-sm'], ['md', ''], ['lg', '-lg']]) {
       expect(valuesOf('card/card.component.scss', `.card-padding-${size}`)['padding']).toContain(`var(--lc-card-padding${step})`);
     }
-    expect(valuesOf('container/container.component.scss', ':host')['padding-inline']).toBe('var(--lc-card-padding)');
+    // Stated reason (4.1): behind the hook that moves the side edge of a whole page.
+    expect(valuesOf('container/container.component.scss', ':host')['padding-inline']).toBe('var(--lc-content-padding-inline, var(--lc-card-padding))');
   });
 });
 

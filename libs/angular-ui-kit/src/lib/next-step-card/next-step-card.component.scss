@@ -180,6 +180,18 @@
   inline-size: 100%;
 }
 
+// Since 4.1 the button fills its line, not only its host: the built-in ones, and the
+// projected ones in the slot (`display: contents`). Child selectors, so the two parts of
+// a split button keep their own widths.
+:host ::ng-deep .lc-next-step-card--actions-stacked .lc-next-step-card__actions {
+  > .btn,
+  > lc-button > .btn,
+  > .lc-next-step-card__actions-slot > .btn,
+  > .lc-next-step-card__actions-slot > lc-button > .btn {
+    inline-size: 100%;
+  }
+}
+
 // Narrow: the actions move below the text and line up with it.
 @container lc-next-step-card (width < 30rem) {
   .lc-next-step-card__actions {
