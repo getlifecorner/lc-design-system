@@ -15,7 +15,7 @@ describe('hyphenation of projected content (since 4.1)', () => {
 
   it.each([
     ['accordion/accordion.component.scss', '.lc-accordion__body', ':where(.lc-accordion__body) ::ng-deep > *', ''],
-    ['note/note.component.scss', '.lc-note__body', ':where(.lc-note__body) ::ng-deep > *', ''],
+    ['note/note.component.scss', '.lc-note__body', ':where(.lc-note__start, .lc-note__body) ::ng-deep > *', ''],
     ['alert/alert.component.scss', '.lc-alert__content', ':where(.lc-alert__content) > *', NARROW_ALERT],
   ] as const)('%s: its own text hyphenates, a projected element does not', (sheet, own, projected, at) => {
     expect(valuesOf(sheet, own, at)['hyphens']).toBe('auto');
@@ -32,16 +32,18 @@ describe('hyphenation of projected content (since 4.1)', () => {
 
   // Angular puts its attribute into the `:where()`, so the rule weighs nothing there either.
   it.each([
-    ['accordion', 'lc-accordion__body'],
-    ['note', 'lc-note__body'],
-  ])('%s: the rule reaches the direct children only and has no weight', (name, body) => {
+    ['accordion', ['lc-accordion__body']],
+    ['note', ['lc-note__start', 'lc-note__body']],
+  ])('%s: the rule reaches the direct children only and has no weight', (name, slots) => {
     const css = compile(resolve(__dirname, `../lib/${name}/${name}.component.scss`)).css;
     const selector = /^(:where\([^{]*)\{\s*hyphens: manual;/m.exec(encapsulateStyle(css, 'c1'))?.[1].trim() ?? '';
-    expect(selector.replace(/\s+/g, ' ')).toBe(`:where(.${body}[_ngcontent-c1]) > *`);
+    expect(selector.replace(/\s+/g, ' ')).toBe(`:where(${slots.map((slot) => `.${slot}[_ngcontent-c1]`).join(', ')}) > *`);
 
-    const box = document.createElement('div');
-    box.innerHTML = `<div class="${body}" _ngcontent-c1><p><span>pflegeplan.pdf</span></p></div>`;
-    expect(box.querySelector('p')?.matches(selector)).toBe(true);
-    expect(box.querySelector('span')?.matches(selector)).toBe(false);
+    for (const slot of slots) {
+      const box = document.createElement('div');
+      box.innerHTML = `<div class="${slot}" _ngcontent-c1><p><span>pflegeplan.pdf</span></p></div>`;
+      expect(box.querySelector('p')?.matches(selector)).toBe(true);
+      expect(box.querySelector('span')?.matches(selector)).toBe(false);
+    }
   });
 });

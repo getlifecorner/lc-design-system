@@ -4,7 +4,10 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { audit, violations } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 import { NoteComponent, type NoteHeadingLevel } from './note.component';
+
+const SHEET = 'note/note.component.scss';
 
 /** lc-note (3.55): anatomy, semantics and the look. */
 @Component({
@@ -46,16 +49,19 @@ describe('NoteComponent (3.55)', () => {
     return { root: fixture.nativeElement as HTMLElement, staticNote, boundNote, set };
   }
 
-  const parts = (note: HTMLElement) =>
-    Array.from((note.querySelector('.lc-note') as HTMLElement).children).map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
+  const names = (box: Element | null) => Array.from(box?.children ?? []).map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
+  const parts = (note: HTMLElement) => names(note.querySelector('.lc-note'));
+  /** Since 4.1 the title and the detail line stand in a row with the slot for a picture. */
+  const text = (note: HTMLElement) => names(note.querySelector('.lc-note > .lc-note__head > .lc-note__text'));
 
   describe('anatomy and semantics', () => {
     it('a plain block: chip, title paragraph, detail paragraph, an empty slot; read in that order', () => {
       const { staticNote } = render();
-      expect(parts(staticNote)).toEqual(['span.lc-note__example', 'p.lc-note__title', 'p.lc-note__detail', 'div.lc-note__body']);
+      expect(parts(staticNote)).toEqual(['span.lc-note__example', 'div.lc-note__head', 'div.lc-note__body']);
+      expect(text(staticNote)).toEqual(['p.lc-note__title', 'p.lc-note__detail']);
       expect(staticNote.querySelector('.lc-note__example')?.textContent).toBe('Beispiel');
       // Reading order = DOM order: chip, title, detail (each its own block box).
-      expect(Array.from(staticNote.querySelectorAll('.lc-note > *')).map((el) => el.textContent)).toEqual([
+      expect(Array.from(staticNote.querySelectorAll('.lc-note__example, .lc-note__text > *, .lc-note__body')).map((el) => el.textContent)).toEqual([
         'Beispiel',
         'Kündigen bis 31. Januar',
         'Fitnessstudio-Vertrag',
@@ -68,7 +74,8 @@ describe('NoteComponent (3.55)', () => {
 
     it('defaults: no chip, no detail, title only', () => {
       const { boundNote } = render();
-      expect(parts(boundNote)).toEqual(['p.lc-note__title', 'div.lc-note__body']);
+      expect(parts(boundNote)).toEqual(['div.lc-note__head', 'div.lc-note__body']);
+      expect(text(boundNote)).toEqual(['p.lc-note__title']);
       expect(boundNote.querySelector('.lc-note__title')?.textContent).toBe('Strom: höhere Abbuchung');
     });
 
@@ -78,7 +85,8 @@ describe('NoteComponent (3.55)', () => {
         c.example.set(true);
         c.detail.set('89 € statt 74 € im Monat');
       });
-      expect(parts(boundNote)).toEqual(['span.lc-note__example', 'p.lc-note__title', 'p.lc-note__detail', 'div.lc-note__body']);
+      expect(parts(boundNote)).toEqual(['span.lc-note__example', 'div.lc-note__head', 'div.lc-note__body']);
+      expect(text(boundNote)).toEqual(['p.lc-note__title', 'p.lc-note__detail']);
       expect(boundNote.querySelector('.lc-note__example')?.textContent).toBe('Example');
     });
 
@@ -108,6 +116,71 @@ describe('NoteComponent (3.55)', () => {
       expect(violations(await audit(root))).toEqual([]);
       set((c) => c.headingLevel.set(3));
       expect(violations(await audit(root))).toEqual([]);
+    });
+  });
+
+  describe('a picture at the start (since 4.1)', () => {
+    @Component({
+      imports: [NoteComponent],
+      changeDetection: ChangeDetectionStrategy.Eager,
+      template: `
+        <lc-note title="Raised beds planted" detail="Rotkessel terrace" example>
+          @if (picture()) {
+            <img slot="start" src="data:," alt="" width="56" height="56" />
+          }
+          <strong>12 beds</strong>
+        </lc-note>
+      `,
+    })
+    class PictureHostComponent {
+      readonly picture = signal(true);
+    }
+
+    function renderPicture() {
+      const fixture = TestBed.createComponent(PictureHostComponent);
+      fixture.detectChanges();
+      return { fixture, note: fixture.nativeElement.querySelector('lc-note') as HTMLElement };
+    }
+
+    it('stands before the title in the DOM, under the chip and above the projected content', () => {
+      const { note } = renderPicture();
+      expect(names(note.querySelector('.lc-note'))).toEqual(['span.lc-note__example', 'div.lc-note__head', 'div.lc-note__body']);
+      expect(names(note.querySelector('.lc-note__head'))).toEqual(['div.lc-note__start', 'div.lc-note__text']);
+      expect(names(note.querySelector('.lc-note__start'))).toEqual(['img.']);
+      expect(note.querySelector('.lc-note__body')?.innerHTML.trim()).toBe('<strong>12 beds</strong>');
+    });
+
+    it('leaves no box without a picture', () => {
+      const { staticNote, boundNote } = render();
+      for (const note of [staticNote, boundNote]) expect(note.querySelector('.lc-note__start')?.childNodes).toHaveLength(0);
+      expect(valuesOf(SHEET, '.lc-note__start:empty')).toEqual({ display: 'none' });
+    });
+
+    it('leaves no box when the page takes the picture away', () => {
+      const { fixture, note } = renderPicture();
+      const start = note.querySelector('.lc-note__start') as HTMLElement;
+      expect(start.matches(':empty')).toBe(false);
+      fixture.componentInstance.picture.set(false);
+      fixture.detectChanges();
+      expect(start.matches(':empty')).toBe(true);
+    });
+
+    it('keeps the size of the picture; the text takes the rest, from its top or at its middle, and the body moves off by 8 px', () => {
+      expect(valuesOf(SHEET, '.lc-note__head')).toEqual({ display: 'flex', gap: 'var(--lc-space-3)' });
+      expect(valuesOf(SHEET, '.lc-note__start')).toEqual({ display: 'flex', flex: 'none', 'align-self': 'flex-start' });
+      expect(valuesOf(SHEET, '.lc-note__text')).toEqual({
+        display: 'flex',
+        'flex-direction': 'column',
+        flex: '1 1 0',
+        'align-self': 'center',
+        gap: 'var(--lc-space-1)',
+        'min-inline-size': '0',
+      });
+      expect(valuesOf(SHEET, '.lc-note__head:has(> .lc-note__start:not(:empty)) + .lc-note__body')).toEqual({ 'margin-block-start': 'var(--lc-space-1)' });
+    });
+
+    it('passes axe with an image that says nothing', async () => {
+      expect(violations(await audit(renderPicture().fixture.nativeElement))).toEqual([]);
     });
   });
 

@@ -545,7 +545,7 @@ const EXPECT_IN_HTML = [
       && /<\/lc-device-frame>(?:<!--[^]*?-->|\s)*<ul(?=[^>]*\sframe-notes)(?=[^>]*\srole="list")/.test(notes)
       && (notes.match(/<lc-note\b/g) ?? []).length === 2
       && !/<lc-note\b[^>]*\stitle=/.test(notes)
-      && /<div(?=[^>]*\sclass="[^"]*\blc-note\b)[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-note__example"[^>]*>Beispiel<\/span>(?:<!--[^]*?-->|\s)*<p[^>]*\sclass="lc-note__title"[^>]*>Kündigen bis 31\. Januar<\/p>/.test(notes)
+      && /<div(?=[^>]*\sclass="[^"]*\blc-note\b)[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-note__example"[^>]*>Beispiel<\/span>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-note__head"[^>]*>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-note__start"[^>]*>(?:<!--[^]*?-->)*<\/div>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-note__text"[^>]*>(?:<!--[^]*?-->|\s)*<p[^>]*\sclass="lc-note__title"[^>]*>Kündigen bis 31\. Januar<\/p>/.test(notes)
       && /:has\(\s*>\s*lc-device-frame\.lc-device-frame--sm\s*\)/.test(html);
   }],
   ['steps: an ol role="list" with numbered li, the switch in the CSS before JS (G-OP8)', (html) => {

@@ -5,6 +5,7 @@ import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { CopyFieldComponent } from '@lifecorner/angular-ui-kit/copy-field';
 import { DescriptionListComponent, type DescriptionListItem } from '@lifecorner/angular-ui-kit/description-list';
 import { GaugeComponent } from '@lifecorner/angular-ui-kit/gauge';
+import { IconTileComponent } from '@lifecorner/angular-ui-kit/icon-tile';
 import { ListComponent, type ListItem } from '@lifecorner/angular-ui-kit/list';
 import { MarkdownComponent } from '@lifecorner/angular-ui-kit/markdown';
 import { NextStepCardComponent } from '@lifecorner/angular-ui-kit/next-step-card';
@@ -22,7 +23,7 @@ const HOURS = [12, 40, 8, 120, 6];
 @Component({
   selector: 'demo-project-overview',
   imports: [
-    BarListComponent, CardComponent, CopyFieldComponent, DescriptionListComponent, GaugeComponent, ListComponent, MarkdownComponent, NextStepCardComponent, NoteComponent, StepsComponent, WaterfallChartComponent,
+    BarListComponent, CardComponent, CopyFieldComponent, DescriptionListComponent, GaugeComponent, IconTileComponent, ListComponent, MarkdownComponent, NextStepCardComponent, NoteComponent, StepsComponent, WaterfallChartComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './project-overview.html',

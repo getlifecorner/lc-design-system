@@ -32,6 +32,33 @@
   overflow-wrap: break-word;
 }
 
+// Since 4.1: the page's picture (`slot="start"`) before the title and the detail line. It
+// keeps its size. A text taller than the picture starts at its top, a shorter one stands
+// at its middle. Without a picture the text has the whole width, as before.
+.lc-note__head {
+  display: flex;
+  gap: var(--lc-space-3);
+}
+
+.lc-note__start {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.lc-note__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  align-self: center;
+  gap: var(--lc-space-1);
+  min-inline-size: 0;
+}
+
 // The same look as a paragraph or as `h2`–`h6` (`headingLevel`).
 .lc-note__title {
   margin: 0;
@@ -57,10 +84,15 @@
 
 // Text written directly in the body hyphenates; a projected element starts anew (since
 // 4.1), so a file name on one line gets no hyphen. Zero weight: a class of the app wins.
-:where(.lc-note__body) ::ng-deep > * {
+:where(.lc-note__start, .lc-note__body) ::ng-deep > * {
   hyphens: manual;
 }
 
 .lc-note__body:empty {
   display: none;
+}
+
+// Under a row with a picture the body stands 8 px away instead of 4.
+.lc-note__head:has(> .lc-note__start:not(:empty)) + .lc-note__body {
+  margin-block-start: var(--lc-space-1);
 }

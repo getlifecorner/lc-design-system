@@ -35,6 +35,19 @@ describe('lc-chip variants', () => {
     expect(rule('.lc-chip__content')).toContain('gap: var(--lc-chip-gap, var(--_lc-chip-gap));');
   });
 
+  // Since 4.1. The × keeps its round ring, which hugs the glyph.
+  it('reads --lc-chip-radius for the chip, its action and every size with `wrap`, never for the ×', () => {
+    const readers = [...css.matchAll(/\n([^\s{}@][^{}]*?) \{([^}]*)\}/g)].filter((m) => m[2].includes('border-radius')).map((m) => [m[1], /border-radius: (.*);/.exec(m[2])?.[1]]);
+    expect(Object.fromEntries(readers)).toEqual({
+      '.lc-chip': 'var(--lc-chip-radius, var(--lc-radius-full))',
+      '.lc-chip__action': 'var(--lc-chip-radius, var(--lc-radius-full))',
+      '.lc-chip__delete:focus-visible': '50%',
+      '.lc-chip--wrap.lc-chip--sm': 'var(--lc-chip-radius, 0.875rem)',
+      '.lc-chip--wrap.lc-chip--md': 'var(--lc-chip-radius, 1rem)',
+      '.lc-chip--wrap.lc-chip--lg': 'var(--lc-chip-radius, 1.25rem)',
+    });
+  });
+
   // A hook the chip declared itself would win over the one set on an ancestor.
   it('never declares a public hook', () => {
     expect(css).not.toMatch(/[\s;{]--lc-chip-[\w-]+\s*:/);

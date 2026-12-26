@@ -106,7 +106,7 @@ describe('lc-chip wrap (3.40)', () => {
       expect(rule('.lc-chip--sm')).toMatch(/height:\s*1\.75rem/);
       expect(rule('.lc-chip--md')).toMatch(/height:\s*2rem/);
       expect(rule('.lc-chip--lg')).toMatch(/height:\s*2\.5rem/);
-      expect(base).toMatch(/border-radius:\s*var\(--lc-radius-full\)/);
+      expect(base).toMatch(/border-radius:\s*var\(--lc-chip-radius, var\(--lc-radius-full\)\)/);
     });
 
     it('documents the input with @default false', () => {
@@ -148,7 +148,7 @@ describe('lc-chip wrap (3.40)', () => {
       expect(sized).toContain(`min-height: ${height};`);
       // Sass drops the redundant calc() inside max(); the math is the same.
       expect(sized).toContain(`padding-block: max(0px, (${height} - 2px) / 2 - var(--lc-line-height-tight) * 0.5em);`);
-      expect(sized).toContain(`border-radius: ${radius};`);
+      expect(sized).toContain(`border-radius: var(--lc-chip-radius, ${radius});`);
     });
 
     it('content and action shrink and align to the first line; the label is a block', () => {

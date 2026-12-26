@@ -15,6 +15,11 @@ export type NoteHeadingLevel = 2 | 3 | 4 | 5 | 6;
  *   (one `li` each). The title is a paragraph unless `headingLevel` is set.
  * - `example` shows a chip (`exampleLabel`, default `'Example'`, German
  *   `'Beispiel'`) above the title, read first.
+ * - `slot="start"`: a picture before the title and the detail line (since 4.1):
+ *   an image with `width` and `height`, `lc-icon-tile` or `lc-avatar`. It keeps
+ *   its size, and the text wraps beside it. The example chip stays above this
+ *   row, projected content below it. Give an image an empty `alt`, unless it
+ *   says something the text doesn't.
  * - Follows the theme. On a band (`lc-hero`, a `.lc-band`) it returns to the
  * page's theme, as a card does (the `lc-surface` class).
  * - The host keeps no `title` attribute, so the `title` input shows no

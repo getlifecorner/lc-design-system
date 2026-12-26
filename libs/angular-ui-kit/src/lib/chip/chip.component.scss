@@ -10,7 +10,8 @@
 .lc-chip {
   display: inline-flex;
   align-items: center;
-  border-radius: var(--lc-radius-full);
+  // Since 4.1 a hook, for the chip, the ring of its action and the wrapping chip (below).
+  border-radius: var(--lc-chip-radius, var(--lc-radius-full));
   font-weight: var(--lc-font-weight-medium);
   line-height: 1;
   white-space: nowrap;
@@ -41,7 +42,7 @@
     font: inherit;
     color: inherit;
     cursor: pointer;
-    border-radius: var(--lc-radius-full);
+    border-radius: var(--lc-chip-radius, var(--lc-radius-full));
 
     &:focus-visible {
       outline: 2px solid var(--lc-focus);
@@ -261,7 +262,7 @@ $_chip-wrap-heights: (
     height: auto;
     min-height: $height;
     padding-block: max(0px, calc((#{$height} - 2px) / 2 - var(--lc-line-height-tight) * 0.5em));
-    border-radius: math.div($height, 2);
+    border-radius: var(--lc-chip-radius, #{math.div($height, 2)});
   }
 }
 

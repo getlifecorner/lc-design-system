@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
+import { ComboboxComponent } from '@lifecorner/angular-ui-kit/combobox';
 import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
+import { SelectComponent } from '@lifecorner/angular-ui-kit/select';
 import { ChipComponent, type ChipVariant } from './chip.component';
 
 /**
@@ -57,6 +60,7 @@ Use for a tag the reader removes, clicks or filters by; a read-only status word 
 - Removable with close button and remove event
 - Disabled state support
 - Since 3.40: \`wrap\` for long labels; \`emphasis\` and \`quiet\` variants; an on-band palette in \`lc-hero\`; the hooks \`--lc-chip-bg\`, \`--lc-chip-fg\`, \`--lc-chip-border\` and \`--lc-chip-gap\` win from the chip or any ancestor
+- Since 4.1: the hook \`--lc-chip-radius\` (\`--lc-radius-full\`; with \`wrap\` half the height of one line) sets the corners in the same way, for a chip beside buttons and fields
 `,
       },
     },
@@ -433,5 +437,108 @@ export const HooksOnAnAncestor: Story = {
           </div>
         </lc-hero>
       </div>`,
+  }),
+};
+
+/** Since 4.1: chips beside a select and a button, one that wraps, and those of a combobox. */
+const besideControls = (t: {
+  status: string;
+  pick: string;
+  remove: string;
+  open: string;
+  due: string;
+  person: string;
+  areas: string;
+  projects: string;
+  find: string;
+  reset: string;
+}) => `
+  <div style="--lc-chip-radius: var(--lc-radius-control); display: grid; gap: 24px; max-inline-size: 44rem;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+      <lc-select style="inline-size: 11rem;" ariaLabel="${t.status}" [options]="states" value="open" [clearable]="false" placeholder="${t.pick}" />
+      <lc-chip size="lg" tone="primary" [removable]="true" removeAriaLabel="${t.remove}">${t.open}</lc-chip>
+      <lc-chip size="lg" icon="calendar" [clickable]="true" [removable]="true" removeAriaLabel="${t.remove}">${t.due}</lc-chip>
+      <lc-chip size="lg" variant="quiet" icon="user" [clickable]="true">${t.person}</lc-chip>
+      <lc-button variant="outline">${t.reset}</lc-button>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;">
+      ${['sm', 'md', 'lg'].map((size) => `<lc-chip style="max-inline-size: 9.5rem;" size="${size}" icon="heart" [clickable]="true" [wrap]="true">${t.areas}</lc-chip>`).join('')}
+    </div>
+    <lc-combobox style="max-inline-size: 28rem;" label="${t.projects}" [multiple]="true" [options]="projects" [value]="chosen" placeholder="${t.find}" />
+  </div>`;
+
+/**
+ * Since 4.1: `--lc-chip-radius` on the block around them gives chips the corners of the
+ * controls beside them.
+ */
+export const BesideControls: Story = {
+  name: 'Beside Controls',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `--lc-chip-radius` sets the corners of a chip, on the chip itself or on any ancestor. Here `--lc-chip-radius: var(--lc-radius-control)` stands on the whole block, so the chips have the corners of the select and the button in their row. The focus ring follows them, also around the part of a chip that opens something; the ring of the × stays round. With `wrap` the corners are the same on one line and on three, and the chips in `lc-combobox` follow too. Without the hook a chip is a pill as before.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ButtonComponent, ComboboxComponent, SelectComponent] },
+    props: {
+      states: [
+        { value: 'open', label: 'In progress' },
+        { value: 'done', label: 'Completed' },
+      ],
+      projects: [
+        { value: 'morgenbucht', label: 'Morgenbucht roof garden' },
+        { value: 'ostkai', label: 'Ostkai courtyard' },
+        { value: 'talbrueck', label: 'Talbrück reading garden' },
+      ],
+      chosen: ['morgenbucht', 'ostkai'],
+    },
+    template: besideControls({
+      status: 'Status',
+      pick: 'Any status',
+      remove: 'Remove filter',
+      open: 'Ostkai courtyard',
+      due: 'Due this week',
+      person: 'Clara Bennett',
+      areas: 'Irrigation, lighting, planting',
+      projects: 'Projects',
+      find: 'Find a project',
+      reset: 'Reset',
+    }),
+  }),
+};
+
+export const BesideControlsDe: Story = {
+  name: 'Beside Controls DE',
+  parameters: { lang: 'de', controls: { disable: true } },
+  render: () => ({
+    moduleMetadata: { imports: [ButtonComponent, ComboboxComponent, SelectComponent] },
+    props: {
+      states: [
+        { value: 'open', label: 'In Umsetzung' },
+        { value: 'done', label: 'Abgeschlossen' },
+      ],
+      projects: [
+        { value: 'morgenbucht', label: 'Dachgarten Morgenbucht' },
+        { value: 'ostkai', label: 'Innenhof Ostkai' },
+        { value: 'talbrueck', label: 'Lesegarten Talbrück' },
+      ],
+      chosen: ['morgenbucht', 'ostkai'],
+    },
+    template: besideControls({
+      status: 'Status',
+      pick: 'Alle Status',
+      remove: 'Filter entfernen',
+      open: 'Innenhof Ostkai',
+      due: 'Diese Woche fällig',
+      person: 'Clara Bennett',
+      areas: 'Bewässerung, Licht, Bepflanzung',
+      projects: 'Projekte',
+      find: 'Projekt suchen',
+      reset: 'Zurücksetzen',
+    }),
   }),
 };
