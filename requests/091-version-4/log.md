@@ -20,3 +20,4 @@ Built in one interactive session with the owner on a branch of its own, outside 
 | Time | From → to | Status | Reason | Task |
 |---|---|---|---|---|
 | 2026-12-26 08:40 | owner session → release-manager | done | The owner released 4.0.0; all gates are green on 82409a32 and only documents changed since. | Push `main`, wait for CI and Deploy Docs, check the host, then push the tag `v4.0.0` and watch the publish run until the package is staged. |
+| 2026-12-26 08:57 | release-manager → none | done | `main` pushed once (`6c493cb2`), CI (51916941388) and Deploy Docs (51916941412) green, the docs, demo and MCP answer, tag `v4.0.0` on `6c493cb2`, the publish run (51917939215) staged the package. | The owner approves the stage `e30cec1f-3551-4442-b985-d89ecac01142` with 2FA; then `/lc-release --verify 4.0.0` checks the provenance. |
