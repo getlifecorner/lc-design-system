@@ -123,7 +123,7 @@ describe('contrast on a band', () => {
  */
 describe('the highlighted part of a hero title', () => {
   const formula = (selector: string): string => valuesOf('hero/hero.component.scss', selector)['--_highlight'];
-  const [dark, bright, light] = ['.hero', ':host(.lc-band--bright) .hero', '.hero--light'].map(formula);
+  const [dark, bright] = ['.hero', ':host(.lc-band--bright) .hero'].map(formula);
   const lowest = (band: Foundation, value: string): number => Math.min(...GROUNDS.map((ground) => band.contrast(value, role(ground))));
   const inBand = (color: string, form: true | 'bright'): Foundation => new Foundation({ theme: 'light', inBand: form, own: { '--lc-band-color': color } });
   const cool = Object.entries(HERO_COLORS).filter(([name]) => !(name in WARM));
