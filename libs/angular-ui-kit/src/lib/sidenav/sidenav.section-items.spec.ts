@@ -77,7 +77,7 @@ describe('lc-sidenav: items of a section', () => {
   describe.each([SHEET, PLACEHOLDER])('the gap in %s', (sheet) => {
     it('is one value for the loose items and the items of a section', () => {
       expect(valuesOf(sheet, '.lc-sidenav__nav')).toMatchObject({ '--_lc-sidenav-item-gap': 'var(--lc-gap-xs)', gap: 'var(--_lc-sidenav-item-gap)' });
-      expect(valuesOf(sheet, '.lc-sidenav__section-items').gap).toBe('var(--_lc-sidenav-item-gap)');
+      expect(valuesOf(sheet, '.lc-sidenav__section-items')['gap']).toBe('var(--_lc-sidenav-item-gap)');
       // docked the rows touch
       const docked = valuesOf(sheet, '.lc-sidenav__nav--docked');
       expect(docked['--_lc-sidenav-item-gap']).toBe('0px');
@@ -86,11 +86,11 @@ describe('lc-sidenav: items of a section', () => {
 
     it('a section with groups, the rail and the transparent rail keep their own', () => {
       const tree = '.lc-sidenav__section-items:has(> li > .lc-sidenav__nav-item-row > .lc-sidenav__nav-item--parent)';
-      expect(valuesOf(sheet, tree).gap).toBe('1px');
-      expect(valuesOf(sheet, '.lc-sidenav--collapsed .lc-sidenav__section-items').gap).toBe('0.125rem');
-      expect(valuesOf(sheet, '.lc-sidenav--collapsed .lc-sidenav__nav').gap).toBe('0.125rem');
-      expect(valuesOf(sheet, '.lc-sidenav--transparent .lc-sidenav__section-items').gap).toBe('var(--lc-space-1)');
-      expect(valuesOf(sheet, '.lc-sidenav--transparent .lc-sidenav__nav--docked').gap).toBe('var(--lc-space-1)');
+      expect(valuesOf(sheet, tree)['gap']).toBe('1px');
+      expect(valuesOf(sheet, '.lc-sidenav--collapsed .lc-sidenav__section-items')['gap']).toBe('0.125rem');
+      expect(valuesOf(sheet, '.lc-sidenav--collapsed .lc-sidenav__nav')['gap']).toBe('0.125rem');
+      expect(valuesOf(sheet, '.lc-sidenav--transparent .lc-sidenav__section-items')['gap']).toBe('var(--lc-space-1)');
+      expect(valuesOf(sheet, '.lc-sidenav--transparent .lc-sidenav__nav--docked')['gap']).toBe('var(--lc-space-1)');
     });
   });
 });
