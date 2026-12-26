@@ -137,8 +137,8 @@ export interface DescriptionListItem {
    */
   action?: string;
   /**
-   * Kit icon name (`lc-icon`'s `name`), drawn before the label of `action` (since
-   * 4.1). Decorative. Register it as for any `lc-icon`.
+   * Kit icon name (`lc-icon`'s `name`), drawn before the label of `action`
+   * (since 4.1). Decorative. Register it as for any `lc-icon`.
    * @default undefined
    */
   actionIcon?: string;
@@ -151,10 +151,10 @@ export interface DescriptionListItem {
    */
   actionAriaLabel?: string;
   /**
-   * Picture (starts with `http`, `/` or `data:`) or initials before the term (since
-   * 4.1); an empty string draws the person. Decorative: the value names the person.
-   * The term starts after it, so give it to every row or to none. 32 px, in a small
-   * list 24 px, or `--lc-avatar-size` on the list. Ignored on a `total`.
+   * Picture (starts with `http`, `/` or `data:`) or initials before the term
+   * (since 4.1); an empty string draws the person. Decorative: the value names the
+   * person. The term starts after it, so give it to every row or to none. 32 px, in
+   * a small list 24 px, or `--lc-avatar-size` on the list. Ignored on a `total`.
    * @default undefined
    */
   avatar?: string;
