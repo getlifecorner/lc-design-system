@@ -9,6 +9,8 @@ import {
   type FileUploadStateLabels,
 } from './file-upload.component';
 import { ButtonComponent } from '../button/button.component';
+import { CardComponent } from '../card/card.component';
+import { ChipComponent } from '../chip/chip.component';
 
 const meta: Meta<FileUploadComponent> = {
   title: 'Form/File Upload',
@@ -49,6 +51,14 @@ cleared and \`filesSelect\` emits \`[]\`.
 (\`imageRemove\`). A picked or dropped file is checked as above and emitted as \`[file]\`; the app
 shows it by setting \`imageSrc\`. A rejected file is shown under the field and announced. See
 *Image*, *Image Backgrounds*, *Image German*, *Image Rejected German*.
+
+**Your own list and texts (since 4.1):** \`showList=false\` leaves the chosen files to the page,
+\`reset()\` empties the field without an event, so the same file can be chosen again, and
+\`acceptedText\` and \`maxSizeText\` say the limits in your words. See *Reset And Own List* and
+*Restriction Texts DE*.
+
+**Look of the drop zone (since 4.1):** the CSS hooks \`--lc-file-upload-bg\`, \`--lc-file-upload-border\`
+and \`--lc-file-upload-hint-weight\`, set on the host or an ancestor. See *Zone Look*.
         `,
       },
     },
@@ -129,6 +139,24 @@ shows it by setting \`imageSrc\`. A rejected file is shown under the field and a
       control: 'boolean',
       description: 'Disables the drop zone: dimmed, out of the tab order, aria-disabled="true"',
       table: { defaultValue: { summary: 'false' } },
+    },
+    acceptedText: {
+      control: 'text',
+      description:
+        'Since 4.1: the line about file types as you write it, for example `PDF or image`. It replaces `acceptedLabel` with the raw `accept` value, also in the drop zone\'s name, and shows without `accept` too. German: „PDF oder Bild“.',
+      table: { defaultValue: { summary: "''" } },
+    },
+    maxSizeText: {
+      control: 'text',
+      description:
+        'Since 4.1: the line about the size limit as you write it, for example `Up to 10 MB each`. It replaces `maxSizeLabel` with the formatted `maxSizeBytes`, also in the drop zone\'s name and in the message for a picture that is too large. German: „Je Datei bis 10 MB“.',
+      table: { defaultValue: { summary: "''" } },
+    },
+    showList: {
+      control: 'boolean',
+      description:
+        'Since 4.1: show the chosen files as a list, with its count line and overall bar. Off, the page shows them itself: `filesSelect`, the checks and the messages for refused files stay. With `multiple` the selection adds up until you call `reset()`.',
+      table: { defaultValue: { summary: 'true' } },
     },
     hint: {
       control: 'text',
@@ -904,4 +932,119 @@ export const HeadlessPickerDe: Story = {
     });
     field.dispatchEvent(new Event('change'));
   },
+};
+
+/**
+ * Since 4.1: a reply with attachments. The page lists the files itself and
+ * empties the field once the reply is sent.
+ */
+@Component({
+  selector: 'lc-file-upload-own-list-demo',
+  standalone: true,
+  imports: [FileUploadComponent, ButtonComponent, ChipComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="max-width: 480px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start;">
+      <lc-file-upload #upload accept=".pdf,image/*" acceptedText="PDF or image" [multiple]="true" [showList]="false" [showRejections]="true"
+                      hint="Add plans or photos to your reply" style="align-self: stretch;" (filesSelect)="files.set($event)" />
+      @if (files().length) {
+        <ul role="list" aria-label="Files of this reply" style="display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none;">
+          @for (file of files(); track file) {
+            <li><lc-chip icon="file-text" [wrap]="true">{{ file.name }}</lc-chip></li>
+          }
+        </ul>
+      }
+      <lc-button variant="primary" (clicked)="send(upload)">Send reply</lc-button>
+      <p role="status" style="margin: 0; color: var(--lc-ink-2); font-size: var(--lc-font-size-sm);">{{ sent() }}</p>
+    </div>
+  `,
+})
+class FileUploadOwnListDemoComponent {
+  protected readonly files = signal<FileUploadFile[]>([]);
+  protected readonly sent = signal('');
+
+  protected send(upload: FileUploadComponent): void {
+    const names = this.files().map((file) => file.name);
+    this.sent.set(names.length ? `Reply sent with ${names.join(' and ')}.` : 'Reply sent without files.');
+    this.files.set([]);
+    upload.reset();
+  }
+}
+
+export const ResetAndOwnList: Story = {
+  name: 'Reset And Own List',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[showList]="false"` draws no list, so the page shows the files where it wants them, here as chips above the button; `filesSelect`, the checks and the messages for refused files stay. *Send reply* calls `reset()`: the selection and the messages go, no `filesSelect` is emitted, and the same file can be chosen again. The story drops two files, sends them, then drops the first one again with a spreadsheet, which is refused. `acceptedText="PDF or image"` stands in place of „Accepted: .pdf,image/*“.',
+      },
+    },
+  },
+  render: () => ({ template: `<lc-file-upload-own-list-demo />`, moduleMetadata: { imports: [FileUploadOwnListDemoComponent] } }),
+  play: async ({ canvasElement }) => {
+    const shown = () => new Promise((resolve) => setTimeout(resolve, 50));
+    const plan = fileOf('Planting plan.pdf', 184320, 'application/pdf');
+    await shown();
+    dropOn(canvasElement, [plan, fileOf('Roof edge.jpg', 912384, 'image/jpeg')]);
+    await shown();
+    canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.click();
+    await shown();
+    dropOn(canvasElement, [plan, fileOf('Costs.xlsx', 18432, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')]);
+  },
+};
+
+export const RestrictionTextsDe: Story = {
+  name: 'Restriction Texts DE',
+  parameters: {
+    lang: 'de',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `acceptedText="PDF oder Bild"` and `maxSizeText="Je Datei bis 10 MB"` stand in place of „Accepted: .pdf,image/*“ and „Max: 10,0 MB“, in the zone and in its name; `accept` and `maxSizeBytes` are still what is checked. The image field below uses them under its button and in the message for a picture that is too large: the story drops one of 200 KB on it.',
+      },
+    },
+  },
+  render: () => ({
+    props: { labels: REJECTIONS_DE, logo: LOGO },
+    template: `
+      <div style="max-width: 480px; display: flex; flex-direction: column; gap: 32px;">
+        <lc-file-upload accept=".pdf,image/*" acceptedText="PDF oder Bild" [maxSizeBytes]="10485760" maxSizeText="Je Datei bis 10 MB"
+                        [multiple]="true" hint="Pläne oder Fotos hierher ziehen oder klicken" removeFileAriaLabel="{name} entfernen" />
+        <lc-file-upload variant="image" [imageSrc]="logo" imageAlt="Firmenlogo" accept=".svg,.png" acceptedText="SVG oder PNG"
+                        [maxSizeBytes]="87040" maxSizeText="Höchstens 85 KB" [rejectionLabels]="labels"
+                        chooseImageLabel="Bild auswählen" replaceImageLabel="Bild ersetzen" removeImageLabel="Bild entfernen" emptyImageLabel="Kein Bild" />
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    dropOnTile(canvasElement, [fileOf('logo-gross.png', 204800, 'image/png')]);
+  },
+};
+
+export const ZoneLook: Story = {
+  name: 'Zone Look',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: three hooks set the look of the drop zone at rest, on the host or any ancestor. Here `--lc-file-upload-bg: var(--lc-surface)`, `--lc-file-upload-border: var(--lc-mark)` and `--lc-file-upload-hint-weight: var(--lc-font-weight-semibold)` make it white with a line in the brand colour and a bolder first line, on the page and in a card. The line has at least 5.4:1 on both in light and dark, the texts at least 5.6:1. Hovered, dragged over, disabled and in forced colours the zone looks as without the hooks.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [CardComponent] },
+    template: `
+      <div style="max-width: 480px; display: flex; flex-direction: column; gap: 24px; --lc-file-upload-bg: var(--lc-surface); --lc-file-upload-border: var(--lc-mark); --lc-file-upload-hint-weight: var(--lc-font-weight-semibold);">
+        <lc-file-upload accept=".pdf,image/*" acceptedText="PDF or image" maxSizeText="Up to 10 MB each" [maxSizeBytes]="10485760" [multiple]="true"
+                        hint="Drag plans and photos here, or click to choose" />
+        <lc-card title="Documents for the roof garden" [headingLevel]="2">
+          <lc-file-upload accept=".pdf,image/*" acceptedText="PDF or image" maxSizeText="Up to 10 MB each" [maxSizeBytes]="10485760" [multiple]="true"
+                          hint="Drag plans and photos here, or click to choose" />
+        </lc-card>
+      </div>`,
+  }),
 };

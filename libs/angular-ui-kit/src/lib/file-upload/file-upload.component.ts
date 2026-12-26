@@ -189,6 +189,15 @@ function matchesToken(file: File, token: string): boolean {
  *   pick stands alone (`filesSelect` carries only that pick's accepted files,
  *   `maxFiles` counts within the pick). Every rejection carries its localized
  *   `message`.
+ * - Since 4.1: `reset()` empties the field, `showList=false` leaves the list of
+ *   the chosen files to the page, and `acceptedText` and `maxSizeText` are the
+ *   lines about types and size in your words.
+ * - CSS hooks of the drop zone at rest (since 4.1), set on the host or an
+ *   ancestor: `--lc-file-upload-bg` (its ground, `--lc-field`),
+ *   `--lc-file-upload-border` (the colour of its dashed line,
+ *   `--lc-field-line`) and `--lc-file-upload-hint-weight` (the weight of its
+ *   first line, `--lc-font-weight-medium`). A white zone with a line in the
+ *   brand colour: `--lc-surface`, `--lc-mark` and `--lc-font-weight-semibold`.
  *
  * @example
  * ```html
@@ -348,6 +357,23 @@ export class FileUploadComponent {
   maxSizeLabel = input('Max:');
 
   /**
+   * The line about file types as you write it, for example `PDF or image`
+   * (since 4.1). It replaces `acceptedLabel` with the raw `accept` value, also
+   * in the drop zone's name.
+   * @default ''
+   */
+  readonly acceptedText = input<string>('');
+
+  /**
+   * The line about the size limit as you write it, for example
+   * `Up to 10 MB each` (since 4.1). It replaces `maxSizeLabel` with the
+   * formatted `maxSizeBytes`, also in the drop zone's name and in the message
+   * for a picture that is too large.
+   * @default ''
+   */
+  readonly maxSizeText = input<string>('');
+
+  /**
    * Accessible name of a selected file's remove button, so each button in the
    * list has its own name. Since 3.61: `{name}` is replaced by the file name
    * („{name} entfernen“); without it the name is appended ("Remove file
@@ -410,7 +436,8 @@ export class FileUploadComponent {
    * Messages of the rejections (since 3.61), merged over the English defaults
    * (`DEFAULT_FILE_UPLOAD_REJECTION_LABELS`); `{max}` in `count` is `maxFiles`.
    * Both variants use them (since 4.0): the drop zone and `variant="image"`, whose
-   * too-large text adds `maxSizeLabel` and the limit after the sentence.
+   * too-large text adds `maxSizeLabel` and the limit after the sentence, or
+   * `maxSizeText` in their place (since 4.1).
    * German: „Dieser Dateityp wird nicht akzeptiert.“, „Diese Datei ist zu
    * groß.“, „Diese Datei ist leer.“, „Zu viele Dateien (höchstens {max}).“
    * @default {}
@@ -441,6 +468,14 @@ export class FileUploadComponent {
    */
   readonly showRestrictions = input<boolean>(true);
 
+  /**
+   * Shows the chosen files as a list, with its count line and overall bar
+   * (since 4.1). Off, the page shows them itself: `filesSelect`, the checks and
+   * the messages for refused files stay. With `multiple` the selection adds up
+   * until you call `reset()`.
+   * @default true
+   */
+  readonly showList = input<boolean>(true);
 
   /**
    * BCP 47 locale of the shown sizes and percentages (max line, drop zone name,
@@ -584,7 +619,26 @@ export class FileUploadComponent {
     this.openFilePicker();
   }
 
+  /**
+   * Empties the field (since 4.1): the selection, its list, the messages for
+   * refused files and the native input, so the same file can be chosen again.
+   * It emits nothing. What you pass in (`fileStates`, `imageSrc`) stays yours.
+   */
+  reset(): void {
+    // The rows go, and with them a focus in one of their buttons.
+    const list = this.listRef()?.nativeElement;
+    if (list?.contains(list.ownerDocument.activeElement)) this.zoneRef()?.nativeElement.focus();
+    this.selectedFiles.set([]);
+    this.rejections.set([]);
+    this.statusText.set('');
+    this.showImageError(null);
+    const native = this.fileInputRef()?.nativeElement;
+    if (native) native.value = '';
+  }
+
   protected readonly fileInputRef = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  private readonly zoneRef = viewChild<ElementRef<HTMLElement>>('zone');
+  private readonly listRef = viewChild<ElementRef<HTMLElement>>('list');
   private readonly chooseRef = viewChild('choose', { read: ElementRef });
 
   /** Since 3.49: ids of the image field's lines, taken once per instance. */
@@ -602,10 +656,18 @@ export class FileUploadComponent {
   protected readonly imageError = signal<FileUploadRejectionCode | null>(null);
   private errorTimer: ReturnType<typeof setTimeout> | undefined;
 
+  /** The line about the file types: your text (since 4.1), else the label and `accept`; empty: no line. */
+  protected readonly acceptedLine = computed(() => this.acceptedText() || (this.accept() ? `${this.acceptedLabel()} ${this.accept()}` : ''));
+
+  /** The line about the size limit: your text (since 4.1), else the label and the limit; empty: no line. */
+  protected readonly maxSizeLine = computed(
+    () => this.maxSizeText() || (this.maxSizeBytes() > 0 ? `${this.maxSizeLabel()} ${this.formatSize(this.maxSizeBytes())}` : ''),
+  );
+
   /** Since 3.49: its text: the rejection label (since 4.0), the size one with the max line. */
   protected readonly imageErrorText = computed(() => {
     const code = this.imageError();
-    if (code === 'size') return `${this.rejectionMessage('size')} ${this.maxSizeLabel()} ${this.formatSize(this.maxSizeBytes())}`;
+    if (code === 'size') return [this.rejectionMessage('size'), this.maxSizeLine()].filter(Boolean).join(' ');
     if (code === 'type' || code === 'empty') return this.rejectionMessage(code);
     return '';
   });
@@ -617,8 +679,8 @@ export class FileUploadComponent {
   protected readonly chooseDescribedBy = computed(() =>
     [
       this.imageHint() ? this.ids.hint : '',
-      this.showRestrictions() && this.accept() ? this.ids.accept : '',
-      this.showRestrictions() && this.maxSizeBytes() > 0 ? this.ids.max : '',
+      this.showRestrictions() && this.acceptedLine() ? this.ids.accept : '',
+      this.showRestrictions() && this.maxSizeLine() ? this.ids.max : '',
       this.ids.error,
     ]
       .filter(Boolean)
@@ -681,13 +743,7 @@ export class FileUploadComponent {
    * and max lines it shows, comma-separated.
    */
   protected readonly dropzoneAriaLabel = computed(() =>
-    [
-      this.hint(),
-      this.showRestrictions() && this.accept() ? `${this.acceptedLabel()} ${this.accept()}` : '',
-      this.showRestrictions() && this.maxSizeBytes() > 0 ? `${this.maxSizeLabel()} ${this.formatSize(this.maxSizeBytes())}` : '',
-    ]
-      .filter(Boolean)
-      .join(', '),
+    [this.hint(), ...(this.showRestrictions() ? [this.acceptedLine(), this.maxSizeLine()] : [])].filter(Boolean).join(', '),
   );
 
   /** The size notation of the language (since 3.24): whole bytes, KB/MB to one decimal. */

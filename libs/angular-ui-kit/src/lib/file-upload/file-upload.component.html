@@ -40,17 +40,18 @@
     @if (imageHint()) {
       <p class="file-upload__hint" [id]="ids.hint">{{ imageHint() }}</p>
     }
-    @if (showRestrictions() && accept()) {
-      <p class="file-upload__accept" [id]="ids.accept">{{ acceptedLabel() }} {{ accept() }}</p>
+    @if (showRestrictions() && acceptedLine()) {
+      <p class="file-upload__accept" [id]="ids.accept">{{ acceptedLine() }}</p>
     }
-    @if (showRestrictions() && maxSizeBytes() > 0) {
-      <p class="file-upload__accept" [id]="ids.max">{{ maxSizeLabel() }} {{ formatSize(maxSizeBytes()) }}</p>
+    @if (showRestrictions() && maxSizeLine()) {
+      <p class="file-upload__accept" [id]="ids.max">{{ maxSizeLine() }}</p>
     }
     <p class="file-upload-image__error" role="alert" [id]="ids.error">{{ imageErrorText() }}</p>
   </div>
 } @else if (variant() !== 'picker') {
   <!-- Since 3.63: `picker` draws nothing but the input above; the page's own button calls open(). -->
   <div
+    #zone
     [class]="dropzoneClasses()"
     (dragover)="onDragOver($event)"
     (dragleave)="onDragLeave($event)"
@@ -68,11 +69,11 @@
       <!-- Real spaces between the lines, so the visible text reads as words
            that the drop zone's name contains (WCAG 2.5.3). -->
       <p class="file-upload__hint">{{ hint() }}</p>
-      @if (showRestrictions() && accept()) {
-        &ngsp;<p class="file-upload__accept">{{ acceptedLabel() }} {{ accept() }}</p>
+      @if (showRestrictions() && acceptedLine()) {
+        &ngsp;<p class="file-upload__accept">{{ acceptedLine() }}</p>
       }
-      @if (showRestrictions() && maxSizeBytes() > 0) {
-        &ngsp;<p class="file-upload__accept">{{ maxSizeLabel() }} {{ formatSize(maxSizeBytes()) }}</p>
+      @if (showRestrictions() && maxSizeLine()) {
+        &ngsp;<p class="file-upload__accept">{{ maxSizeLine() }}</p>
       }
     </div>
   </div>
@@ -86,14 +87,14 @@
     </ul>
   }
 
-  @if (selectedFiles().length > 0) {
+  @if (showList() && selectedFiles().length > 0) {
     <!-- Since 3.61: the count line and the overall bar, with states only. -->
     @if (hasStates()) {
       <p class="file-upload__count">{{ countText() }}</p>
       <lc-progress-bar class="file-upload__overall" size="md" [value]="overallProgress()" [ariaLabel]="countText()" />
     }
     <!-- Since 3.61: rows are tracked by their object, so equal names stay apart and a row keeps its DOM and focus. -->
-    <ul class="file-upload__list" [attr.aria-busy]="busy() ? 'true' : null">
+    <ul #list class="file-upload__list" [attr.aria-busy]="busy() ? 'true' : null">
       @for (f of selectedFiles(); track f) {
         @let entry = stateFor(f);
         <li class="file-upload__file" [class.file-upload__file--state]="!!entry">

@@ -14,9 +14,9 @@
   justify-content: center;
   box-sizing: border-box;
   padding: var(--lc-card-padding) var(--lc-card-padding-sm);
-  border: 1px dashed var(--lc-field-line);
+  border: 1px dashed var(--lc-file-upload-border, var(--lc-field-line));
   border-radius: var(--lc-radius-control);
-  background-color: var(--lc-field);
+  background-color: var(--lc-file-upload-bg, var(--lc-field));
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease;
   text-align: start;
@@ -78,7 +78,7 @@
   &__hint {
     margin: 0;
     font-size: var(--lc-font-size-sm);
-    font-weight: var(--lc-font-weight-medium);
+    font-weight: var(--lc-file-upload-hint-weight, var(--lc-font-weight-medium));
     color: var(--lc-ink);
   }
 
