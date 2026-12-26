@@ -3,6 +3,7 @@ import { moduleMetadata } from '@storybook/angular';
 import { fn, userEvent, within } from 'storybook/test';
 import { ButtonComponent } from '../button';
 import { IconComponent } from '../icon';
+import { ModalComponent } from '../modal';
 import { AssignmentActionDirective } from './assignment-action.directive';
 import {
   AssignmentComponent,
@@ -251,23 +252,66 @@ export const DisabledSlot: Story = {
   },
 };
 
+/** Holds "Title" over a slot with the mouse; the drag goes on, so the picture shows it. */
+const holdTitleOver = async (canvas: HTMLElement, slotKey: string) => {
+  const item = canvas.querySelector('[data-item-key="title"]') as HTMLElement;
+  const drop = canvas.querySelector(`[data-slot-key="${slotKey}"] .lc-assignment__drop`) as HTMLElement;
+  const from = item.getBoundingClientRect();
+  const to = drop.getBoundingClientRect();
+  const move = (type: string, target: EventTarget, x: number, y: number) =>
+    target.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: y }),
+    );
+  move('pointerdown', item, from.left + 24, from.top + 12);
+  move('pointermove', document, from.left + 40, from.top + 20);
+  // Two frames: the targets are drawn, then the pointer reaches one.
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  move('pointermove', document, to.left + 48, to.top + to.height / 2);
+};
+
 /** The mouse holds "Title" over the third slot: its place in the pool stays, and no row moves. */
 export const Dragging: Story = {
   args: { slots: SLOTS.map((slot) => (slot.key === 'note' ? { ...slot, disabled: true } : slot)), value: { task: 'due', person: 'responsible' } },
-  play: async ({ canvasElement }) => {
-    const item = canvasElement.querySelector('[data-item-key="title"]') as HTMLElement;
-    const drop = canvasElement.querySelector('[data-slot-key="date"] .lc-assignment__drop') as HTMLElement;
-    const from = item.getBoundingClientRect();
-    const to = drop.getBoundingClientRect();
-    const move = (type: string, target: EventTarget, x: number, y: number) =>
-      target.dispatchEvent(
-        new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: y }),
-      );
-    move('pointerdown', item, from.left + 24, from.top + 12);
-    move('pointermove', document, from.left + 40, from.top + 20);
-    // Two frames: the targets are drawn, then the pointer reaches one.
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    move('pointermove', document, to.left + 48, to.top + to.height / 2);
+  play: ({ canvasElement }) => holdTitleOver(canvasElement, 'date'),
+};
+
+/** The assignment in a dialog: the copy of the dragged item stands above it. */
+export const InADialog: Story = {
+  name: 'In a Dialog',
+  decorators: [moduleMetadata({ imports: [ModalComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'In an `lc-modal` the assignment has no frame of its own, and the dialog scrolls. Since 4.1 a dialog stands in the browser\'s top layer; the copy of a dragged item goes there too, so it stays above the dialog. Escape ends the drag and leaves the dialog open. The story opens the dialog and holds "Title" over the first field with the mouse.',
+      },
+      story: { inline: false, height: '720px' },
+    },
+  },
+  args: { value: { person: 'responsible' } },
+  render: (args) => ({
+    props: { ...args, open: false, trigger: null },
+    template: `
+      <lc-button variant="primary" (click)="trigger = $any($event.currentTarget); open = true">Assign columns</lc-button>
+      <lc-modal [open]="open" (openChange)="open = $event" size="lg" placement="auto" [returnFocusTo]="trigger" ariaLabelledBy="assign-title">
+        <div slot="header"><h2 id="assign-title">Import the task list</h2></div>
+        <div slot="body">${TEMPLATE}</div>
+        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+          <lc-button variant="ghost" (click)="open = false">Cancel</lc-button>
+          <lc-button variant="primary" (click)="open = false">Import</lc-button>
+        </div>
+      </lc-modal>`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    // The dialog has to stand still: the pointer goes to where its field is.
+    const dialog = canvasElement.querySelector('.lc-modal') as HTMLElement;
+    await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+    await holdTitleOver(canvasElement, 'task');
   },
 };
 

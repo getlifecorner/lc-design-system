@@ -26,6 +26,7 @@ import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_ALERT_CIRCLE, ICON_CHECK, ICON_CIRCLE_CHECK, ICON_LOCK, ICON_SEARCH } from '@lifecorner/angular-ui-kit/icons';
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { raiseToTopLayer, usesTopLayer } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { SelectComponent, type SelectOption, type SelectValue } from '@lifecorner/angular-ui-kit/select';
 import { type AssignmentActionContext, AssignmentActionDirective } from './assignment-action.directive';
 import { type MouseDrag, nearestScroller, trackMouseDrag } from './assignment-drag';
@@ -724,7 +725,11 @@ export class AssignmentComponent {
     this.removeGhost();
   }
 
-  /** A copy of the item under the pointer, in the overlay container: above dialogs, and no box of the page moves. */
+  /**
+   * A copy of the item under the pointer, in the overlay container: above dialogs, and no box of the page moves.
+   * Dialogs stand in the browser's top layer (4.1), so the copy goes there too. It is raised by itself, not as a
+   * layer of `TopLayerService`: the toasts follow a layer, and would do so with every drag.
+   */
   private showGhost(item: AssignmentItem, box: DOMRect | null): void {
     this.removeGhost();
     this.ghostView = this.views.createEmbeddedView(this.ghost(), {
@@ -736,11 +741,17 @@ export class AssignmentComponent {
     const container = this.overlays.getContainerElement();
     for (const node of this.ghostView.rootNodes as Node[]) container.appendChild(node);
     this.ghostView.detectChanges();
+    const copy = this.ghostElement();
+    if (copy && usesTopLayer()) raiseToTopLayer(copy);
+  }
+
+  private ghostElement(): HTMLElement | undefined {
+    return (this.ghostView?.rootNodes as Node[] | undefined)?.find((node): node is HTMLElement => node instanceof HTMLElement);
   }
 
   private moveGhost(x: number, y: number): void {
-    const element = (this.ghostView?.rootNodes as Node[] | undefined)?.find((node) => node instanceof HTMLElement) as HTMLElement | undefined;
-    if (element) element.style.transform = `translate(${x}px, ${y}px)`;
+    const copy = this.ghostElement();
+    if (copy) copy.style.transform = `translate(${x}px, ${y}px)`;
   }
 
   private removeGhost(): void {

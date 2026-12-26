@@ -347,13 +347,19 @@
   line-height: 1.25rem;
 }
 
+// Raised to the top layer it is a popover (4.1): `right`, `bottom`, `margin` and
+// `overflow` undo the browser's styles for one.
 .lc-assignment__ghost {
   position: fixed;
   z-index: 1;
   top: 0;
   left: 0;
+  right: auto;
+  bottom: auto;
   inline-size: max-content;
   max-inline-size: 22rem;
+  margin: 0;
+  overflow: visible;
   font-family: var(--lc-font-sans);
   border-color: var(--lc-mark);
   box-shadow: var(--lc-shadow-float);

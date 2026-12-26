@@ -20,6 +20,15 @@ export function raiseToTopLayer(el: HTMLElement): void {
   for (const part of wanted) part.setAttribute('autofocus', '');
 }
 
+/**
+ * Whether the kit raises anything to the top layer: not where the browser has no
+ * `showPopover()`, and not with `<html data-lc-top-layer="off">`.
+ */
+export function usesTopLayer(): boolean {
+  const root = document.documentElement;
+  return 'showPopover' in root && root.getAttribute('data-lc-top-layer') !== 'off';
+}
+
 /** Puts a raised element back on the page, with the attributes it had. */
 export function lowerToPage(el: HTMLElement): void {
   if (!el.hasAttribute('popover')) return;
@@ -59,10 +68,7 @@ export class TopLayerService {
    * nothing.
    */
   raise(...parts: HTMLElement[]): () => void {
-    const root = document.documentElement;
-    if (!('showPopover' in root) || root.getAttribute('data-lc-top-layer') === 'off' || !parts.every((part) => part.isConnected)) {
-      return () => undefined;
-    }
+    if (!usesTopLayer() || !parts.every((part) => part.isConnected)) return () => undefined;
     parts.forEach(raiseToTopLayer);
     const layer = ++this.count;
     this.layers.update((layers) => [...layers, layer]);
