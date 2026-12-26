@@ -3026,9 +3026,11 @@ export const CompactAtTheEdge: Story = {
     template: `
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; gap: var(--lc-gap);">
         ${edgeCard('size="sm"')}
-        <lc-card variant="outlined" [title]="texts.title">
-          <lc-table size="sm" idKey="id" rowHeaderKey="name" [caption]="texts.title" [showCaption]="false" [columns]="columns" [data]="data" [footerRow]="sum" />
-        </lc-card>
+        <div>
+          <lc-card variant="outlined" [title]="texts.title">
+            <lc-table size="sm" idKey="id" rowHeaderKey="name" [caption]="texts.title" [showCaption]="false" [columns]="columns" [data]="data" [footerRow]="sum" />
+          </lc-card>
+        </div>
       </div>`,
   }),
 };

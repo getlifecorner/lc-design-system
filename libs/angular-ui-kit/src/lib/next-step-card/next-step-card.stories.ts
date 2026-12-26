@@ -755,7 +755,7 @@ const STACKED_CASES = {
     short: ['Approve', 'Reject'],
     long: ['Approve the substrate delivery for this week', 'Ask the supplier for another delivery date'],
     link: ['Open the plan', 'Later'],
-    longLink: ['Open the planting plan of the roof garden', 'Not now, remind me again next Monday'],
+    longLink: ['Open the plan of the roof garden', 'Not now, remind me again next Monday'],
   },
   de: {
     title: 'Substratlieferung freigeben?',
