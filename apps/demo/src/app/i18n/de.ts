@@ -158,7 +158,7 @@ export const de: Dict = {
   },
   visits: {
     title: 'Termine', lead: '{total} Ortstermine, {open} davon stehen noch an.', new: 'Neuer Termin',
-    next: 'Nächste Termine', nextNone: 'Für dieses Projekt steht kein Termin an.', byProject: 'Nach Projekt', count: '{n} Termine', countOne: '1 Termin',
+    next: 'Nächste Termine', nextNone: 'Kein Termin geplant', nextNoneText: 'Sobald du einen anlegst, steht er hier.', byProject: 'Nach Projekt', count: '{n} Termine', countOne: '1 Termin',
     close: 'Schließen', project: 'Projekt', person: 'Person', more: 'Mehr in diesem Projekt', toProject: 'Projekt öffnen', cancelVisit: 'Termin absagen', cancelled: '{name} ist abgesagt', undo: 'Rückgängig',
     nameLabel: 'Worum geht es?', nameMissing: 'Gib dem Termin einen Titel.', start: 'Tag und Uhrzeit', time: 'Uhrzeit', timePlaceholder: 'HH:MM', chooseTime: 'Uhrzeit wählen', clearTime: 'Uhrzeit löschen', startMissing: 'Wähle einen Tag und eine Uhrzeit.',
     duration: 'Dauer', halfHour: '30 Minuten', oneHour: '1 Stunde', twoHours: '2 Stunden', halfDay: '4 Stunden', create: 'Termin eintragen', cancel: 'Abbrechen', created: '{name} steht im Kalender',

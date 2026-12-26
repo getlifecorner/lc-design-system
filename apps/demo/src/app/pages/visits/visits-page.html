@@ -24,7 +24,7 @@
         @if (next().length) {
           <lc-list [items]="next()" [clickable]="true" [showChevron]="false" [showDividers]="true" (itemClick)="show($event.id!)" />
         } @else {
-          <p class="demo-muted">{{ t().nextNone }}</p>
+          <lc-empty-state align="start" icon="calendar" [headingLevel]="4" [title]="t().nextNone" [message]="t().nextNoneText" />
         }
       </lc-card>
 

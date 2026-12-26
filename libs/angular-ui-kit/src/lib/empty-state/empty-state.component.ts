@@ -21,6 +21,9 @@ export type EmptyStateIconTone = 'neutral' | 'primary';
  */
 export type EmptyStateMessageSize = 'sm' | 'md';
 
+/** Where the parts of `lc-empty-state` stand (since 4.1). */
+export type EmptyStateAlign = 'center' | 'start';
+
 /**
  * Empty state component for "no data" placeholder displays.
  *
@@ -31,7 +34,7 @@ export type EmptyStateMessageSize = 'sm' | 'md';
  * - Optional icon from Tabler Icons library
  * - Heading and description text
  * - Action slot for projected CTA buttons
- * - Centered layout with visual hierarchy
+ * - Centred, or at the start edge of a card (`align="start"`, since 4.1)
  *
  * A word wider than the component breaks inside it; from 125 % text size a long
  * heading hyphenates in the page's `lang` (since 3.60.1).
@@ -61,8 +64,9 @@ export type EmptyStateMessageSize = 'sm' | 'md';
 })
 export class EmptyStateComponent {
   /**
-   * Block padding: `sm` 8 px (compact, inside cards), `md` 32 px (default),
-   * `lg` 64 px with a larger heading (20 px). The text scale is `messageSize`.
+   * Block padding of the centred state: `sm` 8 px (compact, inside cards), `md`
+   * 32 px (default), `lg` 64 px with a larger heading (20 px); with `align="start"`
+   * only the title of `lg` differs. The text scale is `messageSize`.
    * @default 'md'
    */
   readonly size = input<EmptyStateSize>('md');
@@ -108,10 +112,21 @@ export class EmptyStateComponent {
    */
   readonly messageSize = input<EmptyStateMessageSize>('sm');
 
+  /**
+   * Where the parts stand (since 4.1). `'center'`: the icon above centred text. `'start'`, for a card or a
+   * section whose other parts begin at the start edge: icon, title, message and action stand there, and
+   * from 480 px (30rem) of the component's own width the icon stands beside the text. With `'start'` there
+   * is no block padding and the title is as large as the text; `size="lg"` and `messageSize="md"` keep
+   * their 20 px title.
+   * @default 'center'
+   */
+  readonly align = input<EmptyStateAlign>('center');
+
   protected readonly hostClasses = computed(() => {
     const classes = ['empty-state', `empty-state--${this.size()}`];
     if (this.iconTone() === 'primary') classes.push('empty-state--tone-primary');
     if (this.messageSize() === 'md') classes.push('empty-state--message-md');
+    if (this.align() === 'start') classes.push('empty-state--start');
     return classes.join(' ');
   });
 }

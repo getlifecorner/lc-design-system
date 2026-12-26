@@ -7,6 +7,7 @@ import { CalendarComponent, type CalendarEvent, type CalendarEventAccent, type C
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { DatepickerComponent } from '@lifecorner/angular-ui-kit/datepicker';
 import { DrawerComponent } from '@lifecorner/angular-ui-kit/drawer';
+import { EmptyStateComponent } from '@lifecorner/angular-ui-kit/empty-state';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
 import { InputComponent } from '@lifecorner/angular-ui-kit/input';
 import { ListComponent, type ListItem } from '@lifecorner/angular-ui-kit/list';
@@ -21,7 +22,7 @@ import { LangService } from '../../i18n/lang.service';
 @Component({
   selector: 'demo-visits-page',
   imports: [
-    RouterLink, AppPageComponent, BarListComponent, ButtonComponent, ButtonLinkComponent, CalendarComponent, CardComponent, DatepickerComponent, DrawerComponent, IconComponent, InputComponent,
+    RouterLink, AppPageComponent, BarListComponent, ButtonComponent, ButtonLinkComponent, CalendarComponent, CardComponent, DatepickerComponent, DrawerComponent, EmptyStateComponent, IconComponent, InputComponent,
     ListComponent, ModalComponent, PageHeaderComponent, SelectComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

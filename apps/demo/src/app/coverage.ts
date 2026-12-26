@@ -127,7 +127,7 @@ export const COVERAGE: readonly CoverageRow[] = [
   row('feedback-choice-prompt', 'Choice Prompt', 'lc-choice-prompt', 'detail'),
   row('feedback-confirm-dialog', 'Confirm Dialog', 'lc-confirm-dialog', 'settings'),
   row('feedback-drawer', 'Drawer', 'lc-drawer', 'tasks', 'visits', 'shell'),
-  row('feedback-empty-state', 'Empty State', 'lc-empty-state', 'projects', 'components', 'notFound'),
+  row('feedback-empty-state', 'Empty State', 'lc-empty-state', 'projects', 'visits', 'components', 'notFound'),
   row('feedback-modal', 'Modal', 'lc-modal', 'tasks', 'visits', 'settings'),
   row('feedback-next-step-card', 'Next Step Card', 'lc-next-step-card', 'detail'),
   row('feedback-notification-center', 'Notification Center', 'lc-notification-center', 'shell'),

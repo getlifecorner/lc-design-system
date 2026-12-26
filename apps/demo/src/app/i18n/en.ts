@@ -156,7 +156,7 @@ export const en = {
   },
   visits: {
     title: 'Visits', lead: '{total} site visits, {open} still to come.', new: 'New visit',
-    next: 'Next visits', nextNone: 'No visit ahead for this project.', byProject: 'By project', count: '{n} visits', countOne: '1 visit',
+    next: 'Next visits', nextNone: 'No visit planned', nextNoneText: 'Plan one and it appears here.', byProject: 'By project', count: '{n} visits', countOne: '1 visit',
     close: 'Close', project: 'Project', person: 'Person', more: 'More in this project', toProject: 'Open project', cancelVisit: 'Cancel visit', cancelled: '{name} is cancelled', undo: 'Undo',
     nameLabel: 'What is the visit about?', nameMissing: 'Give the visit a title.', start: 'Day and time', time: 'Time', timePlaceholder: 'HH:MM', chooseTime: 'Choose time', clearTime: 'Clear time', startMissing: 'Choose a day and a time.',
     duration: 'Duration', halfHour: '30 minutes', oneHour: '1 hour', twoHours: '2 hours', halfDay: '4 hours', create: 'Plan visit', cancel: 'Cancel', created: '{name} is in the calendar',

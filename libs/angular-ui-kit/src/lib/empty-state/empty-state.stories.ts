@@ -1,6 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { EmptyStateComponent } from './empty-state.component';
 
+/** The open tasks beside the empty card, German and English. */
+const OPEN_TASKS = [
+  ['Hochbeete bestellen', 'Order the raised beds', 'Ben Ito'],
+  ['Beleuchtung auswählen', 'Choose the lighting', 'Ben Ito'],
+  ['Bewässerung planen', 'Plan the irrigation', 'Emil Sandoval'],
+  ['Substrat liefern lassen', 'Have the substrate delivered', 'Jonas Weber'],
+  ['Kran für Montag buchen', 'Book the crane for Monday', 'Jonas Weber'],
+  ['Abschlagsrechnung senden', 'Send the interim invoice', 'Nora Castellan'],
+];
+const openTasks = (language: 0 | 1) => OPEN_TASKS.map((task, id) => ({ id: String(id), label: task[language], metadata: task[2] }));
+
 /**
  * Empty states inform users that a section has no content yet and guide them
  * toward a next action. Used in lists, tables, search results, and dashboards
@@ -22,7 +33,7 @@ const meta: Meta<EmptyStateComponent> = {
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Block padding: `sm` 8 px (compact, inside cards), `md` 32 px (default), `lg` 64 px with a larger heading. The text scale is `messageSize`',
+      description: 'Block padding of the centred state: `sm` 8 px (compact, inside cards), `md` 32 px (default), `lg` 64 px with a larger heading. With `align="start"` only the title of `lg` differs. The text scale is `messageSize`',
       table: { defaultValue: { summary: 'md' } },
     },
     iconTone: {
@@ -39,6 +50,13 @@ const meta: Meta<EmptyStateComponent> = {
         "Since 3.15: the text scale, independent of `size` (the padding). `'sm'`: as before (14 px message). `'md'`: the state-page scale: 16/24 message up to 32rem wide, 20 px heading, 16 px below the icon, 24 px before the action",
       table: { defaultValue: { summary: "'sm'" } },
     },
+    align: {
+      control: 'inline-radio',
+      options: ['center', 'start'],
+      description:
+        "Since 4.1: where the parts stand. `'center'`: the icon above centred text. `'start'`, for a card whose other parts begin at the start edge: icon, title, message and action stand there, from 480 px of the component's own width with the icon beside the text. No block padding, and the title as large as the text (20 px with `size=\"lg\"` or `messageSize=\"md\"`)",
+      table: { defaultValue: { summary: "'center'" } },
+    },
   },
 
   parameters: {
@@ -54,7 +72,7 @@ Use for a list, table or area with no data yet; the status of a whole page with 
 - Optional icon from Tabler Icons library
 - Heading and description text
 - Action slot for projected CTA buttons
-- Centered layout with visual hierarchy
+- Centred, or at the start edge of a card (\`align="start"\`, since 4.1)
 `,
       },
     },
@@ -136,6 +154,40 @@ export const InCard: Story = {
           icon="clock"
           size="sm"
         ></lc-empty-state>
+      </div>`,
+  }),
+};
+
+const cardBesideTasks = (texts: { lang: 'de' | 'en'; card: string; title: string; message: string; action: string; tasks: string; items: string }) => `
+  <div lang="${texts.lang}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--lc-gap);">
+    <lc-card title="${texts.card}">
+      <lc-empty-state [align]="align" [size]="size" [messageSize]="messageSize" [iconTone]="iconTone" icon="truck" [headingLevel]="4"
+                      title="${texts.title}" message="${texts.message}">
+        <lc-button variant="outline">${texts.action}</lc-button>
+      </lc-empty-state>
+    </lc-card>
+    <lc-card title="${texts.tasks}"><lc-list [items]="${texts.items}" [showDividers]="true" /></lc-card>
+  </div>`;
+
+/** Since 4.1: in a card beside a taller one, everything begins at the card's start edge. */
+export const AlignStart: Story = {
+  name: 'At the Start Edge, in a Card (EN, DE)',
+  args: { align: 'start', size: 'md', messageSize: 'sm', iconTone: 'neutral' },
+  parameters: {
+    controls: { include: ['align', 'size', 'messageSize', 'iconTone'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `align="start"` puts icon, title, message and action at the start edge, in line with the title of the card. From 480 px of the component\'s own width the icon stands beside the text, below that above it. There is no padding above and below, so what stays empty beside a taller card is below the text. In a row that shrinks to its content the icon stays above; `flex: 1` or a `1fr` column gives the component the room.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, tasksEn: openTasks(1), tasksDe: openTasks(0) },
+    template: `
+      <div style="display: grid; gap: var(--lc-gap-lg);">
+        ${cardBesideTasks({ lang: 'en', card: 'Deliveries', title: 'No delivery planned', message: 'Deliveries for this project appear here as soon as one is ordered.', action: 'Plan a delivery', tasks: 'Open tasks', items: 'tasksEn' })}
+        ${cardBesideTasks({ lang: 'de', card: 'Lieferungen', title: 'Keine Lieferung geplant', message: 'Lieferungen zu diesem Projekt stehen hier, sobald eine bestellt ist.', action: 'Lieferung planen', tasks: 'Offene Aufgaben', items: 'tasksDe' })}
       </div>`,
   }),
 };
