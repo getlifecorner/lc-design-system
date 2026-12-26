@@ -110,8 +110,8 @@ export const Default: Story = {
     props: { ...args, isOpen: false },
     template: `
       <lc-button variant="primary" (click)="isOpen = true">Open Modal</lc-button>
-      <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size">
-        <div slot="header"><h2>Confirm Action</h2></div>
+      <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size" ariaLabelledBy="confirm-title">
+        <div slot="header"><h2 id="confirm-title">Confirm Action</h2></div>
         <div slot="body">
           <p style="margin: 0; color: var(--lc-ink-2); line-height: 1.5;">
             Are you sure you want to proceed? This action will update your billing settings and cannot be undone.
@@ -134,8 +134,8 @@ export const Small: Story = {
     props: { ...args, isOpen: false },
     template: `
       <lc-button variant="outline" (click)="isOpen = true">Open Small Modal</lc-button>
-      <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size">
-        <div slot="header"><h2>Delete Item?</h2></div>
+      <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size" ariaLabelledBy="delete-item-title">
+        <div slot="header"><h2 id="delete-item-title">Delete Item?</h2></div>
         <div slot="body">
           <p style="margin: 0; color: var(--lc-ink-2);">This item will be permanently removed.</p>
         </div>
@@ -156,8 +156,8 @@ export const Large: Story = {
     props: { ...args, isOpen: false },
     template: `
       <lc-button variant="outline" (click)="isOpen = true">Open Large Modal</lc-button>
-      <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size">
-        <div slot="header"><h2>Edit Profile</h2></div>
+      <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size" ariaLabelledBy="edit-profile-title">
+        <div slot="header"><h2 id="edit-profile-title">Edit Profile</h2></div>
         <div slot="body">
           <div style="display: flex; flex-direction: column; gap: 16px;">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
@@ -185,11 +185,11 @@ export const DestructiveConfirmation: Story = {
     props: { ...args, isOpen: false },
     template: `
       <lc-button tone="danger" (click)="isOpen = true">Delete Account...</lc-button>
-      <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size">
+      <lc-modal [open]="isOpen" (openChange)="isOpen = $event" [size]="size" ariaLabelledBy="delete-account-title">
         <div slot="header">
           <div style="display: flex; align-items: center; gap: 8px;">
             <lc-icon name="exclamation-triangle" size="md" color="var(--lc-tone-danger)" [decorative]="true"></lc-icon>
-            <h2 style="color: var(--lc-tone-danger);">Delete Account</h2>
+            <h2 id="delete-account-title" style="color: var(--lc-tone-danger);">Delete Account</h2>
           </div>
         </div>
         <div slot="body">

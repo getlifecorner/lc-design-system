@@ -79,13 +79,30 @@ Fixed sizes, for what the measures above don't cover.
 |---|---|---|
 | `--lc-font-weight-normal` | 400 | Body text |
 | `--lc-font-weight-medium` | 500 | Labels |
-| `--lc-font-weight-semibold` | 600 | Buttons, titles of cards, the current entry |
+| `--lc-font-weight-semibold` | 600 | Headings below the page title, names of groups, buttons, table heads and totals, the current entry |
 | `--lc-font-weight-bold` | 700 | Page titles, the heaviest weight |
 | `--lc-line-height-tight` | 1.25 | Titles, single lines |
 | `--lc-line-height-normal` | 1.5 | Body text |
 | `--lc-line-height-relaxed` | 1.75 | Long texts to read |
 | `--lc-font-sans` | the system font | Everything |
 | `--lc-font-mono` | the system's code font | Code, numbers of a ticket, keys |
+
+**Another weight for headings.** `--lc-font-weight-semibold` is 600. Set it after the kit's styles, on `:root` or on a
+part of the page, and everything that reads it follows: `h2` to `h6`, titles of cards, dialogs, messages and lists,
+names of groups, buttons, table heads and totals, the current entry of a navigation, and the values on the bars of a
+chart. Two other weights stay: `--lc-font-weight-medium` (labels of fields, chips, entries of a navigation) and
+`--lc-font-weight-bold` (the titles of a page and a hero, `<strong>` in your own text, the large figures of
+`lc-stat-trend`, `lc-summary-band`, `lc-gauge`, `lc-progress-ring` and `lc-donut-chart`). Two parts have a fixed
+weight: the names in the graph of `lc-dependency-viewer`, because its layout measures them, and `lc-provider-button`,
+because the provider asks for it.
+
+```css
+:root { --lc-font-weight-semibold: 650; }
+```
+
+A value between two faces shows only in a variable font. The system font of macOS is one: there 650 makes a card's
+title 1.2 % wider than 600. A static font has no 650, and the browser takes the next heavier face, usually 700, so
+semibold and bold look the same. Windows and Android were not measured; look at your page there first.
 
 ```html
 <lc-typography variant="h2">Heading</lc-typography>

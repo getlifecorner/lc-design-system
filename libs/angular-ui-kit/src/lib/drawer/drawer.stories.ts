@@ -346,7 +346,7 @@ export const ToolDrawerWithChat: Story = {
 /** Since 4.0: a panel beside the page, no overlay: the page stays usable and its scroll is not locked. */
 export const BesidePage: Story = {
   name: 'Beside the page (no overlay)',
-  args: { open: true, position: 'right', size: 'sm', title: 'Filters', showBackdrop: false },
+  args: { open: true, position: 'right', size: 'sm', title: 'Filters', showBackdrop: false, panelRole: 'complementary' },
   render: (args) => ({
     props: args,
     template: `

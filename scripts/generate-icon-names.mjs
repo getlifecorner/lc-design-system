@@ -103,6 +103,8 @@ const INLINE_TABLER_NAMES = [
   'bold', 'italic', 'underline', 'strikethrough', 'h-1', 'h-2', 'h-3', 'list', 'list-numbers', 'quote', 'braces',
   // the look of an app in its settings: theme, density, brand colour (4.0)
   'palette',
+  // a company workspace: vehicles and costs in its navigation, display settings (4.1)
+  'car', 'currency-euro', 'adjustments-horizontal',
 ];
 
 /** One Tabler SVG as a compact, class-free string (CSS sizes it, like the other inline icons). */

@@ -616,6 +616,37 @@ export const Sizes: Story = {
   }),
 };
 
+/** The outline button at every size, in both densities. */
+export const OutlineSizes: Story = {
+  name: 'Outline Sizes',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '`variant="outline"` at `xs`, `sm`, `md` and `lg`, in a wrapper with `data-lc-density="compact"` (the default) and one with `"roomy"`. With a mouse they are 24, 32, 36 and 44 px high in the compact density and 28, 38, 44 and 52 px in the roomy one. Below 1024 px or on a touch screen both have 44, 44, 44 and 48 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, densities: ['compact', 'roomy'] },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        @for (density of densities; track density) {
+          <div [attr.data-lc-density]="density">
+            <p style="margin: 0 0 8px; color: var(--lc-ink-2); overflow-wrap: anywhere;">data-lc-density="{{ density }}"</p>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+              <lc-button variant="outline" size="xs" (clicked)="clicked($event)">Extra small</lc-button>
+              <lc-button variant="outline" size="sm" (clicked)="clicked($event)">Small</lc-button>
+              <lc-button variant="outline" size="md" (clicked)="clicked($event)">Medium</lc-button>
+              <lc-button variant="outline" size="lg" (clicked)="clicked($event)">Large</lc-button>
+            </div>
+          </div>
+        }
+      </div>`,
+  }),
+};
+
 // --- With Icons ---
 
 export const WithIconBefore: Story = {

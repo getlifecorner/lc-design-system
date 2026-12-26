@@ -970,6 +970,27 @@
   unicode-bidi: isolate;
 }
 
+// 4.1: the amount of a footer bar stays semibold, but its width is counted in
+// the regular digits of the rows, so the total's track and zero line stand
+// under theirs. A weight from `cellStyle` holds for rows and footer alike.
+@property --_lc-table-total-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.lc-table__footer tr > :not([style*='font-weight']) {
+  .lc-table__bar-cell {
+    --_lc-table-total-width: calc(var(--_lc-bar-text, 8) * 1ch);
+    font-weight: var(--lc-font-weight-normal);
+  }
+
+  .lc-table__bar-text {
+    flex-basis: var(--_lc-table-total-width);
+    font-weight: var(--lc-font-weight-semibold);
+  }
+}
+
 // Content under a column label (since 3.65, `lcTableHead`): the head cells
 // align to the top, and the sort arrow stays on the label's line instead of
 // half the cell's height. The extra has the width of the body cells below it:

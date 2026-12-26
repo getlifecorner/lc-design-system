@@ -1,6 +1,6 @@
 <div class="demo-grid">
   <lc-card class="demo-span-12" variant="outlined" [title]="t().schedule" [headingLevel]="2">
-    <lc-gantt-chart [tasks]="schedule()" [dependencies]="links()" [today]="today" [todayLabel]="kit().gantt.today" [locale]="lang.locale()" [labelsHeader]="t().task" [labelWidth]="240" />
+    <lc-gantt-chart initialView="unfinished" [tasks]="schedule()" [dependencies]="links()" [today]="today" [todayLabel]="kit().gantt.today" [locale]="lang.locale()" [labelsHeader]="t().task" [labelWidth]="240" />
   </lc-card>
 
   <lc-card class="demo-span-12" variant="outlined" [title]="t().order" [headingLevel]="2">

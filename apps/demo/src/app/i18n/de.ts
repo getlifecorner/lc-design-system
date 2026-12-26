@@ -59,7 +59,7 @@ export const de: Dict = {
     act1: 'Aylin hat eine Aufgabe erledigt', act2: 'Nora hat eine Rechnung entworfen', act3: 'Ravi hat eine Anfrage beantwortet', act4: 'Emil bittet um eine Prüfung',
     yesterday: 'Gestern',
     overdueTitle: 'Rechnung überfällig', overdueText: 'RE-2026-0408 von Wohnbau Halmgrund (38.400,00 €) ist seit dem 11. November überfällig.',
-    tasksByStatus: 'Aufgaben nach Status',
+    tasksByStatus: 'Aufgaben nach Status', total: 'Summe',
     progress: 'Fortschritt Dachgarten Morgenbucht',
     activity: 'Neueste Aktivität',
   },

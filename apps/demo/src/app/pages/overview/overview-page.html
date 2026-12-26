@@ -34,7 +34,7 @@
 
     <lc-card class="demo-span-7" variant="outlined" [title]="o().tasksByStatus" [headingLevel]="2">
       <span card-header-action class="demo-muted demo-small"><b class="open">{{ openTasks.length }}</b> {{ taskCount() }}</span>
-      <lc-stacked-bar-chart variant="band" [height]="20" legendAlign="start" [ariaLabel]="o().tasksByStatus" [showValues]="true" [categories]="statusBar().categories" [legends]="statusBar().legends" />
+      <lc-stacked-bar-chart variant="band" [height]="20" legendAlign="start" [chartLabel]="o().tasksByStatus" [showValues]="true" [categories]="statusBar().categories" [legends]="statusBar().legends" />
       <h3 class="demo-sub" id="open-per-project">{{ o().openPerProject }}</h3>
       <lc-bar-list class="bars" ariaLabelledBy="open-per-project" [items]="perProject()" [valueAriaLabel]="taskName()" />
     </lc-card>

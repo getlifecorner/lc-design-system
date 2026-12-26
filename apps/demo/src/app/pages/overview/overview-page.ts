@@ -98,7 +98,7 @@ export class OverviewPage {
     const order: readonly TaskStatus[] = ['done', 'progress', 'review', 'todo'];
     const count = (status: TaskStatus) => tasks.filter((task) => task.status === status).length;
     return {
-      categories: [{ label: this.o().tasksByStatus, values: order.map(count) }],
+      categories: [{ label: this.o().total, values: order.map(count) }],
       legends: order.map((status) => ({ label: this.lang.text(taskStatus[status]), color: TASK_COLOR[status], value: String(count(status)) })),
     };
   });

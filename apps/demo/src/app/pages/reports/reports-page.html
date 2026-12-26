@@ -32,16 +32,16 @@
     <div class="demo-grid">
       <lc-card class="demo-span-8 half" variant="outlined" [title]="t().hours" [headingLevel]="2">
         <b card-header-action class="demo-num">{{ hoursTotal() }}</b>
-        <lc-line-chart [series]="hourSeries()" [labels]="months()" [height]="260" [showLegend]="true" legendAlign="start" [ariaLabel]="t().hours" />
+        <lc-line-chart [series]="hourSeries()" [labels]="months()" [height]="260" [showLegend]="true" legendAlign="start" [chartLabel]="t().hours" [pointsLabel]="kit().chart.points" [rangeLabel]="kit().chart.range" />
       </lc-card>
       <lc-card class="demo-span-4" variant="outlined" [title]="t().load" [headingLevel]="2">
         <lc-button card-header-action variant="ghost" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="t().loadTip" [lcTooltip]="t().loadTip"><lc-icon name="info-circle" size="sm" [decorative]="true" /></lc-button>
-        <lc-radar-chart class="centred" [series]="loadSeries()" [axes]="loadAxes()" [height]="270" [ariaLabel]="t().load" />
+        <lc-radar-chart class="centred" [series]="loadSeries()" [axes]="loadAxes()" [height]="270" [chartLabel]="t().load" />
       </lc-card>
 
       <lc-card class="demo-span-7" variant="outlined" [title]="t().costs" [headingLevel]="2">
         <b card-header-action class="demo-num">{{ costsTotal() }}</b>
-        <lc-stacked-bar-chart [categories]="costMonths()" [legends]="costLegends()" [height]="280" [showLegend]="false" [formatValue]="shortEuro()" [ariaLabel]="t().costs" />
+        <lc-stacked-bar-chart [categories]="costMonths()" [legends]="costLegends()" [height]="280" [showLegend]="false" [formatValue]="shortEuro()" [chartLabel]="t().costs" />
       </lc-card>
       <lc-card class="demo-span-5 half" variant="outlined" [title]="t().centres" [headingLevel]="2">
         <!-- The list is the legend of the columns beside it. -->
@@ -50,7 +50,7 @@
             <li>
               <span class="swatch" [style.background]="color(centre.accent)" aria-hidden="true"></span>
               <span>{{ centre.name }}</span>
-              <span class="demo-from-tablet"><lc-sparkline [data]="centre.data" [width]="96" [height]="28" [smooth]="false" [ariaLabel]="centre.trend" [formatValue]="euro" /></span>
+              <span class="demo-from-tablet"><lc-sparkline [data]="centre.data" [width]="96" [height]="28" [smooth]="false" [chartLabel]="centre.trend" [pointsLabel]="kit().chart.points" [rangeLabel]="kit().chart.trend" [formatValue]="euro" /></span>
               <b class="demo-num">{{ centre.total }}</b>
             </li>
           }
@@ -82,20 +82,20 @@
       </lc-card>
 
       <lc-card class="demo-span-4" variant="outlined" [title]="t().funnel" [headingLevel]="2">
-        <lc-funnel-chart [steps]="funnel()" [rateLabel]="kit().funnel.rate" [ariaLabel]="t().funnel" />
+        <lc-funnel-chart [steps]="funnel()" [rateLabel]="kit().funnel.rate" [chartLabel]="t().funnel" />
       </lc-card>
       <lc-card class="demo-span-4" variant="outlined" [title]="t().byPriority" [headingLevel]="2">
-        <lc-donut-chart class="centred" size="lg" [segments]="priorities()" [showLegend]="true" [centerValue]="ticketCount" [centerLabel]="t().ticketsTotal" [ariaLabel]="t().byPriority" />
+        <lc-donut-chart class="centred" size="lg" [segments]="priorities()" [showLegend]="true" [centerValue]="ticketCount" [centerLabel]="t().ticketsTotal" [chartLabel]="t().byPriority" />
       </lc-card>
       <lc-card class="demo-span-4" variant="outlined" [title]="t().byService" [headingLevel]="2">
-        <lc-area-chart [series]="serviceSeries()" [labels]="months()" [height]="250" [stacked]="true" [showLegend]="true" legendAlign="start" [ariaLabel]="t().byService" />
+        <lc-area-chart [series]="serviceSeries()" [labels]="months()" [height]="250" [stacked]="true" [showLegend]="true" legendAlign="start" [chartLabel]="t().byService" [pointsLabel]="kit().chart.points" [rangeLabel]="kit().chart.range" />
       </lc-card>
 
       <lc-card class="demo-span-4" variant="outlined" [title]="t().area" [headingLevel]="2">
-        <lc-scatter-plot [series]="areaSeries" [height]="260" [showPointLabels]="true" [showLegend]="false" [interactive]="false" [xAxisLabel]="t().square" [yAxisLabel]="t().hoursAxis" [ariaLabel]="t().area" />
+        <lc-scatter-plot [series]="areaSeries" [height]="260" [showPointLabels]="true" [showLegend]="false" [interactive]="false" [xAxisLabel]="t().square" [yAxisLabel]="t().hoursAxis" [chartLabel]="t().area" [pointsLabel]="kit().chart.points" [axesLabel]="kit().chart.axes" />
       </lc-card>
       <lc-card class="demo-span-4" variant="outlined" [title]="t().onSite" [headingLevel]="2">
-        <lc-heatmap [data]="onSite" [rowLabels]="weeks()" [colLabels]="weekdays()" [showValues]="true" [scaleLabels]="[t().less, t().more]" [ariaLabel]="t().onSite" />
+        <lc-heatmap [data]="onSite" [rowLabels]="weeks()" [colLabels]="weekdays()" [showValues]="true" [scaleLabels]="[t().less, t().more]" [chartLabel]="t().onSite" [sizeLabel]="kit().chart.size" [rangeLabel]="kit().chart.values" />
       </lc-card>
       <lc-card class="demo-span-4" variant="outlined" [title]="t().watering" [subtitle]="t().wateringText" [headingLevel]="2">
         <lc-state-strip class="nights" [segments]="strip()" [stateLabels]="kit().states" [startLabel]="nights()[0].label" [endLabel]="nights()[6].label" [ariaLabel]="t().watering" />

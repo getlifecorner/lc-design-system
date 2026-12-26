@@ -204,6 +204,8 @@ const EXPECT_IN_HTML = [
   ["Angular's default inline scripts (not the csp settings)", (html) => html.includes('</html>') && !noInlineScript(html), 'tt/index.html'],
   // 3.6 (request 002), on the home page (probe-36.ts)
   ['registered glyph, decorated (AS-17)', /<lc-icon[^>]*id="compat-registered"[^>]*><span[^>]*class="icon-container[^"]*\bicon-solid\b[^"]*"[^>]*><svg(?=[^>]*width="24px")(?=[^>]*role="img")(?=[^>]*aria-label="Start")[^>]*><path d="M11\.47 3\.841/],
+  // 4.1, in the same probe: a glyph that joined the set then, drawn from its constant.
+  ['registered glyph ICON_CAR at size sm (4.1)', /<lc-icon[^>]*id="compat-registered-41"[^>]*><span(?=[^>]*class="icon-container[^"]*\bicon-sm\b)[^>]*><svg(?=[^>]*width="20px")(?=[^>]*aria-hidden="true")[^>]*><path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/],
   // (Angular may write a [class] string's classes in another order: lookaheads.)
   ['sidenav placeholder: inert, hidden, the docked rail (AS-18)', /<lc-sidenav-placeholder(?=[^>]*id="compat-sidenav-placeholder")(?=[^>]*aria-hidden="true")(?=[^>]*\binert\b)(?=[^>]*class="[^"]*\blc-sidenav-container--docked\b)[^>]*>[^]*?<div(?=[^>]*class="lc-sidenav(?=[^"]*\blc-sidenav--docked\b)(?=[^"]*\blc-sidenav--open\b)[^"]*")(?=[^>]*style="width: 240px;?")[^>]*>/],
   ['inline link in running text (AS-19)', /<a(?=[^>]*href="\/de\/datenschutz")(?=[^>]*class="[^"]*\bbtn-link\b)(?=[^>]*class="[^"]*\bbtn-inline\b)[^>]*>/],

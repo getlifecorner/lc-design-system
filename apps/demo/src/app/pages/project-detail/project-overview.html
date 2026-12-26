@@ -18,8 +18,8 @@
   <lc-card class="demo-span-8" variant="outlined" [title]="t().costs" [headingLevel]="2">
     <span card-header-action class="demo-muted demo-small demo-num">{{ spent() }}</span>
     <div class="money">
-      <lc-gauge [value]="used()" [max]="100" suffix="%" [label]="t().budgetUse" [showScale]="false" [ariaLabel]="lang.gaugeName(t().budgetUse, used())" />
-      <lc-waterfall-chart [data]="costs()" [height]="240" [wrapLabels]="true" [formatValue]="thousands()" [ariaLabel]="t().costs" />
+      <lc-gauge [value]="used()" [max]="100" suffix="%" [label]="t().budgetUse" [showScale]="false" [valueOfLabel]="kit().gauge.valueOf" />
+      <lc-waterfall-chart [data]="costs()" [height]="240" [wrapLabels]="true" [formatValue]="thousands()" [chartLabel]="t().costs" />
     </div>
   </lc-card>
 

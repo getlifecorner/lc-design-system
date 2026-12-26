@@ -344,6 +344,12 @@ function textUnits(text: string): number {
 }
 
 /**
+ * What the amount of a footer bar takes of that width (since 4.1): it is
+ * semibold, and its digits are up to 1.07 times as wide as those of the rows.
+ */
+const TOTAL_WIDTH = 1.08;
+
+/**
  * Controls inside a clickable row whose clicks are their own (since 3.16). The
  * role values are unquoted identifiers, so the kit's icon-name scan
  * (`kit-icons.spec.ts`) does not read `link` as a glyph.
@@ -1547,7 +1553,8 @@ export class TableComponent {
   /**
    * One scale per bar column, by key: from the filtered rows of every page, in
    * tree mode from all rows. `units` is the width of the longest amount in
-   * digits, so the drawing is equally wide in every row.
+   * digits, so the drawing is equally wide in every row, and with `bar.footer`
+   * in the footer (since 4.1).
    */
   private readonly barScales = computed(() => {
     const scales = new Map<string, { min: number; max: number; units: number }>();
@@ -1562,6 +1569,12 @@ export class TableComponent {
         if (diverging) scale.min = Math.min(scale.min, value);
         scale.max = Math.max(scale.max, value);
         scale.units = Math.max(scale.units, textUnits(this.barText(row, column, value, indexes.get(row) ?? -1)));
+      }
+      const footer = column.bar !== true && column.bar.footer ? this.footerRow() : undefined;
+      const total = footer && this.getCellValue(footer, column.key);
+      if (footer && isBarNumber(total)) {
+        const units = textUnits(this.barText(footer, column, total, -1)) * TOTAL_WIDTH;
+        scale.units = Math.max(scale.units, Math.round(units * 100) / 100);
       }
       scales.set(column.key, scale);
     }

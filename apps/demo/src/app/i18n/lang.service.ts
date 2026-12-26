@@ -67,11 +67,6 @@ export class LangService {
     return new Intl.DateTimeFormat(this.locale(), options).format(value);
   }
 
-  /** The accessible name of a percent gauge ("Budget used: 61% of 100%"). */
-  gaugeName(label: string, value: number): string {
-    return this.kit().gauge.name.replace('{label}', label).replace('{value}', `${value}%`).replace('{max}', '100%');
-  }
-
   /** Reads `?lang=` and then the stored language; call it after hydration. */
   restore(): void {
     const view = this.document.defaultView;

@@ -57,7 +57,7 @@ export const en = {
     act1: 'Aylin completed a task', act2: 'Nora drafted an invoice', act3: 'Ravi answered a ticket', act4: 'Emil asks for a review',
     yesterday: 'Yesterday',
     overdueTitle: 'Invoice overdue', overdueText: 'INV-2026-0408 of Halmgrund Housing (€38,400.00) is overdue since 11 November.',
-    tasksByStatus: 'Tasks by status',
+    tasksByStatus: 'Tasks by status', total: 'total',
     progress: 'Progress of Morgenbucht roof garden',
     activity: 'Latest activity',
   },

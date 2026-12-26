@@ -3,14 +3,20 @@ import { applicationConfig } from '@storybook/angular';
 import { Component, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { SearchInputComponent } from '@lifecorner/angular-ui-kit/search-input';
 import { SwitchComponent } from '@lifecorner/angular-ui-kit/switch';
-import { IconComponent, LC_ICON_BASE_PATH } from './icon.component';
+import { IconComponent, LC_ICON_BASE_PATH, type IconVariant } from './icon.component';
 import { provideLcIcons } from './icon-registry';
 // Since 3.6: the 3.5.1 maps live in the lazy internal entry; the constants in `icons`.
 import { INLINE_ICON_SVGS, INLINE_TABLER_NAMES } from '@lifecorner/angular-ui-kit/internal/icon-set';
 import {
   BUNDLED_ICONS,
+  ICON_ADJUSTMENTS_HORIZONTAL,
+  ICON_ADJUSTMENTS_HORIZONTAL_SOLID,
+  ICON_CAR,
+  ICON_CAR_SOLID,
+  ICON_CHECKLIST,
   ICON_CHECK_CIRCLE,
   ICON_CHECK_CIRCLE_SOLID,
+  ICON_CURRENCY_EURO,
   ICON_DEVICE_TABLET,
   ICON_GIFT,
   ICON_GIFT_SOLID,
@@ -21,6 +27,8 @@ import {
   ICON_LOCK,
   ICON_MAIL,
   ICON_SHOPPING_BAG,
+  ICON_STACK_2,
+  ICON_STACK_2_SOLID,
   ICON_TARGET,
 } from '@lifecorner/angular-ui-kit/icons';
 import { HeroComponent } from '@lifecorner/angular-ui-kit/hero';
@@ -671,6 +679,91 @@ export const AreaIcons: Story = {
   }),
 };
 
+const NAVIGATION_CONSTANTS = [
+  ICON_CHECKLIST,
+  ICON_STACK_2,
+  ICON_STACK_2_SOLID,
+  ICON_CAR,
+  ICON_CAR_SOLID,
+  ICON_CURRENCY_EURO,
+  ICON_ADJUSTMENTS_HORIZONTAL,
+  ICON_ADJUSTMENTS_HORIZONTAL_SOLID,
+];
+
+/** The rows of *Navigation Icons*: outline and filled at `sm` and `md`. */
+@Component({
+  selector: 'lc-navigation-icon-rows',
+  standalone: true,
+  imports: [IconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { style: 'display: block; min-width: 0;' },
+  template: `
+    <ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 16px;">
+      @for (row of rows; track row.name) {
+        <li style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+          @for (variant of row.variants; track variant) {
+            <lc-icon [name]="row.name" [variant]="variant" size="sm" [decorative]="true" />
+            <lc-icon [name]="row.name" [variant]="variant" size="md" [decorative]="true" />
+          }
+          <div style="min-width: 0; overflow-wrap: anywhere;">
+            {{ row.label }}
+            <div style="font: var(--lc-font-size-xs) monospace; color: var(--lc-ink-2);">{{ row.name }}</div>
+          </div>
+        </li>
+      }
+    </ul>
+  `,
+})
+class NavigationIconRowsComponent {
+  protected readonly rows: { label: string; name: string; variants: IconVariant[] }[] = [
+    { label: 'Tasks', name: 'checklist', variants: ['outline'] },
+    { label: 'Materials', name: 'stack-2', variants: ['outline', 'solid'] },
+    { label: 'Vehicles', name: 'car', variants: ['outline', 'solid'] },
+    { label: 'Costs', name: 'currency-euro', variants: ['outline'] },
+    { label: 'Display settings', name: 'adjustments-horizontal', variants: ['outline', 'solid'] },
+  ];
+}
+
+/** The same rows in an app that registers the glyphs it draws. */
+@Component({
+  selector: 'lc-registered-navigation-icons',
+  standalone: true,
+  imports: [NavigationIconRowsComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { style: 'display: block; min-width: 0;' },
+  providers: [provideLcIcons(NAVIGATION_CONSTANTS, { unregistered: 'placeholder' })],
+  template: `<lc-navigation-icon-rows />`,
+})
+class RegisteredNavigationIconsComponent {}
+
+/** Since 4.1: the glyphs of a company workspace, by name and from their constants. */
+export const NavigationIcons: Story = {
+  name: 'Navigation Icons',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1 `car`, `currency-euro` and `adjustments-horizontal` are in the inline set, beside `checklist` and `stack-2` (since 4.0): the glyphs of tasks, materials, vehicles, costs and display settings in a workspace, without a request and in prerendered HTML. On the left by name alone; on the right registered from their constants, `provideLcIcons([ICON_CAR, …], { unregistered: \'placeholder\' })`. Each at `sm` (20 px) and `md` (24 px), then filled where Tabler has a filled glyph (`ICON_CAR_SOLID`, `ICON_ADJUSTMENTS_HORIZONTAL_SOLID`, `ICON_STACK_2_SOLID`); `checklist` and `currency-euro` have none. A glyph an app registers under one of these names wins over the one of the kit.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [NavigationIconRowsComponent, RegisteredNavigationIconsComponent] },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(256px, 100%), 1fr)); gap: 24px; color: var(--lc-ink); font-size: var(--lc-font-size-sm);">
+        <section>
+          <h3 style="margin: 0 0 16px; font-size: var(--lc-font-size-sm);">By name</h3>
+          <lc-navigation-icon-rows />
+        </section>
+        <section>
+          <h3 style="margin: 0 0 16px; font-size: var(--lc-font-size-sm);">Registered from constants</h3>
+          <lc-registered-navigation-icons />
+        </section>
+      </div>`,
+  }),
+};
+
 /** Upper snake case of the 3.5.1 key, `_SOLID` for the solid glyph. */
 const constantOf = (name: string, variant: string) =>
   `ICON_${name.toUpperCase().replace(/-/g, '_')}${variant === 'solid' ? '_SOLID' : ''}`;
@@ -686,7 +779,7 @@ export const IconConstants: Story = {
     docs: {
       description: {
         story:
-          'All 196 constants (`BUNDLED_ICONS` registers them all — for tests or a page that really shows every glyph; an app that imports it bundles all of them). A name that is an alias finds the constant of its target: `x-circle` → `ICON_CIRCLE_X`, `envelope` → `ICON_MAIL`, `cog-6-tooth` → `ICON_SETTINGS`.',
+          'All 201 constants (`BUNDLED_ICONS` registers them all — for tests or a page that really shows every glyph; an app that imports it bundles all of them). A name that is an alias finds the constant of its target: `x-circle` → `ICON_CIRCLE_X`, `envelope` → `ICON_MAIL`, `cog-6-tooth` → `ICON_SETTINGS`.',
       },
     },
   },

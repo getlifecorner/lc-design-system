@@ -70,6 +70,37 @@ describe('TableComponent bar column', () => {
     expect(units).toEqual(['8', '8']);
   });
 
+  describe('footer: true (4.0), on the box of the rows since 4.1', () => {
+    const boxes = (host: HTMLElement) =>
+      [...cells(host), ...cells(host, 'tfoot')].map((cell) => cell.querySelector<HTMLElement>('.lc-table__bar-cell')?.style.getPropertyValue('--_lc-bar-text'));
+    const total = { name: 'Summe', variance: 5700 };
+
+    it('the total has the bar of a row, on the same scale and zero line', () => {
+      const { host } = render({ columns: columns({ diverging: true, formatValue: signed, footer: true }), footerRow: total });
+      const [cell] = cells(host, 'tfoot');
+      expect(zero(cell)).toBe('43.038%');
+      expect(box(cell)).toEqual(['43.038%', '24.0506%']);
+      expect(cell.querySelector('.lc-table__bar-text')?.textContent).toBe('+5.700 €');
+      expect(cell.querySelector('.lc-table__bar-cell--over')).toBeNull();
+      const far = render({ columns: columns({ footer: true }), footerRow: { variance: 90000 } }).host;
+      expect(cells(far, 'tfoot')[0].querySelector('.lc-table__bar-cell--over')).not.toBeNull();
+    });
+
+    it('its amount counts for the width of the column, semibold and so 1.08 times as wide', () => {
+      // „+13.500 €“ has 8 digits; „+5.700 €“ 7, semibold 7.56.
+      expect(boxes(render({ columns: columns({ formatValue: signed, footer: true }), footerRow: total }).host)).toEqual(['8', '8', '8', '8', '8']);
+      // „+113.500 €“ has 9, semibold 9.72, and the rows take it on.
+      expect(boxes(render({ columns: columns({ formatValue: signed, footer: true }), footerRow: { variance: 113500 } }).host)).toEqual(Array(5).fill('9.72'));
+    });
+
+    it('without a bar in the footer the rows keep their width', () => {
+      const long = { name: 'Summe', variance: 1113500 };
+      expect(boxes(render({ columns: columns({ formatValue: signed }), footerRow: long }).host)).toEqual(['8', '8', '8', '8', undefined]);
+      expect(boxes(render({ columns: columns({ formatValue: signed, footer: true }) }).host)).toEqual(['8', '8', '8', '8']);
+      expect(boxes(render({ columns: columns({ formatValue: signed, footer: true }), footerRow: { variance: 'offen' } }).host)).toEqual(['8', '8', '8', '8', undefined]);
+    });
+  });
+
   it('tone: one, or a function of the row and the value', () => {
     const tone = jest.fn((row: Record<string, unknown>, value: number) => (value > 0 ? ('warning' as const) : row['id'] === 'd' ? ('success' as const) : ('neutral' as const)));
     const { host } = render({ columns: columns({ tone, diverging: true }) });
@@ -161,6 +192,15 @@ describe('TableComponent bar column', () => {
       expect(rule('.lc-table__bar')).toContain('min-inline-size: var(--lc-space-4);');
       expect(rule('.lc-table__bar-text')).toContain('flex: 0 0 calc(var(--_lc-bar-text, 8) * 1ch);');
       expect(rule('.lc-table__bar-text')).toContain('min-inline-size: max-content;');
+    });
+
+    it("the total's amount is semibold in a box of regular digits, unless the cell has a weight of its own", () => {
+      const cell = ".lc-table__footer tr > :not([style*=font-weight])";
+      expect(css).toMatch(/@property --_lc-table-total-width \{\s*syntax: "<length>";\s*inherits: true;/);
+      expect(rule(`${cell} .lc-table__bar-cell`)).toContain('--_lc-table-total-width: calc(var(--_lc-bar-text, 8) * 1ch);');
+      expect(rule(`${cell} .lc-table__bar-cell`)).toContain('font-weight: var(--lc-font-weight-normal);');
+      expect(rule(`${cell} .lc-table__bar-text`)).toContain('flex-basis: var(--_lc-table-total-width);');
+      expect(rule(`${cell} .lc-table__bar-text`)).toContain('font-weight: var(--lc-font-weight-semibold);');
     });
 
     it('mirrors in RTL and uses system colours', () => {

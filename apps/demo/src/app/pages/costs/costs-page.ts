@@ -76,7 +76,7 @@ export class CostsPage {
     const shown = costCentreList.filter((c) => c.accent).sort((a, b) => a.accent - b.accent);
     const rest = this.actual - sum(shown.map((c) => c.actual));
     return {
-      categories: [{ label: this.t().spent, values: [...shown.map((c) => c.actual), rest] }],
+      categories: [{ label: this.t().total, values: [...shown.map((c) => c.actual), rest] }],
       legends: [
         ...shown.map((c) => ({ label: this.lang.text(c.name), color: areaColor(c.accent), value: this.euro(c.actual) })),
         { label: this.t().others, color: areaColor(0), value: this.euro(rest) },
@@ -144,7 +144,7 @@ export class CostsPage {
   protected readonly byStatus = computed(() => {
     const amounts = STATUS_ORDER.map((status) => sum(this.entries().filter((entry) => entry.status === status).map((entry) => entry.amountMinor)));
     return {
-      categories: [{ label: this.t().byStatus, values: amounts.map((amount) => amount / 100) }],
+      categories: [{ label: this.t().total, values: amounts.map((amount) => amount / 100) }],
       legends: STATUS_ORDER.map((status, i) => ({ label: this.lang.text(invoiceStatus[status]), color: INVOICE_COLOR[status], value: this.lang.money(amounts[i], false) })),
     };
   });
