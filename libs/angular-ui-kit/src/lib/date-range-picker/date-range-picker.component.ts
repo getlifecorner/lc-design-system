@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { A11yModule } from '@angular/cdk/a11y';
-import { OverlayModule, type ConnectedPosition, type ViewportMargin } from '@angular/cdk/overlay';
+import { OverlayModule, type ConnectedPosition } from '@angular/cdk/overlay';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_X } from '@lifecorner/angular-ui-kit/icons';
 import { injectLang, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
@@ -31,22 +31,14 @@ export interface DateRange {
 const NO_RANGE: DateRange = { start: null, end: null };
 
 /**
- * Under the field; above it when there is no room below. The 4 px between them are the
- * panel's own `margin-block`: an `offsetY` is added after the push and moved the panel
- * to 4 px from the window's edge.
+ * Under the field; above it when there is no room below. The 4 px between them and the 8 px
+ * to the window are margins of the panel (see `__overlay-origin` in the styles): an
+ * `offsetY` is added after the push, and a viewport margin is not kept at the left in RTL.
  */
 const PANEL_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
 ];
-
-/**
- * 8 px to every edge of the window: `top` 4 plus the panel's margin of 4. Only one side
- * per axis is given: the CDK pushes the panel until it ends at the window size minus both
- * margins, counted from 0, so a plain `8` would end it 16 px before the right edge and at
- * 320 px start it at 0.
- */
-const PANEL_MARGIN: ViewportMargin = { start: 8, top: 4 };
 
 /** Monday..Sunday of a known week — only used to derive localised weekday names */
 const REFERENCE_WEEK = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i));
@@ -250,7 +242,6 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
   });
 
   protected readonly panelPositions = PANEL_POSITIONS;
-  protected readonly panelMargin = PANEL_MARGIN;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly lang = injectLang(this.locale);

@@ -48,6 +48,20 @@
     }
   }
 
+  // Since 4.1 the panel hangs on this box, not on the field, as in lc-datepicker. The panel's
+  // margin of 8 px keeps it from every edge of the window; a viewport margin of the CDK does
+  // not, because the CDK checks from 0 whether the panel fits, and in RTL it stayed at the
+  // left edge. The box gives back what the margin takes: it is the field, 4 px shorter at top
+  // and bottom (4 px to the panel) and 8 px longer at its start (one start edge). The 1 px is
+  // the border of the field.
+  &__overlay-origin {
+    position: absolute;
+    inset-block: calc(var(--lc-space-1) - 1px);
+    inset-inline: calc(-1 * (var(--lc-space-2) + 1px)) 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   &__trigger {
     flex: 1;
     display: flex;
@@ -102,7 +116,7 @@
 
   &__dropdown {
     box-sizing: border-box;
-    margin-block: 4px; // to the field; see PANEL_POSITIONS
+    margin: var(--lc-space-2); // see __overlay-origin
     @include parts.panel(var(--lc-card-padding));
     // Since 3.65 in the overlay layer (8 px from the window's edges): a low window scrolls
     // the panel itself.

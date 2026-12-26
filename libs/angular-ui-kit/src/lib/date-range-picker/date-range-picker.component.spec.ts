@@ -2,9 +2,12 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import { DrawerComponent } from '@lifecorner/angular-ui-kit/drawer';
 import { ModalComponent } from '@lifecorner/angular-ui-kit/modal';
+import { valuesOf } from '../../testing/css-rules';
 import { DateRangePickerComponent, DateRange } from './date-range-picker.component';
 
 @Component({
@@ -381,21 +384,35 @@ describe('date-range-picker.component 3.65: the panel in the overlay layer', () 
     expect(panel.getAttribute('style')).toBeNull();
   });
 
-  it('opens 4 px under the field, above it without room, pushed to 8 px from the window', () => {
-    const html = readFileSync(resolve(__dirname, 'date-range-picker.component.html'), 'utf-8');
-    expect(html).toContain('[cdkConnectedOverlayPush]="true"');
-    expect(html).toContain('[cdkConnectedOverlayViewportMargin]="panelMargin"');
-    const picker = fixture.debugElement.children[0].children[0].componentInstance;
-    // One side per axis: the CDK pushes against `width` minus both margins, counted from 0,
-    // so a plain 8 would move the panel 8 px too far (x 0 at 320 px instead of 8).
-    // The 4 px to the field are the panel's margin: an `offsetY` is added after the push.
-    expect(picker.panelMargin).toEqual({ start: 8, top: 4 });
-    expect(picker.panelPositions).toEqual([
+  // Since 4.1 the margins lie in the geometry, as in lc-datepicker. The CDK checks from 0
+  // whether the panel fits: in RTL at 320 px it began at 0 in spite of a viewport margin of 8.
+  // The boxes are measured in the stories; jsdom has no layout.
+  it('opens under the field, above it without room, pushed into the window without a margin of the CDK', () => {
+    const origin = query('.lc-drp__overlay-origin') as HTMLElement;
+    expect(origin.parentElement).toBe(query('.lc-drp__field'));
+    expect([origin.nextElementSibling, origin.childNodes.length, origin.getAttribute('aria-hidden')]).toEqual([null, 0, 'true']);
+    const overlay = fixture.debugElement.queryAllNodes(By.directive(CdkConnectedOverlay))[0].injector.get(CdkConnectedOverlay);
+    expect(overlay.origin).toBe(origin);
+    expect([overlay.push, overlay.viewportMargin]).toEqual([true, 0]);
+    expect(overlay.positions).toEqual([
       { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
       { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
     ]);
-    const scss = readFileSync(resolve(__dirname, 'date-range-picker.component.scss'), 'utf-8');
-    expect(scss).toMatch(/__dropdown \{[^}]*margin-block: 4px;/);
+  });
+
+  it('keeps 4 px to the field and 8 px to the window: the origin gives what the margin of the panel takes', () => {
+    const file = 'date-range-picker/date-range-picker.component.scss';
+    // From the border of the field (1 px): 4 px shorter above and below, 8 px longer at the start.
+    expect(valuesOf(file, '.lc-drp__overlay-origin')).toEqual({
+      position: 'absolute',
+      'inset-block': 'calc(var(--lc-space-1) - 1px)',
+      'inset-inline': 'calc(-1 * (var(--lc-space-2) + 1px)) 0',
+      visibility: 'hidden',
+      'pointer-events': 'none',
+    });
+    expect(valuesOf(file, '.lc-drp__field')).toMatchObject({ position: 'relative', border: '1px solid var(--lc-field-line)' });
+    const panel = valuesOf(file, '.lc-drp__dropdown');
+    expect([panel['margin'], panel['margin-block']]).toEqual(['var(--lc-space-2)', undefined]);
   });
 
   it('moves the focus onto a day and keeps Tab inside (focus trap)', () => {

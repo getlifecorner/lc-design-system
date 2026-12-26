@@ -21,6 +21,14 @@ const FIELDS: readonly [sheet: string, column: string, label: string, ...message
   ['date-range-picker', ':host', '.lc-drp__label'],
 ];
 
+/** The text fields that share their frame with other things (4.1). */
+const TEXT_FIELDS: readonly [sheet: string, input: string][] = [
+  ['combobox', '.lc-combobox__input'],
+  ['search-input', '.search-input__field'],
+  ['tag-input', '.lc-tag-input__input'],
+  ['color-picker', '.color-picker__hex-input'],
+];
+
 /** A length of the sheets in px: rem, or a step of the spacing scale, which no density changes. */
 function px(value: string | undefined): number {
   if (!value) return 0;
@@ -58,6 +66,21 @@ describe('the spacing of a field', () => {
     expect([errorLine['font-size'], errorLine['line-height']]).toEqual(['var(--lc-font-size-xs)', 'var(--lc-line-height-normal)']);
     expect(helpLine).toEqual(errorLine);
     expect([error, help]).toEqual(['var(--lc-tone-danger)', 'var(--lc-ink-2)']);
+  });
+
+  // jsdom has no layout: the widths are measured in the story "In a narrow column" of the combobox.
+  it.each(TEXT_FIELDS)('%s: the text field has no width of its own that could widen a narrow column', (sheet, input) => {
+    expect(valuesOf(`${sheet}/${sheet}.component.scss`, input)['inline-size']).toBe('100%');
+  });
+
+  it('select: neither has a long choice; in lc-assignment the field still fills its place', () => {
+    expect(valuesOf('select/select.component.scss', '.lc-select-wrapper')).toMatchObject({
+      display: 'grid',
+      'grid-template-columns': 'minmax(0, 1fr)',
+      'align-content': 'start',
+    });
+    const place = ':host ::ng-deep .lc-assignment__drop .lc-assignment__select .lc-select-wrapper';
+    expect(valuesOf('assignment/assignment.component.scss', place)).toEqual({ 'align-content': 'stretch', 'block-size': '100%' });
   });
 
   it('rich-text-editor: the row below the field brings the 4 px, for the error as for the helper text', () => {

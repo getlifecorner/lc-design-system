@@ -63,6 +63,8 @@
   // Input field
   &__field {
     flex: 1;
+    // 4.1: no width of its own. The browser's 20 characters widened a narrow grid column.
+    inline-size: 100%;
     // 4.0: the whole height of the field takes the tap, not only the text line.
     align-self: stretch;
     padding-block: 0;

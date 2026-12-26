@@ -332,6 +332,47 @@ export const WrittenLikeTheLanguage: Story = {
   }),
 };
 
+/** Since 4.1: a date typed with another mark than the one the field writes. */
+export const TypedSeparators: Story = {
+  name: 'Typed separators',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `.`, `/` and `-` are one and the same to the field, and the order of day and month is its own. `10.11.2026`, `10/11/2026` and `10-11-2026` are October 11 in the English field and 10 November in the German one. A complete date counts while it is typed; Enter, Space and ArrowDown open the calendar on it. When the field is left, the text takes the marks of the field. A day that does not exist, such as `31/02/2026` in German, is no date.',
+      },
+    },
+  },
+  render: () => ({
+    props: { english: null, german: null },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 24px 16px; max-width: 640px;">
+        <div style="display: grid; gap: 4px; align-content: start;">
+          <lc-datepicker valueType="string" label="Planting starts" locale="en-US" placeholder="MM/DD/YYYY"
+            helperText="Type 10.11.2026, 10/11/2026 or 10-11-2026" [(value)]="english" />
+          <code style="font-size: 12px; color: var(--lc-ink-2);">Value: {{ english ?? 'null' }}</code>
+        </div>
+        <div lang="de" style="display: grid; gap: 4px; align-content: start;">
+          <lc-datepicker valueType="string" label="Pflanzbeginn" locale="de-DE" placeholder="TT.MM.JJJJ" clearAriaLabel="Datum löschen"
+            todayLabel="Heute" dialogAriaLabel="Datum wählen" previousMonthAriaLabel="Vorheriger Monat" nextMonthAriaLabel="Nächster Monat"
+            selectedAriaLabel="ausgewählt" helperText="10.11.2026, 10/11/2026 oder 10-11-2026 tippen" [(value)]="german" />
+          <code style="font-size: 12px; color: var(--lc-ink-2);">Wert: {{ german ?? 'null' }}</code>
+        </div>
+      </div>`,
+  }),
+  // Types with a foreign mark into both fields and leaves them.
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const [english, german] = canvasElement.querySelectorAll<HTMLInputElement>('lc-datepicker input');
+    for (const [field, text] of [[english, '10.11.2026'], [german, '10/11/2026']] as const) {
+      field.focus();
+      await userEvent.type(field, text, { skipClick: true });
+      field.blur();
+    }
+  },
+};
+
 /** Since 3.30: a visible label. */
 export const WithLabel: Story = {
   name: 'With Label',

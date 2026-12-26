@@ -1,3 +1,4 @@
+import { BidiModule } from '@angular/cdk/bidi';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormField, form, validate } from '@angular/forms/signals';
 import { moduleMetadata } from '@storybook/angular';
@@ -257,6 +258,43 @@ export const InDrawer: Story = {
     if (viewMode !== 'story') return;
     canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.click();
     await openPicker();
+  },
+};
+
+/** Since 4.1: right to left, in the narrowest window, the panel keeps 8 px to both edges. */
+export const AtTheWindowEdgeRtl: Story = {
+  name: 'At the Window Edge RTL',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      story: { inline: false, height: '520px' },
+      description: {
+        story:
+          'A field of 140 px at the start edge of a page in Arabic. The panel begins at the start edge of the field and moves inward where the window is too narrow: since 4.1 it keeps 8 px to every edge of the window in both directions. Before, it touched the left edge at 320 px and stood 16 px before the right one. `dir="rtl"` belongs on `<html>`; here `BidiModule` tells the overlay the direction of the element.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [DateRangePickerComponent, BidiModule, FormsModule] },
+    props: { november: { start: new Date(2026, 10, 2), end: new Date(2026, 10, 13) } },
+    template: `
+      <div lang="ar" dir="rtl">
+        <lc-date-range-picker
+          style="inline-size: 140px;"
+          label="الفترة"
+          placeholder="اختر الفترة"
+          locale="ar-EG-u-nu-latn"
+          clearAriaLabel="مسح الفترة"
+          previousMonthAriaLabel="الشهر السابق"
+          nextMonthAriaLabel="الشهر التالي"
+          selectStartLabel="اختر تاريخ البداية"
+          selectEndLabel="اختر تاريخ النهاية"
+          [ngModel]="november"
+        ></lc-date-range-picker>
+      </div>`,
+  }),
+  play: async ({ viewMode }) => {
+    if (viewMode === 'story') await openPicker();
   },
 };
 

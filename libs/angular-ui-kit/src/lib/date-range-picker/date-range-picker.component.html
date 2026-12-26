@@ -6,8 +6,6 @@
      bordered "field" wraps both. -->
 <div
   class="lc-drp__field"
-  cdkOverlayOrigin
-  #fieldOrigin="cdkOverlayOrigin"
   [class.lc-drp__field--disabled]="disabled()"
   [class.lc-drp__field--error]="formError().shown"
 >
@@ -36,6 +34,8 @@
   @if (displayValue() && !disabled()) {
     <button type="button" class="lc-drp__clear" (click)="clearRange($event)" (blur)="onFieldBlur($event)" [attr.aria-label]="clearAriaLabel()"><lc-icon name="x" size="xs" [decorative]="true" /></button>
   }
+  <!-- Since 4.1 the overlay's origin (see the SCSS). -->
+  <span #fieldOrigin class="lc-drp__overlay-origin" aria-hidden="true"></span>
 </div>
 @if (formError().message; as message) {
   <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
@@ -51,7 +51,7 @@
   [cdkConnectedOverlayOpen]="isOpen()"
   [cdkConnectedOverlayPositions]="panelPositions"
   [cdkConnectedOverlayPush]="true"
-  [cdkConnectedOverlayViewportMargin]="panelMargin"
+  [cdkConnectedOverlayViewportMargin]="0"
   [cdkConnectedOverlayHasBackdrop]="true"
   [cdkConnectedOverlayBackdropClass]="'cdk-overlay-transparent-backdrop'"
   (backdropClick)="close()"

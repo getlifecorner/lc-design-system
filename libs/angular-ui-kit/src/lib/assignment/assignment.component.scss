@@ -617,7 +617,9 @@
 // ── The kit's select as the place ────────────────────────────────────────────
 
 :host ::ng-deep .lc-assignment__drop .lc-assignment__select {
+  // The field fills the place, also beside a text of several lines.
   .lc-select-wrapper {
+    align-content: stretch;
     block-size: 100%;
   }
 

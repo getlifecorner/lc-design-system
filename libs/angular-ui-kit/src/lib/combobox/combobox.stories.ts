@@ -6,6 +6,10 @@ import { ComboboxComponent, ComboboxOption } from './combobox.component';
 import { ModalComponent } from '../modal/modal.component';
 import { ButtonComponent } from '../button/button.component';
 import { AlertComponent } from '../alert/alert.component';
+import { ColorPickerComponent } from '../color-picker/color-picker.component';
+import { SearchInputComponent } from '../search-input/search-input.component';
+import { SelectComponent } from '../select/select.component';
+import { TagInputComponent } from '../tag-input/tag-input.component';
 
 /** The months of the *Focus on Open* stories. */
 const MONTH_OPTIONS: ComboboxOption[] = [
@@ -707,6 +711,43 @@ export const RequiredDe: Story = {
         <lc-combobox [options]="kostenstellenOptions" label="Kostenstelle (ohne Stern)" [required]="true" [showRequiredIndicator]="false" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
         <lc-combobox [options]="kostenstellenOptions" label="Verantwortliche Kostenstelle der Leistungsverrechnung" [required]="true" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
         <lc-combobox [options]="kostenstellenOptions" [required]="true" placeholder="Kostenstelle suchen (ohne Label)" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen" />
+      </div>`,
+  }),
+};
+
+/** Since 4.1: five fields in a grid column that is narrower than their content. */
+export const InANarrowColumn: Story = {
+  name: 'In a narrow column',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1 `lc-combobox`, `lc-search-input`, `lc-tag-input`, `lc-color-picker` and `lc-select` keep to a grid column of plain `1fr`, here of 10rem at most. Before, the text field asked for 20 characters and a long choice of `lc-select` for its whole line, so they widened the column: at 360 px with text at 200 % to between 322 and 479 px where the column has 296, and a long choice to 538 px in 328 already at 100 %. No `minmax(0, 1fr)` is needed any more.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ColorPickerComponent, SearchInputComponent, SelectComponent, TagInputComponent] },
+    props: {
+      projects: [
+        { value: 'morgenbucht', label: 'Morgenbucht roof garden' },
+        { value: 'ostkai', label: 'Ostkai courtyard' },
+        { value: 'talbrueck', label: 'Talbrück reading garden' },
+      ],
+      people: [
+        { value: 'aylin', label: 'Aylin Demir, planning and maintenance of the roof gardens' },
+        { value: 'jonas', label: 'Jonas Weber, site visits' },
+      ],
+      labels: ['Roof garden'],
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: 1fr; gap: 16px; max-inline-size: 10rem;">
+        <lc-combobox label="Project" placeholder="Find a project" [options]="projects" />
+        <lc-search-input ariaLabel="Search tasks" placeholder="Search tasks" />
+        <lc-tag-input label="Labels" placeholder="Add a label" [value]="labels" />
+        <lc-color-picker label="Colour in the calendar" value="#4a7c59" [swatches]="[]" />
+        <lc-select label="Responsible" [options]="people" value="aylin" />
       </div>`,
   }),
 };

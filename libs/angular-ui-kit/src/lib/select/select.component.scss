@@ -2,9 +2,12 @@
 @use '../../styles/parts';
 
 // Select Component Styles
+// 4.1: a grid whose column may be narrower than its content: a long choice is cut in the
+// field and no longer widens the grid column or the flex row around it.
 .lc-select-wrapper {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--lc-space-1);
   width: 100%;
   position: relative;

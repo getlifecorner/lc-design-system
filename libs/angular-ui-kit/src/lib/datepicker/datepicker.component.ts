@@ -120,6 +120,12 @@ function parseIsoDate(text: string): Date | null {
   return isoDateOf(date) === text.trim() ? date : null;
 }
 
+/** `text` with the marks of `format` where it has `.`, `/` or `-` in their place. */
+function withMarksOf(format: string, text: string): string {
+  if (text.length !== format.length) return text;
+  return text.replace(/[./-]/g, (mark, at: number) => (/[YMD]/.test(format[at]) ? mark : format[at]));
+}
+
 /** The tokens of a `format`, by the part of a date they stand for. */
 const TOKENS: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = { year: 'YYYY', month: 'MM', day: 'DD' };
 
@@ -328,7 +334,8 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
    * e.g. `'YYYY-MM-DD'`. Empty is the way of the field's language (since 4.0; it was
    * `YYYY-MM-DD`): `17.11.2026` in German, `17/11/2026` in British English, and
    * `11/2026` for a month. `2026-11-17` can be typed or pasted in every format, and on
-   * Enter or when the field is left it also reads `1.2.2026` and `1.2.26`.
+   * Enter or when the field is left it also reads `1.2.2026` and `1.2.26`. Typed text may
+   * use `.`, `/` or `-`; the order is the field's own.
    * @default ''
    */
   readonly format = input<string>('');
@@ -847,6 +854,8 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
     if (this.disabled() || this.readonly() || this.isOpen()) {
       return;
     }
+    // Since 4.1: a date typed into the closed field is the one the calendar opens on.
+    this.takeTyped();
     this.isOpen.set(true);
 
     // Set calendar to selected date's month/year or current
@@ -1132,6 +1141,8 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   /**
    * Handle input change (manual date entry). Partial input is kept as text
    * only; the model changes once the text is a complete, valid, selectable date.
+   * Since 4.1 it may have other marks than the format; such a text stays as it was
+   * typed until the field is left.
    */
   onInputChange(value: string): void {
     this.inputValue.set(value);
@@ -1143,10 +1154,13 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
       return;
     }
 
-    const date = this.parseDate(value, this.shownFormat()) ?? parseIsoDate(value);
+    const format = this.shownFormat();
+    const written = this.parseDate(value, format) ?? parseIsoDate(value);
+    const date = written ?? this.parseDate(withMarksOf(format, value), format);
     if (date && !this.isUnavailable(date) && !this.isSameSelection(date)) {
       this.commitDate(date);
       this.showMonthOf(date);
+      if (!written) this.inputValue.set(value);
     }
   }
 
