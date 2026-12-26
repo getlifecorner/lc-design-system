@@ -50,7 +50,8 @@ describe('ModalComponent showDividers and title size', () => {
   });
 
   it('CSS: no line, 4 px from the title to the text and from the text to the buttons, the card padding below them', () => {
-    expect(valuesOf(SHEET, `${OFF} .lc-modal__header`)).toEqual({ 'padding-block-end': 'var(--lc-space-1)', 'border-block-end': '0' });
+    // The head lies over the body: the 44 px target of the × is higher than its room.
+    expect(valuesOf(SHEET, `${OFF} .lc-modal__header`)).toEqual({ 'z-index': '1', 'padding-block-end': 'var(--lc-space-1)', 'border-block-end': '0' });
     expect(valuesOf(SHEET, `${OFF} .lc-modal__footer`)).toEqual({ 'padding-block': 'var(--lc-card-padding)', 'border-block-start': '0' });
     // A body without padding keeps none, and one without buttons below it keeps its end.
     const body = `${OFF}:not(.lc-modal--body-flush) .lc-modal__body`;

@@ -307,7 +307,9 @@
 // A short question or a small form as one piece: no line under the head and above the
 // footer, so title and buttons stand closer to the text.
 .lc-modal--no-dividers {
+  // The × reaches 2 px into the body, which would lie over its target there.
   .lc-modal__header {
+    z-index: 1;
     padding-block-end: var(--lc-space-1);
     border-block-end: 0;
   }
