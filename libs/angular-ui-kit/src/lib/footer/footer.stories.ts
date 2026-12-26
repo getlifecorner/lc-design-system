@@ -32,7 +32,7 @@ const meta: Meta<FooterComponent> = {
         "How the links are laid out. `'columns'`: a column per section with its title. `'row'`: the links of all sections in one wrapping row without titles; the copyright at the end of the row from 768 px, below the links on narrower screens",
       table: { defaultValue: { summary: "'columns'" } },
     },
-    variant: { control: 'select', options: ['default', 'primary', 'dark', 'neutral'], description: 'Colour of the footer: `default`, `primary` (the brand band), `dark` (a dark ground) or `neutral` (the sunken ground)', table: { defaultValue: { summary: 'default' } } },
+    variant: { control: 'select', options: ['default', 'primary', 'dark', 'neutral'], description: "Colour of the footer: `default`, `primary` (the brand band), `dark` (a dark ground) or `neutral` (the sunken ground). `--lc-footer-bg` (since 4.1) gives each of them a ground of your own; the text keeps the variant's colour", table: { defaultValue: { summary: 'default' } } },
     headingLevel: {
       control: 'select',
       options: [2, 3, 4, 5, 6],
@@ -64,6 +64,9 @@ Use for the link sections and copyright line at the end of a website; the phone 
 - Optional top border
 - One side edge with \`lc-header\` and \`lc-container\` (since 4.1): the first link stands under the logo at every width;
   \`--lc-content-padding-inline\` on an ancestor moves all of them
+- CSS hook \`--lc-footer-bg\` (since 4.1), on the footer or any ancestor: a ground of your own in every variant,
+  a colour or a gradient. The text keeps the variant's colour, so take \`primary\` or \`dark\` on a dark ground,
+  and \`default\` or \`neutral\` on a light ground that follows the theme
 
 **Links** (\`FooterLink\`: \`{ label, href, external?, current?, rel? }\`)
 - On phones (up to 640 px) every link is at least 44 px high (\`--lc-touch\`).
@@ -506,6 +509,41 @@ export const RowVariants: Story = {
       <div lang="en" style="display: flex; flex-direction: column; gap: 24px;">
         @for (variant of variants; track variant) {
           <lc-footer [sections]="legalEn" layout="row" [variant]="variant" navAriaLabel="Legal and contact" [copyright]="'© 2026 Farnholm · ' + variant" />
+        }
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a ground of your own, and the variant whose text belongs on it. */
+export const GroundOfYourOwn: Story = {
+  name: 'Ground Of Your Own',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `--lc-footer-bg` on the footer or any element above it replaces the ground in every variant, with a colour or a gradient. The text keeps the colour of the variant, so the variant says what the ground is like: `dark` or `primary` for a ground that is dark in both themes, `default` or `neutral` for one that is light in the light theme and dark in the dark theme. Links and the copyright then reach at least 5.5:1; with the wrong variant the text falls below 2.2:1. In forced colours the ground is the one of the system. A picture would stay there, so take a colour or a gradient.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      legalEn,
+      grounds: [
+        { variant: 'dark', ground: 'var(--lc-frame)', why: 'The ground of the header and the side navigation: dark in both themes, so `dark`.' },
+        { variant: 'primary', ground: 'linear-gradient(112deg, #12353d, #1f3d2b)', why: 'A dark gradient of your own: `primary` has the same light text as `dark`.' },
+        { variant: 'default', ground: 'var(--lc-selected)', why: 'The tint of a selected entry: it follows the theme, so `default`.' },
+        { variant: 'neutral', ground: 'light-dark(#e7f1ea, #1f3f3a)', why: 'A colour of your own with a value for each theme: `neutral`, or `default`.' },
+      ],
+    },
+    template: `
+      <div lang="en" style="display: flex; flex-direction: column; gap: 24px; padding-block: 16px;">
+        @for (row of grounds; track row.variant) {
+          <div [style.--lc-footer-bg]="row.ground">
+            <p style="margin: 0; padding: 0 17px 8px; color: var(--lc-ink-2);">{{ row.why }}</p>
+            <lc-footer [sections]="legalEn" layout="row" [variant]="row.variant" navAriaLabel="Legal and contact" [copyright]="'© 2026 Farnholm · ' + row.variant" />
+          </div>
         }
       </div>`,
   }),

@@ -176,18 +176,24 @@
 
   // `primary` and `dark` carry the class `lc-band` (the template): text, links and
   // lines are the band's.
+  // `--lc-footer-bg` (4.1) replaces the ground in every variant. It is read here and never
+  // declared, so it works from any ancestor.
+  &--default {
+    background: var(--lc-footer-bg, none);
+  }
+
   &--primary {
-    background: linear-gradient(112deg, var(--lc-band-1), var(--lc-band-2));
+    background: var(--lc-footer-bg, linear-gradient(112deg, var(--lc-band-1), var(--lc-band-2)));
   }
 
   &--dark {
     --lc-band-color: var(--lc-ground-0);
 
-    background: var(--lc-ground-0);
+    background: var(--lc-footer-bg, var(--lc-ground-0));
   }
 
   &--neutral {
-    background-color: var(--lc-sunken);
+    background: var(--lc-footer-bg, var(--lc-sunken));
   }
 
   // `contentWidth` (4.0): the links and the copyright on the column of `lc-container`.

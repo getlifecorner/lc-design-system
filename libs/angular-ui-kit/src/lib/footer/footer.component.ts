@@ -71,6 +71,10 @@ export type FooterHeadingLevel = 2 | 3 | 4 | 5 | 6;
  *   `--lc-content-padding-inline` on an ancestor moves all of them; in
  *   `lc-app-shell` the footer stands on the edge of the app's page. The compact
  *   footer is centred and keeps its own padding.
+ * - CSS hook `--lc-footer-bg` (since 4.1), on the footer or any ancestor: the
+ *   ground in every variant, a colour or a gradient. The text keeps the
+ *   variant's colour, so take `primary` or `dark` on a dark ground, and
+ *   `default` or `neutral` on a light ground that follows the theme.
  *
  * @example
  * ```html
@@ -132,7 +136,8 @@ export class FooterComponent {
 
   /**
    * Colour of the footer: `default`, `primary` (the brand band), `dark` (a dark
-   * ground) or `neutral` (the sunken ground).
+   * ground) or `neutral` (the sunken ground). `--lc-footer-bg` (since 4.1) gives
+   * each of them a ground of your own; the text keeps the variant's colour.
    * @default 'default'
    */
   variant = input<FooterVariant>('default');
