@@ -25,6 +25,12 @@ export type HeroEdge = 'straight' | 'curve';
 export type HeroAlign = 'start' | 'center';
 
 /**
+ * How the elements in `[hero-media]` of `lc-hero` stand (since 4.1): one below the other
+ * in the `flow`, or as an `overlap` of two device frames.
+ */
+export type HeroMediaLayout = 'flow' | 'overlap';
+
+/**
  * Width of the hero's content box.
  * - `full`: the content runs to the hero's own padding (default, as before 3.4)
  * - `lg` and `xl` (since 4.0): the content sits on the column of `lc-container`
@@ -54,9 +60,13 @@ let nextHeroId = 0;
  * lines; on a bright band the same parts are dark. `lc-card`, `lc-next-step-card` and
  * elements with the class `lc-surface` keep the page's colours.
  * - `[hero-media]`: a visual below the text on small screens and beside it from
- * 1024 px. `[hero-footer]`: stats, metadata or actions.
+ * 1024 px; with enlarged text only while the hero has 54rem for both (since 4.1).
+ * `[hero-footer]`: stats, metadata or actions.
+ * - `mediaLayout="overlap"` (since 4.1): a laptop and a phone (`lc-device-frame`, the
+ * phone with `size="sm"`), each with `hero-media`, the phone over the laptop's corner.
  * - `align="center"`: the text in the middle and the visual below it at every width,
  * for the closing band of a page.
+ * - `titleHighlight` (since 4.1): one part of the title in a second colour.
  * - `contentWidth="lg"`: a full-bleed band whose text lines up with the page column.
  * - `color="aurora"` with `showGrid` and `edge="curve"` for the start of a website. CSS
  * only, so prerendered HTML is right before JavaScript runs.
@@ -65,7 +75,10 @@ let nextHeroId = 0;
  * wrap`, or set `--lc-button-overflow-wrap: break-word` on it to opt out.
  * - CSS hooks: `--lc-hero-media-width` (23rem), `--lc-hero-edge-color` (the page's
  * sheet: set it to the next section's ground when that is another one),
- * `--lc-band-color` (your own colour for the band).
+ * `--lc-band-color` (your own colour for the band), `--lc-hero-title-font-size` (since
+ * 4.1; the step of `size`): size of the title at every width, e.g. `clamp(1.75rem,
+ * 4.2vw, 2.875rem)`. Set it on the hero, not on the page: it is inherited. Use a
+ * `clamp()`; a fixed large size takes many lines on a phone.
  *
  * @example
  * ```html
@@ -110,6 +123,15 @@ export class HeroComponent {
    * holds the text.
    */
   title = input.required<string>();
+
+  /**
+   * The part of `title` in a second colour (since 4.1), e.g. `for the roof.` of
+   * "More green for the roof.". If it isn't part of the title nothing is coloured;
+   * if it occurs more than once, the last one is. Colour only: the heading stays one
+   * text.
+   * @default ''
+   */
+  titleHighlight = input<string>('');
 
   /**
    * Colour of the band. `primary` and `aurora` are computed from the brand colour,
@@ -212,6 +234,23 @@ export class HeroComponent {
    */
   align = input<HeroAlign>('start');
 
+  /**
+   * How the elements in `[hero-media]` stand (since 4.1): `flow` one below the other;
+   * `overlap` for exactly two, a laptop and then a phone, the phone over the laptop's
+   * lower start corner. The laptop takes 90 % of the media's width, the phone 10rem, at
+   * least 27 % and at most 36 %; `--lc-device-frame-width` on a frame sets its own.
+   * @default 'flow'
+   */
+  mediaLayout = input<HeroMediaLayout>('flow');
+
+  /** The title around its highlighted part; `null` where nothing is highlighted. */
+  protected readonly titleParts = computed(() => {
+    const title = this.title();
+    const part = this.titleHighlight();
+    const at = part ? title.lastIndexOf(part) : -1;
+    return at < 0 ? null : { before: title.slice(0, at), part, after: title.slice(at + part.length) };
+  });
+
   /** A dark shade of an orange or an amber is a brown: these bands are bright, with dark text. */
   protected readonly bright = computed(() => {
     if (this.variant() === 'light') return false;
@@ -261,6 +300,7 @@ export class HeroComponent {
     if (this.showGrid()) classes.push('hero--grid');
     if (this.edge() === 'curve') classes.push('hero--edge-curve');
     if (this.align() === 'center') classes.push('hero--align-center');
+    if (this.mediaLayout() === 'overlap') classes.push('hero--media-overlap');
     return classes.join(' ');
   });
 }

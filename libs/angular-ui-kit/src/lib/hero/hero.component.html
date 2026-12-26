@@ -4,25 +4,49 @@
       @if (label()) {
         <span #labelEl class="hero__label">{{ label() }}</span>
       }
-      <!-- Since 3.36: the element follows `headingLevel`; the look is the same at every level. -->
-      @switch (headingLevel()) {
-        @case (2) {
-          <h2 #titleEl class="hero__title">{{ title() }}</h2>
+      <!-- Since 3.36: the element follows `headingLevel`; the look is the same at every level.
+           The highlighted title (since 4.1) has a switch of its own, and its parts touch: they are one text. -->
+      @if (titleParts(); as t) {
+        @switch (headingLevel()) {
+          @case (2) {
+            <h2 #titleEl class="hero__title">{{ t.before }}<span class="hero__title-highlight">{{ t.part }}</span>{{ t.after }}</h2>
+          }
+          @case (3) {
+            <h3 #titleEl class="hero__title">{{ t.before }}<span class="hero__title-highlight">{{ t.part }}</span>{{ t.after }}</h3>
+          }
+          @case (4) {
+            <h4 #titleEl class="hero__title">{{ t.before }}<span class="hero__title-highlight">{{ t.part }}</span>{{ t.after }}</h4>
+          }
+          @case (5) {
+            <h5 #titleEl class="hero__title">{{ t.before }}<span class="hero__title-highlight">{{ t.part }}</span>{{ t.after }}</h5>
+          }
+          @case (6) {
+            <h6 #titleEl class="hero__title">{{ t.before }}<span class="hero__title-highlight">{{ t.part }}</span>{{ t.after }}</h6>
+          }
+          @default {
+            <h1 #titleEl class="hero__title">{{ t.before }}<span class="hero__title-highlight">{{ t.part }}</span>{{ t.after }}</h1>
+          }
         }
-        @case (3) {
-          <h3 #titleEl class="hero__title">{{ title() }}</h3>
-        }
-        @case (4) {
-          <h4 #titleEl class="hero__title">{{ title() }}</h4>
-        }
-        @case (5) {
-          <h5 #titleEl class="hero__title">{{ title() }}</h5>
-        }
-        @case (6) {
-          <h6 #titleEl class="hero__title">{{ title() }}</h6>
-        }
-        @default {
-          <h1 #titleEl class="hero__title">{{ title() }}</h1>
+      } @else {
+        @switch (headingLevel()) {
+          @case (2) {
+            <h2 #titleEl class="hero__title">{{ title() }}</h2>
+          }
+          @case (3) {
+            <h3 #titleEl class="hero__title">{{ title() }}</h3>
+          }
+          @case (4) {
+            <h4 #titleEl class="hero__title">{{ title() }}</h4>
+          }
+          @case (5) {
+            <h5 #titleEl class="hero__title">{{ title() }}</h5>
+          }
+          @case (6) {
+            <h6 #titleEl class="hero__title">{{ title() }}</h6>
+          }
+          @default {
+            <h1 #titleEl class="hero__title">{{ title() }}</h1>
+          }
         }
       }
       <div class="hero__body">

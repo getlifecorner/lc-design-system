@@ -116,7 +116,8 @@ describe('HeroComponent — headingLevel and focusTitle() (3.36)', () => {
       expect(selectors.length).toBeGreaterThan(20);
       for (const selector of selectors) expect(selector).not.toMatch(/(^|[\s,>+~(])h[1-6]\b/);
       // Size, weight and margin of the title come from the `.hero__title` rule only.
-      expect(css).toMatch(/\n\.hero__title \{\s*margin: 0;\s*color: inherit;\s*font-size: var\(--_title\);\s*font-weight: var\(--lc-font-weight-bold\);/);
+      // Stated reason (4.1): the size of `size` stands behind the hook `--lc-hero-title-font-size`.
+      expect(css).toMatch(/\n\.hero__title \{\s*margin: 0;\s*color: inherit;\s*font-size: var\(--lc-hero-title-font-size, var\(--_title\)\);\s*font-weight: var\(--lc-font-weight-bold\);/);
     });
   });
 

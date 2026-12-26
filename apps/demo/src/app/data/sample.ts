@@ -28,6 +28,8 @@ export const company = {
   } satisfies Text,
   headline: { en: 'Everything that keeps your projects running.', de: 'Alles, was eure Projekte am Laufen hält.' } satisfies Text,
   startLine: { en: 'More green for the roof.', de: 'Mehr Grün fürs Dach.' } satisfies Text,
+  /** The part of `startLine` in a second colour. */
+  startHighlight: { en: 'for the roof.', de: 'fürs Dach.' } satisfies Text,
   cta: { en: 'Request early access', de: 'Frühzugang anfragen' } satisfies Text,
   ctaShort: { en: 'Join early', de: 'Frühzugang' } satisfies Text,
   web: 'farnholm.example',

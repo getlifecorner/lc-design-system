@@ -96,6 +96,7 @@ describe('lc-hero: align', () => {
         <div class="hero hero--align-center" _ngcontent-c1><div class="hero__inner" _ngcontent-c1>
           <div class="hero__content" _ngcontent-c1><div class="hero__body" _ngcontent-c1>
             <p>Text</p><div class="actions"><button>Action</button></div><form><label>Email</label><fieldset></fieldset></form>
+            <lc-alert><div class="lc-alert lc-alert--with-icon"></div></lc-alert><lc-alert><div class="lc-alert"></div></lc-alert>
           </div></div>
           <div class="hero__media" _ngcontent-c1><div hero-media>Visual</div></div>
         </div></div>`;
@@ -132,7 +133,15 @@ describe('lc-hero: align', () => {
       expect((host.querySelector('form') as HTMLElement).matches(form)).toBe(true);
       expect((host.querySelector('fieldset') as HTMLElement).matches(form)).toBe(true);
       expect((host.querySelector('p') as HTMLElement).matches(form)).toBe(false);
-      expect(valuesOf(file, ':where(.hero--align-center .hero__body) ::ng-deep :where(form, fieldset)')).toEqual({ 'text-align': 'start' });
+      // Stated reason (4.1): the rule names the alert as well, see the next case.
+      expect(valuesOf(file, ':where(.hero--align-center .hero__body) ::ng-deep :where(form, fieldset, .lc-alert--with-icon)')).toEqual({ 'text-align': 'start' });
+    });
+
+    it('the alert that takes the place of a sent form keeps the start edge beside its icon', () => {
+      const [form] = selectorsWith('form, fieldset').filter((selector) => !selector.includes('>'));
+      const [withIcon, without] = [...centredHero().querySelectorAll('.lc-alert')];
+      expect(withIcon.matches(form)).toBe(true);
+      expect(without.matches(form)).toBe(false);
     });
 
     it('a form in the body keeps a column as wide as itself', () => {

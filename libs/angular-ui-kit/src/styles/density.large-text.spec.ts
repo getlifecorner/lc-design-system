@@ -168,6 +168,8 @@ describe('rules for enlarged text only', () => {
         'description-list/description-list.component.scss',
         'empty-state/empty-state.component.scss',
         'header/header.component.scss',
+        // Since 4.1: the media goes below the text while the hero has no room for both.
+        'hero/hero.component.scss',
         'pagination/pagination.component.scss',
         'rating/rating.component.scss',
         'stat-trend/stat-trend.component.scss',

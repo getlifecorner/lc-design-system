@@ -71,6 +71,13 @@
   color: var(--lc-ink);
   background: linear-gradient(135deg, var(--lc-band-1), var(--lc-band-2));
   overflow: hidden;
+  // The second colour of the title (`titleHighlight`), one per kind of ground, computed
+  // from it: at least 4.5:1 on every band and tint (`band.spec.ts`).
+  --_highlight: oklch(from var(--lc-band-2) calc(0.885 + 0.35 * max(0, c - 0.12)) min(c, 0.055) h);
+
+  :host(.lc-band--bright) & {
+    --_highlight: oklch(from var(--lc-band-2) 0.34 min(c, 0.12) h);
+  }
 
   &--aurora {
     --_end: oklch(from var(--lc-band-1) calc(l - 0.08) c h);
@@ -87,6 +94,7 @@
 
   &--light {
     --_tint: var(--lc-band-color, var(--lc-brand));
+    --_highlight: oklch(from var(--_tint) 0.44 c h);
     // A step darker than on a white card: the ground under a field is a tint here.
     --lc-field-line: var(--lc-ink-3);
     background: linear-gradient(135deg, color-mix(in oklab, var(--_tint) 18%, var(--lc-on-dark)), color-mix(in oklab, var(--_tint) 6%, var(--lc-on-dark)));
@@ -171,6 +179,9 @@
     --_pad-inline: 1.25rem;
     --_edge: 0.5rem;
     --_title: 1.125rem;
+    // For the media below the text at large text, whose rule weighs more than the slim one.
+    --_media-top: 1rem;
+    --_media-pad: 0.75rem;
 
     @media (min-width: 640px) {
       --_pad-block: 1.25rem;
@@ -268,7 +279,8 @@
 .hero__title {
   margin: 0;
   color: inherit;
-  font-size: var(--_title);
+  // `--lc-hero-title-font-size` (since 4.1) wins at every width. Read here, never declared.
+  font-size: var(--lc-hero-title-font-size, var(--_title));
   font-weight: var(--lc-font-weight-bold);
   letter-spacing: -0.02em;
   line-height: 1.12;
@@ -284,6 +296,10 @@
     outline-offset: 4px;
     border-radius: var(--lc-radius-badge);
   }
+}
+
+.hero__title-highlight {
+  color: var(--_highlight);
 }
 
 // `.hero` clips, so at 200 % text a one-word button breaks inside the word instead
@@ -341,6 +357,61 @@
       border-top: 0;
     }
   }
+
+  // Since 4.1: at 200 % text in a 1024 px window the title had 168 px beside the media.
+  // The two columns need 54rem of the hero's own width; below it the media follows the
+  // text as on a phone.
+  @include mix.enlarged-text {
+    .hero {
+      container: lc-hero / inline-size;
+    }
+
+    @container lc-hero (max-width: 53.98rem) {
+      :where(.hero:not(.hero--align-center)) .hero__inner:has(> .hero__media:not(:empty)) {
+        display: block;
+
+        > .hero__media {
+          max-width: var(--lc-hero-media-width, 23rem);
+          margin-top: var(--_media-top, 2.5rem);
+          padding-top: var(--_media-pad, 1.5rem);
+          border-top: 1px solid var(--lc-hairline);
+        }
+      }
+    }
+  }
+}
+
+// Since 4.1: a laptop and a phone in one cell, the phone over the laptop's lower start
+// corner. Every length is a share of the media box, so the pair needs no breakpoint and
+// stays inside it: the phone starts 14 % down, the laptop ends at least 8 % above it.
+.hero--media-overlap .hero__media:not(:empty) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero--media-overlap .hero__media > ::ng-deep * {
+  grid-area: 1 / 1;
+}
+
+.hero--media-overlap .hero__media > ::ng-deep :first-child {
+  justify-self: end;
+  align-self: start;
+  margin-block-end: 8%;
+}
+
+.hero--media-overlap .hero__media > ::ng-deep :nth-child(2) {
+  justify-self: start;
+  align-self: end;
+  margin-block-start: 14%;
+}
+
+// Without weight, so a frame's own `--lc-device-frame-width` wins.
+:where(.hero--media-overlap .hero__media) > ::ng-deep :where(:first-child) {
+  --lc-device-frame-width: 90%;
+}
+
+:where(.hero--media-overlap .hero__media) > ::ng-deep :where(:nth-child(2)) {
+  --lc-device-frame-width: clamp(27%, 10rem, 36%);
 }
 
 :host ::ng-deep [hero-footer] {
@@ -404,8 +475,9 @@
   margin-inline: auto;
 }
 
-// A form stands in the middle; its labels and messages stay at their fields.
-:where(.hero--align-center .hero__body) ::ng-deep :where(form, fieldset) {
+// A form stands in the middle; its labels and messages stay at their fields. So does the
+// alert that takes its place once it is sent: its title starts beside the icon.
+:where(.hero--align-center .hero__body) ::ng-deep :where(form, fieldset, .lc-alert--with-icon) {
   text-align: start;
 }
 

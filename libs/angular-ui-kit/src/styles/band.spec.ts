@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
+import { valuesOf } from '../testing/css-rules';
 import { Foundation } from '../testing/foundation-tokens';
 
 /**
@@ -116,6 +117,31 @@ describe('contrast on a band', () => {
   });
 });
 
+/**
+ * The second colour of a hero's title (`titleHighlight`, 4.1): one formula per kind of ground,
+ * read from the sheet. Text at every size, so 4.5:1 without the exception for large text.
+ */
+describe('the highlighted part of a hero title', () => {
+  const formula = (selector: string): string => valuesOf('hero/hero.component.scss', selector)['--_highlight'];
+  const [dark, bright, light] = ['.hero', ':host(.lc-band--bright) .hero', '.hero--light'].map(formula);
+  const lowest = (band: Foundation, value: string): number => Math.min(...GROUNDS.map((ground) => band.contrast(value, role(ground))));
+  const inBand = (color: string, form: true | 'bright'): Foundation => new Foundation({ theme: 'light', inBand: form, own: { '--lc-band-color': color } });
+  const cool = Object.entries(HERO_COLORS).filter(([name]) => !(name in WARM));
+
+  it.each([...Object.entries(BRANDS), ...cool])('%s: reaches 4.5:1 on a dark band', (_name, color) => {
+    expect(lowest(inBand(color, true), dark)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(Object.entries(WARM))('%s: reaches 4.5:1 on a bright band', (_name, color) => {
+    expect(lowest(inBand(color, 'bright'), bright)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('the lowest values of the docs: 4.65 on the dark bands, 4.71 on the bright ones', () => {
+    expect(Math.min(...[...Object.values(BRANDS), ...cool.map(([, color]) => color)].map((color) => lowest(inBand(color, true), dark)))).toBe(4.65);
+    expect(Math.min(...Object.values(WARM).map((color) => lowest(inBand(color, 'bright'), bright)))).toBe(4.71);
+  });
+});
+
 describe('the hue of a shade', () => {
   const band = (color: string): Foundation => new Foundation({ theme: 'light', inBand: true, own: { '--lc-band-color': color } });
   const colors = Object.entries({ ...BRANDS, ...HERO_COLORS });
@@ -151,6 +177,12 @@ describe('contrast on a light hero', () => {
     expect(Math.max(...shares)).toBe(20);
     expectAll(4.5, on(['ink', 'ink-2']));
     expectAll(3, on(['ink-3', 'focus']));
+  });
+
+  it.each([...Object.entries(BRANDS), ...Object.entries(HERO_COLORS)])('%s: the highlighted part of the title reaches 4.5:1 on every tint', (_name, color) => {
+    const page = new Foundation({ theme: 'light', own: { '--_tint': color } });
+    const highlight = valuesOf('hero/hero.component.scss', '.hero--light')['--_highlight'];
+    expectAll(4.5, shares.map((share): Pair => [`${share} %`, page.contrast(highlight, tint(color, share))]));
   });
 });
 

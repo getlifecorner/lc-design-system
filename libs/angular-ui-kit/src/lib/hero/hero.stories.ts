@@ -24,6 +24,9 @@ import { DatepickerComponent } from '../datepicker/datepicker.component';
 import { ComboboxComponent } from '../combobox/combobox.component';
 import { NumberInputComponent } from '../number-input/number-input.component';
 import { SearchInputComponent } from '../search-input/search-input.component';
+import { DeviceFrameComponent } from '../device-frame/device-frame.component';
+import { PictureComponent } from '../picture/picture.component';
+import { DESKTOP, DESKTOP_ALT, HOME, HOME_ALT } from '../../testing/stand-in-shots';
 
 const meta: Meta<HeroComponent> = {
   title: 'Layout/Hero',
@@ -50,6 +53,8 @@ Use it at the top of pages to introduce content, highlight key information, or s
 - Since 3.38: label, title and body have the full strength of the band’s text colour. Since 4.0 every band is computed from one colour (\`--lc-band-1\` → \`--lc-band-2\`), and its text reads at least 4.5:1 at both ends: white on a dark band, dark on a bright one (see *All Colors*)
 - Since 3.55: \`color="aurora"\`, two glows in the brand colour over a dark band, the same in both themes (text at least 4.5:1 everywhere; a pastel aurora in the light variant); \`showGrid\` draws a decorative 56 px line grid on it; \`edge="curve"\` lets the next surface rise into the band as a wide arc in \`--lc-hero-edge-color\` (default \`var(--lc-sheet)\`), inside the bottom padding, so the height stays. All CSS, right in prerendered HTML. The host keeps no \`title\` attribute, so a static \`title="…"\` shows no browser tooltip over the band (see *Aurora*, *Curved Edge*)
 - Since 4.1: \`align="center"\` puts the text and the rows below it in the middle, and the media below the text at every width: for the closing band of a page (see *Centered*)
+- Since 4.1: \`titleHighlight\` gives one part of the title a second colour, computed from the band (see *Title Highlight*); \`--lc-hero-title-font-size\` sets the size of the title at every width, also above \`size="lg"\` (see *Title Size of Your Own*)
+- Since 4.1: \`mediaLayout="overlap"\` lays a phone over the lower corner of a laptop, two \`lc-device-frame\` in \`[hero-media]\` (see *Media Overlap*)
         `,
       },
     },
@@ -133,6 +138,19 @@ Use it at the top of pages to introduce content, highlight key information, or s
       description:
         'Since 3.55: shape of the bottom edge. `curve`: the next surface rises into the band as a wide arc in `--lc-hero-edge-color` (default `var(--lc-sheet)`). The hero keeps its height and its content its padding (the arc is the bottom padding less 8 px). Best with `borderRadius="none"`; flat in forced colours',
       table: { defaultValue: { summary: 'straight' } },
+    },
+    titleHighlight: {
+      control: 'text',
+      description:
+        'Since 4.1: the part of `title` in a second colour, computed from the band. If it is not part of the title nothing is coloured; if it occurs more than once, the last one is. Colour only: the heading stays one text',
+      table: { defaultValue: { summary: "''" } },
+    },
+    mediaLayout: {
+      control: 'inline-radio',
+      options: ['flow', 'overlap'],
+      description:
+        'Since 4.1: how the elements in `[hero-media]` stand. `flow`: one below the other. `overlap`, for exactly two: a laptop and then a phone, the phone over the lower start corner of the laptop, which takes 90 % of the width of the media; the phone takes 10rem, at least 27 % and at most 36 %. `--lc-device-frame-width` on a frame sets its own',
+      table: { defaultValue: { summary: 'flow' } },
     },
     align: {
       control: 'inline-radio',
@@ -403,7 +421,7 @@ export const WithMedia: Story = {
     docs: {
       description: {
         story:
-          'A visual in the `[hero-media]` slot: below the text with the footer rule on small screens, beside it from 1024 px. It is outside the body, at full opacity. `--lc-hero-media-width` sets its column (default 23rem; since 3.45 at most 62 % of the row, so large text never clips the media or squeezes the title).',
+          'A visual in the `[hero-media]` slot: below the text with the footer rule on small screens, beside it from 1024 px. It is outside the body, at full opacity. `--lc-hero-media-width` sets its column (default 23rem; since 3.45 at most 62 % of the row, so large text never clips the media). With enlarged text the two stand side by side only while the hero has 54rem for both (see *With Media at 200 % Text*).',
       },
     },
   },
@@ -425,6 +443,50 @@ export const WithMedia: Story = {
           <div style="${mediaRowStyle} width: 80%;"></div>
         </div>
       </lc-hero>`,
+  }),
+};
+
+/** Root text size of a large-text story: `200%` is a browser set to large text (not zoom). */
+type StoryTextSize = '200%' | '100%';
+
+const textSizeArgType = {
+  control: 'inline-radio',
+  options: ['200%', '100%'],
+  description:
+    'Root font size of the canvas (`html { font-size }`), the way a large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %',
+  table: { defaultValue: { summary: "'200%'" } },
+} as const;
+
+/** Raises the root text size in the canvas only (`#storybook-root`), so the docs page keeps 100 %. */
+const largeTextStyle = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
+
+/** Since 4.1: at 200 % text the media stands below the text until the hero has room for both. */
+export const WithMediaLargeText: StoryObj<HeroComponent & { textSize: StoryTextSize }> = {
+  name: 'With Media at 200 % Text',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: with enlarged text (from 125 %) the text and the visual stand side by side only while the hero has 54rem for both; below that the visual follows the text, as on a phone. At 200 % text in a 1024 px window the title has 736 px and takes two lines; beside the visual it had 168 px and took eleven. At 100 % (`textSize`) nothing changes. Open it in the canvas at 1024 and 1280 px.',
+      },
+    },
+  },
+  args: { ...WithMedia.args, variant: 'default', contentWidth: 'full', textSize: '200%' },
+  argTypes: { textSize: textSizeArgType },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div [attr.data-lc-story-text]="textSize">
+        <lc-hero [label]="label" [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius" [variant]="variant" [contentWidth]="contentWidth">
+          <p style="margin: 0;">One or two sentences of supporting text under the headline.</p>
+          <div hero-media style="${mediaCardStyle}">
+            <div style="${mediaRowStyle} width: 60%;"></div>
+            <div style="${mediaRowStyle}"></div>
+            <div style="${mediaRowStyle} width: 80%;"></div>
+          </div>
+        </lc-hero>
+      </div>
+      ${largeTextStyle}`,
   }),
 };
 
@@ -608,6 +670,168 @@ export const CenteredRtl: Story = {
             <lc-button variant="primary" size="lg">اطلب وصولا مبكرا</lc-button>
             <lc-button variant="outline" size="lg">عرض المشاريع</lc-button>
           </div>${centeredMedia('حديقة السطح', 'التسليم في 11 ديسمبر 2026')}
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: one part of the title in the second colour of the band. */
+export const TitleHighlightDe: Story = {
+  name: 'Title Highlight (DE)',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `titleHighlight` names the part of `title` that takes a second colour. The hero computes it from its band, so there is no colour to choose. The heading stays one text and is read once. It is a quiet second colour (about 1.4:1 beside the rest of the title), so nothing may depend on it; in forced colours both parts have the text colour of the system.',
+      },
+    },
+  },
+  args: {
+    label: 'Farnholm Projektraum',
+    title: 'Alles, was eure Projekte am Laufen hält. Verbunden und auf einen Blick.',
+    titleHighlight: 'Verbunden und auf einen Blick.',
+    color: 'primary',
+    size: 'lg',
+    borderRadius: 'none',
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de">
+        <lc-hero [label]="label" [title]="title" [titleHighlight]="titleHighlight" [color]="color" [size]="size" [borderRadius]="borderRadius">
+          <p style="margin: 0;">Pläne, Termine und Budgets eurer Gründächer an einem Ort, für das Team und für die Kundschaft.</p>
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a title in a size of its own, 46 px and 72 px, and a long word. */
+export const TitleSizeOfYourOwnDe: Story = {
+  name: 'Title Size of Your Own (DE)',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `--lc-hero-title-font-size` on the hero sets the size of the title at every width, whatever `size` is. `clamp(1.75rem, 4.2vw, 2.875rem)` gives 28 px on a phone, 43 px at 1024 px and 46 px from 1096 px. `clamp(2.25rem, 6vw, 4.5rem)` gives 36 px on a phone and 72 px from 1200 px, larger than `size="lg"` (56 px). Set it on the hero, not on the page, because it is inherited; a fixed large size takes many lines on a phone. A long word hyphenates in the `lang` of the hero.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;">
+        <lc-hero label="46 px" title="Alles, was eure Projekte am Laufen hält." borderRadius="none" style="--lc-hero-title-font-size: clamp(1.75rem, 4.2vw, 2.875rem);">
+          <p style="margin: 0;">Verbunden und auf einen Blick.</p>
+        </lc-hero>
+        <lc-hero label="72 px" title="Mehr Grün fürs Dach." [headingLevel]="2" borderRadius="none" style="--lc-hero-title-font-size: clamp(2.25rem, 6vw, 4.5rem);">
+          <p style="margin: 0;">Farnholm plant, baut und pflegt Dachgärten und grüne Innenhöfe.</p>
+        </lc-hero>
+        <lc-hero label="72 px, ein langes Wort" title="Dachbegrünungsförderprogramme für Wohnungsgesellschaften." [headingLevel]="2" borderRadius="none" style="--lc-hero-title-font-size: clamp(2.25rem, 6vw, 4.5rem);">
+          <p style="margin: 0;">Welche Mittel es gibt und wer sie beantragt.</p>
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+/** The two frames of an overlap: the laptop first, then the phone. */
+const overlapMedia = `
+        <lc-device-frame hero-media device="laptop">
+          <lc-picture [src]="desktop.light" [darkSrc]="desktop.dark" [alt]="desktopAlt" width="1280" height="800" />
+        </lc-device-frame>
+        <lc-device-frame hero-media size="sm" notch>
+          <lc-picture [src]="home.light" [darkSrc]="home.dark" [alt]="homeAlt" width="360" height="780" />
+        </lc-device-frame>`;
+const overlapProps = { desktop: DESKTOP, desktopAlt: DESKTOP_ALT, home: HOME, homeAlt: HOME_ALT };
+
+/** Since 4.1: a phone over the lower corner of a laptop, beside the text. */
+export const MediaOverlapDe: Story = {
+  name: 'Media Overlap (DE)',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `mediaLayout="overlap"` with two `lc-device-frame` in `[hero-media]`, the laptop first and then the phone (`size="sm"`). The laptop takes 90 % of the width of the media and stands at its end, the phone 10rem (at least 27 %, at most 36 %) at its start, 14 % of the width lower: it covers the laptop by its own width less a tenth of the media. All of it is a share of the media, so the pair looks the same at every width. `--lc-hero-media-width` makes it larger, here `clamp(23rem, 46vw, 40rem)`; `--lc-device-frame-width` on a frame sets its own width.',
+      },
+    },
+  },
+  args: {
+    label: 'Farnholm Projektraum',
+    title: 'Alles, was eure Projekte am Laufen hält.',
+    color: 'aurora',
+    size: 'md',
+    borderRadius: 'none',
+    mediaLayout: 'overlap',
+  },
+  render: (args) => ({
+    props: { ...args, ...overlapProps },
+    moduleMetadata: { imports: [ButtonComponent, DeviceFrameComponent, PictureComponent] },
+    template: `
+      <div lang="de">
+        <lc-hero [label]="label" [title]="title" [color]="color" [size]="size" [borderRadius]="borderRadius" [mediaLayout]="mediaLayout" style="--lc-hero-media-width: clamp(23rem, 46vw, 40rem);">
+          <p style="margin: 0 0 24px;">Pläne, Termine und Budgets eurer Gründächer an einem Ort, für das Team und für die Kundschaft.</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <lc-button variant="primary" size="lg">Frühzugang anfragen</lc-button>
+            <lc-button variant="outline" size="lg">Projekte ansehen</lc-button>
+          </div>${overlapMedia}
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: the pair in the middle below centred text. */
+export const MediaOverlapCentered: Story = {
+  name: 'Media Overlap, Centered',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `mediaLayout="overlap"` in a hero with `align="center"`. The pair stands below the text, in the middle of the band and at most as wide as `--lc-hero-media-width` (23rem).',
+      },
+    },
+  },
+  render: () => ({
+    props: overlapProps,
+    moduleMetadata: { imports: [ButtonComponent, DeviceFrameComponent, PictureComponent] },
+    template: `
+      <div lang="de">
+        <lc-hero label="Farnholm Projektraum" title="Mehr Grün fürs Dach." color="primary" size="md" borderRadius="none" align="center" mediaLayout="overlap">
+          <p style="margin: 0 0 24px;">Das Team und seine Kundschaft verfolgen dort Projekte, Aufgaben, Rechnungen und Supportanfragen.</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <lc-button variant="primary" size="lg">Frühzugang anfragen</lc-button>
+          </div>${overlapMedia}
+        </lc-hero>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: the pair in a right-to-left page, mirrored. */
+export const MediaOverlapRtl: Story = {
+  name: 'Media Overlap (RTL)',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `mediaLayout="overlap"` under `dir="rtl"`. The pair is mirrored: the laptop stands at the left and the phone over its lower right corner.',
+      },
+    },
+  },
+  render: () => ({
+    props: overlapProps,
+    moduleMetadata: { imports: [ButtonComponent, DeviceFrameComponent, PictureComponent] },
+    template: `
+      <div lang="ar" dir="rtl">
+        <lc-hero label="فارنهولم" title="المزيد من الخضرة على السطح" color="primary" size="md" borderRadius="none" mediaLayout="overlap">
+          <p style="margin: 0 0 24px;">نخطط حدائق الأسطح والأفنية الخضراء ونبنيها ونعتني بها.</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <lc-button variant="primary" size="lg">اطلب وصولا مبكرا</lc-button>
+          </div>${overlapMedia}
         </lc-hero>
       </div>`,
   }),
@@ -804,6 +1028,35 @@ const STAGE_BANDS: StoryBand[] = [
   bandOf('warning', 'warning'),
   ...ACCENT_BANDS,
 ];
+
+/** Since 4.1: the highlighted part of the title on every band and on the light grounds. */
+export const TitleHighlightOnEveryBand: Story = {
+  name: 'Title Highlight on Every Band',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `titleHighlight` on every colour and accent, then on the light variant. Each kind of ground has a formula of its own: a pale tint of the hue on a dark band, a dark shade on a bright one (`warning`, the accents 2 and 4) and a strong one on a light hero. The lowest of them has 4.65:1 (checked centrally for 15 brand colours and every colour of the hero), at every size of the title and in both themes.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      bands: [...STAGE_BANDS, bandOf('aurora', 'aurora')],
+      light: [bandOf('light primary', 'primary'), bandOf('light neutral', 'neutral'), bandOf('light success', 'success'), bandOf('light info', 'info'), bandOf('light warning', 'warning'), bandOf('light aurora', 'aurora')],
+    },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        @for (band of bands; track band.key) {
+          <lc-hero [label]="band.key" title="More green for the roof." titleHighlight="for the roof." [color]="band.color" [accent]="band.accent" size="sm" [headingLevel]="2" />
+        }
+        @for (band of light; track band.key) {
+          <lc-hero [label]="band.key" title="More green for the roof." titleHighlight="for the roof." [color]="band.color" variant="light" size="sm" [headingLevel]="2" />
+        }
+      </div>`,
+  }),
+};
 
 /** Since 3.36: the main and the quieter action on every band. */
 export const StageActions: Story = {
