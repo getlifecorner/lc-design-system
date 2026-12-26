@@ -65,6 +65,16 @@ describe('ComboboxComponent', () => {
     expect(visible[0].label).toBe('Banana');
   });
 
+  // 4.1: at 360 px with text at 200 % a chip of 369 px widened the field, which has 296.
+  it('lets a long choice wrap inside its chip', () => {
+    fixture.componentRef.setInput('options', sampleOptions);
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('value', ['1', '2']);
+    fixture.detectChanges();
+    const chips = [...fixture.nativeElement.querySelectorAll('.lc-chip')] as HTMLElement[];
+    expect(chips.map((chip) => chip.classList.contains('lc-chip--wrap'))).toEqual([true, true]);
+  });
+
   it('should select an option in single mode', () => {
     fixture.componentRef.setInput('options', sampleOptions);
     fixture.detectChanges();

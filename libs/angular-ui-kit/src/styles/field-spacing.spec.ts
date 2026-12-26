@@ -68,6 +68,16 @@ describe('the spacing of a field', () => {
     expect([error, help]).toEqual(['var(--lc-tone-danger)', 'var(--lc-ink-2)']);
   });
 
+  // 4.1: a thumb of 20 px on a track of 4 px reaches 8 px below it, and it covered the top of the line.
+  it('slider: where the track is its last line, the message stands 4 px below the thumb', () => {
+    const file = 'slider/slider.component.scss';
+    const { height: track } = valuesOf(file, '.slider__input');
+    const { height: thumb } = valuesOf(file, '.slider__input::-webkit-slider-thumb');
+    const message = '.slider:has(> .slider__track-wrapper:last-child) + :is(lc-field-help, lc-field-error)';
+    expect([track, thumb]).toEqual(['4px', '1.25rem']);
+    expect(valuesOf(file, message)).toEqual({ 'margin-top': `calc((${thumb} - ${track}) / 2 + var(--lc-space-1))` });
+  });
+
   // jsdom has no layout: the widths are measured in the story "In a narrow column" of the combobox.
   it.each(TEXT_FIELDS)('%s: the text field has no width of its own that could widen a narrow column', (sheet, input) => {
     expect(valuesOf(`${sheet}/${sheet}.component.scss`, input)['inline-size']).toBe('100%');

@@ -20,6 +20,7 @@
       @for (sel of selectedMultiple(); track sel.value) {
         <lc-chip
           [removable]="!disabled()"
+          [wrap]="true"
           size="sm"
           (removed)="removeSelected(sel)"
           (focusout)="onPartBlur($event)"

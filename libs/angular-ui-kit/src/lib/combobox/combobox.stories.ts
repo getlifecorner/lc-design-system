@@ -723,7 +723,7 @@ export const InANarrowColumn: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1 `lc-combobox`, `lc-search-input`, `lc-tag-input`, `lc-color-picker` and `lc-select` keep to a grid column of plain `1fr`, here of 10rem at most. Before, the text field asked for 20 characters and a long choice of `lc-select` for its whole line, so they widened the column: at 360 px with text at 200 % to between 322 and 479 px where the column has 296, and a long choice to 538 px in 328 already at 100 %. No `minmax(0, 1fr)` is needed any more.',
+          'Since 4.1 `lc-combobox`, `lc-search-input`, `lc-tag-input`, `lc-color-picker` and `lc-select` keep to a grid column of plain `1fr`, here of 10rem at most. Before, the text field asked for 20 characters and a long choice of `lc-select` for its whole line, so they widened the column: at 360 px with text at 200 % to between 322 and 479 px where the column has 296, and a long choice to 538 px in 328 already at 100 %. No `minmax(0, 1fr)` is needed any more. With `multiple` a long choice wraps inside its chip.',
       },
     },
   },
@@ -739,11 +739,13 @@ export const InANarrowColumn: Story = {
         { value: 'aylin', label: 'Aylin Demir, planning and maintenance of the roof gardens' },
         { value: 'jonas', label: 'Jonas Weber, site visits' },
       ],
+      chosen: ['morgenbucht'],
       labels: ['Roof garden'],
     },
     template: `
       <div style="display: grid; grid-template-columns: 1fr; gap: 16px; max-inline-size: 10rem;">
         <lc-combobox label="Project" placeholder="Find a project" [options]="projects" />
+        <lc-combobox label="Projects" placeholder="Find a project" [multiple]="true" [options]="projects" [value]="chosen" />
         <lc-search-input ariaLabel="Search tasks" placeholder="Search tasks" />
         <lc-tag-input label="Labels" placeholder="Add a label" [value]="labels" />
         <lc-color-picker label="Colour in the calendar" value="#4a7c59" [swatches]="[]" />

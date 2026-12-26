@@ -80,7 +80,7 @@ export const WithHelpAndError: Story = {
   name: 'Help Text and Error',
   parameters: {
     controls: { disable: true },
-    docs: { description: { story: 'Since 4.1: `helperText` stands 4 px below the field. An `error` takes its place, marks the field invalid and is read with it (`aria-describedby`). A page that checks the value itself sets `error`; under `[formField]` the message of the form shows there. Both stand 4 px below the last line of the slider: the track, or the ends of the range.' } },
+    docs: { description: { story: 'Since 4.1: `helperText` stands 4 px below the field. An `error` takes its place, marks the field invalid and is read with it (`aria-describedby`). A page that checks the value itself sets `error`; under `[formField]` the message of the form shows there. Both stand 4 px below the thumb, or below the ends of the range where they show.' } },
   },
   render: () => ({
     template: `

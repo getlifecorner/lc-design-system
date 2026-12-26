@@ -230,7 +230,8 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   readonly disabled = input<boolean>(false);
 
   /**
-   * Allow multiple selections
+   * Allow multiple selections: every choice stands in the field as a chip with a ×.
+   * Since 4.1 a long one wraps inside its chip instead of widening the field.
    * @default false
    */
   readonly multiple = input<boolean>(false);

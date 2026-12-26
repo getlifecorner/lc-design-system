@@ -168,6 +168,12 @@
   }
 }
 
+// 4.1: the thumb reaches 8 px below the track. Where the track is the last line of the
+// slider, the help text and the error keep their 4 px to the thumb, not to the track.
+.slider:has(> .slider__track-wrapper:last-child) + :is(lc-field-help, lc-field-error) {
+  margin-top: calc((1.25rem - 4px) / 2 + var(--lc-space-1));
+}
+
 // Since 3.64: below 1024 px the input takes taps on 44 px of height. Its
 // 6 px track is the padding box between two transparent 19 px borders (the
 // gradient and the hairline stay on it; the radius 3 px round it), and the

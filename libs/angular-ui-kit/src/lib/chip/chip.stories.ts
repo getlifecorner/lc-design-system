@@ -455,14 +455,14 @@ const besideControls = (t: {
 }) => `
   <div style="--lc-chip-radius: var(--lc-radius-control); display: grid; gap: 24px; max-inline-size: 44rem;">
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-      <lc-select style="inline-size: 11rem;" ariaLabel="${t.status}" [options]="states" value="open" [clearable]="false" placeholder="${t.pick}" />
+      <lc-select style="inline-size: min(11rem, 100%);" ariaLabel="${t.status}" [options]="states" value="open" [clearable]="false" placeholder="${t.pick}" />
       <lc-chip size="lg" tone="primary" [removable]="true" removeAriaLabel="${t.remove}">${t.open}</lc-chip>
       <lc-chip size="lg" icon="calendar" [clickable]="true" [removable]="true" removeAriaLabel="${t.remove}">${t.due}</lc-chip>
       <lc-chip size="lg" variant="quiet" icon="user" [clickable]="true">${t.person}</lc-chip>
       <lc-button variant="outline">${t.reset}</lc-button>
     </div>
     <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;">
-      ${['sm', 'md', 'lg'].map((size) => `<lc-chip style="max-inline-size: 9.5rem;" size="${size}" icon="heart" [clickable]="true" [wrap]="true">${t.areas}</lc-chip>`).join('')}
+      ${['sm', 'md', 'lg'].map((size) => `<lc-chip style="max-inline-size: min(9.5rem, 100%);" size="${size}" icon="heart" [clickable]="true" [wrap]="true">${t.areas}</lc-chip>`).join('')}
     </div>
     <lc-combobox style="max-inline-size: 28rem;" label="${t.projects}" [multiple]="true" [options]="projects" [value]="chosen" placeholder="${t.find}" />
   </div>`;
@@ -500,9 +500,9 @@ export const BesideControls: Story = {
       status: 'Status',
       pick: 'Any status',
       remove: 'Remove filter',
-      open: 'Ostkai courtyard',
-      due: 'Due this week',
-      person: 'Clara Bennett',
+      open: 'Ostkai',
+      due: 'Today',
+      person: 'Ben Ito',
       areas: 'Irrigation, lighting, planting',
       projects: 'Projects',
       find: 'Find a project',
@@ -532,10 +532,10 @@ export const BesideControlsDe: Story = {
       status: 'Status',
       pick: 'Alle Status',
       remove: 'Filter entfernen',
-      open: 'Innenhof Ostkai',
-      due: 'Diese Woche fällig',
-      person: 'Clara Bennett',
-      areas: 'Bewässerung, Licht, Bepflanzung',
+      open: 'Ostkai',
+      due: 'Heute',
+      person: 'Ben Ito',
+      areas: 'Wasser, Licht, Pflanzen',
       projects: 'Projekte',
       find: 'Projekt suchen',
       reset: 'Zurücksetzen',
