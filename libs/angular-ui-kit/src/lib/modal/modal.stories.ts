@@ -520,7 +520,7 @@ export const PanelsInADialogDe: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: the lists and panels of „Projekt“, „Liefertag“, „Vorlage“ and „Zufahrt“ and the tooltip of „Lieferschein“ open above the dialog, at their field or button as on the page, and Escape closes the panel before the dialog. „Entwurf speichern“ shows a toast: it lies above dialog and backdrop, and its × works.',
+          'Since 4.1: the panels of „Vorlage“, „Zufahrt“, „Projekt“ and „Liefertag“ and the tooltip of „Lieferschein“ open above the dialog, at their button or field as on the page, and Escape closes the panel before the dialog. „Entwurf speichern“ shows a toast: it lies above dialog and backdrop, and its × works.',
       },
       story: { inline: false, height: '640px' },
     },
@@ -528,6 +528,7 @@ export const PanelsInADialogDe: Story = {
   render: () => ({
     props: {
       open: false,
+      menuOpen: false,
       trigger: null,
       day: new Date(2026, 10, 24),
       projects: [
@@ -548,12 +549,9 @@ export const PanelsInADialogDe: Story = {
       <lc-modal lang="de" [open]="open" (openChange)="open = $event" [returnFocusTo]="trigger" ariaLabelledBy="delivery-title" closeAriaLabel="Schließen">
         <div slot="header"><h2 id="delivery-title">Lieferung planen</h2></div>
         <div slot="body" style="display: grid; gap: var(--lc-gap);">
-          <lc-select label="Projekt" placeholder="Projekt wählen" clearAriaLabel="Auswahl löschen" [options]="projects"></lc-select>
-          <lc-datepicker label="Liefertag" locale="de-DE" placeholder="Datum wählen" clearAriaLabel="Datum löschen" dialogAriaLabel="Datum wählen"
-            todayLabel="Heute" selectedAriaLabel="ausgewählt" previousMonthAriaLabel="Vorheriger Monat" nextMonthAriaLabel="Nächster Monat" [value]="day"></lc-datepicker>
           <div style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm);">
-            <lc-menu [items]="templates">
-              <lc-button trigger variant="outline">Vorlage<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
+            <lc-menu position="bottom-left" [items]="templates" [open]="menuOpen" (itemClick)="menuOpen = false" (closed)="menuOpen = false">
+              <lc-button trigger variant="outline" (clicked)="menuOpen = !menuOpen">Vorlage<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
             </lc-menu>
             <lc-popover>
               <lc-button popover-trigger variant="outline">Zufahrt</lc-button>
@@ -561,6 +559,9 @@ export const PanelsInADialogDe: Story = {
             </lc-popover>
             <lc-button variant="outline" lcTooltip="Öffnet den Lieferschein als PDF">Lieferschein</lc-button>
           </div>
+          <lc-select label="Projekt" placeholder="Projekt wählen" clearAriaLabel="Auswahl löschen" [options]="projects"></lc-select>
+          <lc-datepicker label="Liefertag" locale="de-DE" placeholder="Datum wählen" clearAriaLabel="Datum löschen" dialogAriaLabel="Datum wählen"
+            todayLabel="Heute" selectedAriaLabel="ausgewählt" previousMonthAriaLabel="Vorheriger Monat" nextMonthAriaLabel="Nächster Monat" [value]="day"></lc-datepicker>
         </div>
         <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
           <lc-story-draft-button />

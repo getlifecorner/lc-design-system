@@ -455,10 +455,11 @@ export class MenuComponent implements OnDestroy {
    * (the app's `closed` handler sets `open` false). Focus returns to the
    * projected trigger, else the anchor element, else the element focused
    * before; Tab moves on from there (Shift+Tab before it). The kit writes no
-   * ARIA onto an anchor element. `open` stays the app's. Limits: the overlay
-   * follows the page theme, not a theme scope around the menu, and it sits
-   * below `lc-drawer` and a modal sidenav drawer (use the default mode in
-   * those). `null`: the panel opens at the projected trigger, as before.
+   * ARIA onto an anchor element. `open` stays the app's. Since 4.0 the overlay
+   * stands in the browser's top layer: it also lies above a dialog, a drawer
+   * and a modal sidenav drawer, and their scrolling body doesn't cut it.
+   * Limit: it follows the page theme, not a theme scope around the menu.
+   * `null`: the panel opens at the projected trigger, as before.
    * @default null
    */
   readonly anchor = input<MenuAnchor | null>(null);

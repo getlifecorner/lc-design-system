@@ -8,7 +8,8 @@ import { NextStepCardComponent, type NextStepCardActionsLayout, type NextStepCar
 /**
  * 4.1: with `actionsLayout="stacked"` each button fills its line, not only its host.
  * jsdom has no layout, so the spec reads which elements the rule reaches; the widths are
- * measured in the stories *Stacked Actions*, *Stacked Built-in Actions (DE)* and *Equal
+ * measured in the stories *Stacked Cases* and *Stacked Cases DE* (each pair and each single
+ * action, in both styles), *Stacked Actions*, *Stacked Built-in Actions (DE)* and *Equal
  * Answers Stacked*.
  */
 @Component({

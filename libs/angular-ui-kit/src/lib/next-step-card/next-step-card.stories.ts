@@ -748,6 +748,77 @@ export const StackedBuiltInActionsDe: Story = {
   }),
 };
 
+/** The labels of the *Stacked Cases* stories: short ones, and long ones that take two lines on a phone. */
+const STACKED_CASES = {
+  en: {
+    title: 'Approve the substrate delivery?',
+    short: ['Approve', 'Reject'],
+    long: ['Approve the substrate delivery for this week', 'Ask the supplier for another delivery date'],
+    link: ['Open the plan', 'Later'],
+    longLink: ['Open the planting plan of the roof garden', 'Not now, remind me again next Monday'],
+  },
+  de: {
+    title: 'Substratlieferung freigeben?',
+    short: ['Freigeben', 'Ablehnen'],
+    long: ['Substratlieferung für diese Woche freigeben', 'Beim Lieferanten einen anderen Termin anfragen'],
+    link: ['Plan öffnen', 'Später'],
+    longLink: ['Pflanzplan für den Dachgarten öffnen', 'Nicht jetzt, am Montag noch einmal erinnern'],
+  },
+} as const;
+
+/** Every pair and every single action, once per `actionsStyle`. */
+const stackedCases = (lang: keyof typeof STACKED_CASES) => {
+  const t = STACKED_CASES[lang];
+  const button = (label: string) => `primaryLabel="${label}"`;
+  const link = (label: string) => `linkLabel="${label}" linkHref="#plan" linkTarget="_self"`;
+  const second = (label: string) => `secondaryLabel="${label}"`;
+  const actions = [
+    [button(t.short[0]), second(t.short[1])],
+    [button(t.long[0]), second(t.long[1])],
+    [link(t.link[0]), second(t.link[1])],
+    [link(t.longLink[0]), second(t.longLink[1])],
+    [button(t.short[0])],
+    [link(t.link[0])],
+  ];
+  const cards = (['default', 'equal'] as const).flatMap((style) =>
+    actions.map(
+      (inputs) => `
+        <lc-next-step-card tone="primary" icon="truck" title="${t.title}"
+          actionsLayout="stacked" actionsStyle="${style}" actionSize="lg" ${inputs.join(' ')} />`,
+    ),
+  );
+  return `
+      <div lang="${lang}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1rem; align-items: start;">${cards.join('')}
+      </div>`;
+};
+
+/** Since 4.1: every built-in action fills the line, whatever its label, its kind and its style. */
+export const StackedCases: Story = {
+  name: 'Stacked Cases',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: with `actionsLayout="stacked"` the built-in buttons and the link fill the line, so two actions are equally wide however long their labels are. First the six cases with `actionsStyle="default"`, then the same with `equal`: a short pair, a long pair, a link with a second action (short and long), one button alone and one link alone. A long label takes a second line on a phone and is never cut.',
+      },
+    },
+  },
+  render: () => ({ template: stackedCases('en') }),
+};
+
+/** Since 4.1: the same cases with German labels. */
+export const StackedCasesDe: Story = {
+  name: 'Stacked Cases DE',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Since 4.1: the cases of *Stacked Cases* with German labels.',
+      },
+    },
+  },
+  render: () => ({ template: stackedCases('de') }),
+};
+
 const rowBoxes = (card: string, widths = [992, 720]) =>
   widths.map((w) => `<div style="max-width: ${w}px;">${card}</div>`).join('\n');
 

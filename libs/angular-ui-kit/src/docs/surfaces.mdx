@@ -89,6 +89,10 @@ and the toasts while a dialog is open. So a dialog also covers what stands besid
 opened from. The numbers of dialog, drawer and toast are for what stays on the page: a drawer without a
 backdrop, a toast without a dialog, and everything in a browser without the top layer.
 
+The panels of `lc-popover` and of a menu at its own trigger are part of the text they stand in. In a dialog or
+a drawer they scroll with the body and are cut at its edge, so give them room below their button. A menu with
+`[anchor]` opens in the top layer and isn't cut.
+
 `data-lc-top-layer="off"` on `<html>` keeps dialogs, drawers and toasts on the page, with these numbers. Two
 cases need it:
 
