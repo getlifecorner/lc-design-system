@@ -570,7 +570,7 @@ export const InBetweenSizes: Story = {
             <lc-avatar [size]="size" name="Aylin Demir" color="member-3" [showRing]="true" />
             <lc-avatar [size]="size" name="Substrate delivery" shape="square" />
             <lc-avatar [size]="size" fallback="person" alt="Not assigned" />
-            <lc-avatar-group [size]="size" [avatars]="crew" [maxItems]="3" />
+            <lc-avatar-group [size]="size" [avatars]="crew" [maxItems]="size === 'xs-sm' ? 3 : 1" />
           </div>
         }
       </div>`,
