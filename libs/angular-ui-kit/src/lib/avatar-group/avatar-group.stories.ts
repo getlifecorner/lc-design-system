@@ -10,7 +10,13 @@ const meta: Meta<AvatarGroupComponent> = {
       'Avatars to show (`AvatarGroupItem[]`: `name`, `src`, `alt`, `color` — `default` or a member colour `member-1` … `member-6`). Since 3.48: `bg` / `fg` set the item\'s identity colours (`--lc-avatar-bg` / `--lc-avatar-fg` on that avatar; any colour or `var()`), pick a 4.5:1 pair',
       table: { defaultValue: { summary: '[]' } },
     },
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'], description: 'Size of every avatar', table: { defaultValue: { summary: 'md' } } },
+    size: {
+      control: 'select',
+      options: ['xs', 'xs-sm', 'sm', 'md', 'lg', 'lg-xl', 'xl'],
+      description:
+        'Size of every avatar and of the count; `xs-sm` (28 px) and `lg-xl` (56 px) since 4.1. `--lc-avatar-size` and `--lc-avatar-font-size` (see `lc-avatar`) reach the avatars, their overlap and the count',
+      table: { defaultValue: { summary: 'md' } },
+    },
     maxItems: { control: 'number', description: 'Maximum visible avatars before the "+N" count', table: { defaultValue: { summary: '5' } } },
     showRing: {
       control: 'boolean',
@@ -36,7 +42,7 @@ Use for several people overlapping, with a maximum and an overflow count (\`maxI
 **Key Features:**
 - Overlapping avatar display with configurable max visible count
 - Overflow indicator showing remaining count
-- Shared size variant across all avatars (xs, sm, md, lg, xl)
+- One size for all avatars and the count (xs, xs-sm, sm, md, lg, lg-xl, xl)
 - Automatic truncation after \`maxItems\`
 - Member colours per item (\`color\`), later avatars on top
 - \`showRing\` + \`overlap="4px"\`: a compact member row

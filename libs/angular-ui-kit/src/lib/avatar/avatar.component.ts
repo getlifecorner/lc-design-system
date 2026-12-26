@@ -1,6 +1,10 @@
 import { Component, ChangeDetectionStrategy, input, computed, linkedSignal } from '@angular/core';
 
-export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+/**
+ * Size of an avatar, 24 to 64 px (1.5 … 4 rem). `xs-sm` (28 px, 1.75 rem) and
+ * `lg-xl` (56 px, 3.5 rem) lie between the sizes in their names (since 4.1).
+ */
+export type AvatarSize = 'xs' | 'xs-sm' | 'sm' | 'md' | 'lg' | 'lg-xl' | 'xl';
 export type AvatarStatus = 'online' | 'offline' | 'away' | 'busy';
 
 /**
@@ -25,7 +29,7 @@ export const DEFAULT_AVATAR_STATUS_LABELS: Readonly<AvatarStatusLabels> = {
 export type AvatarLoading = 'eager' | 'lazy';
 
 /** The box of each size in px at 100 % text, written as the `<img>` `width`/`height`. */
-const AVATAR_PX: Readonly<Record<AvatarSize, number>> = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64 };
+const AVATAR_PX: Readonly<Record<AvatarSize, number>> = { xs: 24, 'xs-sm': 28, sm: 32, md: 40, lg: 48, 'lg-xl': 56, xl: 64 };
 
 /**
  * Background of the initials. `default` is the neutral kit avatar; `member-1`
@@ -109,7 +113,8 @@ export function avatarInitials(name: string | undefined): string {
  * - Image display with fallback to initials
  * - Auto-generated initials from user name
  * - Status indicator (online, offline, busy, away)
- * - Multiple size variants (xs, sm, md, lg, xl)
+ * - Seven sizes from 24 to 64 px (xs, xs-sm, sm, md, lg, lg-xl, xl), or a box and
+ *   text size of your own (`--lc-avatar-size`, `--lc-avatar-font-size`)
  * - Member colours (`color`: `member-1` … `member-6`) with white initials
  * - `showRing`: a gap in the page colour around the avatar, for stacks and for
  *   avatars on images or tints
@@ -152,9 +157,16 @@ export class AvatarComponent {
   name = input<string>();
 
   /**
-   * Size of the avatar: xs 24, sm 32, md 40, lg 48, xl 64 px (1.5 … 4 rem).
+   * Size of the avatar: xs 24, sm 32, md 40, lg 48, xl 64 px (1.5 … 4 rem), and
+   * between them xs-sm 28 and lg-xl 56 px (since 4.1).
    * The `<img>` carries the size's px as `width`/`height`; CSS sizes the box,
    * so at 200 % text the box grows and the attributes only give the 1:1 ratio.
+   *
+   * `--lc-avatar-size` and `--lc-avatar-font-size` give a box and text size of
+   * your own, e.g. `32px` and `12px` that don't grow with the text (since 4.1).
+   * Set both, on the avatar or on its row, not on the page: they are inherited.
+   * Dot, corner, person, group overlap and counter follow; `size` then only sets
+   * their proportions.
    * @default 'md'
    */
   size = input<AvatarSize>('md');
@@ -201,7 +213,7 @@ export class AvatarComponent {
   color = input<AvatarColor>('default');
 
   /**
-   * Draw a ring in the page colour around the avatar (3 px; 2 px for `xs` and
+   * Draw a ring in the page colour around the avatar (3 px; 2 px up to size
    * `sm`), so stacked or overlapping avatars stay apart. The ring colour is
    * `--lc-avatar-ring-color` (default `--lc-sheet`); set it to the
    * surface the avatar sits on.
@@ -230,7 +242,7 @@ export class AvatarComponent {
 
   /**
    * Since 3.48: `'square'` draws a rounded square (radius
-   * `--lc-avatar-square-radius`, default `25%`: 6/8/10/12/16 px at xs…xl), for
+   * `--lc-avatar-square-radius`, default `25%`: 6 px at xs, 16 px at xl), for
    * a thing (a ticket, a CI) beside round person avatars; the image, the ring
    * and the person glyph's box follow it. Colours are unchanged.
    * @default 'circle'

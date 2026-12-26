@@ -9,7 +9,7 @@ describe('AvatarComponent image size and loading', () => {
   let fixture: ComponentFixture<AvatarComponent>;
   let host: HTMLElement;
 
-  const PX = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64 } as const;
+  const PX = { xs: 24, 'xs-sm': 28, sm: 32, md: 40, lg: 48, 'lg-xl': 56, xl: 64 } as const;
 
   function img(): HTMLImageElement | null {
     return host.querySelector('img');
@@ -43,7 +43,9 @@ describe('AvatarComponent image size and loading', () => {
     it('the attributes equal the CSS box of each size at 100 % text (rem × 16)', () => {
       const css = compile(resolve(__dirname, 'avatar.component.scss')).css;
       for (const [size, px] of Object.entries(PX)) {
-        const box = css.match(new RegExp(`\\.lc-avatar--${size} \\{\\s*width: ([\\d.]+)rem;\\s*height: ([\\d.]+)rem;`));
+        // 4.1: `--lc-avatar-size` replaces the box, the size's value is its fallback.
+        const value = 'var\\(--lc-avatar-size, ([\\d.]+)rem\\)';
+        const box = css.match(new RegExp(`\\.lc-avatar--${size} \\{\\s*width: ${value};\\s*height: ${value};`));
         expect(box).not.toBeNull();
         expect(Number(box?.[1]) * 16).toBe(px);
         expect(Number(box?.[2]) * 16).toBe(px);

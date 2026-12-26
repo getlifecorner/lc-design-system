@@ -35,7 +35,7 @@ export interface AvatarGroupItem {
  * Features:
  * - Overlapping avatar display with configurable max visible count
  * - Overflow indicator showing remaining count
- * - Shared size variant across all avatars (xs, sm, md, lg, xl)
+ * - One size for all avatars and the count (xs, xs-sm, sm, md, lg, lg-xl, xl)
  * - Automatic truncation after `maxItems`
  * - Member colours per item (`color`), later avatars on top
  * - `showRing`: each avatar gets a ring in the page colour instead of the surface
@@ -64,7 +64,9 @@ export class AvatarGroupComponent {
   avatars = input.required<AvatarGroupItem[]>();
 
   /**
-   * Avatar size: xs, sm, md, lg or xl.
+   * Avatar size: xs, sm, md, lg or xl, and between them xs-sm and lg-xl (since 4.1).
+   * `--lc-avatar-size` and `--lc-avatar-font-size` (see `lc-avatar`) reach every
+   * avatar of the group, its overlap and its count.
    * @default 'md'
    */
   size = input<AvatarSize>('md');

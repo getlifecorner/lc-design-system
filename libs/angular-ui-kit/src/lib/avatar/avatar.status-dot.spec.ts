@@ -39,15 +39,20 @@ describe('lc-avatar status dot', () => {
     expect(dot).not.toMatch(/background/);
   });
 
+  // 4.1: a share of the box, so the dot follows `--lc-avatar-size`; without it the same lengths as before.
   it.each([
-    ['xs', '0.5rem', '1px'],
-    ['sm', '0.625rem', '1.5px'],
-    ['md', '0.75rem', '2px'],
-    ['lg', '0.875rem', '2px'],
-    ['xl', '1.125rem', '2px'],
-  ])('size %s: %s, ring %s', (size, edge, ring) => {
+    ['xs', '1.5rem', 0.5, '1px'],
+    ['xs-sm', '1.75rem', 0.5625, '1.5px'],
+    ['sm', '2rem', 0.625, '1.5px'],
+    ['md', '2.5rem', 0.75, '2px'],
+    ['lg', '3rem', 0.875, '2px'],
+    ['lg-xl', '3.5rem', 1, '2px'],
+    ['xl', '4rem', 1.125, '2px'],
+  ])('size %s: of a box of %s a dot of %s rem, ring %s', (size, box, edge, ring) => {
     const body = rule(`.lc-avatar--${size} .lc-avatar__status`);
-    expect([decl(body, 'width'), decl(body, 'height'), decl(body, 'border-width')]).toEqual([edge, edge, ring]);
+    const [, fallback, dot, px] = decl(body, 'width')?.match(/^calc\(var\(--lc-avatar-size, ([\d.]+rem)\) \* (\d+) \/ (\d+)\)$/) ?? [];
+    expect([fallback, (parseFloat(fallback) * Number(dot)) / Number(px)]).toEqual([box, edge]);
+    expect([decl(body, 'height'), decl(body, 'border-width')]).toEqual([decl(body, 'width'), ring]);
   });
 
   it.each([

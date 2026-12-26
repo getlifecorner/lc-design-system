@@ -1,10 +1,23 @@
+@use 'sass:math';
+
+// Each size at 100 % text: the avatar's box and the overlap in px, the text of the count.
+$_sizes: (
+  // size box overlap text
+  xs 24 2 xs,
+  xs-sm 28 3 xs,
+  sm 32 4 xs,
+  md 40 6 sm,
+  lg 48 8 base,
+  lg-xl 56 10 lg,
+  xl 64 12 lg
+);
+
 // Every size rings its faces with the same 2 px line of the ground (4.0), and the next
 // face covers the ring and the overlap only: two wide initials (`MW`) stay readable.
 // Overlap: `--lc-avatar-group-overlap` (the `overlap` input) wins over the
 // size's default in `--_overlap`. Later avatars paint on top (DOM order with
 // `position: relative`, isolated from the page's stacking).
 .avatar-group {
-  --_overlap: 0.375rem;
   --_border: 2px;
 
   display: inline-flex;
@@ -34,53 +47,22 @@
     font-weight: var(--lc-font-weight-medium);
     flex-shrink: 0;
     user-select: none;
-
-    &--xs {
-      width: 1.5rem;
-      height: 1.5rem;
-      font-size: var(--lc-font-size-xs);
-    }
-
-    &--sm {
-      width: 2rem;
-      height: 2rem;
-      font-size: var(--lc-font-size-xs);
-    }
-
-    &--md {
-      width: 2.5rem;
-      height: 2.5rem;
-      font-size: var(--lc-font-size-sm);
-    }
-
-    &--lg {
-      width: 3rem;
-      height: 3rem;
-      font-size: var(--lc-font-size-base);
-    }
-
-    &--xl {
-      width: 4rem;
-      height: 4rem;
-      font-size: var(--lc-font-size-lg);
-    }
   }
 
-  // Size-specific overlap and border
-  &--xs {
-    --_overlap: 0.125rem;
-  }
+  // `--lc-avatar-size` and `--lc-avatar-font-size` (4.1) reach the avatars by inheritance;
+  // the count reads them too, and the overlap keeps its share of the box.
+  @each $size, $px, $overlap, $text in $_sizes {
+    $box: var(--lc-avatar-size, #{math.div($px, 16)}rem);
 
-  &--sm {
-    --_overlap: 0.25rem;
-  }
+    &--#{$size} {
+      --_overlap: calc(#{$box} * #{$overlap} / #{$px});
+    }
 
-  &--lg {
-    --_overlap: 0.5rem;
-  }
-
-  &--xl {
-    --_overlap: 0.75rem;
+    &__overflow--#{$size} {
+      width: $box;
+      height: $box;
+      font-size: var(--lc-avatar-font-size, var(--lc-font-size-#{$text}));
+    }
   }
 
   // ── Ring: the avatars carry a page-coloured ring, no border ──────
@@ -95,6 +77,7 @@
     }
 
     &.avatar-group--xs .avatar-group__overflow,
+    &.avatar-group--xs-sm .avatar-group__overflow,
     &.avatar-group--sm .avatar-group__overflow {
       box-shadow: 0 0 0 var(--lc-avatar-ring-width, 2px) var(--lc-avatar-ring-color, var(--lc-sheet));
     }

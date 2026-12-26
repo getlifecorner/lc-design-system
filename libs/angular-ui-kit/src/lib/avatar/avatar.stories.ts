@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { AvatarComponent, avatarInitials } from './avatar.component';
+import { AvatarGroupComponent } from '../avatar-group/avatar-group.component';
 
 /**
  * Avatars represent users or entities with initials, images, or status indicators.
@@ -11,9 +12,10 @@ const meta: Meta<AvatarComponent> = {
   argTypes: {
     size: {
       control: 'select',
-      options: ['xs', 'sm', 'md', 'lg', 'xl'],
+      options: ['xs', 'xs-sm', 'sm', 'md', 'lg', 'lg-xl', 'xl'],
       table: { defaultValue: { summary: 'md' } },
-      description: 'Controls the avatar dimensions from 24px (xs) to 64px (xl)',
+      description:
+        'Box from 24 px (`xs`) to 64 px (`xl`); between them `xs-sm` (28 px) and `lg-xl` (56 px) since 4.1. A box and text size of your own, e.g. `32px` and `12px` that don\'t grow with the text (since 4.1): set `--lc-avatar-size` and `--lc-avatar-font-size`, both, on the avatar or on its row, not on the page. Dot, corner, person, group overlap and counter follow; `size` then only sets their proportions',
     },
     status: {
       control: 'select',
@@ -40,7 +42,7 @@ const meta: Meta<AvatarComponent> = {
     showRing: {
       control: 'boolean',
       description:
-        'A ring in the page colour around the avatar (3 px; 2 px for xs/sm) so stacked avatars stay apart. Colour: `--lc-avatar-ring-color` (default `--lc-sheet`)',
+        'A ring in the page colour around the avatar (3 px; 2 px up to `sm`) so stacked avatars stay apart. Colour: `--lc-avatar-ring-color` (default `--lc-sheet`)',
       table: { defaultValue: { summary: 'false' } },
     },
     loading: {
@@ -61,7 +63,7 @@ const meta: Meta<AvatarComponent> = {
       control: 'inline-radio',
       options: ['circle', 'square'],
       description:
-        "Since 3.48: `'square'` draws a rounded square (`--lc-avatar-square-radius`, default 25 %: 6/8/10/12/16 px at xs…xl) for a thing (a ticket, a CI) beside round people; image, ring and person glyph follow it, colours are unchanged",
+        "Since 3.48: `'square'` draws a rounded square (`--lc-avatar-square-radius`, default 25 %: 6 px at xs, 16 px at xl) for a thing (a ticket, a CI) beside round people; image, ring and person glyph follow it, colours are unchanged",
       table: { defaultValue: { summary: "'circle'" } },
     },
     letters: {
@@ -84,11 +86,12 @@ Use for one person (a photo or initials); a category or an area is \`lc-icon-til
 - Image display with fallback to initials
 - Auto-generated initials from user name
 - Status indicator (online, offline, busy, away)
-- Multiple size variants (xs, sm, md, lg, xl)
+- Seven sizes from 24 to 64 px (xs, xs-sm, sm, md, lg, lg-xl, xl; \`xs-sm\` and \`lg-xl\` since 4.1)
+- \`--lc-avatar-size\` and \`--lc-avatar-font-size\`: a box and text size of your own that don't grow with the text (since 4.1)
 - Member colours (\`color\`: \`member-1\` … \`member-6\`) with white initials — colour is never the only cue, the initials and the name stay
 - \`showRing\`: a gap in the page colour, for stacks and avatars on tints
 - Accessible with alt text support
-- The \`<img>\` carries the size's px as \`width\`/\`height\` (xs 24, sm 32, md 40, lg 48, xl 64; since 3.11.2), and \`loading="lazy"\` defers an avatar below the fold
+- The \`<img>\` carries the size's px as \`width\`/\`height\` (xs 24 … xl 64; since 3.11.2), and \`loading="lazy"\` defers an avatar below the fold
 `,
       },
     },
@@ -527,5 +530,113 @@ export const StatusSizes: Story = {
           <lc-avatar size="lg" src="/sample/portrait.svg" alt="Clara Bennett" [name]="names[status]" [status]="status"></lc-avatar>
         }
       </div>`,
+  }),
+};
+
+/** Since 4.1: 28 and 56 px, for a layout drawn between two of the older sizes. */
+export const InBetweenSizes: Story = {
+  name: 'In-Between Sizes',
+  decorators: [moduleMetadata({ imports: [AvatarGroupComponent] })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `xs-sm` is 28 px and `lg-xl` 56 px (1.75 and 3.5 rem), between the sizes in their names. Row 1: all seven sizes. Below, each new size with a picture, initials and a status, a member colour, the ring, a square, the person and a group; text (12 and 20 px), dot (9 and 16 px), ring and corner lie on the same scale.',
+      },
+    },
+    controls: { include: [] },
+  },
+  render: () => ({
+    props: {
+      sizes: ['xs', 'xs-sm', 'sm', 'md', 'lg', 'lg-xl', 'xl'],
+      between: ['xs-sm', 'lg-xl'],
+      crew: [{ name: 'Ben Ito' }, { name: 'Aylin Demir', color: 'member-3' }, { name: 'Jonas Weber' }, { name: 'Ravi Menon' }, { name: 'Emil Sandoval' }],
+    },
+    template: `
+      <div style="display: grid; gap: 24px; color: var(--lc-ink);">
+        <div style="display: flex; flex-wrap: wrap; align-items: end; gap: 4px;">
+          @for (size of sizes; track size) {
+            <div style="display: grid; gap: 4px; justify-items: center; font-size: 0.75rem; color: var(--lc-ink-2);">
+              <lc-avatar name="Marlene Lindqvist" [size]="size" />
+              {{ size }}
+            </div>
+          }
+        </div>
+        @for (size of between; track size) {
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+            <lc-avatar [size]="size" src="/sample/portrait.svg" alt="Clara Bennett" />
+            <lc-avatar [size]="size" name="Marlene Lindqvist" status="online" />
+            <lc-avatar [size]="size" name="Ben Ito" color="member-2" status="away" />
+            <lc-avatar [size]="size" name="Aylin Demir" color="member-3" [showRing]="true" />
+            <lc-avatar [size]="size" name="Substrate delivery" shape="square" />
+            <lc-avatar [size]="size" fallback="person" alt="Not assigned" />
+            <lc-avatar-group [size]="size" [avatars]="crew" [maxItems]="3" />
+          </div>
+        }
+      </div>`,
+  }),
+};
+
+/** Root text size of a large-text story: `200%` is a phone set to large text (not browser zoom). */
+type StoryTextSize = '200%' | '100%';
+type LargeTextStory = StoryObj<AvatarComponent & { textSize: StoryTextSize }>;
+
+/** Since 4.1: a box and text size of the app's own, which the reader's text size doesn't change. */
+export const FixedSizeLargeText: LargeTextStory = {
+  name: 'Fixed Size at 200 % Text',
+  decorators: [moduleMetadata({ imports: [AvatarGroupComponent] })],
+  args: { textSize: '200%' },
+  argTypes: {
+    textSize: {
+      control: 'inline-radio',
+      options: ['200%', '100%'],
+      description:
+        "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+      table: { defaultValue: { summary: "'200%'" } },
+    },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `--lc-avatar-size: 32px` and `--lc-avatar-font-size: 12px` on a list keep every avatar in it at 32 × 32 px, whatever the reader\'s text size: picture, initials, member colour, status, square, person, and a group with its overlap and count. Names and roles grow with the text. The last row has no hooks, so its avatars double with the text. Use them where the box is part of a drawn measure (a plan, a dense table); elsewhere let the avatar grow.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      ...args,
+      people: [
+        { name: 'Clara Bennett', role: 'Gardener', src: '/sample/portrait.svg' },
+        { name: 'Ben Ito', role: 'Project lead' },
+        { name: 'Aylin Demir', role: 'Landscape architect', color: 'member-3', status: 'online' },
+        { name: 'Substrate delivery', role: 'Tue 24 Nov, 10:00', shape: 'square' },
+        { name: '', role: 'Site manager, not assigned yet' },
+      ],
+      crew: [{ name: 'Ben Ito' }, { name: 'Aylin Demir', color: 'member-3' }, { name: 'Jonas Weber' }, { name: 'Ravi Menon' }, { name: 'Emil Sandoval' }],
+    },
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="display: grid; gap: 1rem; padding: 1rem; color: var(--lc-ink); font-size: 1rem; line-height: 1.5;">
+        <ul style="--lc-avatar-size: 32px; --lc-avatar-font-size: 12px; display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none;">
+          @for (person of people; track $index) {
+            <li style="display: flex; align-items: center; gap: 12px;">
+              <lc-avatar size="sm" [src]="person.src" [name]="person.name" [color]="person.color ?? 'default'" [shape]="person.shape ?? 'circle'"
+                [status]="person.status" fallback="person" [decorative]="!person.status" />
+              <span style="min-width: 0;">{{ person.name }} <span style="color: var(--lc-ink-2);">{{ person.role }}</span></span>
+            </li>
+          }
+          <li style="display: flex; align-items: center; gap: 12px;">
+            <lc-avatar-group size="sm" [avatars]="crew" [maxItems]="3" />
+            <span style="min-width: 0;">Crew on the roof garden</span>
+          </li>
+        </ul>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <lc-avatar size="sm" name="Ben Ito" [decorative]="true" />
+          <span style="min-width: 0;">Ben Ito <span style="color: var(--lc-ink-2);">without the hooks</span></span>
+        </div>
+      </div>
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
   }),
 };

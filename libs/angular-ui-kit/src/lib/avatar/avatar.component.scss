@@ -1,8 +1,29 @@
+@use 'sass:math';
+
 /**
  * Avatar Component Styles
  *
  * Circular user representation with image or initials fallback
  */
+
+// Each size at 100 % text: the box and its status dot in px, the text of the initials
+// (neutral, and bold on a member colour) and the line around the dot.
+$_sizes: (
+  // size box text member dot line
+  xs 24 xs 2xs 8 1px,
+  xs-sm 28 xs xs 9 1.5px,
+  sm 32 sm xs 10 1.5px,
+  md 40 base sm 12 2px,
+  lg 48 lg base 14 2px,
+  lg-xl 56 xl lg 16 2px,
+  xl 64 xl xl 18 2px
+);
+
+// 4.1: with `--lc-avatar-size` the host is as high as the avatar. Without it the value
+// is invalid, so the line height is inherited as before.
+:host {
+  line-height: calc(var(--lc-avatar-size) * 0);
+}
 
 .lc-avatar {
   position: relative;
@@ -97,65 +118,24 @@
         var(--_lc-avatar-dot);
     }
   }
+}
 
-  // Size variants
-  &--xs {
-    width: 1.5rem;
-    height: 1.5rem;
-    font-size: var(--lc-font-size-xs);
+// ── Sizes ─────────────────────────────────────────────────────────────────
+// 4.1: `--lc-avatar-size` and `--lc-avatar-font-size` replace the box and the text of
+// the size. Read here with its values as fallback, never declared by the kit, so they
+// work on the avatar or on any ancestor; the dot keeps its share of the box.
+@each $size, $px, $text, $member-text, $dot, $line in $_sizes {
+  $box: var(--lc-avatar-size, #{math.div($px, 16)}rem);
 
-    .lc-avatar__status {
-      width: 0.5rem;
-      height: 0.5rem;
-      border-width: 1px;
-    }
-  }
-
-  &--sm {
-    width: 2rem;
-    height: 2rem;
-    font-size: var(--lc-font-size-sm);
+  .lc-avatar--#{$size} {
+    width: $box;
+    height: $box;
+    font-size: var(--lc-avatar-font-size, var(--lc-font-size-#{$text}));
 
     .lc-avatar__status {
-      width: 0.625rem;
-      height: 0.625rem;
-      border-width: 1.5px;
-    }
-  }
-
-  &--md {
-    width: 2.5rem;
-    height: 2.5rem;
-    font-size: var(--lc-font-size-base);
-
-    .lc-avatar__status {
-      width: 0.75rem;
-      height: 0.75rem;
-      border-width: 2px;
-    }
-  }
-
-  &--lg {
-    width: 3rem;
-    height: 3rem;
-    font-size: var(--lc-font-size-lg);
-
-    .lc-avatar__status {
-      width: 0.875rem;
-      height: 0.875rem;
-      border-width: 2px;
-    }
-  }
-
-  &--xl {
-    width: 4rem;
-    height: 4rem;
-    font-size: var(--lc-font-size-xl);
-
-    .lc-avatar__status {
-      width: 1.125rem;
-      height: 1.125rem;
-      border-width: 2px;
+      width: calc(#{$box} * #{$dot} / #{$px});
+      height: calc(#{$box} * #{$dot} / #{$px});
+      border-width: $line;
     }
   }
 }
@@ -169,11 +149,11 @@
   letter-spacing: 0.02em;
 
   // Bold initials read larger: one step below the neutral avatar's size.
-  &.lc-avatar--xs { font-size: var(--lc-font-size-2xs); }
-  &.lc-avatar--sm { font-size: var(--lc-font-size-xs); }
-  &.lc-avatar--md { font-size: var(--lc-font-size-sm); }
-  &.lc-avatar--lg { font-size: var(--lc-font-size-base); }
-  &.lc-avatar--xl { font-size: var(--lc-font-size-xl); }
+  @each $size, $px, $text, $member-text in $_sizes {
+    &.lc-avatar--#{$size} {
+      font-size: var(--lc-avatar-font-size, var(--lc-font-size-#{$member-text}));
+    }
+  }
 }
 
 @for $index from 1 through 6 {
@@ -224,6 +204,7 @@
   box-shadow: 0 0 0 var(--lc-avatar-ring-width, 3px) var(--lc-avatar-ring-color, var(--lc-sheet));
 
   &.lc-avatar--xs,
+  &.lc-avatar--xs-sm,
   &.lc-avatar--sm {
     box-shadow: 0 0 0 var(--lc-avatar-ring-width, 2px) var(--lc-avatar-ring-color, var(--lc-sheet));
   }
@@ -231,7 +212,7 @@
 
 // ── Square (3.48) ──────────────────────────────
 // A thing (a ticket, a CI) wears a rounded square beside round people: 25 %
-// of the box (xs 6, sm 8, md 10, lg 12, xl 16 px). The image, the ring (a
+// of the box (xs 6 … xl 16 px). The image, the ring (a
 // box-shadow) and the person glyph's box follow the radius; the status dot
 // stays round. After the base rule, so it wins at equal specificity.
 .lc-avatar--square {

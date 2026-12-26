@@ -42,6 +42,7 @@ const TEXT_SIZES: readonly Exception[] = [
 /** Hooks a sheet hands on without a fallback, because "not set" is a meaning of its own. */
 const PASSED_ON: Readonly<Record<string, string>> = {
   '--lc-sidenav-icon-size': 'unset, the icon keeps the size of its own input',
+  '--lc-avatar-size': 'unset, the host keeps the line height of its text',
 };
 
 const RAW_COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lch|lab)\((?!\s*from var\(--)|(?<![\w-])(?:white|black)(?![\w-])/i;
