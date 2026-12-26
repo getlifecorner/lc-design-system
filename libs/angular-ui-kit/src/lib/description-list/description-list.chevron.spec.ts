@@ -131,8 +131,10 @@ describe('DescriptionListComponent — chevron rows and stacked lines (4.1)', ()
       expect(valuesOf(FILE, '.lc-dl--stacked.lc-dl--sep-divider > .lc-dl__row')).toEqual({ '--_line': '1px dashed var(--lc-divider)' });
       expect(valuesOf(FILE, '.lc-dl--sm.lc-dl--stacked:is(.lc-dl--sep-line, .lc-dl--sep-divider) > .lc-dl__row')).toEqual({ 'padding-block': 'var(--lc-space-2)' });
       expect(valuesOf(FILE, `${ROW}:not(.lc-dl__row--total, :last-child)`)).toEqual({ 'border-bottom': 'var(--_line)' });
-      // A total's rule lies on the line of the row before it, as in `rows`.
-      expect(valuesOf(FILE, `${ROW}.lc-dl__row--total`)).toEqual({ 'margin-block-start': '-1px' });
+      // A total's line lies on the line of the row before it, as in `rows`: one rule for both layouts.
+      expect(rulesOf(FILE).flatMap(({ selectors }) => selectors).filter((selector) => selector.startsWith(`${ROW}.lc-dl__row--total`))).toEqual([]);
+      const total = '.lc-dl:is(.lc-dl--sep-line, .lc-dl--sep-divider) > .lc-dl__row.lc-dl__row--total';
+      expect(valuesOf(FILE, `${total}:not(:first-child)`)).toEqual({ 'margin-block-start': '-1px' });
     });
 
     it('rules: straight across a clickable row, whose corners are round', () => {

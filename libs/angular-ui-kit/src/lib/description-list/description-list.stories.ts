@@ -1,8 +1,30 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { DescriptionListComponent, type DescriptionListItem } from './description-list.component';
 import { CardComponent } from '../card/card.component';
+import { TableComponent } from '../table/table.component';
 import { AccordionComponent } from '../accordion/accordion.component';
+
+/** The list of an app usually stands in a component of the app, not in the body of the card itself. */
+@Component({
+  selector: 'lc-story-project-budgets',
+  standalone: true,
+  imports: [DescriptionListComponent],
+  template: `<lc-description-list [items]="budgets" [flush]="flush()" />`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ProjectBudgetsComponent {
+  readonly flush = input(false);
+  readonly budgets: DescriptionListItem[] = [
+    { term: 'Morgenbucht roof garden', value: '€84,000.00' },
+    { term: 'Ostkai courtyard', value: '€46,500.00' },
+    { term: 'Talbrück reading garden', value: '€31,200.00' },
+    { term: 'Halmgrund green roof', value: '€128,000.00' },
+    { term: 'Rotkessel terrace', value: '€18,900.00' },
+    { term: 'Budget total', value: '€308,600.00', total: true },
+  ];
+}
 
 const meta: Meta<DescriptionListComponent> = {
   title: 'Components/Description List',
@@ -32,8 +54,8 @@ Use for the fields of one record as term and value; a collection of items is \`l
   width up to half of the free width (row − 32 px); the longer one wraps in the rest: the term
   at spaces, the value at spaces or inside an unbroken string. With \`showLeaders\` the dots sit on
   the first line, next to the value
-- Since 3.36: an item's value as a badge (\`badge\`, \`badgeTone\`), and a sum item (\`total\`) with a rule
-  above and a double rule below, announced with \`totalAriaLabel\` (see *Badge Values*, *Total Row*)
+- Since 3.36: an item's value as a badge (\`badge\`, \`badgeTone\`), and a sum item (\`total\`) with the look
+  of the \`footerRow\` of \`lc-table\`, announced with \`totalAriaLabel\` (see *Badge Values*, *Total Row*)
 - Since 3.37: spaces between term and value and between rows, so the list's text has word breaks
   (\`textContent\`, accessible names, copied text); the look is unchanged (see *In a Labelled Card*)
 - Since 3.39: one space per word break (the total row read „Summe,  Gesamtkosten Ist“ with two). \`rows\`: when
@@ -48,7 +70,8 @@ Use for the fields of one record as term and value; a collection of items is \`l
   Lines (DE)*); \`statusTone\` shows a status dot with the value in the tone's ink (see *Status Tones (DE)*)
 - Since 4.1: an item's \`action\` at the row's end, a button or a link, 44 px to touch, with \`actionClick\` (see
   *Row Actions*); an \`avatar\` before the term (see *Row Avatars*); \`separator\` in the \`stacked\` layout too (see
-  *Stacked Dividers*); \`showChevron\` on rows that lead somewhere (see *Chevron Rows*)
+  *Stacked Dividers*); \`showChevron\` on rows that lead somewhere (see *Chevron Rows*); \`flush\` for the ground of a
+  \`total\` in a component of your own (see *Total In Your Own Component*)
 `,
       },
     },
@@ -56,7 +79,7 @@ Use for the fields of one record as term and value; a collection of items is \`l
   argTypes: {
     items: {
       description:
-        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; since 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). Since 3.36: `badge` and `badgeTone` show the value as an `lc-badge`; `total` marks the sum item (ledger rules, semibold). Since 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). Since 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. Since 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“) under its rules; `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it). Since 3.54: `badgeIcon` draws a decorative kit icon before the badge\'s word, as `lc-badge`\'s `icon` (ignored without `badge`). Since 4.1: `action` puts an action at the row\'s end, a button, or a link with `actionHref`, with an optional `actionIcon` before its label; it is named by its label and the term („Ändern: Projektleitung“) or by `actionAriaLabel`. `avatar` draws a decorative avatar before the term: a picture (starts with `http`, `/` or `data:`), initials in `avatarColor`, or the person (empty string). Both are ignored on a `total`.',
+        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; since 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). Since 3.36: `badge` and `badgeTone` show the value as an `lc-badge`; `total` marks the sum item (a 2 px line above and the selected ground, as the `footerRow` of `lc-table`; semibold). Since 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). Since 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. Since 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“); `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it). Since 3.54: `badgeIcon` draws a decorative kit icon before the badge\'s word, as `lc-badge`\'s `icon` (ignored without `badge`). Since 4.1: `action` puts an action at the row\'s end, a button, or a link with `actionHref`, with an optional `actionIcon` before its label; it is named by its label and the term („Ändern: Projektleitung“) or by `actionAriaLabel`. `avatar` draws a decorative avatar before the term: a picture (starts with `http`, `/` or `data:`), initials in `avatarColor`, or the person (empty string). Both are ignored on a `total`.',
       table: { defaultValue: { summary: 'required' } },
     },
     externalLinkHint: {
@@ -104,6 +127,12 @@ Use for the fields of one record as term and value; a collection of items is \`l
       description:
         'Lines between the rows: `line`, `divider` (dashed) or `none`. Left out: `line` in `rows`, `none` in `stacked`. Since 4.1 a value also draws in `stacked`. Orthogonal to `showLeaders`.',
       table: { defaultValue: { summary: 'undefined' } },
+    },
+    flush: {
+      control: 'boolean',
+      description:
+        'Since 4.1: the ground of a `total` runs to the side edges of the card, drawer, modal or popover around the list; its texts stay in line with the other rows. Directly in such a body it does so by itself; set it for a list in a component of your own. Without effect outside such a surface and without a `total`.',
+      table: { defaultValue: { summary: 'false' } },
     },
     showChevron: {
       control: 'boolean',
@@ -483,7 +512,7 @@ const totalItems = [
   { term: 'Gesamtkosten Ist', value: '522.530,00 €', total: true },
 ];
 
-/** Since 3.36: the sum item with ledger rules. */
+/** Since 3.36: the sum item. */
 export const TotalRow: Story = {
   name: 'Total Row',
   decorators: [moduleMetadata({ imports: [CardComponent] })],
@@ -493,7 +522,7 @@ export const TotalRow: Story = {
     docs: {
       description: {
         story:
-          'Since 3.36: `total: true` marks the sum item. It gets a 1 px rule above and a 3 px double rule below in `--lc-field-line` (at least 3:1 in both themes on the surfaces; forced colours keep them as borders), term and value semibold with tabular figures; its `emphasis` is ignored. With `totalAriaLabel="Summe"` a screen reader reads „Summe, Gesamtkosten Ist, 522.530,00 €“; the word is not shown. `rows` (with the row line under it), `stacked`, and `rows` without separators, in a two-column grid of cards.',
+          'Since 3.36: `total: true` marks the sum item. Since 4.1 it has the look of the `footerRow` of `lc-table`: a 2 px line above in `--lc-mark` (forced colours keep it as a border) and the selected ground, term and value semibold with tabular figures; its `emphasis` is ignored. In a card the ground runs to the side edges and, as the last row, closes the lower corners; its texts stay in line with the other rows. With `totalAriaLabel="Summe"` a screen reader reads „Summe, Gesamtkosten Ist, 522.530,00 €“; the word is not shown. `rows`, `stacked`, and `rows` without separators, in a two-column grid of cards.',
       },
     },
   },
@@ -739,7 +768,7 @@ export const TotalWithValueLinesDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.53 („Werte je Monat“): `values` on a `total` item shows one line per sum, „Plan 395.000,00 €“ and „Ist 302.500,00 €“, each with its small muted term (12 px, `--lc-ink-2`) and the total\'s 600 tabular amount, end-aligned under the one rule above and the double rule below. At 360 px they are two lines that never break inside a phrase (a line breaks only between its term and its amount); as one string the value broke mid-phrase. A screen reader reads „Summe, Werte je Monat, Plan 395.000,00 € Ist 302.500,00 €“ (`totalAriaLabel` once, then the lines). A total with only `value` renders as before. `rows` md, `stacked` md, `rows` sm.',
+          'Since 3.53 („Werte je Monat“): `values` on a `total` item shows one line per sum, „Plan 395.000,00 €“ and „Ist 302.500,00 €“, each with its small muted term (12 px, `--lc-ink-2`) and the total\'s 600 tabular amount, end-aligned on the total\'s ground. At 360 px they are two lines that never break inside a phrase (a line breaks only between its term and its amount); as one string the value broke mid-phrase. A screen reader reads „Summe, Werte je Monat, Plan 395.000,00 € Ist 302.500,00 €“ (`totalAriaLabel` once, then the lines). A total with only `value` renders as before. `rows` md, `stacked` md, `rows` sm.',
       },
     },
   },
@@ -1085,7 +1114,7 @@ export const StackedDividers: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: `separator` also draws in the `stacked` layout, once it is set: `line` a hairline, `divider` a dashed one, in the colour of every divider. The rows then have 12 px above and below (8 px in a small list), and the last one has no line. Left out, a stacked list has no lines, as before. The rules of a `total` stand on the last line, and a `clickable` row keeps its rounded ground above the line.',
+          'Since 4.1: `separator` also draws in the `stacked` layout, once it is set: `line` a hairline, `divider` a dashed one, in the colour of every divider. The rows then have 12 px above and below (8 px in a small list), and the last one has no line. Left out, a stacked list has no lines, as before. The 2 px line of a `total` stands on the last line, and a `clickable` row keeps its rounded ground above the line.',
       },
     },
   },
@@ -1205,5 +1234,128 @@ export const ChevronRowsRtl: Story = {
       ],
     },
     template: `<div dir="rtl">${chevronLists}</div>`,
+  }),
+};
+
+const euro = (value: unknown) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(value));
+
+/** Since 4.1: the total of a list and the sum row of a table look the same. */
+export const TotalBesideATable: Story = {
+  name: 'Total Beside A Table',
+  decorators: [moduleMetadata({ imports: [CardComponent, TableComponent] })],
+  parameters: {
+    lang: 'de',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: the `total` of a list and the `footerRow` of `lc-table` look the same: a 2 px line in the mark colour above, the selected ground from one side of the card to the other, semibold text with tabular figures and no line below. The texts of the total stay in line with the rows above it. Both cards show the budgets of five projects and their sum.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      items: [
+        { term: 'Dachgarten Morgenbucht', value: '84.000,00 €' },
+        { term: 'Innenhof Ostkai', value: '46.500,00 €' },
+        { term: 'Lesegarten Talbrück', value: '31.200,00 €' },
+        { term: 'Gründach Halmgrund', value: '128.000,00 €' },
+        { term: 'Terrasse Rotkessel', value: '18.900,00 €' },
+        { term: 'Budget gesamt', value: '308.600,00 €', total: true },
+      ],
+      columns: [
+        { key: 'project', label: 'Projekt' },
+        { key: 'budget', label: 'Budget', align: 'end', formatter: euro },
+      ],
+      projects: [
+        { project: 'Dachgarten Morgenbucht', budget: 84000 },
+        { project: 'Innenhof Ostkai', budget: 46500 },
+        { project: 'Lesegarten Talbrück', budget: 31200 },
+        { project: 'Gründach Halmgrund', budget: 128000 },
+        { project: 'Terrasse Rotkessel', budget: 18900 },
+      ],
+      sum: { project: 'Budget gesamt', budget: 308600 },
+    },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; max-width: 900px;">
+        <div>
+          <lc-card variant="outlined" title="Budgets als Liste">
+            <lc-description-list [items]="items" />
+          </lc-card>
+        </div>
+        <div>
+          <lc-card variant="outlined" title="Budgets als Tabelle">
+            <lc-table idKey="project" [columns]="columns" [data]="projects" [footerRow]="sum" caption="Budgets der Projekte" [showCaption]="false" />
+          </lc-card>
+        </div>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a list with a total in a component of your own, without and with `flush`. */
+export const TotalInYourOwnComponent: Story = {
+  name: 'Total In Your Own Component',
+  decorators: [moduleMetadata({ imports: [CardComponent, ProjectBudgetsComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: directly in the body of a card, a drawer, a modal or a popover the ground of a `total` runs to the side edges by itself. In a component of your own it stands out 8 px on both sides of the text, so lists beside each other do not meet. Set `flush` when the component has the whole width of the card: the ground then runs to the side edges here too. The texts keep their place.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; max-width: 900px;">
+        <lc-card variant="outlined" title="Without flush">
+          <lc-story-project-budgets />
+        </lc-card>
+        <lc-card variant="outlined" title="With flush">
+          <lc-story-project-budgets [flush]="true" />
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a total whose row leads somewhere, as the others. */
+export const ClickableTotal: Story = {
+  name: 'Clickable Total',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: {
+    items: [
+      { term: 'INV-2026-0407', value: '€25,200.00' },
+      { term: 'INV-2026-0410', value: '€29,400.00' },
+      { term: 'Invoiced so far', value: '€54,600.00', total: true },
+    ],
+    showChevron: true,
+  },
+  parameters: {
+    controls: { include: ['items', 'showChevron', 'itemClick'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: in a `clickable` list the total can be pressed like the other rows. It keeps its ground on hover, as the total row of a table does. Its focus ring stands inside the ground in a card, and around the row on the page. With `showChevron` its chevron stands in line with those of the rows above.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: start;">
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows">
+          <lc-description-list [items]="items" layout="rows" [clickable]="true" [showChevron]="showChevron" (itemClick)="itemClick($event)" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="stacked">
+          <lc-description-list [items]="items" layout="stacked" [clickable]="true" [showChevron]="showChevron" (itemClick)="itemClick($event)" />
+        </lc-card>
+        <lc-card variant="outlined" borderRadius="xl" padding="lg" title="rows, sm">
+          <lc-description-list [items]="items" layout="rows" size="sm" [clickable]="true" [showChevron]="showChevron" (itemClick)="itemClick($event)" />
+        </lc-card>
+        <section>
+          <h3 style="margin: 0 0 12px; font-size: 16px; color: var(--lc-ink);">rows, on the page</h3>
+          <lc-description-list [items]="items" layout="rows" [clickable]="true" [showChevron]="showChevron" (itemClick)="itemClick($event)" />
+        </section>
+      </div>`,
   }),
 };

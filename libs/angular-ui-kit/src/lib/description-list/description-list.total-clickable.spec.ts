@@ -1,40 +1,62 @@
-import { join } from 'path';
-import { compile } from 'sass';
+import { rulesOf, valuesOf } from '../../testing/css-rules';
 
 /**
- * The rules of a clickable
- * total row are pseudo-element borders, straight from the row's start to its
- * end at the old place, so they no longer bend at the row's rounded corners.
+ * A clickable total: its line is straight and its ground stays on hover, as on the sum row
+ * of `lc-table`, and its ring stands inside the ground of a card. Until 4.0 the row had
+ * round corners, and pseudo-elements drew its rules (3.48).
  */
-describe('DescriptionListComponent clickable total row (3.48)', () => {
-  const css = compile(join(__dirname, 'description-list.component.scss')).css;
-  // The last match: `::after` also ends the shared `::before, ::after` list.
-  const body = (selector: string) => {
-    const at = css.lastIndexOf(`\n${selector} {`);
-    expect([selector, at > -1]).toEqual([selector, true]);
-    return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at)).trim().replace(/\s+/g, ' ');
+describe('DescriptionListComponent clickable total row (3.48, 4.1)', () => {
+  const FILE = 'description-list/description-list.component.scss';
+  const rules = rulesOf(FILE);
+  const selectors = rules.flatMap((rule) => rule.selectors);
+  /** Where the first rule with this selector stands in the sheet. */
+  const at = (selector: string) => {
+    const index = rules.findIndex((rule) => rule.selectors.includes(selector));
+    expect([selector, index > -1]).toEqual([selector, true]);
+    return index;
   };
 
-  it('the row keeps the borders’ room as margins (1 px / 3 px; 0 / 3 px with a separator)', () => {
-    expect(body('.lc-dl .lc-dl__row--total.lc-dl__row--clickable')).toBe('border-block: 0; margin-block: 1px 3px;');
-    expect(
-      body('.lc-dl--rows.lc-dl--sep-line .lc-dl__row.lc-dl__row--total.lc-dl__row--clickable,\n.lc-dl--rows.lc-dl--sep-divider .lc-dl__row.lc-dl__row--total.lc-dl__row--clickable'),
-    ).toBe('border-block: 0; margin-block: 0 3px;');
+  it('the line is the border of the row, straight because the total has no round corners', () => {
+    expect(valuesOf(FILE, '.lc-dl .lc-dl__row--total')).toMatchObject({ 'border-top': '2px solid var(--lc-mark)', 'border-radius': '0' });
+    // No drawn lines and no margins for them any more.
+    expect(selectors.filter((selector) => /--total[^ ]*::(before|after)/.test(selector))).toEqual([]);
+    expect(selectors.filter((selector) => selector.endsWith('.lc-dl__row--total.lc-dl__row--clickable'))).toEqual([]);
+    // Equal weight (0,2,0), so the order decides: after the corners of a clickable row.
+    expect(valuesOf(FILE, '.lc-dl__row--clickable')['border-radius']).toBe('var(--lc-radius-badge)');
+    expect(at('.lc-dl .lc-dl__row--total')).toBeGreaterThan(at('.lc-dl__row--clickable'));
   });
 
-  it('a 1 px rule above (−1 px) and a 3 px double rule below (−3 px), across the row, in the field border', () => {
-    expect(body('.lc-dl__row--total.lc-dl__row--clickable::before,\n.lc-dl__row--total.lc-dl__row--clickable::after')).toBe(
-      'content: ""; position: absolute; inset-inline: 0; box-sizing: border-box; pointer-events: none;',
-    );
-    expect(body('.lc-dl__row--total.lc-dl__row--clickable::before')).toBe('top: -1px; border-top: 1px solid var(--lc-field-line);');
-    expect(body('.lc-dl__row--total.lc-dl__row--clickable::after')).toBe(
-      'bottom: -3px; height: 3px; border-block: 1px solid var(--lc-field-line);',
-    );
+  it('keeps its ground on hover', () => {
+    expect(valuesOf(FILE, '.lc-dl__row--clickable:hover')).toEqual({ background: 'var(--lc-hover)' });
+    expect(valuesOf(FILE, '.lc-dl .lc-dl__row--total')['background-color']).toBe('var(--lc-selected)');
+    // Equal weight (0,2,0) again.
+    expect(at('.lc-dl .lc-dl__row--total')).toBeGreaterThan(at('.lc-dl__row--clickable:hover'));
   });
 
-  it('wins over the total rules (weight and order) and stays before the narrow-row rules', () => {
-    const at = css.indexOf('\n.lc-dl .lc-dl__row--total.lc-dl__row--clickable {');
-    expect(at).toBeGreaterThan(css.indexOf('\n.lc-dl--rows.lc-dl--sep-line .lc-dl__row.lc-dl__row--total,'));
-    expect(at).toBeLessThan(css.indexOf('\n.lc-dl--rows > .lc-dl__row {'));
+  it('the ring stands 6 px inside the ground in a card and 2 px outside on the page', () => {
+    const ring = { 'border-radius': 'var(--lc-radius-control)', 'outline-offset': 'max(-6px, 2px - var(--_in))' };
+    const button = '.lc-dl__row--total .lc-dl__action';
+    const link = '.lc-dl__row--total.lc-dl__row--link .lc-dl__link::after';
+    expect([valuesOf(FILE, button), valuesOf(FILE, link)]).toEqual([ring, ring]);
+    // After the rings of the other rows, whose weight is the same.
+    expect(valuesOf(FILE, '.lc-dl__action:focus-visible')['outline-offset']).toBe('2px');
+    expect(at(button)).toBeGreaterThan(at('.lc-dl__action:focus-visible'));
+    expect(valuesOf(FILE, '.lc-dl__row--link .lc-dl__link:focus-visible::after')['outline-offset']).toBe('2px');
+    expect(at(link)).toBeGreaterThan(at('.lc-dl__row--link .lc-dl__link:focus-visible::after'));
+  });
+
+  it('the ring of the row above, or of its action, stays on top of the ground, in a list with a total only', () => {
+    const list = '.lc-dl:has(> .lc-dl__row--total)';
+    expect(valuesOf(FILE, list)).toEqual({ isolation: 'isolate' });
+    expect(valuesOf(FILE, `${list} > .lc-dl__row:focus-within`)).toEqual({ 'z-index': '1' });
+    // A row whose only control is its `action` has no position: there the action lies on top itself.
+    expect(valuesOf(FILE, '.lc-dl__item-action')).toMatchObject({ position: 'relative', 'z-index': '1' });
+    expect(selectors.filter((selector) => selector.includes('focus-within'))).toEqual([`${list} > .lc-dl__row:focus-within`]);
+  });
+
+  it('stands before the separators of clickable rows and before the narrow rows, which stay last', () => {
+    const total = at('.lc-dl .lc-dl__row--total');
+    expect(total).toBeLessThan(at('.lc-dl--rows.lc-dl--sep-line .lc-dl__row.lc-dl__row--clickable:not(.lc-dl__row--total, :last-child)'));
+    expect(total).toBeLessThan(at('.lc-dl--rows > .lc-dl__row'));
   });
 });

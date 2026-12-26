@@ -103,20 +103,21 @@ export interface DescriptionListItem {
    */
   iconLabel?: string;
   /**
-   * The sum item (since 3.36): a rule above and a double rule below
-   * (`--lc-field-line`), term and value semibold with tabular figures; its
-   * `emphasis` is ignored. `totalAriaLabel` is read before its term. Usually
-   * the last item.
+   * The sum item (since 3.36): the look of the `footerRow` of `lc-table`, a 2 px
+   * line above and the selected ground, term and value semibold with tabular
+   * figures; its `emphasis` is ignored. In a card its ground runs to the side
+   * edges (see `flush`). `totalAriaLabel` is read before its term. Usually the
+   * last item.
    * @default false
    */
   total?: boolean;
   /**
    * Lines of a `total` item, one per sum (Plan, Ist), each its own small term
-   * and value, end-aligned under the item's rules (since 3.53). They replace
-   * `value` on screen (with its `valueSuffix`, `badge`, `icon`, `href`); a line
-   * breaks only between its term and its value. Read as „Plan 395.000,00 € Ist
-   * 302.500,00 €“, after `totalAriaLabel` and the term. Ignored without
-   * `total`; empty: as a plain total.
+   * and value, end-aligned (since 3.53). They replace `value` on screen (with
+   * its `valueSuffix`, `badge`, `icon`, `href`); a line breaks only between its
+   * term and its value. Read as „Plan 395.000,00 € Ist 302.500,00 €“, after
+   * `totalAriaLabel` and the term. Ignored without `total`; empty: as a plain
+   * total.
    * @default undefined
    */
   values?: readonly DescriptionListValueLine[];
@@ -218,7 +219,8 @@ let nextUniqueId = 0;
  *   rows hold a native button (named by term and value) that the keyboard
  *   reaches, and the `dl` keeps its term and value pairs.
  * - Since 3.36: an item's value as a badge (`badge`, `badgeTone`), and a sum
- *   item (`total`) with ledger rules, announced with `totalAriaLabel`.
+ *   item (`total`) with the look of the table's `footerRow`, announced with
+ *   `totalAriaLabel`.
  * - Since 3.46: a decorative kit icon before an item's value (`icon`), in the
  *   value's colour and size.
  * - Since 3.49: links that open in a new tab (`external`), with an icon and the
@@ -229,7 +231,8 @@ let nextUniqueId = 0;
  * - Since 3.62: an item's icon can be announced (`iconLabel`, `role="img"`).
  * - Since 4.1: an action at a row's end (`action`: a button or a link, 44 px to
  *   touch), an avatar before the term (`avatar`), a chevron on rows that lead
- *   somewhere (`showChevron`), and lines in the `stacked` layout too (`separator`).
+ *   somewhere (`showChevron`), lines in the `stacked` layout too (`separator`), and
+ *   a `total` whose ground runs to the side edges of the card (`flush`).
  *
  * @example
  * ```html
@@ -251,6 +254,11 @@ let nextUniqueId = 0;
   templateUrl: './description-list.component.html',
   styleUrls: ['./description-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // How far the ground of a total runs on a card (the sheet's rules of the total item).
+  host: {
+    '[class.lc-dl-host--sum]': 'endsWithTotal()',
+    '[class.lc-dl-host--flush]': 'flush()',
+  },
 })
 export class DescriptionListComponent {
   /** Rows to render. */
@@ -316,6 +324,15 @@ export class DescriptionListComponent {
    */
   readonly externalLinkHint = input<string>('(opens in a new tab)');
 
+  /**
+   * The ground of a `total` runs to the side edges of the card, drawer, modal or
+   * popover around the list; its texts stay in line with the other rows (since 4.1).
+   * Directly in such a body it does so by itself; set it for a list in a component
+   * of your own. Without effect outside such a surface and without a `total`.
+   * @default false
+   */
+  readonly flush = input<boolean>(false);
+
   /** Emitted when a row is clicked (or activated via keyboard when `clickable`), not for its `action`. */
   readonly itemClick = output<DescriptionListItem>();
 
@@ -353,6 +370,12 @@ export class DescriptionListComponent {
     const value = (item.value ?? '').trim();
     return value !== '' && value.toLowerCase() !== (item.badge ?? '').trim().toLowerCase();
   }
+
+  /** Whether the list ends with a `total`, whose ground then closes the corners of a card. */
+  protected readonly endsWithTotal = computed(() => {
+    const items = this.items();
+    return !!items[items.length - 1]?.total;
+  });
 
   /** Since 3.62: the item's `iconLabel`, trimmed; `null` when it is unset or blank. */
   protected iconLabelOf(item: DescriptionListItem): string | null {

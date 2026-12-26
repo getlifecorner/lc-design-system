@@ -1,4 +1,5 @@
 @use '../../styles/mixins' as mix;
+@use '../../styles/parts';
 
 // Grow factor of term and value in the rows layout (3.26): it outweighs the
 // leader's 1, so the leader only takes what is left once both are full. Below
@@ -313,7 +314,7 @@ $_share: 1000000;
 
 // ── lines in the stacked layout (4.1) ────────────────────────────────────────
 // Only with `separator` set: 12 px above and below a row (`sm` 8 px), the line on the
-// row's end, none under the last one. A total's rule lies on the line before it.
+// row's end, none under the last one or a total.
 .lc-dl--stacked:is(.lc-dl--sep-line, .lc-dl--sep-divider) > .lc-dl__row {
   --_line: 1px solid var(--lc-divider);
 
@@ -321,14 +322,6 @@ $_share: 1000000;
 
   &:not(.lc-dl__row--total, :last-child) {
     border-bottom: var(--_line);
-  }
-
-  &.lc-dl__row--total {
-    margin-block-start: -1px;
-  }
-
-  &.lc-dl__row--total.lc-dl__row--clickable {
-    margin-block: 0 3px;
   }
 
   // Rounded corners: a straight line, as in `rows`.
@@ -457,21 +450,35 @@ lc-badge.lc-dl__badge {
   vertical-align: top;
 }
 
-// ── total item (3.36) ─────────────────────────
-// A ledger sum: a rule above and a double rule below in --lc-field-line,
-// the border token with 3:1 on every surface. In the rows layout with a row separator
-// the rule above sits on the previous row's line (−1 px), and the double rule
-// also ends a last row. The value is `strong` (emphasis ignored), the term
-// semibold in the primary ink.
+// ── total item (3.36, 4.1) ───────────────────────────────────────────────────
+// The sum row of `lc-table` in a list: a 2 px line in the mark colour above, the selected
+// ground, no line below, semibold with tabular figures. The line is a border, so forced
+// colours draw it. `--_in` is how far the ground stands out from the text, which stays in
+// line with the other rows: on the page not at all, in a card, a drawer, a dialog or a
+// popover as far as the rows of `lc-list`, and directly in its body or with `flush` up to
+// the side edges.
 .lc-dl .lc-dl__row--total {
-  border-top: 1px solid var(--lc-field-line);
-  border-bottom: 3px double var(--lc-field-line);
+  --_in: var(--_lc-dl-edge, var(--_lc-surface-rows, 0px));
+
+  position: relative; // over the separator of a clickable row above
+  margin-inline: calc(-1 * var(--_in));
+  padding-inline: var(--_in);
+  border-top: 2px solid var(--lc-mark);
+  border-radius: 0;
+  background-color: var(--lc-selected);
 }
 
-.lc-dl--rows.lc-dl--sep-line .lc-dl__row.lc-dl__row--total,
-.lc-dl--rows.lc-dl--sep-divider .lc-dl__row.lc-dl__row--total {
-  margin-top: -1px;
-  border-bottom: 3px double var(--lc-field-line);
+.lc-dl:is(.lc-dl--sep-line, .lc-dl--sep-divider) > .lc-dl__row.lc-dl__row--total {
+  border-bottom: 0;
+
+  // On the line of the row above.
+  &:not(:first-child) {
+    margin-block-start: -1px;
+  }
+}
+
+.lc-dl--sm > .lc-dl__row.lc-dl__row--total {
+  padding-block: var(--lc-space-2); // `md` has it already
 }
 
 .lc-dl__row--total .lc-dl__term {
@@ -479,51 +486,68 @@ lc-badge.lc-dl__badge {
   position: relative;
   color: var(--lc-ink);
   font-weight: var(--lc-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
-// 3.48: a clickable total row has rounded
-// corners (its hover fill and ring), and its border rules bent at them. The
-// rules are pseudo-elements instead, straight from the row's start to its end
-// at the same place: margins keep the borders' room (1 px above, 3 px below;
-// with a row separator 0 / 3 px, the rule above on the previous row's line).
-// Borders, so forced colours draw them. Before the narrow-row rules, which
-// stay last.
-.lc-dl .lc-dl__row--total.lc-dl__row--clickable {
-  border-block: 0;
-  margin-block: 1px 3px;
+.lc-dl--chevrons.lc-dl--rows > .lc-dl__row.lc-dl__row--total,
+.lc-dl--chevrons.lc-dl--stacked > .lc-dl__row.lc-dl__row--total:has(> .lc-dl__chevron) {
+  padding-inline-end: calc(var(--_in) + 20px + var(--lc-space-2));
 }
 
-.lc-dl--rows.lc-dl--sep-line .lc-dl__row.lc-dl__row--total.lc-dl__row--clickable,
-.lc-dl--rows.lc-dl--sep-divider .lc-dl__row.lc-dl__row--total.lc-dl__row--clickable {
-  border-block: 0;
-  margin-block: 0 3px;
+.lc-dl__row--total > .lc-dl__chevron {
+  inset-inline-end: var(--_in);
 }
 
-.lc-dl__row--total.lc-dl__row--clickable::before,
-.lc-dl__row--total.lc-dl__row--clickable::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  box-sizing: border-box;
-  pointer-events: none;
+// The ring stands inside the ground, on the page around it as on the other rows.
+.lc-dl__row--total .lc-dl__action,
+.lc-dl__row--total.lc-dl__row--link .lc-dl__link::after {
+  border-radius: var(--lc-radius-control);
+  outline-offset: max(-6px, 2px - var(--_in));
 }
 
-.lc-dl__row--total.lc-dl__row--clickable::before {
-  top: -1px;
-  border-top: 1px solid var(--lc-field-line);
+// The ring of the row above stays on top of the ground.
+.lc-dl:has(> .lc-dl__row--total) {
+  isolation: isolate;
+
+  > .lc-dl__row:focus-within {
+    z-index: 1;
+  }
 }
 
-.lc-dl__row--total.lc-dl__row--clickable::after {
-  bottom: -3px;
-  height: 3px;
-  border-block: 1px solid var(--lc-field-line);
+@include parts.in-body(':host') {
+  --_lc-dl-edge: var(--_lc-surface-in, 0px);
+}
+
+:host(.lc-dl-host--flush) {
+  --_lc-dl-edge: var(--_lc-surface-in, 0px);
+}
+
+// The last part of a card or a popover: the ground closes the corners, as the table's.
+.card__body:last-child > :host(.lc-dl-host--sum:last-child),
+.popover__panel > :host(.lc-dl-host--sum:last-child) {
+  flex-grow: 1;
+  overflow: clip;
+  margin-inline: calc(-1 * var(--_lc-surface-in, 0px));
+  margin-block-end: calc(-1 * var(--_lc-surface-in, 0px));
+  padding-inline: var(--_lc-surface-in, 0px);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+// 4 px above the first row for its ring, which the clip would cut.
+.card__body:last-child > :host(.lc-dl-host--sum:last-child:has(> .lc-dl > :is(.lc-dl__row--clickable, .lc-dl__row--with-action):first-child)),
+.popover__panel > :host(.lc-dl-host--sum:last-child:has(> .lc-dl > :is(.lc-dl__row--clickable, .lc-dl__row--with-action):first-child)) {
+  position: relative;
+  inset-block-start: -4px;
+  margin-block-end: calc(-1 * var(--_lc-surface-in, 0px) - 4px);
+  padding-block-start: 4px;
 }
 
 // 3.49: the separator of a
 // clickable row bent at its rounded corners too. A non-total row that is not
 // the last draws it as a pseudo-element border, straight across the row at
 // the old place; the 1 px margin keeps its room. (0,5,0) beats the separator
-// rule; totals keep their 3.48 rules.
+// rule; a total has no line below.
 .lc-dl--rows.lc-dl--sep-line .lc-dl__row.lc-dl__row--clickable:not(.lc-dl__row--total, :last-child),
 .lc-dl--rows.lc-dl--sep-divider .lc-dl__row.lc-dl__row--clickable:not(.lc-dl__row--total, :last-child) {
   border-bottom: 0;

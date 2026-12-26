@@ -6,7 +6,8 @@ import { DescriptionListComponent, type DescriptionListItem } from './descriptio
 import { computedName } from '../../testing/axe-jsdom';
 
 /**
- * 3.36: an item's value as a badge, and the sum item with ledger rules.
+ * 3.36: an item's value as a badge, and the sum item. Its look since 4.1 (the sum row of
+ * `lc-table`) is compared with the table in description-list.total-look.spec.ts.
  */
 describe('DescriptionListComponent — badge and total (3.36)', () => {
   let fixture: ComponentFixture<DescriptionListComponent>;
@@ -151,25 +152,25 @@ describe('DescriptionListComponent — badge and total (3.36)', () => {
       expect(rows()[2].querySelector('.lc-dl__sr-only')?.textContent).toBe('Summe,');
     });
 
-    it('styles: field-border rules (1 px solid above, 3 px double below), on the separator line, semibold term', () => {
+    it('styles: a 2 px line above in the mark colour, on the separator line, none below, semibold term', () => {
       const css = compile(join(__dirname, 'description-list.component.scss')).css;
-      expect(css).toMatch(/\n\.lc-dl \.lc-dl__row--total \{\s*border-top: 1px solid var\(--lc-field-line\);\s*border-bottom: 3px double var\(--lc-field-line\);\s*\}/);
-      expect(css).toMatch(
-        /\n\.lc-dl--rows\.lc-dl--sep-line \.lc-dl__row\.lc-dl__row--total,\s*\.lc-dl--rows\.lc-dl--sep-divider \.lc-dl__row\.lc-dl__row--total \{\s*margin-top: -1px;\s*border-bottom: 3px double var\(--lc-field-line\);\s*\}/,
-      );
-      // After the last-child reset of equal weight (0,4,0), so a last total keeps its double rule.
+      // 4.1: was a 1 px rule above and a 3 px double rule below, in the field border.
+      expect(css).toMatch(/\n\.lc-dl \.lc-dl__row--total \{[^}]*border-top: 2px solid var\(--lc-mark\);[^}]*\}/);
+      expect(css).toMatch(/\n\.lc-dl:is\(\.lc-dl--sep-line, \.lc-dl--sep-divider\) > \.lc-dl__row\.lc-dl__row--total \{\s*border-bottom: 0;\s*\}/);
+      expect(css).toMatch(/\n\.lc-dl:is\(\.lc-dl--sep-line, \.lc-dl--sep-divider\) > \.lc-dl__row\.lc-dl__row--total:not\(:first-child\) \{\s*margin-block-start: -1px;\s*\}/);
+      // After the separator's rules, so a total before other rows has no line below either.
       expect(css.indexOf('.lc-dl__row.lc-dl__row--total {')).toBeGreaterThan(css.indexOf('.lc-dl--sep-line .lc-dl__row:last-child'));
-      expect(css).toMatch(/\n\.lc-dl__row--total \.lc-dl__term \{\s*position: relative;\s*color: var\(--lc-ink\);\s*font-weight: var\(--lc-font-weight-semibold\);\s*\}/);
+      expect(css).toMatch(/\n\.lc-dl__row--total \.lc-dl__term \{\s*position: relative;\s*color: var\(--lc-ink\);\s*font-weight: var\(--lc-font-weight-semibold\);\s*font-variant-numeric: tabular-nums;\s*\}/);
       expect(css).toMatch(/\n\.lc-dl__sr-only \{[^}]*clip-path: inset\(50%\);/);
       expect(css).toMatch(/\nlc-badge\.lc-dl__badge \{\s*display: inline-flex;\s*margin-block: calc\(\(1lh - 1\.375rem\) \/ 2\);\s*\}/);
       expect(css).toMatch(/\n\.lc-dl--sm lc-badge\.lc-dl__badge \{\s*margin-block: calc\(\(1lh - 1\.25rem\) \/ 2\);\s*\}/);
     });
 
-    it('the rule colour meets 3:1 on every surface in both themes', () => {
+    it('the line meets 3:1 on every surface and on the ground of the total in both themes', () => {
       for (const theme of ['light', 'dark'] as const) {
         const page = new Foundation({ theme });
-        for (const ground of ['--lc-sheet', '--lc-surface', '--lc-field']) {
-          expect(page.contrast('var(--lc-field-line)', `var(${ground})`)).toBeGreaterThanOrEqual(3);
+        for (const ground of ['--lc-sheet', '--lc-surface', '--lc-field', '--lc-selected']) {
+          expect(page.contrast('var(--lc-mark)', `var(${ground})`)).toBeGreaterThanOrEqual(3);
         }
       }
     });

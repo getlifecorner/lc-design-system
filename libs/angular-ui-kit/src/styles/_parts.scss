@@ -39,6 +39,17 @@
   --_lc-surface-rows: initial;
 }
 
+// Directly in the padding element of a card, a drawer, a dialog or a popover.
+@mixin in-body($part) {
+  .card__body > #{$part},
+  .lc-drawer__body > #{$part},
+  .lc-modal__body > #{$part},
+  .lc-modal__body > [slot='body'] > #{$part},
+  .popover__panel > #{$part} {
+    @content;
+  }
+}
+
 // A part that is a card by itself (`framed`) leaves its frame out in a card, a
 // drawer, a dialog or a popover (`internal/surface`). `$part` is the class its host
 // has there. Directly in the body it uses the whole width, and at the end of a card
@@ -56,11 +67,7 @@
     $last: '#{$host}:last-child';
   }
 
-  .card__body > #{$host},
-  .lc-drawer__body > #{$host},
-  .lc-modal__body > #{$host},
-  .lc-modal__body > [slot='body'] > #{$host},
-  .popover__panel > #{$host} {
+  @include in-body($host) {
     margin-inline: calc(-1 * var(--_lc-surface-in, 0px));
 
     @content;

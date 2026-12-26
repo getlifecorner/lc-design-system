@@ -83,9 +83,10 @@ describe('DescriptionListComponent shared row width (3.26)', () => {
     const appended = css.slice(at);
     const selectors = [...appended.matchAll(/\n([^\s@}][^{\n]*) \{/g)].map((m) => m[1]);
     // The separator, the narrow-row, icon, external-link and term-line rules
-    // are appended after them (see their own specs).
+    // are appended after them (see their own specs), and so are the rules that
+    // carry the ground of a total to the edges of a card (4.1, `:host`).
     expect(
-      selectors.every((s) => /lc-dl__badge|lc-dl__row--total|lc-dl__sr-only|lc-dl__term-line|lc-dl__icon|lc-dl__external|lc-dl__sep|^\.lc-dl--rows > \.lc-dl__row/.test(s)),
+      selectors.every((s) => /lc-dl__badge|lc-dl__row--total|lc-dl__sr-only|lc-dl__term-line|lc-dl__icon|lc-dl__external|lc-dl__sep|^\.lc-dl--rows > \.lc-dl__row|:host/.test(s)),
     ).toBe(true);
     expect(css.slice(0, at)).toContain(SHARE);
     expect(css.slice(0, at)).toContain(TERM);

@@ -191,9 +191,12 @@ describe('DescriptionListComponent — external links (3.49)', () => {
       expect(css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at)).trim()).toBe('border-bottom-style: dashed;');
     });
 
-    it('placed after the 3.48 total rules, before the narrow rows; the separator rule it beats is unchanged', () => {
+    it('placed after the total rules, before the narrow rows; the separator rule it beats is unchanged', () => {
       const at = css.indexOf(`\n${sel('line')},`);
-      expect(at).toBeGreaterThan(css.indexOf('\n.lc-dl__row--total.lc-dl__row--clickable::after {'));
+      // 4.1: the total draws no line with `::after` any more; its ring rule is the anchor.
+      const total = css.indexOf('\n.lc-dl__row--total .lc-dl__action,');
+      expect(total).toBeGreaterThan(-1);
+      expect(at).toBeGreaterThan(total);
       expect(at).toBeLessThan(css.indexOf('\n.lc-dl--rows > .lc-dl__row {'));
       expect(css).toMatch(/\n\.lc-dl--rows\.lc-dl--sep-line \.lc-dl__row,\s*\.lc-dl--rows\.lc-dl--sep-divider \.lc-dl__row \{\s*border-bottom: 1px solid var\(--lc-divider\);\s*\}/);
     });
