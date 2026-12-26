@@ -139,7 +139,7 @@ export const ActionLargeTextDe: StoryObj<ToastComponent & { textSize: '200%' | '
     docs: {
       description: {
         story:
-          'A message of 60 characters with an action at 200 % root text (`textSize`): nothing is cut, the message has room for a word, and the action goes below it. Since 4.1 the × stands at the end edge there too; up to 4.0 it stood at the start of its line. Open it in the canvas at 360 px.',
+          'A message of 60 characters with an action at 200 % root text (`textSize`): nothing is cut, the message has room for a word, and the action goes below it. Since 4.1 what goes below stands at the end, so the × keeps its edge; up to 4.0 it began at the start, and the × stood 43 px off the edge here. Open it in the canvas at 360 px.',
       },
     },
   },

@@ -1002,7 +1002,7 @@ export const MinHeightDe: Story = {
       <style>
         .import { container-type: inline-size; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
         .import__card { max-inline-size: 560px; --lc-next-step-card-min-height: 13rem; }
-        .import__row { max-inline-size: 992px; --lc-next-step-card-min-height: 13rem; }
+        .import__row { max-inline-size: 800px; --lc-next-step-card-min-height: 13rem; }
         @container (width >= 35rem) {
           .import__card, .import__row { --lc-next-step-card-min-height: 8rem; }
         }
