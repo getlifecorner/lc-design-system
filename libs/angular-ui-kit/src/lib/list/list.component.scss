@@ -28,6 +28,23 @@
   --_lc-list-row-radius: clamp(0px, var(--lc-list-row-padding-inline, -1px) * -9999, min(var(--lc-radius-control), var(--_lc-surface-rows, 0px) * 9999));
 }
 
+// `flush` (4.1): the list takes back the whole padding of the body, at any depth, and
+// each row gets it as its own. So the ground of a row and its divider reach the edges
+// of the card, and the texts stay on the edge of the heading. In a body without
+// padding the rows keep the card's, where its title starts.
+:host(.lc-list-host--flush) {
+  display: block;
+  margin-inline: calc(-1 * var(--_lc-surface-in, 0px));
+
+  --_lc-list-in: var(--_lc-surface-in, var(--lc-card-padding));
+  --_lc-list-divider-end: 0px;
+  --_lc-list-row-radius: 0;
+}
+
+:host(.lc-list-host--flush) .lc-list {
+  border-radius: 0;
+}
+
 // List Component Styles
 .lc-list {
   display: flex;

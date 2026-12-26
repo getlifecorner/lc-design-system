@@ -1,11 +1,28 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { fn } from 'storybook/test';
-import { ListComponent, type ListLinkClickEvent } from './list.component';
+import { ListComponent, type ListItem, type ListLinkClickEvent } from './list.component';
 import { ListItemTemplateDirective } from './list-item-template.directive';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { CardComponent } from '../card/card.component';
 import { MoneyComponent } from '../money/money.component';
 import { StatusDotComponent } from '../status-dot/status-dot.component';
+
+/** The list of an app usually stands in a component of the app, not in the body of the card itself. */
+@Component({
+  selector: 'story-project-tasks',
+  standalone: true,
+  imports: [ListComponent],
+  template: `<lc-list [items]="tasks" [flush]="true" [clickable]="true" [showDividers]="true" [showChevron]="true" />`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ProjectTasksComponent {
+  readonly tasks: ListItem[] = [
+    { id: 't1', label: 'Order the raised beds', subtitle: 'In progress · Ben Ito', metadata: '60%' },
+    { id: 't2', label: 'Choose the lighting', subtitle: 'To do · Ben Ito', metadata: '0%' },
+    { id: 't3', label: 'Agree the planting plan', subtitle: 'Done · Aylin Demir', metadata: '100%' },
+  ];
+}
 
 /**
  * Lists display structured item collections with rich content support.
@@ -39,6 +56,12 @@ const meta: Meta<ListComponent> = {
     framed: {
       control: 'boolean',
       description: 'Since 4.0: the list as one card (hairline, card corners, surface), like `lc-table`\'s `framed`',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    flush: {
+      control: 'boolean',
+      description:
+        'Since 4.1: the rows run to the side edges of the card, drawer, modal or popover around the list, and their texts stay in line with its heading. Works at any depth, also in a component of your own. Without effect outside such a surface, with `framed` and with `variant="card"`',
       table: { defaultValue: { summary: 'false' } },
     },
     clickable: {
@@ -1131,6 +1154,40 @@ export const RowsInLineWithCard: Story = {
             <p style="margin: 0 0 4px;">Three of five projects are under way.</p>
             <lc-list [items]="projects" [showDividers]="true" />
           </section>
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: `flush` in a card: ground and dividers from edge to edge, the texts in line with the card's title. */
+export const FlushInACard: Story = {
+  name: 'Flush In A Card',
+  decorators: [moduleMetadata({ imports: [CardComponent, ProjectTasksComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: with `flush` the ground of a hovered or selected row and the dividers run to the side edges of the card, and the texts stay in line with its title. It works at any depth: in the first card the list stands in a component of its own. Only the sides change: for rows up to the head and the foot of the card use `padding="none"` as well, as in the second card.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      projects: [
+        { id: 'p1', label: 'Morgenbucht roof garden', metadata: '72%', href: '#morgenbucht' },
+        { id: 'p2', label: 'Ostkai courtyard', metadata: '25%', href: '#ostkai', selected: true },
+        { id: 'p3', label: 'Halmgrund green roof', metadata: '48%', href: '#halmgrund' },
+      ],
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 760px; align-items: start;">
+        <lc-card variant="outlined" title="Morgenbucht roof garden">
+          <p style="margin: 0 0 8px;">Two of four tasks are done.</p>
+          <story-project-tasks />
+        </lc-card>
+        <lc-card variant="outlined" padding="none">
+          <lc-list [items]="projects" [flush]="true" [showDividers]="true" [showChevron]="true" />
         </lc-card>
       </div>`,
   }),

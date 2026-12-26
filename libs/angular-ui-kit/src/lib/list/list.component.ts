@@ -206,6 +206,8 @@ export type ListItemPart = 'row' | 'action';
  *   start and end on the edges of the heading and the text around the list, and
  *   only the ground of a hovered or selected row stands out by 8 px. A `framed`
  *   list, the variant `card` and a list in a body without padding keep theirs
+ * - `flush` (since 4.1): the rows run to the side edges of that card, drawer, modal
+ *   or popover, and their texts stay in line with its heading
  * - `--lc-list-row-padding-inline` (since 4.0; default sm 12 / md 17 / lg 20 px):
  *   the room at both sides of every row. A list that sets it stays where it is,
  *   also in a card
@@ -228,8 +230,11 @@ export type ListItemPart = 'row' | 'action';
   styleUrl: './list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [ɵprovideKitIcons([ICON_CHEVRON_RIGHT])],
-  // Flat rows on a card, a drawer, a dialog or a popover: they line up with the text there (the sheet's first rule).
-  host: { '[class.lc-list-host--bare]': "inSurface && !framed() && variant() !== 'card'" },
+  // Flat rows on a card, a drawer, a dialog or a popover: they line up with the text there (the sheet's first rules).
+  host: {
+    '[class.lc-list-host--bare]': 'onCard() && !flush()',
+    '[class.lc-list-host--flush]': 'onCard() && flush()',
+  },
 })
 export class ListComponent {
   /** Custom item template provided via lcListItem directive */
@@ -276,6 +281,18 @@ export class ListComponent {
    * @default false
    */
   framed = input<boolean>(false);
+
+  /**
+   * The rows run to the side edges of the card, drawer, modal or popover around
+   * the list, their texts stay in line with its heading (since 4.1). Works at
+   * any depth, also in a component of your own. Without effect outside such a
+   * surface, with `framed` and with `variant="card"`.
+   * @default false
+   */
+  flush = input<boolean>(false);
+
+  /** Flat rows on such a surface, without a frame of their own. */
+  protected readonly onCard = computed(() => this.inSurface && !this.framed() && this.variant() !== 'card');
 
   /**
    * Whether rows are interactive. When set, each row is rendered as a
