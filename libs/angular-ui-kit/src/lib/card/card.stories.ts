@@ -1792,13 +1792,13 @@ const euros = (value: unknown) => new Intl.NumberFormat('en-GB', { style: 'curre
 /** Since 4.1: the card sets the distance between its parts, so a table between two sentences keeps its edges. */
 export const BodyGap: Story = {
   name: 'Gap Between the Parts',
-  decorators: [moduleMetadata({ imports: [TableComponent] })],
+  decorators: [moduleMetadata({ imports: [ListComponent, TableComponent] })],
   parameters: {
     controls: { disable: true },
     docs: {
       description: {
         story:
-          'Since 4.1: `--lc-card-body-gap` is the distance between the parts projected into the body (default `0`). `var(--lc-gap)` is the usual one and follows the density; here it is set once, on the element around the cards. Directly in the body a table runs from edge to edge, its text lines up with the title, and as the last part it ends in the corners of the card. In an element of your own around the parts it does none of that, so the hook takes the place of such an element. Head and footer keep their distances, and a closed card shows no gap. The margin of a part adds to the gap, so the sentences here have none.',
+          'Since 4.1: `--lc-card-body-gap` is the distance between the parts projected into the body (default `0`). `var(--lc-gap)` is the usual one and follows the density; here it is set once, on the element around the cards. Directly in the body a table runs from edge to edge, its text lines up with the title, and as the last part it ends in the corners of the card. In an element of your own around the parts it does none of that, so the hook takes the place of such an element. A list runs to the side edges with `flush`. Head and footer keep their distances, and a closed card shows no gap. The margin of a part adds to the gap, so the sentences here have none.',
       },
     },
   },
@@ -1821,6 +1821,12 @@ export const BodyGap: Story = {
         { number: 'INV-2026-0407', customer: 'Hotel Morgenbucht', amount: 25200 },
       ],
       paidSum: { number: 'Total', amount: 56400 },
+      tasks: [
+        { id: 't1', label: 'Book the crane for Monday', subtitle: 'Jonas Weber', metadata: '17 Nov' },
+        { id: 't2', label: 'Plan the irrigation', subtitle: 'Emil Sandoval', metadata: '19 Nov' },
+        { id: 't3', label: 'Order the raised beds', subtitle: 'Ben Ito', metadata: '20 Nov' },
+        { id: 't4', label: 'Write the terrace proposal', subtitle: 'Aylin Demir', metadata: '20 Nov' },
+      ] satisfies ListItem[],
     },
     template: `
       <div class="parts">
@@ -1838,6 +1844,11 @@ export const BodyGap: Story = {
           <p>The substrate comes on Wednesday, two days later than planned.</p>
           <p>Rain from noon, so the crew built the plant boxes indoors.</p>
           <div card-footer>Jonas Weber, 17 November</div>
+        </lc-card>
+        <lc-card title="Tasks of the week" variant="outlined">
+          <p>All four are due by Friday.</p>
+          <lc-list [items]="tasks" [flush]="true" [clickable]="true" [showDividers]="true" [showChevron]="true" />
+          <p>Five more are due next week.</p>
         </lc-card>
       </div>
       <style>
