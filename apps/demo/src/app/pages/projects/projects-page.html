@@ -20,6 +20,7 @@
     @if (filtered().length) {
       <lc-table
         idKey="id"
+        rowHeaderKey="name"
         [columns]="columns()"
         [data]="filtered()"
         [caption]="t().caption"

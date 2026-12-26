@@ -140,7 +140,7 @@
     </div>
   </lc-section>
 
-  <lc-hero class="end" [title]="lang.text(company.headline)" [headingLevel]="2" color="primary" size="md">
+  <lc-hero class="end" align="center" [title]="lang.text(company.headline)" [headingLevel]="2" color="primary" size="md">
     <p>{{ t().early }}</p>
     @if (sentTo()) {
       <lc-alert tone="success" [title]="t().sent" role="status">{{ t().sentText.replace('{mail}', sentTo()) }}</lc-alert>

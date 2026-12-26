@@ -34,6 +34,11 @@
  *   prerendered header has the look-alike trigger and no lc-menu. Prints the
  *   initial and lazy sizes; `--header-before=3.54.0` adds that version's
  *   numbers and runs the AC-24 check on it (reported, not counted).
+ * 4.1 (request 092, AC-30): dialog, drawer and toast stand in the browser's
+ * top layer without the CDK's overlay. A token of it would bring the whole
+ * overlay into the first load as soon as a lazy route uses it.
+ * - 092 AC-30: the static import closure of the FESM files of modal, drawer
+ *   and toast holds no @angular/cdk/overlay.
  *
  * Usage: node tools/compat/check-entries.mjs [--work=<dir>] [--keep] [--json=<file>] [--header-before=<version>]
  */
@@ -234,7 +239,8 @@ const closure = (roots) => {
 // the dynamic import. `--header-before=3.54.0` shows the same check on that
 // version (it fails there; reported, not counted).
 const HEADER_FORBIDDEN = /^(?:@lifecorner\/angular-ui-kit\/(?:menu|tooltip|internal\/overlay)|@angular\/cdk(?:\/.*)?)$/;
-function headerStaticChain(pkgRoot) {
+/** What an entry's FESM file imports statically, followed through the kit's FESM files. */
+function staticChain(pkgRoot, entry) {
   const specifiers = new Set();
   const files = new Set();
   const visit = (file) => {
@@ -247,19 +253,33 @@ function headerStaticChain(pkgRoot) {
       if (kit && existsSync(join(pkgRoot, 'fesm2022', fileOf(kit[1])))) visit(fileOf(kit[1]));
     }
   };
-  const header = fileOf('header');
-  visit(header);
-  const code = readFileSync(join(pkgRoot, 'fesm2022', header), 'utf8');
+  visit(fileOf(entry));
+  return { specifiers: [...specifiers].sort(), files: files.size };
+}
+function headerStaticChain(pkgRoot) {
+  const { specifiers, files } = staticChain(pkgRoot, 'header');
+  const code = readFileSync(join(pkgRoot, 'fesm2022', fileOf('header')), 'utf8');
   return {
-    forbidden: [...specifiers].filter((s) => HEADER_FORBIDDEN.test(s)).sort(),
+    forbidden: specifiers.filter((s) => HEADER_FORBIDDEN.test(s)),
     dynamicMenu: /\bimport\(\s*["']@lifecorner\/angular-ui-kit\/menu["']\s*\)/.test(code),
-    files: files.size,
+    files,
   };
 }
 const headerChain = headerStaticChain(next.root);
 numbers.headerChain = headerChain;
 check('076 AC-24', `the static import closure of fesm2022/${fileOf('header')} (${headerChain.files} kit files) holds no menu, tooltip, internal/overlay or @angular/cdk`, headerChain.forbidden.length === 0, headerChain.forbidden);
 check('076 AC-24', 'the header FESM loads @lifecorner/angular-ui-kit/menu with a dynamic import()', headerChain.dynamicMenu);
+
+// 4.1 (request 092, AC-30): the layers that rise into the browser's top layer
+// don't read the CDK's overlay, not even for its `usePopover` switch.
+numbers.layerChains = {};
+for (const entry of ['modal', 'drawer', 'toast']) {
+  const chain = staticChain(next.root, entry);
+  const cdk = chain.specifiers.filter((s) => s.startsWith('@angular/cdk'));
+  numbers.layerChains[entry] = { files: chain.files, cdk };
+  check('092 AC-30', `the static import closure of fesm2022/${fileOf(entry)} (${chain.files} kit files) holds no @angular/cdk/overlay`, !cdk.includes('@angular/cdk/overlay'), cdk);
+}
+
 const headerBefore = typeof args['header-before'] === 'string' ? args['header-before'] : null;
 const oldHeader = headerBefore ? unpack(`${PKG}@${headerBefore}`, join(work, `pkg-${headerBefore}`)) : null;
 if (oldHeader) {

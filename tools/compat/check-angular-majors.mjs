@@ -747,6 +747,32 @@ const EXPECT_IN_HTML = [
     const c = html.match(/<div(?=[^>]*\sid="compat-chat-364")[^>]*>([^]*?)<\/lc-chat>/)?.[1] ?? '';
     return /<button(?=[^>]*\sclass="[^"]*\bbtn-hit-touch\b)[^>]*>(?:(?!<\/button>)[^])*Aufgabe öffnen/.test(c);
   }],
+  // 4.1 (request 092, probe-410-layout.ts, AC-7): before JS.
+  ['hero align="center": the class and the rules that centre the text and keep the media below it (092 AC-21)', (html) => {
+    const hero = html.match(/<lc-hero(?=[^>]*\sid="compat-hero-410")[^>]*>([^]*?)<\/lc-hero>/)?.[1] ?? '';
+    const scope = String.raw`(?:\[_ngcontent-[^\]]*\])?`;
+    return /<div[^>]*\sclass="[^"]*\bhero--align-center\b/.test(hero)
+      && /<div[^>]*\sclass="hero__media"[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\shero-media)/.test(hero)
+      && new RegExp(String.raw`\.hero--align-center${scope}\s*\{\s*text-align:\s*center;?\s*\}`).test(html)
+      && new RegExp(String.raw`\.hero--align-center${scope}\s+\.hero__body${scope}\s*\{\s*margin-inline:\s*auto;?\s*\}`).test(html)
+      && new RegExp(String.raw`:where\(\.hero${scope}:not\(\.hero--align-center${scope}\)\)\s*\.hero__inner`).test(html);
+  }],
+  ['table rowHeaderKey: the cells of the column are row headers, the others are not (092 AC-35)', (html) => {
+    const table = html.match(/<lc-table(?=[^>]*\sid="compat-table-410")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
+    const body = table.match(/<tbody[^>]*>([^]*?)<\/tbody>/)?.[1] ?? '';
+    return (body.match(/<th(?=[^>]*\sscope="row")[^>]*>(?:(?!<\/th>)[^])*?471[14] /g) ?? []).length === 2
+      && (body.match(/<th\b/g) ?? []).length === 2 && (body.match(/<td\b/g) ?? []).length === 2;
+  }],
+  ['a dialog and a drawer open on the server are shown there: no popover attribute before JS (092 AC-30)', (html) => {
+    const modal = html.match(/<lc-modal(?=[^>]*\sid="compat-modal-410")[^>]*>([^]*?)<\/lc-modal>/)?.[1] ?? '';
+    const drawer = html.match(/<lc-drawer(?=[^>]*\sid="compat-drawer-410")[^>]*>([^]*?)<\/lc-drawer>/)?.[1] ?? '';
+    const layers = [
+      modal.match(/<div(?=[^>]*\sclass="[^"]*\blc-modal-backdrop\b)[^>]*>/)?.[0],
+      modal.match(/<div(?=[^>]*\srole="dialog")(?=[^>]*\saria-label="Lieferung planen")[^>]*>/)?.[0],
+      drawer.match(/<div(?=[^>]*\sclass="[^"]*\blc-drawer\b)[^>]*>/)?.[0],
+    ];
+    return layers.every((tag) => !!tag && !/\spopover(?=[\s=>])/.test(tag));
+  }],
   // 3.65 (request 090, probe-365.ts, AC-58, AC-91): in the server HTML, before JS.
   ['sidenav itemSize="sm" and the content of the bottom slot in the rail', (html) => {
     const s = html.match(/<lc-app-shell(?=[^>]*\sid="compat-shell-365")[^>]*>([^]*?)<\/lc-app-shell>/)?.[1] ?? '';
