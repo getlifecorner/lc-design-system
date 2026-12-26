@@ -13,8 +13,10 @@ Built in one interactive session with the owner on a branch of its own, outside 
 - 2026-12-26: a second round of names after an independent review, for the same reason: flags that show something, `(clicked)` on a card and a chip, sides, the `id` of a table action, and 41 CSS hooks.
 - 2026-12-26: paddings, places and arrow keys follow the reading direction. Code, digits and time stay from left to right.
 - 2026-12-26: the final review measured every story for clicks, popups, forced colours and text at 200 %. What it found is fixed in 4.0, also where 3.65 had the same fault (the list of `lc-select` outside the window, marks lost in forced colours).
+- 2026-12-26: the finished version was shown to the owner, who released it: upload 4.0.0 and stage it on npm.
 
 ## Handoffs
 
 | Time | From → to | Status | Reason | Task |
 |---|---|---|---|---|
+| 2026-12-26 08:40 | owner session → release-manager | done | The owner released 4.0.0; all gates are green on 82409a32 and only documents changed since. | Push `main`, wait for CI and Deploy Docs, check the host, then push the tag `v4.0.0` and watch the publish run until the package is staged. |

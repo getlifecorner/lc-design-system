@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [4.0.0] - 2026-12-23
+## [4.0.0] - 2026-12-26
 
 One look for all components, one name for each thing, and one brand colour to set. The components are built for Signal Forms, components that did the same are merged, and a command does most of the move. This release has API breaks and needs Angular 22; apps on Angular 21 stay on 3.x. The way over is described in *Guides/Moving to 4.0*.
 
@@ -173,7 +173,7 @@ One look for all components, one name for each thing, and one brand colour to se
 
 ### Migration
 
-- `ng update @lifecorner/angular-ui-kit@4`, or `nx migrate @lifecorner/angular-ui-kit@4`, `npm install` and `nx migrate --run-migrations`. The command changes templates, TypeScript, CSS and SCSS and writes what needs a decision to `kit-4-migration.md`, with file and line. In two applications it changed 129 and 465 files and left 21 and 27 points.
+- `ng update @lifecorner/angular-ui-kit@4`, or `nx migrate @lifecorner/angular-ui-kit@4`, `npm install` and `nx migrate --run-migrations`. The command changes templates, TypeScript, CSS and SCSS and writes what needs a decision to `kit-4-migration.md`, with file and line. In two applications it changed 138 and 576 files and left 23 and 31 points.
 - Bring the app to Angular 22 and the last 3.x first, and commit before you run it.
 
 ### Known
