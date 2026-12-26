@@ -7,6 +7,8 @@
   [class.lc-header--size-lg]="size() === 'lg'"
   [class.lc-header--size-xl]="size() === 'xl'"
   [class.lc-header--has-nav]="navItems().length > 0"
+  [class.lc-header--links-end]="linksAlign() === 'end'"
+  [class.lc-header--no-desktop-logo]="!showLogoOnDesktop()"
   [class.lc-header--static]="!sticky()"
   [class.lc-header--transparent]="variant() === 'transparent'"
   [class.lc-header--content-lg]="contentWidth() === 'lg'"
@@ -91,7 +93,8 @@
   <ng-content select="[slot='middle']" />
 
   <!-- Zero-width spacer on the brand's row: keeps the two gaps before the end
-       group and the first row's height; grows in a has-nav header from 1024 px. -->
+       group and the first row's height; grows in a has-nav header from 1024 px,
+       where it gives one gap back (since 4.1). -->
   <div class="lc-header__spacer"></div>
 
   <!-- End of the bar: the end slot (e.g. a language link), theme toggle, context

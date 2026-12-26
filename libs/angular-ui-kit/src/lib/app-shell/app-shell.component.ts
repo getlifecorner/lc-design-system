@@ -161,7 +161,8 @@ export class AppShellComponent {
    * (header, nav, page). CSS only, so it holds before JavaScript runs.
    * `'full-height'` expects a brand block at the top of the rail
    * (`lc-sidenav brandName` or `showLogo`, with a `logoSize` that matches the
-   * header's `size`, e.g. both `md`: 64 px) and the header's `showLogo` off.
+   * header's `size`, e.g. both `md`: 64 px) and `[showLogoOnDesktop]="false"` on
+   * the header, which keeps the logo below 1024 px, where the rail is not shown.
    * @default 'below-header'
    */
   readonly navPlacement = input<AppShellNavPlacement>('below-header');

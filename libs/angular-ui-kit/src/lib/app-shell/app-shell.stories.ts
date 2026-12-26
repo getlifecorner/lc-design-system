@@ -7,7 +7,7 @@ import type { AppPageColumns, AppPageContentWidth, AppPagePaddingTop, AppPagePad
 import { ToastOutletComponent } from '../toast/toast-outlet.component';
 import { ToastService, type ToastOptions } from '../toast/toast.service';
 import { TableComponent, type TableColumn } from '../table/table.component';
-import { HeaderComponent } from '../header/header.component';
+import { HeaderComponent, type HeaderLinksAlign } from '../header/header.component';
 import { PageHeaderComponent } from '../page-header/page-header.component';
 import { SidenavComponent } from '../sidenav/sidenav.component';
 import { SidenavPlaceholderComponent } from '../sidenav-placeholder/sidenav-placeholder.component';
@@ -125,7 +125,7 @@ const meta: Meta<AppShellComponent> = {
       control: 'inline-radio',
       options: ['below-header', 'full-height'],
       description:
-        "Where the side navigation sits from 1024 px. `'below-header'`: the header spans the full width and the nav starts below it. `'full-height'`: the nav runs from the top to the bottom of the viewport (sticky, 100dvh), with the header beside it. Below 1024 px both render the same. The DOM and tab order don't change (header, nav, page). `'full-height'` expects a brand block at the top of the rail (`lc-sidenav brandName` or `showLogo`, with a `logoSize` that matches the header's `size`, e.g. both `md`: 64 px) and the header's `showLogo` off",
+        "Where the side navigation sits from 1024 px. `'below-header'`: the header spans the full width and the nav starts below it. `'full-height'`: the nav runs from the top to the bottom of the viewport (sticky, 100dvh), with the header beside it. Below 1024 px both render the same. The DOM and tab order don't change (header, nav, page). `'full-height'` expects a brand block at the top of the rail (`lc-sidenav brandName` or `showLogo`, with a `logoSize` that matches the header's `size`, e.g. both `md`: 64 px) and `[showLogoOnDesktop]=\"false\"` on the header, which keeps the logo below 1024 px",
       table: { defaultValue: { summary: "'below-header'" } },
     },
   },
@@ -148,7 +148,7 @@ Use for the frame of an app where the document scrolls; a full-height page with 
 | \`[shell-end]\` (since 4.0) | a decorative block that closes the page, full width, as high as the rest of the window and at least as high as the bottom bar needs: the bar stands on it. The wrapper is \`aria-hidden\`: nothing focusable and no information in it; not printed | the same, below the nav |
 | \`[shell-footer]\` | the last row, at the bottom of the window on a short page | the same |
 
-Input \`navPlacement="full-height"\` (since 3.14) runs the \`[shell-nav]\` column from the top to the bottom of the viewport (sticky, \`100dvh\`) with the header beside it, from 1024 px; below 1024 px it renders like the default \`'below-header'\`. The DOM and tab order stay header → nav → page → footer, so the header's controls come before a brand at the top of the nav (banner, navigation, content). Put that brand block at the top of the rail (\`lc-sidenav brandName\` or \`showLogo\`, with a \`logoSize\` that matches the header's \`size\`, e.g. both \`md\`: 64 px) and turn the header's \`showLogo\` off. The nav runs the full height; the closing block and the footer belong to the content column beside it (since 4.0). An empty \`[shell-nav]\` keeps one column.
+Input \`navPlacement="full-height"\` (since 3.14) runs the \`[shell-nav]\` column from the top to the bottom of the viewport (sticky, \`100dvh\`) with the header beside it, from 1024 px; below 1024 px it renders like the default \`'below-header'\`. The DOM and tab order stay header → nav → page → footer, so the header's controls come before a brand at the top of the nav (banner, navigation, content). Put that brand block at the top of the rail (\`lc-sidenav brandName\` or \`showLogo\`, with a \`logoSize\` that matches the header's \`size\`, e.g. both \`md\`: 64 px) and set \`[showLogoOnDesktop]="false"\` (since 4.1) on the header: from 1024 px the brand is in the rail only, below it stays in the header (*Header Logo On Phones Only*). The nav runs the full height; the closing block and the footer belong to the content column beside it (since 4.0). An empty \`[shell-nav]\` keeps one column.
 
 A header on phones only (since 3.65 documented): project \`lc-header\` inside an \`@if\` that is true below 1024 px. Without it the shell has no header row, so the nav and the page start at the top of the window, and the toast offsets fall back to the safe-area inset (*Header On Phones Only*).
 
@@ -1466,6 +1466,79 @@ export const HeaderOnPhonesOnly: Story = {
         ${placeholder('‹1›', 240)}
         ${placeholder('‹2›', 480)}
       </lc-app-page>`),
+  }),
+};
+
+/** A full-height shell with the brand in the rail; the header keeps its logo below 1024 px. `headerAttrs` go onto `lc-header`. */
+const railBrandShell = (headerAttrs = '') => `
+  <div lang="de">
+    <lc-app-shell [navPlacement]="navPlacement">
+      <lc-header ${SAMPLE_MARK} shell-header variant="transparent" [sticky]="false" [showLogoOnDesktop]="false" title="Projektraum" titleTag="span"
+                 subtitle="Team Dachgärten" brandAriaLabel="Farnholm – Startseite"${headerAttrs}
+                 userMenuTrigger="avatar" userAvatarColor="member-1" userName="Marlene Lindqvist"
+                 userMenuAriaLabel="Menü für Marlene Lindqvist" profileLabel="Einstellungen" logoutLabel="Abmelden" />
+      <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" variant="transparent"
+                  brandName="Farnholm" brandLetter="F" brandAriaLabel="Farnholm – Startseite"
+                  ariaLabel="Hauptnavigation" [items]="workspaceNav" activeRoute="/" />
+      <lc-app-page paddingTop="md">
+        <lc-page-header title="Übersicht" subtitle="Dienstag, 17. November" size="title-compact" [noPaddingX]="true" paddingTop="none" />
+        ${placeholder('‹1›', 240)}
+        ${placeholder('‹2›', 480)}
+      </lc-app-page>
+      <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="workspaceBar" activeRoute="/" />
+    </lc-app-shell>
+  </div>`;
+
+/** Since 4.1: from 1024 px the brand stands in the rail only, on a phone in the header. */
+export const HeaderLogoOnPhonesOnly: Story = {
+  name: 'Header Logo On Phones Only',
+  args: { navPlacement: 'full-height' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `lc-header [showLogoOnDesktop]="false"` with `navPlacement="full-height"`. From 1024 px the rail shows the brand, and the header has no logo and no tab stop for it: its title starts at the header\'s padding. Below 1024 px, where the rail is not shown, the logo stands in the header as always. CSS only, so both forms hold in prerendered HTML and no `@if` on the width of the window is needed. To leave out the whole header row instead, see *Header On Phones Only*.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, workspaceNav, workspaceBar: workspaceNav.slice(0, 5) },
+    template: railBrandShell(),
+  }),
+};
+
+/** The links of the company's website, German. */
+const websiteLinks = [
+  { label: 'Fragen', href: '#fragen' },
+  { label: "So funktioniert's", href: '#so-gehts' },
+  { label: 'Für wen', href: '#fuer-wen' },
+  { label: 'Vertrauen', href: '#vertrauen' },
+  { label: 'Start', href: '#start' },
+];
+
+/** Since 4.1: the header's links at its end, beside a full-height rail. */
+export const HeaderLinksAtTheEnd: StoryObj<AppShellComponent & { linksAlign: HeaderLinksAlign }> = {
+  name: 'Header Links At The End',
+  args: { navPlacement: 'full-height', linksAlign: 'end' },
+  argTypes: {
+    linksAlign: {
+      control: 'inline-radio',
+      options: ['start', 'end'],
+      description: "Input of `lc-header`: from 1024 px its links stand after the title, or with `'end'` before the end group",
+      table: { defaultValue: { summary: "'start'" } },
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: a header with links beside a full-height rail, with `linksAlign="end"` and `[showLogoOnDesktop]="false"`. The five website links stand one gap before the 36 px account button, in one 64 px row, also at 1024 px, where the header is 760 px wide beside the rail. An end group from about 150 px would push the links onto a second row there, as with `linksAlign="start"`. The two navigations have names of their own (`navAriaLabel="Website"`). Below 1024 px the links have a row of their own under the brand.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, workspaceNav, workspaceBar: workspaceNav.slice(0, 5), websiteLinks },
+    template: railBrandShell(' [linksAlign]="linksAlign" [navItems]="websiteLinks" navAriaLabel="Website"'),
   }),
 };
 

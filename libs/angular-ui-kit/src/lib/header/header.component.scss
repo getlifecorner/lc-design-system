@@ -197,6 +197,25 @@
 
     .lc-header__spacer {
       flex: 1;
+      // It gives its second gap back (since 4.1), so a row of links has that room too.
+      margin-inline-start: calc(-1 * var(--_lc-header-gap));
+    }
+  }
+
+  // `linksAlign="end"` (since 4.1): the nav takes the spacer's free room and its links
+  // stand at the end of it, one gap before the end group.
+  .lc-header--links-end {
+    .lc-header__nav--inline {
+      flex: 1 1 auto;
+      justify-content: flex-end;
+    }
+
+    .lc-header__nav--inline .lc-header__nav-list {
+      justify-content: flex-end;
+    }
+
+    .lc-header__spacer {
+      flex: 0 0 0;
     }
   }
 }
@@ -313,6 +332,17 @@ $hamburger-box: 36px;
   width: auto;
 }
 
+// `[showLogoOnDesktop]="false"` (since 4.1): from 1024 px the brand stands in the side
+// navigation, so the logo has no box and no tab stop here. The title stays.
+@media (min-width: 1024px) {
+  .lc-header--no-desktop-logo {
+    .lc-header__logo,
+    .lc-header__brand:has(> .lc-header__logo:only-child) {
+      display: none;
+    }
+  }
+}
+
 .lc-header__title-group {
   display: flex;
   flex: 1 1 auto;
@@ -378,7 +408,8 @@ $hamburger-box: 36px;
 // the header's size when the end group wraps (less the bottom border, which
 // the header's min-height includes); the brand keeps its content height and
 // centres in the row as before. It grows only in a has-nav header from
-// 1024 px (the brand grows everywhere else).
+// 1024 px (the brand grows everywhere else), and there it gives one of its two
+// gaps back.
 .lc-header__spacer {
   flex: 0 0 0;
   min-height: calc(var(--lc-header-row-height, 64px) - var(--_lc-header-border-width, 1px));

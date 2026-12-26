@@ -27,6 +27,7 @@ import { SkipLink } from './skip-link';
       [brandAriaLabel]="t().nav.home"
       [navItems]="links()"
       [navAriaLabel]="t().header.nav"
+      linksAlign="end"
       [showUserMenu]="false"
       [showThemeButton]="true"
       [themeToDarkAriaLabel]="t().header.toDark"

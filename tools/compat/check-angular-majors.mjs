@@ -765,6 +765,14 @@ const EXPECT_IN_HTML = [
       && /<h2[^>]*\sclass="hero__title"[^>]*>Mehr Grün <span[^>]*\sclass="hero__title-highlight"[^>]*>fürs Dach\.<\/span><\/h2>/.test(hero)
       && new RegExp(String.raw`\.hero--media-overlap${scope}\s+\.hero__media${scope}\s*>\s*:nth-child\(2\)\s*\{\s*justify-self:\s*start;`).test(html);
   }],
+  ['header linksAlign="end" and [showLogoOnDesktop]="false": the bar\'s classes and their rules, the logo in the DOM for a phone (092 AC-91, AC-23)', (html) => {
+    const header = html.match(/<lc-header(?=[^>]*\sid="compat-header-410")[^>]*>([^]*?)<\/lc-header>/)?.[1] ?? '';
+    const bar = header.match(/<header[^>]*\sclass="([^"]*)"/)?.[1].split(' ') ?? [];
+    return ['lc-header--has-nav', 'lc-header--links-end', 'lc-header--no-desktop-logo'].every((name) => bar.includes(name))
+      && /<a(?=[^>]*\sclass="lc-header__logo")(?=[^>]*\shref="\/")[^>]*>/.test(header)
+      && /\.lc-header--links-end \.lc-header__spacer\s*\{\s*flex:\s*0 0 0/.test(html)
+      && /\.lc-header--no-desktop-logo \.lc-header__logo\s*,[^{}]*:has\(\s*>\s*\.lc-header__logo:only-child\)\s*\{\s*display:\s*none/.test(html);
+  }],
   ['table rowHeaderKey: the cells of the column are row headers, the others are not (092 AC-35)', (html) => {
     const table = html.match(/<lc-table(?=[^>]*\sid="compat-table-410")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
     const body = table.match(/<tbody[^>]*>([^]*?)<\/tbody>/)?.[1] ?? '';

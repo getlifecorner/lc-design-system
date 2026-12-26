@@ -49,6 +49,9 @@ export interface HeaderNavItem {
 /** Element used for the header title (`titleTag`). */
 export type HeaderTitleTag = 'h1' | 'h2' | 'h3' | 'p' | 'span' | 'div';
 
+/** Where the `navItems` stand from 1024 px (since 4.1): after the brand (`start`) or before the end group (`end`). */
+export type HeaderLinksAlign = 'start' | 'end';
+
 /** Width of `lc-header`'s content (since 4.0): the header's own, or the column of `lc-container` with this size. */
 export type HeaderContentWidth = 'full' | 'lg' | 'xl';
 
@@ -121,7 +124,8 @@ export interface HeaderContextBadge {
  * - `brandHref` makes the brand a plain link (instead of `routerLink="/"`).
  * - `navItems` render a labelled main navigation (`<nav aria-label><ul>` with
  *   `aria-current="page"` on the current item); below 1024 px it moves to a
- *   second row and wraps.
+ *   second row and wraps. `linksAlign="end"` (since 4.1) puts it at the end of
+ *   the bar, before the end group.
  * - `[slot='end']` takes content at the end of the first row (e.g. a language
  *   link); `[slot='middle']` (since 3.45) takes content between the brand (and
  *   nav) and the end group, on the brand's row, e.g. a search trigger;
@@ -152,18 +156,18 @@ export interface HeaderContextBadge {
  *   `--lc-header-nav-link-padding-inline` (default `var(--lc-space-3)`, 12 px) inside
  *   each, set on `lc-header` or an ancestor. With
  *   `--lc-header-nav-link-padding-inline: var(--lc-space-2)` a German row (logo xs,
- *   five links, "English" and "Frühzugang anfragen" lg, `roomy`) needs 911
- *   instead of 951 px and so fits the 944 px it has in a 1024 px window
- *   (since 4.1; without the hook the end group takes a second row there, up to
- *   1031 px). Every link keeps at least 44 × 44 px; below 1024 px the nav
- *   row's offset follows the padding, so the first label still lines up with
- *   the brand.
+ *   five links, "English" and "Frühzugang anfragen" lg, `roomy`) needs 891
+ *   instead of 931 of the 944 px it has in a 1024 px window. Every link keeps
+ *   at least 44 × 44 px; below 1024 px the nav row's offset follows the
+ *   padding, so the first label still lines up with the brand.
  * - On a dark ground: `theme="dark"`, or the class `lc-band` for a band in the
  *   brand colour; links and buttons in it take the band's colours.
  * App shell (since 3.3):
  * - `variant="transparent"`: no background and no border, the header sits on
  *   the page (pair it with `[sticky]="false"`, a header without a surface
  *   cannot stay over scrolling text).
+ * - `[showLogoOnDesktop]="false"` (since 4.1): no logo from 1024 px, where a
+ *   full-height side navigation shows the brand; below 1024 px it stays.
  * - `userMenuTrigger="avatar"`: the account button is the person's initials
  *   avatar (`userAvatarColor` for the member colour, `userAvatarSrc` for a
  *   photo, `userAvatarFallback="person"` for a person symbol while there is
@@ -305,6 +309,14 @@ export class HeaderComponent {
    * @default true
    */
   readonly showLogo = input(true);
+  /**
+   * `false` hides the logo from 1024 px, where a full-height side navigation shows the
+   * brand (`lc-app-shell navPlacement="full-height"`); below 1024 px it stays (since 4.1).
+   * Hidden means `display: none`: no tab stop, not read out. The title stays.
+   * Without effect when `showLogo` is off.
+   * @default true
+   */
+  readonly showLogoOnDesktop = input(true);
   /**
    * Custom URL for the full brand logo (forwarded to inner `<lc-logo>`).
    * @default ''
@@ -574,6 +586,13 @@ export class HeaderComponent {
    * @default []
    */
   readonly navItems = input<readonly HeaderNavItem[]>([]);
+  /**
+   * Where `navItems` stand from 1024 px (since 4.1): after the brand, or with `end` at
+   * the end of the bar before the end group. The tab order stays; below 1024 px the
+   * links have a row of their own as before.
+   * @default 'start'
+   */
+  readonly linksAlign = input<HeaderLinksAlign>('start');
   /**
    * Width of the content (since 4.0). `lg` and `xl` put the logo, the links and the
    * end group on the column of `lc-container` with the same size, for a website whose

@@ -106,6 +106,12 @@ const meta: Meta<HeaderComponent> = {
       description: 'Since 3.57: intrinsic height in px of your `logoEmblemSrc` file (and `logoDarkEmblemSrc`). See `logoEmblemSrcWidth`.',
       table: { defaultValue: { summary: 'undefined' } },
     },
+    showLogoOnDesktop: {
+      control: 'boolean',
+      description:
+        'Since 4.1: `false` hides the logo from 1024 px, where a full-height side navigation shows the brand (`lc-app-shell navPlacement="full-height"`); below 1024 px it stays. Hidden means `display: none`: no tab stop, not read out. The title stays. Without effect when `showLogo` is off',
+      table: { defaultValue: { summary: 'true' } },
+    },
     logoSize: {
       control: 'select',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
@@ -204,6 +210,13 @@ const meta: Meta<HeaderComponent> = {
         'Main navigation `{ label, href, current? }[]` → `<nav aria-label><ul><li><a href>`; `current` sets `aria-current="page"`. Below 1024 px the nav takes a second, wrapping row',
       table: { defaultValue: { summary: '[]' } },
     },
+    linksAlign: {
+      control: 'inline-radio',
+      options: ['start', 'end'],
+      description:
+        "Since 4.1: where `navItems` stand from 1024 px: after the brand, or with `'end'` at the end of the bar before the end group. The tab order stays; below 1024 px the links have a row of their own as before",
+      table: { defaultValue: { summary: "'start'" } },
+    },
     navAriaLabel: { description: 'Accessible name of the `<nav>`', table: { defaultValue: { summary: 'Main navigation' } } },
     titleTag: {
       control: 'select',
@@ -252,7 +265,8 @@ Use navItems for a public site rendered without JavaScript; in an app the naviga
   (since 3.57; see *Custom Logo With Sizes*)
 - Configurable brand logo size via \`logoSize\` (\`xs | sm | md | lg | xl\`);
   the header grows automatically for \`lg\` / \`xl\` so the logo isn't clipped.
-  Set \`[showLogo]="false"\` when the brand lives in the sidenav (sidebar-first layout).
+  Set \`[showLogo]="false"\` when the brand lives in the sidenav (sidebar-first layout), or
+  \`[showLogoOnDesktop]="false"\` (since 4.1) to keep it below 1024 px, where that sidenav is not shown.
 - Overall header height via \`size\` (\`sm | md | lg | xl\`) — use this to align the header
   with a sidenav brand block (same height scale as \`lc-sidenav\` logo area).
 - Optional title and subtitle display
@@ -275,6 +289,8 @@ Use navItems for a public site rendered without JavaScript; in an app the naviga
   \`<nav aria-label="…"><ul><li><a href aria-current="page">\`; the current page is
   marked by an underline as well as by color. From 1024 px the nav sits in the bar;
   below it takes a second row and wraps, links are 44 px high. Label: \`navAriaLabel\`.
+- \`linksAlign="end"\` (since 4.1) — from 1024 px the links stand at the end of the bar, one gap
+  before the end group, instead of after the brand (see *Links at the End (DE)*).
 - \`[slot='end']\` — content at the end of the first row, e.g. a language link
   (\`<a slot="end" lcButton variant="ghost" hreflang="en" lang="en">\`). DOM and focus
   order follow the rows (since 3.59): brand → nav → end slot from 1024 px, brand → end slot → nav
@@ -308,7 +324,7 @@ Use navItems for a public site rendered without JavaScript; in an app the naviga
 
 **Nav spacing (since 3.56):** \`--lc-header-nav-gap\` (default \`var(--lc-space-1)\`, 4 px) between the nav links,
 \`--lc-header-nav-link-padding-inline\` (default \`var(--lc-space-3)\`, 12 px) inside each; links keep 44 × 44 px. With 8 px
-padding a German five-link row fits one line at 1024 px (see *One Row at 1024 (DE)*).
+padding a German five-link row has 53 instead of 13 px to spare at 1024 px (see *One Row at 1024 (DE)*).
 
 **Phone end slot (since 3.56):** below 480 px a header with \`[slot='end']\` content uses 8 px gaps, and its
 buttons become 44 px touch buttons (16 px label); with \`shortLabel\` (below 768 px) logo \`xs\`, "EN" and
@@ -794,7 +810,7 @@ export const OneRowAt1024De: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: `data-lc-density="roomy"`, `size="sm"`, logo `xs`, five anchors, "English" and "Frühzugang anfragen" (`lg`). A: no setting: the German row needs 951 px, and a 1024 px window leaves it 944 (since 4.1 the sides are 40 px in `roomy`), so the end group takes a second row up to 1031 px. B (German) and C (English): `--lc-header-nav-link-padding-inline: var(--lc-space-2)` (8 px instead of 12) on the header keeps one 57 px row, with 33 and 48 px free for a longer label. Every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook. View it at 1024 px.',
+          'Since 3.56: `data-lc-density="roomy"`, `size="sm"`, logo `xs`, five anchors, "English" and "Frühzugang anfragen" (`lg`). A: no setting: the German row needs 931 of the 944 px that a 1024 px window leaves it (since 4.1 the sides are 40 px in `roomy`), so 13 px are free. B (German) and C (English): `--lc-header-nav-link-padding-inline: var(--lc-space-2)` (8 px instead of 12) on the header leaves 53 and 68 px free for a longer label. Each is one 57 px row, and every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook. View it at 1024 px.',
       },
     },
   },
@@ -822,6 +838,62 @@ export const OneRowAt1024De: Story = {
         }
       </div>`,
   }),
+};
+
+type LinksAtTheEndStory = StoryObj<HeaderComponent & { density: 'compact' | 'roomy' }>;
+
+/** A landing page's header with five links, a language link and a call to action; `attrs` go onto the wrapper. */
+const linksAtTheEnd = (attrs: string) => `
+  <div ${attrs} [attr.data-lc-density]="density">
+    <lc-header ${SAMPLE_LOGO} size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false" brandHref="#start"
+               [brandAriaLabel]="page.home" [navAriaLabel]="page.navLabel" [navItems]="page.nav" [linksAlign]="linksAlign">
+      <a slot="end" lcButton variant="ghost" size="lg" [href]="page.langHref" [attr.hreflang]="page.other" [attr.lang]="page.other"
+         [shortLabel]="page.langShort" [attr.aria-label]="page.langAria">{{ page.langLabel }}</a>
+      <a slot="end" lcButton variant="primary" size="lg" href="#fruehzugang" [shortLabel]="page.ctaShort">{{ page.cta }}</a>
+    </lc-header>
+  </div>`;
+
+const linksAtTheEndArgTypes: LinksAtTheEndStory['argTypes'] = {
+  density: {
+    control: 'inline-radio',
+    options: ['compact', 'roomy'],
+    description: '`data-lc-density` on the wrapper: the gap before the end group is 14 or 20 px. Story only, not a component input',
+    table: { defaultValue: { summary: "'roomy'" } },
+  },
+};
+
+/** Since 4.1: the links stand before the end group, the brand alone at the start. */
+export const LinksAtTheEndDe: LinksAtTheEndStory = {
+  name: 'Links at the End (DE)',
+  args: { linksAlign: 'end', density: 'roomy' },
+  argTypes: linksAtTheEndArgTypes,
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `linksAlign="end"` puts the links at the end of the bar from 1024 px, one gap before the end group (20 px `roomy`, 14 px `compact`), and the brand stands alone at the start. It is CSS only: the tab order stays brand, links, end group, and the positions hold before JavaScript runs. When the links and the end group need more than one row (a larger text size), the rows are those of `\'start\'`. Below 1024 px the links have a row of their own, as before. Without `navItems` it changes nothing.',
+      },
+    },
+  },
+  render: (args) => ({ props: { ...args, page: onePagerPages[0] }, template: linksAtTheEnd('lang="de"') }),
+};
+
+/** Since 4.1: the same under `dir="rtl"`. */
+export const LinksAtTheEndRtl: LinksAtTheEndStory = {
+  name: 'Links at the End RTL',
+  args: { linksAlign: 'end', density: 'roomy' },
+  argTypes: linksAtTheEndArgTypes,
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `linksAlign="end"` under `dir="rtl"`, mirrored: the brand stands at the right, the links before the end group at the left, at the same distances.',
+      },
+    },
+  },
+  render: (args) => ({ props: { ...args, page: onePagerPages[0] }, template: linksAtTheEnd('dir="rtl" lang="de"') }),
 };
 
 export const TranslatedLabels: Story = {
