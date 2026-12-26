@@ -96,6 +96,8 @@ export class ProgressRingComponent {
   protected readonly stroke = computed(() => SIZES[this.size()].stroke);
   protected readonly center = computed(() => this.edge() / 2);
   protected readonly radius = computed(() => this.center() - this.stroke());
+  /** The 1 px line on the outer edge of the track. */
+  protected readonly edgeRadius = computed(() => this.radius() + this.stroke() / 2 - 0.5);
   protected readonly circumference = computed(() => 2 * Math.PI * this.radius());
 
   /** `value` clamped to the 0–100 range (drives arc, text and ARIA). */

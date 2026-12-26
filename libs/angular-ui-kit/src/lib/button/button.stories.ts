@@ -28,14 +28,14 @@ const meta: Meta<ButtonComponent> = {
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description:
-        'Form of the button: `primary` filled in the brand colour, `secondary` a tint of it, `outline` with a line, `ghost` with neither, `link` as a link. On a band with the class `lc-band` the same forms are white, on a bright band dark.',
+        'Form of the button: `primary` filled in the brand colour, `secondary` a tint of it, `outline` with a line, `ghost` with neither, `link` as a link. On a band with the class `lc-band` the same forms are white, on a bright band dark. On a selected or a hovered row take `outline` or `ghost`: the tint of `secondary` comes on top of the row’s.',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
       control: 'inline-radio',
       options: [undefined, 'neutral', 'primary', 'success', 'warning', 'danger', 'info'],
       description:
-        'Meaning of the button on every form (`tone`). Absent: the form’s own look, which is neutral. `primary` on an outline button: border and text in the brand mark, hover in the selected tint, pressed in the hairline.',
+        'Meaning of the button on every form (`tone`). Absent: the form’s own look, which is neutral. `primary` on an outline button: border and text in the brand mark, hover in the selected tint, pressed a step deeper.',
       table: { defaultValue: { summary: 'undefined' } },
     },
     size: {
@@ -936,7 +936,7 @@ export const OutlinePrimaryTone: Story = {
     docs: {
       description: {
         story:
-          'Row 1: `variant="outline"` with no `tone` (the form\'s own look). Row 2: the same with the control\'s `tone` (`primary`: border `--lc-mark`, text `--lc-mark-hover`; hover `--lc-selected`, pressed `--lc-hairline`). Each row: sm, md, lg, lg with an icon, disabled, loading. Row 3: `tone` on `variant="primary"` is ignored. The geometry, focus ring and spinner are unchanged.',
+          'Row 1: `variant="outline"` with no `tone` (the form\'s own look). Row 2: the same with the control\'s `tone` (`primary`: border `--lc-mark`, text `--lc-mark-hover`; hover `--lc-selected`, pressed 4 % of the text colour over it). Each row: sm, md, lg, lg with an icon, disabled, loading. Row 3: `tone` on `variant="primary"` is ignored. The geometry, focus ring and spinner are unchanged.',
       },
     },
   },
@@ -1032,7 +1032,7 @@ export const PressedLook: Story = {
     docs: {
       description: {
         story:
-          '`[ariaPressed]="true"` on an `outline` or `ghost` button draws the pressed look: the selected tint behind a 2 px primary border (1 px + an inset 1 px) and primary ink (at least 4.5:1 in both themes, the border too); hover deepens the tint (`--lc-hairline`). Each row: off, on, on and disabled. `false`, `mixed`, no `ariaPressed` and the filled variants look as before. In forced colours the pressed button is Highlight with HighlightText. The last row overrides the hooks (`--lc-button-pressed-bg`, `-fg`, `-border`, `--lc-button-pressed-hover-bg`), e.g. for an app that tints itself.',
+          '`[ariaPressed]="true"` on an `outline` or `ghost` button draws the pressed look: the selected tint behind a 2 px primary border (1 px + an inset 1 px) and primary ink (at least 4.5:1 in both themes, the border too); hover deepens the tint by 4 % of the brand mark. Each row: off, on, on and disabled. `false`, `mixed`, no `ariaPressed` and the filled variants look as before. In forced colours the pressed button is Highlight with HighlightText. The last row overrides the hooks (`--lc-button-pressed-bg`, `-fg`, `-border`, `--lc-button-pressed-hover-bg`), e.g. for an app that tints itself.',
       },
     },
   },

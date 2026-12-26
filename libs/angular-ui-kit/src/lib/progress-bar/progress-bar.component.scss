@@ -25,6 +25,9 @@
   &__track {
     flex: 1;
     background-color: var(--_track, var(--lc-track));
+    // The track alone hardly differs from a tinted ground, so a line shows where the scale
+    // ends (3:1 on every ground). It is inside: the layout stays, and the fill covers it.
+    box-shadow: inset 0 0 0 1px var(--lc-field-line);
     border-radius: var(--lc-radius-full);
     overflow: hidden;
   }
@@ -46,7 +49,11 @@
   }
 
   // --lc-progress-bar-height wins over every size (e.g. 6px).
-  &--xs .progress-bar__track { height: var(--lc-progress-bar-height, 0.125rem); }
+  &--xs .progress-bar__track {
+    height: var(--lc-progress-bar-height, 0.125rem);
+    // Of the 2 px one is the line, the other stays the track.
+    box-shadow: inset 0 -1px 0 0 var(--lc-field-line);
+  }
   &--sm .progress-bar__track { height: var(--lc-progress-bar-height, 0.25rem); }
   &--md .progress-bar__track { height: var(--lc-progress-bar-height, 0.5rem); }
   &--lg .progress-bar__track { height: var(--lc-progress-bar-height, 0.75rem); }

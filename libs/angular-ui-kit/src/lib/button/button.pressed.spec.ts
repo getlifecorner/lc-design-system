@@ -60,7 +60,7 @@ describe('lc-button pressed look (3.48)', () => {
 
     it('hover uses the pressed hover fill; the rule comes after tone="primary" so it wins at equal weight', () => {
       expect(css).toContain(
-        '.btn-outline[aria-pressed=true]:hover:not(:disabled, .btn-loading), .btn-ghost[aria-pressed=true]:hover:not(:disabled, .btn-loading) { background-color: var(--lc-button-pressed-hover-bg, var(--lc-hairline)); border-color: var(--lc-button-pressed-border, var(--lc-mark)); color: var(--lc-button-pressed-fg, var(--lc-mark-hover)); }',
+        '.btn-outline[aria-pressed=true]:hover:not(:disabled, .btn-loading), .btn-ghost[aria-pressed=true]:hover:not(:disabled, .btn-loading) { background-color: var(--lc-button-pressed-hover-bg, color-mix(in oklab, var(--lc-mark) 4%, var(--lc-selected))); border-color: var(--lc-button-pressed-border, var(--lc-mark)); color: var(--lc-button-pressed-fg, var(--lc-mark-hover)); }',
       );
       expect(css.indexOf('.btn-outline[aria-pressed=true],')).toBeGreaterThan(css.indexOf('.btn-outline.btn-tone-primary {'));
     });

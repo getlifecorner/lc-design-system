@@ -48,7 +48,7 @@ links to social profiles.
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description:
-        'Form of the link (same as lc-button). On a band with the class `lc-band` the same forms are white, on a bright band dark.',
+        'Form of the link (same as lc-button). On a band with the class `lc-band` the same forms are white, on a bright band dark. On a selected or a hovered row take `outline` or `ghost`: the tint of `secondary` comes on top of the row’s.',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
@@ -427,7 +427,7 @@ export const OutlinePrimaryTone: Story = {
     docs: {
       description: {
         story:
-          'Row 1: `a[lcButton] variant="outline"` with the default `tone="neutral"`. Row 2: the same with the control\'s `tone` (`primary`: border `--lc-mark`, text `--lc-mark-hover`; hover `--lc-selected`, pressed `--lc-hairline`). Each row: sm, md, lg, lg with an icon; a link has no disabled or loading state (see *Components / Button → Outline Primary Tone*). Row 3: `tone` on `variant="primary"` is ignored.',
+          'Row 1: `a[lcButton] variant="outline"` with the default `tone="neutral"`. Row 2: the same with the control\'s `tone` (`primary`: border `--lc-mark`, text `--lc-mark-hover`; hover `--lc-selected`, pressed 4 % of the text colour over it). Each row: sm, md, lg, lg with an icon; a link has no disabled or loading state (see *Components / Button → Outline Primary Tone*). Row 3: `tone` on `variant="primary"` is ignored.',
       },
     },
   },

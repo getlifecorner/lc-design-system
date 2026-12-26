@@ -14,6 +14,10 @@
     fill="none" class="lc-progress-ring__track"
   />
   <circle
+    [attr.cx]="center()" [attr.cy]="center()" [attr.r]="edgeRadius()"
+    fill="none" class="lc-progress-ring__edge"
+  />
+  <circle
     [attr.cx]="center()" [attr.cy]="center()" [attr.r]="radius()"
     [attr.stroke-width]="stroke()"
     [attr.stroke-dasharray]="circumference()" [attr.stroke-dashoffset]="dashOffset()"

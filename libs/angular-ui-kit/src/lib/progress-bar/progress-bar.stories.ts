@@ -15,6 +15,7 @@ Use for completion from zero to 100 percent in a row or card footer; a percentag
 **Key Features:**
 - Six tones (primary, neutral, success, warning, danger, info), or an area colour with \`accent\`
 - Four heights: xs 2, sm 4, md 8, lg 12 px
+- A 1 px line around the empty part, so the end of the scale shows on every ground (since 4.1)
 - Optional percentage label
 - Indeterminate mode with animation; under reduced motion the segment stands still, softened (since 4.0)
 - System colours under \`forced-colors: active\` (since 3.17)
@@ -185,6 +186,46 @@ export const AreaColoursDe: Story = {
       <div lang="de" style="display: grid; gap: 16px; max-width: 400px">
         @for (row of rows; track row[0]) {
           <div style="display: grid; gap: 6px"><span>{{ row[0] }}, {{ row[2] }} % ausgegeben</span><lc-progress-bar [value]="row[2]" [accent]="row[1]" [ariaLabel]="row[0]" /></div>
+        }
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a line shows the empty part of the bar on the page, on a card and on every soft ground. */
+export const OnEveryGround: Story = {
+  name: 'On Every Ground',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'The track is a soft tint, and on a tinted ground it hardly differs from it (as little as 1.02:1). So since 4.1 the empty part has a 1 px line in `--lc-field-line`: at least 3.59:1 in the light and 3.61:1 in the dark theme on the page, on a card and on every soft ground. The line is inside the bar, so no size changes, and the fill covers it. The bar of 2 px (`xs`) has it on its lower edge only. Under forced colours the track keeps its `CanvasText` outline instead.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      grounds: [
+        { name: 'Page', color: 'var(--lc-sheet)' },
+        { name: 'Card', color: 'var(--lc-surface)' },
+        { name: 'Soft, neutral', color: 'var(--lc-tone-neutral-soft)' },
+        { name: 'Soft, primary', color: 'var(--lc-selected)' },
+        { name: 'Soft, success', color: 'var(--lc-tone-success-soft)' },
+        { name: 'Soft, warning', color: 'var(--lc-tone-warning-soft)' },
+        { name: 'Soft, danger', color: 'var(--lc-tone-danger-soft)' },
+        { name: 'Soft, info', color: 'var(--lc-tone-info-soft)' },
+      ],
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 12px">
+        @for (ground of grounds; track ground.name) {
+          <div [style.background-color]="ground.color" style="display: grid; gap: 12px; padding: 16px; border-radius: var(--lc-radius-card)">
+            <span>{{ ground.name }}</span>
+            <lc-progress-bar [value]="25" size="xs" [ariaLabel]="ground.name + ', 2 px'" />
+            <lc-progress-bar [value]="25" size="sm" [ariaLabel]="ground.name + ', 4 px'" />
+            <lc-progress-bar [value]="25" size="md" [ariaLabel]="ground.name + ', 8 px'" />
+            <lc-progress-bar [value]="25" size="lg" [ariaLabel]="ground.name + ', 12 px'" />
+          </div>
         }
       </div>`,
   }),

@@ -29,6 +29,7 @@ Use for a percentage in a square cell; a reading on a scale with its ends shown 
 - Circular SVG progress arc (0–100%)
 - Tones: primary, neutral, success, warning, danger, info
 - Size presets (xs, sm, md, lg)
+- A 1 px line on the outer edge of the track, so the whole ring shows on every ground (since 4.1)
 - Optional percentage value display (\`showValue\`)
 - Animated stroke transitions
 - Accessible \`progressbar\` role with \`aria-valuenow\` and \`ariaLabel\`
@@ -120,6 +121,49 @@ export const Dashboard: Story = {
         </div>
       </div>
     `,
+    moduleMetadata: { imports: [ProgressRingComponent] },
+  }),
+};
+
+/** Since 4.1: a line shows the empty part of the ring on the page, on a card and on every soft ground. */
+export const OnEveryGround: Story = {
+  name: 'On Every Ground',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'The track is a soft tint, and on a tinted ground it hardly differs from it (as little as 1.02:1). So since 4.1 it has a 1 px line in `--lc-field-line` on its outer edge: at least 3.59:1 in the light and 3.61:1 in the dark theme on the page, on a card and on every soft ground. The arc of the value covers it, and no size changes. Under forced colours the line is gone, because the track is drawn as a line of its own there.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      grounds: [
+        { name: 'Page', color: 'var(--lc-sheet)' },
+        { name: 'Card', color: 'var(--lc-surface)' },
+        { name: 'Soft, neutral', color: 'var(--lc-tone-neutral-soft)' },
+        { name: 'Soft, primary', color: 'var(--lc-selected)' },
+        { name: 'Soft, success', color: 'var(--lc-tone-success-soft)' },
+        { name: 'Soft, warning', color: 'var(--lc-tone-warning-soft)' },
+        { name: 'Soft, danger', color: 'var(--lc-tone-danger-soft)' },
+        { name: 'Soft, info', color: 'var(--lc-tone-info-soft)' },
+      ],
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr)); gap: 12px">
+        @for (ground of grounds; track ground.name) {
+          <div [style.background-color]="ground.color" style="display: grid; gap: 12px; padding: 16px; border-radius: var(--lc-radius-card)">
+            <span>{{ ground.name }}</span>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <lc-progress-ring [value]="25" size="xs" [ariaLabel]="ground.name + ', 32 px'" />
+              <lc-progress-ring [value]="25" size="sm" [ariaLabel]="ground.name + ', 48 px'" />
+              <lc-progress-ring [value]="25" size="md" [ariaLabel]="ground.name + ', 64 px'" />
+              <lc-progress-ring [value]="25" size="lg" [ariaLabel]="ground.name + ', 96 px'" />
+            </div>
+          </div>
+        }
+      </div>`,
     moduleMetadata: { imports: [ProgressRingComponent] },
   }),
 };

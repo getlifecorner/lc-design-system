@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
+import { valuesOf } from '../../testing/css-rules';
 import { ButtonComponent } from './button.component';
 import type { ButtonTone, ButtonVariant } from './button.component';
 import { ButtonLinkComponent } from './button-link.component';
@@ -76,9 +77,39 @@ describe('lc-button / a[lcButton] — tone on the outline and ghost forms', () =
       expect(tone).toContain('--_line: var(--lc-mark)');
     });
 
-    it('presses to the hairline of the primary tone', () => {
-      expect(rule('.btn-tone-primary')).toContain('--_soft-active: var(--lc-hairline)');
+    // A line's colour as the ground took the label of a pressed button down to 3.46:1; the
+    // contrast of the step is in `role-contrast.spec.ts`.
+    it.each(['primary', 'success', 'warning', 'danger', 'info'])('tone %s presses to a step of its text colour over the hover tint', (tone) => {
+      const values = valuesOf('button/button.component.scss', `.btn-tone-${tone}`);
+      expect(values['--_soft-active']).toBe('color-mix(in oklab, var(--_ink) 4%, var(--_soft))');
+      expect(values['--_soft']).toBe(tone === 'primary' ? 'var(--lc-selected)' : `var(--lc-tone-${tone}-soft)`);
       expect(rule('.btn-outline:active:not(:disabled, .btn-loading)')).toContain('background-color: var(--_soft-active)');
+      expect(rule('.btn-ghost:active:not(:disabled, .btn-loading)')).toContain('background-color: var(--lc-button-ghost-active-bg, var(--_soft-active))');
+    });
+
+    it('without a tone keeps the grounds of a row: hovered and selected', () => {
+      for (const form of ['.btn-outline', '.btn-ghost']) {
+        expect(rule(form)).toContain('--_soft: var(--lc-hover)');
+        expect(rule(form)).toContain('--_soft-active: var(--lc-selected)');
+      }
+      expect(rule('.btn-tone-neutral')).not.toContain('--_soft');
+    });
+
+    it('pressed by key takes the label of the hovered button, before the look of a toggle that is on', () => {
+      expect(rule('.btn-outline:active:where(:not(:disabled, .btn-loading))')).toContain('color: var(--_ink-hover)');
+      expect(rule('.btn-ghost:active:where(:not(:disabled, .btn-loading))')).toContain(
+        'color: var(--lc-button-ghost-hover-fg, var(--lc-button-ghost-fg, var(--_ink-hover)))',
+      );
+      expect(css.indexOf('.btn-ghost:active:where(')).toBeLessThan(css.indexOf('.btn-outline[aria-pressed=true]'));
+    });
+
+    it('secondary keeps its tint in every state; the line is the sign of hover and press', () => {
+      expect(rule('.btn-secondary')).toContain('background-color: color-mix(in oklab, var(--_ink) 10%, transparent)');
+      for (const [state, share] of [['hover', 30], ['active', 60]] as const) {
+        const text = rule(`.btn-secondary:${state}:not(:disabled, .btn-loading)`);
+        expect(text).toContain(`border-color: color-mix(in oklab, var(--_ink) ${share}%, transparent)`);
+        expect(text).not.toContain('background');
+      }
     });
 
     it('draws the default outline with the field line and the ink', () => {

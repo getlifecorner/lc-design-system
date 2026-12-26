@@ -1,3 +1,4 @@
+import { valuesOf } from '../testing/css-rules';
 import { Foundation, type FoundationProfile } from '../testing/foundation-tokens';
 
 /**
@@ -20,6 +21,12 @@ const TONES = ['success', 'warning', 'danger', 'info', 'pending'];
 const TEXT_TONES = TONES.map((t) => `tone-${t}`);
 /** The same meanings as dots, bars and icon boxes; the text beside them is an ink. */
 const SIGNALS = [...TONES, 'high', 'medium', 'neutral'].map((t) => `signal-${t}`);
+
+/** A bar or a ring with an accent: its fill, and the track the sheet mixes for it. */
+const ACCENTS = [0, 1, 2, 3, 4, 5, 6].map((n) => {
+  const rule = valuesOf('progress-bar/progress-bar.component.scss', `.progress-bar--accent-${n}`);
+  return { name: `accent ${n}`, fill: rule['--_tone-mark'], track: rule['--_track'] };
+});
 
 type Pair = [name: string, ratio: number];
 
@@ -78,24 +85,40 @@ describe('contrast of the roles', () => {
       expectAll(3, pairs(page, ['on-area'], ['area-0', ...AREAS]));
     });
 
-    // `lc-button` with `variant="secondary"`: 10 % at rest, 12 % hovered and pressed.
+    // `lc-button` with `variant="secondary"`: 10 % in every state.
     it('text on a tint of itself reaches 4.5:1 on the page, a card and the frame', () => {
-      const tint = (scope: Foundation, ground: string): Pair[] =>
-        ['mark', 'ink', ...TEXT_TONES].flatMap((ink) =>
-          [10, 12].map((share): Pair => [
-            `${ink} on ${share} % of itself on ${ground}`,
-            scope.contrast(`var(--lc-${ink})`, `color-mix(in oklab, var(--lc-${ink}) ${share}%, transparent)`, `var(--lc-${ground})`),
-          ]),
-        );
+      const tint = (scope: Foundation, ground: string, inks = ['mark', 'ink', ...TEXT_TONES]): Pair[] =>
+        inks.map((ink): Pair => [
+          `${ink} on 10 % of itself on ${ground}`,
+          scope.contrast(`var(--lc-${ink})`, `color-mix(in oklab, var(--lc-${ink}) 10%, transparent)`, `var(--lc-${ground})`),
+        ]);
       expectAll(4.5, [...tint(page, 'sheet'), ...tint(page, 'surface'), ...tint(frame, 'surface')]);
+      // The selected entry of the light frame, painted outside the frame's own scope.
+      if (profile.frame === 'light') expectAll(4.5, tint(page, 'frame-selected', ['mark']));
+    });
+
+    // `lc-button` with a `tone` on `outline` and `ghost`, and a toggle that is on, hovered:
+    // 4 % of the text colour over the tint of the hovered button.
+    it('the label of a pressed button with a tone reaches 4.5:1 on the page, in the frame and in a band', () => {
+      const pressed = (scope: Foundation, under: string): Pair[] =>
+        [['mark', 'mark-hover', 'selected'], ...TEXT_TONES.map((tone) => [tone, tone, `${tone}-soft`])].map(([ink, label, soft]): Pair => [
+          `${label} on 4 % of ${ink} over ${soft} on ${under}`,
+          scope.contrast(`var(--lc-${label})`, `color-mix(in oklab, var(--lc-${ink}) 4%, var(--lc-${soft}))`, `var(--lc-${under})`),
+        ]);
+      const band = new Foundation({ ...profile, inBand: true });
+      const brightBand = new Foundation({ ...profile, inBand: 'bright' });
+      expectAll(4.5, [...pressed(page, 'surface'), ...pressed(frame, 'frame'), ...pressed(band, 'band-2'), ...pressed(brightBand, 'band-2')]);
     });
 
     it('field lines, the focus ring, dots and area colours reach 3:1 on every ground', () => {
       expectAll(3, pairs(page, ['field-line', 'focus', 'mark', ...SIGNALS, 'area-0', ...AREAS], GROUNDS));
+      // The edge of an empty bar or ring, on every soft ground too.
+      expectAll(3, pairs(page, ['field-line'], [...TEXT_TONES, 'tone-neutral'].map((t) => `${t}-soft`)));
     });
 
     it('the value of a bar reaches 3:1 against its track', () => {
       expectAll(3, pairs(page, ['mark', 'field-line', ...SIGNALS], ['track']));
+      expectAll(3, ACCENTS.map(({ name, fill, track }): Pair => [`${name} on its track`, page.contrast(fill, track)]));
     });
 
     it('text in the frame reaches 4.5:1, icons and lines 3:1, also on the selected and the hovered entry', () => {

@@ -3,7 +3,8 @@
  * `lc-progress-ring` and every other component that draws a share.
  */
 
-/// `accent-0…6`: the colour of an area, with a tint of the same colour as its track.
+/// `accent-0…6`: the colour of an area, with a tint of the same colour as its track; in the
+/// dark theme a little of the ink instead, because more of it leaves the fill under 3:1.
 /// The tones come from `tones.each`: a fill is a mark (`--_tone-mark`).
 @mixin fills($block) {
   @for $n from 0 through 6 {
@@ -11,7 +12,7 @@
       --_tone-mark: var(--lc-area-#{$n});
       --_track: light-dark(
         color-mix(in oklab, var(--lc-area-#{$n}) 17%, var(--lc-surface)),
-        color-mix(in oklab, var(--lc-ink) 15%, var(--lc-surface))
+        color-mix(in oklab, var(--lc-ink) 7%, var(--lc-surface))
       );
     }
   }
