@@ -10,7 +10,7 @@ import { StatusDotComponent } from '../status-dot/status-dot.component';
 
 /** The list of an app usually stands in a component of the app, not in the body of the card itself. */
 @Component({
-  selector: 'story-project-tasks',
+  selector: 'lc-story-project-tasks',
   standalone: true,
   imports: [ListComponent],
   template: `<lc-list [items]="tasks" [flush]="true" [clickable]="true" [showDividers]="true" [showChevron]="true" />`,
@@ -1184,7 +1184,7 @@ export const FlushInACard: Story = {
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 760px; align-items: start;">
         <lc-card variant="outlined" title="Morgenbucht roof garden">
           <p style="margin: 0 0 8px;">Two of four tasks are done.</p>
-          <story-project-tasks />
+          <lc-story-project-tasks />
         </lc-card>
         <lc-card variant="outlined" padding="none">
           <lc-list [items]="projects" [flush]="true" [showDividers]="true" [showChevron]="true" />
