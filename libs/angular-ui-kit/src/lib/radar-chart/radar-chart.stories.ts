@@ -19,6 +19,7 @@ Use to compare a few things over the same axes; two measures of the same things,
 - As many rings as you give it, and one maximum for all axes
 - The names of the axes stay inside the chart: in a narrow container the web gets smaller first, then a name is shortened, and the text keeps its size (since 4.0)
 - The generated summary names every axis with its value for screen readers
+- Since 4.1: \`--lc-chart-legend-radius\` on the chart, a card or the page sets the corners of the legend marks. \`calc(var(--lc-radius-mark) / 2)\` makes them small squares, so a category doesn't look like the round dot of a state; \`--lc-radius-mark\` itself rounds an 8 px mark to a circle.
 
 For one value per name, \`lc-bar-chart\` or \`lc-bar-list\` is easier to read.
 `,

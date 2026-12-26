@@ -56,6 +56,7 @@ Use for one total with a figure in its center; a row of parts across the page is
 - Size presets (sm, md, lg)
 - Optional legend display
 - Responsive SVG rendering
+- Since 4.1: \`--lc-chart-legend-radius\` on the chart, a card or the page sets the corners of the legend marks. \`calc(var(--lc-radius-mark) / 2)\` makes them small squares, so a category doesn't look like the round dot of a state; \`--lc-radius-mark\` itself rounds an 8 px mark to a circle.
 `,
       },
     },

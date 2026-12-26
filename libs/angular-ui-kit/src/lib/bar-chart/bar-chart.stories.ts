@@ -29,7 +29,7 @@ const meta: Meta<BarChartComponent> = {
     showValues: {
       control: 'boolean',
       description:
-        'Show the value of each bar. Values that would run into each other are left out in steps (since 4.1); the generated name keeps every one',
+        'Show the value of each bar. Values that would run into each other are left out in steps, and so is one that a higher bar beside it would cover (since 4.1); the generated name keeps every one',
       table: { defaultValue: { summary: 'true' } },
     },
     formatValue: {
@@ -97,6 +97,8 @@ Use when the scale, the grid or a target is the point, with one value per catego
 - Per-bar text: \`valueText\` on an item, or a \`formatValue(value, item)\` that reads the item ("313.000,00 · 54,8 %" with the share from the data); the generated aria label reads the same text
 
 **CSS hooks** (horizontal \`'wrap'\` rows): \`--lc-bar-chart-bar-size\` (bar thickness, default \`0.75rem\`), \`--lc-bar-chart-row-gap\` (space between rows, default \`var(--lc-space-4)\`).
+
+Since 4.1: \`--lc-chart-legend-radius\` on the chart, a card or the page sets the corners of the legend marks. \`calc(var(--lc-radius-mark) / 2)\` makes them small squares, so a category doesn't look like the round dot of a state; \`--lc-radius-mark\` itself rounds an 8 px mark to a circle.
 `,
       },
     },

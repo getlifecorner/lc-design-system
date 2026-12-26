@@ -19,7 +19,7 @@
 .lc-area-chart__legend-swatch {
   width: 0.75rem;
   height: 0.75rem;
-  border-radius: var(--lc-radius-mark);
+  border-radius: var(--lc-chart-legend-radius, var(--lc-radius-mark));
   flex-shrink: 0;
 
   // Forced colours paint every ground in the page's own, and the dot would vanish.

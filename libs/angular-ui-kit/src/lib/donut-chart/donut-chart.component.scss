@@ -55,7 +55,7 @@
 .lc-donut-chart__legend-dot {
   width: 0.5rem;
   height: 0.5rem;
-  border-radius: 50%;
+  border-radius: var(--lc-chart-legend-radius, 50%);
   flex-shrink: 0;
 
   // Forced colours paint every ground in the page's own, and the dot would vanish.

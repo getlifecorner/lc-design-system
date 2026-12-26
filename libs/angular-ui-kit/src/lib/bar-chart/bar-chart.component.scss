@@ -192,6 +192,11 @@ svg.lc-bar-chart {
   @include marks.drawing;
 }
 
+// The property wins over the attribute `rx="5"` of the rect (since 4.1).
+.lc-bar-chart__legend-swatch {
+  rx: var(--lc-chart-legend-radius, 5px);
+}
+
 .lc-bar-chart__legend-tick {
   @include marks.line;
 }

@@ -28,11 +28,12 @@
   line-height: var(--lc-line-height-normal);
 }
 
-/// The 10 px dot of a legend entry (a circle; the colour is set by the entry).
+/// The 10 px mark of a legend entry; the colour is set by the entry. A circle, unless
+/// `--lc-chart-legend-radius` gives the legend marks of a chart, a card or the page other corners.
 @mixin legend-dot {
   inline-size: 10px;
   block-size: 10px;
-  border-radius: var(--lc-radius-full);
+  border-radius: var(--lc-chart-legend-radius, var(--lc-radius-full));
   flex-shrink: 0;
 
   // Forced colours paint every ground in the page's own; the legend would name no colour.

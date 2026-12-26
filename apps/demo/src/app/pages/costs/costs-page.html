@@ -11,7 +11,7 @@
 
   @if (part() === 'centres') {
     <div class="demo-grid">
-      <lc-card class="demo-span-8" variant="outlined" [title]="t().spent" [headingLevel]="2">
+      <lc-card class="demo-span-8 spent" variant="outlined" [title]="t().spent" [headingLevel]="2">
         <b card-header-action class="demo-num">{{ euro(actual) }}</b>
         <lc-stacked-bar-chart variant="band" [height]="20" legendAlign="start" [chartLabel]="t().spent" [showValues]="true" [formatValue]="euro" [categories]="spent().categories" [legends]="spent().legends" />
       </lc-card>

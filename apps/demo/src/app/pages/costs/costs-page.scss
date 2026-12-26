@@ -22,6 +22,9 @@
   .dates > :first-child { display: none; }
 }
 
+/* A cost centre is a category: its mark is a square, so the round dot beside it is a state. */
+.spent { --lc-chart-legend-radius: calc(var(--lc-radius-mark) / 2); }
+
 /* The one number of the card, and what it means. */
 .figure {
   display: flex;

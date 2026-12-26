@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { StackedBarChartComponent } from './stacked-bar-chart.component';
+import { AreaChartComponent } from '../area-chart/area-chart.component';
+import { BarChartComponent } from '../bar-chart/bar-chart.component';
 import { CardComponent } from '../card/card.component';
+import { DonutChartComponent } from '../donut-chart/donut-chart.component';
+import { RadarChartComponent } from '../radar-chart/radar-chart.component';
+import { StatusDotComponent, type StatusDotTone } from '../status-dot/status-dot.component';
+import { TableCellDirective } from '../table/table-cell.directive';
+import { TableComponent, type TableColumn } from '../table/table.component';
 
 const meta: Meta<StackedBarChartComponent> = {
   title: 'Charts/Stacked Bar Chart',
@@ -24,6 +31,7 @@ Use for categories made of parts that add up to a total, or \`variant="band"\` f
 - Responsive SVG rendering
 - Since 3.36: \`variant="band"\`, one horizontal distribution bar edge to edge without axes, grid or paddings (see *Band*)
 - Since 4.0: \`variant="plain"\`, bars with their totals and without axes (see *Plain*), \`emphasized\` for one category, and a \`value\` per legend entry
+- Since 4.1: \`--lc-chart-legend-radius\` on the chart, a card or the page sets the corners of the legend marks. \`calc(var(--lc-radius-mark) / 2)\` makes them small squares, so a category doesn't look like the round dot of a state; \`--lc-radius-mark\` itself rounds an 8 px mark to a circle.
 `,
       },
     },
@@ -356,5 +364,136 @@ export const BandWithValuesDe: Story = {
     template: `
       <lc-stacked-bar-chart lang="de" variant="band" [height]="20" legendAlign="start" [categories]="categories" [legends]="legends"
         ariaLabel="Anteile an den Kosten: Personal 41,0 %, Material 30,8 %, Fuhrpark 17,8 %, Geräte 10,4 %" />`,
+  }),
+};
+
+/** A project: its name, area colour, share of the budget, state with its tone, and due date. */
+type LegendProject = readonly [name: string, area: number, share: string, status: string, tone: StatusDotTone, due: string];
+
+/** A band of shares above a table of states, in one language. */
+const sharesAboveStates = (
+  lang: 'en' | 'de',
+  words: { budget: string; projects: string; project: string; status: string; due: string },
+  projects: readonly LegendProject[],
+) => ({
+  lang,
+  words,
+  categories: [{ label: words.budget, values: [128000, 84000, 46500, 31200, 18900] }],
+  legends: projects.map(([label, area, value]) => ({ label, color: `var(--lc-area-${area})`, value })),
+  bandLabel: `${words.budget}: ${projects.map(([name, , share]) => `${name} ${share}`).join(', ')}`,
+  columns: [
+    { key: 'name', label: words.project, phone: 'title' },
+    { key: 'status', label: words.status, phone: 'detail' },
+    { key: 'due', label: words.due, phone: 'meta' },
+  ] satisfies TableColumn[],
+  rows: projects.map(([name, , , status, tone, due]) => ({ name, status, tone, due })),
+});
+
+const SHARES_ABOVE_STATES = [
+  sharesAboveStates('en', { budget: 'Budget by project', projects: 'Projects', project: 'Project', status: 'Status', due: 'Due' }, [
+    ['Halmgrund green roof', 2, '41.5%', 'Delayed', 'danger', '11 Dec 2026'],
+    ['Morgenbucht roof garden', 1, '27.2%', 'In progress', 'info', '18 Dec 2026'],
+    ['Ostkai courtyard', 5, '15.1%', 'Planning', 'neutral', '31 Mar 2027'],
+    ['Talbrück reading garden', 3, '10.1%', 'Completed', 'success', '30 Sep 2026'],
+    ['Rotkessel terrace', 4, '6.1%', 'Proposal', 'neutral', '15 Apr 2027'],
+  ]),
+  sharesAboveStates('de', { budget: 'Budget nach Projekt', projects: 'Projekte', project: 'Projekt', status: 'Status', due: 'Fällig' }, [
+    ['Gründach Halmgrund', 2, '41,5\u00A0%', 'Verzögert', 'danger', '11.12.2026'],
+    ['Dachgarten Morgenbucht', 1, '27,2\u00A0%', 'In Umsetzung', 'info', '18.12.2026'],
+    ['Innenhof Ostkai', 5, '15,1\u00A0%', 'In Planung', 'neutral', '31.03.2027'],
+    ['Lesegarten Talbrück', 3, '10,1\u00A0%', 'Abgeschlossen', 'success', '30.09.2026'],
+    ['Terrasse Rotkessel', 4, '6,1\u00A0%', 'Angebot', 'neutral', '15.04.2027'],
+  ]),
+];
+
+/** The data of the other charts, from their own stories: *With Legend*, *Actuals, forecast and plan*, *Multiple Series* and *Stacked*. */
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const COSTS = [42, 45, 51, 48, 55, 58, 53, 49, 57, 63, 61, 49];
+const PLAN = [40, 46, 50, 50, 52, 60, 60, 50, 55, 60, 58, 50];
+const HOURS = [318, 326, 372, 398, 421, 410, 455, 498, 520, 486, 462];
+const hoursOf = (part: number) => HOURS.map((hours) => Math.round(hours * part));
+const OTHER_CHARTS = {
+  visits: [
+    { value: 45, label: 'Desktop' },
+    { value: 30, label: 'Mobile' },
+    { value: 15, label: 'Tablet' },
+    { value: 10, label: 'Other' },
+  ],
+  costs: MONTHS_EN.map((label, i) => ({ label, value: COSTS[i], target: PLAN[i], group: i < 9 ? 'Actual' : 'Forecast' })),
+  workload: [
+    { label: 'November', data: [85, 60, 70, 55, 30, 75] },
+    { label: 'October', data: [70, 85, 65, 80, 45, 60] },
+  ],
+  services: ['Planning', 'Green roofs', 'Courtyards', 'Irrigation', 'Lighting', 'Garden care'],
+  hours: [
+    { label: 'Planning', data: hoursOf(0.3), color: 'var(--lc-area-4)' },
+    { label: 'Green roofs', data: hoursOf(0.26), color: 'var(--lc-area-3)' },
+    { label: 'Garden care', data: hoursOf(0.22), color: 'var(--lc-area-2)' },
+    { label: 'Others', data: HOURS.map((hours, i) => hours - hoursOf(0.3)[i] - hoursOf(0.26)[i] - hoursOf(0.22)[i]), color: 'var(--lc-area-0)' },
+  ],
+  hourMonths: MONTHS_EN.slice(0, 11),
+};
+
+/** Since 4.1: a square is a category, a round dot is a state. */
+export const SquareLegendMarks: StoryObj<StackedBarChartComponent & { corner: 'square' | 'round'; '--lc-chart-legend-radius': string }> = {
+  name: 'Square Legend Marks above States (EN, DE)',
+  args: { corner: 'square' },
+  argTypes: {
+    corner: {
+      control: 'inline-radio',
+      options: ['square', 'round'],
+      description:
+        'Of this story: `square` sets `--lc-chart-legend-radius: calc(var(--lc-radius-mark) / 2)` around the charts, `round` leaves the hook unset',
+      table: { category: 'Story', defaultValue: { summary: 'square' } },
+    },
+    '--lc-chart-legend-radius': {
+      control: false,
+      description:
+        'CSS hook on the chart, a card or the page (since 4.1): the corners of the legend marks, here and in the donut, bar, radar and area chart. Not set, every chart keeps its own mark: the one of the area chart is square, the others are round.',
+      table: { category: 'CSS hooks', defaultValue: { summary: 'var(--lc-radius-full)' } },
+    },
+  },
+  parameters: {
+    controls: { include: ['corner', '--lc-chart-legend-radius'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: where a page has a legend of categories and a list of states, both had round dots in similar colours. `--lc-chart-legend-radius: calc(var(--lc-radius-mark) / 2)` around the charts gives a category a small square, and the state keeps its round dot. Set the hook once, on the page, on a card or on one chart; a card whose legend names states puts it back with `var(--lc-radius-full)`. `--lc-radius-mark` itself rounds an 8 px mark to a circle. The marks keep their size and colour. Switch `corner` to `round` to see the marks without the hook.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { corner: args.corner, cases: SHARES_ABOVE_STATES, others: OTHER_CHARTS },
+    moduleMetadata: {
+      imports: [CardComponent, TableComponent, TableCellDirective, StatusDotComponent, DonutChartComponent, BarChartComponent, RadarChartComponent, AreaChartComponent],
+    },
+    template: `
+      <div [style.--lc-chart-legend-radius]="corner === 'square' ? 'calc(var(--lc-radius-mark) / 2)' : null" style="display: grid; gap: 32px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr)); gap: var(--lc-gap);">
+          @for (item of cases; track item.lang) {
+            <div [attr.lang]="item.lang" style="display: grid; align-content: start; gap: var(--lc-gap); min-inline-size: 0;">
+              <lc-card variant="outlined" [title]="item.words.budget">
+                <lc-stacked-bar-chart variant="band" [height]="20" legendAlign="start" [categories]="item.categories" [legends]="item.legends" [ariaLabel]="item.bandLabel" />
+              </lc-card>
+              <lc-card variant="outlined" [title]="item.words.projects">
+                <lc-table idKey="name" rowHeaderKey="name" [caption]="item.words.projects" [showCaption]="false" [columns]="item.columns" [data]="item.rows">
+                  <ng-template lcTableCell="status" let-row>
+                    <span style="display: inline-flex; align-items: center; gap: 8px;"><lc-status-dot [tone]="row.tone" />{{ row.status }}</span>
+                  </ng-template>
+                </lc-table>
+              </lc-card>
+            </div>
+          }
+        </div>
+        <div>
+          <h3 style="margin: 0 0 var(--lc-gap); font-size: var(--lc-heading); font-weight: var(--lc-font-weight-semibold); line-height: 1.3;">The same hook in the other charts</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 32px var(--lc-gap);">
+            <lc-donut-chart [segments]="others.visits" centerValue="4,210" centerLabel="Visits" [showLegend]="true" />
+            <lc-bar-chart [data]="others.costs" [showLegend]="true" valueLegend="Costs" targetLabel="Plan" labelLayout="thin" ariaLabel="Costs by month, with forecast and plan" />
+            <lc-radar-chart [series]="others.workload" [axes]="others.services" [showLegend]="true" />
+            <lc-area-chart [series]="others.hours" [labels]="others.hourMonths" [stacked]="true" [showLegend]="true" [height]="250" />
+          </div>
+        </div>
+      </div>`,
   }),
 };
