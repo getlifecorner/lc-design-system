@@ -41,6 +41,8 @@ const meta: Meta<ColorPickerComponent> = {
       table: { defaultValue: { summary: 'true' } },
     },
     disabled: { control: 'boolean', description: 'Prevents interaction', table: { defaultValue: { summary: 'false' } } },
+    helperText: { control: 'text', description: 'Helper text below the field (since 4.1); an error replaces it', table: { defaultValue: { summary: 'undefined' } } },
+    error: { control: 'text', description: 'Error message below the field (since 4.1): it replaces the helper text, marks the field invalid and wins over the errors of the form', table: { defaultValue: { summary: 'undefined' } } },
     ariaLabel: {
       control: 'text',
       description: 'Accessible name of the picker when no visible `label` is set',
@@ -73,6 +75,7 @@ Use it for a colour value with swatches and a hex input. Files from the disk are
 - \`[showInput]="false"\` shows the palette alone; its last dot, a colour wheel, opens the dialog
 - The picker fills its column as every field does. A swatch takes the pointer on 30 px; below 1024 px and on a touch screen it is 44 px
 - Disabled state support
+- Helper text below the picker, and an error in its place (\`helperText\`, \`error\`, since 4.1)
 - Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,
       },
@@ -185,4 +188,26 @@ export const KeyboardFocus: Story = {
     if (viewMode !== 'story') return;
     canvasElement.querySelector<HTMLElement>('.color-picker__native')?.focus({ preventScroll: true });
   },
+};
+
+/** Since 4.1: a helper text below the picker, and an error in its place. */
+export const WithHelpAndError: Story = {
+  name: 'Help Text and Error',
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: 'Since 4.1: `helperText` stands 4 px below the field. An `error` takes its place, marks the field invalid and is read with it (`aria-describedby`). A page that checks the value itself sets `error`; under `[formField]` the message of the form shows there. The palette is described by the same line as the field, so it is read there too where the palette stands alone.' } },
+  },
+  render: () => ({
+    props: { colours: PROJECT_COLOURS, names: ['Teal', 'Orange', 'Purple', 'Amber', 'Blue', 'Pink'] },
+    template: `
+      <div style="display: grid; gap: var(--lc-space-5);">
+        <lc-color-picker label="Project colour" [swatches]="colours" [swatchNames]="names" value="#0a8a9f"
+          helperText="Marks the project in the calendar and on the board." />
+        <lc-color-picker label="Project colour" [swatches]="colours" [swatchNames]="names" value="#2a72d8"
+          helperText="Marks the project in the calendar and on the board."
+          error="Ostkai courtyard already has this blue. Choose another colour." />
+        <lc-color-picker label="Project colour" [showInput]="false" [swatches]="colours" [swatchNames]="names" value="#2a72d8"
+          error="Ostkai courtyard already has this blue. Choose another colour." />
+      </div>`,
+  }),
 };

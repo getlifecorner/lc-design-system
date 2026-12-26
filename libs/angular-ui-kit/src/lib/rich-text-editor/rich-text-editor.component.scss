@@ -274,10 +274,16 @@
     color: var(--lc-ink-2);
   }
 
-  // The helper text takes the start of the row; the counter keeps its words together.
-  &__helper {
+  // The helper text, or the error in its place (4.1), takes the start of the row; the
+  // counter keeps its words together. The row's padding stands above both.
+  &__helper,
+  &__error {
     flex: 1 1 12rem;
     min-inline-size: 0;
+  }
+
+  &__error {
+    margin-top: 0;
   }
 
   // The counters stay together: beside the helper text, or in a line of their own below it.

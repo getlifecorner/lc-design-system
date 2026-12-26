@@ -119,6 +119,22 @@ describe('lc-rich-text-editor label, name and helper text (4.0)', () => {
     await settle(fixture);
     expect(texts(host, surface().getAttribute('aria-describedby'))).toBe('Write a signature.');
     expect(host.textContent).not.toContain('Stands below');
+    // 4.1: the message stands in the row of the helper text, so the row is there without the counters too.
+    expect(host.querySelector('.lc-rich-text-editor__footer')?.textContent?.trim()).toBe('Write a signature.');
+  });
+
+  it('shows the error in the footer row, before the counters, where the helper text stood (4.1)', async () => {
+    const { fixture, host } = await field({ helperText: 'Stands below every e-mail.' });
+    const row = () => Array.from(host.querySelector('.lc-rich-text-editor__footer')?.children ?? []).map((part) => part.className);
+    expect(row()).toEqual(['lc-rich-text-editor__helper', 'lc-rich-text-editor__counts']);
+    fixture.componentRef.setInput('error', 'Write a signature.');
+    await settle(fixture);
+    expect(row()).toEqual(['lc-rich-text-editor__error', 'lc-rich-text-editor__counts']);
+    expect(host.querySelectorAll('lc-field-error').length).toBe(1);
+    fixture.componentRef.setInput('error', undefined);
+    fixture.componentRef.setInput('helperText', undefined);
+    fixture.componentRef.setInput('showWordCount', false);
+    await settle(fixture);
     expect(host.querySelector('.lc-rich-text-editor__footer')).toBeNull();
   });
 

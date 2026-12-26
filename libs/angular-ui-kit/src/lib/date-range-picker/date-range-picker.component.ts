@@ -21,7 +21,7 @@ import { OverlayModule, type ConnectedPosition, type ViewportMargin } from '@ang
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_X } from '@lifecorner/angular-ui-kit/icons';
 import { injectLang, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface DateRange {
   start: Date | null;
@@ -70,7 +70,7 @@ const REFERENCE_WEEK = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 +
 @Component({
   selector: 'lc-date-range-picker',
   standalone: true,
-  imports: [IconComponent, OverlayModule, A11yModule, FieldErrorComponent],
+  imports: [IconComponent, OverlayModule, A11yModule, FieldErrorComponent, FieldHelpComponent],
   viewProviders: [ɵprovideKitIcons([ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_X])],
   templateUrl: './date-range-picker.component.html',
   styleUrls: ['./date-range-picker.component.scss'],
@@ -85,6 +85,7 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
   readonly labelId = `${this.triggerId}-label`;
   readonly valueId = `${this.triggerId}-value`;
   readonly panelId = `${this.triggerId}-panel`;
+  protected readonly helperId = `${this.triggerId}-helper`;
   protected readonly errorId = `${this.triggerId}-error`;
 
   private readonly triggerEl = viewChild<ElementRef<HTMLButtonElement>>('triggerEl');
@@ -173,9 +174,24 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
   readonly value = model<DateRange>(NO_RANGE);
 
   /**
+   * Helper text below the field (since 4.1); an error replaces it.
+   * @default undefined
+   */
+  readonly helperText = input<string>();
+
+  /**
+   * Error message below the field (since 4.1). It replaces the helper text, marks
+   * the field invalid and is tied to it with `aria-describedby`. A set `error`
+   * wins over the errors of the form.
+   * @default undefined
+   */
+  readonly error = input<string>();
+
+  /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -224,8 +240,14 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
     },
   });
 
-  /** The error the bound form reports, once the user has been in the field. */
-  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+  /** The `error`, else what the bound form reports once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
+
+  /** What describes the field: the error message, or the helper text it replaces. */
+  protected readonly describedBy = computed(() => {
+    if (this.formError().message) return this.errorId;
+    return this.helperText() ? this.helperId : null;
+  });
 
   protected readonly panelPositions = PANEL_POSITIONS;
   protected readonly panelMargin = PANEL_MARGIN;

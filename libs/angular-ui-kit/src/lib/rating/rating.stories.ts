@@ -13,6 +13,8 @@ const meta: Meta<RatingComponent> = {
     readonly: { control: 'boolean', description: 'Whether the rating is read-only', table: { defaultValue: { summary: 'false' } } },
     disabled: { control: 'boolean', description: 'Whether the rating is disabled', table: { defaultValue: { summary: 'false' } } },
     required: { control: 'boolean', description: 'Marks the rating as required: `aria-required` and a `*` after the label (since 4.0)', table: { defaultValue: { summary: 'false' } } },
+    helperText: { control: 'text', description: 'Helper text below the field (since 4.1); an error replaces it', table: { defaultValue: { summary: 'undefined' } } },
+    error: { control: 'text', description: 'Error message below the field (since 4.1): it replaces the helper text, marks the field invalid and wins over the errors of the form', table: { defaultValue: { summary: 'undefined' } } },
     errors: {
       control: false,
       description: 'Since 4.0: the errors of the bound form field, set by `[formField]`. The first message renders below the stars once the user has left the rating',
@@ -57,6 +59,7 @@ Use for a score of stars (a judgement, half steps with \`allowHalf\`); a quantit
 - Read-only (still focusable, \`aria-readonly\`) and disabled states
 - Hover preview with visual feedback
 - Keyboard: stars form a radiogroup — Arrow keys step, Home/End jump to the ends
+- Helper text below the stars, and an error in its place (\`helperText\`, \`error\`, since 4.1)
 - Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 `,
       },
@@ -179,4 +182,21 @@ export const SignalForm: Story = {
     },
   },
   render: () => ({ template: '<lc-story-rating-signal-form />' }),
+};
+
+/** Since 4.1: a helper text below the stars, and an error in its place. */
+export const WithHelpAndError: Story = {
+  name: 'Help Text and Error',
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: 'Since 4.1: `helperText` stands 4 px below the field. An `error` takes its place, marks the field invalid and is read with it (`aria-describedby`). A page that checks the value itself sets `error`; under `[formField]` the message of the form shows there.' } },
+  },
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: var(--lc-space-5); max-width: 24rem;">
+        <lc-rating label="Handover" [showValue]="true" [value]="4" helperText="Only the team sees the stars of a single project." />
+        <lc-rating label="Handover" [required]="true" helperText="Only the team sees the stars of a single project."
+          error="Rate the handover before you close the project." />
+      </div>`,
+  }),
 };

@@ -76,9 +76,18 @@ export class SwitchComponent implements FormCheckboxControl {
   readonly checked = model<boolean>(false);
 
   /**
+   * Error message below the switch (since 4.1). It marks the switch invalid and is
+   * tied to it with `aria-describedby`, read after its help text. A set `error`
+   * wins over the errors of the form.
+   * @default undefined
+   */
+  readonly error = input<string>();
+
+  /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the switch once the user has been in it.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -174,11 +183,11 @@ export class SwitchComponent implements FormCheckboxControl {
   /** id of the rendered help text (only while `helperText` is set). */
   readonly helpTextId = computed(() => (this.helperText() ? `${this.switchId}-help` : null));
 
-  /** The error the bound form reports, once the user has been in the field. */
-  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+  /** The `error`, else what the bound form reports once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
   protected readonly errorId = `${this.switchId}-error`;
 
-  /** `aria-describedby` of the switch: the help id, then `describedBy`, then the form's error (null when all are empty). */
+  /** `aria-describedby` of the switch: the help id, then `ariaDescribedBy`, then the error (null when all are empty). */
   readonly describedByIds = computed(
     () =>
       [this.helpTextId(), this.ariaDescribedBy().trim(), this.formError().message ? this.errorId : null]

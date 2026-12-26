@@ -12,7 +12,7 @@
     [attr.aria-readonly]="readonly() ? true : null"
     [attr.aria-disabled]="disabled() ? true : null"
     [attr.aria-invalid]="formError().shown ? true : null"
-    [attr.aria-describedby]="formError().message ? errorId : null"
+    [attr.aria-describedby]="describedBy()"
     (keydown)="onKeydown($event)"
     (focusout)="onFocusOut($event)"
   >
@@ -59,4 +59,6 @@
 </div>
 @if (formError().message; as message) {
   <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
+} @else if (helperText()) {
+  <lc-field-help [id]="helperId">{{ helperText() }}</lc-field-help>
 }

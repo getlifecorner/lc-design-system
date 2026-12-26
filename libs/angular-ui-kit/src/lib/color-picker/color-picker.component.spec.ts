@@ -241,6 +241,19 @@ describe('ColorPickerComponent', () => {
       expect(buttons(picker).some((b) => b.getAttribute('aria-checked') === 'true')).toBe(false);
       expect(buttons(picker)[0].tabIndex).toBe(0);
     });
+
+    it('is described by the helper text, then by the error in its place (4.1)', () => {
+      const picker = own({ label: 'Project colour', helperText: 'Marks the project in every list.' });
+      const root = picker.nativeElement as HTMLElement;
+      const parts = () => Array.from(root.querySelectorAll('.color-picker__swatches, .color-picker__hex-input, .color-picker__native'));
+      const described = () => parts().map((part) => root.querySelector(`[id="${part.getAttribute('aria-describedby')}"]`)?.textContent?.trim());
+      expect(parts().length).toBe(3);
+      expect(described()).toEqual(Array(3).fill('Marks the project in every list.'));
+      picker.componentRef.setInput('error', 'This colour is taken.');
+      picker.detectChanges();
+      expect(described()).toEqual(Array(3).fill('This colour is taken.'));
+      expect(root.textContent).not.toContain('Marks the project');
+    });
   });
 
   describe('the hex field (4.0)', () => {

@@ -21,7 +21,7 @@
       [style.--fill-percent]="fillPercentage() + '%'"
       [attr.aria-label]="label() ? null : ariaLabel() || null"
       [attr.aria-invalid]="formError().shown ? true : null"
-      [attr.aria-describedby]="formError().message ? errorId : null"
+      [attr.aria-describedby]="describedBy()"
       (input)="onInput($event)"
       (blur)="onBlur()"
     />
@@ -42,7 +42,9 @@
   @if (!label() && showValue()) {
     <span class="slider__value slider__value--standalone">{{ shownValue() }}</span>
   }
-  @if (formError().message; as message) {
-    <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
-  }
 </div>
+@if (formError().message; as message) {
+  <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
+} @else if (helperText()) {
+  <lc-field-help [id]="helperId">{{ helperText() }}</lc-field-help>
+}

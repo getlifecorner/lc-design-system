@@ -44,7 +44,7 @@
       [attr.aria-readonly]="!canAdd() ? true : null"
       [attr.aria-required]="required() ? 'true' : null"
       [attr.aria-invalid]="formError().shown ? true : null"
-      [attr.aria-describedby]="formError().message ? errorId : null"
+      [attr.aria-describedby]="describedBy()"
       (input)="onInput($event)"
       (keydown)="onKeydown($event)"
       (focus)="onFocus()"
@@ -71,4 +71,6 @@
 
 @if (formError().message; as message) {
   <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
+} @else if (helperText()) {
+  <lc-field-help [id]="helperId">{{ helperText() }}</lc-field-help>
 }

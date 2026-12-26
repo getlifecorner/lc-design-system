@@ -11,7 +11,7 @@ import { SwitchComponent } from './switch.component';
   imports: [SwitchComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <lc-switch label="Kontoauszüge" [helperText]="help()" [ariaDescribedBy]="ids()" [disabled]="true" [checked]="true" />
+    <lc-switch label="Kontoauszüge" [helperText]="help()" [ariaDescribedBy]="ids()" [error]="error()" [disabled]="true" [checked]="true" />
     <p id="reason">Mindestens eine Quelle muss eingeschaltet bleiben.</p>
     <p id="other">Zweiter Satz.</p>
   `,
@@ -19,6 +19,7 @@ import { SwitchComponent } from './switch.component';
 class HostComponent {
   readonly help = signal('');
   readonly ids = signal('');
+  readonly error = signal<string | undefined>(undefined);
 }
 
 function setup() {
@@ -68,5 +69,15 @@ describe('SwitchComponent describedBy (3.61)', () => {
     expect(button().getAttribute('aria-describedby')).toBe('other');
     set('', '');
     expect(button().hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('with an error (4.1): the help text and the given ids first, then the message', () => {
+    const { fixture, button, set } = setup();
+    fixture.componentInstance.error.set('Mindestens eine Quelle muss an sein.');
+    set('Hilfe', 'reason');
+    const ids = button().getAttribute('aria-describedby')?.split(' ') ?? [];
+    const text = (id: string) => (fixture.nativeElement as HTMLElement).querySelector(`[id="${id}"]`)?.textContent?.trim();
+    expect(ids.map(text)).toEqual(['Hilfe', 'Mindestens eine Quelle muss eingeschaltet bleiben.', 'Mindestens eine Quelle muss an sein.']);
+    expect(button().getAttribute('aria-invalid')).toBe('true');
   });
 });

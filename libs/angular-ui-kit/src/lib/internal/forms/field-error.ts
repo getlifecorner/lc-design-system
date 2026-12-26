@@ -6,9 +6,9 @@ export type FieldErrors = readonly ValidationError.WithOptionalFieldTree[];
 
 /** What a field shows of the state its form passes to it. */
 export interface ShownFieldError {
-  /** The form reports an error and the user has been in the field. */
+  /** The field has an `error`, or its form reports one and the user has been in the field. */
   readonly shown: boolean;
-  /** The first message among the errors; `''` when none carries one. */
+  /** The `error`, else the first message among the errors; `''` when none carries one. */
   readonly message: string;
 }
 
@@ -19,13 +19,19 @@ export interface ShownFieldError {
  * would open with every required field in red. The field therefore waits until
  * the form says `touched`. Without a form `touched` stays `true` and the inputs
  * count at once, as they did in 3.x.
+ *
+ * @param error The text the page sets itself (since 4.1). It wins over the errors of
+ *   the form and shows at once, as in `lc-input`: the page decides when.
  */
 export function shownFieldError(
   errors: Signal<FieldErrors>,
   invalid: Signal<boolean>,
   touched: Signal<boolean>,
+  error?: Signal<string | undefined>,
 ): Signal<ShownFieldError> {
   return computed(() => {
+    const own = error?.();
+    if (own) return { shown: true, message: own };
     const list = errors();
     const shown = touched() && (invalid() || list.length > 0);
     return { shown, message: shown ? (list.find((error) => error.message)?.message ?? '') : '' };

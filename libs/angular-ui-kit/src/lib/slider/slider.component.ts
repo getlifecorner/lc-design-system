@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /**
  * Slider component for selecting a numeric value within a range.
@@ -32,7 +32,7 @@ import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, shownFieldE
 @Component({
   selector: 'lc-slider',
   standalone: true,
-  imports: [FieldErrorComponent],
+  imports: [FieldErrorComponent, FieldHelpComponent],
   templateUrl: './slider.component.html',
   styleUrls: ['./slider.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,9 +106,24 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
   readonly value = model<number>(0);
 
   /**
+   * Helper text below the field (since 4.1); an error replaces it.
+   * @default undefined
+   */
+  readonly helperText = input<string>();
+
+  /**
+   * Error message below the field (since 4.1). It replaces the helper text, marks
+   * the field invalid and is tied to it with `aria-describedby`. A set `error`
+   * wins over the errors of the form.
+   * @default undefined
+   */
+  readonly error = input<string>();
+
+  /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -136,12 +151,19 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
 
   /** Per-instance id wiring the label to the range input. */
   readonly inputId = `lc-slider-${++SliderComponent.nextId}`;
+  protected readonly helperId = `${this.inputId}-helper`;
   protected readonly errorId = `${this.inputId}-error`;
 
   private readonly rangeInput = viewChild<ElementRef<HTMLInputElement>>('rangeInput');
 
-  /** The error the bound form reports, once the user has been in the field. */
-  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+  /** The `error`, else what the bound form reports once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
+
+  /** What describes the field: the error message, or the helper text it replaces. */
+  protected readonly describedBy = computed(() => {
+    if (this.formError().message) return this.errorId;
+    return this.helperText() ? this.helperId : null;
+  });
 
   /**
    * The value the template and fill track show — always inside `[min, max]`,

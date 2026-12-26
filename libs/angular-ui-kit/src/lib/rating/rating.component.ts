@@ -13,7 +13,7 @@ import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_STAR, ICON_STAR_SOLID } from '@lifecorner/angular-ui-kit/icons';
 import { injectLang, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export type RatingSize = 'sm' | 'md' | 'lg';
 
@@ -40,7 +40,7 @@ export type RatingSize = 'sm' | 'md' | 'lg';
 @Component({
   selector: 'lc-rating',
   standalone: true,
-  imports: [IconComponent, FieldErrorComponent],
+  imports: [IconComponent, FieldErrorComponent, FieldHelpComponent],
   viewProviders: [ɵprovideKitIcons([ICON_STAR, ICON_STAR_SOLID])],
   templateUrl: './rating.component.html',
   styleUrls: ['./rating.component.scss'],
@@ -143,9 +143,24 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
   readonly value = model<number>(0);
 
   /**
+   * Helper text below the field (since 4.1); an error replaces it.
+   * @default undefined
+   */
+  readonly helperText = input<string>();
+
+  /**
+   * Error message below the field (since 4.1). It replaces the helper text, marks
+   * the field invalid and is tied to it with `aria-describedby`. A set `error`
+   * wins over the errors of the form.
+   * @default undefined
+   */
+  readonly error = input<string>();
+
+  /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -175,10 +190,17 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
 
   /** Per-instance id naming the radiogroup by the visible label. */
   protected readonly labelId = `${this.uid}-label`;
+  protected readonly helperId = `${this.uid}-helper`;
   protected readonly errorId = `${this.uid}-error`;
 
-  /** The error the bound form reports, once the user has been in the field. */
-  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+  /** The `error`, else what the bound form reports once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
+
+  /** What describes the field: the error message, or the helper text it replaces. */
+  protected readonly describedBy = computed(() => {
+    if (this.formError().message) return this.errorId;
+    return this.helperText() ? this.helperId : null;
+  });
 
   /** The value in use; a form writes `null` for an empty field. */
   protected readonly current = computed(() => this.value() ?? 0);

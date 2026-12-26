@@ -17,7 +17,7 @@
         (blur)="onHexBlur($event)"
         [attr.aria-label]="(label() ? label() + ' – ' : '') + hexAriaLabel()"
         [attr.aria-invalid]="formError().shown ? true : null"
-        [attr.aria-describedby]="formError().message ? errorId : null"
+        [attr.aria-describedby]="describedBy()"
       />
     </div>
   }
@@ -30,6 +30,7 @@
           role="radiogroup"
           [attr.aria-label]="(label() ? label() + ' – ' : '') + swatchesAriaLabel()"
           [attr.aria-invalid]="formError().shown ? true : null"
+          [attr.aria-describedby]="describedBy()"
         >
           @for (swatch of swatches(); track swatch; let i = $index) {
             <button
@@ -61,10 +62,12 @@
       }
     </div>
   }
-  @if (formError().message; as message) {
-    <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
-  }
 </div>
+@if (formError().message; as message) {
+  <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
+} @else if (helperText()) {
+  <lc-field-help [id]="helperId">{{ helperText() }}</lc-field-help>
+}
 
 <!-- Any colour, through the browser's dialog: inside the field, or as the last dot of the palette. -->
 <ng-template #native>
@@ -81,6 +84,6 @@
     (input)="onNativeInput($event)"
     (blur)="onBlur($event)"
     [attr.aria-label]="label() ? null : ariaLabel()"
-    [attr.aria-describedby]="formError().message ? errorId : null"
+    [attr.aria-describedby]="describedBy()"
   />
 </ng-template>

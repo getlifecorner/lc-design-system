@@ -249,6 +249,14 @@ export class RichTextEditorComponent implements FormValueControl<string> {
   readonly helperText = input<string>('');
 
   /**
+   * Error message below the field (since 4.1). It replaces the helper text, marks
+   * the field invalid and is tied to it with `aria-describedby`. A set `error`
+   * wins over the errors of the form.
+   * @default undefined
+   */
+  readonly error = input<string>();
+
+  /**
    * Placeholder text
    * @default 'Start typing...'
    */
@@ -377,6 +385,7 @@ export class RichTextEditorComponent implements FormValueControl<string> {
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -427,8 +436,8 @@ export class RichTextEditorComponent implements FormValueControl<string> {
   protected readonly helperId = `${this.fieldId}-helper`;
   protected readonly errorId = `${this.fieldId}-error`;
 
-  /** The error the bound form reports, once the user has been in the field. */
-  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+  /** The `error`, else what the bound form reports once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
 
   /** What describes the editing surface: the error message, or the helper text it replaces. */
   protected readonly describedBy = computed(() => {

@@ -13,7 +13,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHECK } from '@lifecorner/angular-ui-kit/icons';
 import { readableInk } from '@lifecorner/angular-ui-kit/internal/chart';
@@ -56,7 +56,7 @@ const DEFAULT_SWATCH_NAMES: readonly string[] = [
 @Component({
   selector: 'lc-color-picker',
   standalone: true,
-  imports: [FieldErrorComponent, IconComponent, NgTemplateOutlet],
+  imports: [FieldErrorComponent, FieldHelpComponent, IconComponent, NgTemplateOutlet],
   viewProviders: [ɵprovideKitIcons([ICON_CHECK])],
   templateUrl: './color-picker.component.html',
   styleUrls: ['./color-picker.component.scss'],
@@ -126,9 +126,24 @@ export class ColorPickerComponent implements FormValueControl<string> {
   readonly value = model<string>(DEFAULT_COLOR);
 
   /**
+   * Helper text below the field (since 4.1); an error replaces it.
+   * @default undefined
+   */
+  readonly helperText = input<string>();
+
+  /**
+   * Error message below the field (since 4.1). It replaces the helper text, marks
+   * the field invalid and is tied to it with `aria-describedby`. A set `error`
+   * wins over the errors of the form.
+   * @default undefined
+   */
+  readonly error = input<string>();
+
+  /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -157,10 +172,17 @@ export class ColorPickerComponent implements FormValueControl<string> {
   /** Per-instance id wiring the label to the native colour input. */
   readonly inputId = `lc-color-picker-${++ColorPickerComponent.nextId}`;
 
+  protected readonly helperId = `${this.inputId}-helper`;
   protected readonly errorId = `${this.inputId}-error`;
 
-  /** The error the bound form reports, once the user has been in the field. */
-  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+  /** The `error`, else what the bound form reports once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
+
+  /** What describes the field: the error message, or the helper text it replaces. */
+  protected readonly describedBy = computed(() => {
+    if (this.formError().message) return this.errorId;
+    return this.helperText() ? this.helperId : null;
+  });
 
   /** The colour in use; empty while a form holds `null` or `''`. */
   protected readonly current = computed(() => this.value() ?? '');

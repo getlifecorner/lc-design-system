@@ -53,6 +53,12 @@ const meta: Meta<SwitchComponent> = {
         'Description below the label, linked to the switch by `aria-describedby` (read after name and state). Wraps; 13 px secondary text (14 px roomy); a tap on it toggles too. Empty renders no element.',
       table: { defaultValue: { summary: 'undefined' } },
     },
+    error: {
+      control: 'text',
+      description:
+        'Error message below the switch (since 4.1): it marks the switch invalid and is read after its help text, which stays. It wins over the errors of the form.',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     ariaDescribedBy: {
       control: 'text',
       description:
@@ -74,7 +80,7 @@ Use for a setting that takes effect at once. A choice applied on submit (consent
 - Loading state with spinner
 - Configurable label side (start/end, mirrored in RTL)
 - Rows of a settings list: text at the start, switch at the end (\`fullWidth\`, since 4.0)
-- Help text below the label (\`helperText\`), linked by \`aria-describedby\`
+- Help text below the label (\`helperText\`), linked by \`aria-describedby\`; an \`error\` of the page stands below the row (since 4.1)
 - Rows with a label or help text are at least 42 px high with a mouse and 44 px on a touch screen. The CSS hook
   \`--lc-switch-min-height\` (default \`var(--lc-row-height)\`, or \`var(--lc-touch)\` on a touch screen) is read
   where it is used, so an ancestor can set it; \`0\` restores the 3.15 rows (21/24/28 px).
@@ -192,6 +198,32 @@ const PLAN_HELP_DE = 'Hotel Morgenbucht sieht die Ortstermine und den Stand der 
 export const WithHelpText: Story = {
   name: 'With Help Text',
   args: { label: PLAN_LABEL, helperText: PLAN_HELP, tone: 'primary', size: 'md', checked: false },
+};
+
+/** Since 4.1: a setting that can't take effect says why. The help text stays: it describes the setting. */
+export const WithError: Story = {
+  name: 'With an Error',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `error` stands 4 px below the row, marks the switch invalid (`aria-invalid`) and is read after the help text (`aria-describedby`). The help text stays, because it describes the setting and not how to fill a field.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [CardComponent, DividerComponent] },
+    template: `
+      <div style="display: grid; gap: var(--lc-space-5); max-width: 34rem;">
+        <lc-switch label="${PLAN_LABEL}" helperText="${PLAN_HELP}" error="The plan has no dates yet. Add them first." />
+        <lc-card title="Notifications" subtitle="By e-mail and in the workspace">
+          <lc-switch fullWidth labelPosition="start" label="Weekly report" error="No e-mail address is set for the report. Add one in the settings." />
+          <lc-divider spacing="sm" />
+          <lc-switch fullWidth labelPosition="start" label="New tasks" helperText="When someone assigns you a task" [checked]="true" />
+        </lc-card>
+      </div>`,
+  }),
 };
 
 /** One switch per size and label position, with and without help text. */

@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /**
  * A field for a list of short texts: Enter or a comma adds a tag, Backspace in
@@ -31,7 +31,7 @@ import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, 
 @Component({
   selector: 'lc-tag-input',
   standalone: true,
-  imports: [FieldErrorComponent],
+  imports: [FieldErrorComponent, FieldHelpComponent],
   templateUrl: './tag-input.component.html',
   styleUrls: ['./tag-input.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -138,9 +138,24 @@ export class TagInputComponent implements FormValueControl<string[]> {
   readonly value = model<string[]>([]);
 
   /**
+   * Helper text below the field (since 4.1); an error replaces it.
+   * @default undefined
+   */
+  readonly helperText = input<string>();
+
+  /**
+   * Error message below the field (since 4.1). It replaces the helper text, marks
+   * the field invalid and is tied to it with `aria-describedby`. A set `error`
+   * wins over the errors of the form.
+   * @default undefined
+   */
+  readonly error = input<string>();
+
+  /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the field once the user has been in it.
+   * A set `error` wins.
    * @default []
    */
   readonly errors = input<FieldErrors>([]);
@@ -176,10 +191,17 @@ export class TagInputComponent implements FormValueControl<string[]> {
   readonly inputId = `lc-tag-input-${++TagInputComponent.nextId}`;
   protected readonly listboxId = `${this.inputId}-listbox`;
 
+  protected readonly helperId = `${this.inputId}-helper`;
   protected readonly errorId = `${this.inputId}-error`;
 
-  /** The error the bound form reports, once the user has been in the field. */
-  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+  /** The `error`, else what the bound form reports once the user has been in the field. */
+  protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
+
+  /** What describes the field: the error message, or the helper text it replaces. */
+  protected readonly describedBy = computed(() => {
+    if (this.formError().message) return this.errorId;
+    return this.helperText() ? this.helperId : null;
+  });
 
   /** The tags in use; a form writes `null` for an empty field. */
   protected readonly tags = computed<string[]>(() => this.value() ?? []);

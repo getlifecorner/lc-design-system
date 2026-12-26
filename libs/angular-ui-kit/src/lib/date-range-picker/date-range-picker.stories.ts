@@ -32,6 +32,7 @@ Use for a start and an end date with one calendar; a single date is \`lc-datepic
 - Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 - Disabled state support
 - Label and placeholder customisation
+- Helper text below the field, and an error in its place (\`helperText\`, \`error\`, since 4.1)
         `,
       },
     },
@@ -40,6 +41,8 @@ Use for a start and an end date with one calendar; a single date is \`lc-datepic
     label: { control: 'text', description: 'Label displayed above the input', table: { defaultValue: { summary: "''" } } },
     ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins. A screen reader reads the name and then the chosen range', table: { defaultValue: { summary: 'undefined' } } },
     placeholder: { control: 'text', description: 'Placeholder when no range is selected', table: { defaultValue: { summary: 'Select date range' } } },
+    helperText: { control: 'text', description: 'Helper text below the field (since 4.1); an error replaces it', table: { defaultValue: { summary: 'undefined' } } },
+    error: { control: 'text', description: 'Error message below the field (since 4.1): it replaces the helper text, marks the field invalid and wins over the errors of the form', table: { defaultValue: { summary: 'undefined' } } },
     disabled: { control: 'boolean', description: 'Disable the picker', table: { defaultValue: { summary: 'false' } } },
     minDate: { control: 'date', description: 'Earliest selectable date', table: { defaultValue: { summary: 'null' } } },
     maxDate: { control: 'date', description: 'Latest selectable date', table: { defaultValue: { summary: 'null' } } },
@@ -255,4 +258,38 @@ export const InDrawer: Story = {
     canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.click();
     await openPicker();
   },
+};
+
+/** Since 4.1: a helper text below the field, and an error in its place. */
+export const WithHelpAndError: Story = {
+  name: 'Help Text and Error',
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: 'Since 4.1: `helperText` stands 4 px below the field. An `error` takes its place, marks the field invalid and is read with it (`aria-describedby`). A page that checks the value itself sets `error`; under `[formField]` the message of the form shows there.' } },
+  },
+  render: () => ({
+    props: { november: { start: new Date(2026, 10, 9), end: new Date(2026, 10, 20) } },
+    template: `
+      <div style="display: grid; gap: var(--lc-space-5); max-width: 24rem;">
+        <lc-date-range-picker label="Autumn care" helperText="Plan one day in reserve for rain." />
+        <lc-date-range-picker label="Autumn care" helperText="Plan one day in reserve for rain."
+          error="The crane stands in the courtyard until 24 November. Choose a later period." [value]="november" />
+      </div>`,
+  }),
+};
+
+export const WithHelpAndErrorDe: Story = {
+  name: 'Help Text and Error DE',
+  parameters: { lang: 'de', controls: { disable: true } },
+  render: () => ({
+    props: { november: { start: new Date(2026, 10, 9), end: new Date(2026, 10, 20) } },
+    template: `
+      <div style="display: grid; gap: var(--lc-space-5); max-width: 24rem;">
+        <lc-date-range-picker label="Herbstpflege"${GERMAN_TEXTS}
+          helperText="Planen Sie einen Tag Reserve für Regen ein." />
+        <lc-date-range-picker label="Herbstpflege"${GERMAN_TEXTS}
+          helperText="Planen Sie einen Tag Reserve für Regen ein."
+          error="Der Kran steht bis zum 24. November im Hof. Wählen Sie einen späteren Zeitraum." [value]="november" />
+      </div>`,
+  }),
 };

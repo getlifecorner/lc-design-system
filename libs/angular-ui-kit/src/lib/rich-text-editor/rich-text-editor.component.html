@@ -150,10 +150,12 @@
   </div>
 </div>
 
-  <!-- Footer: under the field, the helper text at its start and the counter at its end, as in the other fields -->
-  @if (showWordCount() || (helperText() && !formError().message)) {
+  <!-- Footer: under the field, the helper text or the error at its start and the counter at its end, as in the other fields -->
+  @if (showWordCount() || helperText() || formError().message) {
     <div class="lc-rich-text-editor__footer">
-      @if (helperText() && !formError().message) {
+      @if (formError().message; as message) {
+        <lc-field-error class="lc-rich-text-editor__error" [id]="errorId">{{ message }}</lc-field-error>
+      } @else if (helperText()) {
         <span class="lc-rich-text-editor__helper" [id]="helperId">{{ helperText() }}</span>
       }
       @if (showWordCount()) {
@@ -165,7 +167,3 @@
     </div>
   }
 </div>
-
-@if (formError().message; as message) {
-  <lc-field-error [id]="errorId">{{ message }}</lc-field-error>
-}

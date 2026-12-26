@@ -22,6 +22,8 @@ const meta: Meta<TagInputComponent> = {
     disabled: { control: 'boolean', description: 'Disable the entire input', table: { defaultValue: { summary: 'false' } } },
     placeholder: { control: 'text', description: 'Placeholder text for the input field', table: { defaultValue: { summary: 'Add tag…' } } },
     label: { control: 'text', description: 'Label shown above the input', table: { defaultValue: { summary: "''" } } },
+    helperText: { control: 'text', description: 'Helper text below the field (since 4.1); an error replaces it', table: { defaultValue: { summary: 'undefined' } } },
+    error: { control: 'text', description: 'Error message below the field (since 4.1): it replaces the helper text, marks the field invalid and wins over the errors of the form', table: { defaultValue: { summary: 'undefined' } } },
     ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins, and without either the placeholder names it', table: { defaultValue: { summary: 'undefined' } } },
   },
   parameters: {
@@ -41,6 +43,7 @@ Use for free words typed with Enter or a comma. Tags from a list of known values
 - Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 - Disabled state support
 - Accessible keyboard navigation
+- Helper text below the field, and an error in its place (\`helperText\`, \`error\`, since 4.1)
         `,
       },
     },
@@ -230,5 +233,40 @@ export const LongTags: Story = {
     moduleMetadata: { imports: [TagInputComponent, FormsModule] },
     props: { ...behaviour(args), seedTags: ['Leistungsverrechnungsschlüssel Gartenpflege 2026', 'Kostenstellenverantwortung', 'Q3'] },
     template: `<lc-tag-input lang="de" label="Schlagwörter" placeholder="Schlagwort hinzufügen…" removeAriaLabel="Entfernen" [ngModel]="seedTags" ${BEHAVIOUR_BINDINGS}></lc-tag-input>`,
+  }),
+};
+
+/** Since 4.1: a helper text below the field, and an error in its place. */
+export const WithHelpAndError: Story = {
+  name: 'Help Text and Error',
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: 'Since 4.1: `helperText` stands 4 px below the field. An `error` takes its place, marks the field invalid and is read with it (`aria-describedby`). A page that checks the value itself sets `error`; under `[formField]` the message of the form shows there.' } },
+  },
+  render: () => ({
+    // Not `tags`, as in `TouchTargets`.
+    props: { seedTags: ['Roof garden', 'Irrigation'] },
+    template: `
+      <div style="display: grid; gap: var(--lc-space-5); max-width: 24rem;">
+        <lc-tag-input label="Keywords" placeholder="Add a keyword" helperText="Press Enter after each keyword." [value]="seedTags" />
+        <lc-tag-input label="Keywords" placeholder="Add a keyword" helperText="Press Enter after each keyword."
+          error="Add at least one keyword, so that others find the project." />
+      </div>`,
+  }),
+};
+
+export const WithHelpAndErrorDe: Story = {
+  name: 'Help Text and Error (DE)',
+  parameters: { lang: 'de', controls: { disable: true } },
+  render: () => ({
+    props: { seedTags: ['Dachgarten', 'Bewässerung'] },
+    template: `
+      <div style="display: grid; gap: var(--lc-space-5); max-width: 24rem;">
+        <lc-tag-input label="Schlagwörter" placeholder="Schlagwort hinzufügen…" removeAriaLabel="Entfernen"
+          helperText="Nach jedem Schlagwort die Eingabetaste drücken." [value]="seedTags" />
+        <lc-tag-input label="Schlagwörter" placeholder="Schlagwort hinzufügen…" removeAriaLabel="Entfernen"
+          helperText="Nach jedem Schlagwort die Eingabetaste drücken."
+          error="Fügen Sie mindestens ein Schlagwort hinzu, damit andere das Projekt finden." />
+      </div>`,
   }),
 };

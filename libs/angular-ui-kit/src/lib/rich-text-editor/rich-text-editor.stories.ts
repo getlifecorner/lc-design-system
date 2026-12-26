@@ -51,6 +51,7 @@ Use it for Markdown the reader writes, with a toolbar or a preview. Plain multi-
       description: 'A line under the field that helps to fill it (since 4.0); an error message takes its place',
       table: { defaultValue: { summary: "''" } },
     },
+    error: { control: 'text', description: 'Error message below the field (since 4.1): it replaces the helper text, marks the field invalid and wins over the errors of the form', table: { defaultValue: { summary: 'undefined' } } },
     showRequiredIndicator: {
       control: 'boolean',
       description: 'Whether a required field shows the `*` after its label (since 4.0)',
@@ -170,6 +171,31 @@ export const WithLabelDe: Story = {
         wordsLabel="Wörter"
         charactersLabel="Zeichen"
       />`,
+  }),
+};
+
+/** Since 4.1: the page can set the error itself; it stands in the place of the helper text, beside the counters. */
+export const WithHelpAndError: Story = {
+  name: 'Help Text and Error',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: an `error` takes the place of the helper text at the start of the footer row, 4 px below the field, marks the field invalid and is read with it (`aria-describedby`). The counters stay at the end of the row; where both do not fit, they stand below the text. A page that checks the text itself sets `error`; under `[formField]` the message of the form shows there.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: grid; gap: var(--lc-space-5); max-width: 34rem;">
+        <lc-rich-text-editor label="Planting plan" helperText="The customer reads this text in the proposal."
+          placeholder="Start typing..." [minHeight]="80" />
+        <lc-rich-text-editor label="Planting plan" helperText="The customer reads this text in the proposal."
+          error="Name the plants before you send the proposal." placeholder="Start typing..." [minHeight]="80" />
+        <lc-rich-text-editor label="Planting plan" [showWordCount]="false"
+          error="Name the plants before you send the proposal." placeholder="Start typing..." [minHeight]="80" />
+      </div>`,
   }),
 };
 

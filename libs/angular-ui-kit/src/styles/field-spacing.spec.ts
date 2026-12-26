@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { valuesOf } from '../testing/css-rules';
 
 /**
@@ -29,6 +31,13 @@ function px(value: string | undefined): number {
   throw new Error(`${value} changes with the density`);
 }
 
+/** The host rule of a line that several fields share; its styles stand in the class. */
+function line(name: string): Record<string, string> {
+  const file = resolve(__dirname, `../lib/internal/forms/${name}.component.ts`);
+  const [, body] = readFileSync(file, 'utf8').match(/:host \{([^}]*)\}/) ?? ['', ''];
+  return Object.fromEntries([...body.matchAll(/([\w-]+): ([^;]+);/g)].map(([, property, value]) => [property, value]));
+}
+
 describe('the spacing of a field', () => {
   it.each(FIELDS)('%s: 6 px below the label, 4 px above the message', (sheet, column, label, ...messages) => {
     const file = `${sheet}/${sheet}.component.scss`;
@@ -39,5 +48,23 @@ describe('the spacing of a field', () => {
       const { 'margin-top': top, 'margin-block-start': start } = valuesOf(file, message);
       expect([message, gap + px(top ?? start)]).toEqual([message, 4]);
     }
+  });
+
+  // 4.1: date range picker, tag input, slider, rating, colour picker and switch.
+  it('the shared error and help line: 4 px above, one line of 12/18 px, two inks', () => {
+    const { color: error, ...errorLine } = line('field-error');
+    const { color: help, ...helpLine } = line('field-help');
+    expect(px(errorLine['margin-top'])).toBe(4);
+    expect([errorLine['font-size'], errorLine['line-height']]).toEqual(['var(--lc-font-size-xs)', 'var(--lc-line-height-normal)']);
+    expect(helpLine).toEqual(errorLine);
+    expect([error, help]).toEqual(['var(--lc-tone-danger)', 'var(--lc-ink-2)']);
+  });
+
+  it('rich-text-editor: the row below the field brings the 4 px, for the error as for the helper text', () => {
+    const file = 'rich-text-editor/rich-text-editor.component.scss';
+    expect(px(valuesOf(file, '.lc-rich-text-editor__footer')['padding-block-start'])).toBe(4);
+    const { 'margin-top': top, ...error } = valuesOf(file, '.lc-rich-text-editor__error');
+    expect(px(top)).toBe(0);
+    expect(error).toEqual(valuesOf(file, '.lc-rich-text-editor__helper'));
   });
 });

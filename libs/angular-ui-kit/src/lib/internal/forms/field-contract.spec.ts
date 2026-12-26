@@ -46,6 +46,8 @@ interface Field {
   readonly native: string;
   /** The field shows no errors of the form (a search has none). */
   readonly quiet?: boolean;
+  /** The help text describes the setting, not how to fill the field: it stays beside an error. */
+  readonly keepsHelp?: boolean;
 }
 
 const one = <T extends HTMLElement = HTMLInputElement>(host: ParentNode, selector: string) => host.querySelector(selector) as T;
@@ -78,7 +80,7 @@ const FIELDS: Record<string, Field> = {
   },
   switch: {
     tag: 'lc-switch', value: true, shown: 'true', empty: 'false', act: (host) => one(host, 'button').click(), next: false,
-    show: (host) => one(host, 'button').getAttribute('aria-checked'), native: 'button',
+    show: (host) => one(host, 'button').getAttribute('aria-checked'), native: 'button', keepsHelp: true,
   },
   rating: {
     tag: 'lc-rating', value: 2, shown: 2, empty: 0, act: (host) => all(host, '[role=radio]')[3].click(), next: 4,
@@ -323,13 +325,12 @@ describe.each(NAMES)('%s in template-driven forms', (name) => {
 });
 
 /**
- * The error contract (since 4.0): `error` is the text and shows it, `invalid` marks the
- * field without a text, and the helper text gives way to an error text but stays in the
- * bare state. Only the fields with an `error` input; not covered: `radio` (it needs a
- * group, see radio.component.spec.ts), and the fields without `error` (switch, rating,
- * slider, color-picker, tag-input, rich-text-editor, date-range-picker, search-input).
+ * The error contract (since 4.0; every field but the search since 4.1): `error` is the
+ * text and shows it, `invalid` marks the field without a text, and the helper text gives
+ * way to an error text but stays in the bare state. Not covered: `radio`, which needs a
+ * group (see radio.component.spec.ts).
  */
-describe.each(['input', 'textarea', 'select', 'checkbox', 'checkbox-group', 'radio-group', 'number-input', 'password-input', 'email-input', 'verification-code-input', 'combobox', 'datepicker'])(
+describe.each(NAMES.filter((name) => !FIELDS[name].quiet))(
   '%s error and helper text',
   (name) => {
     const open = async (binding: string) => settle(create(SignalHost, name, binding));
@@ -351,13 +352,48 @@ describe.each(['input', 'textarea', 'select', 'checkbox', 'checkbox-group', 'rad
       expect(described(host)).toContain('Helpful');
     });
 
-    it('gives the helper text way to an error text', async () => {
+    it(FIELDS[name].keepsHelp ? 'keeps the help text, read before the error text' : 'gives the helper text way to an error text', async () => {
       const host = await open(`helperText="Helpful" error="${MESSAGE}"`);
       expect(described(host)).toContain(MESSAGE);
-      expect(described(host)).not.toContain('Helpful');
+      if (FIELDS[name].keepsHelp) expect(described(host)).toEqual(['Helpful', MESSAGE]);
+      else expect(described(host)).not.toContain('Helpful');
+    });
+
+    it('shows `error` at once, and before the errors of the form', async () => {
+      const fixture = create(SignalHost, name, '[formField]="f.v" error="Set by the page"');
+      fixture.componentInstance.rejected.set(true);
+      const host = await settle(fixture);
+      expect(described(host)).toContain('Set by the page');
+      leave(host, name);
+      await settle(fixture);
+      expect(described(host)).toContain('Set by the page');
+      expect(host.textContent).not.toContain(MESSAGE);
     });
   },
 );
+
+/**
+ * `lc-field-error` and `lc-field-help` bring the 4 px to the field themselves
+ * (field-spacing.spec.ts): in a column with a gap they stood 10 or 12 px below it.
+ */
+describe.each(['date-range-picker', 'tag-input', 'slider', 'rating', 'color-picker', 'switch'])('%s: its line stands after the field, outside its column', (name) => {
+  it('the error', async () => {
+    const host = await settle(create(SignalHost, name, `error="${MESSAGE}"`));
+    expect(one(host, 'lc-field-error').parentElement).toBe(host.firstElementChild);
+  });
+
+  if (FIELDS[name].keepsHelp) return;
+
+  it('the helper text', async () => {
+    const host = await settle(create(SignalHost, name, 'helperText="Helpful"'));
+    expect(one(host, 'lc-field-help').parentElement).toBe(host.firstElementChild);
+  });
+});
+
+it.each(['date-range-picker', 'tag-input', 'slider', 'rating', 'color-picker', 'switch', 'rich-text-editor'])('%s: without a text there is no line and nothing to describe', async (name) => {
+  const host = await settle(create(SignalHost, name, ''));
+  expect(host.querySelector('lc-field-error, lc-field-help, [aria-describedby], [aria-invalid]')).toBeNull();
+});
 
 /**
  * The name (since 4.0): where no visible label shows, `ariaLabel` names the field. Not

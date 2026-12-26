@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
- * The message of a bound form below a field that has no error text of its own
- * (since 4.0). Internal: link it from the control with `aria-describedby`.
+ * The error below a field: the `error` of the page, else the message of the bound
+ * form (since 4.0). Internal: link it from the control with `aria-describedby`.
  */
 @Component({
   selector: 'lc-field-error',
@@ -14,7 +14,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       margin-top: var(--lc-space-1);
       color: var(--lc-tone-danger);
       font-size: var(--lc-font-size-xs);
-      line-height: 1.4;
+      line-height: var(--lc-line-height-normal);
       overflow-wrap: anywhere;
     }
   `,
