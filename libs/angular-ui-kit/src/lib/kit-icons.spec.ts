@@ -58,6 +58,7 @@ const NOT_ICONS: Record<string, string> = {
   // 3.44 (request 064): lc-badge renders an `icon` input, so it is scanned now.
   // 3.65: lc-assignment's `done` is the end of a drag, not a glyph.
   'assignment/assignment-drag.ts: done': 'drag state',
+  'assignment/assignment.component.html: list': 'template variable',
   'chat/chat.component.html: user': 'message role',
   'chat/chat.component.html: file': 'input type',
   'chat/chat.component.ts: user': 'message role',
@@ -65,6 +66,7 @@ const NOT_ICONS: Record<string, string> = {
   // 3.61 (request 085): lc-file-upload's `done` is a file state, not a glyph.
   'file-upload/file-upload.component.html: done': 'file state',
   'file-upload/file-upload.component.ts: done': 'file state',
+  'file-upload/file-upload.component.ts: list': 'template reference',
   'input/input.component.ts: done': 'enterkeyhint value',
   'input/input.component.ts: search': 'enterkeyhint value',
   'log-viewer/log-viewer.component.html: error': 'log level',
