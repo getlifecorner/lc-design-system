@@ -27,7 +27,8 @@ export type ContainerSpacing = SectionSpacing;
  * The same edge carries `lc-header`, `lc-footer` and `lc-page-header` (since 4.1), so the
  * logo, the text and the footer's first link share a line. The CSS hook
  * `--lc-content-padding-inline` on `:root` or any ancestor moves them all (default: the
- * steps, 17 / 24 / 32 px compact, 22 / 30 / 40 px roomy).
+ * steps, 17 px, 24 px from 640 px and 32 px from 1024 px; roomy 30 px from 768 px and
+ * 40 px from 1024 px).
  *
  * @example
  * ```html

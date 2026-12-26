@@ -48,8 +48,9 @@ as a check box, has a larger area around it. Use the token for a target of your 
 
 The sides of a page are one edge (since 4.1). `lc-container`, `lc-header`, `lc-footer` and `lc-page-header`
 stand on it, so the logo, the text and the footer's first link share a line at every width: 17 px, 24 px from
-640 px and 32 px from 1024 px (22, 30 and 40 px in the roomy density). `--lc-content-padding-inline` moves them
-all; set it once, on `:root` or around a part of the page:
+640 px and 32 px from 1024 px (in the roomy density 30 px from 768 px and 40 px from 1024 px). Below 768 px a
+roomy page has the [spaces](?path=/docs/design-tokens-spacing--docs) of a compact one, so the text keeps its width.
+`--lc-content-padding-inline` moves the edge of all; set it once, on `:root` or around a part of the page:
 
 ```scss
 :root {

@@ -1,5 +1,6 @@
 import { resolve } from 'path';
 import { compile } from 'sass';
+import { valuesOf } from '../testing/css-rules';
 import { Foundation } from '../testing/foundation-tokens';
 
 /**
@@ -61,6 +62,23 @@ describe('foundation density', () => {
     expect(compact.length).toBeGreaterThan(30);
     expect(measures('[data-lc-density=roomy]')).toEqual(compact);
     expect(measures('  :root').filter((name) => compact.includes(name))).toEqual(compact);
+  });
+
+  // A phone gives its width to the content (4.1).
+  it('gives the roomy density the spaces of the compact one on a phone, and its own from 768 px', () => {
+    const steps = (values: Record<string, string>): string[] =>
+      Object.entries(values).filter(([name]) => /^--lc-(gap|card-padding)(-|$)/.test(name)).map(([name, value]) => `${name}: ${value}`);
+    const density = (name: string, phone: boolean) =>
+      valuesOf('styles/_foundation.scss', `[data-lc-density=${name}]`, phone ? /max-width: 767\.98px/ : /^(?!.*@media)/);
+
+    const compact = steps(density('compact', false));
+    expect(compact).toHaveLength(10);
+    expect(steps(density('roomy', true))).toEqual(compact);
+    expect(Object.keys(density('roomy', true)).filter((name) => !/gap|card-padding/.test(name))).toEqual(['--lc-title']);
+    expect(steps(density('roomy', false)).map((step) => parseInt(step.split(': ')[1], 10))).toEqual([6, 10, 20, 28, 40, 10, 14, 22, 30, 40]);
+    expect(steps(density('compact', true))).toEqual([]);
+    // The same weight as the rule of the density, so it has to come later.
+    expect(css.lastIndexOf('[data-lc-density=roomy] {')).toBeGreaterThan(css.indexOf('(max-width: 767.98px)'));
   });
 
   it('sets the page title and the card title per density', () => {

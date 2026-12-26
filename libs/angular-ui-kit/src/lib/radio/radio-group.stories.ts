@@ -33,7 +33,7 @@ keeps its value after \`valueChange\`, or writes the old one back, the old optio
 marked until \`value\` changes. In a form the group always follows the form, so a control or a model that is set back needs no \`controlled\` (*Signal Form Taken Back*).
 
 **Touch targets:** \`lc-radio size="lg"\` rows are 44 px high, and below 1024 px every size is at least 44 px high. The whole row is the target.
-Rows sit 7 px apart (\`--lc-gap-sm\`, 10 px in the roomy density).
+Rows sit 7 px apart (\`--lc-gap-sm\`, in the roomy density 10 px from 768 px).
         `,
       },
     },

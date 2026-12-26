@@ -20,12 +20,14 @@ without an input.
 ```
 
 `compact` is the default. `roomy` is for websites and for apps with little on a page. Below 1024 px and on a
-touch screen the heights are the same in both: at least 44 px.
+touch screen the heights are the same in both: at least 44 px. Below 768 px the spaces are the same too (since
+4.1): a phone gives its width to the content, so every `--lc-gap…` and `--lc-card-padding…` of `roomy` has the
+value of `compact` there.
 [Both side by side](?path=/story/design-tokens-density--side-by-side).
 
 ### Between things
 
-| Token | `compact` | `roomy` | Use |
+| Token | `compact` | `roomy` from 768 px | Use |
 |---|---|---|---|
 | `--lc-gap-xs` | 4px | 6px | An icon and its text, two badges |
 | `--lc-gap-sm` | 7px | 10px | Buttons in a row, a label and its field, a title and its subtitle |
@@ -36,7 +38,7 @@ touch screen the heights are the same in both: at least 44 px.
 
 ### Inside things
 
-| Token | `compact` | `roomy` | Use |
+| Token | `compact` | `roomy` from 768 px | Use |
 |---|---|---|---|
 | `--lc-card-padding-xs` | 8px | 10px | A chip, a small tile |
 | `--lc-card-padding-sm` | 12px | 14px | A toolbar, a small card |
@@ -44,7 +46,7 @@ touch screen the heights are the same in both: at least 44 px.
 | `--lc-card-padding-lg` | 24px | 30px | A large card, an empty state |
 | `--lc-card-padding-xl` | 32px | 40px | A card on a website |
 | `--lc-page-padding` | 22px | 27px | Around the page, 16px below 768 px in both |
-| `--lc-cell-padding` | 5px | 8px | Above and below the text of a table cell |
+| `--lc-cell-padding` | 5px | 8px | Above and below the text of a table cell, the same at every width |
 
 The heights of controls and rows are on [Sizes and motion](?path=/docs/design-tokens-sizes-motion--docs).
 

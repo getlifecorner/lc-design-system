@@ -61,8 +61,8 @@ export type AppPageColumns = 'main-side' | 'list-detail' | 'equal';
  * window's right edge.
  *
  * - `<main [id]="mainId" tabindex="-1">` holds the default slot as a column (the
- *   density's gap, `--lc-gap`: 14 px compact, 20 px roomy), centred and capped at
- *   `contentMaxWidth` (880 px of content). Side padding `--lc-page-padding` (22 px
+ *   density's gap, `--lc-gap`: 14 px, roomy 20 px from 768 px), centred and capped
+ *   at `contentMaxWidth` (880 px of content). Side padding `--lc-page-padding` (22 px
  *   compact, 27 px roomy, 16 px below 768 px).
  * - `[page-aside]` is the right column: an `<aside>` AFTER `<main>` in the DOM,
  *   shown from 1280 px at 360 px (400 from 1440, 460 from 1920; override
@@ -114,7 +114,8 @@ export type AppPageColumns = 'main-side' | 'list-detail' | 'equal';
  *   `@media (min-width: 1024px) { lc-app-page { --lc-app-page-padding-inline: 32px } }`.
  * - `--lc-app-page-padding-top`: the space above the content (default: `paddingTop`).
  * - `--lc-app-page-gap`: the space between the content's children (the density's
- *   `--lc-gap`: 14 px compact, 20 px roomy; also between the columns with `columns`).
+ *   `--lc-gap`: 14 px, roomy 20 px from 768 px; also between the columns with
+ *   `columns`).
  * - `--lc-app-page-aside-width`: the right column (360 px, 400 from 1440, 460 from 1920).
  * - `--lc-app-page-side-width`: the side column of `columns` (280 px, 320 from
  *   1280, 344 from 1440, 396 from 1920; since 3.65).

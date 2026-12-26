@@ -155,8 +155,10 @@ $surfaces: ':is(#{$frame}, .lc-band) .lc-surface, .lc-band :is(lc-card, lc-next-
       --lc-page-padding: 16px;
     }
 
-    // A German page title of one word fits a 360 px screen.
     [data-lc-density='roomy'] {
+      @include measures.spaces-compact;
+
+      // A German page title of one word fits a 360 px screen.
       --lc-title: 1.6875rem;
     }
   }

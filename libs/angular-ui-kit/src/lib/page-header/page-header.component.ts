@@ -31,8 +31,9 @@ export type PageHeaderSize = 'compact' | 'secondary' | 'default' | 'comfortable'
 
 /**
  * Space above the page header's content (since 3.15).
- * - `default` — the size's block padding (the density's card padding: 17 px
- *               compact, 22 px roomy; `comfortable` 40, `compact` and `secondary` 12)
+ * - `default` — the size's block padding (the density's card padding: 17 px,
+ *               roomy 22 px from 768 px; `comfortable` 40, `compact` and
+ *               `secondary` 12)
  * - `none` 0 · `sm` 8 px · `md` 16 px
  */
 export type PageHeaderPaddingTop = 'default' | 'none' | 'sm' | 'md';
@@ -221,7 +222,7 @@ export class PageHeaderComponent {
 
   /**
    * Space above the header content. `'default'`: the size's block padding
-   * (the density's card padding: 17 px compact, 22 px roomy; comfortable 40, compact/secondary 12). `'none'` 0, `'sm'` 8 px,
+   * (the density's card padding: 17 px, roomy 22 px from 768 px; comfortable 40, compact/secondary 12). `'none'` 0, `'sm'` 8 px,
    * `'md'` 16 px. The bottom padding is unchanged. Use `'none'` with
    * `lc-app-page` `paddingTop="md"` to put the `h1` 16 px below `lc-header`.
    * @default 'default'

@@ -14,6 +14,20 @@
   --lc-nav-item-height-nested: 36px;
   --lc-cell-padding: 5px;
 
+  @include spaces-compact;
+
+  --lc-page-padding: 22px;
+
+  --lc-text: 0.875rem;
+  --lc-text-sm: 0.8125rem;
+  --lc-heading: 1rem;
+  --lc-title: 1.4375rem;
+
+  @include derived;
+}
+
+// The spaces of the compact density; the roomy one has them too on a phone (4.1).
+@mixin spaces-compact {
   // Between things
   --lc-gap-xs: 4px;
   --lc-gap-sm: 7px;
@@ -27,14 +41,6 @@
   --lc-card-padding: 17px;
   --lc-card-padding-lg: 24px;
   --lc-card-padding-xl: 32px;
-  --lc-page-padding: 22px;
-
-  --lc-text: 0.875rem;
-  --lc-text-sm: 0.8125rem;
-  --lc-heading: 1rem;
-  --lc-title: 1.4375rem;
-
-  @include derived;
 }
 
 @mixin roomy {

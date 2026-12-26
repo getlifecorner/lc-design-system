@@ -44,7 +44,7 @@ checkbox means "this box must be checked". Validate the value (e.g. \`Validators
 and set \`error\`. A checkbox's own \`required\` (e.g. "accept the terms") keeps its own \`*\`.
 
 **Touch targets:** in a group, \`size="lg"\` rows are 44 px high, and below 1024 px every size is at least
-44 px high. The whole row is the target. Rows sit 7 px apart (\`--lc-gap-sm\`, 10 px in the roomy density).
+44 px high. The whole row is the target. Rows sit 7 px apart (\`--lc-gap-sm\`, in the roomy density 10 px from 768 px).
 A \`size\` bound on a checkbox wins over the group's.
         `,
       },

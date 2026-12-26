@@ -1368,7 +1368,7 @@ const densityArgType = {
   control: 'inline-radio',
   options: ['compact', 'roomy'],
   description:
-    "`data-lc-density` on the wrapper: the gutter is 17 or 22 px and the padding of an `lg` card 24 or 30 px, at both text sizes. Story only, not a component input",
+    "`data-lc-density` on the wrapper. On a phone the gutter is 17 px and the padding of an `lg` card 24 px in both densities (since 4.1), at both text sizes. Story only, not a component input",
   table: { defaultValue: { summary: "'roomy'" } },
 } as const;
 
@@ -1425,15 +1425,15 @@ export const PageCardLargeText: StoryObj<CardComponent & { textSize: StoryTextSi
   }),
 };
 
-/** Card padding per density and `padding`, in px. */
+/** Card padding per density and `padding`, in px: on a phone and from 768 px. */
 const DENSITY_PADDINGS = [
-  { density: 'compact', cards: [{ padding: 'lg', px: 24 }, { padding: 'md', px: 17 }, { padding: 'sm', px: 12 }, { padding: 'xs', px: 8 }] },
-  { density: 'roomy', cards: [{ padding: 'lg', px: 30 }, { padding: 'md', px: 22 }, { padding: 'sm', px: 14 }, { padding: 'xs', px: 10 }] },
+  { density: 'compact', cards: [{ padding: 'lg', phone: 24, px: 24 }, { padding: 'md', phone: 17, px: 17 }, { padding: 'sm', phone: 12, px: 12 }, { padding: 'xs', phone: 8, px: 8 }] },
+  { density: 'roomy', cards: [{ padding: 'lg', phone: 24, px: 30 }, { padding: 'md', phone: 17, px: 22 }, { padding: 'sm', phone: 12, px: 14 }, { padding: 'xs', phone: 8, px: 10 }] },
 ];
 
 /**
  * Every `padding` in both densities. The steps are px values, so they keep their
- * order at 200 % text.
+ * order at 200 % text. On a phone the roomy steps are the compact ones (since 4.1).
  */
 export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: StoryTextSize }> = {
   name: 'Paddings per Density at 200 % Text (phone)',
@@ -1446,7 +1446,7 @@ export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: Stor
     docs: {
       description: {
         story:
-          '`padding` `lg`, `md`, `sm` and `xs` in an `lc-container` per `data-lc-density`, at 200 % root text. Each step keeps the px value named in the card at every text size (since 4.0 at every width), so the text column keeps its room. Open it in the canvas at 360 px.',
+          '`padding` `lg`, `md`, `sm` and `xs` in an `lc-container` per `data-lc-density`, at 200 % root text. Each step keeps the px value named in the card at every text size, so the text column keeps its room. Below 768 px the steps of `roomy` are those of `compact` (since 4.1). Open it in the canvas at 360 px.',
       },
     },
   },
@@ -1460,7 +1460,7 @@ export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: Stor
               <div style="display: flex; flex-direction: column; gap: 12px;">
                 @for (card of block.cards; track card.padding) {
                   <lc-card variant="outlined" [padding]="card.padding">
-                    <p style="margin: 0;">{{ block.density }} · {{ card.padding }} · {{ card.px }}&nbsp;px</p>
+                    <p style="margin: 0;">{{ block.density }} · {{ card.padding }} · <span class="on-phone">{{ card.phone }}</span><span class="from-768">{{ card.px }}</span>&nbsp;px</p>
                   </lc-card>
                 }
               </div>
@@ -1468,6 +1468,7 @@ export const DensityPaddingsLargeText: StoryObj<CardComponent & { textSize: Stor
           </div>
         }
       </div>
+      <style>.from-768 { display: none; } @media (min-width: 768px) { .on-phone { display: none; } .from-768 { display: inline; } }</style>
       ${LARGE_TEXT_STYLE}`,
   }),
 };

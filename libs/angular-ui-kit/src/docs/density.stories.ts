@@ -13,7 +13,7 @@ const meta: Meta = {
         component: `
 \`data-lc-density\` on \`<html>\` sets the density of an app: \`compact\` (default) or \`roomy\`. On any other
 element it sets the density of that part of the page. Below 1024 px and on a touch screen both give every
-control at least 44 px.
+control at least 44 px. Below 768 px \`roomy\` has the spaces of \`compact\` (since 4.1).
 
 The values and when to use which are on [Spacing and density](?path=/docs/design-tokens-spacing--docs).
         `,
@@ -67,7 +67,7 @@ const panel = 'display: grid; align-content: start; gap: var(--lc-gap); min-widt
 export const SideBySide: Story = {
   name: 'Side By Side',
   parameters: {
-    docs: { description: { story: 'The same components twice. Only `data-lc-density` differs.' } },
+    docs: { description: { story: 'The same components twice. Only `data-lc-density` differs. Below 768 px the gaps, the paddings and the heights are the same in both (since 4.1); the headings stay larger in `roomy`.' } },
   },
   render: () => ({
     props,
@@ -107,7 +107,7 @@ const MEASURES = [
 
 export const Measures: Story = {
   parameters: {
-    docs: { description: { story: 'Every measure at its size, read from the live tokens.' } },
+    docs: { description: { story: 'Every measure at its size, read from the live tokens. Below 768 px the five gaps and the five card paddings of `roomy` are those of `compact` (since 4.1).' } },
   },
   render: () => ({
     template: `

@@ -671,7 +671,7 @@ export const FieldLargeText: StoryObj<NextStepCardComponent & { textSize: StoryT
       control: 'inline-radio',
       options: ['compact', 'roomy'],
       description:
-        "`data-lc-density` on the wrapper: gutter and card padding 17 or 22 px, at both text sizes. Story only, not a component input",
+        "`data-lc-density` on the wrapper. On a phone the gutter and the card padding are 17 px in both densities (since 4.1), at both text sizes. Story only, not a component input",
       table: { defaultValue: { summary: "'roomy'" } },
     },
   },
@@ -681,7 +681,7 @@ export const FieldLargeText: StoryObj<NextStepCardComponent & { textSize: StoryT
     docs: {
       description: {
         story:
-          'Since 3.60.1: an early-access sign-up, an `lc-input` in `[slot=body]` and an `lc-button` in `[slot=actions]` inside `lc-container size="sm"`, at 200 % root text in the `roomy` density. The gutter and the card padding (22 px each) keep their size, so the field keeps its width. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.60.1: an early-access sign-up, an `lc-input` in `[slot=body]` and an `lc-button` in `[slot=actions]` inside `lc-container size="sm"`, at 200 % root text in the `roomy` density. The gutter and the card padding (17 px each, since 4.1 as in `compact`) keep their size, so the field keeps its width. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },

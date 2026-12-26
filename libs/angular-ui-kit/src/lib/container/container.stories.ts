@@ -43,8 +43,8 @@ Use for a max-width wrapper of content; the main column of an app page inside lc
 - Vertical padding in the scale of \`lc-section\` (\`spacing\`)
 - Centered content alignment
 - One side edge with \`lc-header\`, \`lc-footer\` and \`lc-page-header\` (since 4.1): 17 px, 24 px from 640 px and
-  32 px from 1024 px (22, 30 and 40 px in the roomy density). \`--lc-content-padding-inline\` on \`:root\` or any
-  ancestor moves all of them
+  32 px from 1024 px (in the roomy density 30 px from 768 px and 40 px from 1024 px).
+  \`--lc-content-padding-inline\` on \`:root\` or any ancestor moves all of them
 
 **Choosing between \`xxl\` and \`full\`:** \`xxl\` caps content at the
 \`--lc-content-max-width\` token (1536px) and keeps it centred — the right choice for
@@ -187,7 +187,7 @@ export const OneEdge: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: `lc-header`, `lc-container` and `lc-footer` stand on one side edge without any setting. The logo, the text and the first link of the footer share a line at every width: 17 px, 24 px from 640 px and 32 px from 1024 px (22, 30 and 40 px in the roomy density).',
+          'Since 4.1: `lc-header`, `lc-container` and `lc-footer` stand on one side edge without any setting. The logo, the text and the first link of the footer share a line at every width: 17 px, 24 px from 640 px and 32 px from 1024 px (in the roomy density 30 px from 768 px and 40 px from 1024 px).',
       },
     },
   },

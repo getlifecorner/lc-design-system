@@ -21,7 +21,7 @@ const meta: Meta<StackComponent> = {
     gap: {
       control: 'select',
       options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'],
-      description: 'Spacing between items: `none` 0, `xs` 4, `sm` 7, `md` 14, `lg` 24 or `xl` 32 px (compact density; roomy 0, 6, 10, 20, 28, 40 px)',
+      description: 'Spacing between items: `none` 0, `xs` 4, `sm` 7, `md` 14, `lg` 24 or `xl` 32 px (in the roomy density 0, 6, 10, 20, 28 and 40 px from 768 px)',
       table: { defaultValue: { summary: 'md' } },
     },
     align: {

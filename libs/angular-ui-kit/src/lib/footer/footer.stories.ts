@@ -558,7 +558,7 @@ export const RowGutter: Story = {
     docs: {
       description: {
         story:
-          "Since 4.1: the header, the footer (columns and row) and `lc-container` stand on one side edge: 17 px, 24 px from 640 px and 32 px from 1024 px (22, 30 and 40 px in the roomy density). `--lc-content-padding-inline` on a wrapper around them moves the edge of all (here 40 px), so the first link starts at the logo's x at every width.",
+          "Since 4.1: the header, the footer (columns and row) and `lc-container` stand on one side edge: 17 px, 24 px from 640 px and 32 px from 1024 px (in the roomy density 30 px from 768 px and 40 px from 1024 px). `--lc-content-padding-inline` on a wrapper around them moves the edge of all (here 40 px), so the first link starts at the logo's x at every width.",
       },
     },
   },
