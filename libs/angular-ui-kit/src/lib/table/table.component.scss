@@ -603,42 +603,6 @@
   }
 }
 
-// Responsive mobile stacking (optional - can be enabled via CSS class)
-@media (max-width: 640px) {
-  .lc-table-wrapper--stack {
-    .lc-table {
-      thead {
-        display: none;
-      }
-      
-      tbody tr {
-        display: block;
-        margin-bottom: var(--lc-space-4);
-        border: 1px solid var(--lc-hairline);
-        border-radius: var(--lc-radius-control);
-      }
-      
-      tbody tr :is(td, th) {
-        display: block;
-        text-align: right;
-        padding: var(--lc-space-2) var(--lc-space-4);
-        border-bottom: 1px solid var(--lc-divider);
-        
-        &:last-child {
-          border-bottom: none;
-        }
-        
-        &::before {
-          content: attr(data-label);
-          float: left;
-          font-weight: var(--lc-font-weight-semibold);
-          color: var(--lc-ink-2);
-        }
-      }
-    }
-  }
-}
-
 // DS2.0: filter/edit inputs and pagination buttons read from semantic surface
 // tokens (correct in both themes), so no per-theme override is needed here.
 
@@ -740,7 +704,7 @@
 // `cellClass` / `cellStyle` still win as in LTR. Head cells align to the
 // inline start (right), the sortable arrow reserve and the arrow move to the
 // left (end cells were already logical), actions `start` go right and `end`
-// go left. The stack mode stays physical.
+// go left.
 .lc-table {
   thead tr th:where(:dir(rtl)) {
     text-align: right;

@@ -165,4 +165,11 @@ describe('lc-table by its own width (4.0)', () => {
   it('has no axe violations', async () => {
     expect(violations(await audit(el()))).toEqual([]);
   });
+
+  it('is the only layout of a phone: the unused stack class of 3.x is gone (4.1)', () => {
+    // No input ever set `lc-table-wrapper--stack`, no cell carried the `data-label` it printed, and
+    // its columns were fixed to the right whatever the writing direction.
+    expect(css).not.toContain('lc-table-wrapper--stack');
+    expect(css).not.toContain('data-label');
+  });
 });

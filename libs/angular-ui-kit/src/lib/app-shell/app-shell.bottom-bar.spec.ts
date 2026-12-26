@@ -179,8 +179,11 @@ describe('[shell-bottom-bar] styles (3.61, AC-10, AC-11)', () => {
     expect(rules[0].trim()).toBe('display: none;');
     const rule = rules[1];
     expect(rule).toContain('position: fixed');
-    expect(rule).toContain('inset-inline-start: max(16px, env(safe-area-inset-left, 0px))');
-    expect(rule).toContain('inset-inline-end: max(16px, env(safe-area-inset-right, 0px))');
+    // 4.1 (AC-38): `left` and `right` instead of the inline pair. The inset belongs to a side of the
+    // phone, not of the text: under `dir="rtl"` the bar kept the room of a notch on the wrong side.
+    expect(rule).toContain('left: max(16px, env(safe-area-inset-left, 0px))');
+    expect(rule).toContain('right: max(16px, env(safe-area-inset-right, 0px))');
+    expect(rule).not.toContain('inset-inline');
     expect(rule).toContain('bottom: var(--_lc-app-shell-bottom-bar-bottom, calc(var(--_lc-app-shell-bar, 72px) + 24px + env(safe-area-inset-bottom, 0px)))');
     expect(rule).toContain('background: var(--lc-app-shell-bottom-bar-bg, var(--lc-surface))');
     expect(rule).toContain('border-radius: var(--lc-app-shell-bottom-bar-radius, var(--lc-radius-control))');

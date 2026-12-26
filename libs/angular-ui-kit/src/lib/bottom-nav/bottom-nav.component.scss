@@ -208,11 +208,11 @@
   }
 }
 
-// Count bubble on the icon's top-right corner, above the pill.
+// Count bubble on the icon's upper corner at the inline end, above the pill.
 .lc-bottom-nav__badge {
   position: absolute;
   top: -4px;
-  left: calc(50% + 6px);
+  inset-inline-start: calc(50% + 6px);
   display: flex;
   pointer-events: none;
 }
@@ -220,10 +220,11 @@
 // 3.33 (request 052, 050-n6, D-2): on the last entry the badge's box spans
 // from the pill centre + 6 px to the entry's end edge (the entry is its
 // containing block; top 2 px = 4 px above the pill, as before). A badge that
-// fits sits at the box's start, where it always sat; one that would pass the
-// entry ("99+" on the More entry of a five-entry bar at 360 px) overflows
-// towards the start instead (`safe`), so it ends at the entry's edge. Without
-// `safe` the fallback keeps the old position.
+// fits sits at the box's start, where it always sat: the unseen spacer takes
+// what is left. One that would pass the entry ("99+" on the More entry of a
+// five-entry bar at 360 px) leaves the spacer nothing and overflows towards the
+// start, so it ends at the entry's edge. No `direction` of its own (4.1): the
+// text of the badge follows the page, as on every other entry.
 .lc-bottom-nav__entry:last-child {
   position: relative;
 
@@ -233,13 +234,16 @@
 
   .lc-bottom-nav__badge {
     top: 2px;
-    right: 0;
-    direction: rtl;
+    inset-inline-end: 0;
     justify-content: flex-end;
-    justify-content: safe flex-end;
 
     > lc-badge {
-      direction: ltr;
+      flex: none;
+    }
+
+    &::after {
+      content: '';
+      flex: 1;
     }
   }
 }

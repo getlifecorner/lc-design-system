@@ -394,6 +394,46 @@ export const MoreBadgeThreeCharacters: Story = {
   }),
 };
 
+/** Since 4.1: badges from right to left, on the icon's left. */
+export const BadgesRtl: Story = {
+  name: 'Badges Rtl',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1 a badge under `dir="rtl"` stands on the icon\'s left, 6 px from its middle, as it stands on the right in a page that reads from left to right. "99+" on the last entry of five would pass the entry\'s edge, so it ends there and grows towards the middle. The text of a badge follows the page on every entry.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      three: [
+        { id: 'overview', label: 'Übersicht', icon: 'home', route: '/' },
+        { id: 'inbox', label: 'Eingang', icon: 'inbox', route: '/inbox', badge: { value: 3, tone: 'primary' } },
+        { id: 'customers', label: 'Kunden', icon: 'users', route: '/customers' },
+      ],
+      six: sixDestinations.map((item) => (item.id === 'projects' ? { ...item, badge: { value: 2, tone: 'primary' } } : item)),
+      ninetyNine: { value: '99+', tone: 'primary' },
+    },
+    template: `
+      <div dir="rtl" style="display: flex; flex-direction: column; gap: 16px;">
+        ${phoneFrame(
+          `<lc-bottom-nav [items]="three" activeRoute="/" variant="floating" [fixed]="false" badgeAriaLabel="{value} neu" ariaLabel="Hauptnavigation, schwebend" />`,
+          '16px',
+          'de',
+        )}
+        ${phoneFrame(
+          `<lc-bottom-nav [items]="six" activeRoute="/calendar" moreLabel="Mehr" moreRoute="/more" [moreBadge]="ninetyNine" badgeAriaLabel="{value} neu"
+             variant="docked" [fixed]="false" ariaLabel="Hauptnavigation, angedockt" />`,
+          '0',
+          'de',
+        )}
+      </div>`,
+  }),
+};
+
 /** `moreBadge` with `showMore` (since 3.31): two destinations plus "Mehr", which is read as "Mehr 1 offen". */
 export const MoreBadgeGerman: Story = {
   name: 'More Badge (German, floating)',

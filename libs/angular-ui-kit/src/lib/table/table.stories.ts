@@ -2745,6 +2745,22 @@ export const WorklistInAColumnDe: Story = {
   render: () => ({ template: `<lc-table-worklist-demo maxWidth="420px" />` }),
 };
 
+/** The phone list from right to left. */
+export const PhoneListRtl: Story = {
+  ...WorklistDe,
+  name: 'Phone List Rtl',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'The rows of the phone list (`phone`) under `dir="rtl"`: the title, the details and the small print start at the right edge, and "Auswählen" puts the checkboxes there as well. This list is the one phone layout of the table. The styles of an older one, for the class `lc-table-wrapper--stack` that no input ever set, are gone since 4.1.',
+      },
+    },
+  },
+  render: () => ({ template: `<div dir="rtl"><lc-table-worklist-demo maxWidth="420px" /></div>` }),
+};
+
 const INVOICE_ROWS = [
   { number: 'INV-2026-0408', customer: 'Halmgrund Housing', date: '12 Oct', amount: 38400 },
   { number: 'INV-2026-0409', customer: 'Tannlicht Cinema', date: '19 Oct', amount: 1240.5 },

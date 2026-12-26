@@ -18,7 +18,11 @@ describe('lc-bottom-nav — badge on the last entry stays inside (3.33, 050-n6)'
   };
 
   it('the badge keeps its place on every other entry', () => {
-    expect(rule('.lc-bottom-nav__badge')).toMatch(/position: absolute;\s*top: -4px;\s*left: calc\(50% \+ 6px\);\s*display: flex;\s*pointer-events: none;/);
+    // 4.1 (AC-38): the inline start instead of `left`. Left to right it is the same place; right to
+    // left the badge stood on the icon's right and now stands on its left, as the text reads.
+    expect(rule('.lc-bottom-nav__badge')).toMatch(
+      /position: absolute;\s*top: -4px;\s*inset-inline-start: calc\(50% \+ 6px\);\s*display: flex;\s*pointer-events: none;/,
+    );
   });
 
   it('the last entry is the containing block (its pill no longer is)', () => {
@@ -26,11 +30,18 @@ describe('lc-bottom-nav — badge on the last entry stays inside (3.33, 050-n6)'
     expect(rule('.lc-bottom-nav__entry:last-child .lc-bottom-nav__pill')).toMatch(/position: static;/);
   });
 
-  it('its badge box spans from the pill centre + 6 px to the entry end, overflowing towards the start (safe), with a fallback', () => {
-    expect(rule('.lc-bottom-nav__entry:last-child .lc-bottom-nav__badge')).toMatch(
-      /top: 2px;\s*right: 0;\s*direction: rtl;\s*justify-content: flex-end;\s*justify-content: safe flex-end;/,
-    );
-    expect(rule('.lc-bottom-nav__entry:last-child .lc-bottom-nav__badge > lc-badge')).toMatch(/direction: ltr;/);
+  // 4.1 (AC-38): the box of 3.33 turned its direction round to overflow towards the start, which
+  // holds in one writing direction only. An unseen spacer behind the badge does the same in both:
+  // it takes what a short badge leaves free, and a wide one leaves it nothing.
+  it('its badge box spans from the pill centre + 6 px to the entry end, and a wide badge overflows towards the start', () => {
+    const last = '.lc-bottom-nav__entry:last-child .lc-bottom-nav__badge';
+    expect(rule(last)).toMatch(/top: 2px;\s*inset-inline-end: 0;\s*justify-content: flex-end;/);
+    expect(rule(`${last} > lc-badge`)).toMatch(/flex: none;/);
+    expect(rule(`${last}::after`)).toMatch(/content: "";\s*flex: 1;/);
+  });
+
+  it('sets no direction, so the text of a badge follows the page on every entry', () => {
+    expect(css).not.toMatch(/[\s;{]direction:/);
   });
 
   it('documents the three-character limit in the JSDoc', () => {

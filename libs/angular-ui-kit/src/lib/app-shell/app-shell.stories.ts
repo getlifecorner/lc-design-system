@@ -443,9 +443,9 @@ const outlinedCard = (body: string) => `<lc-card variant="outlined" padding="md"
  * Sidebar-first (since 3.14): `navPlacement="full-height"` with a petrol
  * `lc-sidenav theme="dark"` (the sidenav hooks, set by the app on `.story-petrol-shell
  * lc-sidenav`), the text brand at the top, a tint on the shell and white
- * outlined cards.
+ * outlined cards. `bottomBar` stands before the bottom nav.
  */
-const fullHeightTemplate = `
+const fullHeightTemplate = (bottomBar = '') => `
   <div class="story-petrol-shell" lang="de">
     <a class="skip-to-content" href="#main">Zum Inhalt springen</a>
     <lc-app-shell [navPlacement]="navPlacement" [style.--lc-app-shell-bg-image]="tint">
@@ -468,7 +468,7 @@ const fullHeightTemplate = `
         ${outlinedCard(placeholder('‹Kostenstellen›', 240))}
         ${outlinedCard(placeholder('‹Projekte mit Fristen›', 320))}
       </lc-app-page>
-      <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="workspaceBar" activeRoute="/" />
+      ${bottomBar}<lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Hauptnavigation" [items]="workspaceBar" activeRoute="/" />
     </lc-app-shell>
   </div>
   <style>
@@ -485,6 +485,15 @@ const fullHeightTemplate = `
     }
   </style>`;
 
+const fullHeightProps = {
+  workspaceNav,
+  workspaceBar: workspaceNav.slice(0, 5),
+  tint,
+  statTrendDe,
+  costs: [44.1, 44.8, 45.2, 45.0, 45.9, 46.4, 46.1, 47.0, 47.6, 48.2],
+  variance: [0.1, 0.15, 0.12, 0.18, 0.14, 0.16, 0.2, 0.17, 0.19, 0.2],
+};
+
 export const FullHeightNav: Story = {
   args: { navPlacement: 'full-height' },
   parameters: {
@@ -496,16 +505,28 @@ export const FullHeightNav: Story = {
     },
   },
   render: (args) => ({
-    props: {
-      ...args,
-      workspaceNav,
-      workspaceBar: workspaceNav.slice(0, 5),
-      tint,
-      statTrendDe,
-      costs: [44.1, 44.8, 45.2, 45.0, 45.9, 46.4, 46.1, 47.0, 47.6, 48.2],
-      variance: [0.1, 0.15, 0.12, 0.18, 0.14, 0.16, 0.2, 0.17, 0.19, 0.2],
+    props: { ...args, ...fullHeightProps },
+    template: fullHeightTemplate(),
+    moduleMetadata: { imports: [StatTrendComponent, CardComponent] },
+  }),
+};
+
+/** Since 4.1: the side navigation at the right, and room for a notch on its own side. */
+export const FullHeightNavRtl: Story = {
+  args: { navPlacement: 'full-height' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Under `dir="rtl"` the nav column stands at the right and the header beside it at the left. Since 4.1 the room for a notch stays on the side of the notch: from 1024 px the nav takes the inset at the right, the header and the page the one at the left. On a phone in landscape the bar above the bottom nav (`[shell-bottom-bar]`) starts and ends behind the notch as well.',
+      },
+      story: { inline: false, height: '720px' },
     },
-    template: fullHeightTemplate,
+  },
+  render: (args) => ({
+    props: { ...args, ...fullHeightProps },
+    template: `<div dir="rtl">${fullHeightTemplate(`<div shell-bottom-bar><lc-alert tone="info" title="Import läuft" message="3 von 5 Lieferscheinen gelesen." /></div>
+      `)}</div>`,
     moduleMetadata: { imports: [StatTrendComponent, CardComponent] },
   }),
 };
