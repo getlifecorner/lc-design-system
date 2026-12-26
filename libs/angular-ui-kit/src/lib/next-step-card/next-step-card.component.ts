@@ -30,13 +30,17 @@ export type NextStepCardVariant = 'default' | 'soft';
  * - `inline`: side by side at the end of the card; below 480 px card width in
  *   their own row, aligned with the text
  * - `stacked`: always in their own row, one per line, each as wide as the line, 8 px apart
+ * - `below` (since 4.1): always under the body, each action at its own width, the primary
+ *   first. For a card with a form, whose button follows the field it submits. Below 480 px
+ *   card width only the title stands beside the icon tile; message, body, blockers, meta and
+ *   actions have the full width
  */
-export type NextStepCardActionsLayout = 'inline' | 'stacked';
+export type NextStepCardActionsLayout = 'inline' | 'stacked' | 'below';
 
 /**
  * Weight of the two built-in actions.
  * - `default`: a filled primary and an `outline` secondary, the primary last
- *   (stacked: the primary first)
+ *   (stacked and below: the primary first)
  * - `equal`: two answers of the same weight (a question such as „Teilen?“):
  *   both `outline` in the primary tone at `actionSize`, the primary first
  */
@@ -46,7 +50,8 @@ export type NextStepCardActionsStyle = 'default' | 'equal';
  * Arrangement of the card, since 3.65 for `variant="soft"`, since 4.0 for both.
  * - `default`: the actions at the end of the first line
  * - `row`: from a card width of 44rem (704 px), icon, text and actions stand in one row
- *   (a 5rem minimum height); narrower, the card looks like `default`
+ *   (a 5rem minimum height); narrower, the card looks like `default`. No effect with
+ *   `actionsLayout="below"`
  */
 export type NextStepCardLayout = 'default' | 'row';
 
@@ -75,19 +80,24 @@ let nextCardId = 0;
  *   prefix); each projected element with `slot="blockers"` becomes one row —
  *   blockers are rows IN the card, never additional banners
  * - `[slot='meta']`: one footer line (icon + text)
- * - `[slot='actions']`: fully replaces the built-in action buttons
+ * - `[slot='actions']`: fully replaces the built-in action buttons. A button or
+ *   button link with `fullWidth` fills a line of its own at every card width,
+ *   with `"mobile"` below 481 px of window width; only in a row (`layout="row"`
+ *   from 44rem) it stays as wide as its label
  * - `[slot='actions-note']` (since 4.1): a line under the buttons that starts
  *   where they start, in every layout. For a hint that belongs to the action, or
  *   for the reason of a projected disabled button. Shows only with actions
  * - `[slot='body']`: content below the message without the message's text
- *   styles, so form fields, lists or a description list keep their own look
+ *   styles, so form fields, lists or a description list keep their own look.
+ *   For a form set `actionsLayout="below"`, so the button follows the field
+ *   (since 4.1)
  * - `role="region"` labelled by the title; optional polite live announcement
  *   of title changes via `announce`
  * - Narrow layout: below 480 px of card width (a CSS container query on the
- *   host) the icon sits beside the title, message, body, blockers and meta
- *   take the full inner width, and the actions take their own row, aligned with
- *   the text. A projected
- *   `fullWidth` button gets its own row at every width.
+ *   host) message, body, blockers and meta stay in the column beside the icon
+ *   tile, and the actions have a line of their own under it, aligned with the
+ *   text. With `actionsLayout="below"` (since 4.1) only the title stands beside
+ *   the tile, everything else has the full width
  * - `variant="soft"`: the tinted card of the content look; `actionsLayout`
  *   `stacked` for several equal-width actions; `headingLevel` for a heading
  * - `actionsStyle="equal"` (since 3.16): a question with two answers of the
@@ -173,7 +183,10 @@ export class NextStepCardComponent implements AfterViewChecked {
    * Layout of several actions. `inline`: side by side at the end of the card
    * (below 480 px card width in their own row, aligned with the text). `stacked`: always
    * in their own row, one per line, each as wide as the line, 8 px apart (e.g. a
-   * list of sign-in methods).
+   * list of sign-in methods). `below` (since 4.1): always under the body, each action at
+   * its own width, the primary first. For a card with a form, whose button follows the
+   * field it submits. Below 480 px card width only the title stands beside the icon tile;
+   * message, body, blockers, meta and actions have the full width.
    * @default 'inline'
    */
   actionsLayout = input<NextStepCardActionsLayout>('inline');
@@ -187,7 +200,7 @@ export class NextStepCardComponent implements AfterViewChecked {
 
   /**
    * Weight of the built-in actions. `default`: filled primary, `outline`
-   * secondary, primary last (stacked: first). `equal`: two answers of the same
+   * secondary, primary last (stacked and below: first). `equal`: two answers of the same
    * weight, both `outline` in the primary tone at `actionSize`, primary first
    * (`primaryClick`, `secondaryClick`, `primaryLoading`, `primaryDisabled` and
    * `announce` work as before). Use `actionSize="lg"` (the 44 px
@@ -199,7 +212,7 @@ export class NextStepCardComponent implements AfterViewChecked {
   /**
    * Arrangement of the card (since 3.65; since 4.0 also with `variant="default"`).
    * `'row'`: from a card width of 44rem (704 px), icon, text and actions stand in one row;
-   * narrower, the card looks like `'default'`.
+   * narrower, the card looks like `'default'`. No effect with `actionsLayout="below"`.
    * @default 'default'
    */
   layout = input<NextStepCardLayout>('default');
@@ -246,8 +259,8 @@ export class NextStepCardComponent implements AfterViewChecked {
 
   /**
    * Label of the secondary action, an `outline` button. Inline it stands
-   * before the primary; with `actionsLayout="stacked"` after it (since 3.61 the
-   * primary is first). `[slot='actions']` replaces all built-in actions:
+   * before the primary; with `actionsLayout="stacked"` or `"below"` after it (since
+   * 3.61 the primary is first). `[slot='actions']` replaces all built-in actions:
    * `secondaryLabel` isn't rendered beside projected actions; project the
    * secondary too.
    * @default undefined
@@ -361,8 +374,10 @@ export class NextStepCardComponent implements AfterViewChecked {
       `lc-next-step-card--${this.tone()}`,
       this.variant() === 'soft' ? 'lc-next-step-card--soft' : null,
       this.actionsLayout() === 'stacked' ? 'lc-next-step-card--actions-stacked' : null,
+      this.actionsLayout() === 'below' ? 'lc-next-step-card--actions-below' : null,
       this.dismissible() ? 'lc-next-step-card--dismissible' : null,
-      this.layout() === 'row' ? 'lc-next-step-card--row' : null,
+      // One row would put the buttons beside the body again, so `below` wins at every width.
+      this.layout() === 'row' && this.actionsLayout() !== 'below' ? 'lc-next-step-card--row' : null,
     ]
       .filter(Boolean)
       .join(' '),

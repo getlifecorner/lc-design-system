@@ -139,9 +139,9 @@ const meta: Meta<NextStepCardComponent> = {
     },
     actionsLayout: {
       control: 'select',
-      options: ['inline', 'stacked'],
+      options: ['inline', 'stacked', 'below'],
       description:
-        'Since 3.3: `inline` — side by side at the end of the card, below 480 px card width in their own row, aligned with the text. `stacked` — always in their own row, one per line, each as wide as the line, 8 px apart.',
+        'Since 3.3: `inline` — side by side at the end of the card, below 480 px card width in their own row, aligned with the text. `stacked` — always in their own row, one per line, each as wide as the line, 8 px apart. `below` (since 4.1) — always under the body, each action at its own width, the primary first. For a card with a form, whose button follows the field it submits. Below 480 px card width only the title stands beside the icon tile; message, body, blockers, meta and actions have the full width.',
       table: { defaultValue: { summary: 'inline' } },
     },
     actionSize: {
@@ -169,7 +169,7 @@ const meta: Meta<NextStepCardComponent> = {
       control: 'select',
       options: ['default', 'row'],
       description:
-        'Since 3.65 for the soft card, since 4.0 for both variants. `row`: from a card width of 704 px (44rem), icon, text and actions stand in one row at least 80 px high; narrower, the card looks like `default`.',
+        'Since 3.65 for the soft card, since 4.0 for both variants. `row`: from a card width of 704 px (44rem), icon, text and actions stand in one row at least 80 px high; narrower, the card looks like `default`. No effect with `actionsLayout="below"`.',
       table: { defaultValue: { summary: 'default' } },
     },
     primaryLoading: { control: 'boolean', description: 'Shows a spinner on the primary action.', table: { defaultValue: { summary: 'false' } } },
@@ -233,15 +233,20 @@ Use for the status of a page and its one next step; a message that reports one e
   the primary button
 - \`[slot='blockers']\`: what still stands in the way, one line per projected element
 - \`[slot='meta']\`: one quiet line below the text, with an icon if you like
-- \`[slot='actions']\`: replaces the built-in buttons
+- \`[slot='actions']\`: replaces the built-in buttons. A button or button link with \`fullWidth\` fills a line of its
+  own at every card width, with \`"mobile"\` below 481 px of window width; only in a row (\`layout="row"\` from 704 px)
+  it stays as wide as its label. See *Full Width Action*
 - \`[slot='actions-note']\` (since 4.1): a line under the buttons that starts where they start, in every layout. For
   a hint that belongs to the action, or for the reason of a projected disabled button. Shows only with actions
 - \`[slot='body']\` (since 3.3): content below the message without its text styles, so form fields and lists keep
-  their own look
+  their own look. For a form set \`actionsLayout="below"\`, so the button follows the field (since 4.1)
 - \`role="region"\` with the title as its name; \`announce\` reports a new title (\`aria-live="polite"\`)
 - **Narrow (since 3.3):** below 480 px of card width (a container query on the host) the actions move below the
   text and line up with it. The card follows its own width, not the window's, so it works in a side column and in a
   dialog. It takes the full width of its parent.
+- **\`actionsLayout="below"\` (since 4.1):** for a card with a form: the actions stand under the body at every width,
+  each at its own width, the primary first. Below 480 px of card width only the title stands beside the icon tile, so
+  a field has the full width of the card. See *Actions Below*.
 - **\`variant="soft"\` (since 3.3):** the same card on a tint of its tone, without a line around it;
   \`actionsLayout="stacked"\` for several actions of equal width; \`headingLevel\` for a heading; \`actionSize\` and
   \`linkTarget\` for the built-in actions
@@ -445,8 +450,8 @@ export const SoftTones: Story = {
 };
 
 /**
- * Narrow layout at phone width: icon beside the title, text at full width, the
- * action in its own row and stretched. Same markup, no input.
+ * Narrow layout at phone width: the text stays beside the icon tile, the action has a line
+ * of its own under it, at its own width. Same markup, no input.
  */
 export const NarrowOnPhone: Story = {
   render: () => ({
@@ -531,9 +536,8 @@ const largeTextCards = (lang = 'en', soft = '', softMessage = '', title = '', me
   </div>`;
 
 /**
- * Since 3.11: the narrow card at 200 % text. When icon, gap and the title's
- * longest word don't fit on one line, the title moves below the icon instead of
- * breaking inside the word. The root text size is raised in the canvas only
+ * Since 3.11: the narrow card at 200 % text. The icon tile keeps its size, and the text
+ * stays in the column beside it. The root text size is raised in the canvas only
  * (`#storybook-root`), so the docs page keeps 100 %.
  */
 export const LargeText: LargeTextStory = {
@@ -545,7 +549,7 @@ export const LargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          'Since 3.11: a soft card for an overview page (`variant="soft"`, `[headingLevel]="2"`, no actions) and a default card with two actions, each as wide as the viewport minus 48 px, with the root text at 200 %. Below 30rem of card width the card is a wrapping row: the title shares the first line with the icon while its longest word fits there, and otherwise moves below the icon and takes the full width, so "Nichts zu tun" never breaks inside "Nichts". Where the title fits, the card looks exactly as before. German, then English. Open it in the canvas at 360 or 320 px.',
+          'Since 3.11: a soft card for an overview page (`variant="soft"`, `[headingLevel]="2"`, no actions) and a default card with two actions, each as wide as the viewport minus 48 px, with the root text at 200 %. The icon tile keeps its size, and since 4.0 the text stays in the column beside it; a word that is too long for the column gets a hyphen in the language of the page. With `actionsLayout="below"` only the title stands beside the tile, see *Actions Below Large Text*. German, then English. Open it in the canvas at 360 or 320 px.',
       },
     },
   },
@@ -672,6 +676,14 @@ export const FocusAfterAction: Story = {
   },
 };
 
+const densityArgType = {
+  control: 'inline-radio',
+  options: ['compact', 'roomy'],
+  description:
+    '`data-lc-density` on the wrapper. On a phone the gutter and the card padding are 17 px in both densities (since 4.1), at both text sizes. Story only, not a component input',
+  table: { defaultValue: { summary: "'roomy'" } },
+} as const;
+
 /** One language of an early-access sign-up: a card with a field and its action, in the page container. */
 const joinCard = (lang: 'de' | 'en', title: string, message: string, label: string, action: string) => `
   <lc-container lang="${lang}" size="sm">
@@ -693,13 +705,7 @@ export const FieldLargeText: StoryObj<NextStepCardComponent & { textSize: StoryT
   args: { textSize: '200%', density: 'roomy' },
   argTypes: {
     textSize: textSizeArgType,
-    density: {
-      control: 'inline-radio',
-      options: ['compact', 'roomy'],
-      description:
-        "`data-lc-density` on the wrapper. On a phone the gutter and the card padding are 17 px in both densities (since 4.1), at both text sizes. Story only, not a component input",
-      table: { defaultValue: { summary: "'roomy'" } },
-    },
+    density: densityArgType,
   },
   parameters: {
     layout: 'fullscreen',
@@ -979,13 +985,13 @@ const IMPORT_MESSAGES = [
   'Alle 5 Lieferscheine sind gelesen. Zwei passen zu keiner Bestellung, ordne sie zu, bevor du den Import abschließt.',
 ] as const;
 
-/** Since 4.1: the hook for the smallest height, on a card and on a row whose message changes its length. */
+/** Since 4.1: the hook for the smallest height, on a card, on a row and with the actions below, while the message changes its length. */
 export const MinHeightDe: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Since 4.1: `--lc-next-step-card-min-height` on the card. „Nächster Stand“ goes through messages of one, two and three lines: both cards keep their height, so nothing below them moves. Give the hook the height of the longest text you expect in each width, here with a container query: 13rem while the button stands below the text, 8rem beside it, 7rem for the row. With larger text the card grows past it and nothing is cut. Unset, the card is as high as its content, and the row at least 5rem.",
+          "Since 4.1: `--lc-next-step-card-min-height` on the card. „Nächster Stand“ goes through messages of one, two and three lines: all three cards keep their height, so nothing below them moves. Give the hook the height of the longest text you expect in each width, here with a container query: 13rem while the button stands below the text, 8rem beside it, 7rem for the row, and 12rem for the third card, whose button stands below the text in every width. With larger text the card grows past it and nothing is cut. Unset, the card is as high as its content, and the row at least 5rem.",
       },
     },
   },
@@ -998,13 +1004,17 @@ export const MinHeightDe: Story = {
           [message]="messages[step]" primaryLabel="Import abschließen" actionSize="lg" />
         <lc-next-step-card class="import__row" layout="row" variant="soft" tone="primary" icon="arrow-up-tray" title="Lieferscheine importieren"
           [message]="messages[step]" primaryLabel="Import abschließen" actionSize="lg" />
+        <lc-next-step-card class="import__below" actionsLayout="below" tone="primary" icon="arrow-up-tray" title="Lieferscheine importieren"
+          [message]="messages[step]" primaryLabel="Import abschließen" actionSize="lg" />
       </div>
       <style>
         .import { container-type: inline-size; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
         .import__card { max-inline-size: 560px; --lc-next-step-card-min-height: 13rem; }
         .import__row { max-inline-size: 800px; --lc-next-step-card-min-height: 13rem; }
+        .import__below { max-inline-size: 560px; --lc-next-step-card-min-height: 13rem; }
         @container (width >= 35rem) {
           .import__card, .import__row { --lc-next-step-card-min-height: 8rem; }
+          .import__below { --lc-next-step-card-min-height: 12rem; }
         }
         @container (width >= 44rem) {
           .import__row { --lc-next-step-card-min-height: 7rem; }
@@ -1139,6 +1149,279 @@ export const ActionsNoteDe: Story = {
           primaryLabel="Freigeben" secondaryLabel="Ändern" actionSize="lg">
           <span slot="actions-note">Die Freigabe geht an den Einkauf.</span>
         </lc-next-step-card>
+      </div>
+    `,
+  }),
+};
+
+/** Since 4.1: a card with a form. The button stands under the field it submits, at every card width. */
+export const ActionsBelow: Story = {
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `actionsLayout="below"` for a card with a form in `[slot=body]`. The button stands under the field it submits, at its own width, and the text column takes the room the button had beside it. Below 480 px card width only the title stands beside the icon tile; message, field and button have the full width of the card, so on a 360 px phone the field is 290 px wide instead of 240 px. With two buttons the primary comes first. The other two values are for cards without a form.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="padding-block: 24px;">
+        <lc-container lang="en" size="sm">
+          <lc-next-step-card tone="primary" icon="calendar" [headingLevel]="2" title="Ask for a site visit"
+            message="We will call you and find a date." actionsLayout="below">
+            <lc-stack slot="body" gap="sm">
+              <lc-input type="tel" size="lg" label="Phone number" autocomplete="tel" />
+              <p style="margin: 0; font-size: var(--lc-text-sm); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2);">
+                By sending this you agree that we call you about your request.
+              </p>
+            </lc-stack>
+            <lc-button slot="actions" size="lg">Send request</lc-button>
+          </lc-next-step-card>
+        </lc-container>
+      </div>
+    `,
+  }),
+};
+
+/** The same card in German. */
+export const ActionsBelowDe: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => ({
+    template: `
+      <div style="padding-block: 24px;">
+        <lc-container lang="de" size="sm">
+          <lc-next-step-card tone="primary" icon="calendar" [headingLevel]="2" title="Besichtigung anfragen"
+            message="Wir rufen dich an und finden einen Termin." actionsLayout="below">
+            <lc-stack slot="body" gap="sm">
+              <lc-input type="tel" size="lg" label="Telefonnummer" autocomplete="tel" />
+              <p style="margin: 0; font-size: var(--lc-text-sm); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2);">
+                Mit dem Absenden willigst du ein, dass wir dich zu deiner Anfrage anrufen.
+              </p>
+            </lc-stack>
+            <lc-button slot="actions" size="lg">Anfrage senden</lc-button>
+          </lc-next-step-card>
+        </lc-container>
+      </div>
+    `,
+  }),
+};
+
+/** Since 4.1: the form card on a phone with large text, and a title whose word has no room beside the tile. */
+export const ActionsBelowLargeText: StoryObj<NextStepCardComponent & { textSize: StoryTextSize; density: 'compact' | 'roomy' }> = {
+  args: { textSize: '200%', density: 'roomy' },
+  argTypes: { textSize: textSizeArgType, density: densityArgType },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize', 'density'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: the card of *Actions Below* at 200 % root text in the `roomy` density, German and English. The title stays beside the icon tile while its longest word fits there. The third card shows the other case: its language has no hyphenation (`lang="zxx"`), so a title of one long word moves under the tile as a whole; where the line under the tile is too short as well, it breaks. Open it in the canvas at 360 or 320 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div [attr.data-lc-story-text]="textSize" [attr.data-lc-density]="density" style="background: var(--lc-sheet); padding: 24px 0; display: flex; flex-direction: column; gap: 24px;">
+        <lc-container lang="de" size="sm">
+          <lc-next-step-card tone="primary" icon="calendar" [headingLevel]="2" title="Besichtigung anfragen"
+            message="Wir rufen dich an und finden einen Termin." actionsLayout="below">
+            <lc-stack slot="body" gap="sm">
+              <lc-input type="tel" size="lg" label="Telefonnummer" autocomplete="tel" />
+              <p style="margin: 0; font-size: var(--lc-text-sm); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2);">
+                Mit dem Absenden willigst du ein, dass wir dich zu deiner Anfrage anrufen.
+              </p>
+            </lc-stack>
+            <lc-button slot="actions" size="lg">Anfrage senden</lc-button>
+          </lc-next-step-card>
+        </lc-container>
+        <lc-container lang="en" size="sm">
+          <lc-next-step-card tone="primary" icon="calendar" [headingLevel]="2" title="Ask for a site visit"
+            message="We will call you and find a date." actionsLayout="below">
+            <lc-stack slot="body" gap="sm">
+              <lc-input type="tel" size="lg" label="Phone number" autocomplete="tel" />
+              <p style="margin: 0; font-size: var(--lc-text-sm); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2);">
+                By sending this you agree that we call you about your request.
+              </p>
+            </lc-stack>
+            <lc-button slot="actions" size="lg">Send request</lc-button>
+          </lc-next-step-card>
+        </lc-container>
+        <lc-container lang="zxx" size="sm">
+          <lc-next-step-card tone="primary" icon="calendar" [headingLevel]="2" title="Dachbegrünungsgenehmigungsverfahren"
+            message="Wir rufen dich an und finden einen Termin." actionsLayout="below">
+            <lc-stack slot="body" gap="sm">
+              <lc-input type="tel" size="lg" label="Telefonnummer" autocomplete="tel" />
+              <p style="margin: 0; font-size: var(--lc-text-sm); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2);">
+                Mit dem Absenden willigst du ein, dass wir dich zu deiner Anfrage anrufen.
+              </p>
+            </lc-stack>
+            <lc-button slot="actions" size="lg">Anfrage senden</lc-button>
+          </lc-next-step-card>
+        </lc-container>
+      </div>
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+  }),
+};
+
+/** Since 4.1: `below` with the other inputs of the card. */
+export const ActionsBelowCases: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1: what `actionsLayout="below"` does together with the other inputs. With `layout="row"` it wins at every width, because one row would put the buttons beside the field again; the second card is the same from right to left. In the soft card a button of the page fills the line on a phone (`fullWidth="mobile"`) and has its own width on wider windows. With `dismissible` the × keeps the top corner and the title ends before it; the link stands where the primary stands. With `actionsStyle="equal"` both answers stand side by side, and the reason and the note are lines under them.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 1rem; max-inline-size: 800px;">
+        <lc-next-step-card tone="primary" icon="calendar" title="Ask for a site visit" message="We will call you and find a date."
+          layout="row" actionsLayout="below" primaryLabel="Send request" secondaryLabel="Write to us" actionSize="lg">
+          <lc-input slot="body" type="tel" size="lg" label="Phone number" autocomplete="tel" />
+        </lc-next-step-card>
+
+        <div dir="rtl">
+          <lc-next-step-card tone="primary" icon="calendar" title="Ask for a site visit" message="We will call you and find a date."
+            layout="row" actionsLayout="below" primaryLabel="Send request" secondaryLabel="Write to us" actionSize="lg">
+            <lc-input slot="body" type="tel" size="lg" label="Phone number" autocomplete="tel" />
+          </lc-next-step-card>
+        </div>
+
+        <lc-next-step-card variant="soft" tone="primary" icon="home" title="What is your workspace called?" actionsLayout="below">
+          <lc-input slot="body" size="lg" label="Name" autocomplete="off" />
+          <lc-button slot="actions" size="lg" fullWidth="mobile">Save</lc-button>
+        </lc-next-step-card>
+
+        <lc-next-step-card tone="info" icon="light-bulb" title="New: maintenance contracts" message="They are taken over from your projects."
+          [dismissible]="true" actionsLayout="below" linkLabel="Read more" linkHref="#" linkTarget="_self" secondaryLabel="Later" actionSize="lg" />
+
+        <lc-next-step-card tone="warning" icon="clock" title="Can the customer read the site diary?" message="Choose the project first."
+          actionsLayout="below" actionsStyle="equal" actionSize="lg" primaryLabel="Yes, share it" secondaryLabel="No, keep it"
+          [primaryDisabled]="true" primaryDisabledReason="Enter the name of the project." [showDisabledReason]="true">
+          <lc-input slot="body" size="lg" label="Project" autocomplete="off" />
+          <span slot="actions-note">You can change this in the settings of the project.</span>
+        </lc-next-step-card>
+      </div>
+    `,
+  }),
+};
+
+/** A projected button with `fullWidth`: a line of its own in the card, filled from edge to edge. */
+export const FullWidthAction: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A button or button link in `[slot=actions]` with `fullWidth` has a line of its own under the text and fills it, at every card width (again since 4.1; in 4.0 it was as wide as its label). A second action without `fullWidth` keeps the width of its label and stands at the start of the text, on the line after the button, or before it if it comes first in the markup (second and last card). Two buttons with `fullWidth` stand one below the other, here in a wrapper (third card). For two buttons side by side leave `fullWidth` out; for equal widths one below the other set `actionsLayout="stacked"`. A long label wraps in the button.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <lc-next-step-card tone="primary" icon="clipboard-document-check" title="Approve the planting plan"
+          message="Aylin Demir has sent it for the Morgenbucht roof garden.">
+          <lc-button slot="actions" size="lg" [fullWidth]="true">Approve</lc-button>
+        </lc-next-step-card>
+
+        <lc-next-step-card variant="soft" tone="primary" icon="clipboard-document-check" title="Approve the planting plan"
+          message="Aylin Demir has sent it for the Morgenbucht roof garden.">
+          <lc-button slot="actions" size="lg" [fullWidth]="true">Approve</lc-button>
+          <lc-button slot="actions" variant="outline" size="lg">Ask a question</lc-button>
+        </lc-next-step-card>
+
+        <lc-next-step-card tone="primary" icon="clipboard-document-check" title="Approve the planting plan"
+          message="Aylin Demir has sent it for the Morgenbucht roof garden.">
+          <div slot="actions" style="display: flex; flex-direction: column; gap: var(--lc-gap-sm);">
+            <lc-button size="lg" [fullWidth]="true">Approve</lc-button>
+            <lc-button variant="outline" size="lg" [fullWidth]="true">Ask a question</lc-button>
+          </div>
+        </lc-next-step-card>
+
+        <lc-next-step-card tone="primary" icon="clipboard-document-check" title="Approve the planting plan"
+          message="Aylin Demir has sent it for the Morgenbucht roof garden." [dismissible]="true">
+          <a lcButton slot="actions" size="lg" [fullWidth]="true" href="#">Open the plan</a>
+          <span slot="actions-note">You can change it until Friday.</span>
+        </lc-next-step-card>
+
+        <lc-next-step-card lang="de" tone="primary" icon="clipboard-document-check" title="Pflege für den Dachgarten"
+          message="Der Vertrag für das nächste Jahr liegt bereit.">
+          <lc-button slot="actions" size="lg" [fullWidth]="true">Dachgartenpflegedienstleistungsvereinbarung ansehen</lc-button>
+        </lc-next-step-card>
+
+        <div dir="rtl">
+          <lc-next-step-card variant="soft" tone="primary" icon="clipboard-document-check" title="Approve the planting plan"
+            message="Aylin Demir has sent it for the Morgenbucht roof garden.">
+            <lc-button slot="actions" size="lg" [fullWidth]="true">Approve</lc-button>
+            <lc-button slot="actions" variant="outline" size="lg">Ask a question</lc-button>
+          </lc-next-step-card>
+        </div>
+      </div>
+    `,
+  }),
+};
+
+/** `fullWidth="mobile"`: the button fills a line on a phone and stands beside the text on wider windows. */
+export const FullWidthOnMobile: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `fullWidth="mobile"` the button fills a line of its own up to 480 px of window width. From 481 px it is as wide as its label and stands beside the text where the card has room. The switch follows the window, as in the button itself, not the card. Open it in the canvas at 360 px.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <lc-next-step-card tone="primary" icon="clipboard-document-check" title="Approve the planting plan"
+          message="Aylin Demir has sent it for the Morgenbucht roof garden.">
+          <lc-button slot="actions" size="lg" fullWidth="mobile">Approve</lc-button>
+        </lc-next-step-card>
+
+        <lc-next-step-card variant="soft" tone="primary" icon="clipboard-document-check" title="Approve the planting plan"
+          message="Aylin Demir has sent it for the Morgenbucht roof garden.">
+          <lc-button slot="actions" size="lg" fullWidth="mobile">Approve</lc-button>
+          <lc-button slot="actions" variant="outline" size="lg">Ask a question</lc-button>
+        </lc-next-step-card>
+      </div>
+    `,
+  }),
+};
+
+/** In a row a button with `fullWidth` stays as wide as its label; below the threshold it fills a line of its own. */
+export const RowLayoutFullWidth: Story = {
+  // Written out, not through `rowDocs`: the MCP reads literal texts only.
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A projected button with `fullWidth` and `layout="row"`. In the row, at card widths of 992 and 720 px, it stays as wide as its label at the end of the line, like the same button without `fullWidth` in the fourth and fifth card. The third card is 560 px wide, below the threshold of 704 px (44rem), so the button fills a line of its own; without `fullWidth` (last card) it stands beside the text.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        ${rowBoxes(
+          `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" title="Approve the planting plan"
+            message="Aylin Demir has sent it for the Morgenbucht roof garden.">
+            <lc-button slot="actions" size="lg" [fullWidth]="true">Approve</lc-button>
+          </lc-next-step-card>`,
+          [992, 720, 560],
+        )}
+        ${rowBoxes(
+          `<lc-next-step-card layout="row" variant="soft" tone="primary" icon="clipboard-document-check" title="Approve the planting plan"
+            message="Aylin Demir has sent it for the Morgenbucht roof garden.">
+            <lc-button slot="actions" size="lg">Approve</lc-button>
+          </lc-next-step-card>`,
+          [992, 720, 560],
+        )}
       </div>
     `,
   }),

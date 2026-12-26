@@ -105,8 +105,8 @@
           </lc-button>
         }
       } @else if (!hasProjectedActions()) {
-        <!-- Since 3.61: inline puts the secondary before the primary; stacked after it (primary first). -->
-        @if (secondaryLabel() && actionsLayout() !== 'stacked') {
+        <!-- Since 3.61: inline puts the secondary before the primary; stacked and below after it (primary first). -->
+        @if (secondaryLabel() && actionsLayout() === 'inline') {
           <ng-container *ngTemplateOutlet="secondaryButton" />
         }
         @if (showLink()) {
@@ -136,7 +136,7 @@
             {{ primaryLabel() }}
           </lc-button>
         }
-        @if (secondaryLabel() && actionsLayout() === 'stacked') {
+        @if (secondaryLabel() && actionsLayout() !== 'inline') {
           <ng-container *ngTemplateOutlet="secondaryButton" />
         }
       }

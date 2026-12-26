@@ -199,7 +199,9 @@
   }
 }
 
-// Stacked actions: one per line at equal width, below the text and the ×.
+// Actions on a line of their own below the text and the ×, at every card width: `stacked`
+// one per line at equal width, `below` (since 4.1) side by side at their own width.
+.lc-next-step-card--actions-below .lc-next-step-card__actions,
 .lc-next-step-card--actions-stacked .lc-next-step-card__actions {
   order: 1;
   flex: 1 1 100%;
@@ -225,6 +227,31 @@
   > .lc-next-step-card__actions-slot > .btn,
   > .lc-next-step-card__actions-slot > lc-button > .btn {
     inline-size: 100%;
+  }
+}
+
+.lc-next-step-card--actions-below .lc-next-step-card__buttons {
+  justify-content: flex-start;
+}
+
+// A projected button with `fullWidth`: the actions have a line of their own, and the button
+// fills it. Another action keeps its own width, on the line before or after it.
+@mixin full-width($button, $card: '.lc-next-step-card') {
+  // `below` has its line already, and no indent in a narrow card.
+  #{$card}:not(.lc-next-step-card--actions-below) .lc-next-step-card__actions:has(.lc-next-step-card__actions-slot #{$button}) {
+    order: 1;
+    flex: 1 1 100%;
+    margin-inline-start: 0;
+    padding-inline-start: var(--_nsc-indent);
+
+    > .lc-next-step-card__buttons {
+      justify-content: flex-start;
+    }
+  }
+
+  // The `lc-button`, or the wrapper around it. A link with the class has its 100 % itself.
+  :host ::ng-deep #{$card} .lc-next-step-card__actions-slot > :has(#{$button}) {
+    flex: 1 1 100%;
   }
 }
 
@@ -262,6 +289,64 @@
   .lc-next-step-card--dismissible .lc-next-step-card__buttons {
     justify-content: flex-start;
   }
+
+  @include full-width('.btn-full-width');
+}
+
+// Actions below on a narrow card (since 4.1): only the title stands beside the tile, everything
+// else has the full width. Tile, text and × lie in one grid cell. The text keeps the tile's place
+// free in its own first line, so the title can move under the tile when its longest word has no
+// room beside it. The text stays one box: the height set by the hook goes above the actions.
+@container lc-next-step-card (width < 30rem) {
+  .lc-next-step-card--actions-below {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    .lc-next-step-card__icon,
+    .lc-next-step-card__body,
+    .lc-next-step-card__dismiss {
+      grid-area: 1 / 1;
+    }
+
+    .lc-next-step-card__dismiss {
+      justify-self: end;
+    }
+
+    .lc-next-step-card__actions {
+      padding-inline-start: 0;
+    }
+
+    .lc-next-step-card__body {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--lc-gap-xs) var(--lc-gap);
+
+      // The place of the tile.
+      &::before {
+        content: '';
+        inline-size: 36px;
+        block-size: 36px;
+      }
+
+      > * {
+        flex: 1 1 100%;
+        min-inline-size: 0;
+      }
+
+      // Inside the rule of the body, because `> *` weighs more than a rule for the title alone.
+      // `break-word`: with `anywhere` its narrowest width is one letter, and it never moves.
+      > .lc-next-step-card__title {
+        flex-basis: min-content;
+        align-self: center;
+        overflow-wrap: break-word;
+      }
+    }
+
+    // The title ends before the ×.
+    &.lc-next-step-card--dismissible .lc-next-step-card__body > .lc-next-step-card__title {
+      margin-inline-end: calc(20px + var(--lc-gap));
+    }
+  }
 }
 
 // Wide: a row without a border; a card of the row layout is at least 5 rem high, or as
@@ -276,6 +361,14 @@
   .lc-next-step-card--row .lc-next-step-card__body {
     align-self: center;
   }
+
+  // In a row the button keeps the width of its label.
+  @include full-width('.btn-full-width', '.lc-next-step-card:not(.lc-next-step-card--row)');
+}
+
+// A media query as in the button itself, so prerendered HTML is right.
+@media (max-width: 480.98px) {
+  @include full-width('.btn-full-width-mobile');
 }
 
 @media (forced-colors: active) {

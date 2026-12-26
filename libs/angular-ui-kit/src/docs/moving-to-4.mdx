@@ -287,6 +287,10 @@ These differences are meant, so expect them in a visual comparison:
   that room by itself.
 - An `lc-waterfall-chart` with many steps or long names is a list of rows on a phone, with every name in full.
   `layout="columns"` keeps the columns.
+- In a narrow `lc-next-step-card` message, body and buttons line up beside the icon tile; in 3.x only the title stood
+  there. For a card with a form set `actionsLayout="below"` (since 4.1).
+- Two projected `fullWidth` buttons in an `lc-next-step-card` stand one below the other; in 3.x they shared one line.
+  For two buttons side by side leave `fullWidth` out.
 - The paragraphs and lists of a message in `lc-chat` stand closer, and the text in `lc-rich-text-editor` has the look of
   `lc-markdown`.
 - Badges are lower (22 px), the icon buttons of the header smaller (36 px), both with 44 px to touch where they are buttons.
