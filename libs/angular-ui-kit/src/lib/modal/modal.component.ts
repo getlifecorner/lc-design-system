@@ -61,6 +61,11 @@ export type ModalBodyPadding = 'default' | 'none';
  *   the element that gets the focus back after the dialog closed (WebKit
  *   doesn't focus a tapped button, so the one captured at open is `body`)
  * - Backdrop click and Escape key to close
+ * - Since 4.1 it stands in the browser's top layer: above every `z-index` of
+ *   the page, wherever it was opened, the last dialog on top; a panel or a
+ *   toast that opens meanwhile lies above it. `<html data-lc-top-layer="off">`
+ *   keeps it on the page (`z-index` 999 and 1000, as up to 4.0); who needs that
+ *   is in the docs under *Surfaces*, *Order of the layers*
  * - Two-way open binding
  * - Header, body, and footer content slots
  * - Optional close button

@@ -6,7 +6,7 @@
  * --lc-header-bg (painted with `background`, so a gradient works),
  * --lc-header-fg, --lc-header-muted-fg, --lc-header-border,
  * --lc-header-hover-bg, --lc-header-trigger-border, --lc-header-trigger-fg,
- * --lc-header-z (stack level, default 901: over the bottom bar, below lc-modal's 999/1000),
+ * --lc-header-z (stack level, default 901: over the bottom bar; an open dialog lies above it),
  * --lc-header-padding-inline (the sides; default: the edge of the page, see
  * `side-edge` in `_mixins.scss`, and inside lc-app-shell the edge of its page).
  *
@@ -52,8 +52,8 @@
   min-height: 64px;
   position: sticky;
   top: 0;
-  // Below lc-modal (backdrop 999, dialog 1000), the drawer (1100) and toasts
-  // (1200), above page content: an open modal veils the header (row 4).
+  // Above page content, below toasts (1200). An open dialog veils the header: it stands in
+  // the browser's top layer, and at 999 to 1100 where there is none (row 4).
   z-index: var(--lc-header-z, 901);
 
   // Explicit size variants (use to align the header with a sidebar brand block).

@@ -68,6 +68,8 @@ whatever else has to stand out on purpose. A card that rests on the page has non
 
 ## Order of the layers
 
+On the page the `z-index` decides:
+
 | Layer | `z-index` |
 |---|---|
 | Fixed head and columns of a table | 1 to 3 |
@@ -80,3 +82,17 @@ whatever else has to stand out on purpose. A card that rests on the page has non
 | Menu, gallery at full size | 9999 |
 
 Keep an own fixed element of a page below 900.
+
+Above the page is the browser's top layer, where no `z-index` counts and what opened last is on top. A dialog
+and a drawer with a backdrop stand there (since 4.1), as do the panels of a select, a date field and a tooltip,
+and the toasts while a dialog is open. So a dialog also covers what stands beside the sticky column it was
+opened from. The numbers of dialog, drawer and toast are for what stays on the page: a drawer without a
+backdrop, a toast without a dialog, and everything in a browser without the top layer.
+
+`data-lc-top-layer="off"` on `<html>` keeps dialogs, drawers and toasts on the page, with these numbers. Two
+cases need it:
+
+- The app sets `usePopover: false` for the overlays of `@angular/cdk` (`OVERLAY_DEFAULT_CONFIG`). The panels of
+  a select or a date field then stay on the page, and the dialog they belong to would cover them.
+- A layer of the app's own has to lie above an open dialog, and it can't go into the top layer itself. If it
+  can, give it `popover="manual"` and call `showPopover()` after the dialog has opened.

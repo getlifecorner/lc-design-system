@@ -1,7 +1,31 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { userEvent } from 'storybook/test';
 import { ModalComponent } from './modal.component';
+import { ButtonComponent } from '../button/button.component';
 import { ChatComponent, type ChatMessage } from '../chat/chat.component';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { DescriptionListComponent } from '../description-list/description-list.component';
+import { PopoverComponent } from '../popover/popover.component';
+import { ToastOutletComponent } from '../toast/toast-outlet.component';
+import { ToastService } from '../toast/toast.service';
+
+/** Story helper: saves a draft and says so with a toast, the way a page calls it. */
+@Component({
+  selector: 'lc-story-draft-button',
+  standalone: true,
+  imports: [ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<lc-button variant="ghost" (clicked)="save()">Entwurf speichern</lc-button>`,
+})
+class StoryDraftButtonComponent {
+  private readonly toasts = inject(ToastService);
+
+  protected save(): void {
+    this.toasts.show({ message: 'Entwurf gespeichert.', tone: 'success', duration: 0 });
+  }
+}
 
 const meta: Meta<ModalComponent> = {
   title: 'Feedback/Modal',
@@ -31,6 +55,8 @@ Use it for forms and other interactions that need the user's full attention. For
   (\`preventDefault\`): page listeners can tell, and the keys never reach a form behind the dialog.
 - Since 3.53: \`initialFocus\` (an element or a selector inside the dialog) gets the focus at open instead of the ×,
   e.g. „Abbrechen“ in a confirmation (see *Initial Focus*).
+- Since 4.1: the dialog stands in the browser's top layer, above every \`z-index\` of the page and wherever it was opened
+  (see *Over a Sticky Column*); the last dialog lies on top, and panels and toasts that open meanwhile lie above it.
 
 Click the **Open Modal** button in each story to see the modal in action.
         `,
@@ -374,5 +400,173 @@ export const SheetWithChatDe: Story = {
             style="display: block; height: 50dvh; --lc-chat-messages-padding-inline: var(--lc-card-padding); --lc-chat-input-area-padding: 12px var(--lc-card-padding);"></lc-chat>
         </div>
       </lc-modal>`,
+  }),
+};
+
+/** The task list beside the sticky column. */
+const TASKS = [
+  { id: 'roof-load', label: 'Have the roof load checked', subtitle: 'Morgenbucht roof garden', metadata: 'Jonas Weber' },
+  { id: 'planting', label: 'Agree the planting plan', subtitle: 'Morgenbucht roof garden', metadata: 'Aylin Demir' },
+  { id: 'beds', label: 'Order the raised beds', subtitle: 'Morgenbucht roof garden', metadata: 'Ben Ito' },
+  { id: 'lighting', label: 'Choose the lighting', subtitle: 'Morgenbucht roof garden', metadata: 'Ben Ito' },
+  { id: 'survey', label: 'Survey the courtyard', subtitle: 'Ostkai courtyard', metadata: 'Aylin Demir' },
+  { id: 'irrigation', label: 'Plan the irrigation', subtitle: 'Ostkai courtyard', metadata: 'Emil Sandoval' },
+  { id: 'invoice', label: 'Send the interim invoice', subtitle: 'Ostkai courtyard', metadata: 'Nora Castellan' },
+  { id: 'substrate', label: 'Have the substrate delivered', subtitle: 'Halmgrund green roof', metadata: 'Jonas Weber' },
+  { id: 'crane', label: 'Book the crane for Monday', subtitle: 'Halmgrund green roof', metadata: 'Jonas Weber' },
+  { id: 'waterproofing', label: 'Sign off the waterproofing', subtitle: 'Halmgrund green roof', metadata: 'Emil Sandoval' },
+];
+
+/** Since 4.1: a dialog that was opened from a sticky column covers what stands beside it. */
+export const OverAStickyColumn: Story = {
+  name: 'Over a Sticky Column',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: „New task“ and its dialog stand in a column with `position: sticky; z-index: 0`, and the list beside it has `z-index: 1`. Such a column is a stacking context: up to 4.0 the list covered the dialog and its backdrop, whatever `z-index` they had. In the browser\'s top layer both lie above the page.',
+      },
+      story: { inline: false, height: '560px' },
+    },
+  },
+  render: () => ({
+    props: { open: false, trigger: null, tasks: TASKS },
+    template: `
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--lc-gap); padding: var(--lc-card-padding);">
+        <div style="position: sticky; top: var(--lc-card-padding); z-index: 0; flex: 0 1 220px; display: grid; justify-items: start; gap: var(--lc-gap-sm);">
+          <h2 style="margin: 0; font-size: 20px; line-height: 1.3; color: var(--lc-ink);">November 2026</h2>
+          <p style="margin: 0; color: var(--lc-ink-2);">10 tasks in three projects</p>
+          <lc-button variant="primary" (click)="trigger = $any($event.currentTarget); open = true">New task</lc-button>
+          <lc-modal [open]="open" (openChange)="open = $event" size="sm" [returnFocusTo]="trigger" ariaLabelledBy="new-task-title">
+            <div slot="header"><h2 id="new-task-title">New task</h2></div>
+            <div slot="body"><lc-input label="Title" placeholder="What has to be done?"></lc-input></div>
+            <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+              <lc-button variant="ghost" (click)="open = false">Cancel</lc-button>
+              <lc-button variant="primary" (click)="open = false">Create</lc-button>
+            </div>
+          </lc-modal>
+        </div>
+        <div style="position: relative; z-index: 1; flex: 1 1 480px; min-width: 0;">
+          <lc-card title="Tasks"><lc-list [items]="tasks" [showDividers]="true" /></lc-card>
+        </div>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a dialog opened from a drawer lies above it, and a confirmation above both. */
+export const DialogOverDialog: Story = {
+  name: 'Dialog Over Dialog',
+  decorators: [moduleMetadata({ imports: [ConfirmDialogComponent, DescriptionListComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: „Vehicle lease“ opens a drawer, „Edit the contract“ in it a dialog, and „Cancel“ in that a confirmation. The last one opened lies on top (up to 4.0 a drawer covered a dialog, `z-index` 1100 against 1000). Escape and the backdrop close only the one on top, and each gives the focus back to its button.',
+      },
+      story: { inline: false, height: '560px' },
+    },
+  },
+  render: () => ({
+    props: {
+      contractOpen: false,
+      editOpen: false,
+      discardOpen: false,
+      contractTrigger: null,
+      editTrigger: null,
+      discardTrigger: null,
+      contract: [
+        { term: 'Cost centre', value: '4714 Yard and vehicles' },
+        { term: 'Term', value: '1 Jul 2024 to 30 Jun 2028' },
+        { term: 'Notice by', value: '31 Dec 2027' },
+      ],
+    },
+    template: `
+      <lc-button variant="outline" (click)="contractTrigger = $any($event.currentTarget); contractOpen = true">Vehicle lease</lc-button>
+      <lc-drawer [open]="contractOpen" (closed)="contractOpen = false" title="Vehicle lease" [returnFocusTo]="contractTrigger">
+        <lc-description-list [items]="contract"></lc-description-list>
+        <lc-button variant="outline" (click)="editTrigger = $any($event.currentTarget); editOpen = true">Edit the contract</lc-button>
+      </lc-drawer>
+      <lc-modal [open]="editOpen" (openChange)="editOpen = $event" [returnFocusTo]="editTrigger" ariaLabelledBy="edit-contract-title">
+        <div slot="header"><h2 id="edit-contract-title">Edit the contract</h2></div>
+        <div slot="body"><lc-input label="Notice by" value="31 Dec 2027"></lc-input></div>
+        <div slot="footer" style="display: flex; gap: 8px; justify-content: flex-end;">
+          <lc-button variant="ghost" (click)="discardTrigger = $any($event.currentTarget); discardOpen = true">Cancel</lc-button>
+          <lc-button variant="primary" (click)="editOpen = false">Save</lc-button>
+        </div>
+      </lc-modal>
+      <lc-confirm-dialog
+        [open]="discardOpen"
+        tone="danger"
+        title="Discard the changes?"
+        message="The contract stays as it was."
+        confirmLabel="Discard"
+        cancelLabel="Keep editing"
+        [returnFocusTo]="discardTrigger"
+        (confirmed)="discardOpen = false; editOpen = false"
+        (cancelled)="discardOpen = false"
+      />`,
+  }),
+};
+
+/** Since 4.1: what opens inside a dialog, and a toast that comes meanwhile, lies above it. */
+export const PanelsInADialogDe: Story = {
+  name: 'Panels in a Dialog DE',
+  decorators: [moduleMetadata({ imports: [PopoverComponent, StoryDraftButtonComponent, ToastOutletComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: the lists and panels of „Projekt“, „Liefertag“, „Vorlage“ and „Zufahrt“ and the tooltip of „Lieferschein“ open above the dialog, at their field or button as on the page, and Escape closes the panel before the dialog. „Entwurf speichern“ shows a toast: it lies above dialog and backdrop, and its × works.',
+      },
+      story: { inline: false, height: '640px' },
+    },
+  },
+  render: () => ({
+    props: {
+      open: false,
+      trigger: null,
+      day: new Date(2026, 10, 24),
+      projects: [
+        { value: 'morgenbucht', label: 'Dachgarten Morgenbucht' },
+        { value: 'ostkai', label: 'Innenhof Ostkai' },
+        { value: 'halmgrund', label: 'Gründach Halmgrund' },
+      ],
+      templates: [
+        { id: 'substrate', label: 'Substrat' },
+        { id: 'beds', label: 'Hochbeete' },
+        { id: 'lights', label: 'Leuchten' },
+      ],
+    },
+    template: `
+      <div lang="de">
+        <lc-button variant="primary" (click)="trigger = $any($event.currentTarget); open = true">Lieferung planen</lc-button>
+      </div>
+      <lc-modal lang="de" [open]="open" (openChange)="open = $event" [returnFocusTo]="trigger" ariaLabelledBy="delivery-title" closeAriaLabel="Schließen">
+        <div slot="header"><h2 id="delivery-title">Lieferung planen</h2></div>
+        <div slot="body" style="display: grid; gap: var(--lc-gap);">
+          <lc-select label="Projekt" placeholder="Projekt wählen" clearAriaLabel="Auswahl löschen" [options]="projects"></lc-select>
+          <lc-datepicker label="Liefertag" locale="de-DE" placeholder="Datum wählen" clearAriaLabel="Datum löschen" dialogAriaLabel="Datum wählen"
+            todayLabel="Heute" selectedAriaLabel="ausgewählt" previousMonthAriaLabel="Vorheriger Monat" nextMonthAriaLabel="Nächster Monat" [value]="day"></lc-datepicker>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm);">
+            <lc-menu [items]="templates">
+              <lc-button trigger variant="outline">Vorlage<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
+            </lc-menu>
+            <lc-popover>
+              <lc-button popover-trigger variant="outline">Zufahrt</lc-button>
+              <p popover-content style="width: 14rem; margin: 0; font-size: 14px; line-height: 20px; color: var(--lc-ink);">Der Kran steht von 9:00 bis 10:30 vor dem Tor.</p>
+            </lc-popover>
+            <lc-button variant="outline" lcTooltip="Öffnet den Lieferschein als PDF">Lieferschein</lc-button>
+          </div>
+        </div>
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
+          <lc-story-draft-button />
+          <lc-button variant="primary" (click)="open = false">Planen</lc-button>
+        </div>
+      </lc-modal>
+      <lc-toast-outlet closeAriaLabel="Benachrichtigung schließen" />`,
   }),
 };

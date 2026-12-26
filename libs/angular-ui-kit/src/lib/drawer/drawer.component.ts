@@ -45,6 +45,11 @@ const CLOSE_ANIMATION_MS = 250;
  * - Slide-in from left or right
  * - Size presets (sm, md, lg, xl)
  * - Optional backdrop overlay with click-to-close
+ * - Since 4.1 a drawer with a backdrop stands in the browser's top layer: above
+ *   every `z-index` of the page, wherever it was opened; a dialog, a panel or a
+ *   toast that opens meanwhile lies above it. `<html data-lc-top-layer="off">`
+ *   keeps it on the page (`z-index` 1100, as up to 4.0); who needs that is in
+ *   the docs under *Surfaces*, *Order of the layers*
  * - Close on Escape key support
  * - Heading text display
  * - Content projection for arbitrary body content; the body has the padding of
@@ -118,7 +123,8 @@ export class DrawerComponent implements OnDestroy {
 
   /**
    * Whether the overlay backdrop is shown. Without it (since 4.0) the drawer is
-   * a region beside the page: no focus trap and no scroll lock.
+   * a region beside the page: no focus trap and no scroll lock, and it stays on
+   * the page's own layer (`z-index` 1100).
    * @default true
    */
   readonly showBackdrop = input<boolean>(true);

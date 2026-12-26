@@ -29,6 +29,11 @@ const POSITIONS: readonly ToastPosition[] = [
  * `assertive` for danger/warning toasts. Dismissing a toast (close button,
  * action, auto-dismiss) removes it from the service.
  *
+ * Layers (since 4.1): while a dialog or a drawer with a backdrop is open, the
+ * outlet stands above it in the browser's top layer, so a toast is seen and its
+ * buttons work; no toast moves, and the live regions stay where they are. With
+ * `<html data-lc-top-layer="off">` it stays on the page (`z-index` 1200).
+ *
  * Offsets (since 3.28): with `lc-app-shell` in the app (the outlet may sit
  * before or after it), the `top-*` stacks start below the shell's header and
  * the `bottom-*` stacks end above its bottom bar, each with the stack's 16 px

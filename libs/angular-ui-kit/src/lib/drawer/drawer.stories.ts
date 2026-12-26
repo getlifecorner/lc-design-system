@@ -1,8 +1,29 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { DrawerComponent } from './drawer.component';
+import { ButtonComponent } from '../button/button.component';
 import { ChatComponent, type ChatMessage } from '../chat/chat.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
+import { PopoverComponent } from '../popover/popover.component';
+import { ToastOutletComponent } from '../toast/toast-outlet.component';
+import { ToastService } from '../toast/toast.service';
+
+/** Story helper: saves a draft and says so with a toast, the way a page calls it. */
+@Component({
+  selector: 'lc-story-drawer-draft-button',
+  standalone: true,
+  imports: [ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<lc-button variant="outline" (clicked)="save()">Entwurf speichern</lc-button>`,
+})
+class StoryDrawerDraftButtonComponent {
+  private readonly toasts = inject(ToastService);
+
+  protected save(): void {
+    this.toasts.show({ message: 'Entwurf gespeichert.', tone: 'success', duration: 0 });
+  }
+}
 
 const meta: Meta<DrawerComponent> = {
   title: 'Feedback/Drawer',
@@ -23,6 +44,8 @@ Use it for secondary navigation, detail panels, filters, and forms.
 - Heading with close button
 - Backdrop and keyboard dismiss
 - The content has the padding of a dialog; \`bodyPadding="none"\` lets a list or a chat fill the body
+- Since 4.1: with an overlay the drawer stands in the browser's top layer, above every \`z-index\` of the page and
+  wherever it was opened (see *Over a Sticky Column*); a dialog opened from it lies on top
         `,
       },
     },
@@ -43,7 +66,7 @@ Use it for secondary navigation, detail panels, filters, and forms.
     open: { control: 'boolean', description: 'Controls visibility', table: { defaultValue: { summary: 'false' } } },
     showBackdrop: {
       control: 'boolean',
-      description: 'Since 4.0: with an overlay the drawer is modal (dialog, focus trapped, page behind it covered, scroll locked); without one it is a region beside the page, with neither trap nor lock.',
+      description: 'Since 4.0: with an overlay the drawer is modal (dialog, focus trapped, page behind it covered, scroll locked); without one it is a region beside the page, with neither trap nor lock, and since 4.1 only it stays on the layer of the page (`z-index` 1100).',
       table: { defaultValue: { summary: 'true' } },
     },
     panelRole: {
@@ -334,5 +357,114 @@ export const BesidePage: Story = {
           <lc-checkbox label="Assigned to me" />
         </lc-drawer>
       </div>`,
+  }),
+};
+
+/** The task list beside the sticky column. */
+const TASKS = [
+  { id: 'roof-load', label: 'Have the roof load checked', subtitle: 'Morgenbucht roof garden', metadata: 'Jonas Weber' },
+  { id: 'planting', label: 'Agree the planting plan', subtitle: 'Morgenbucht roof garden', metadata: 'Aylin Demir' },
+  { id: 'beds', label: 'Order the raised beds', subtitle: 'Morgenbucht roof garden', metadata: 'Ben Ito' },
+  { id: 'lighting', label: 'Choose the lighting', subtitle: 'Morgenbucht roof garden', metadata: 'Ben Ito' },
+  { id: 'survey', label: 'Survey the courtyard', subtitle: 'Ostkai courtyard', metadata: 'Aylin Demir' },
+  { id: 'irrigation', label: 'Plan the irrigation', subtitle: 'Ostkai courtyard', metadata: 'Emil Sandoval' },
+  { id: 'invoice', label: 'Send the interim invoice', subtitle: 'Ostkai courtyard', metadata: 'Nora Castellan' },
+  { id: 'substrate', label: 'Have the substrate delivered', subtitle: 'Halmgrund green roof', metadata: 'Jonas Weber' },
+  { id: 'crane', label: 'Book the crane for Monday', subtitle: 'Halmgrund green roof', metadata: 'Jonas Weber' },
+  { id: 'waterproofing', label: 'Sign off the waterproofing', subtitle: 'Halmgrund green roof', metadata: 'Emil Sandoval' },
+];
+
+/** Since 4.1: a drawer that was opened from a sticky column covers what stands beside it. */
+export const OverAStickyColumn: Story = {
+  name: 'Over a Sticky Column',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: „Filters“ and its drawer stand in a column with `position: sticky; z-index: 0`, and the list beside it has `z-index: 1`. Such a column is a stacking context: up to 4.0 the list covered the drawer and its backdrop, whatever `z-index` they had. In the browser\'s top layer both lie above the page.',
+      },
+      story: { inline: false, height: '560px' },
+    },
+  },
+  render: () => ({
+    props: { open: false, trigger: null, tasks: TASKS },
+    template: `
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--lc-gap); padding: var(--lc-card-padding);">
+        <div style="position: sticky; top: var(--lc-card-padding); z-index: 0; flex: 0 1 220px; display: grid; justify-items: start; gap: var(--lc-gap-sm);">
+          <h2 style="margin: 0; font-size: 20px; line-height: 1.3; color: var(--lc-ink);">November 2026</h2>
+          <p style="margin: 0; color: var(--lc-ink-2);">10 tasks in three projects</p>
+          <lc-button variant="outline" (click)="trigger = $any($event.currentTarget); open = true">Filters</lc-button>
+          <lc-drawer [open]="open" (closed)="open = false" size="sm" title="Filters" [returnFocusTo]="trigger">
+            <lc-checkbox label="Open only" />
+            <lc-checkbox label="Assigned to me" />
+            <div style="display: flex; gap: var(--lc-gap-sm);">
+              <lc-button variant="outline" [fullWidth]="true">Reset</lc-button>
+              <lc-button variant="primary" [fullWidth]="true" (click)="open = false">Apply</lc-button>
+            </div>
+          </lc-drawer>
+        </div>
+        <div style="position: relative; z-index: 1; flex: 1 1 480px; min-width: 0;">
+          <lc-card title="Tasks"><lc-list [items]="tasks" [showDividers]="true" /></lc-card>
+        </div>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: what opens inside a drawer, and a toast that comes meanwhile, lies above it. */
+export const PanelsInADrawerDe: Story = {
+  name: 'Panels in a Drawer DE',
+  decorators: [moduleMetadata({ imports: [PopoverComponent, StoryDrawerDraftButtonComponent, ToastOutletComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: the lists and panels of „Projekt“, „Liefertag“, „Vorlage“ and „Zufahrt“ and the tooltip of „Lieferschein“ open above the drawer, at their field or button as on the page, and Escape closes the panel before the drawer. „Entwurf speichern“ shows a toast: it lies above drawer and backdrop, and its × works.',
+      },
+      story: { inline: false, height: '640px' },
+    },
+  },
+  render: () => ({
+    props: {
+      open: false,
+      trigger: null,
+      day: new Date(2026, 10, 24),
+      projects: [
+        { value: 'morgenbucht', label: 'Dachgarten Morgenbucht' },
+        { value: 'ostkai', label: 'Innenhof Ostkai' },
+        { value: 'halmgrund', label: 'Gründach Halmgrund' },
+      ],
+      templates: [
+        { id: 'substrate', label: 'Substrat' },
+        { id: 'beds', label: 'Hochbeete' },
+        { id: 'lights', label: 'Leuchten' },
+      ],
+    },
+    template: `
+      <div lang="de">
+        <lc-button variant="primary" (click)="trigger = $any($event.currentTarget); open = true">Lieferung planen</lc-button>
+      </div>
+      <lc-drawer lang="de" [open]="open" (closed)="open = false" title="Lieferung planen" [returnFocusTo]="trigger" closeAriaLabel="Schließen">
+        <lc-select label="Projekt" placeholder="Projekt wählen" clearAriaLabel="Auswahl löschen" [options]="projects"></lc-select>
+        <lc-datepicker label="Liefertag" locale="de-DE" placeholder="Datum wählen" clearAriaLabel="Datum löschen" dialogAriaLabel="Datum wählen"
+          todayLabel="Heute" selectedAriaLabel="ausgewählt" previousMonthAriaLabel="Vorheriger Monat" nextMonthAriaLabel="Nächster Monat" [value]="day"></lc-datepicker>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm);">
+          <lc-menu [items]="templates">
+            <lc-button trigger variant="outline">Vorlage<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
+          </lc-menu>
+          <lc-popover>
+            <lc-button popover-trigger variant="outline">Zufahrt</lc-button>
+            <p popover-content style="width: 14rem; margin: 0; font-size: 14px; line-height: 20px; color: var(--lc-ink);">Der Kran steht von 9:00 bis 10:30 vor dem Tor.</p>
+          </lc-popover>
+          <lc-button variant="outline" lcTooltip="Öffnet den Lieferschein als PDF">Lieferschein</lc-button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm);">
+          <lc-story-drawer-draft-button />
+          <lc-button variant="primary" (click)="open = false">Planen</lc-button>
+        </div>
+      </lc-drawer>
+      <lc-toast-outlet closeAriaLabel="Benachrichtigung schließen" />`,
   }),
 };
