@@ -567,7 +567,10 @@ export class TableComponent {
   readonly rowHeaderKey = input<string | undefined>(undefined);
 
   /**
-   * Whether table should be responsive (horizontal scroll on mobile)
+   * Whether table should be responsive (horizontal scroll on mobile).
+   * A table wider than its place scrolls in its own area and never widens the
+   * page, since 4.1 also in a CSS grid, a flex row or a box that shrinks to its
+   * content.
    * @default true
    */
   responsive = input<boolean>(true);

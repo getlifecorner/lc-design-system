@@ -3231,7 +3231,7 @@ export const ScrollRegionDe: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: where the first table is wider than its place, for example at 360 px, Tab stops at it, a screen reader says the `caption` as its name (or `regionLabel`), and the arrow keys scroll it to the last column. The ring stands around the whole table, above the sticky column. At 1280 px it fits and is no stop. The second table always fits: none either.',
+          'Since 4.1: where the first table is wider than its place, for example at 360 px, Tab stops at it, a screen reader says the `caption` as its name (or `regionLabel`), and the arrow keys scroll it to the last column. The ring stands around the whole table, above the sticky column. At 1280 px it fits and is no stop. The second table always fits: none either. Both stand in a plain CSS grid (`display: grid`): the wide table doesn\'t stretch it, so the page keeps its width.',
       },
     },
   },
@@ -3245,7 +3245,7 @@ export const ScrollRegionDe: Story = {
       data: varianceRows('de').slice(0, 5),
     },
     template: `
-      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px;">
+      <div lang="de" style="display: grid; gap: 32px;">
         <lc-table caption="Budget und Vertrag je Kostenstelle, 2026" idKey="id" rowHeaderKey="name" [columns]="wide" [data]="data" />
         <div style="max-width: 24rem;">
           <lc-table caption="Ist je Kostenstelle" idKey="id" rowHeaderKey="id" [columns]="small" [data]="data" />

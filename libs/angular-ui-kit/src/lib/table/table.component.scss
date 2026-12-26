@@ -6,7 +6,15 @@
 .lc-table-wrapper {
   width: 100%;
   
+  // 4.1: a grid column that starts at 0 asks its place for no width, so the table scrolls in
+  // here and never widens the page, also inside a grid, a flex row or a box that shrinks to its
+  // content. `start` twice keeps the rows' height: in a wrapper that an app makes taller, and on
+  // paper, where the rows on the last pages of a long table would grow.
   &--responsive {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     

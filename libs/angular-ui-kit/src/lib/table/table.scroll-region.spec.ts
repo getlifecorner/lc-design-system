@@ -104,6 +104,35 @@ describe('TableComponent scroll area (4.1)', () => {
     expect(area(render({ caption: 'Cost centres' }))).toEqual(NONE);
   });
 
+  it('asks its place for no width, so the table scrolls and not the page, also in a grid or a flex row', () => {
+    // The widths are measured in the story `scroll-region-de`, whose tables stand in a plain grid.
+    expect(valuesOf(TABLE, '.lc-table-wrapper--responsive')).toMatchObject({
+      display: 'grid',
+      'grid-template-columns': 'minmax(0, 1fr)',
+      // Without them the rows stretch in a wrapper that an app gives a height, and on paper.
+      'align-content': 'start',
+      'align-items': 'start',
+      'overflow-x': 'auto',
+    });
+  });
+
+  it('holds nothing but the table, which is the one row of its grid', () => {
+    const wrapper = render({
+      caption: 'Cost centres 2026',
+      selectable: true,
+      filterable: true,
+      paginate: true,
+      footerRow: { name: 'Total', spent: '24,550 €' },
+    });
+    expect([...wrapper.children].map((child) => child.tagName)).toEqual(['TABLE']);
+    // The pages stand below the area and don't scroll with it.
+    expect(wrapper.nextElementSibling?.classList).toContain('lc-table-pagination');
+    fixture.componentRef.setInput('paginate', false);
+    fixture.componentRef.setInput('loadOnScroll', true);
+    fixture.detectChanges();
+    expect([...wrapper.children].map((child) => child.tagName)).toEqual(['TABLE']);
+  });
+
   it('axe passes while it scrolls', async () => {
     const wrapper = render({ caption: 'Cost centres 2026' });
     widths(wrapper, 328, 560);
