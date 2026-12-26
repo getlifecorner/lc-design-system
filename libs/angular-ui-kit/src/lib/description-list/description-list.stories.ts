@@ -67,7 +67,8 @@ Use for the fields of one record as term and value; a collection of items is \`l
 - Since 3.49: \`external\` links open in a new tab, with an \`external-link\` icon glued to the last word and the hidden
   \`externalLinkHint\` (see *External Links*)
 - Since 3.53: a total's \`values\` put Plan and Ist under each other, each with its small term (see *Total With Value
-  Lines (DE)*); \`statusTone\` shows a status dot with the value in the tone's ink (see *Status Tones (DE)*)
+  Lines (DE)*); \`statusTone\` shows a status dot with the value in the tone's ink (see *Status Tones (DE)*);
+  since 4.1 with \`statusEmphasis="dot"\` only the dot has the tone (see *Only the Dot Has the Tone (EN, DE)*)
 - Since 4.1: an item's \`action\` at the row's end, a button or a link, 44 px to touch, with \`actionClick\` (see
   *Row Actions*); an \`avatar\` before the term (see *Row Avatars*); \`separator\` in the \`stacked\` layout too (see
   *Stacked Dividers*); \`showChevron\` on rows that lead somewhere (see *Chevron Rows*); \`flush\` for the ground of a
@@ -79,7 +80,7 @@ Use for the fields of one record as term and value; a collection of items is \`l
   argTypes: {
     items: {
       description:
-        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; since 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). Since 3.36: `badge` and `badgeTone` show the value as an `lc-badge`; `total` marks the sum item (a 2 px line above and the selected ground, as the `footerRow` of `lc-table`; semibold). Since 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). Since 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. Since 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“); `statusTone` (`done`, `wait`, `blocked`, `open`, `run`) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it). Since 3.54: `badgeIcon` draws a decorative kit icon before the badge\'s word, as `lc-badge`\'s `icon` (ignored without `badge`). Since 4.1: `action` puts an action at the row\'s end, a button, or a link with `actionHref`, with an optional `actionIcon` before its label; it is named by its label and the term („Ändern: Projektleitung“) or by `actionAriaLabel`. `avatar` draws a decorative avatar before the term: a picture (starts with `http`, `/` or `data:`), initials in `avatarColor`, or the person (empty string). Both are ignored on a `total`.',
+        '`DescriptionListItem[]`: `term`, `value`, `valueSuffix`, `href`, `emphasis`, `id`; since 3.3: `datetime` (ISO 8601) renders the value inside `<time datetime>` (ignored with `href`). Since 3.36: `badge` and `badgeTone` show the value as an `lc-badge`; `total` marks the sum item (a 2 px line above and the selected ground, as the `footerRow` of `lc-table`; semibold). Since 3.46: `icon` draws a decorative kit icon before the value, in its colour and at its text size (`aria-hidden`; the value text says what it shows). Since 3.49: `external` opens `href` in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), with a decorative `external-link` icon after the last word and `externalLinkHint` read after the value; ignored without `href`. Since 3.53: `values` (`{ term, value }[]`) shows a `total` item as lines („Plan 395.000,00 €“, „Ist 302.500,00 €“); `statusTone` (the tones of `lc-status-dot`: `success`, `warning`, `danger`, `neutral`, …) puts a decorative status dot before the value and the value in the tone\'s ink at 600 (`badge` and `total` win over it); with `statusEmphasis="dot"` on the list only the dot has the tone. Since 3.54: `badgeIcon` draws a decorative kit icon before the badge\'s word, as `lc-badge`\'s `icon` (ignored without `badge`). Since 4.1: `action` puts an action at the row\'s end, a button, or a link with `actionHref`, with an optional `actionIcon` before its label; it is named by its label and the term („Ändern: Projektleitung“) or by `actionAriaLabel`. `avatar` draws a decorative avatar before the term: a picture (starts with `http`, `/` or `data:`), initials in `avatarColor`, or the person (empty string). Both are ignored on a `total`.',
       table: { defaultValue: { summary: 'required' } },
     },
     externalLinkHint: {
@@ -127,6 +128,13 @@ Use for the fields of one record as term and value; a collection of items is \`l
       description:
         'Lines between the rows: `line`, `divider` (dashed) or `none`. Left out: `line` in `rows`, `none` in `stacked`. Since 4.1 a value also draws in `stacked`. Orthogonal to `showLeaders`.',
       table: { defaultValue: { summary: 'undefined' } },
+    },
+    statusEmphasis: {
+      control: 'inline-radio',
+      options: ['value', 'dot'],
+      description:
+        'Since 4.1: where the `statusTone` of an item shows: `value` on the dot and on the value (its ink, at 600), `dot` on the dot alone, so the value looks like the other values of the list, its `emphasis` included. Take `dot` where states also stand in a table or a list beside it as a dot and a word.',
+      table: { defaultValue: { summary: 'value' } },
     },
     flush: {
       control: 'boolean',
@@ -829,6 +837,52 @@ export const StatusTonesDe: Story = {
         </lc-card>
       </div>
     `,
+  }),
+};
+
+/** The states of a site in both languages; the last row of each list has none. */
+const siteFacts: DescriptionListItem[] = [
+  { term: 'Approval', value: 'Approved', statusTone: 'success' },
+  { term: 'Review', value: 'In review', statusTone: 'warning' },
+  { term: 'Delivery', value: 'Delayed', statusTone: 'danger', valueSuffix: 'since 12 Nov' },
+  { term: 'Handover', value: 'Open', statusTone: 'neutral' },
+  { term: 'Contract', value: 'Signed', statusTone: 'success', href: '#contract' },
+  { term: 'Project lead', value: 'Nora Castellan' },
+];
+const siteFactsDe: DescriptionListItem[] = [
+  { term: 'Freigabe', value: 'Freigegeben', statusTone: 'success' },
+  { term: 'Prüfung', value: 'In Prüfung', statusTone: 'warning' },
+  { term: 'Lieferung', value: 'Verzögert', statusTone: 'danger', valueSuffix: 'seit 12.11.' },
+  { term: 'Übergabe', value: 'Offen', statusTone: 'neutral' },
+  { term: 'Vertrag', value: 'Unterschrieben', statusTone: 'success', href: '#vertrag' },
+  { term: 'Projektleitung', value: 'Nora Castellan' },
+];
+
+/** Since 4.1: a state as a dot and a plain word, as in a table beside the list. */
+export const StatusDotOnly: Story = {
+  name: 'Only the Dot Has the Tone (EN, DE)',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: { statusEmphasis: 'dot' },
+  parameters: {
+    controls: { include: ['statusEmphasis'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: with `statusEmphasis="dot"` only the dot of a `statusTone` has the colour of the state. The word has the ink and the weight of the other values of the list, as the project lead in the last row, so facts beside a table or a list with dots look the same. A link keeps its ink and a suffix its muted look. The dot stays decorative: the word names the state. Set the control to `value` for the look without the input.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, siteFacts, siteFactsDe },
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: start; max-width: 900px;">
+        <lc-card variant="outlined" title="Site facts">
+          <lc-description-list [items]="siteFacts" [statusEmphasis]="statusEmphasis" />
+        </lc-card>
+        <lc-card lang="de" variant="outlined" title="Angaben zur Baustelle">
+          <lc-description-list [items]="siteFactsDe" layout="stacked" [statusEmphasis]="statusEmphasis" />
+        </lc-card>
+      </div>`,
   }),
 };
 

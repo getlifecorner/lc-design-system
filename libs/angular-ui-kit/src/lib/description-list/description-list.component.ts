@@ -127,6 +127,7 @@ export interface DescriptionListItem {
    * each 4.5:1 or more in both themes. The value stays the read text, so it must name the state („In
    * Prüfung“). `badge` wins over it, and so does `total`. It replaces `icon`
    * when both are set. A link keeps its ink, a `valueSuffix` its muted look.
+   * With `statusEmphasis="dot"` on the list only the dot has the tone.
    * @default undefined
    */
   statusTone?: StatusDotTone;
@@ -194,6 +195,13 @@ export type DescriptionListSize = 'sm' | 'md';
  */
 export type DescriptionListSeparator = 'line' | 'divider' | 'none';
 
+/**
+ * Where the `statusTone` of an item shows.
+ * - `value` on the dot and on the value (its ink, at 600)
+ * - `dot`   on the dot alone
+ */
+export type DescriptionListStatusEmphasis = 'value' | 'dot';
+
 /** Counter for generated ids: they follow creation order, so prerendered HTML is the same in every build. */
 let nextUniqueId = 0;
 
@@ -226,7 +234,8 @@ let nextUniqueId = 0;
  * - Since 3.49: links that open in a new tab (`external`), with an icon and the
  *   hidden `externalLinkHint`.
  * - Since 3.53: value lines on a sum item (`values`: Plan and Ist under each
- *   other) and a status dot with the value in the tone's ink (`statusTone`).
+ *   other) and a status dot with the value in the tone's ink (`statusTone`);
+ *   with `statusEmphasis="dot"` only the dot has the tone.
  * - Since 3.54: a decorative icon in an item's badge (`badgeIcon`).
  * - Since 3.62: an item's icon can be announced (`iconLabel`, `role="img"`).
  * - Since 4.1: an action at a row's end (`action`: a button or a link, 44 px to
@@ -289,6 +298,15 @@ export class DescriptionListComponent {
    * @default undefined
    */
   readonly separator = input<DescriptionListSeparator | undefined>(undefined);
+
+  /**
+   * Where the `statusTone` of an item shows: `value` on the dot and on the value (its
+   * ink, at 600), `dot` on the dot alone, so the value looks like the other values of
+   * the list, its `emphasis` included (since 4.1). Take `dot` where states also stand
+   * in a table or a list beside it as a dot and a word.
+   * @default 'value'
+   */
+  readonly statusEmphasis = input<DescriptionListStatusEmphasis>('value');
 
   /**
    * Draws a chevron at the end of a row that leads somewhere: a link value, or
