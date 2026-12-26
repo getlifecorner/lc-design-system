@@ -6,6 +6,7 @@ import { compile } from 'sass';
 import { join } from 'path';
 import { CardClickTarget, CardComponent, CardHeaderSize } from './card.component';
 import { audit, violations } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 
 /**
  * 3.44: `clickTarget="heading"` and `truncateTitle` (AC-12 tile tokens, AC-13
@@ -140,6 +141,29 @@ describe('lc-card 3.44', () => {
       expect(el().querySelector('.card__title')?.getAttribute('title')).toBe('Rechnungsübersicht Januar bis Dezember');
       expect(card().classList).toContain('card-truncate-title');
     });
+
+    // 4.1: at enlarged text the title is clamped to two lines, and WebKit doesn't clamp the text of a <button>.
+    it('holds the title of a button in a span; a plain heading and a link need none', () => {
+      host.truncate.set(true);
+      fixture.detectChanges();
+      expect(el().querySelector('.card__title')?.childElementCount).toBe(0);
+      host.clickTarget.set('heading');
+      fixture.detectChanges();
+      const text = el().querySelector('button.card__link > .card__title-text:only-child');
+      expect(text?.textContent).toBe('Rechnungsübersicht Januar bis Dezember');
+      expect(el().querySelector('button.card__link')?.childNodes).toHaveLength(1);
+
+      const other = (inputs: Record<string, unknown>) => {
+        const f = TestBed.createComponent(CardComponent);
+        Object.entries({ title: 'Rechnungen', truncateTitle: true, ...inputs }).forEach(([name, value]) => f.componentRef.setInput(name, value));
+        f.detectChanges();
+        const html = (f.nativeElement as HTMLElement).querySelector('.card__title > *') as HTMLElement;
+        f.destroy();
+        return html;
+      };
+      expect(other({ collapsible: true }).innerHTML).toMatch(/^<span[^>]* class="card__title-text">Rechnungen<\/span>$/);
+      expect(other({ href: '#rechnungen' }).innerHTML).toBe('Rechnungen');
+    });
   });
 
   describe('AC-14: headerSize', () => {
@@ -195,6 +219,31 @@ describe('lc-card 3.44', () => {
       expect(rule('.card-truncate-title .card__title')).toBe('min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;');
       expect(rule('.card-truncate-title .card__title > :is(.card__link, .card__toggle)')).toContain('text-overflow: ellipsis;');
       expect(rule('.card-truncate-title :is(.card__badge-slot, .card__badge)')).toBe('flex-shrink: 0;');
+    });
+
+    // 4.1: at 200 % text one line held only a few letters of the title.
+    it('at enlarged text the title takes up to two lines, and only there', () => {
+      const SHEET = 'card/card.component.scss';
+      const ENLARGED = /--_lc-text-enlarged: 1px/;
+      const clamped = [
+        '.card-truncate-title .card__title:not(:has(> :is(.card__link, .card__toggle)))',
+        '.card-truncate-title .card__title > a.card__link',
+        '.card-truncate-title .card__title-text',
+      ];
+      for (const selector of clamped) {
+        expect([selector, valuesOf(SHEET, selector, ENLARGED)]).toEqual([
+          selector,
+          { display: '-webkit-box', overflow: 'hidden', 'white-space': 'normal', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': '2' },
+        ]);
+        expect([selector, valuesOf(SHEET, selector)]).toEqual([selector, {}]);
+      }
+      // What stands around the clamped text may wrap there too.
+      for (const around of [
+        '.card-truncate-title .card__title:has(> :is(.card__link, .card__toggle))',
+        '.card-truncate-title .card__title > button:is(.card__link, .card__toggle)',
+      ]) {
+        expect(valuesOf(SHEET, around, ENLARGED)).toEqual({ 'white-space': 'normal' });
+      }
     });
   });
 });

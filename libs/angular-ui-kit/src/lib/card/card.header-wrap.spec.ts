@@ -123,10 +123,89 @@ describe('lc-card headerActionWrap chevron (3.60)', () => {
   // 3.60.1: the rules behind the enlarged-text query repeat the
   // margins for every collapsible head. This test guards the layout at 100 % text, so
   // it reads the CSS before that query; density.large-text.spec.ts covers the block.
-  it('only a collapsible wrapping head gets the margins (non-wrapping and plain heads unchanged)', () => {
+  // 4.1: every collapsible head with an action keeps the two together, because its action may take a line of
+  // its own too. The first margin is the box that gives a dropped action its room (see below).
+  it('only a collapsible head with an action gets the margins (plain heads and heads without one unchanged)', () => {
     const enlarged = css.indexOf('@container style(');
     expect(enlarged).toBeGreaterThan(-1);
     const margins = [...css.slice(0, enlarged).matchAll(/\n([^{}\n]+)\{[^}]*margin-inline-(?:start|end): calc\([^}]*\}/g)].map(([, sel]) => sel.trim());
-    expect(margins).toEqual(['.card-header-wrap.card-collapsible .card__header-action', '.card-header-wrap.card-collapsible .card__chevron']);
+    expect(margins).toEqual([
+      '.card__header:where(:has(> .card__header-action:not(:empty)))::after',
+      ':where(.card-collapsible) .card__header-action:where(:not(:empty))',
+      ':where(.card-collapsible .card__header-action:not(:empty)) + .card__chevron',
+      '.card-header-wrap.card-collapsible .card__header-action',
+      '.card-header-wrap.card-collapsible .card__chevron',
+    ]);
+  });
+});
+
+/**
+ * 4.1: also without `headerActionWrap` an action never lies on the title. A head
+ * with an action wraps where the longest word of the title has no room beside
+ * it. The geometry (at least 12 px under the title, 13 px above the body) is
+ * measured on the story *Search In Head De*.
+ */
+describe('lc-card head with an action (4.1)', () => {
+  const css = '\n' + compile(resolve(__dirname, 'card.component.scss'), { loadPaths: [resolve(__dirname, '../../styles')] }).css;
+  const rule = (selector: string) => {
+    const start = css.indexOf(`\n${selector} {`);
+    expect([selector, start > -1]).toEqual([selector, true]);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ');
+  };
+  const HEAD = '.card__header:where(:has(> .card__header-action:not(:empty)))';
+  const LEFT = ':where(.card__header:has(> .card__header-action:not(:empty))) > .card__header-left';
+  const ACTION = '.card__header-action:where(:not(:empty))';
+  const UNIT = ':where(.card-collapsible) .card__header-action:where(:not(:empty))';
+  const CHEVRON = ':where(.card-collapsible .card__header-action:not(:empty)) + .card__chevron';
+
+  it('wraps only a head that has an action', () => {
+    expect(rule(HEAD)).toBe('--_lc-card-head-top: 0px; flex-wrap: wrap; row-gap: calc(var(--lc-space-3) + var(--_lc-card-head-top));');
+    expect(rule('.card__header')).not.toContain('flex-wrap');
+  });
+
+  it('the title column is at least as wide as its longest word and takes the free room', () => {
+    expect(rule(LEFT)).toBe('flex: 1000000 1 min-content;');
+    expect(rule(ACTION)).toBe('flex: 1 1 auto; min-width: 0; max-width: 100%;');
+  });
+
+  it('a title that may be cut asks for no room, so its action stays beside it', () => {
+    expect(rule('.card-truncate-title .card__header-left')).toBe('flex-basis: 0;');
+  });
+
+  it('on a line of its own the action gets the room it takes above and below that line', () => {
+    expect(rule(`${HEAD}::after`)).toBe(
+      'content: ""; flex: 1 1 0; min-inline-size: 0; max-inline-size: 0.1px; margin-inline-start: calc(-1 * var(--lc-gap)); aspect-ratio: 1/1000; ' +
+        'max-block-size: calc(1.3 * var(--lc-card-title-font-size, var(--lc-heading)) + 24px - var(--_lc-card-head-top));',
+    );
+    // With a subtitle the head aligns at the top, and the action reaches 12 px above its line.
+    expect(
+      rule('.card:where(:not(.card-collapsible)) > .card__header:where(:has(.card__subtitle)):where(:has(> .card__header-action:not(:empty)))'),
+    ).toBe('--_lc-card-head-top: 12px;');
+    // `headerActionWrap` and enlarged text take the overhang away, so they need no such box.
+    expect(rule('.card-header-wrap .card__header::after')).toBe('content: none;');
+    expect(css.slice(css.lastIndexOf('@container style('))).toMatch(/\n {2}\.card__header::after \{\s*content: none;\s*\}/);
+  });
+
+  it('in a collapsible card the action and the chevron move together', () => {
+    expect(rule(UNIT)).toBe('max-width: calc(100% - var(--lc-gap) - 20px); margin-inline-end: calc(var(--lc-gap) + 20px);');
+    expect(rule(CHEVRON)).toBe('margin-inline-start: calc(-1 * (var(--lc-gap) + 20px));');
+  });
+
+  it('weighs one class per rule, so the rules of `headerActionWrap` and of enlarged text win', () => {
+    /** The classes of a selector outside `:where()`. */
+    const weight = (selector: string) => {
+      let depth = 0;
+      let outside = '';
+      for (let i = 0; i < selector.length; i++) {
+        if (depth > 0) depth += selector[i] === '(' ? 1 : selector[i] === ')' ? -1 : 0;
+        else if (selector.startsWith(':where(', i)) {
+          depth = 1;
+          i += ':where('.length - 1;
+        } else outside += selector[i];
+      }
+      return (outside.match(/\.[\w-]+/g) ?? []).length;
+    };
+    expect([HEAD, LEFT, ACTION, UNIT, CHEVRON].map(weight)).toEqual([1, 1, 1, 1, 1]);
+    expect(weight('.card-header-wrap.card-collapsible .card__chevron')).toBe(3);
   });
 });

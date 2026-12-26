@@ -539,7 +539,13 @@ describe('CardComponent', () => {
         expect(muted).toMatch(/background-color:\s*var\(--lc-sunken\)/);
         expect(muted).toMatch(/border:\s*1px solid var\(--lc-hairline\)/);
         expect(muted).toMatch(/color:\s*var\(--lc-ink-2\)/);
-        expect(css).toMatch(/\.card-muted lc-icon\s*{[^}]*--lc-ink-3/);
+      });
+
+      // 4.1: up to 4.0 the rule was `.card-muted lc-icon` and recoloured every icon in the tile.
+      it("quiets an icon of the muted tile's own content, not one that belongs to another part", () => {
+        const own = rule('.card-muted lc-icon:where(:not(.card-muted :is(.card__icon, :not(:defined)) lc-icon))');
+        expect(own).toMatch(/color:\s*var\(--lc-ink-3\)/);
+        expect(css.match(/\.card-muted[^{}]*lc-icon[^{}]*\{/g)).toHaveLength(1);
       });
 
       it('clips the corners only without padding, so that content with padding keeps its own edge', () => {
@@ -551,7 +557,7 @@ describe('CardComponent', () => {
 
   /**
    * 3.38: one-space text nodes
-   * between the card's parts (title, projected badge, badge, subtitle,
+   * between the card's parts (since 4.1 the picture; title, projected badge, badge, subtitle,
    * header action, `[card-header]`, body, footer), so its text has word breaks
    * (textContent, accessible names, copied text). Each sits between flex
    * items and renders nothing; the look is proven by the story shots.
@@ -619,7 +625,7 @@ describe('CardComponent', () => {
       bare.destroy();
     });
 
-    it('the separators are seven text nodes of one space, all between flex items', () => {
+    it('the separators are eight text nodes of one space, all between flex items', () => {
       const f = TestBed.createComponent(PartsHost);
       f.detectChanges();
       const card = (f.nativeElement as HTMLElement).querySelector('lc-card') as HTMLElement;
@@ -629,6 +635,7 @@ describe('CardComponent', () => {
         if (!(n.textContent ?? '').trim()) spaces.push(`${(n.parentElement as Element).className.split(' ')[0]}:${JSON.stringify(n.textContent)}`);
       }
       expect(spaces).toEqual([
+        'card__header:" "', // 4.1: [card-header-start] ↔ title
         'card__title-row:" "', // S1 title ↔ projected badge
         'card__title-row:" "', // S2 projected badge ↔ badge
         'card__title-row:" "', // S3 badge ↔ subtitle

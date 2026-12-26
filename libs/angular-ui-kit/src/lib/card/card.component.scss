@@ -162,6 +162,17 @@
     background-color: var(--lc-selected);
   }
 
+  // The one card of a page that asks for something (since 4.1): only its line is in the
+  // accent colour, also while hovered. `selected` is the state with the tint.
+  &-highlighted,
+  &-highlighted:hover {
+    border: 1px solid var(--lc-mark);
+
+    @media (forced-colors: active) {
+      border: 2px solid Highlight;
+    }
+  }
+
   // Built-in title section
   &__header {
     display: flex;
@@ -205,6 +216,22 @@
       background-color: var(--lc-selected);
       color: var(--lc-mark);
       border: 1px solid var(--lc-field-line);
+    }
+  }
+
+  // A picture before the title (since 4.1, `[card-header-start]`), where `icon` stands.
+  &__header-start {
+    flex: none;
+    display: flex;
+    align-items: center;
+
+    &:empty {
+      display: none;
+    }
+
+    // It wins over `icon`, as `[card-badge]` does over `badge`.
+    &:not(:empty) + .card__icon {
+      display: none;
     }
   }
 
@@ -380,11 +407,12 @@
 // Equal columns at every card width (since 3.65, `footerLayout="equal-inline"`):
 // each child starts at its equal share and never gets narrower than its longest
 // word, so the row wraps only when a word does not fit its column. The buttons
-// take the row's height and keep the button's own corner (since 4.1); the 8 px
-// inline padding only decides where a label wraps. The automatic minimum is the
-// longest word, but at most the row's width. In a footer below 12rem (a phone
-// card at 200 % text) the buttons always stack and a word that is wider than
-// the footer breaks instead of leaving its button.
+// take the row's height and keep the button's own corner (since 4.1). Their inline
+// padding (2 px since 4.1, 8 px before) only decides where a label wraps: a label is
+// centred, so wherever it fits with 8 px beside it, it has them. The automatic
+// minimum is the longest word, but at most the row's width. In a footer below 12rem
+// (a phone card at 200 % text) the buttons always stack and a word that is wider
+// than the footer breaks instead of leaving its button.
 :host(.lc-card--footer-equal-inline) > .card > ::ng-deep :is([card-footer], .card-footer) {
   container: lc-card-footer / inline-size;
   display: flex;
@@ -410,7 +438,7 @@
   > a.btn {
     inline-size: 100%;
     block-size: 100%;
-    padding-inline: 8px;
+    padding-inline: 2px;
     white-space: normal;
   }
 }
@@ -431,9 +459,18 @@
   z-index: 2;
 }
 
-// Icons in the muted tile are decorative and quieter than its text.
-:host ::ng-deep .card-muted lc-icon {
+// An icon of the muted tile's own content is quieter than its text. An icon that belongs to
+// another part (an icon tile, a button, a badge) keeps that part's colour (since 4.1):
+// `:not(:defined)` is any element with a component's name.
+:host ::ng-deep .card-muted lc-icon:where(:not(.card-muted :is(.card__icon, :not(:defined)) lc-icon)) {
   color: var(--lc-ink-3);
+}
+
+// A control in `[card-header-start]` of a collapsible card stays clickable above the toggle
+// (since 4.1); the rule for link cards above covers it there.
+:host ::ng-deep :where(.card-collapsible > .card__header > .card__header-start :is(a[href], button, input, select, textarea, summary, [tabindex])) {
+  position: relative;
+  z-index: 2;
 }
 
 // ── Collapsible (3.36) ──────────────────────────
@@ -625,6 +662,60 @@
   }
 }
 
+// ── A head with an action gives the title room (since 4.1) ──
+// The title column is never narrower than its longest word. An action that doesn't fit
+// beside that takes a line of its own, at least 12 px below the title, instead of lying on
+// it. Where the title fits, nothing moves. `:where()` keeps these rules lighter than those
+// of `headerActionWrap` and of enlarged text below. CSS only, so it holds in prerendered HTML.
+.card__header:where(:has(> .card__header-action:not(:empty))) {
+  --_lc-card-head-top: 0px;
+  flex-wrap: wrap;
+  row-gap: calc(var(--lc-space-3) + var(--_lc-card-head-top));
+
+  // The action reaches above and below its line (`margin-block`), so on a line of its own
+  // it needs room there. This box gives it: only on that line does it get a width and, by
+  // its ratio, a height. Beside the title all free room goes to the title column.
+  &::after {
+    content: '';
+    flex: 1 1 0;
+    min-inline-size: 0;
+    max-inline-size: 0.1px;
+    margin-inline-start: calc(-1 * var(--lc-gap));
+    aspect-ratio: 1 / 1000;
+    max-block-size: calc(1.3 * var(--lc-card-title-font-size, var(--lc-heading)) + 24px - var(--_lc-card-head-top));
+  }
+}
+
+// With a subtitle the head aligns at the top, where the action reaches 12 px above its line.
+.card:where(:not(.card-collapsible)) > .card__header:where(:has(.card__subtitle)):where(:has(> .card__header-action:not(:empty))) {
+  --_lc-card-head-top: 12px;
+}
+
+:where(.card__header:has(> .card__header-action:not(:empty))) > .card__header-left {
+  flex: 1000000 1 min-content;
+}
+
+// A title that may be cut needs no room of its own: the action stays beside it.
+.card-truncate-title .card__header-left {
+  flex-basis: 0;
+}
+
+.card__header-action:where(:not(:empty)) {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+// Collapsible: the action and the chevron wrap as one unit, as with `headerActionWrap`.
+:where(.card-collapsible) .card__header-action:where(:not(:empty)) {
+  max-width: calc(100% - var(--lc-gap) - 20px);
+  margin-inline-end: calc(var(--lc-gap) + 20px);
+}
+
+:where(.card-collapsible .card__header-action:not(:empty)) + .card__chevron {
+  margin-inline-start: calc(-1 * (var(--lc-gap) + 20px));
+}
+
 // ── Head that wraps (3.50, `headerActionWrap`) ──
 // The title column asks for `--lc-card-header-title-min-width` (12rem) and takes
 // all free room on its line (the large grow factor); when the action doesn't
@@ -633,6 +724,11 @@
 .card-header-wrap .card__header {
   flex-wrap: wrap;
   row-gap: var(--lc-space-3);
+}
+
+// Here the action has no overhang, so it needs no extra room.
+.card-header-wrap .card__header::after {
+  content: none;
 }
 
 .card-header-wrap .card__header-left {
@@ -685,6 +781,11 @@ $gap: var(--_lc-card-head-gap);
 
     flex-wrap: wrap;
     gap: var(--lc-space-3) $gap;
+
+    // The action has no overhang here either.
+    &::after {
+      content: none;
+    }
   }
 
   // 8rem: about the longest word that never hyphenates (11 letters). The large
@@ -737,6 +838,23 @@ $gap: var(--_lc-card-head-gap);
   .card-truncate-title .card__title {
     flex: 1 1 0;
     min-width: min(100%, (1rem - 16px) * 6);
+  }
+
+  // Two lines instead of one (since 4.1): at 200 % text one line holds only a few letters.
+  // In a button the text is clamped in a span, because WebKit doesn't clamp a `<button>`.
+  .card-truncate-title .card__title:not(:has(> :is(.card__link, .card__toggle))),
+  .card-truncate-title .card__title > a.card__link,
+  .card-truncate-title .card__title-text {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .card-truncate-title .card__title:has(> :is(.card__link, .card__toggle)),
+  .card-truncate-title .card__title > button:is(.card__link, .card__toggle) {
+    white-space: normal;
   }
 
   // The chevron (20 px) never stands alone: the item before it, the action or

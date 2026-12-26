@@ -13,6 +13,8 @@
   }
   @if (title()) {
     <div class="card__header">
+      <!-- A picture before the title (since 4.1): it hides when empty and wins over `icon`. -->
+      <div class="card__header-start"><ng-content select="[card-header-start]" /></div>&ngsp;
       @if (icon()) {
         <div
           class="card__icon card__icon--{{ iconVariant() }} card__icon--size-{{ iconSize() }}"
@@ -123,7 +125,8 @@
 
 <!-- The toggle of a collapsible card (since 3.36): a button inside the heading,
      named by the title and described by the subtitle. Its ::after covers the
-     head, so the icon tile, subtitle and chevron toggle too. -->
+     head, so the icon tile, subtitle and chevron toggle too. The span is for
+     `truncateTitle`: WebKit doesn't clamp the text of a button (since 4.1). -->
 <ng-template #cardToggle>
   <button
     type="button"
@@ -132,7 +135,7 @@
     [attr.aria-controls]="bodyId"
     [attr.aria-describedby]="subtitle() ? subtitleId : null"
     (click)="toggle()"
-  >{{ title() }}</button>
+  ><span class="card__title-text">{{ title() }}</span></button>
 </ng-template>
 
 <!-- The link of a link card (since 3.24): `href` (plain, no router) or `route`
@@ -142,7 +145,7 @@
   @if (headingTarget()) {
     <!-- Since 3.44: the clickable card's button, inside the heading
          and stretched over the card; its click bubbles to the card's handler. -->
-    <button type="button" class="card__link card__link--button" [attr.aria-label]="ariaLabel()">{{ title() }}</button>
+    <button type="button" class="card__link card__link--button" [attr.aria-label]="ariaLabel()"><span class="card__title-text">{{ title() }}</span></button>
   } @else if (linkMode() === 'href') {
     <a class="card__link" [class.card__link--bare]="bare" [href]="href()" [attr.aria-label]="ariaLabel()">{{ bare ? '' : title() }}</a>
   } @else {

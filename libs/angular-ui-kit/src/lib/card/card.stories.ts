@@ -19,6 +19,7 @@ import { DiffViewerComponent } from '../diff-viewer/diff-viewer.component';
 import { GanttChartComponent, type GanttTask } from '../gantt-chart/gantt-chart.component';
 import { LogViewerComponent, type LogLine } from '../log-viewer/log-viewer.component';
 import { TreeViewComponent, type TreeNode } from '../tree-view/tree-view.component';
+import { IconTileComponent } from '../icon-tile/icon-tile.component';
 
 /** Since 3.60: sample quotas. */
 const QUOTAS = [
@@ -209,6 +210,9 @@ Use it for content sections, dashboard widgets, and list items.
 **Header Structure:**
 - \`title\` — Main heading
 - \`badge\` + \`badgeTone\` — Count/label pill next to title  
+- \`[card-header-start]\` — A small picture before the title, such as an \`lc-icon-tile\` (since 4.1). It stands
+  where the built-in \`icon\` stands and replaces it. In a collapsible or a link card it belongs to the click area;
+  a button or link in it stays clickable. Shows only with \`title\`
 - \`[card-header-action]\` — Projected content on the right (buttons, links)
 - \`subtitle\` — Description text below title; its size is the hook \`--lc-card-subtitle-font-size\`
   (since 3.53, default \`.8125rem\`; \`var(--lc-font-size-xs)\` for the 12 px scale step, see *Subtitle Size Hook*)
@@ -221,7 +225,7 @@ Use it for content sections, dashboard widgets, and list items.
       control: 'select',
       options: ['outlined', 'flat', 'muted'],
       description:
-        'Visual style of the card: `outlined` has a hairline border, `flat` has no border, `muted` is the "coming soon" tile (`--lc-sunken` ground, the same hairline, secondary ink), never clickable: `clickable` and `selected` are ignored.',
+        'Visual style of the card: `outlined` has a hairline border, `flat` has no border, `muted` is the "coming soon" tile (`--lc-sunken` ground, the same hairline, secondary ink, its own icons in `--lc-ink-3`; since 4.1 an icon tile, a button or a badge in it keeps its colours), never clickable: `clickable` and `selected` are ignored.',
       table: { defaultValue: { summary: 'outlined' } },
     },
     padding: {
@@ -248,6 +252,12 @@ Use it for content sections, dashboard widgets, and list items.
       table: { defaultValue: { summary: 'false' } },
     },
     selected: { control: 'boolean', description: 'Highlight as selected (when clickable)', table: { defaultValue: { summary: 'false' } } },
+    highlighted: {
+      control: 'boolean',
+      description:
+        'Draws the border in the accent colour, for the one card of a page that asks for something (since 4.1). Only the border changes: it is not `selected`, so there is no tint and nothing is announced. Ignored on `variant="muted"`.',
+      table: { defaultValue: { summary: 'false' } },
+    },
     badge: { description: 'Badge text/count shown next to the title', table: { defaultValue: { summary: 'undefined' } } },
     badgeTone: {
       control: 'select',
@@ -255,7 +265,10 @@ Use it for content sections, dashboard widgets, and list items.
       description: 'Tone of the badge',
       table: { defaultValue: { summary: 'neutral' } },
     },
-    icon: { description: 'Optional leading icon (Tabler name) shown as a tile before the title', table: { defaultValue: { summary: 'undefined' } } },
+    icon: {
+      description: 'Optional leading icon (Tabler name) shown as a tile before the title. For another picture use the slot `[card-header-start]` (since 4.1).',
+      table: { defaultValue: { summary: 'undefined' } },
+    },
     iconVariant: {
       control: 'select',
       options: ['brand', 'subtle'],
@@ -312,7 +325,7 @@ Use it for content sections, dashboard widgets, and list items.
     },
     truncateTitle: {
       control: 'boolean',
-      description: 'Since 3.44: the title on one line with "…"; the full title is the heading\'s `title` attribute. A badge beside it never shrinks; at large text on a phone it moves under the title (since 3.60.1)',
+      description: 'Since 3.44: the title on one line with "…"; the full title is the heading\'s `title` attribute. A badge beside it never shrinks; at large text on a phone it moves under the title (since 3.60.1). From 125 % text size it shows up to two lines (since 4.1).',
       table: { defaultValue: { summary: 'false' } },
     },
     headerSize: {
@@ -325,7 +338,7 @@ Use it for content sections, dashboard widgets, and list items.
     headerActionWrap: {
       control: 'boolean',
       description:
-        'Since 3.50: the head may wrap: when the title would get less than `--lc-card-header-title-min-width` (default `12rem`), `[card-header-action]` takes a line of its own under the title at full width (12 px below). Wide cards look as before. CSS only (prerendered HTML holds). From 125 % text size every head wraps like this where its parts don\'t fit (since 3.60.1)',
+        'Since 3.50: the head may wrap: when the title would get less than `--lc-card-header-title-min-width` (default `12rem`), `[card-header-action]` takes a line of its own under the title at full width (12 px below). Wide cards look as before. CSS only (prerendered HTML holds). From 125 % text size every head wraps like this where its parts don\'t fit (since 3.60.1). Without it the action moves below the title only where the title\'s longest word has no room beside it (since 4.1).',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -1189,7 +1202,7 @@ export const HeaderActionWrap: Story = {
     docs: {
       description: {
         story:
-          'Since 3.50: `headerActionWrap` lets the head wrap. The title column asks for `--lc-card-header-title-min-width` (12rem); when the 220 px search doesn\'t fit beside that, it takes a line of its own under the title (12 px below, the head\'s full width) instead of pushing the title to about 40 px; on a wide card it stays on the title\'s line. CSS only, so it holds before JavaScript. The collapsible card\'s chevron follows the action onto its line. Without it the action keeps its width beside the title, which is right for a button. German titles with a count badge.',
+          'Since 3.50: `headerActionWrap` lets the head wrap. The title column asks for `--lc-card-header-title-min-width` (12rem); when the 220 px search doesn\'t fit beside that, it takes a line of its own under the title (12 px below, the head\'s full width) instead of pushing the title to about 40 px; on a wide card it stays on the title\'s line. CSS only, so it holds before JavaScript. The collapsible card\'s chevron follows the action onto its line. Without it the action keeps its width beside the title, which is right for a button, and moves below it only where the title\'s longest word has no room beside it (since 4.1, *Search In Head De*). German titles with a count badge.',
       },
     },
   },
@@ -1201,6 +1214,34 @@ export const HeaderActionWrap: Story = {
           <p style="margin: 0;">128 Objekttypen in 6 Bereichen.</p>
         </lc-card>
         <lc-card variant="outlined" padding="lg" title="Feldgruppen" badge="42" [headerActionWrap]="true" [collapsible]="true">
+          <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Feldgruppen durchsuchen" style="display: block; width: 220px; max-width: 100%;" />
+          <p style="margin: 0;">42 Feldgruppen.</p>
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a wide action in a head without `headerActionWrap` never lies on the title. */
+export const SearchInHeadDe: Story = {
+  name: 'Search In Head De',
+  decorators: [moduleMetadata({ imports: [SearchInputComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: the title column is never narrower than its longest word. On a phone the 220 px search has no room beside „Objekttypen“, so it takes a line of its own, at least 12 px under the title; before, it covered the title. Where the title fits, the search stays beside it, as on a wide card, and the chevron of the collapsible card goes with it. For a search that should have the whole line set `headerActionWrap` (*Header Action Wrap*). CSS only, so it holds before JavaScript.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-card variant="outlined" padding="lg" title="Objekttypen" badge="128">
+          <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Objekttypen durchsuchen" style="display: block; width: 220px; max-width: 100%;" />
+          <p style="margin: 0;">128 Objekttypen in 6 Bereichen.</p>
+        </lc-card>
+        <lc-card variant="outlined" padding="lg" title="Feldgruppen" badge="42" [collapsible]="true">
           <lc-search-input card-header-action size="sm" placeholder="Suchen …" ariaLabel="Feldgruppen durchsuchen" style="display: block; width: 220px; max-width: 100%;" />
           <p style="margin: 0;">42 Feldgruppen.</p>
         </lc-card>
@@ -1514,6 +1555,57 @@ export const TitlesLargeText: StoryObj<CardComponent & { textSize: StoryTextSize
   }),
 };
 
+/** A plain, a link and a collapsible card with a count, their titles cut by `truncateTitle`. */
+const truncatedTitleCards = (lang: 'de' | 'en', notes: [string, string], contracts: [string, string], rules: [string, string]) => `
+  <div lang="${lang}" style="display: flex; flex-direction: column; gap: 16px;">
+    <lc-card variant="outlined" [headingLevel]="2" title="${notes[0]}" badge="128" [truncateTitle]="true">
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">${notes[1]}</p>
+    </lc-card>
+    <lc-card variant="outlined" [headingLevel]="2" title="${contracts[0]}" badge="12" [truncateTitle]="true" href="#/customers">
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">${contracts[1]}</p>
+    </lc-card>
+    <lc-card variant="outlined" [headingLevel]="2" title="${rules[0]}" badge="7" [truncateTitle]="true" [collapsible]="true">
+      <p style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">${rules[1]}</p>
+    </lc-card>
+  </div>`;
+
+/** Since 4.1: a cut title shows two lines at enlarged text; one line would hold only a few letters. */
+export const TruncatedTitlesLargeText: StoryObj<CardComponent & { textSize: StoryTextSize | '150%' }> = {
+  name: 'Truncated Titles at 200 % Text (phone)',
+  args: { textSize: '200%' },
+  argTypes: { textSize: { ...textSizeArgType, options: ['200%', '150%', '100%'] } },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `truncateTitle` at 150 % and 200 % root text (`textSize`): the title of a plain, a link and a `collapsible` card shows up to two lines before the „…“, because one line holds only a few letters there. The count beside it never shrinks. The full title stays the heading\'s `title` attribute, and a screen reader reads all of it. At 100 % it keeps its one line. German, then English. Open it in the canvas at 360 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="background: var(--lc-sheet); padding: 16px; display: flex; flex-direction: column; gap: 32px;">
+        ${truncatedTitleCards(
+          'de',
+          ['Offene Lieferscheine von Oktober bis Dezember 2026', 'Der letzte kam heute Morgen dazu.'],
+          ['Pflegeverträge der Innenhöfe und Dachgärten nach Kunden', 'Drei laufen in diesem Jahr aus.'],
+          ['Regeln für die Verteilung der Kosten auf alle Projekte', 'Die Regeln gelten ab Januar.'],
+        )}
+        ${truncatedTitleCards(
+          'en',
+          ['Open delivery notes from October to December 2026', 'The last one came in this morning.'],
+          ['Maintenance contracts of courtyards and roof gardens by customer', 'Three end this year.'],
+          ['Rules for sharing the costs between all projects', 'The rules apply from January.'],
+        )}
+      </div>
+      ${LARGE_TEXT_STYLE}
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="150%"]) { font-size: 150%; }</style>`,
+  }),
+};
+
 /** Three heads whose parts don't fit on one line at 200 % text: icon and badge, badge and action, icon, action and chevron. */
 const fullHeadCards = (
   lang: 'de' | 'en',
@@ -1624,6 +1716,181 @@ export const PartsInACard: Story = {
         <lc-card title="Planting plan" subtitle="Version 2 to 3" variant="outlined"><lc-diff-viewer [oldText]="before" [newText]="after" mode="inline" /></lc-card>
         <lc-card title="Files" variant="outlined"><lc-tree-view [nodes]="nodes" /></lc-card>
         <lc-card title="Assistant" variant="outlined"><lc-chat style="height: 340px;" [messages]="messages" [showHeader]="false" /></lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: the accent border on the one card that asks for something. */
+export const Highlighted: Story = {
+  name: 'Highlighted',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `highlighted` draws the border in the accent colour (at least 3:1 on the page and on the card), for the one card of a page that asks for something. Only the border changes: the card keeps its size, has no tint as with `selected`, and a screen reader hears nothing of it, so the text says what is asked. Here once on a plain, a clickable and a link card, each beside one without it. Hover keeps the line; in forced colours it is 2 px in the colour of the selection.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 24px; max-width: 720px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; align-items: start;">
+          <lc-card variant="outlined" [headingLevel]="2" title="Sign off the waterproofing" subtitle="Halmgrund green roof" [highlighted]="true">
+            <p style="margin: 0;">Emil Sandoval waits for your approval.</p>
+          </lc-card>
+          <lc-card variant="outlined" [headingLevel]="2" title="Have the substrate delivered" subtitle="Halmgrund green roof">
+            <p style="margin: 0;">Jonas Weber has it in progress.</p>
+          </lc-card>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; align-items: start;">
+          <lc-card variant="outlined" [headingLevel]="2" title="Halmgrund green roof" subtitle="Wohnbau Halmgrund" [clickable]="true" [highlighted]="true">
+            <p style="margin: 0;">Delayed, due on 11 December.</p>
+          </lc-card>
+          <lc-card variant="outlined" [headingLevel]="2" title="Morgenbucht roof garden" subtitle="Hotel Morgenbucht" [clickable]="true">
+            <p style="margin: 0;">In progress, due on 18 December.</p>
+          </lc-card>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; align-items: start;">
+          <lc-card variant="outlined" [headingLevel]="2" title="Irrigation runs twice at night" subtitle="Hotel Morgenbucht" href="#/support/2041" [highlighted]="true">
+            <p style="margin: 0;">High priority, nobody has it yet.</p>
+          </lc-card>
+          <lc-card variant="outlined" [headingLevel]="2" title="Outdoor light flickers" subtitle="Tannlicht Lichtspiele" href="#/support/2046">
+            <p style="margin: 0;">Medium priority, open since Monday.</p>
+          </lc-card>
+        </div>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: a quiet card quietens only its own icons. */
+export const MutedWithIconTile: Story = {
+  name: 'Muted With Icon Tile',
+  decorators: [moduleMetadata({ imports: [ButtonComponent, IconTileComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: in `variant="muted"` the icon of an icon tile, a button or a badge keeps the colour of that part. Only an icon of the card\'s own content is quiet (`--lc-ink-3`), here the one before "Whole team". Before, every icon in the card was grey and hardly showed on a coloured tile.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <lc-card variant="muted" title="Absences" subtitle="Comes in January" style="max-width: 400px;">
+        <lc-icon-tile card-header-start icon="calendar" [accent]="3" />
+        <lc-badge card-badge tone="info" icon="clock">Soon</lc-badge>
+        <p style="display: flex; align-items: center; gap: 8px; margin: 0 0 14px;">
+          <lc-icon name="users" size="sm" [decorative]="true" />Whole team
+        </p>
+        <lc-button variant="primary" size="sm"><lc-icon slot="icon-before" name="bell" size="xs" [decorative]="true" />Tell me when it is there</lc-button>
+      </lc-card>`,
+  }),
+};
+
+/** What a service card says in each language. */
+interface ServiceTexts {
+  irrigation: [title: string, project: string, text: string];
+  lighting: [title: string, text: string];
+  care: [title: string, text: string];
+  roofs: [title: string, project: string, text: string, action: string];
+  courtyards: [title: string, text: string];
+  planning: [title: string, text: string];
+}
+
+/** Services with a picture before the title: 38 and 26 px, with an action, collapsible and as a link. */
+const serviceCards = (t: ServiceTexts) => `
+        <lc-card variant="outlined" [headingLevel]="2" title="${t.irrigation[0]}" subtitle="${t.irrigation[1]}">
+          <lc-icon-tile card-header-start icon="droplet" [accent]="5" />
+          <p style="margin: 0;">${t.irrigation[2]}</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="${t.lighting[0]}">
+          <lc-icon-tile card-header-start icon="light-bulb" [accent]="4" />
+          <p style="margin: 0;">${t.lighting[1]}</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="${t.care[0]}">
+          <lc-icon-tile card-header-start icon="heart" size="sm" [accent]="3" />
+          <p style="margin: 0;">${t.care[1]}</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="${t.roofs[0]}" subtitle="${t.roofs[1]}">
+          <lc-icon-tile card-header-start icon="home" [accent]="2" />
+          <lc-button card-header-action variant="ghost" [iconOnly]="true" ariaLabel="${t.roofs[3]}"><lc-icon name="plus" size="sm" [decorative]="true" /></lc-button>
+          <p style="margin: 0;">${t.roofs[2]}</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="${t.courtyards[0]}" [collapsible]="true">
+          <lc-icon-tile card-header-start icon="building-library" [accent]="1" />
+          <p style="margin: 0;">${t.courtyards[1]}</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="${t.planning[0]}" href="#/services/planning">
+          <lc-icon-tile card-header-start icon="pencil" [accent]="6" />
+          <p style="margin: 0;">${t.planning[1]}</p>
+        </lc-card>`;
+
+const SERVICE_GRID = 'display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; align-items: start;';
+
+/** Since 4.1: a picture of your own before the title. */
+export const HeaderStart: Story = {
+  name: 'Header Start',
+  decorators: [moduleMetadata({ imports: [ButtonComponent, IconTileComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `[card-header-start]` takes a small picture before the title, here `lc-icon-tile` with the colour of an area. It stands where the built-in `icon` stands, 14 px before the title: at the height of the title when there is a subtitle, centred when there is none and in every collapsible head. In a collapsible or a link card a click on it opens the card; a button in it (the star of the last card) does only its own click. In `dir="rtl"` it stands at the right. An empty slot takes no room.',
+      },
+    },
+  },
+  render: () => ({
+    props: { starred: true },
+    template: `
+      <div style="${SERVICE_GRID}">${serviceCards({
+        irrigation: ['Irrigation', 'Ostkai courtyard', 'Drip lines and sensors that water only when the soil is dry.'],
+        lighting: ['Lighting', 'Path and accent lights on timers, low voltage throughout.'],
+        care: ['Garden care', '14 visits a month.'],
+        roofs: ['Green roofs', 'Halmgrund green roof', 'Extensive or intensive, from sedum mats to roof gardens.', 'Add a roof'],
+        courtyards: ['Courtyards', 'The Ostkai courtyard is being planned.'],
+        planning: ['Planning', 'Aylin Demir draws the plans.'],
+      })}
+        <div dir="rtl">
+          <lc-card variant="outlined" [headingLevel]="2" title="Irrigation" subtitle="Right to left">
+            <lc-icon-tile card-header-start icon="droplet" [accent]="5" />
+            <lc-button card-header-action variant="ghost" [iconOnly]="true" ariaLabel="Add a zone"><lc-icon name="plus" size="sm" [decorative]="true" /></lc-button>
+            <p style="margin: 0;">Zone 1 ran for 12 minutes.</p>
+          </lc-card>
+        </div>
+        <lc-card variant="outlined" [headingLevel]="2" title="Morgenbucht roof garden" [collapsible]="true">
+          <lc-button card-header-start variant="ghost" size="sm" [iconOnly]="true" ariaLabel="Star Morgenbucht roof garden" [ariaPressed]="starred" (clicked)="starred = !starred"><lc-icon name="star" size="sm" [decorative]="true" /></lc-button>
+          <p style="margin: 0;">In progress, due on 18 December.</p>
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.1: the same with German titles. */
+export const HeaderStartDe: Story = {
+  name: 'Header Start De',
+  decorators: [moduleMetadata({ imports: [ButtonComponent, IconTileComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `lc-icon-tile` in `[card-header-start]` with German titles: „Bewässerung“ with a subtitle, „Beleuchtung“ without one, a 26 px tile, a head with an action, a collapsible card and a link card.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="${SERVICE_GRID}">${serviceCards({
+        irrigation: ['Bewässerung', 'Innenhof Ostkai', 'Tropfleitungen und Sensoren, die nur bei trockenem Boden gießen.'],
+        lighting: ['Beleuchtung', 'Weg- und Akzentlicht mit Zeitschaltung, durchgehend Niedervolt.'],
+        care: ['Gartenpflege', '14 Termine im Monat.'],
+        roofs: ['Dachbegrünung', 'Gründach Halmgrund', 'Extensiv oder intensiv, von der Sedummatte bis zum Dachgarten.', 'Dach hinzufügen'],
+        courtyards: ['Innenhöfe', 'Der Innenhof Ostkai ist in Planung.'],
+        planning: ['Planung', 'Aylin Demir zeichnet die Pläne.'],
+      })}
       </div>`,
   }),
 };

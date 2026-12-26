@@ -301,14 +301,16 @@ describe('lc-card link mode (3.24)', () => {
     // 3.38: the one-space text nodes between the
     // card's parts are new (word breaks in the card's text; they render
     // nothing); without them the markup is the 3.23.1 one, element for element.
+    // 4.1: the empty box of `[card-header-start]` before the title is new; it doesn't render.
     const titled =
       '<div class="card card-outlined card-padding-md card-radius-md" role="article">' +
-      '<div class="card__header"><div class="card__header-left"><div class="card__title-row">' +
+      '<div class="card__header"><div class="card__header-start"></div><div class="card__header-left"><div class="card__title-row">' +
       '<h3 class="card__title">SAP-Ist</h3><span class="card__badge-slot"></span></div></div>' +
       '<div class="card__header-action"></div></div>' +
       '<div class="card__body"><p class="body">Geladen</p><button type="button" class="action">Aktion</button></div></div>';
     const withSpaces = (html: string) =>
       html
+        .replace('<div class="card__header-start"></div>', '<div class="card__header-start"></div> ')
         .replace('</h3><span class="card__badge-slot"></span></div>', '</h3> <span class="card__badge-slot"></span> </div>')
         .replace('</div><div class="card__header-action">', '</div> <div class="card__header-action">')
         .replace('</div></div><div class="card__body">', '</div></div>  <div class="card__body">')

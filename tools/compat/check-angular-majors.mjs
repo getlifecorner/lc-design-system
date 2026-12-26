@@ -288,7 +288,7 @@ const EXPECT_IN_HTML = [
     const body = card.match(/<div(?=[^>]*\sclass="card__body")[^>]*>/)?.[0] ?? '';
     const bodyId = body.match(/\sid="([^"]+)"/)?.[1];
     return !!bodyId && emptyAttr('hidden').test(body)
-      && new RegExp(`<h3[^>]*class="card__title"[^>]*>(?:<!--[^]*?-->|\\s)*<button(?=[^>]*\\sclass="card__toggle")(?=[^>]*\\saria-expanded="false")(?=[^>]*\\saria-controls="${bodyId}")[^>]*>Direkte Zuordnung</button>`).test(card);
+      && new RegExp(`<h3[^>]*class="card__title"[^>]*>(?:<!--[^]*?-->|\\s)*<button(?=[^>]*\\sclass="card__toggle")(?=[^>]*\\saria-expanded="false")(?=[^>]*\\saria-controls="${bodyId}")[^>]*><span(?=[^>]*\\sclass="card__title-text")[^>]*>Direkte Zuordnung</span></button>`).test(card);
   }],
   ['band: parts as % of the width, no axes (AC-15)', (html) => {
     const band = html.match(/<lc-stacked-bar-chart[^>]*\sid="compat-band-336"[^]*?<\/lc-stacked-bar-chart>/)?.[0] ?? '';

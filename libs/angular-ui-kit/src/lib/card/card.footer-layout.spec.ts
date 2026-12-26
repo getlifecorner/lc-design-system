@@ -174,6 +174,8 @@ describe('lc-card footerLayout="equal-inline" (since 3.65)', () => {
     expect(button).toContain('white-space: normal');
     expect(button).toContain('inline-size: 100%');
     expect(button).toContain('block-size: 100%');
+    // 4.1 (it was 8px): only where a label wraps. It is centred, so where it fits it has the room beside it anyway.
+    expect(button).toContain('padding-inline: 2px');
     // 4.1: this rule had a corner of its own, 20 px beside the 12 px of every other button
     // of the kit. Without it the button keeps `.btn`'s (`--lc-button-radius`).
     expect(button).not.toContain('border-radius');

@@ -58,7 +58,8 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  * - Variant styles (outlined, flat, muted)
  * - Configurable padding (none, xs, sm, md, lg)
  * - Border radius options (none, sm, md, lg, xl, full)
- * - Optional title display, with an optional leading icon tile
+ * - Optional title display, with an optional leading icon tile or a small
+ *   picture of your own before it (`[card-header-start]`, since 4.1)
  * - Content projection for flexible body content
  * - Link mode (since 3.24): `href` or `route` make the whole card a real link,
  *   the title stays a heading
@@ -78,6 +79,9 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  *   content, so focus doesn't fall back to the page (WCAG 2.4.3); since 3.60: a
  *   `clickable` card that is itself the button is focused itself, also without a
  *   `title`
+ * - In a component of your own around the card, add
+ *   `providers: [provideSurface()]` (since 4.1, same entry), so that what a page
+ *   projects through it has no second frame; see *Design Tokens/Surfaces*
  *
  * @example
  * ```html
@@ -143,7 +147,8 @@ export class CardComponent {
 
   /**
    * Optional leading icon (Tabler icon name) rendered as a teal brand tile to
-   * the left of the title. Only shown when `title` is set.
+   * the left of the title. Only shown when `title` is set. For another picture
+   * use the slot `[card-header-start]` (since 4.1).
    * @default undefined
    */
   icon = input<string | undefined>(undefined);
@@ -183,7 +188,8 @@ export class CardComponent {
    * - outlined: the surface with a hairline border (`--lc-hairline`) (default)
    * - flat: no border
    * - muted: the quiet "coming soon" tile: `--lc-sunken` ground, the same
-   *   hairline, secondary ink, icons in `--lc-ink-3`. Never clickable:
+   *   hairline, secondary ink, its own icons in `--lc-ink-3`; since 4.1 an icon
+   *   tile, a button or a badge in it keeps its colours. Never clickable:
    *   `clickable` is ignored; `href` and `route` are ignored too
    * @default 'outlined'
    */
@@ -208,6 +214,14 @@ export class CardComponent {
    * @default false
    */
   selected = input<boolean>(false);
+
+  /**
+   * Draws the border in the accent colour, for the one card of a page that asks
+   * for something (since 4.1). Only the border changes: it is not `selected`, so
+   * there is no tint and nothing is announced. Ignored on `variant="muted"`.
+   * @default false
+   */
+  highlighted = input<boolean>(false);
 
   /**
    * Border radius size: `none`, `sm` (badge corner), `md`, `lg` and `xl` (the
@@ -320,7 +334,8 @@ export class CardComponent {
   /**
    * Keep the title on one line with an ellipsis (since 3.44); the full title is
    * the heading's `title` attribute. A badge beside it never shrinks. At large
-   * text on a phone the badge moves under the title (since 3.60.1).
+   * text on a phone the badge moves under the title (since 3.60.1). From 125 %
+   * text size it shows up to two lines (since 4.1).
    * @default false
    */
   truncateTitle = input<boolean>(false);
@@ -342,7 +357,8 @@ export class CardComponent {
    * covers the title. On a collapsible card the chevron follows the action onto
    * that line. Wide cards look as before. CSS only, so it holds in prerendered
    * HTML. From 125 % text size every head wraps like this where its parts don't
-   * fit (since 3.60.1).
+   * fit (since 3.60.1). Without it the action moves below the title only where
+   * the title's longest word has no room beside it (since 4.1).
    * @default false
    */
   headerActionWrap = input<boolean>(false);
@@ -506,6 +522,11 @@ export class CardComponent {
     // The muted tile is never interactive, so it is never selected either.
     if (this.selected() && this.variant() !== 'muted') {
       classes.push('card-selected');
+    }
+
+    // Since 4.1: the accent line. A quiet tile never asks for something.
+    if (this.highlighted() && this.variant() !== 'muted') {
+      classes.push('card-highlighted');
     }
 
     // A collapsible card (since 3.36), and its closed state.
