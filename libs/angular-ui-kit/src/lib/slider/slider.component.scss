@@ -204,7 +204,8 @@
 @media (forced-colors: active) {
   .slider__input {
     forced-color-adjust: none;
-    background: linear-gradient(var(--_towards, to right), Highlight var(--fill-percent, 0%), GrayText var(--fill-percent, 0%));
+    // Not the shorthand: it would reset the clip that keeps the track at 4 px in the 44 px of touch.
+    background-image: linear-gradient(var(--_towards, to right), Highlight var(--fill-percent, 0%), GrayText var(--fill-percent, 0%));
 
     &::-webkit-slider-thumb {
       background: Canvas;

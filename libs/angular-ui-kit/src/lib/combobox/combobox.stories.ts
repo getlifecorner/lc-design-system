@@ -739,7 +739,7 @@ export const InANarrowColumn: Story = {
         { value: 'aylin', label: 'Aylin Demir, planning and maintenance of the roof gardens' },
         { value: 'jonas', label: 'Jonas Weber, site visits' },
       ],
-      chosen: ['morgenbucht'],
+      chosen: ['ostkai'],
       labels: ['Roof garden'],
     },
     template: `

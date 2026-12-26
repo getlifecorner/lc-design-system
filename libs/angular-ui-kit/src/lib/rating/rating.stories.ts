@@ -194,7 +194,7 @@ export const WithHelpAndError: Story = {
   render: () => ({
     template: `
       <div style="display: grid; gap: var(--lc-space-5); max-width: 24rem;">
-        <lc-rating label="Handover" [showValue]="true" [value]="4" helperText="Only the team sees the stars of a single project." />
+        <lc-rating label="Handover" [value]="4" helperText="Only the team sees the stars of a single project." />
         <lc-rating label="Handover" [required]="true" helperText="Only the team sees the stars of a single project."
           error="Rate the handover before you close the project." />
       </div>`,

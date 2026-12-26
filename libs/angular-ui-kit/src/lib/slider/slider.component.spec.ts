@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { valuesOf } from '../../testing/css-rules';
 import { SliderComponent } from './slider.component';
 
 @Component({
@@ -196,5 +197,15 @@ describe('SliderComponent', () => {
       first.dispatchEvent(new Event('blur'));
       expect(formFixture.componentInstance.first.touched).toBe(true);
     });
+  });
+
+  // 4.1: the shorthand `background` there reset the clip, and the track filled the 44 px over label and message.
+  it('keeps the track 4 px high in forced colours too, where the input takes taps on 44 px', () => {
+    const file = 'slider/slider.component.scss';
+    const phone = valuesOf(file, '.slider__input', /max-width: 1023\.98px/);
+    expect(phone).toMatchObject({ 'border-block': '20px solid transparent', 'background-clip': 'padding-box' });
+    const forced = valuesOf(file, '.slider__input', /forced-colors: active/);
+    expect(forced['background-image']).toMatch(/^linear-gradient\(.*Highlight.*GrayText/);
+    expect(Object.keys(forced)).not.toContain('background');
   });
 });
