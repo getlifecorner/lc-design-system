@@ -18,9 +18,12 @@ and search. Supports a "log" variant (on the surface of a card) and a
 
 Use for lines that stream or are filtered by level and searched. Source text the reader copies is \`lc-code-block\`.
 
-- The virtual window is sized from the *measured* scroll area, so any
+- The virtual window is sized from the *measured* scroll area and lines, so any
   \`height\` (\`400px\`, \`50vh\`, \`100%\` in a flex parent) renders correctly.
-  Row height comes from \`--lc-log-viewer-line-height\` (22px).
+- \`--lc-log-viewer-line-height\` on the viewer sets the height of a line (default
+  \`22px\`; works from the host since 4.1). Give it in \`rem\`, so that it grows with the text.
+- Enlarged text (since 4.1): the lines grow with it, the toolbar wraps, and at least
+  three lines stay visible.
 - \`autoScroll\` follows new lines only while the reader is at the bottom;
   scrolling up pauses it and shows a "Jump to bottom" button.
 - Set \`clickableLines\` when binding \`(lineClick)\` so rows are keyboard-operable.
@@ -362,6 +365,30 @@ export const KeyboardFocus: Story = {
     if (viewMode !== 'story') return;
     canvasElement.querySelector<HTMLElement>('.lc-log-viewer__level-pill--error')?.focus({ preventScroll: true });
   },
+};
+
+/** Since 4.1: the height of a line from the hook on the host, in `rem`. */
+export const LineHeightHook: StoryObj<LogViewerComponent & { '--lc-log-viewer-line-height': string }> = {
+  argTypes: {
+    '--lc-log-viewer-line-height': {
+      control: false,
+      description:
+        'CSS hook on `lc-log-viewer` or around it: the height of a line. Not set, a line is 22 px high, and with enlarged text as much higher as the text (since 4.1). Give it in `rem`, so that it grows with the text.',
+      table: { category: 'CSS hooks', defaultValue: { summary: '22px' } },
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.1 `--lc-log-viewer-line-height` works from the host; until 4.0 the viewer declared it again inside, so a value on the host did nothing. Here `style="--lc-log-viewer-line-height: 2rem"` gives lines of 32 px instead of 22 px. The viewer measures its lines, so the scrollbar, the lines it draws and the jump to the end fit any value, also when the text size changes on the open page.',
+      },
+    },
+  },
+  render: () => ({
+    props: { lines: hierarchyLogs(40) },
+    template: `<lc-log-viewer style="--lc-log-viewer-line-height: 2rem" [lines]="lines" height="320px" />`,
+  }),
 };
 
 /** 30 lines at fixed times (3 errors, 5 warnings), so the shots are stable. */

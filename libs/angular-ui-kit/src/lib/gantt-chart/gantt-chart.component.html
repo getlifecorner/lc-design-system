@@ -1,4 +1,4 @@
-<div class="lc-gantt">
+<div class="lc-gantt" [class.lc-gantt--enlarged]="enlarged()">
   <div class="lc-gantt__container">
     <!-- Left: task labels and group rows; the column stays in view while the timeline scrolls -->
     <div class="lc-gantt__labels" [style.width.px]="labelWidth()">
@@ -7,8 +7,8 @@
         @if (row.kind === 'group') {
           <div class="lc-gantt__group-row" [style.height.px]="row.height">{{ row.label }}</div>
         } @else {
-          <div class="lc-gantt__label-row" [style.height.px]="rowHeight()">
-            <span class="lc-gantt__label-text" [title]="row.bar.title">{{ row.bar.title }}</span>
+          <div class="lc-gantt__label-row" [style.height.px]="row.height">
+            <span #name class="lc-gantt__label-text" [title]="row.bar.title">{{ row.bar.title }}</span>
           </div>
         }
       }
@@ -27,13 +27,13 @@
 
       <!-- Day headers; the day of today reads "today" -->
       <div class="lc-gantt__day-row" [style.width.px]="timelineWidth()">
-        @for (col of dayColumns(); track col.left) {
+        @for (col of headerDays(); track col.left) {
           <div
             class="lc-gantt__day-cell"
             [class.lc-gantt__day-cell--weekend]="col.isWeekend"
             [class.lc-gantt__day-cell--today]="col.isToday && showToday()"
             [style.left.px]="col.left"
-            [style.width.px]="columnWidth()"
+            [style.width.px]="col.width"
           >
             {{ col.isToday && showToday() ? todayLabel() : col.label }}
           </div>
@@ -89,7 +89,7 @@
             [style.left.px]="bar.left"
             [style.top.px]="bar.top + barInset()"
             [style.width.px]="bar.width"
-            [style.height.px]="rowHeight() - 2 * barInset()"
+            [style.height.px]="taskRowHeight() - 2 * barInset()"
             [title]="bar.task.title + ' (' + bar.progress + '%)'"
             [attr.aria-label]="bar.task.title + ' (' + bar.progress + '%)'"
             (click)="onTaskClick(bar.task)"

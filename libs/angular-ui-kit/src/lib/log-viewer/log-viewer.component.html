@@ -126,6 +126,7 @@
       [style.height.px]="visibleRange().totalHeight"
     >
       <div
+        #rows
         class="lc-log-viewer__window"
         [style.transform]="'translateY(' + (visibleRange().start * lineHeight()) + 'px)'"
       >

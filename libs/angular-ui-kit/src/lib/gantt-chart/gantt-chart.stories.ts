@@ -41,9 +41,10 @@ Use for many tasks with their own rows, dependencies and a line for today; one t
 - Dependency lines with Bézier curves and arrowheads
 - Monthly and daily header timeline
 - Today: a thin line in ink-2 and the word \`todayLabel\` over its column (since 4.0)
+- \`initialView\` (since 4.1): the timeline first shows today or the earliest unfinished task instead of the first day, for a phone, where only a few days fit
 - Weekends barely visible; calm bars: the soft ground of the tone, the finished part in its full hue, the name in the label column
 - Group rows (since 4.0): a task's \`group\` opens a band with the group's name above its tasks
-- Rows are 42 px by default (\`rowHeight\`); the name column stays in view with a hairline
+- Rows are 42 px by default (\`rowHeight\`) and grow with enlarged text (since 4.1); the name column stays in view with a hairline
 - Configurable row height, label width, day width, \`locale\` (month labels) and \`labelsHeader\`; the built-in texts are English by default, the German story sets them
 - Task click event handling — bars are focusable, Enter / Space activate
 `,
@@ -65,6 +66,13 @@ Use for many tasks with their own rows, dependencies and a line for today; one t
     labelsHeader: { control: 'text', description: 'Header text of the task label column. The German story sets „Aufgaben“.', table: { defaultValue: { summary: "'Tasks'" } } },
     todayLabel: { control: 'text', description: 'The word over today\'s column in the day header; the today line runs through it. Since 4.0', table: { defaultValue: { summary: "'Today'" } } },
     rowHeight: { control: 'number', description: 'Row height in px; the bars sit centred in it. Since 4.0 the default is 42', table: { defaultValue: { summary: '42' } } },
+    initialView: {
+      control: 'select',
+      options: ['start', 'today', 'unfinished'],
+      description:
+        'Where the timeline stands when it first shows (since 4.1): at the first day, at today, or at the start of the earliest task with `progress` under 100. One day stays visible before it. Applied once; from then on the reader scrolls',
+      table: { defaultValue: { summary: "'start'" } },
+    },
   },
 };
 export default meta;
@@ -156,4 +164,47 @@ export const WideTimeline: Story = {
     props: { tasks: projectTasks, deps: projectDeps },
     moduleMetadata: { imports: [GanttChartComponent] },
   }),
+};
+
+/** The plan of a roof garden in German; today is 17 November 2026. */
+const gardenPlan: GanttTask[] = [
+  { id: '1', title: 'Traglast des Dachs prüfen lassen', start: d(2026, 11, 2), end: d(2026, 11, 4), progress: 100, tone: 'success' },
+  { id: '2', title: 'Pflanzplan abstimmen', start: d(2026, 11, 2), end: d(2026, 11, 9), progress: 100, tone: 'success' },
+  { id: '3', title: 'Hochbeete bestellen', start: d(2026, 11, 9), end: d(2026, 11, 20), progress: 60, tone: 'primary' },
+  { id: '4', title: 'Beleuchtung auswählen', start: d(2026, 11, 20), end: d(2026, 11, 27), progress: 0, tone: 'neutral' },
+];
+
+const gardenPlanRender: Story['render'] = (args) => ({
+  props: { ...args, tasks: gardenPlan, today: new Date(2026, 10, 17) },
+  template: `<lc-gantt-chart [tasks]="tasks" [today]="today" [initialView]="initialView" labelsHeader="Aufgaben" todayLabel="Heute" />`,
+});
+
+/** Since 4.1: a phone opens the plan at the work that is still to do. */
+export const InitialViewUnfinished: Story = {
+  args: { initialView: 'unfinished' },
+  parameters: {
+    lang: 'de',
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `initialView="unfinished"`. The two finished tasks of the first week are to the left; the timeline first shows the earliest task with `progress` under 100, "Hochbeete bestellen" from 9 November, and the day before it. At 1280 px nearly the whole plan fits, so the timeline stops at its end. Applied once, without an animation and without moving the focus: from then on the reader scrolls. With every task finished it opens at the start.',
+      },
+    },
+  },
+  render: gardenPlanRender,
+};
+
+/** Since 4.1: the same plan opens at today. */
+export const InitialViewToday: Story = {
+  args: { initialView: 'today' },
+  parameters: {
+    lang: 'de',
+    docs: {
+      description: {
+        story:
+          'Since 4.1: `initialView="today"`. The timeline first shows today, 17 November, with the day before it. A today before the first day or after the last one opens the nearer end.',
+      },
+    },
+  },
+  render: gardenPlanRender,
 };

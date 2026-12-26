@@ -4,14 +4,17 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   inject,
   input,
   output,
   computed,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { CHART_TICK_FONT_PX, estimateTextWidth, observeTextSize } from '@lifecorner/angular-ui-kit/internal/chart';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 import { injectFrame } from '@lifecorner/angular-ui-kit/internal/surface';
 
@@ -22,6 +25,9 @@ export interface GanttDependency {
 
 /** Tone of a task's bar. */
 export type GanttTaskTone = Exclude<Tone, 'pending'>;
+
+/** Where the timeline of a gantt chart stands when it first shows. */
+export type GanttInitialView = 'start' | 'today' | 'unfinished';
 
 export interface GanttTask {
   id: string;
@@ -65,6 +71,15 @@ interface DepLine {
   y2: number;
 }
 
+/** Height in px of a group's band above its tasks. */
+const GROUP_ROW_PX = 32;
+
+/** Room in px that enlarged names keep to the next one: 4 px above and below. */
+const NAME_GAP_PX = 8;
+
+/** Text size of the days in the header in px at a 16 px root (`--lc-font-size-xs`). */
+const DAY_FONT_PX = 12;
+
 /** `YYYY-MM-DD` is that day in the visitor's time zone, as in `lc-calendar`, not midnight in UTC. */
 function toDate(value: Date | string): Date {
   if (value instanceof Date) return value;
@@ -89,6 +104,7 @@ function daysBetween(from: Date, to: Date): number {
  * - Dependency lines with Bézier curves and arrowheads
  * - Monthly and daily header timeline
  * - Today marker line
+ * - A first view at today or at the earliest unfinished task (`initialView`)
  * - Weekend highlighting
  * - Configurable row height, label width, day width, locale and label header
  * - Task click event handling (bars are focusable, Enter / Space activate)
@@ -185,6 +201,15 @@ export class GanttChartComponent {
    */
   readonly today = input<Date | undefined>(undefined);
 
+  /**
+   * Where the timeline stands when it first shows (since 4.1): at the first day, at
+   * today, or at the start of the earliest task with `progress` under 100. One day stays
+   * visible before it. Made for a phone, where only a few days fit. Applied once; from
+   * then on the reader scrolls.
+   * @default 'start'
+   */
+  readonly initialView = input<GanttInitialView>('start');
+
   /** Emits when a task bar is clicked / activated via keyboard. */
   taskClick = output<GanttTask>();
 
@@ -231,8 +256,17 @@ export class GanttChartComponent {
   private readonly room = signal(0);
   protected readonly columnWidth = computed(() => Math.max(this.dayWidth(), this.room() / this.totalDays()));
 
+  private readonly names = viewChildren<ElementRef<HTMLElement>>('name');
+  /** The text size against the designed one, 2 at 200 % text; 1 until it is measured, and on the server. */
+  private readonly textScale = signal(1);
+  /** The height of the tallest name in px, measured while the text is enlarged. */
+  private readonly tallestName = signal(0);
+  /** Text of 125 % or more, as in the kit's styles: the rows grow with the names. */
+  protected readonly enlarged = computed(() => this.textScale() >= 1.25);
+
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     afterNextRender(() => {
       const box = this.timeline().nativeElement;
       this.room.set(box.clientWidth);
@@ -240,10 +274,40 @@ export class GanttChartComponent {
       const observer = new ResizeObserver(() => this.room.set(box.clientWidth));
       observer.observe(box);
       destroyRef.onDestroy(() => observer.disconnect());
+      destroyRef.onDestroy(observeTextSize(host, (px) => this.textScale.set(px / CHART_TICK_FONT_PX)));
+    });
+
+    afterRenderEffect((onCleanup) => {
+      if (!this.enlarged()) return;
+      const names = this.names().map((name) => name.nativeElement);
+      const observer = new ResizeObserver(() => this.tallestName.set(Math.max(0, ...names.map((name) => name.offsetHeight))));
+      names.forEach((name) => observer.observe(name));
+      onCleanup(() => observer.disconnect());
+    });
+
+    // The first view, once: when there are tasks and the timeline has a width, so also
+    // after tasks that load late and in a tab that was hidden.
+    let placed = false;
+    afterRenderEffect(() => {
+      if (placed || !this.room() || !this.tasks().length) return;
+      placed = true;
+      const day = this.firstDayInView();
+      if (!day) return;
+      // One day before it stays visible; the browser stops at the last day by itself.
+      const left = (daysBetween(this.timelineStart(), day) - 1) * this.columnWidth();
+      this.timeline().nativeElement.scrollLeft = Math.max(0, left);
     });
   }
 
   private readonly now = computed(() => this.startOfDay(this.today() ?? new Date()));
+
+  /** The day `initialView` asks for; null for the start, also when every task is finished. */
+  private firstDayInView(): Date | null {
+    if (this.initialView() === 'today') return this.now();
+    if (this.initialView() !== 'unfinished') return null;
+    const starts = this.normalizedTasks().filter((task) => task.progress < 100).map((task) => task.start.getTime());
+    return starts.length ? new Date(Math.min(...starts)) : null;
+  }
 
   protected readonly timelineWidth = computed(() => this.totalDays() * this.columnWidth());
 
@@ -257,12 +321,29 @@ export class GanttChartComponent {
       return {
         date: d,
         left: i * dw,
+        width: dw,
         label: d.getDate(),
         isWeekend: d.getDay() === 0 || d.getDay() === 6,
         isToday: d.getTime() === this.now().getTime(),
         monthLabel: d.getDate() === 1 ? d.toLocaleDateString(this.lang(), { month: 'short' }) : null,
       };
     });
+  });
+
+  /**
+   * The days of the header. With enlarged text the word for today is wider than a day: its
+   * cell takes the next days as well, as many as it needs, and their numbers give way.
+   */
+  protected readonly headerDays = computed(() => {
+    const days = this.dayColumns();
+    const today = days.findIndex((day) => day.isToday);
+    if (!this.enlarged() || !this.showToday() || today < 0) return days;
+    const word = estimateTextWidth(this.todayLabel(), DAY_FONT_PX * this.textScale());
+    const span = Math.min(days.length, Math.max(1, Math.ceil(word / this.columnWidth())));
+    // At the end of the timeline the word starts before its day instead of running out.
+    const from = Math.min(today, days.length - span);
+    const cell = { ...days[today], left: days[from].left, width: span * this.columnWidth() };
+    return [...days.slice(0, from), cell, ...days.slice(from + span)];
   });
 
   protected readonly monthHeaders = computed(() => {
@@ -285,19 +366,31 @@ export class GanttChartComponent {
     return months;
   });
 
-  /** Group rows (since 4.0): a band with the group's name above its tasks. Tasks without a group have none. */
-  protected readonly groupRowHeight = 32;
+  /** A height that grows with enlarged text; as given with any other. */
+  private grown(px: number): number {
+    return this.enlarged() ? Math.round(px * this.textScale()) : px;
+  }
 
-  /** The rows top to bottom: a group band when the `group` changes, then each task's row. */
+  /** The height of a task's row: `rowHeight`, with enlarged text also the room of the tallest name. */
+  protected readonly taskRowHeight = computed(() => {
+    const row = this.grown(this.rowHeight());
+    return this.enlarged() ? Math.max(row, this.tallestName() + NAME_GAP_PX) : row;
+  });
+
+  /**
+   * The rows top to bottom: a group band (since 4.0) when the `group` changes, then each
+   * task's row. Tasks without a group have no band.
+   */
   protected readonly rows = computed((): GanttRow[] => {
     const out: GanttRow[] = [];
-    const rh = this.rowHeight();
+    const rh = this.taskRowHeight();
+    const groupHeight = this.grown(GROUP_ROW_PX);
     let top = 0;
     let group = '';
     for (const t of this.normalizedTasks()) {
       if (t.group && t.group !== group) {
-        out.push({ kind: 'group', key: `g-${t.group}-${top}`, label: t.group, top, height: this.groupRowHeight });
-        top += this.groupRowHeight;
+        out.push({ kind: 'group', key: `g-${t.group}-${top}`, label: t.group, top, height: groupHeight });
+        top += groupHeight;
       }
       group = t.group;
       out.push({ kind: 'task', key: t.id, bar: t, top, height: rh });
@@ -306,8 +399,14 @@ export class GanttChartComponent {
     return out;
   });
 
-  /** The bars' inset from their row (8 px at 42 px rows, centred). */
-  protected readonly barInset = computed(() => Math.max(4, Math.round(this.rowHeight() * 0.2)));
+  /**
+   * The bars' inset from their row (8 px at 42 px rows, centred). A row that a long name
+   * makes taller keeps the height of its bar.
+   */
+  protected readonly barInset = computed(() => {
+    const row = this.grown(this.rowHeight());
+    return Math.max(4, Math.round(row * 0.2)) + (this.taskRowHeight() - row) / 2;
+  });
 
   protected readonly bars = computed((): BarLayout[] => {
     const start = this.timelineStart();
@@ -333,7 +432,7 @@ export class GanttChartComponent {
     const deps = this.dependencies();
     const barsMap = new Map<string, BarLayout>();
     for (const bar of this.bars()) barsMap.set(bar.task.id, bar);
-    const rh = this.rowHeight();
+    const rh = this.taskRowHeight();
 
     return deps
       .filter(d => barsMap.has(d.from) && barsMap.has(d.to))

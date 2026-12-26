@@ -77,6 +77,21 @@
   text-overflow: ellipsis;
 }
 
+// Since 4.1: from 125 % text the component measures the names and makes the rows as
+// tall. A name takes up to four lines, and the paddings leave it their room; in a card
+// it still begins at the card's text edge.
+.lc-gantt--enlarged {
+  .lc-gantt__label-text {
+    -webkit-line-clamp: 4;
+  }
+
+  .lc-gantt__labels-header,
+  .lc-gantt__label-row,
+  .lc-gantt__group-row {
+    padding: 0 12px 0 var(--_lc-part-in, 12px);
+  }
+}
+
 // ── Timeline ────────────────────────────────────────────────
 .lc-gantt__timeline-wrapper {
   flex: 1;

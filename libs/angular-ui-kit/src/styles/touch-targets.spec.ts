@@ -116,6 +116,24 @@ describe('controls whose neighbours leave no room for 44 px', () => {
     expect(valuesOf(file, '.lc-select__clear:focus-visible')['outline-offset']).toBe('0');
     expect(valuesOf(file, '.lc-select__clear:hover')['background-clip']).toBeUndefined();
   });
+
+  // 28 px, 4 px apart: 44 px wide areas would lie over the edge of the next tool. They
+  // are 44 px high and meet in the middle of the gap, so each face takes its own taps.
+  it('the tools of the log viewer have 28 px and an area up to the middle of the gap', () => {
+    const file = 'log-viewer/log-viewer.component.scss';
+    const TOOL = '.lc-log-viewer__tool-btn';
+    const PHONE = /^@media \(max-width: 1023\.98px\)$/;
+    expect(valuesOf(file, TOOL)).toMatchObject({ width: '28px', height: '28px' });
+    const half = root(valuesOf(file, '.lc-log-viewer__toolbar-left')['gap']) / 2;
+    expect(root(valuesOf(file, `${TOOL} + ${TOOL}::before`, PHONE)['inset-inline-start'])).toBe(-half);
+    expect(root(valuesOf(file, `${TOOL}:has(+ ${TOOL})::before`, PHONE)['inset-inline-end'])).toBe(-half);
+    expect(valuesOf(file, `${TOOL}::before`, PHONE)['inset-block']).toBe('min(0px, (100% - 44px) / 2)');
+    // Tools that wrap keep the 16 px that areas 44 px high need between two rows.
+    for (const row of ['.lc-log-viewer__toolbar', '.lc-log-viewer__toolbar-left']) {
+      const { gap, 'row-gap': own } = valuesOf(file, row);
+      expect([row, valuesOf(file, row)['flex-wrap'], root(own ?? gap.split(' ')[0])]).toEqual([row, 'wrap', 44 - 28]);
+    }
+  });
 });
 
 describe('dense toolbars', () => {

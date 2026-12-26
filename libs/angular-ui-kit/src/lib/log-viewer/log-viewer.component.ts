@@ -62,7 +62,7 @@ const ANSI_CLASSES: Record<string, string> = {
   '97': 'ansi-bright-white',
 };
 
-/** Row height fallback when `--lc-log-viewer-line-height` can't be read (SSR, tests). */
+/** Line height in px until a line is measured (prerendered HTML, tests): the default of `--lc-log-viewer-line-height`. */
 const DEFAULT_LINE_HEIGHT = 22;
 
 /** Distance from the bottom (px) still counted as "at the bottom". */
@@ -77,11 +77,12 @@ const AT_BOTTOM_THRESHOLD = 30;
  * virtualized rendering for large buffers, ANSI color parsing, auto-scroll,
  * and filtering.
  *
- * The virtual window is sized from the *measured* height of the scroll area
- * (ResizeObserver), so any `height` — `400px`, `50vh`, `100%` inside a flex
- * parent — renders a full window. Row height comes from the CSS custom
- * property `--lc-log-viewer-line-height` (default 22px), read once after the
- * first render; override it on the host to change the row density.
+ * The virtual window is sized from the *measured* height of the scroll area and
+ * of a line (ResizeObserver), so any `height` — `400px`, `50vh`, `100%` inside a
+ * flex parent — renders a full window. The CSS custom property
+ * `--lc-log-viewer-line-height` on the viewer or around it sets the height of a
+ * line (works from the host since 4.1): default `22px`, and with enlarged text as
+ * much more as the text. Give it in `rem`, so that it grows with the text.
  *
  * @example
  * ```html
@@ -120,6 +121,7 @@ export class LogViewerComponent {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly scrollContainer = viewChild.required<ElementRef<HTMLElement>>('scrollContainer');
+  private readonly rows = viewChild.required<ElementRef<HTMLElement>>('rows');
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   private streamSub?: Subscription;
 
@@ -402,8 +404,8 @@ export class LogViewerComponent {
    */
   private readonly viewportHeight = signal(0);
 
-  /** Row height in px — `--lc-log-viewer-line-height`, read once after render. */
-  protected readonly lineHeight = signal(DEFAULT_LINE_HEIGHT);
+  /** Height of a line in px, measured from the rendered ones; the rounding of the computed style is no change. */
+  protected readonly lineHeight = signal(DEFAULT_LINE_HEIGHT, { equal: (a, b) => Math.abs(a - b) < 0.01 });
 
   protected visibleRange = computed(() => {
     const lineHeight = this.lineHeight();
@@ -468,20 +470,21 @@ export class LogViewerComponent {
     });
     this.destroyRef.onDestroy(() => this.streamSub?.unsubscribe());
 
-    // Follow mode: whenever the visible lines change (new lines, filter),
-    // stick to the bottom — but only if the reader is already there.
+    // Follow mode: whenever the visible lines change (new lines, filter), their
+    // height does (another text size) or the room for them (the toolbar takes a
+    // second row, a phone is turned), stick to the bottom — but only if the
+    // reader is already there.
     effect(() => {
       this.filteredLines();
+      this.lineHeight();
+      this.viewportHeight();
       if (!this.autoScroll() || !untracked(this.atBottom)) return;
       afterNextRender(() => this.scrollToBottom(), { injector: this.injector });
     });
 
     afterNextRender(() => {
       const el = this.scrollContainer().nativeElement;
-
-      // Row height from CSS (once) so the virtual window matches the rows.
-      const declared = parseFloat(getComputedStyle(el).getPropertyValue('--lc-log-viewer-line-height'));
-      if (declared > 0) this.lineHeight.set(declared);
+      const rows = this.rows().nativeElement;
 
       // Passive scroll tracking outside the zone.
       const onScroll = () => this.onScroll();
@@ -489,11 +492,19 @@ export class LogViewerComponent {
       this.destroyRef.onDestroy(() => el.removeEventListener('scroll', onScroll));
 
       // Measure the scroll area so `height="100%"`, `50vh`, flex parents … all
-      // yield a correctly sized window (not one derived from parseInt(height)).
-      this.viewportHeight.set(el.clientHeight);
+      // yield a correctly sized window (not one derived from parseInt(height)),
+      // and the rendered lines, so the window matches their height in any unit
+      // and at any text size. Without a line the last height stays.
+      const measure = (): void => {
+        this.viewportHeight.set(el.clientHeight);
+        const line = parseFloat(getComputedStyle(rows).height) / rows.childElementCount;
+        if (line > 0) this.lineHeight.set(line);
+      };
+      measure();
       if (typeof ResizeObserver === 'undefined') return;
-      const observer = new ResizeObserver(() => this.viewportHeight.set(el.clientHeight));
+      const observer = new ResizeObserver(measure);
       observer.observe(el);
+      observer.observe(rows);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
   }

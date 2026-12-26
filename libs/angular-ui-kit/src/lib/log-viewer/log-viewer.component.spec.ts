@@ -489,9 +489,11 @@ describe('LogViewerComponent', () => {
       expect(scss).toMatch(/--lc-tone-danger/);
     });
 
+    // Read with a default and never declared: a declaration in here would win over the one on the host.
     it('drives the row height from --lc-log-viewer-line-height', () => {
-      expect(scss).toMatch(/--lc-log-viewer-line-height:\s*22px/);
-      expect(scss).toMatch(/height:\s*var\(--lc-log-viewer-line-height\)/);
+      expect(scss).not.toMatch(/--lc-log-viewer-line-height\s*:/);
+      expect(scss).toMatch(/--_lc-log-line:\s*22px/);
+      expect(scss).toMatch(/height:\s*var\(--lc-log-viewer-line-height, var\(--_lc-log-line\)\)/);
     });
   });
 });
