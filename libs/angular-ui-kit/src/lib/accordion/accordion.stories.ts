@@ -449,7 +449,7 @@ export const ProjectedFileNamesDe: Story = {
   },
   render: () => ({
     template: `
-      <div lang="de" style="display: grid; gap: 16px; max-width: 18rem;">
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 18rem;">
         <lc-accordion title="Dachgartenpflegedienstleistungsvereinbarung" [expanded]="true">
           <span style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">pflegeplan-dachgarten-morgenbucht-2026-11-17.pdf</span>
           <p style="margin: 8px 0 0; hyphens: auto;">Die Dachgartenpflegedienstleistungsvereinbarung gilt bis Dezember.</p>
