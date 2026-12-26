@@ -702,15 +702,17 @@
   flex-basis: 0;
 }
 
+// An action as wide as its line would leave the box above no width, and with it no height:
+// the 0.1 px stays free for it.
 .card__header-action:where(:not(:empty)) {
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 100%;
+  max-width: calc(100% - 0.1px);
 }
 
 // Collapsible: the action and the chevron wrap as one unit, as with `headerActionWrap`.
 :where(.card-collapsible) .card__header-action:where(:not(:empty)) {
-  max-width: calc(100% - var(--lc-gap) - 20px);
+  max-width: calc(100% - var(--lc-gap) - 20.1px);
   margin-inline-end: calc(var(--lc-gap) + 20px);
 }
 

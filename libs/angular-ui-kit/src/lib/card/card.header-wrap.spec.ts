@@ -165,7 +165,7 @@ describe('lc-card head with an action (4.1)', () => {
 
   it('the title column is at least as wide as its longest word and takes the free room', () => {
     expect(rule(LEFT)).toBe('flex: 1000000 1 min-content;');
-    expect(rule(ACTION)).toBe('flex: 1 1 auto; min-width: 0; max-width: 100%;');
+    expect(rule(ACTION)).toMatch(/^flex: 1 1 auto; min-width: 0; max-width: /);
   });
 
   it('a title that may be cut asks for no room, so its action stays beside it', () => {
@@ -186,8 +186,17 @@ describe('lc-card head with an action (4.1)', () => {
     expect(css.slice(css.lastIndexOf('@container style('))).toMatch(/\n {2}\.card__header::after \{\s*content: none;\s*\}/);
   });
 
+  // The box is 0.1 px wide at most. An action as wide as its line (a search field, two buttons) would leave
+  // it nothing, so it had no height either and the action stood 0.4 px under the title, 1.4 px above the body.
+  it('an action as wide as its line leaves the 0.1 px free that the box needs', () => {
+    expect(rule(`${HEAD}::after`)).toContain('max-inline-size: 0.1px;');
+    expect(rule(ACTION)).toContain('max-width: calc(100% - 0.1px);');
+    // The chevron (20 px and the gap) stands on the same line.
+    expect(rule(UNIT)).toContain('max-width: calc(100% - var(--lc-gap) - 20.1px);');
+  });
+
   it('in a collapsible card the action and the chevron move together', () => {
-    expect(rule(UNIT)).toBe('max-width: calc(100% - var(--lc-gap) - 20px); margin-inline-end: calc(var(--lc-gap) + 20px);');
+    expect(rule(UNIT)).toBe('max-width: calc(100% - var(--lc-gap) - 20.1px); margin-inline-end: calc(var(--lc-gap) + 20px);');
     expect(rule(CHEVRON)).toBe('margin-inline-start: calc(-1 * (var(--lc-gap) + 20px));');
   });
 
