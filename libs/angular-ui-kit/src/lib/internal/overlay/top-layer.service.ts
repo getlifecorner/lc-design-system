@@ -50,7 +50,7 @@ export class TopLayerService {
    * The raised layer on top, a number that grows with every opening, or `0`
    * without one. `lc-toast-outlet` follows it, so a toast is above the dialogs.
    */
-  readonly top = computed(() => this.layers().at(-1) ?? 0);
+  readonly top = computed(() => Math.max(0, ...this.layers()));
 
   /**
    * Raises the parts of a layer in this order. Call it in the task that puts
