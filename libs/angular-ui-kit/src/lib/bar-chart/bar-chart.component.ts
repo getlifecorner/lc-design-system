@@ -18,6 +18,7 @@ import {
   niceScale,
   estimateTextWidth,
   joinParts,
+  labelWidth,
   layoutColumns,
   percentOf,
   observeTextSize,
@@ -104,11 +105,14 @@ const MAX_LABEL_SHARE = 0.4;
 
 /**
  * Per px that the tick labels grow (since 4.1), vertical: the room that the values
- * above the highest bar need, and how far the baseline of the category labels moves
- * down, so 8 px stay between the axis and their capitals.
+ * above the highest and below the lowest bar need, and how far two baselines move
+ * down: the one of the category labels, so 8 px stay between the axis and their
+ * capitals, and the one of a value below a negative bar, so its figures stay clear
+ * of the bar.
  */
 const VALUE_RISE = 1.26;
 const NAME_DROP = 0.79;
+const VALUE_DROP = 0.95;
 
 /**
  * Bar chart component for comparing categorical data.
@@ -387,14 +391,15 @@ export class BarChartComponent {
   /**
    * Room under the plot. `'axis'` keeps 30 for the SVG labels; vertical
    * `'wrap'` labels sit under the SVG, so only 2 are left, or 18 when a
-   * negative bar's value label hangs below it. A negative target adds 14.
+   * negative bar's value label hangs below it. A negative target adds 14, and
+   * under SVG labels such a value takes more with enlarged text (since 4.1).
    */
   private readonly paddingBottom = computed(() => {
     const { values, targets } = this.numbers();
     const pastTick = this.isVertical() && this.labelsPassTicks() && targets.some((t) => (t ?? 0) < 0) ? 14 : 0;
-    if (!this.wrapColumns()) return this.PADDING_BOTTOM + pastTick;
-    const negative = values.some((v) => (v ?? 0) < 0);
-    return (this.showValues() && negative ? 18 : 2) + pastTick;
+    const negative = this.showValues() && values.some((v) => (v ?? 0) < 0);
+    if (this.wrapColumns()) return (negative ? 18 : 2) + pastTick;
+    return this.PADDING_BOTTOM + pastTick + (this.isVertical() && negative ? VALUE_RISE * this.textGrowth() : 0);
   });
 
   /** The formatted axis ticks (none without data or with `showGrid` off). */
@@ -502,10 +507,28 @@ export class BarChartComponent {
   protected readonly gridLines = computed(() => {
     const labels = this.tickLabels();
     const ticks = this.scale().ticks.slice(0, labels.length);
+    const vertical = this.isVertical();
     // Horizontal, the tick labels stand side by side and must not touch (since 4.0).
-    const texts = this.isVertical() ? labels : thinTickLabels(labels, ticks, this.plot().w, this._tickFontPx());
-    return ticks.map((tick, i) => ({ pos: this.valueToPos(tick), label: texts[i] }));
+    const texts = vertical ? labels : thinTickLabels(labels, ticks, this.plot().w, this._tickFontPx());
+    return ticks.map((tick, i) => {
+      const pos = this.valueToPos(tick);
+      return { pos, label: vertical && this.meetsFirstValue(pos) ? '' : texts[i] };
+    });
   });
+
+  /**
+   * With enlarged text the value of the first column can be wider than its column
+   * and reach into the tick labels. The tick label at its height gives way (since 4.1):
+   * the ticks beside it still tell its number.
+   */
+  private meetsFirstValue(pos: number): boolean {
+    const bar = this.bars()[0];
+    if (!this.textGrowth() || !this.showValues() || this.wrapColumns() || !bar?.drawn) return false;
+    const px = this._tickFontPx();
+    const start = bar.valueX - labelWidth(bar.valueText, this.valueFontPx()) / 2;
+    // Figures are 0.73 of their size high: a tick's stand centred on its line, the value's (1.3 × as large) on a baseline.
+    return start < this.plot().x - CHART_TICK_GAP + 1 && pos > bar.valueY - 1.32 * px && pos < bar.valueY + 0.37 * px;
+  }
 
   protected readonly bars = computed(() => {
     const d = this.data();
@@ -525,6 +548,7 @@ export class BarChartComponent {
 
     if (isVertical) {
       const names = this.wrapColumns() ? d.map((item) => item.label || '') : this.columns().names;
+      const valueDrop = 12 + (this.wrapColumns() ? 0 : VALUE_DROP * this.textGrowth());
       const totalBarWidth = p.w / d.length;
       const barWidth = Math.min(totalBarWidth * (1 - gap), MAX_BAR_THICKNESS);
       const barOffset = (totalBarWidth - barWidth) / 2;
@@ -549,7 +573,7 @@ export class BarChartComponent {
           labelY: h - this.PADDING_BOTTOM + 16 + NAME_DROP * this.textGrowth(),
           valueX: p.x + i * totalBarWidth + totalBarWidth / 2,
           // Above a positive bar, below a negative one.
-          valueY: this.valueYPastTick(value >= 0 ? y - 6 : y + barH + 12, value, tickPos(i)),
+          valueY: this.valueYPastTick(value >= 0 ? y - 6 : y + barH + valueDrop, value, tickPos(i)),
           valueAnchor: 'middle',
         };
       });

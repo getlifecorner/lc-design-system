@@ -48,6 +48,48 @@ describe('BarChartComponent with enlarged text', () => {
     expect(at('.lc-bar-chart__label', 'y')[0]).toBeCloseTo(186 + 7.9, 5);
   });
 
+  it('at 200 % the value below a negative bar stays clear of the bar and of the names', () => {
+    // The lowest bar ends 4 px above the plot's end, and its plan moves the value further down.
+    const RESULTS: BarChartItem[] = [
+      { label: 'Q1', value: 24, target: 20 },
+      { label: 'Q2', value: -18, target: -20 },
+      { label: 'Q3', value: 6 },
+      { label: 'Q4', value: -9 },
+    ];
+    for (const px of [10, 15, 20]) {
+      render(296, px, { data: RESULTS });
+      // Figures and capitals are 0.73 of their size high; the value has 1.3 and the name 1.1 times the tick's size.
+      const figures = 0.727 * 1.3 * px;
+      const capitals = 0.727 * 1.1 * px;
+      const values = at('.lc-bar-chart__value', 'y');
+      const zero = at('.lc-bar-chart__axis', 'y1')[0];
+      const plan = at('.lc-bar-chart__target', 'y')[1] + 2;
+      expect(values[1] - figures).toBeGreaterThan(plan + 2);
+      expect(at('.lc-bar-chart__label', 'y')[1] - capitals - values[1]).toBeGreaterThan(5);
+      const lines = at('.lc-bar-chart__grid-line', 'y1');
+      const perUnit = (Math.max(...lines) - Math.min(...lines)) / 60;
+      expect(values[3] - figures - (zero + 9 * perUnit)).toBeCloseTo(12 - 0.727 * 13, 0);
+    }
+  });
+
+  it('a tick label at the height of the first value gives way with enlarged text only', () => {
+    const YEAR_TO_DATE: BarChartItem[] = MONTHS.map((label, i) => ({ label: label[0], value: [47, 41, 45][i % 3], target: 50 }));
+    render(260, 20, { data: YEAR_TO_DATE });
+    expect(texts('.lc-bar-chart__value')[0]).toBe('47');
+    expect(texts('.lc-bar-chart__grid-label')).toEqual(['0', '20', '40', '']);
+    expect(all('.lc-bar-chart__grid-line')).toHaveLength(4);
+    // Room beside the ticks, or a value at another height: every tick keeps its text.
+    render(1000, 20, { data: YEAR_TO_DATE });
+    expect(texts('.lc-bar-chart__grid-label')).toEqual(['0', '20', '40', '60']);
+    render(260, 20, { data: YEAR_TO_DATE.map((item, i) => ({ label: item.label, value: [110, 90, 120][i % 3] })) });
+    expect(texts('.lc-bar-chart__value')[0]).toBe('110');
+    expect(texts('.lc-bar-chart__grid-label')).toEqual(['0', '50', '100', '150']);
+    render(260, 10, { data: YEAR_TO_DATE });
+    expect(texts('.lc-bar-chart__grid-label')).toEqual(['0', '20', '40', '60']);
+    render(260, 20, { data: YEAR_TO_DATE, showValues: false });
+    expect(texts('.lc-bar-chart__grid-label')).toEqual(['0', '20', '40', '60']);
+  });
+
   it('smaller text moves nothing', () => {
     render(328, 7.5, { data: DEPARTMENTS });
     expect(Math.min(...at('.lc-bar-chart__grid-line', 'y1'))).toBe(10);
