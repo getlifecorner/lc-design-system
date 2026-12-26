@@ -272,6 +272,13 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   readonly clearAriaLabel = input('Clear');
 
   /**
+   * Name of the × on a chosen chip (`multiple`, since 4.1). `{label}` is the
+   * choice: `Remove {label}`, German „{label} entfernen“.
+   * @default 'Remove chip'
+   */
+  readonly removeAriaLabel = input('Remove chip');
+
+  /**
    * Label before the query in the "create" option (`allowCreate`): `Create "query"`.
    * @default 'Create'
    */
@@ -700,6 +707,11 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     this.optionSelect.emit(option);
     this.isOpen.set(false);
     this.highlightedIndex.set(-1);
+  }
+
+  /** The name of the × on this choice's chip (`removeAriaLabel`). */
+  protected removeLabel(option: ComboboxOption): string {
+    return this.removeAriaLabel().replace(/\{label\}/g, () => option.label);
   }
 
   protected removeSelected(option: ComboboxOption): void {

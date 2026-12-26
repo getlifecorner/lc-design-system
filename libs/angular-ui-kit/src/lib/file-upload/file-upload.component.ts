@@ -623,17 +623,22 @@ export class FileUploadComponent {
    * Empties the field (since 4.1): the selection, its list, the messages for
    * refused files and the native input, so the same file can be chosen again.
    * It emits nothing. What you pass in (`fileStates`, `imageSrc`) stays yours.
+   * Called in the handler of `filesSelect`, it keeps the messages of that selection.
    */
   reset(): void {
-    // The rows go, and with them a focus in one of their buttons.
-    const list = this.listRef()?.nativeElement;
-    if (list?.contains(list.ownerDocument.activeElement)) this.zoneRef()?.nativeElement.focus();
+    if (this.focusedList()) this.zoneRef()?.nativeElement.focus();
     this.selectedFiles.set([]);
     this.rejections.set([]);
     this.statusText.set('');
     this.showImageError(null);
     const native = this.fileInputRef()?.nativeElement;
     if (native) native.value = '';
+  }
+
+  /** The list while it holds the focus: a row that goes takes a focus in its buttons with it. */
+  private focusedList(): HTMLElement | undefined {
+    const list = this.listRef()?.nativeElement;
+    return list?.contains(list.ownerDocument.activeElement) ? list : undefined;
   }
 
   protected readonly fileInputRef = viewChild<ElementRef<HTMLInputElement>>('fileInput');
@@ -814,8 +819,16 @@ export class FileUploadComponent {
     }
   }
 
-  /** Removes one row; by its object (since 3.61), so equal names stay apart. */
+  /**
+   * Removes one row; by its object (since 3.61), so equal names stay apart. A focus
+   * in the list goes to the next row's ×, else to the one before, else to the zone (4.1).
+   */
   protected removeFile(file: FileUploadFile): void {
+    const buttons = this.focusedList()?.querySelectorAll<HTMLElement>('.file-upload__file-remove');
+    if (buttons) {
+      const at = this.selectedFiles().indexOf(file);
+      (buttons[at + 1] ?? buttons[at - 1] ?? this.zoneRef()?.nativeElement)?.focus();
+    }
     this.selectedFiles.update((files) => files.filter((f) => f !== file));
     this.filesSelect.emit(this.selectedFiles());
   }
@@ -924,9 +937,6 @@ export class FileUploadComponent {
       return;
     }
 
-    // Since 3.61: the zone's messages belong to this selection (shown with
-    // `showRejections`).
-    this.rejections.set(rejected);
     if (this.multiple()) {
       this.selectedFiles.update((prev) => [...prev, ...accepted]);
     } else {
@@ -934,5 +944,8 @@ export class FileUploadComponent {
     }
 
     this.filesSelect.emit(this.selectedFiles());
+    // Since 3.61: the zone's messages belong to this selection (shown with
+    // `showRejections`). After the event, as its handler may call `reset()` (4.1).
+    this.rejections.set(rejected);
   }
 }

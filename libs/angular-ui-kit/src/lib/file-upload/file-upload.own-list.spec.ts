@@ -28,7 +28,7 @@ import { valuesOf } from '../../testing/css-rules';
       [fileStates]="states()"
       hint="Add plans"
       imageHint="Shown on every invoice."
-      (filesSelect)="selected.push($event)"
+      (filesSelect)="take($event)"
       (fileReject)="refused.push($event.file.name)"
     />
   `,
@@ -45,6 +45,13 @@ class HostComponent {
   readonly states = signal<FileUploadFileState[]>([]);
   readonly selected: FileUploadFile[][] = [];
   readonly refused: string[] = [];
+  /** A page that keeps the files itself empties the field after every selection. */
+  keepsThem = false;
+
+  take(files: FileUploadFile[]): void {
+    this.selected.push(files);
+    if (this.keepsThem) this.upload().reset();
+  }
 }
 
 /** A file of `size` bytes without allocating them. */
@@ -95,6 +102,16 @@ describe('lc-file-upload reset() (4.1)', () => {
 
     pick(plan);
     expect(names()).toEqual([['plan.pdf'], ['plan.pdf']]);
+  });
+
+  it('called in the handler of filesSelect, keeps the messages of that selection', () => {
+    host.keepsThem = true;
+    pick(file('plan.pdf'), file('notes.txt', 10, 'text/plain'));
+    expect([names(), texts('.file-upload__file-name')]).toEqual([[['plan.pdf']], []]);
+    expect(texts('.file-upload__rejection')).toEqual(['notes.txt: This file type is not accepted.']);
+
+    pick(file('roof.pdf'));
+    expect([names(), texts('.file-upload__rejection')]).toEqual([[['plan.pdf'], ['roof.pdf']], []]);
   });
 
   it('empties the native input, so the browser reports the same file once more', () => {

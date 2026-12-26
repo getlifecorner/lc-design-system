@@ -104,6 +104,11 @@ Use when the reader types a value, or when options come from a server (\`loadOpt
     ariaLabel: { control: 'text', description: 'Accessible name when no visible `label` names the field (since 4.0); a `label` wins', table: { defaultValue: { summary: 'undefined' } } },
     multiple: { control: 'boolean', description: 'Allow multiple selections', table: { defaultValue: { summary: 'false' } } },
     allowCreate: { control: 'boolean', description: 'Allow creating new entries', table: { defaultValue: { summary: 'false' } } },
+    removeAriaLabel: {
+      control: 'text',
+      description: 'Since 4.1: name of the × on a chosen chip (`multiple`). `{label}` is the choice: `Remove {label}`, German „{label} entfernen“',
+      table: { defaultValue: { summary: 'Remove chip' } },
+    },
     disabled: { control: 'boolean', description: 'Disabled state', table: { defaultValue: { summary: 'false' } } },
     value: {
       control: 'text',
@@ -572,7 +577,7 @@ export const OpenOnFocusOffDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.32: `[openOnFocus]="false"` with `multiple`, in German. Focus from the page leaves the list closed and the error text visible; a click or tap on the field, typing or ArrowDown opens it.',
+          'Since 3.32: `[openOnFocus]="false"` with `multiple`, in German. Focus from the page leaves the list closed and the error text visible; a click or tap on the field, typing or ArrowDown opens it. With `removeAriaLabel="{label} entfernen"` (since 4.1) the × of a chosen chip names its choice.',
       },
     },
   },
@@ -587,6 +592,7 @@ export const OpenOnFocusOffDe: Story = {
           placeholder="Kostenstelle suchen …"
           emptyMessage="Keine Treffer"
           clearAriaLabel="Auswahl löschen"
+          removeAriaLabel="{label} entfernen"
           error="Wählen Sie mindestens eine Kostenstelle aus."
           [openOnFocus]="false"
         />

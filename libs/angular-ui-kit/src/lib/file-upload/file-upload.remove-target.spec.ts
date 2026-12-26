@@ -70,6 +70,27 @@ describe('lc-file-upload remove target (3.27)', () => {
     expect(names()).toEqual(['Remove file bericht-2026.csv', 'Remove file a.txt']);
   });
 
+  // Until 4.1 the focus fell to the page, and nothing was marked.
+  it('a focus on the × of a removed row goes to the next row, else to the one before, else to the zone (4.1)', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const buttons = () => host.querySelectorAll<HTMLButtonElement>('.file-upload__file-remove');
+    const remove = (index: number, focus = true) => {
+      if (focus) buttons()[index].focus();
+      buttons()[index].click();
+      fixture.detectChanges();
+      return document.activeElement;
+    };
+    drop(file('a.csv'), file('b.csv'), file('c.csv'));
+    expect(remove(1)?.getAttribute('aria-label')).toBe('Remove file c.csv');
+    expect(remove(1)?.getAttribute('aria-label')).toBe('Remove file a.csv');
+    expect(remove(0)).toBe(host.querySelector('.file-upload'));
+
+    // A click that leaves the focus elsewhere (Safari) does not take it.
+    drop(file('a.csv'), file('b.csv'));
+    (document.activeElement as HTMLElement).blur();
+    expect(remove(0, false)).toBe(document.body);
+  });
+
   // 4.0: a quiet 36 px button (no ground), 44 px on a touch screen; the hit area is the box.
   it('AC-11 (4.0): a quiet 36 px remove button, 44 px on a touch screen', () => {
     const button = rule('.file-upload__file-remove');

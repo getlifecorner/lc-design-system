@@ -2,60 +2,62 @@
   @if (label()) {
     <span class="rating__label" [id]="labelId">{{ label() }}@if (required()) {<span class="rating__required" aria-hidden="true">*</span>}</span>
   }
-  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- keydown bubbles from the focused star radio (roving tabindex) -->
-  <div
-    class="rating__stars"
-    role="radiogroup"
-    [attr.aria-labelledby]="label() ? labelId : null"
-    [attr.aria-label]="label() ? null : ariaLabel()"
-    [attr.aria-required]="required() ? true : null"
-    [attr.aria-readonly]="readonly() ? true : null"
-    [attr.aria-disabled]="disabled() ? true : null"
-    [attr.aria-invalid]="formError().shown ? true : null"
-    [attr.aria-describedby]="describedBy()"
-    (keydown)="onKeydown($event)"
-    (focusout)="onFocusOut($event)"
-  >
-    @for (star of stars(); track star) {
-      <button
-        #starBtn
-        type="button"
-        class="rating__star"
-        role="radio"
-        [class.rating__star--filled]="isStarFilled(star)"
-        [class.rating__star--half]="isStarHalf(star)"
-        [disabled]="disabled()"
-        [tabindex]="star === focusableStar() ? 0 : -1"
-        [attr.aria-checked]="isStarChecked(star)"
-        [attr.aria-label]="starLabel(star)"
-        (click)="onStarClick(star, $event)"
-        (mousemove)="onStarHover(star, $event)"
-      >
-        @if (isStarFilled(star)) {
-          <!-- A solid star in the attention colour, its thin outline in the medium tone (4.0) -->
-          <span class="rating__icon rating__icon--filled">
-            <lc-icon name="star" [size]="size()" [decorative]="true" class="rating__outline" />
-            <lc-icon name="star" variant="solid" [size]="size()" [decorative]="true" class="rating__fill" />
-          </span>
-        } @else if (isStarHalf(star)) {
-          <span class="rating__icon rating__icon--half">
-            <lc-icon name="star" [size]="size()" [decorative]="true" />
-            <lc-icon name="star" variant="solid" [size]="size()" class="rating__icon-fill" [decorative]="true" />
-          </span>
-        } @else {
-          <lc-icon name="star" [size]="size()" class="rating__icon rating__icon--empty" [decorative]="true" />
+  <div class="rating__field">
+    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- keydown bubbles from the focused star radio (roving tabindex) -->
+    <div
+      class="rating__stars"
+      role="radiogroup"
+      [attr.aria-labelledby]="label() ? labelId : null"
+      [attr.aria-label]="label() ? null : ariaLabel()"
+      [attr.aria-required]="required() ? true : null"
+      [attr.aria-readonly]="readonly() ? true : null"
+      [attr.aria-disabled]="disabled() ? true : null"
+      [attr.aria-invalid]="formError().shown ? true : null"
+      [attr.aria-describedby]="describedBy()"
+      (keydown)="onKeydown($event)"
+      (focusout)="onFocusOut($event)"
+    >
+      @for (star of stars(); track star) {
+        <button
+          #starBtn
+          type="button"
+          class="rating__star"
+          role="radio"
+          [class.rating__star--filled]="isStarFilled(star)"
+          [class.rating__star--half]="isStarHalf(star)"
+          [disabled]="disabled()"
+          [tabindex]="star === focusableStar() ? 0 : -1"
+          [attr.aria-checked]="isStarChecked(star)"
+          [attr.aria-label]="starLabel(star)"
+          (click)="onStarClick(star, $event)"
+          (mousemove)="onStarHover(star, $event)"
+        >
+          @if (isStarFilled(star)) {
+            <!-- A solid star in the attention colour, its thin outline in the medium tone (4.0) -->
+            <span class="rating__icon rating__icon--filled">
+              <lc-icon name="star" [size]="size()" [decorative]="true" class="rating__outline" />
+              <lc-icon name="star" variant="solid" [size]="size()" [decorative]="true" class="rating__fill" />
+            </span>
+          } @else if (isStarHalf(star)) {
+            <span class="rating__icon rating__icon--half">
+              <lc-icon name="star" [size]="size()" [decorative]="true" />
+              <lc-icon name="star" variant="solid" [size]="size()" class="rating__icon-fill" [decorative]="true" />
+            </span>
+          } @else {
+            <lc-icon name="star" [size]="size()" class="rating__icon rating__icon--empty" [decorative]="true" />
+          }
+        </button>
+      }
+    </div>
+    @if (showValue()) {
+      <span class="rating__value">
+        {{ formatNumber(current()) }}/{{ formatNumber(max()) }}
+        @if (count() !== undefined) {
+          <span class="rating__count">· {{ countText(count()!) }}</span>
         }
-      </button>
+      </span>
     }
   </div>
-  @if (showValue()) {
-    <span class="rating__value">
-      {{ formatNumber(current()) }}/{{ formatNumber(max()) }}
-      @if (count() !== undefined) {
-        <span class="rating__count">· {{ countText(count()!) }}</span>
-      }
-    </span>
-  }
 </div>
 @if (formError().message; as message) {
   <lc-field-error [id]="errorId">{{ message }}</lc-field-error>

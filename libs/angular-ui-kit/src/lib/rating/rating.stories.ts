@@ -137,11 +137,34 @@ export const TenStars: Story = {
     docs: {
       description: {
         story:
-          'Below 1024 px a star is a 44 px target. Ten don\'t fit a phone at that width, so they share the row: 29 × 44 px each on a 360 px page (since 3.64), never less than 24 px.',
+          'Below 1024 px a star is a 44 px target. Ten don\'t fit a phone at that width, so they share the row: 32.8 × 44 px each on a 360 px page and 28.8 px on one of 320 px, never less than 24 px. The value goes below them there (since 4.1).',
       },
     },
   },
   args: { value: 7, max: 10, size: 'sm', showValue: true },
+};
+
+/** Since 4.1: what doesn't fit the row goes below it, so the value never stands on a star. */
+export const InANarrowColumn: Story = {
+  name: 'In a Narrow Column (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: where the column is narrower than label, stars and value, the stars go below the label and the value below the stars. Below 1024 px five stars keep their 44 px and ten share the row, at least 24 px each. The column is 288 px wide, the room of a 320 px phone, and a plain `grid-template-columns: 1fr`.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: 1fr; gap: var(--lc-space-5); max-inline-size: 288px;">
+        <lc-rating label="Kundenbewertung" size="lg" [allowHalf]="true" [value]="4.5" [showValue]="true"
+          [count]="38" countLabel="{count} Bewertungen" starAriaLabel="{value} von {max} Sternen" />
+        <lc-rating label="Weiterempfehlung" [max]="10" [value]="9" [showValue]="true"
+          [count]="38" countLabel="{count} Bewertungen" starAriaLabel="{value} von {max} Sternen" />
+      </div>`,
+  }),
 };
 
 export const Required: Story = {

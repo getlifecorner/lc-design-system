@@ -217,6 +217,15 @@ describe('Translatable labels (i18n)', () => {
     expect(text(overlay(), '.lc-combobox__option--create')).toBe('Anlegen "Neu"');
   });
 
+  it('lc-combobox: removeAriaLabel names the × of each chosen chip', () => {
+    const options = [{ value: 'a', label: 'Dachgarten Morgenbucht' }, { value: 'b', label: 'Beete $& Wege' }];
+    const f = create(ComboboxComponent, { options, multiple: true, value: ['a', 'b'] });
+    const names = () => [...f.nativeElement.querySelectorAll('.lc-chip__delete')].map((x) => (x as HTMLElement).getAttribute('aria-label'));
+    expect(names()).toEqual(['Remove chip', 'Remove chip']);
+    set(f, { removeAriaLabel: '{label} entfernen' });
+    expect(names()).toEqual(['Dachgarten Morgenbucht entfernen', 'Beete $& Wege entfernen']);
+  });
+
   it('lc-date-range-picker: clear and month navigation labels', () => {
     const f = create(DateRangePickerComponent, { value: { start: new Date(2026, 9, 1), end: new Date(2026, 9, 5) } });
     expect(attr(f.nativeElement, '.lc-drp__clear')).toBe('Clear');

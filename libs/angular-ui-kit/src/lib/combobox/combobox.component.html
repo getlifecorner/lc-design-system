@@ -22,6 +22,7 @@
           [removable]="!disabled()"
           [wrap]="true"
           size="sm"
+          [removeAriaLabel]="removeLabel(sel)"
           (removed)="removeSelected(sel)"
           (focusout)="onPartBlur($event)"
         >{{ sel.label }}</lc-chip>

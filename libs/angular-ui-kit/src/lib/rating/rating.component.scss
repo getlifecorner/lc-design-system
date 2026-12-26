@@ -1,9 +1,22 @@
 @use '../../styles/mixins' as mix;
 
-.rating {
+// The label, then stars and value together. What doesn't fit goes to the next line:
+// first the two below the label, then the value below the stars (since 4.1), so the
+// value never stands on a star and the page keeps its width.
+.rating,
+.rating__field {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  max-inline-size: 100%;
+}
+
+.rating {
+  &__field,
+  &__stars {
+    min-inline-size: 0;
+  }
 
   &__label {
     @include mix.field-label;
@@ -94,7 +107,7 @@
   &__value {
     font-size: var(--lc-font-size-sm);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    white-space: normal;
     color: var(--lc-ink-2);
   }
 
@@ -143,21 +156,30 @@
       color: var(--lc-tone-danger);
     }
   }
+
+  // More than five stars share the row, 24 px from one to the next at least: 22 px and
+  // the gap of 2 px.
+  &--many {
+    .rating__stars {
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(22px, auto);
+    }
+
+    .rating__star {
+      min-inline-size: 0;
+    }
+  }
 }
 
 // Since 3.64: below 1024 px an interactive rating's stars are 44 × 44 px boxes
 // without a gap (28 px before); the star glyph keeps its size. More stars than fit
 // at 44 px share the row, at least 24 px each, so the page never scrolls sideways
-// (ten stars on a 360 px page: 29 px). Read-only and disabled ratings keep their
-// layout.
+// (ten stars: 32.8 px on a 360 px page, 28.8 px on one of 320 px). Read-only and
+// disabled ratings keep their layout.
 @media (max-width: 1023.98px) {
-  .rating {
-    max-inline-size: 100%;
-  }
-
   .rating:not(.rating--readonly):not(.rating--disabled) {
     .rating__stars {
-      min-inline-size: 0;
       gap: 0;
     }
 
@@ -168,15 +190,14 @@
       min-block-size: 44px;
     }
   }
-}
 
-// Enlarged text: value and count go below the stars.
-@include mix.enlarged-text {
-  .rating {
-    flex-wrap: wrap;
-  }
+  .rating--many:not(.rating--readonly):not(.rating--disabled) {
+    .rating__stars {
+      grid-auto-columns: minmax(24px, 44px);
+    }
 
-  .rating__value {
-    white-space: normal;
+    .rating__star {
+      inline-size: auto;
+    }
   }
 }

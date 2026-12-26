@@ -230,6 +230,8 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
     if (this.readonly()) classes.push('rating--readonly');
     if (this.disabled()) classes.push('rating--disabled');
     if (this.formError().shown) classes.push('rating--error');
+    // More than five stars share the row where they don't fit at 44 px.
+    if (this.max() > 5) classes.push('rating--many');
     return classes.join(' ');
   });
 
