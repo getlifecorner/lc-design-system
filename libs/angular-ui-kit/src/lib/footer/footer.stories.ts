@@ -3,6 +3,7 @@ import { moduleMetadata } from '@storybook/angular';
 import { expect, within } from 'storybook/test';
 import { FooterComponent, type FooterSection } from './footer.component';
 import { ButtonLinkComponent } from '../button/button-link.component';
+import { ContainerComponent } from '../container/container.component';
 import { HeaderComponent } from '../header/header.component';
 
 /** The sample company's lockup (served for the stories only), for `logo="full"` and an expanded sidenav. */
@@ -517,6 +518,7 @@ export const RowVariants: Story = {
 /** Since 4.1: a ground of your own, and the variant whose text belongs on it. */
 export const GroundOfYourOwn: Story = {
   name: 'Ground Of Your Own',
+  decorators: [moduleMetadata({ imports: [ContainerComponent] })],
   parameters: {
     layout: 'fullscreen',
     controls: { disable: true },
@@ -531,17 +533,17 @@ export const GroundOfYourOwn: Story = {
     props: {
       legalEn,
       grounds: [
-        { variant: 'dark', ground: 'var(--lc-frame)', why: 'The ground of the header and the side navigation: dark in both themes, so `dark`.' },
-        { variant: 'primary', ground: 'linear-gradient(112deg, #12353d, #1f3d2b)', why: 'A dark gradient of your own: `primary` has the same light text as `dark`.' },
-        { variant: 'default', ground: 'var(--lc-selected)', why: 'The tint of a selected entry: it follows the theme, so `default`.' },
-        { variant: 'neutral', ground: 'light-dark(#e7f1ea, #1f3f3a)', why: 'A colour of your own with a value for each theme: `neutral`, or `default`.' },
+        { variant: 'dark', ground: 'var(--lc-frame)', why: 'The ground of the header and the side navigation, dark in both themes:' },
+        { variant: 'primary', ground: 'linear-gradient(112deg, #12353d, #1f3d2b)', why: 'A gradient of your own, dark in both themes too:' },
+        { variant: 'default', ground: 'var(--lc-selected)', why: 'The tint of a selected entry, which follows the theme:' },
+        { variant: 'neutral', ground: 'light-dark(#e7f1ea, #1f3f3a)', why: 'A colour of your own, with a value for each theme:' },
       ],
     },
     template: `
       <div lang="en" style="display: flex; flex-direction: column; gap: 24px; padding-block: 16px;">
         @for (row of grounds; track row.variant) {
           <div [style.--lc-footer-bg]="row.ground">
-            <p style="margin: 0; padding: 0 17px 8px; color: var(--lc-ink-2);">{{ row.why }}</p>
+            <lc-container size="full"><p style="margin: 0 0 8px; color: var(--lc-ink-2);">{{ row.why }} <code>{{ row.variant }}</code></p></lc-container>
             <lc-footer [sections]="legalEn" layout="row" [variant]="row.variant" navAriaLabel="Legal and contact" [copyright]="'© 2026 Farnholm · ' + row.variant" />
           </div>
         }
