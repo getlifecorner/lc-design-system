@@ -64,6 +64,18 @@ describe('the modes of the editor', () => {
   });
 });
 
+describe('the head of the notification center', () => {
+  const file = 'notification-center/notification-center.component.scss';
+
+  it('breaks a title wider than the panel at enlarged text and keeps the count beside it', () => {
+    expect(valuesOf(file, '.lc-nc__title', ENLARGED)).toEqual({ 'overflow-wrap': 'anywhere', ...HYPHENS });
+    expect(valuesOf(file, '.lc-nc__badge', ENLARGED)).toEqual({ flex: 'none' });
+    // The panel clips, so title and count have to stay inside its padding.
+    expect(valuesOf(file, '.lc-nc--framed')['overflow']).toBe('hidden');
+    expect(valuesOf(file, '.lc-nc__header-left')['min-width']).toBe('0');
+  });
+});
+
 describe.each(['checkbox', 'radio'])('the texts of a %s', (name) => {
   const file = `${name}/${name}.component.scss`;
 

@@ -402,3 +402,17 @@
     forced-color-adjust: none;
   }
 }
+
+// Enlarged text: the title takes the lines it needs instead of running out of the panel,
+// which clips it together with the count.
+@include mix.enlarged-text {
+  .lc-nc__title {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
+  }
+
+  .lc-nc__badge {
+    flex: none;
+  }
+}
