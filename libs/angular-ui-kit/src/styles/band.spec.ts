@@ -119,7 +119,9 @@ describe('contrast on a band', () => {
 
 /**
  * The second colour of a hero's title (`titleHighlight`, 4.1): one formula per kind of ground,
- * read from the sheet. Text at every size, so 4.5:1 without the exception for large text.
+ * read from the sheet. On the ground itself 4.5:1 at every size of the title; only on the lines
+ * of `showGrid` the 3:1 of large text, because a smaller title has no lines behind it
+ * (`hero.title-media.spec.ts`).
  */
 describe('the highlighted part of a hero title', () => {
   const formula = (selector: string): string => valuesOf('hero/hero.component.scss', selector)['--_highlight'];
@@ -139,6 +141,25 @@ describe('the highlighted part of a hero title', () => {
   it('the lowest values of the docs: 4.65 on the dark bands, 4.71 on the bright ones', () => {
     expect(Math.min(...[...Object.values(BRANDS), ...cool.map(([, color]) => color)].map((color) => lowest(inBand(color, true), dark)))).toBe(4.65);
     expect(Math.min(...Object.values(WARM).map((color) => lowest(inBand(color, 'bright'), bright)))).toBe(4.71);
+  });
+
+  // `showGrid` draws on `aurora`: the brand colour or an accent. Rated at full strength, without its mask.
+  const gridded = [...Object.keys(BRANDS), ...Object.keys(HERO_COLORS).filter((name) => name.startsWith('hero accent'))];
+  const onLines = (name: string, crossing = false): number => {
+    const color = { ...BRANDS, ...HERO_COLORS }[name] as string;
+    const [band, value] = name in WARM ? [inBand(color, 'bright'), bright] : [inBand(color, true), dark];
+    const line = (ground: string): string => `#${band.painted(role('band-tile'), role(ground)).map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+    return Math.min(...GROUNDS.map((ground) => band.contrast(value, role('band-tile'), crossing ? line(ground) : role(ground))));
+  };
+
+  it.each(gridded)('%s: reaches 3:1 on the lines of the grid, also where two of them cross', (name) => {
+    expect(onLines(name)).toBeGreaterThanOrEqual(3);
+    expect(onLines(name, true)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('the lowest value of the docs on a line: 3.91, less than a small title needs', () => {
+    expect(gridded).toHaveLength(27);
+    expect(Math.min(...gridded.map((name) => onLines(name)))).toBe(3.91);
   });
 });
 

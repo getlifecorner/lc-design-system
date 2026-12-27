@@ -125,6 +125,17 @@ describe('lc-hero: titleHighlight, the size of the title, mediaLayout', () => {
       expect(formula('.hero--light')).toMatch(/^oklch\(from var\(--_tint\) /);
       expect(valuesOf(file, '.hero__title-highlight')).toEqual({ color: 'var(--_highlight)' });
     });
+
+    it('a slim title below 640 px is no large text, so the lines of the grid go there', () => {
+      const lines = '.hero--aurora.hero--grid:not(.hero--light)::before';
+      const none = '.hero--slim.hero--grid:has(.hero__title-highlight)::before';
+      expect(valuesOf(file, none, /^@media \(max-width: 639\.98px\)$/)).toEqual({ display: 'none' });
+      expect(valuesOf(file, '.hero--slim')['--_title']).toBe('1.125rem');
+      // both weigh the same, so the order decides
+      const place = (selector: string) => rulesOf(file).findIndex((rule) => rule.selectors.includes(selector));
+      expect(place(lines)).toBeGreaterThan(-1);
+      expect(place(none)).toBe(place(lines) + 1);
+    });
   });
 
   it('the size of the title reads its hook first, and the kit never sets it', () => {

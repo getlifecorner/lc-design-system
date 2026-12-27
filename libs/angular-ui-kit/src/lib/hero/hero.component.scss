@@ -243,6 +243,14 @@
   }
 }
 
+// A slim title is 18 px bold below 640 px, no large text: on the grid's lines the
+// highlight falls under 4.5:1. After the rule above, whose weight is the same.
+@media (max-width: 639.98px) {
+  .hero--slim.hero--grid:has(.hero__title-highlight)::before {
+    display: none;
+  }
+}
+
 // The next surface rises into the band as a wide arc, over the bottom padding only:
 // at 150 % width the ellipse is 7.856 times as high as the part that shows.
 .hero--edge-curve::after {

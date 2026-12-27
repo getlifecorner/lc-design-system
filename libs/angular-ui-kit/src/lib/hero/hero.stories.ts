@@ -129,7 +129,7 @@ Use it at the top of pages to introduce content, highlight key information, or s
     showGrid: {
       control: 'boolean',
       description:
-        'Since 3.55: a decorative 56 px line grid over the aurora band (`color="aurora"`, variant default or slim), behind the content and faded away from the top-end glow. Ignored on other colours and on `variant="light"`',
+        'Since 3.55: a decorative 56 px line grid over the aurora band (`color="aurora"`, variant default or slim), behind the content and faded away from the top-end glow. Ignored on other colours and on `variant="light"`. Below 640 px a slim hero with a `titleHighlight` has no lines (since 4.1)',
       table: { defaultValue: { summary: 'false' } },
     },
     edge: {
@@ -1029,7 +1029,7 @@ const STAGE_BANDS: StoryBand[] = [
   ...ACCENT_BANDS,
 ];
 
-/** Since 4.1: the highlighted part of the title on every band and on the light grounds. */
+/** Since 4.1: the highlighted part of the title on every band, on the light grounds and on a slim band with the grid. */
 export const TitleHighlightOnEveryBand: Story = {
   name: 'Title Highlight on Every Band',
   parameters: {
@@ -1037,7 +1037,7 @@ export const TitleHighlightOnEveryBand: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: `titleHighlight` on every colour and accent, then on the light variant. Each kind of ground has a formula of its own: a pale tint of the hue on a dark band, a dark shade on a bright one (`warning`, the accents 2 and 4) and a strong one on a light hero. The lowest of them has 4.65:1 (checked centrally for 15 brand colours and every colour of the hero), at every size of the title and in both themes.',
+          'Since 4.1: `titleHighlight` on every colour and accent, then on the light variant. Each kind of ground has a formula of its own: a pale tint of the hue on a dark band, a dark shade on a bright one (`warning`, the accents 2 and 4) and a strong one on a light hero. It has at least 4.5:1 on every colour of the hero, light and dark, also with a brand colour of your own (checked centrally for 15 of them); on the thin lines of `showGrid` at least 3:1, because the title is large text there. The last band is a slim hero with `showGrid`: below 640 px its title is 18 px, no large text, so the band draws no lines there.',
       },
     },
   },
@@ -1054,6 +1054,7 @@ export const TitleHighlightOnEveryBand: Story = {
         @for (band of light; track band.key) {
           <lc-hero [label]="band.key" title="More green for the roof." titleHighlight="for the roof." [color]="band.color" variant="light" size="sm" [headingLevel]="2" />
         }
+        <lc-hero label="slim aurora with showGrid" title="More green for the roof." titleHighlight="for the roof." color="aurora" variant="slim" showGrid [headingLevel]="2" />
       </div>`,
   }),
 };

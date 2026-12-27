@@ -207,6 +207,8 @@ export class HeroComponent {
    * `color="aurora"`, variant `default` or `slim`), behind the content and
    * faded away from the top-end glow. Ignored on other colours and on
    * `variant="light"`. Not in the accessibility tree, never a pointer target.
+   * Below 640 px a slim hero with a `titleHighlight` has no lines (since 4.1): the
+   * second colour of its small title needs the plain band.
    * @default false
    */
   showGrid = input(false, { transform: booleanAttribute });
