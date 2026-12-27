@@ -593,8 +593,9 @@
     }
   </div>
   @if (isExpanded(item) && (item.children?.length || item.childrenLoading)) {
-    @let reserveInside = reservesIconIn(item, optionalIcon);
     <div class="lc-sidenav__nav-children" [attr.aria-busy]="item.childrenLoading ? 'true' : null">
+      <!-- In the element, not in front of it: see hydration.spec.ts. -->
+      @let reserveInside = reservesIconIn(item, optionalIcon);
       @for (child of item.children; track child.id) {
         @if (isGroup(child)) {
           <ng-container [ngTemplateOutlet]="groupItem" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1, optionalIcon: optionalIcon, reserve: reserveInside }" />

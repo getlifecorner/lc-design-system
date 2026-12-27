@@ -60,8 +60,8 @@
     <ng-container [ngTemplateOutlet]="box" [ngTemplateOutletContext]="{ $implicit: item, index: index, optionalIcon: optionalIcon, reserve: reserve }" />
   </div>
   @if (isExpanded(item) && (item.children?.length || item.childrenLoading)) {
-    @let reserveInside = optionalIcon && reserveIcon() && hasIconColumn(item);
     <div class="lc-sidenav__nav-children">
+      @let reserveInside = optionalIcon && reserveIcon() && hasIconColumn(item);
       @for (child of item.children; track child.id; let j = $index) {
         <ng-container
           [ngTemplateOutlet]="isGroup(child) || child.action ? row : box"
