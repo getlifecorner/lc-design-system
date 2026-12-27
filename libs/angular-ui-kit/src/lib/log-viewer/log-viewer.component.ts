@@ -398,6 +398,9 @@ export class LogViewerComponent {
 
   protected scrollTop = signal(0);
 
+  /** Where the output stood at the last `scroll` event or its own scroll to the end: it tells the reader from the layout. */
+  private lastScroll = { top: 0, height: 0 };
+
   /**
    * Measured `clientHeight` of the scroll area (excludes toolbar and search
    * bar by construction). 0 until the first ResizeObserver callback.
@@ -524,6 +527,12 @@ export class LogViewerComponent {
     const el = this.scrollContainer().nativeElement;
     this.scrollTop.set(el.scrollTop);
     const isAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < AT_BOTTOM_THRESHOLD;
+    // Only the reader leaves the end while the log follows it: upwards, in content that hasn't
+    // become lower. Another text size or window moves the position as well, and the log goes
+    // back to its end then.
+    const byReader = el.scrollTop < this.lastScroll.top && el.scrollHeight >= this.lastScroll.height;
+    this.lastScroll = { top: el.scrollTop, height: el.scrollHeight };
+    if (!isAtBottom && this.autoScroll() && !byReader) return;
     if (this.atBottom() !== isAtBottom) {
       this.ngZone.run(() => {
         this.atBottom.set(isAtBottom);
@@ -535,6 +544,9 @@ export class LogViewerComponent {
   protected scrollToBottom(): void {
     const el = this.scrollContainer().nativeElement;
     el.scrollTop = el.scrollHeight;
+    // Read back, because the browser stops at the end. The reader's next step counts from here, also
+    // while several lines a frame arrive and the event of this position hasn't come yet.
+    this.lastScroll = { top: el.scrollTop, height: el.scrollHeight };
     this.atBottom.set(true);
   }
 

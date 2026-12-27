@@ -14,6 +14,11 @@ describe('LogViewerComponent', () => {
     Object.defineProperty(el, 'clientHeight', { get: () => clientHeight, configurable: true });
   };
   const content = (): HTMLElement => fixture.nativeElement.querySelector('.lc-log-viewer__content');
+  /** The output stands at `top`, and the browser reports it: after the reader or after the layout moved it. */
+  const scrolledTo = (el: HTMLElement, top: number): void => {
+    el.scrollTop = top;
+    el.dispatchEvent(new Event('scroll'));
+  };
   const lineTexts = (): string[] =>
     Array.from(fixture.nativeElement.querySelectorAll('.lc-log-viewer__text') as NodeListOf<HTMLElement>).map(
       (e) => e.textContent ?? '',
@@ -207,8 +212,9 @@ describe('LogViewerComponent', () => {
       fixture.detectChanges();
       const el = content();
       layout(el, 2200, 300);
-      el.scrollTop = 500;
-      el.dispatchEvent(new Event('scroll'));
+      // From the end, where the log stands, upwards: only this way the reader leaves it.
+      scrolledTo(el, 1900);
+      scrolledTo(el, 500);
       fixture.detectChanges();
       expect(component['atBottom']()).toBe(false);
       fixture.componentRef.setInput('lines', Array.from({ length: 200 }, (_, i) => ({ text: `l${i}` })));
@@ -235,9 +241,66 @@ describe('LogViewerComponent', () => {
       component.scrollStateChange.subscribe(spy);
       const el = content();
       layout(el, 2200, 300);
-      el.scrollTop = 100;
-      el.dispatchEvent(new Event('scroll'));
+      scrolledTo(el, 1900);
+      scrolledTo(el, 100);
       expect(spy).toHaveBeenCalledWith({ atBottom: false });
+    });
+
+    describe('the layout moves the position', () => {
+      let el: HTMLElement;
+      let states: boolean[];
+
+      beforeEach(() => {
+        fixture.componentRef.setInput('lines', Array.from({ length: 100 }, (_, i) => ({ text: `l${i}` })));
+        fixture.detectChanges();
+        states = [];
+        component.scrollStateChange.subscribe(({ atBottom }) => states.push(atBottom));
+        el = content();
+        layout(el, 2200, 300);
+        scrolledTo(el, 1900);
+      });
+
+      it('keeps following when higher or lower lines leave it short of the end, without a word to the consumer', () => {
+        // Larger text: more content below the position, which stays or goes down with its line.
+        layout(el, 3300, 300);
+        scrolledTo(el, 1900);
+        scrolledTo(el, 2400);
+        // Smaller text: the content gets lower, and the position goes up with it.
+        layout(el, 2200, 300);
+        scrolledTo(el, 1600);
+        fixture.detectChanges();
+        expect(component['atBottom']()).toBe(true);
+        expect(states).toEqual([]);
+        expect(fixture.nativeElement.querySelector('.lc-log-viewer__jump-bottom')).toBeNull();
+      });
+
+      it('lets the reader leave with the first step upwards, also while lines arrive, and follows again at the end', () => {
+        scrolledTo(el, 1840);
+        expect(states).toEqual([false]);
+        layout(el, 2222, 300);
+        scrolledTo(el, 1922);
+        expect(states).toEqual([false, true]);
+        layout(el, 2244, 300);
+        scrolledTo(el, 1884);
+        expect(states).toEqual([false, true, false]);
+      });
+
+      it('lets the reader leave from the place the log has just scrolled to itself, before that is reported', () => {
+        layout(el, 3300, 300);
+        fixture.componentRef.setInput('lines', Array.from({ length: 150 }, (_, i) => ({ text: `l${i}` })));
+        fixture.detectChanges();
+        expect(el.scrollTop).toBeGreaterThanOrEqual(3000);
+        // Lower than the new end, but still higher than at the last event.
+        scrolledTo(el, 2940);
+        expect(states).toEqual([false]);
+      });
+
+      it('reports every position when the log does not follow', () => {
+        fixture.componentRef.setInput('autoScroll', false);
+        layout(el, 3300, 300);
+        scrolledTo(el, 1900);
+        expect(states).toEqual([false]);
+      });
     });
   });
 
