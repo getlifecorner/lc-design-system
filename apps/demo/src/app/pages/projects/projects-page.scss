@@ -14,7 +14,8 @@
   span { min-width: 2.75rem; text-align: end; }
 }
 
-.people { --lc-bar-list-label-width: 9rem; --lc-bar-list-row-height: 38px; }
+/* The names take 60 % at most, so with enlarged text the bars and numbers keep their room. */
+.people { --lc-bar-list-label-width: min(9rem, 60%); --lc-bar-list-row-height: 38px; }
 
 /* Three steps of the same height, so that the buttons stay in place. */
 .form { min-height: 15rem; align-content: start; }

@@ -16,11 +16,14 @@
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   align-self: start;
   gap: var(--lc-space-3);
 
-  h2 { margin: 0; font-size: var(--lc-heading); font-weight: 670; letter-spacing: -0.01em; line-height: 1.35; }
+  /* Beside the icon, and below it when enlarged text needs the room. */
+  > div { flex: 1 1 8rem; }
+  h2 { margin: 0; font-size: var(--lc-heading); font-weight: 670; letter-spacing: -0.01em; line-height: 1.35; overflow-wrap: anywhere; hyphens: auto; }
   p { margin: 0; color: var(--lc-ink-2); text-wrap: pretty; }
 }
 
@@ -38,7 +41,15 @@
   }
 }
 
-.me { display: flex; align-items: center; gap: var(--lc-space-3); margin-block-end: var(--lc-space-5); }
+.me {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lc-space-3);
+  margin-block-end: var(--lc-space-5);
+
+  p { flex: 1 1 8rem; }
+}
 
 /* A list of settings with a line between them. */
 .row,

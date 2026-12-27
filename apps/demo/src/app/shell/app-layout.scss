@@ -1,12 +1,15 @@
 /* The demo's own few parts in the frame; everything else is the kit's. */
 .start { display: flex; align-items: center; gap: var(--lc-space-1); }
 
+/* The mark and the name. A name without room for all of it wraps out of sight; the link still says it. */
 .brand {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  min-width: 0;
-  min-height: 44px;
+  min-width: calc(28px + 2 * var(--lc-space-2));
+  height: 44px;
+  overflow: hidden;
   padding-inline: var(--lc-space-2);
   border-radius: var(--lc-radius-control);
   color: inherit;
@@ -15,7 +18,8 @@
   text-decoration: none;
 
   &:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 2px; }
-  b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  img { margin-block: 8px; }
+  b { line-height: min(1lh, 44px); white-space: nowrap; }
 }
 
 kbd {

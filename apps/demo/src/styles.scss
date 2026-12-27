@@ -125,6 +125,13 @@ body {
     font-size: var(--lc-text-sm);
     font-weight: var(--lc-font-weight-normal);
   }
+
+  // On a phone a word wider than the line breaks at a syllable; shorter words stay whole.
+  @media (max-width: 767.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    hyphens: auto;
+    hyphenate-limit-chars: 14 4 4;
+  }
 }
 
 // A state: its dot and its word.

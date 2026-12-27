@@ -15,4 +15,4 @@
 
 .link { display: block; margin-block-start: auto; padding-block-start: var(--lc-gap); }
 .note { display: block; margin-block-start: var(--lc-gap); }
-.hours { --lc-bar-list-label-width: 5.75rem; --lc-bar-list-row-height: 30px; }
+.hours { --lc-bar-list-label-width: min(5.75rem, 50%); --lc-bar-list-row-height: 30px; }

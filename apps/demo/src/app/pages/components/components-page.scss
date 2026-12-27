@@ -36,13 +36,11 @@ h2 { margin: 0; font-size: var(--lc-heading); font-weight: 670; letter-spacing: 
   &:hover { border-color: var(--lc-mark); }
 
   code {
-    overflow: hidden;
     padding: 0;
     background: none;
     color: var(--lc-ink-2);
     font-size: var(--lc-font-size-2xs);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   /* The pages stand at the bottom, so they are on one height in a row. */
