@@ -157,12 +157,14 @@ export const FullWidthLongLabelsDe: Story = {
         { value: 'quarter', label: 'Quartal' },
         { value: 'year', label: 'Jahr' },
       ],
+      views: ['Tag', 'Woche', 'Monat', 'Quartal', 'Jahr'].map((label) => ({ value: label, label })),
       days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((label) => ({ value: label, label })),
     },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-inline-size: 328px;">
         <lc-toggle-group [options]="areas" value="budgets" fullWidth ariaLabel="Bereich" />
         <lc-toggle-group [options]="periods" value="quarter" fullWidth ariaLabel="Zeitraum" />
+        <lc-toggle-group [options]="views" value="Woche" fullWidth ariaLabel="Ansicht" />
         <lc-toggle-group [options]="days" value="Mi" size="sm" fullWidth ariaLabel="Wochentag" />
       </div>`,
   }),

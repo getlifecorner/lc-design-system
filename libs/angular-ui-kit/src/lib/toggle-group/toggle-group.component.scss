@@ -29,21 +29,41 @@
     white-space: normal;
   }
 
-  // Where people touch, the label brings the 44 px, less what stands beside it. As the least
-  // width of the option they would let the words run over the next one, and its basis doesn't
-  // count when the group asks for its room: "All | Active only" got 132 px and needed 140.
+  .lc-toggle-group__box {
+    display: block;
+  }
+
+  // Where people touch, an option has at least 44 px, its sides counted in. Sides of 8 px, so
+  // as many options stand side by side as up to 4.0, with 18 px between two labels.
   @media (pointer: coarse) {
-    @each $size, $padding in (sm: 0.625rem, md: 0.875rem, lg: 1rem) {
+    .lc-toggle-group .lc-toggle-group__btn {
+      flex-basis: 44px;
+      padding-inline: 0.5rem;
+    }
+
+    @each $size, $side in (sm: 0.625rem, md: 0.875rem, lg: 1rem) {
+      // Towards a row or a grid the group asks for the full sides, as up to 4.0. The margin
+      // counts only there: the group fills its box, which leaves no room for it.
+      .lc-toggle-group--#{$size} {
+        margin-inline-end: calc(var(--_options, 0) * 2 * (#{$side} - 0.5rem));
+      }
+
+      // A basis doesn't count there, so the label brings the 44 px, less the full sides.
       .lc-toggle-group--#{$size} .lc-toggle-group__label {
-        min-inline-size: calc(44px - 2 * #{$padding});
+        min-inline-size: calc(44px - 2 * #{$side});
 
         // The dot and its gap.
         &:not(:only-child) {
-          min-inline-size: calc(44px - 2 * #{$padding} - 0.375rem - 0.5em);
+          min-inline-size: calc(44px - 2 * #{$side} - 0.375rem - 0.5em);
         }
       }
     }
   }
+}
+
+// Holds the margin of the group above, which would be room to scroll in a host with `overflow`.
+.lc-toggle-group__box {
+  display: contents;
 }
 
 .lc-toggle-group {
@@ -133,5 +153,6 @@
   // Its options take rows beside a neighbour too, down to the longest word.
   :host(.lc-toggle-group--full-width) .lc-toggle-group {
     inline-size: auto;
+    margin-inline-end: 0;
   }
 }

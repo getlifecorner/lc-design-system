@@ -79,6 +79,32 @@ describe('ToggleGroupComponent', () => {
     expect(group.classList).toContain('lc-toggle-group--full-width');
   });
 
+  // Since 4.1. The element has no role and no name, so the radiogroup is what it was.
+  it('should hold the group in a plain element', () => {
+    const box = fixture.nativeElement.querySelector('lc-toggle-group').firstElementChild as HTMLElement;
+    expect(box.getAttributeNames().filter((name) => !name.startsWith('_ng'))).toEqual(['class']);
+    expect(box.className).toBe('lc-toggle-group__box');
+    expect([...box.children].map((child) => child.getAttribute('role'))).toEqual(['radiogroup']);
+  });
+
+  it('should tell the styles how many options share the width, only with fullWidth', () => {
+    const group = fixture.nativeElement.querySelector('.lc-toggle-group') as HTMLElement;
+    const count = () => group.style.getPropertyValue('--_options');
+    expect(group.getAttribute('style')).toBeNull();
+
+    host.fullWidth.set(true);
+    fixture.detectChanges();
+    expect(count()).toBe('4');
+
+    host.options.update((options) => options.slice(0, 3));
+    fixture.detectChanges();
+    expect(count()).toBe('3');
+
+    host.fullWidth.set(false);
+    fixture.detectChanges();
+    expect(count()).toBe('');
+  });
+
   it('should mark initial selection as active', () => {
     const buttons = fixture.nativeElement.querySelectorAll(
       '.lc-toggle-group__btn'

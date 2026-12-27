@@ -29,7 +29,7 @@ describe('the options of a toggle group', () => {
     expect(valuesOf(file, FULL)).toEqual({ display: 'block', 'max-inline-size': '100%' });
     expect(valuesOf(file, `${FULL} ${GROUP}`)).toMatchObject({ 'inline-size': 'max-content', 'min-inline-size': '100%', 'max-inline-size': '100%' });
     // At enlarged text they don't fit beside a neighbour: there they take rows, down to the longest word.
-    expect(valuesOf(file, `${FULL} ${GROUP}`, ENLARGED)).toEqual({ 'inline-size': 'auto' });
+    expect(valuesOf(file, `${FULL} ${GROUP}`, ENLARGED)).toEqual({ 'inline-size': 'auto', 'margin-inline-end': '0' });
   });
 
   it('take rows at enlarged text and wrap a label wider than the page', () => {
@@ -38,17 +38,36 @@ describe('the options of a toggle group', () => {
     expect(valuesOf(file, OPTION, ENLARGED)).toEqual({ 'flex-shrink': '0', 'max-inline-size': '100%', ...wraps });
   });
 
+  const COARSE = /^@media \(pointer: coarse\)$/;
+  const SIZES = ['sm', 'md', 'lg'];
+  /** The side of an option at a size, with a mouse. */
+  const side = (size: string) => valuesOf(file, `${GROUP}--${size} ${OPTION}`)['padding'].replace(/^0 /, '');
+
   // As the least width of the option 44 px would beat `fit-content`: "Quartal" ran 9 px into the next
-  // one. As its basis they don't count in what the group asks for: with 132 px instead of 140 the
-  // options of "All | Active only" took two rows on a tablet.
-  it.each(['sm', 'md', 'lg'])('as wide as its box have 44 px to touch at size %s through their label, however short it is', (size) => {
-    const COARSE = /^@media \(pointer: coarse\)$/;
-    const label = `${FULL} ${GROUP}--${size} ${GROUP}__label`;
-    const beside = `2 * ${valuesOf(file, `${GROUP}--${size} ${OPTION}`)['padding'].replace(/^0 /, '')}`;
-    expect(valuesOf(file, label, COARSE)).toEqual({ 'min-inline-size': `calc(44px - ${beside})` });
-    const [dot, { gap }] = [valuesOf(file, `${GROUP}__dot`), valuesOf(file, OPTION)];
-    expect(valuesOf(file, `${label}:not(:only-child)`, COARSE)).toEqual({ 'min-inline-size': `calc(44px - ${beside} - ${gap} - ${dot['width']})` });
+  // one. As its basis they decide what fits in a line, but don't count in what the group asks a row or
+  // a grid for: with 132 px instead of 140 the options of "All | Active only" took two rows on a
+  // tablet. There the label brings them.
+  it.each(SIZES)('as wide as its box have 44 px to touch at size %s, however short their label is', (size) => {
+    expect(valuesOf(file, `${FULL} ${GROUP} ${OPTION}`, COARSE)).toEqual({ 'flex-basis': '44px', 'padding-inline': '0.5rem' });
     expect(valuesOf(file, `${FULL} ${OPTION}`, COARSE)).toEqual({});
+    const label = `${FULL} ${GROUP}--${size} ${GROUP}__label`;
+    expect(valuesOf(file, label, COARSE)).toEqual({ 'min-inline-size': `calc(44px - 2 * ${side(size)})` });
+    const [dot, { gap }] = [valuesOf(file, `${GROUP}__dot`), valuesOf(file, OPTION)];
+    expect(valuesOf(file, `${label}:not(:only-child)`, COARSE)).toEqual({ 'min-inline-size': `calc(44px - 2 * ${side(size)} - ${gap} - ${dot['width']})` });
+  });
+
+  // With the full sides "Tag | Woche | Monat | Quartal | Jahr" took two rows on a phone, where one
+  // was enough up to 4.0. The margin is what a row or a grid sees of them: the group fills its box.
+  it.each(SIZES)('as wide as its box have sides of 8 px on a touch screen, but ask a row or a grid for the full ones at size %s', (size) => {
+    expect(valuesOf(file, `${FULL} ${GROUP}--${size}`, COARSE)).toEqual({
+      'margin-inline-end': `calc(var(--_options, 0) * 2 * (${side(size)} - ${valuesOf(file, `${FULL} ${GROUP} ${OPTION}`, COARSE)['padding-inline']}))`,
+    });
+  });
+
+  // The margin would be room to scroll in a host with `overflow`.
+  it('stand in an element that holds the margin of the group, and is no box where the group has none', () => {
+    expect(valuesOf(file, `${GROUP}__box`)).toEqual({ display: 'contents' });
+    expect(valuesOf(file, `${FULL} ${GROUP}__box`)).toEqual({ display: 'block' });
   });
 
   it('get narrower than their longest word where the whole row is', () => {
