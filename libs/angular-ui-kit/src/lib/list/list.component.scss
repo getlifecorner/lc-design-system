@@ -150,9 +150,10 @@
 
 // List item
 .lc-list__item {
+  --_lc-list-gap: var(--lc-gap-sm);
   display: flex;
   align-items: center;
-  gap: var(--lc-gap-sm);
+  gap: var(--_lc-list-gap);
   min-height: var(--lc-row-height);
   box-sizing: border-box;
   padding: var(--lc-space-2) row-padding(var(--lc-card-padding));
@@ -192,7 +193,7 @@
 // for both, so the texts of mixed rows start on one line. The dividers start at
 // the text too.
 .lc-list .lc-list__item.lc-list__item--lead {
-  gap: var(--_lc-list-lead-gap);
+  --_lc-list-gap: var(--_lc-list-lead-gap);
   --_lc-list-divider-start: calc(var(--_lc-list-lead) + var(--_lc-list-lead-gap));
 }
 
@@ -469,7 +470,7 @@
   .lc-list__item {
     min-height: var(--lc-control-height);
     padding: var(--lc-space-1) row-padding(var(--lc-card-padding-sm));
-    gap: var(--lc-gap-sm);
+    --_lc-list-gap: var(--lc-gap-sm);
   }
 
   .lc-list__avatar-initials {
@@ -496,7 +497,7 @@
 
   .lc-list__item {
     padding: var(--lc-card-padding) row-padding(var(--lc-space-5));
-    gap: var(--lc-gap);
+    --_lc-list-gap: var(--lc-gap);
   }
 
   .lc-list__avatar-initials {
@@ -722,9 +723,42 @@ $_list-row-padding: (
   }
 }
 
-// Enlarged text: the circle is a length in px, so its letters stop at 0.42 of it instead
-// of leaving it. The widest pair ("MW") keeps 2.5 px to the edge.
+// Enlarged text (4.1): a badge, a metadata text or an action goes below the text of its
+// row, at the end edge, where the text would keep less than 7rem. The end part keeps the
+// room of the chevron, so the chevron stays beside it. `horizontal` lists wrap as a whole.
 @include mix.enlarged-text {
+  .lc-list--vertical .lc-list__item:has(> .lc-list__trailing:not(:empty)) {
+    $chevron: calc(20px + var(--_lc-list-gap));
+
+    flex-wrap: wrap;
+    row-gap: 4px;
+
+    > .lc-list__content {
+      flex-basis: min(7rem, 100% - var(--_lc-list-lead) - var(--_lc-list-lead-gap));
+    }
+
+    > .lc-list__trailing {
+      margin-inline-start: auto;
+      max-inline-size: 100%;
+    }
+
+    > .lc-list__trailing:has(+ .lc-list__chevron) {
+      margin-inline-end: $chevron;
+      max-inline-size: calc(100% - #{$chevron});
+    }
+
+    > .lc-list__chevron {
+      margin-inline-start: calc(-1 * #{$chevron});
+    }
+
+    .lc-list__metadata {
+      white-space: normal;
+      text-align: end;
+    }
+  }
+
+  // The circle of the initials is a length in px, so its letters stop at 0.42 of it instead
+  // of leaving it. The widest pair ("MW") keeps 2.5 px to the edge.
   .lc-list .lc-list__avatar-initials {
     font-size: calc(var(--_lc-list-lead) * 0.42);
   }

@@ -174,7 +174,8 @@ describe('rules for enlarged text only', () => {
         'header/header.component.scss',
         // Since 4.1: the media goes below the text while the hero has no room for both.
         'hero/hero.component.scss',
-        // Since 4.1: the initials stay inside their circle.
+        // Since 4.1: the badge, metadata or action of a row goes below a text that has less than 7rem,
+        // and the initials stay inside their circle.
         'list/list.component.scss',
         'log-viewer/log-viewer.component.scss',
         // Since 4.1: a long title takes a second line inside the panel.
