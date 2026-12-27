@@ -187,7 +187,7 @@ export const InitialViewUnfinished: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: `initialView="unfinished"`. The two finished tasks of the first week are to the left; the timeline first shows the earliest task with `progress` under 100, "Hochbeete bestellen" from 9 November, and the day before it. At 1280 px nearly the whole plan fits, so the timeline stops at its end. Applied once, without an animation and without moving the focus: from then on the reader scrolls. With every task finished it opens at the start.',
+          'Since 4.1: `initialView="unfinished"`. The two finished tasks of the first week are to the left; the timeline first shows the earliest task with `progress` under 100, "Hochbeete bestellen" from 9 November, and the day before it. The name of the month stays in view. At 1280 px nearly the whole plan fits, so the timeline stops at its end. Applied once, without an animation and without moving the focus: from then on the reader scrolls. With every task finished it opens at the start.',
       },
     },
   },
@@ -202,7 +202,7 @@ export const InitialViewToday: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: `initialView="today"`. The timeline first shows today, 17 November, with the day before it. A today before the first day or after the last one opens the nearer end.',
+          'Since 4.1: `initialView="today"`. The timeline first shows today, 17 November, with the day before it; the name of the month stays in view. A today before the first day or after the last one opens the nearer end.',
       },
     },
   },

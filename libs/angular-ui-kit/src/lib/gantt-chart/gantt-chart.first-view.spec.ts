@@ -134,6 +134,15 @@ describe('GanttChartComponent (4.1)', () => {
       expect(document.activeElement).toBe(button);
       button.remove();
     });
+
+    it('keeps the name of the month in view, as far from the edge as at the start of its month', () => {
+      const sheet = 'gantt-chart/gantt-chart.component.scss';
+      const inset = valuesOf(sheet, '.lc-gantt__month-cell')['padding-inline-start'];
+      expect(valuesOf(sheet, '.lc-gantt__month-label')).toMatchObject({ position: 'sticky', 'inset-inline-start': inset });
+      // A clipped cell would hold the name where it is.
+      expect(valuesOf(sheet, '.lc-gantt__month-cell')['overflow']).toBeUndefined();
+      expect(valuesOf(sheet, '.lc-gantt__month-row')['overflow']).toBeUndefined();
+    });
   });
 
   describe('enlarged text', () => {
@@ -204,6 +213,13 @@ describe('GanttChartComponent (4.1)', () => {
       const lines = (selector: string) => valuesOf('gantt-chart/gantt-chart.component.scss', selector)['-webkit-line-clamp'];
       expect(lines('.lc-gantt__label-text')).toBe('2');
       expect(lines('.lc-gantt--enlarged .lc-gantt__label-text')).toBe('6');
+    });
+
+    it('breaks the word over the names as it breaks the names', () => {
+      const sheet = 'gantt-chart/gantt-chart.component.scss';
+      const { 'overflow-wrap': wrap, hyphens } = valuesOf(sheet, '.lc-gantt__label-text');
+      expect(valuesOf(sheet, '.lc-gantt--enlarged .lc-gantt__labels-header')).toMatchObject({ 'overflow-wrap': wrap, hyphens });
+      expect(valuesOf(sheet, '.lc-gantt__labels-header')['overflow-wrap']).toBeUndefined();
     });
 
     // 36 px per day from 31 October; today is the 17th, the 18th column.

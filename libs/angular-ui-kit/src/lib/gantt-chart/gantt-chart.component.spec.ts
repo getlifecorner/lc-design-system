@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { valuesOf } from '../../testing/css-rules';
+import { Foundation } from '../../testing/foundation-tokens';
 import { GanttChartComponent } from './gantt-chart.component';
 
 describe('GanttChartComponent', () => {
@@ -160,5 +162,26 @@ describe('GanttChartComponent', () => {
     const expected = { left: `${34 * 36}px`, width: `${4 * 36}px` };
     expect(place('2026-11-02', '2026-11-06')).toEqual(expected);
     expect(place(new Date(2026, 10, 2), new Date(2026, 10, 6))).toEqual(expected);
+  });
+
+  // The ground of a bar is quiet (1.14:1 on the card), so the rim alone shows where an unfinished task ends.
+  describe('the rim of a bar (4.1)', () => {
+    const file = 'gantt-chart/gantt-chart.component.scss';
+
+    it('is the mark of its tone, and twice as wide under the pointer', () => {
+      expect(valuesOf(file, '.lc-gantt__bar')['box-shadow']).toBe('inset 0 0 0 1px var(--_tone-mark)');
+      expect(valuesOf(file, '.lc-gantt__bar:hover')['box-shadow']).toBe('inset 0 0 0 2px var(--_tone-mark)');
+    });
+
+    it.each(['light', 'dark'] as const)('has 3:1 on the card, on a weekend and on the ground of its bar (%s)', (theme) => {
+      const page = new Foundation({ theme });
+      const card = 'var(--lc-surface)';
+      const weekend = valuesOf(file, '.lc-gantt__weekend-bg')['background'];
+      const low = ['neutral', 'primary', 'success', 'warning', 'danger', 'info'].flatMap((tone) => {
+        const { '--_tone-mark': rim, '--_tone-soft': own } = valuesOf(file, `.lc-gantt__bar--${tone}`);
+        return [card, weekend, own].map((ground) => [tone, ground, page.contrast(rim, ground, card)] as const);
+      }).filter(([, , ratio]) => !(ratio >= 3));
+      expect(low).toEqual([]);
+    });
   });
 });

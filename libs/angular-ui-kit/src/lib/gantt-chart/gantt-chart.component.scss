@@ -86,6 +86,12 @@
     -webkit-line-clamp: 6;
   }
 
+  // The word over the names breaks as they do.
+  .lc-gantt__labels-header {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
   .lc-gantt__labels-header,
   .lc-gantt__label-row,
   .lc-gantt__group-row {
@@ -122,7 +128,11 @@
 }
 
 // A month with a day or two at the edge has no room for its name; the days say enough.
+// Since 4.1 the name stays in view while its month scrolls past, because a timeline may
+// first show a day in the middle of a month (`initialView`).
 .lc-gantt__month-label {
+  position: sticky;
+  inset-inline-start: 0.5rem;
   white-space: nowrap;
 
   @container (width < 4.5rem) {
@@ -205,17 +215,19 @@
 
 // ── Bars ────────────────────────────────────────────────────
 // Calm bars: the soft ground of the tone, the finished part in its full hue, a
-// rounded end and a thin rim in the tone. Nothing inside: the name is beside the bar.
+// rounded end and a thin rim. The rim alone shows where an unfinished bar ends, so it has
+// the mark of the tone: at least 3:1 on the card, on a weekend and on the bar's own ground.
+// Nothing inside: the name is beside the bar.
 .lc-gantt__bar {
   position: absolute;
   border-radius: var(--lc-radius-badge);
   cursor: pointer;
   min-width: 0.25rem;
   background: var(--_tone-soft);
-  box-shadow: inset 0 0 0 1px var(--_tone-line);
+  box-shadow: inset 0 0 0 1px var(--_tone-mark);
 
   &:hover {
-    box-shadow: inset 0 0 0 1px var(--_tone);
+    box-shadow: inset 0 0 0 2px var(--_tone-mark);
   }
 
   &:focus-visible {
