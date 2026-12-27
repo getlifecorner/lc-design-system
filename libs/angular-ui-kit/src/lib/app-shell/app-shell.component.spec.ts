@@ -136,7 +136,8 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       for (const [size, row] of [['sm', 56], ['md', 64], ['lg', 80]]) {
         expect(shellScss).toContain(`&:has(> .lc-app-shell__header .lc-header--size-${size}) { --_head-row: ${row}px; }`);
       }
-      expect(shellScss).toMatch(/\.lc-app-shell__nav \{[^}]*grid-template-rows: minmax\(100%, auto\);[^}]*height: min\(100%, calc\(100dvh - var\(--_head\)\)\);/s);
+      // 4.1: `height: 0` and a minimum, so a nav taller than the window scrolls alone, not the page too.
+      expect(shellScss).toMatch(/\.lc-app-shell__nav \{[^}]*grid-template-rows: minmax\(100%, auto\);[^}]*\sheight: 0;\s*min-height: min\(100%, calc\(100vh - var\(--_head\)\)\);\s*min-height: min\(100%, calc\(100dvh - var\(--_head\)\)\);/s);
       // The free row of a short page belongs to the nav, unless a closing block runs across it.
       expect(shellScss).toMatch(/\.lc-app-shell:has\(> \.lc-app-shell__end:empty\) > \.lc-app-shell__nav \{\s*grid-row: nav-start \/ end-end;/);
     });

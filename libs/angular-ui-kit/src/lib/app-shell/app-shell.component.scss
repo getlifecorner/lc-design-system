@@ -238,8 +238,11 @@
     position: sticky;
     top: var(--_head);
     align-self: start;
-    height: min(100%, calc(100vh - var(--_head)));
-    height: min(100%, calc(100dvh - var(--_head)));
+    // The nav scrolls in its own box and doesn't make the page higher (4.1): while the
+    // grid sizes its row, a height in % would count as `auto`, a minimum in % as 0.
+    height: 0;
+    min-height: min(100%, calc(100vh - var(--_head)));
+    min-height: min(100%, calc(100dvh - var(--_head)));
     overflow-y: auto;
     padding-left: env(safe-area-inset-left, 0px);
 
