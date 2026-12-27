@@ -136,10 +136,17 @@ describe('AppShellComponent and AppPageComponent (AS-10, LK-6)', () => {
       for (const [size, row] of [['sm', 56], ['md', 64], ['lg', 80]]) {
         expect(shellScss).toContain(`&:has(> .lc-app-shell__header .lc-header--size-${size}) { --_head-row: ${row}px; }`);
       }
-      // 4.1: `height: 0` and a minimum, so a nav taller than the window scrolls alone, not the page too.
-      expect(shellScss).toMatch(/\.lc-app-shell__nav \{[^}]*grid-template-rows: minmax\(100%, auto\);[^}]*\sheight: 0;\s*min-height: min\(100%, calc\(100vh - var\(--_head\)\)\);\s*min-height: min\(100%, calc\(100dvh - var\(--_head\)\)\);/s);
+      // 4.1: the maximum keeps a nav taller than the window from making a short page higher.
+      expect(shellScss).toMatch(/\.lc-app-shell__nav \{[^}]*grid-template-rows: minmax\(100%, auto\);[^}]*\sheight: min\(100%, calc\(100vh - var\(--_head\)\)\);\s*height: min\(100%, calc\(100dvh - var\(--_head\)\)\);[^}]*\smax-height: calc\(100vh - var\(--_head\)\);\s*max-height: calc\(100dvh - var\(--_head\)\);/s);
       // The free row of a short page belongs to the nav, unless a closing block runs across it.
       expect(shellScss).toMatch(/\.lc-app-shell:has\(> \.lc-app-shell__end:empty\) > \.lc-app-shell__nav \{\s*grid-row: nav-start \/ end-end;/);
+    });
+
+    it('counts a long nav in the height of its row, so a footer does not squeeze it (4.1)', () => {
+      const nav = shellScss.match(/\n {2}\.lc-app-shell__nav \{([^&]*)&:empty/)?.[1] ?? '';
+      expect(nav).toMatch(/\sheight: min\(100%, calc\(100dvh - var\(--_head\)\)\);/);
+      // `height: 0` with a minimum takes it out: beside a short page the footer's height then comes out of the nav.
+      expect(nav).not.toMatch(/\s(?:min-height:|height: 0)/);
     });
 
     it('hides the bottom bar from 1024 px and keeps its height free below', () => {

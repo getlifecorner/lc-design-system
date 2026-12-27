@@ -1968,3 +1968,52 @@ export const WorkspaceMenuCollapsedDe: WorkspaceMenuStory = {
     template: workspaceTemplate(true),
   }),
 };
+
+// ── Since 4.1: a side navigation taller than the window beside a short page ──
+
+/** 17 areas under six headings: taller than a window of 900 px. */
+const LONG_MENU = [
+  ...WORKSPACE_MENU,
+  {
+    id: 'sites', label: 'Building sites', icon: '', route: '', displayOrder: 6, isSection: true,
+    children: [['visits', 'map-pin', 'Site visits'], ['deliveries', 'truck', 'Deliveries'], ['photos', 'photo', 'Photos']]
+      .map(([route, icon, label], i) => ({ id: route, label, icon, route: `/${route}`, displayOrder: i + 1 })),
+  },
+];
+
+const workspaceFooter = [
+  { title: 'Workspace', links: [{ label: 'Handbook', href: '#handbook' }, { label: 'Keyboard shortcuts', href: '#shortcuts' }, { label: 'What is new', href: '#new' }] },
+  { title: 'Help', links: [{ label: 'Questions and answers', href: '#answers' }, { label: 'Contact support', href: '#support' }, { label: 'System status', href: '#status' }] },
+  { title: 'Legal', links: [{ label: 'Privacy', href: '#privacy' }, { label: 'Imprint', href: '#imprint' }, { label: 'Terms', href: '#terms' }] },
+];
+
+/** Since 4.1: the nav column keeps the height of the window beside a footer; without one the page doesn't scroll. */
+export const LongNavWithFooter: StoryObj<AppShellComponent & { footer: boolean }> = {
+  name: 'Long Nav With Footer',
+  args: { footer: true },
+  argTypes: {
+    footer: { control: 'boolean', description: 'Story control: `lc-footer` in `[shell-footer]`', table: { defaultValue: { summary: 'true' } } },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A side navigation in its default place, taller than a window of 900 px (17 areas under six headings), beside a short page. Since 4.1 the nav column is at most as high as the window below the header, and only the navigation scrolls in it; before, it made the page higher too. The footer belongs to the content column, beside the nav: the page scrolls as far as the footer needs, and the navigation keeps its place and its height. Without the footer (`footer`) the page is as high as the window and doesn\'t scroll. The column shows from 1024 px window width; below that the bottom bar takes its place.',
+      },
+    },
+  },
+  render: ({ footer }) => ({
+    props: { areas: LONG_MENU, bar: LONG_MENU.flatMap((s) => s.children).slice(0, 5), workspaceFooter },
+    template: `
+      <lc-app-shell>
+        <lc-header shell-header ${SAMPLE_MARK} [sticky]="false" title="Farnholm Workspace" titleTag="span" brandAriaLabel="Farnholm Workspace – home" [showUserMenu]="false" />
+        <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" ariaLabel="Main navigation" [items]="areas" activeRoute="/projects" />
+        <lc-app-page>
+          <h1 style="margin: 0; color: var(--lc-ink);">Projects</h1>
+          <p style="margin: 0; color: var(--lc-ink-2);">Three projects are running, two site visits are planned for this week.</p>
+        </lc-app-page>
+        ${footer ? '<lc-footer shell-footer [sections]="workspaceFooter" copyright="© 2026 Farnholm" />' : ''}
+        <lc-bottom-nav shell-bottom-nav variant="floating" ariaLabel="Main navigation" [items]="bar" activeRoute="/projects" />
+      </lc-app-shell>`,
+  }),
+};
