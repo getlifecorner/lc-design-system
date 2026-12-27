@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/tones';
 
 // The room at both sides of a row: the public hook, else the value of a list on a
@@ -718,5 +719,13 @@ $_list-row-padding: (
   .lc-list--clickable .lc-list__item {
     box-sizing: border-box;
     min-block-size: var(--lc-touch);
+  }
+}
+
+// Enlarged text: the circle is a length in px, so its letters stop at 0.42 of it instead
+// of leaving it. The widest pair ("MW") keeps 2.5 px to the edge.
+@include mix.enlarged-text {
+  .lc-list .lc-list__avatar-initials {
+    font-size: calc(var(--_lc-list-lead) * 0.42);
   }
 }

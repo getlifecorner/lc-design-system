@@ -170,6 +170,8 @@ describe('rules for enlarged text only', () => {
         'header/header.component.scss',
         // Since 4.1: the media goes below the text while the hero has no room for both.
         'hero/hero.component.scss',
+        // Since 4.1: the initials stay inside their circle.
+        'list/list.component.scss',
         'log-viewer/log-viewer.component.scss',
         'pagination/pagination.component.scss',
         // Since 4.1: at enlarged text the value of the stars may take a line of its own at every width.
