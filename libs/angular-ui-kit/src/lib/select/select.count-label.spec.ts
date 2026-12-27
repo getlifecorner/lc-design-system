@@ -67,6 +67,16 @@ describe('SelectComponent selectedCountLabel (3.53, AC-1, AC-3)', () => {
     expect(valueText()).toBe('Mehrere');
   });
 
+  it('repeats the shown text for the line that keeps its first 3.5rem in sight (4.1)', () => {
+    const repeated = () => (fixture.nativeElement.querySelector('.lc-select') as HTMLElement).dataset['text'];
+    expect(repeated()).toBe('Choose');
+    for (const [value, shown] of [[['2'], 'Option 2'], [['1', '2'], '2 selected'], [null, 'Choose']] as const) {
+      component.value.set(value && [...value]);
+      fixture.detectChanges();
+      expect([repeated(), valueText()]).toEqual([shown, shown]);
+    }
+  });
+
   it('keeps the count text in the trigger accessible text (no aria-hidden)', () => {
     setInput('selectedCountLabel', '{n} ausgewählt');
     component.value.set(['1', '2']);

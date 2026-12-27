@@ -43,14 +43,16 @@
     <lc-icon class="lc-accordion__icon" name="chevron-down" size="sm" [decorative]="true" />
   </summary>
 
-  <div class="lc-accordion__body">
-    @if (contentTemplate(); as content) {
-      @if (shouldRenderBody()) {
-        <ng-container [ngTemplateOutlet]="content.template" />
+  <div class="lc-accordion__column">
+    <div class="lc-accordion__body">
+      @if (contentTemplate(); as content) {
+        @if (shouldRenderBody()) {
+          <ng-container [ngTemplateOutlet]="content.template" />
+        }
+      } @else {
+        <ng-content />
       }
-    } @else {
-      <ng-content />
-    }
+    </div>
   </div>
 </details>
 

@@ -5,8 +5,8 @@ import { AccordionGroupComponent } from './accordion-group.component';
 import { rulesOf, valuesOf } from '../../testing/css-rules';
 
 /**
- * 4.1: `animated` on an item or its group, and a host that may be narrower than a
- * line in the body that never wraps (jsdom has no layout, so the rules are checked).
+ * 4.1: `animated` on an item or its group, and a body that may be narrower than a
+ * line in it that never wraps (jsdom has no layout, so the rules are checked).
  */
 @Component({
   imports: [AccordionComponent, AccordionGroupComponent],
@@ -93,14 +93,21 @@ describe('lc-accordion animated (4.1)', () => {
 });
 
 describe('lc-accordion with a line that never wraps (4.1)', () => {
-  it('lays its host out as one column that may be narrower than the content, down to 6rem', () => {
-    expect(valuesOf(SHEET, ':host')).toEqual({
-      display: 'grid',
-      // Not from 0: a text without a width beside the accordion would push it away. `30vw`
-      // counts on a phone with 200 % text, where 6rem are 192 px.
-      'grid-template-columns': 'minmax(min(6rem, 30vw), 1fr)',
-      'align-content': 'start',
-    });
+  const alone = () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    return fixture.nativeElement.querySelector('.alone') as HTMLElement;
+  };
+
+  it('puts the body in a column that may be narrower than its content', () => {
+    expect(valuesOf(SHEET, '.lc-accordion__column')).toEqual({ display: 'grid', 'grid-template-columns': 'minmax(0, 1fr)' });
+    expect(alone().querySelector('.lc-accordion__column > .lc-accordion__body')).not.toBeNull();
+  });
+
+  // In that column, too, the header would shrink to 0 px beside a text without a width.
+  it('leaves the header out of it, so the accordion keeps the width of its title', () => {
+    expect(valuesOf(SHEET, ':host')).toEqual({ display: 'block' });
+    expect(alone().querySelector('.lc-accordion__column .lc-accordion__header')).toBeNull();
   });
 
   it('still breaks a long word in the title and the body, never a short one', () => {

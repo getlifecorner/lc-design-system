@@ -2,35 +2,21 @@
 @use '../../styles/parts';
 
 // Select Component Styles
-// 4.1: a grid whose column may be narrower than its content: a long choice is cut in the
-// field and no longer widens the grid column or the flex row around it.
 .lc-select-wrapper {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: var(--lc-space-1);
   width: 100%;
   position: relative;
 }
 
-// 4.1: a line without height, the floor for a text without a width beside the field, which would
-// push it away. It counts only where the browser asks how narrow the field can get; in a place
-// that is narrower, `100%` wins. `30vw` keeps it inside a phone with 200 % text, and `flex-basis`
-// takes its width away where the host itself is a flex row.
-:host::before {
-  content: '';
-  display: block;
-  flex-basis: 0;
-  inline-size: min(6rem, 30vw);
-  max-inline-size: 100%;
-}
-
 // Computed classes applied via TypeScript
 .lc-select {
   position: relative;
+  // A column: the widest part counts for the width, not the sum (see `::after`).
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   width: 100%;
   font-family: var(--lc-font-sans);
   font-weight: var(--lc-font-weight-normal);
@@ -151,13 +137,32 @@
   &.lc-select--disabled {
     @include mix.field-locked;
   }
+
+  // 4.1: the choice once more, as a line without height. The visible one may shrink to nothing,
+  // so that a long choice never widens the column around the field. This one keeps its first
+  // 3.5rem, or a text without a width beside the field would push the field away. With the × on
+  // a touch screen that makes 152.5 px, so two equal columns stay equal on a phone of 360 px;
+  // `22vw` is for the same phone with 200 % text.
+  &::after {
+    content: attr(data-text);
+    visibility: hidden;
+    overflow: hidden;
+    block-size: 0;
+    max-inline-size: min(3.5rem, 22vw);
+    white-space: nowrap;
+  }
 }
 
+// A column that may be narrower than the choice, which then ends in an ellipsis (4.1).
 .lc-select__value {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .lc-select__placeholder {

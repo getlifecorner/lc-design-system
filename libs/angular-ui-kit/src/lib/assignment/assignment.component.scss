@@ -623,9 +623,7 @@
 // ── The kit's select as the place ────────────────────────────────────────────
 
 :host ::ng-deep .lc-assignment__drop .lc-assignment__select {
-  // The field fills the place, also beside a text of several lines.
   .lc-select-wrapper {
-    align-content: stretch;
     block-size: 100%;
   }
 
@@ -637,13 +635,17 @@
     border-style: dashed;
   }
 
-  // The face shows it; here it stays for assistive technology.
+  // The face shows it; here it stays for assistive technology and takes no room.
   .lc-select__value {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  .lc-select::after {
+    content: none;
   }
 }
 

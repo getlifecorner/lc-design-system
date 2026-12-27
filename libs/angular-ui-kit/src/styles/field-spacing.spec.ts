@@ -83,25 +83,32 @@ describe('the spacing of a field', () => {
     expect(valuesOf(`${sheet}/${sheet}.component.scss`, input)['inline-size']).toBe('100%');
   });
 
-  it('select: neither has a long choice; in lc-assignment the field still fills its place', () => {
-    expect(valuesOf('select/select.component.scss', '.lc-select-wrapper')).toMatchObject({
-      display: 'grid',
-      'grid-template-columns': 'minmax(0, 1fr)',
-      'align-content': 'start',
-    });
-    const place = ':host ::ng-deep .lc-assignment__drop .lc-assignment__select .lc-select-wrapper';
-    expect(valuesOf('assignment/assignment.component.scss', place)).toEqual({ 'align-content': 'stretch', 'block-size': '100%' });
+  it('select: neither has a long choice, which ends in an ellipsis', () => {
+    const file = 'select/select.component.scss';
+    expect(valuesOf(file, '.lc-select__value')).toEqual({ display: 'grid', 'grid-template-columns': 'minmax(0, 1fr)' });
+    expect(valuesOf(file, '.lc-select__value > span')).toEqual({ overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' });
   });
 
-  // The column from 0 alone let a text without a width beside the field push it away, to 0 px.
-  it('select: a line without height keeps 6rem of it in sight, and never widens a narrower place', () => {
-    expect(valuesOf('select/select.component.scss', ':host::before')).toEqual({
-      content: '""',
-      display: 'block',
-      'flex-basis': '0',
-      'inline-size': 'min(6rem, 30vw)',
-      'max-inline-size': '100%',
+  // Without this line a text without a width beside the field would push it away, to 0 px.
+  it('select: a line without height keeps the first 3.5rem of the choice in sight', () => {
+    const file = 'select/select.component.scss';
+    expect(valuesOf(file, '.lc-select::after')).toEqual({
+      content: 'attr(data-text)',
+      visibility: 'hidden',
+      overflow: 'hidden',
+      'block-size': '0',
+      'max-inline-size': 'min(3.5rem, 22vw)',
+      'white-space': 'nowrap',
     });
+    // Below each other: the wider of the two counts. In one row their widths would add up.
+    expect(valuesOf(file, '.lc-select')).toMatchObject({ display: 'flex', 'flex-direction': 'column', 'justify-content': 'center' });
+  });
+
+  it('select: in lc-assignment, whose face shows the choice, the line is gone and the field fills its place', () => {
+    const file = 'assignment/assignment.component.scss';
+    const place = ':host ::ng-deep .lc-assignment__drop .lc-assignment__select';
+    expect(valuesOf(file, `${place} .lc-select::after`)).toEqual({ content: 'none' });
+    expect(valuesOf(file, `${place} .lc-select-wrapper`)).toEqual({ 'block-size': '100%' });
   });
 
   it('rich-text-editor: the row below the field brings the 4 px, for the error as for the helper text', () => {

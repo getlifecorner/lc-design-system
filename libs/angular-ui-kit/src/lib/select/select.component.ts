@@ -64,8 +64,8 @@ interface VisibleSelectGroup {
  *
  * The dropdown takes the `lang` of the host's closest `[lang]` (since 3.31).
  *
- * Beside a text without a width it gives way, down to 6rem (since 4.1): give that text `flex: 1` or a `1fr` column,
- * and the field keeps its own width.
+ * A choice longer than its place ends in an ellipsis and doesn't widen the column (since 4.1). Beside a text without
+ * a width the field keeps the first 3.5rem of it in sight; with `flex: 1` or a `1fr` column for that text, all of it.
  *
  * @example
  * ```html

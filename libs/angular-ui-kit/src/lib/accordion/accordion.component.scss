@@ -15,14 +15,8 @@
 //                                    ring reach past the text (8 px)
 //   --lc-accordion-body-padding      body padding shorthand
 
-// One column that may be narrower than its content: a line that never wraps in the
-// body doesn't widen the grid or the flex row the accordion stands in. The floor is
-// there for a text without a width beside the accordion, which would push it away;
-// `30vw` keeps it inside a phone with 200 % text.
 :host {
-  display: grid;
-  grid-template-columns: minmax(min(6rem, 30vw), 1fr);
-  align-content: start;
+  display: block;
 }
 
 .lc-accordion {
@@ -187,6 +181,14 @@
 }
 
 // --- Body ---
+
+// A column that may be narrower than the body (4.1): a line that never wraps in it doesn't
+// widen the grid or the flex row the accordion stands in. Only the body stands in it, so a
+// text without a width beside the accordion can't push the header away.
+.lc-accordion__column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
 
 .lc-accordion__body {
   padding: var(

@@ -20,6 +20,7 @@
     [attr.aria-invalid]="hasError() ? 'true' : null"
     [attr.aria-describedby]="describedBy()"
     [attr.tabindex]="disabled() ? -1 : 0"
+    [attr.data-text]="displayValue()"
     (click)="toggle()"
     (keydown)="onKeyDown($event)"
     (blur)="onBlur($event)"
