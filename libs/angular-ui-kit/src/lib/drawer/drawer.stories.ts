@@ -291,7 +291,7 @@ export const HeaderEndDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.61: an element marked `[drawer-header-end]` sits between the heading and ×, in that focus order. On one line (here the `lg` drawer, 520 px wide, from 641 px) it stands on the heading\'s baseline at the end (12 px from the heading, × keeps its 44 px target at the top end); when narrow (360 px, where every drawer is full width, or `size` `sm`, German) it wraps below the heading at the start, with no horizontal overflow. An empty slot leaves the header as before. Without `title` there is no header: × floats at the top end and the slot is not rendered, so put such controls in the body (the second drawer, on the left, `ariaLabel` „Schnellzugriff“).',
+          'Since 3.61: an element marked `[drawer-header-end]` sits between the heading and ×, in that focus order. On one line (here the `lg` drawer, 520 px wide, from 641 px) it stands on the heading\'s baseline at the end (12 px from the heading, × keeps its 44 px target at the top end); when narrow (360 px, where every drawer is full width, or `size` `sm`, German) it wraps below the heading at the start, with no horizontal overflow. An empty slot leaves the header as before. Without `title` there is no header: × floats at the top end and the slot is not rendered, so put such controls in the body.',
       },
     },
   },
@@ -305,10 +305,6 @@ export const HeaderEndDe: Story = {
           <span style="font-size: 13px; color: var(--lc-ink-2); font-variant-numeric: tabular-nums;">1.240 Tokens</span>
         </div>
         <p style="margin: 0; color: var(--lc-ink-2);">Stelle eine Frage zu den Kosten deiner Projekte.</p>
-      </lc-drawer>
-      <lc-drawer lang="de" [open]="open" position="left" size="sm" title="" ariaLabel="Schnellzugriff" [showBackdrop]="false" [closeAriaLabel]="closeAriaLabel">
-        <div drawer-header-end>Nicht gezeigt</div>
-        <p style="margin: 0; color: var(--lc-ink-2);">Ohne Überschrift: kein Kopf, × oben am Ende.</p>
       </lc-drawer>`,
   }),
 };

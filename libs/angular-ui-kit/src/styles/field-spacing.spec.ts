@@ -29,6 +29,14 @@ const TEXT_FIELDS: readonly [sheet: string, input: string][] = [
   ['color-picker', '.color-picker__hex-input'],
 ];
 
+/** The boxes that hold them, with the line that keeps their least width (4.1). */
+const LEAST_WIDTH: readonly [sheet: string, box: string, line: string][] = [
+  ['combobox', '.lc-combobox', '.lc-combobox::after'],
+  ['search-input', ':host', ':host::after'],
+  ['tag-input', ':host', ':host::after'],
+  ['color-picker', '.color-picker', '.color-picker:has(> .color-picker__field)::after'],
+];
+
 /** A length of the sheets in px: rem, or a step of the spacing scale, which no density changes. */
 function px(value: string | undefined): number {
   if (!value) return 0;
@@ -81,6 +89,24 @@ describe('the spacing of a field', () => {
   // jsdom has no layout: the widths are measured in the story "In a narrow column" of the combobox.
   it.each(TEXT_FIELDS)('%s: the text field has no width of its own that could widen a narrow column', (sheet, input) => {
     expect(valuesOf(`${sheet}/${sheet}.component.scss`, input)['inline-size']).toBe('100%');
+  });
+
+  // Beside a text without a width the browser gives a field the least it can take: a search
+  // field had 4 px for its text there and a colour picker 0.
+  it.each(LEAST_WIDTH)('%s: a line without height keeps 8rem, or 37vw on a phone, and moves nothing', (sheet, box, after) => {
+    const file = `${sheet}/${sheet}.component.scss`;
+    const { 'margin-block-start': margin, ...rest } = valuesOf(file, after);
+    expect(rest).toEqual({
+      content: '""',
+      display: 'block',
+      flex: '0 0 0',
+      'block-size': '0',
+      'inline-size': 'min(8rem, 37vw)',
+      'max-inline-size': '100%',
+    });
+    // In a column the line would add a gap: its margin takes exactly that one back.
+    const { gap } = valuesOf(file, box);
+    expect(margin).toBe(gap && (gap.startsWith('var(') ? `calc(-1 * ${gap})` : `-${gap}`));
   });
 
   it('select: neither has a long choice, which ends in an ellipsis', () => {

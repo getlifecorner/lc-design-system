@@ -18,6 +18,11 @@
     --_cell: var(--lc-touch);
   }
 
+  // Only with the field: a palette of its own may be narrower, down to a single dot.
+  &:has(> .color-picker__field) {
+    @include mix.least-width(var(--lc-space-2));
+  }
+
   &__label {
     // 6 px to the field, as on every field; the palette has the 8 px gap.
     margin-bottom: -0.125rem;

@@ -7,6 +7,8 @@
   gap: 0.25rem;
   position: relative;
   font-family: var(--lc-font-sans);
+
+  @include mix.least-width(0.25rem);
 }
 
 .lc-combobox__label {

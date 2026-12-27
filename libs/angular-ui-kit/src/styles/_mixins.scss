@@ -32,6 +32,26 @@
   color: var(--lc-ink-2);
 }
 
+// Beside a text without a width (a flex row, `1fr auto`, a table cell) the browser gives a
+// field as little as it can take, and an input with `inline-size: 100%` takes next to nothing.
+// This line without height counts only there: the natural width of the field and a width the
+// app gives it stay as they are. `37vw` lets two equal columns in a card stay equal on a phone
+// of 320 px. In a column with a gap, `$gap` is that gap, and the margin takes it back.
+@mixin least-width($gap: null) {
+  &::after {
+    content: '';
+    display: block;
+    flex: 0 0 0;
+    block-size: 0;
+    inline-size: min(8rem, 37vw);
+    max-inline-size: 100%;
+
+    @if $gap {
+      margin-block-start: calc(-1 * $gap);
+    }
+  }
+}
+
 // The keyboard focus ring of every control.
 @mixin focus-ring($color: var(--lc-focus), $offset: 2px, $width: 2px) {
   &:focus-visible {
