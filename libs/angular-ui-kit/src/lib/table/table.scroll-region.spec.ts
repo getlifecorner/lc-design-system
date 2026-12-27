@@ -104,16 +104,30 @@ describe('TableComponent scroll area (4.1)', () => {
     expect(area(render({ caption: 'Cost centres' }))).toEqual(NONE);
   });
 
-  it('asks its place for no width, so the table scrolls and not the page, also in a grid or a flex row', () => {
+  it('asks its place for 6rem at most, so the table scrolls and not the page, also in a grid or a flex row', () => {
     // The widths are measured in the story `scroll-region-de`, whose tables stand in a plain grid.
     expect(valuesOf(TABLE, '.lc-table-wrapper--responsive')).toMatchObject({
       display: 'grid',
-      'grid-template-columns': 'minmax(0, 1fr)',
+      // Not from 0: a text without a width beside the table would push it away. `30vw` counts on
+      // a phone with 200 % text, where 6rem are 192 px.
+      'grid-template-columns': 'minmax(min(6rem, 30vw), 1fr)',
       // Without them the rows stretch in a wrapper that an app gives a height, and on paper.
       'align-content': 'start',
       'align-items': 'start',
       'overflow-x': 'auto',
     });
+  });
+
+  it('is as wide as its content in WebKit too, so a sticky column stays and a table right to left scrolls', () => {
+    // WebKit makes a table in a grid as wide as its column. jsdom has no layout: this is measured
+    // in WebKit, in the stories `sticky-first-column-de` and `-rtl`, scrolled by 500 px.
+    const rules = rulesOf(TABLE).filter(({ selectors }) => selectors.some((selector) => selector.includes('.lc-table-wrapper--responsive >')));
+    expect(rules.map(({ at, selectors, body }) => [at, selectors, body])).toEqual([
+      // `:where()`: a `min-width` that a page gives the table wins.
+      ['', [':where(.lc-table-wrapper--responsive > .lc-table)'], { 'min-width': 'min-content' }],
+      // The list on phones wraps instead. Both rules weigh nothing, so it stands after the first.
+      ['@container lc-table (width < 560px)', [':where(.lc-table-wrapper--responsive > .lc-table--phone-list)'], { 'min-width': '0' }],
+    ]);
   });
 
   it('holds nothing but the table, which is the one row of its grid', () => {

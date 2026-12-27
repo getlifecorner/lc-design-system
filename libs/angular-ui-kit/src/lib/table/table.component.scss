@@ -6,13 +6,15 @@
 .lc-table-wrapper {
   width: 100%;
   
-  // 4.1: a grid column that starts at 0 asks its place for no width, so the table scrolls in
-  // here and never widens the page, also inside a grid, a flex row or a box that shrinks to its
-  // content. `start` twice keeps the rows' height: in a wrapper that an app makes taller, and on
-  // paper, where the rows on the last pages of a long table would grow.
+  // 4.1: a grid column with a small floor asks its place for no more than that, so the table
+  // scrolls in here and never widens the page, also inside a grid, a flex row or a box that
+  // shrinks to its content. The floor is there for a text without a width beside the table,
+  // which would push it away; `30vw` keeps it inside a phone with 200 % text. `start` twice
+  // keeps the rows' height: in a wrapper that an app makes taller, and on paper, where the rows
+  // on the last pages of a long table would grow.
   &--responsive {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(min(6rem, 30vw), 1fr);
     align-content: start;
     align-items: start;
     overflow-x: auto;
@@ -29,6 +31,13 @@
       }
     }
   }
+}
+
+// WebKit gives a table in a grid only the width of its column: the cells stick out of it, a
+// sticky column leaves its edge, and right to left nothing scrolls. Without specificity, so a
+// page that gives the table a `min-width` keeps it.
+:where(.lc-table-wrapper--responsive > .lc-table) {
+  min-width: min-content;
 }
 
 .lc-table {
@@ -1430,6 +1439,11 @@
 @container lc-table (width < 560px) {
   .lc-table:not(.lc-table--phone-list) .lc-table__cell--hide-sm {
     display: none;
+  }
+
+  // The list wraps its lines instead of scrolling.
+  :where(.lc-table-wrapper--responsive > .lc-table--phone-list) {
+    min-width: 0;
   }
 
   .lc-table--phone-list {

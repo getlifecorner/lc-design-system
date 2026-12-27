@@ -576,7 +576,8 @@ export class TableComponent {
    * Whether table should be responsive (horizontal scroll on mobile).
    * A table wider than its place scrolls in its own area and never widens the
    * page, since 4.1 also in a CSS grid, a flex row or a box that shrinks to its
-   * content.
+   * content. Beside a text without a width it gives way, down to 6rem: give that
+   * text `flex: 1` or a `1fr` column, and the table keeps its own width.
    * @default true
    */
   responsive = input<boolean>(true);
