@@ -19,7 +19,7 @@ const meta: Meta<ToggleGroupComponent> = {
     },
     fullWidth: {
       control: 'boolean',
-      description: 'The group fills its box and its options share the width',
+      description: 'The group fills its box and its options share the width. Options whose labels don’t fit side by side take rows, and a label wider than a row wraps (since 4.1)',
       table: { defaultValue: { summary: 'false' } },
     },
     ariaLabel: { control: 'text', description: 'Accessible name of the radiogroup', table: { defaultValue: { summary: 'undefined' } } },
@@ -134,6 +134,40 @@ export const FullWidth: Story = {
   decorators: [(story) => ({ ...story(), styles: [':host { display: block; max-width: 328px; }'] })],
 };
 
+/** Labels that don't fit side by side take rows; short ones keep equal parts in one row. */
+export const FullWidthLongLabelsDe: Story = {
+  name: 'Full Width, Long Labels (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.1 the options of a `fullWidth` group take rows where their labels don’t fit side by side, and a label wider than a row wraps, with a hyphen in the page’s `lang` where the word has 12 letters or more. Before, a label ran into its neighbour on a phone and out of the group. Options that fit stay equal and in one row, and on a touch screen each is at least 44 px wide.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      areas: [
+        { value: 'budgets', label: 'Kostenstellen und Budgets' },
+        { value: 'invoices', label: 'Rechnungen' },
+      ],
+      periods: [
+        { value: 'month', label: 'Monat' },
+        { value: 'quarter', label: 'Quartal' },
+        { value: 'year', label: 'Jahr' },
+      ],
+      days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((label) => ({ value: label, label })),
+    },
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-inline-size: 328px;">
+        <lc-toggle-group [options]="areas" value="budgets" fullWidth ariaLabel="Bereich" />
+        <lc-toggle-group [options]="periods" value="quarter" fullWidth ariaLabel="Zeitraum" />
+        <lc-toggle-group [options]="days" value="Mi" size="sm" fullWidth ariaLabel="Wochentag" />
+      </div>`,
+  }),
+};
+
 export const TimeRange: Story = {
   name: 'Time Range Selector',
   args: {
@@ -215,7 +249,7 @@ export const TouchTarget: Story = {
     docs: {
       description: {
         story:
-          'On a coarse pointer (a phone, a tablet) every option is a hit area of at least 44 px: a transparent extension above and below it (compact density: sm 9 px, md 7 px, lg 3 px each side), and an option narrower than 44 px grows to 44 with its label centred. With a fine pointer the look is the same, without the extension. Height, padding, type and colours of `sm`, `md` and `lg` are unchanged.',
+          'On a coarse pointer (a phone, a tablet) every option is a hit area of at least 44 px: `sm` and `md` are 44 px high there and `lg` 48, the area of an option covers the 3 px of the group above and below it, and an option narrower than 44 px grows to 44 with its label centred. Options that take rows stand 6 px apart (since 4.1), so a tap on the edge of one never selects the option above or below it.',
       },
     },
   },

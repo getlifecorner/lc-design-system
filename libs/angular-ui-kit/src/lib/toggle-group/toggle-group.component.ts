@@ -78,7 +78,8 @@ export class ToggleGroupComponent {
 
   /**
    * The group fills its box and its options share the width, for example a switch
-   * above a list on a phone.
+   * above a list on a phone. Options whose labels don't fit side by side take rows, and
+   * a label wider than a row wraps (since 4.1).
    * @default false
    */
   readonly fullWidth = input(false, { transform: booleanAttribute });

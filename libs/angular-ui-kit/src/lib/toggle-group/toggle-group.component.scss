@@ -3,12 +3,30 @@
 
 // lc-toggle-group: one tinted ground, the current option a plate on it.
 
-// `fullWidth`: equal parts; a label that needs more than its part keeps its width.
+// `fullWidth`: equal parts; a label that needs more than its part keeps its width. Since
+// 4.1 the options take rows where the labels don't fit side by side, and a label wider
+// than a row wraps in its option. Where people touch, 44 px is the basis of a part: as its
+// least width it would let the words run over the next option.
 :host(.lc-toggle-group--full-width) {
   display: block;
 
-  .lc-toggle-group { display: flex; }
-  .lc-toggle-group__btn { flex: 1 1 0; }
+  .lc-toggle-group {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .lc-toggle-group__btn {
+    flex: 1 1 0;
+    min-inline-size: fit-content;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
+    white-space: normal;
+
+    @media (pointer: coarse) {
+      flex-basis: 44px;
+    }
+  }
 }
 
 .lc-toggle-group {
@@ -76,13 +94,17 @@
   }
 }
 
-// Enlarged text: the options take a second row instead of running out of the page.
+// Enlarged text: the options take rows instead of running out of the page.
 @include mix.enlarged-text {
   :host {
     max-inline-size: 100%;
   }
 
   .lc-toggle-group {
-    flex-wrap: wrap;
+    @include parts.segments-in-rows;
+  }
+
+  .lc-toggle-group__btn {
+    @include parts.segment-in-rows;
   }
 }

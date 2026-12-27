@@ -117,6 +117,22 @@ describe('controls whose neighbours leave no room for 44 px', () => {
     expect(valuesOf(file, '.lc-select__clear:hover')['background-clip']).toBeUndefined();
   });
 
+  // The area of a segment reaches 3 px over its plate, as far as the padding of the group
+  // (a plate has 38 px or more to touch, see the measures above). In rows 2 px apart a tap
+  // on the edge of a plate selected the option of the next row (4.1).
+  it.each([
+    ['toggle-group', '.lc-toggle-group', '.lc-toggle-group__btn'],
+    ['calendar', '.lc-calendar__view-toggle', '.lc-calendar__view-toggle button'],
+    ['notification-center', '.lc-nc__filters', '.lc-nc__filter'],
+  ])('the segments of the %s leave their rows as far apart as their areas reach', (name, group, segment) => {
+    const file = `${name}/${name}.component.scss`;
+    const TOUCHED = /^@media \(pointer: coarse\)$/;
+    // In px: `--lc-touch` grows with the text, and the areas would grow over the next row.
+    expect(valuesOf(file, `${segment}::before`, TOUCHED)).toEqual({ 'inset-block': 'min(-3px, (100% - 44px) / 2)' });
+    expect(valuesOf(file, segment, TOUCHED)['min-inline-size']).toBe('44px');
+    expect(valuesOf(file, group, TOUCHED)).toEqual({ 'row-gap': '6px' });
+  });
+
   // 28 px, 4 px apart: 44 px wide areas would lie over the edge of the next tool. They
   // are 44 px high and meet in the middle of the gap, so each face takes its own taps.
   it('the tools of the log viewer have 28 px and an area up to the middle of the gap', () => {

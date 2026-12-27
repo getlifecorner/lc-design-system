@@ -4,11 +4,13 @@ import { compile } from 'sass';
 import { join } from 'path';
 import { ToggleGroupComponent, ToggleOption } from './toggle-group.component';
 import { audit, violations } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 
 /**
  * Touch target (4.0, WCAG 2.5.5): on a coarse pointer each option is a hit area of
- * at least `--lc-touch` (44 px) without changing the look of sm/md/lg. There is no
- * input for it since 4.0: the rule is the default, not an opt-in.
+ * at least 44 px without changing the look of sm/md/lg. There is no input for it since
+ * 4.0: the rule is the default, not an opt-in. In px since 4.1: `--lc-touch` is a rem
+ * value, so at 200 % text the areas were 88 px high and lay over the row above.
  */
 @Component({
   imports: [ToggleGroupComponent],
@@ -34,12 +36,8 @@ describe('lc-toggle-group touch target (4.0)', () => {
     expect([selector, start > -1]).toEqual([selector, true]);
     return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim().replace(/\s+/g, ' ');
   };
-  /** The coarse-pointer block of the group (the touch target), flattened to one line. */
-  const coarse = (): string => {
-    const start = css.indexOf('@media (pointer: coarse)');
-    expect(start).toBeGreaterThan(-1);
-    return css.slice(start, css.indexOf('\n}', start)).replace(/\s+/g, ' ');
-  };
+  /** What a selector gets on a coarse pointer (the touch target). */
+  const coarse = (selector: string) => valuesOf('toggle-group/toggle-group.component.scss', selector, /^@media \(pointer: coarse\)$/);
 
   function render() {
     const fixture = TestBed.createComponent(HostComponent);
@@ -77,9 +75,9 @@ describe('lc-toggle-group touch target (4.0)', () => {
     expect(violations(await audit(fixture.nativeElement))).toEqual([]);
   });
 
-  it('CSS: options are positioned; on a coarse pointer they are at least --lc-touch wide, label centred', () => {
+  it('CSS: options are positioned; on a coarse pointer they are at least 44 px wide, label centred', () => {
     expect(rule('.lc-toggle-group__btn')).toContain('position: relative;');
-    expect(coarse()).toContain('min-inline-size: var(--lc-touch);');
+    expect(coarse('.lc-toggle-group__btn')).toEqual({ 'min-inline-size': '44px' });
     expect(rule('.lc-toggle-group__btn')).toContain('justify-content: center;');
     // The look is the group's: the options are plates on a tinted ground, so the group never clips.
     expect(rule('.lc-toggle-group')).not.toContain('overflow');
@@ -88,7 +86,7 @@ describe('lc-toggle-group touch target (4.0)', () => {
   it('CSS: a transparent extension covers the group padding and reaches the touch height on a coarse pointer', () => {
     expect(rule('.lc-toggle-group__btn::before')).toBe('content: ""; position: absolute; inset-block: -3px; inset-inline: 0;');
     expect(rule('.lc-toggle-group')).toContain('padding: 3px;');
-    expect(coarse()).toContain('inset-block: min(-3px, (100% - var(--lc-touch)) / 2);');
+    expect(coarse('.lc-toggle-group__btn::before')).toEqual({ 'inset-block': 'min(-3px, (100% - 44px) / 2)' });
   });
 
   it('CSS: every size takes its height from the density, less the 2 × 3 px of the group (4.0)', () => {

@@ -393,6 +393,12 @@
   padding: 3px;
   border-radius: var(--lc-radius-control);
   background-color: var(--lc-selected);
+
+  // Where a group takes rows, they stand as far apart as the hit areas of their segments
+  // reach over them: a tap never selects the row below (4.1).
+  @media (pointer: coarse) {
+    row-gap: 6px;
+  }
 }
 
 @mixin segment($height: var(--lc-control-height), $inline: 0.875rem, $text: var(--lc-text)) {
@@ -415,7 +421,8 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 
   // The hit area covers the padding of the group, so a segment is as tall as the
-  // control; on a coarse pointer it reaches --lc-touch without a change of the look.
+  // control; on a coarse pointer it reaches 44 px without a change of the look. In px, not
+  // `--lc-touch`: that one grows with the text, and at 200 % the areas lay over each other.
   &::before {
     content: '';
     position: absolute;
@@ -429,10 +436,10 @@
   }
 
   @media (pointer: coarse) {
-    min-inline-size: var(--lc-touch);
+    min-inline-size: 44px;
 
     &::before {
-      inset-block: min(-3px, calc((100% - var(--lc-touch)) / 2));
+      inset-block: min(-3px, calc((100% - 44px) / 2));
     }
   }
 
@@ -473,11 +480,22 @@
   }
 }
 
-// The switch at enlarged text: options that don't fit side by side take another row. Goes
-// into the component's one `mix.enlarged-text` block.
+// The switch at enlarged text: options that don't fit side by side take another row, and
+// a label wider than its row wraps in its option. Both go into the component's one
+// `mix.enlarged-text` block.
 @mixin segments-in-rows {
   flex-wrap: wrap;
   max-inline-size: 100%;
+}
+
+@mixin segment-in-rows {
+  // No option shrinks, so the rows break before the words do.
+  flex-shrink: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 3;
+  white-space: normal;
 }
 
 // ── Steps on a line ──────────────────────────────────────────────────────
