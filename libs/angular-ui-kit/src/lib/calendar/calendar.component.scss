@@ -848,3 +848,67 @@ button.lc-calendar__agenda-date {
 }
 
 @include parts.on-surface;
+
+// ── Enlarged text ────────────────────────────────────────────────────────
+
+// Since 4.1. The block stands last, after every rule it changes.
+@include mix.enlarged-text {
+  // The view switch takes a line of its own under "Today", and its options take rows. A
+  // day without events says so below its date where both don't fit on one line.
+  @container lc-calendar (max-width: 40rem) {
+    .lc-calendar__tools,
+    .lc-calendar__agenda-head {
+      flex-wrap: wrap;
+    }
+
+    .lc-calendar__view-toggle {
+      @include parts.segments-in-rows;
+      flex: 1 1 auto;
+
+      // Never narrower than its word; the 44 px for a finger are its basis.
+      button {
+        min-inline-size: fit-content;
+
+        @media (pointer: coarse) {
+          flex-basis: 44px;
+        }
+      }
+    }
+
+    .lc-calendar__agenda-head {
+      row-gap: 0;
+    }
+
+    // It starts where the date starts.
+    .lc-calendar__agenda-empty {
+      padding-inline-start: 0.5rem;
+    }
+  }
+
+  // Seven columns narrower than "Wed" and than the circle of a day: a name of more than
+  // two characters shows its letter, and the mark of a day keeps to its column.
+  @container lc-calendar (max-width: 13rem) {
+    .lc-calendar__weekday[data-letter] {
+      font-size: 0;
+
+      &::after {
+        content: attr(data-letter);
+        font-size: var(--lc-text-sm);
+      }
+    }
+
+    .lc-calendar__day-cell {
+      padding-inline: 0;
+    }
+
+    .lc-calendar__day-number {
+      inline-size: 100%;
+      font-size: var(--lc-text-sm);
+
+      // Its 44 px would reach into the days beside it.
+      &::before {
+        inset-inline: 0;
+      }
+    }
+  }
+}

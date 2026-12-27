@@ -1,9 +1,9 @@
 import { rulesOf, valuesOf } from '../testing/css-rules';
 
 /**
- * Words that ran out of their control at enlarged text (4.1): the options of a switch and
- * the texts of a tick box. jsdom lays nothing out, so the rules are read from the compiled
- * CSS. At 100 % text none of them may apply, but for the switch as wide as its box: there
+ * Words that ran out of their control at enlarged text (4.1): the options of a switch, the
+ * names in a calendar and the texts of a tick box. jsdom lays nothing out, so the rules are
+ * read from the compiled CSS. At 100 % text none of them may apply, but for the switch as wide as its box: there
  * long labels don't fit beside each other at any text size.
  */
 const ENLARGED = /^@container style\(--_lc-text-enlarged: 1px\)$/;
@@ -61,6 +61,52 @@ describe('the modes of the editor', () => {
   it('stay on one line at 100 % text', () => {
     expect(valuesOf(file, '.lc-rich-text-editor__modes')['flex-wrap']).toBeUndefined();
     expect(valuesOf(file, '.lc-rich-text-editor__mode-btn')['white-space']).toBe('nowrap');
+  });
+});
+
+describe('a narrow calendar', () => {
+  const file = 'calendar/calendar.component.scss';
+  const NARROW = /^@container style\(--_lc-text-enlarged: 1px\) @container lc-calendar \(max-width: 40rem\)$/;
+  const LETTERS = /^@container style\(--_lc-text-enlarged: 1px\) @container lc-calendar \(max-width: 13rem\)$/;
+  const SWITCH = '.lc-calendar__view-toggle';
+
+  it('gives the view switch a line of its own at enlarged text, and its options take rows', () => {
+    expect(valuesOf(file, '.lc-calendar__tools', NARROW)).toEqual({ 'flex-wrap': 'wrap' });
+    // `auto`: the switch asks for its options beside each other, so it leaves the line of "Today".
+    expect(valuesOf(file, SWITCH, NARROW)).toEqual({ 'flex-wrap': 'wrap', 'max-inline-size': '100%', flex: '1 1 auto' });
+  });
+
+  it('keeps an option as wide as its word, with 44 px to touch as its basis', () => {
+    const touch = /^@container style\(--_lc-text-enlarged: 1px\) @container lc-calendar \(max-width: 40rem\) @media \(pointer: coarse\)$/;
+    expect(valuesOf(file, `${SWITCH} button`, NARROW)).toEqual({ 'min-inline-size': 'fit-content' });
+    expect(valuesOf(file, `${SWITCH} button`, touch)).toEqual({ 'flex-basis': '44px' });
+  });
+
+  it('says "No events" under the date where both do not fit, and starts it where the date starts', () => {
+    expect(valuesOf(file, '.lc-calendar__agenda-head', NARROW)).toEqual({ 'flex-wrap': 'wrap', 'row-gap': '0' });
+    expect(valuesOf(file, '.lc-calendar__agenda-date')['padding-inline']).toBe('0.5rem 0');
+    expect(valuesOf(file, '.lc-calendar__agenda-empty', NARROW)).toEqual({ 'padding-inline-start': '0.5rem' });
+  });
+
+  it('shows the letter of a weekday in columns narrower than its name', () => {
+    expect(valuesOf(file, '.lc-calendar__weekday[data-letter]', LETTERS)).toEqual({ 'font-size': '0' });
+    expect(valuesOf(file, '.lc-calendar__weekday[data-letter]::after', LETTERS)).toEqual({
+      content: 'attr(data-letter)',
+      'font-size': 'var(--lc-text-sm)',
+    });
+  });
+
+  // The circle of 4rem covered up to 17 px of the numbers beside it, and a tap there took its day.
+  it('keeps the mark and the hit area of a day in its column', () => {
+    expect(valuesOf(file, '.lc-calendar__day-cell', LETTERS)).toEqual({ 'padding-inline': '0' });
+    expect(valuesOf(file, '.lc-calendar__day-number', LETTERS)).toEqual({ 'inline-size': '100%', 'font-size': 'var(--lc-text-sm)' });
+    expect(valuesOf(file, '.lc-calendar__day-number::before', LETTERS)).toEqual({ 'inset-inline': '0' });
+  });
+
+  it('is unchanged at 100 % text', () => {
+    const normal = rulesOf(file).filter((rule) => !rule.at.includes('--_lc-text-enlarged'));
+    expect(normal.filter((rule) => rule.selectors.some((selector) => /data-letter/.test(selector)))).toEqual([]);
+    expect(normal.filter((rule) => rule.selectors.includes(SWITCH) && rule.body['flex-wrap'])).toEqual([]);
   });
 });
 

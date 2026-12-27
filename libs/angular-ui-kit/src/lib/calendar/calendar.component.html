@@ -38,8 +38,8 @@
   @if (view() === 'month') {
     <div class="lc-calendar__month">
       <div class="lc-calendar__weekdays" aria-hidden="true">
-        @for (name of weekDayNames(); track $index) {
-          <div class="lc-calendar__weekday">{{ name }}</div>
+        @for (day of weekDayNames(); track $index) {
+          <div class="lc-calendar__weekday" [attr.data-letter]="day.letter">{{ day.name }}</div>
         }
       </div>
       @for (week of monthGrid(); track $index) {

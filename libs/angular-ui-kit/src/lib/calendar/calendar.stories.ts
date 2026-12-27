@@ -247,6 +247,43 @@ export const NarrowWeek: Story = {
   }),
 };
 
+/** Root text size of a large-text story: `200%` is a phone set to large text (not browser zoom). */
+type StoryTextSize = '200%' | '100%';
+
+/** Since 4.1 (WCAG 1.4.4): every view, every name and every day in reach at enlarged text. */
+export const LargeText: StoryObj<CalendarComponent & { textSize: StoryTextSize }> = {
+  name: 'Month at 200 % Text (phone)',
+  args: { textSize: '200%' },
+  argTypes: {
+    textSize: {
+      control: 'inline-radio',
+      options: ['200%', '100%'],
+      description:
+        "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+      table: { defaultValue: { summary: "'200%'" } },
+    },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: from 125 % text size (a 20 px root) the view switch has a line of its own under "Today", and its options take rows where they don\'t fit beside each other. In a calendar of at most 13rem (416 px at 200 %) a weekday name of more than two characters shows its letter, and a day keeps to its column, so the filled circle covers no other number. "No events" stands under its date where both don\'t fit on one line. At 100 % (`textSize`) nothing changes. Open it in the canvas at 360 or 320 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, today, date: at(19), events: visits },
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="padding: 16px;">
+        <lc-calendar [date]="date" [today]="today" [events]="events" />
+      </div>
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+    moduleMetadata: { imports: [CalendarComponent] },
+  }),
+};
+
 /** The texts in German: `labels` and `locale` set them, `firstDayOfWeek` starts on Monday. */
 export const MonthViewDe: Story = {
   name: 'Month View (DE)',

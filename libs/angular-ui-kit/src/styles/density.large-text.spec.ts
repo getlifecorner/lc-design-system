@@ -159,9 +159,11 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by eighteen components, each in one block after the rules it changes', () => {
+    it('is read by nineteen components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
+        // Since 4.1: the view switch takes rows, and a day keeps to its column.
+        'calendar/calendar.component.scss',
         'card/card.component.scss',
         // Since 4.1: a word wider than the field gets a hyphen (`labels.large-text.spec.ts`).
         'checkbox/checkbox.component.scss',

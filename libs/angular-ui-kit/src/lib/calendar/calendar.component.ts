@@ -302,12 +302,17 @@ export class CalendarComponent {
       .join('');
   });
 
+  /**
+   * The names above the month. One of more than two characters comes with its letter
+   * ("Wed", "W"), for columns that are narrower than the name (since 4.1).
+   */
   protected readonly weekDayNames = computed(() => {
     const loc = this.lang();
     const fdow = this.firstDayOfWeek();
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(2024, 0, fdow + i); // Jan 2024 starts on Monday
-      return d.toLocaleDateString(loc, { weekday: 'short' });
+      const name = d.toLocaleDateString(loc, { weekday: 'short' });
+      return { name, letter: [...name].length > 2 ? d.toLocaleDateString(loc, { weekday: 'narrow' }) : null };
     });
   });
 

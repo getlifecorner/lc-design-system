@@ -84,6 +84,15 @@ describe('CalendarComponent: views', () => {
       expect(heads()).toEqual(['Mo 16', 'Di 17', 'Mi 18', 'Do 19', 'Fr 20', 'Sa 21', 'So 22']);
     });
 
+    // The sheet shows the letter in columns narrower than the name (`labels.large-text.spec.ts`).
+    it('gives a weekday name of more than two characters its letter', () => {
+      const names = (): string[] => all('.lc-calendar__weekday').map((name) => `${plain(name.textContent)} ${name.getAttribute('data-letter') ?? '–'}`);
+      show({});
+      expect(names()).toEqual(['Mon M', 'Tue T', 'Wed W', 'Thu T', 'Fri F', 'Sat S', 'Sun S']);
+      show({ locale: 'de-DE' });
+      expect(names()).toEqual(['Mo –', 'Di –', 'Mi –', 'Do –', 'Fr –', 'Sa –', 'So –']);
+    });
+
     it('moves a week by seven days and a day by one', () => {
       show({ view: 'week' });
       expect(title()).toMatch(/^Nov 16 – 22, 2026$/);
