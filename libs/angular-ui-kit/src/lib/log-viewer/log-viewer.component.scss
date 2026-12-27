@@ -302,6 +302,9 @@
   top: 0;
   left: 0;
   right: 0;
+  // Its place changes in the same frame as its lines. A frame later, Chromium would
+  // take the change for a jump of the text and scroll after it, over and over.
+  transition-property: none;
 }
 
 // Log line

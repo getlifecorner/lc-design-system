@@ -168,6 +168,12 @@ describe('LogViewerComponent line height', () => {
       expect(valuesOf(file, '.lc-log-viewer__spacer')['transition-property']).toBe('none');
     });
 
+    it('the window of the drawn lines moves in the same frame as they change, also with reduced motion', () => {
+      // One frame late, Chromium keeps the reader at the lines it already had and scrolls
+      // after them: a running log stops following its end, a short one jumps to and fro.
+      expect(valuesOf(file, '.lc-log-viewer__window')['transition-property']).toBe('none');
+    });
+
     it('the search field gives way before it is wider than the viewer', () => {
       expect(valuesOf(file, '.lc-log-viewer__search-input')['min-width']).toBe('0');
     });
