@@ -159,6 +159,9 @@ p { margin: 0; }
   max-width: 34rem;
   margin-block-start: var(--lc-gap-lg);
 
+  /* Below the field the button stands in the middle, like the text of the band. */
+  @media (max-width: 639.98px) { lc-button { justify-self: center; } }
+
   @media (min-width: 640px) {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
