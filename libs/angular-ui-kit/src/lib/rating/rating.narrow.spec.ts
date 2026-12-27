@@ -38,6 +38,25 @@ describe('rating in a narrow column (since 4.1)', () => {
     expect([3, 5, 6, 10].map(many)).toEqual([false, false, true, true]);
   });
 
+  it('marks the short line: read-only or disabled, `sm` or `md`, up to five stars, no count', () => {
+    const short = (inputs: Record<string, unknown>): boolean => render({ showValue: true, ...inputs }).querySelector('.rating')?.classList.contains('rating--short') ?? false;
+    expect([{ readonly: true }, { disabled: true }, { readonly: true, size: 'sm' }, { readonly: true, label: 'Handover' }].map(short)).toEqual([true, true, true, true]);
+    expect([{}, { readonly: true, size: 'lg' }, { readonly: true, max: 6 }, { readonly: true, count: 38 }].map(short)).toEqual([false, false, false, false]);
+  });
+
+  it('counts stars and value as one line beside other content, as up to 4.0', () => {
+    // Without it a row or a table counts only the stars, and a neighbour's long text sends the
+    // value below them. Below 768 px a longer line would make the page wider than the window,
+    // and enlarged text needs its second line at every width: that rule weighs as much as the
+    // one of the short line, so it stands last.
+    const lines = rulesOf(FILE).filter((rule) => rule.body['inline-size'] && rule.selectors.some((selector) => selector.endsWith('.rating__field')));
+    expect(lines.map((rule) => [rule.at, rule.selectors, rule.body])).toEqual([
+      ['', ['.rating--short .rating__field'], { 'inline-size': 'max-content' }],
+      ['@media (min-width: 768px)', ['.rating__field'], { 'inline-size': 'max-content' }],
+      ['@container style(--_lc-text-enlarged: 1px)', ['.rating .rating__field'], { 'inline-size': 'auto' }],
+    ]);
+  });
+
   it('wraps at every width and text size, the value too', () => {
     for (const part of ['.rating', '.rating__field']) {
       expect(valuesOf(FILE, part)).toMatchObject({ display: 'inline-flex', 'flex-wrap': 'wrap', 'max-inline-size': '100%' });

@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormField, form, min, required } from '@angular/forms/signals';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { TableCellDirective } from '../table/table-cell.directive';
+import { TableComponent, type TableColumn } from '../table/table.component';
 import { RatingComponent } from './rating.component';
 
 const meta: Meta<RatingComponent> = {
@@ -152,18 +154,75 @@ export const InANarrowColumn: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: where the column is narrower than label, stars and value, the stars go below the label and the value below the stars. Below 1024 px five stars keep their 44 px and ten share the row, at least 24 px each. The column is 288 px wide, the room of a 320 px phone, and a plain `grid-template-columns: 1fr`.',
+          'Since 4.1: where the column is narrower than label, stars and value, the stars go below the label and the value below the stars. Below 1024 px five stars keep their 44 px and ten share the row, at least 24 px each. The column is 288 px wide, the room of a 320 px phone, and `minmax(0, 1fr)`: from 768 px a plain `1fr` column takes the width of stars and value and leaves its box.',
       },
     },
   },
   render: () => ({
     template: `
-      <div lang="de" style="display: grid; grid-template-columns: 1fr; gap: var(--lc-space-5); max-inline-size: 288px;">
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lc-space-5); max-inline-size: 288px;">
         <lc-rating label="Kundenbewertung" size="lg" [allowHalf]="true" [value]="4.5" [showValue]="true"
           [count]="38" countLabel="{count} Bewertungen" starAriaLabel="{value} von {max} Sternen" />
         <lc-rating label="Weiterempfehlung" [max]="10" [value]="9" [showValue]="true"
           [count]="38" countLabel="{count} Bewertungen" starAriaLabel="{value} von {max} Sternen" />
       </div>`,
+  }),
+};
+
+const RATED_PROJECTS = [
+  { name: 'Morgenbucht roof garden, raised beds and irrigation', stars: 4 },
+  { name: 'Ostkai courtyard, planting and lighting along the quay', stars: 5 },
+  { name: 'Halmgrund green roof', stars: 3 },
+];
+const RATED_SERVICES = [
+  { service: 'Green roofs', stars: 4.5, count: 38, note: 'Customers like the short time on site. Many ask for a second visit after the first winter, because the sedum takes a year to cover the roof.' },
+  { service: 'Irrigation', stars: 4, count: 24, note: 'The sensors save water from the first week on. Some customers want the drip lines checked again in spring, before the beds are planted.' },
+  { service: 'Garden care', stars: 4.5, count: 17, note: 'Pruning and mowing on a fixed schedule get the best marks. In autumn some customers would like a day\'s notice before the team arrives.' },
+];
+const RATED_COLUMNS: TableColumn[] = [
+  { key: 'service', label: 'Service', phone: 'title' },
+  { key: 'note', label: 'What customers say', phone: 'meta' },
+  { key: 'rating', label: 'Rating', phone: 'detail' },
+];
+
+/** Stars and value stay on one line beside a text that wraps, in a list and in a table. */
+export const BesideALongText: Story = {
+  name: 'Beside a Long Text',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Beside other content stars and value count as one line, so a long text doesn\'t send the value below the stars: the stars of a list stand on one edge, and the rows of a table are as high as their text. A read-only or disabled rating in `sm` or `md` with up to five stars and no count does so at every width, every other one from 768 px. In a place narrower than the line, and with enlarged text, the value still goes below the stars. The stars keep their size, so let a row wrap where it has no room for them and the longest word, here below 18rem.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [RatingComponent, TableComponent, TableCellDirective] },
+    props: { projects: RATED_PROJECTS, services: RATED_SERVICES, columns: RATED_COLUMNS },
+    template: `
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lc-space-6);">
+        <ul role="list" aria-label="Customer ratings by project" class="rated-projects">
+          @for (project of projects; track project.name) {
+            <li>
+              <span>{{ project.name }}</span>
+              <lc-rating [ariaLabel]="'Rating of ' + project.name" [value]="project.stars" [readonly]="true" [showValue]="true" />
+            </li>
+          }
+        </ul>
+        <lc-table caption="Customer ratings by service" [columns]="columns" [data]="services">
+          <ng-template lcTableCell="rating" let-row>
+            <lc-rating [ariaLabel]="'Rating of ' + row.service" [value]="row.stars" [allowHalf]="true" [readonly]="true" [showValue]="true" [count]="row.count" />
+          </ng-template>
+        </lc-table>
+      </div>
+      <style>
+        .rated-projects { container-type: inline-size; display: grid; gap: var(--lc-space-3); max-inline-size: 32rem; margin: 0; padding: 0; list-style: none; }
+        .rated-projects li { display: flex; justify-content: space-between; align-items: center; gap: var(--lc-space-1) var(--lc-space-3); }
+        @container (width < 18rem) {
+          .rated-projects li { flex-wrap: wrap; }
+        }
+      </style>`,
   }),
 };
 

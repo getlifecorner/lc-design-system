@@ -232,6 +232,8 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
     if (this.formError().shown) classes.push('rating--error');
     // More than five stars share the row where they don't fit at 44 px.
     if (this.max() > 5) classes.push('rating--many');
+    // The short line, 178 px: it stays on one line beside other content at every width.
+    if (!this.interactive() && this.size() !== 'lg' && this.max() <= 5 && this.count() === undefined) classes.push('rating--short');
     return classes.join(' ');
   });
 

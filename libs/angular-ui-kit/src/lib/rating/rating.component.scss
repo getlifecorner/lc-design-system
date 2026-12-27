@@ -201,3 +201,24 @@
     }
   }
 }
+
+// Stars and value count as one line towards a table cell, a row or an `auto` column, as
+// up to 4.0, so a neighbour's long text doesn't send the value below the stars: the short
+// line (read-only or disabled, `sm` or `md`, up to five stars, no count; 178 px) at every
+// width, every line from 768 px. In a place narrower than the line, and with enlarged
+// text, the value still goes below the stars.
+.rating--short .rating__field {
+  inline-size: max-content;
+}
+
+@media (min-width: 768px) {
+  .rating__field {
+    inline-size: max-content;
+  }
+}
+
+@include mix.enlarged-text {
+  .rating .rating__field {
+    inline-size: auto;
+  }
+}
