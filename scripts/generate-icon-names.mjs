@@ -105,6 +105,8 @@ const INLINE_TABLER_NAMES = [
   'palette',
   // a company workspace: vehicles and costs in its navigation, display settings (4.1)
   'car', 'currency-euro', 'adjustments-horizontal',
+  // the files of a project in lc-tree-view: Markdown and SVG (registered by it, 4.1)
+  'markdown', 'file-vector',
 ];
 
 /** One Tabler SVG as a compact, class-free string (CSS sizes it, like the other inline icons). */

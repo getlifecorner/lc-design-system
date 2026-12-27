@@ -18,6 +18,7 @@ import {
   ICON_FILE,
   ICON_FILE_TEXT,
   ICON_FILE_TYPE_PDF,
+  ICON_FILE_VECTOR,
   ICON_FOLD_DOWN,
   ICON_FOLD_UP,
   ICON_FOLDER,
@@ -25,6 +26,7 @@ import {
   ICON_PHOTO,
   ICON_KEY,
   ICON_LOCK,
+  ICON_MARKDOWN,
   ICON_SETTINGS,
 } from '@lifecorner/angular-ui-kit/icons';
 import {
@@ -182,6 +184,8 @@ function isExpandable(node: TreeNode): boolean {
       ICON_FOLDER,
       ICON_FOLDER_OPEN,
       ICON_FILE_TYPE_PDF,
+      ICON_FILE_VECTOR,
+      ICON_MARKDOWN,
       ICON_PHOTO,
       ICON_FOLD_DOWN,
       ICON_FOLD_UP,

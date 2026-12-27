@@ -241,10 +241,10 @@ describe('IconComponent under Trusted Types (AS-14)', () => {
     // 3.61 (085 AC-1) added arrow-up (outline): 158 → 159, with the placeholder 159 → 160.
     // 3.64 (089 r1 G-1, r2 G-4) added 13 Tabler keys with 6 filled glyphs: 159 → 178, with the placeholder 160 → 179.
     // 4.0 added 14 Tabler keys with 4 filled glyphs: 178 → 196, with the placeholder 179 → 197.
-    // Since 4.1: + 3 Tabler keys with 2 filled glyphs: 196 → 201, with the placeholder 197 → 202.
-    it('returns each of the 201 bundled constants and the placeholder unchanged', () => {
-      expect(ALL_BUNDLED).toHaveLength(201);
-      expect(bundledIconSvgs().size).toBe(202);
+    // Since 4.1: + 5 Tabler keys with 3 filled glyphs: 196 → 204, with the placeholder 197 → 205.
+    it('returns each of the 204 bundled constants and the placeholder unchanged', () => {
+      expect(ALL_BUNDLED).toHaveLength(204);
+      expect(bundledIconSvgs().size).toBe(205);
       for (const svg of [...ALL_BUNDLED, ICON_FALLBACK_SVG]) expect(rules.createHTML(svg)).toBe(svg);
     });
 

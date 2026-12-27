@@ -40,8 +40,8 @@ describe('ICON_ARROW_UP (3.61, request 085 AC-1)', () => {
       // 4.0 appended 14 more.
       'checklist', 'stack-2', 'bold', 'italic', 'underline', 'strikethrough', 'h-1', 'h-2', 'h-3', 'list',
       'list-numbers', 'quote', 'braces', 'palette',
-      // Since 4.1: three more.
-      'car', 'currency-euro', 'adjustments-horizontal',
+      // Since 4.1: five more.
+      'car', 'currency-euro', 'adjustments-horizontal', 'markdown', 'file-vector',
     ]);
     expect(ICON_ARROW_UP).toEqual({ name: 'arrow-up', variant: 'outline', svg: compact(readFileSync(TABLER('outline/arrow-up.svg'), 'utf-8')) });
     expect(ICON_ARROW_UP.svg).toBe(INLINE_TABLER_SVGS['arrow-up'].outline);

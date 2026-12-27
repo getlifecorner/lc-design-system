@@ -63,6 +63,9 @@ const NOT_ICONS: Record<string, string> = {
   'chat/chat.component.html: file': 'input type',
   'chat/chat.component.ts: user': 'message role',
   'description-list/description-list.component.html: link': 'button variant',
+  // Since 4.1 `markdown` is a glyph too (lc-tree-view draws it).
+  'document-viewer/document-viewer.component.html: markdown': 'document type',
+  'document-viewer/document-viewer.component.ts: markdown': 'document type',
   // 3.61 (request 085): lc-file-upload's `done` is a file state, not a glyph.
   'file-upload/file-upload.component.html: done': 'file state',
   'file-upload/file-upload.component.ts: done': 'file state',
@@ -74,6 +77,8 @@ const NOT_ICONS: Record<string, string> = {
   'password-input/password-input.component.html: password': 'input type',
   'menu/menu.component.ts: list': 'template reference',
   'pipeline/pipeline.component.ts: error': 'step status (its glyph is x)',
+  'rich-text-editor/rich-text-editor.component.html: markdown': 'editor mode',
+  'rich-text-editor/rich-text-editor.component.ts: markdown': 'editor mode',
   'rich-text-editor/rich-text-editor.component.ts: code': 'toolbar action',
   'search-input/search-input.component.ts: list': 'aria-autocomplete value',
   'timeline/timeline.component.ts: list': 'template reference',
@@ -320,6 +325,17 @@ describe('kit-internal glyphs (AS-17, AC-3)', () => {
       for (const icon of [ICONS.ICON_FOLD_DOWN, ICONS.ICON_FOLD_UP, ICONS.ICON_FOLDER, ICONS.ICON_FOLDER_OPEN, ICONS.ICON_FILE_TYPE_PDF]) {
         expect([icon.name, drawn.includes(JSON.stringify(pathsOf(icon.svg)))]).toEqual([icon.name, true]);
       }
+    });
+
+    // Since 4.1: both were fetched, so an app without the Tabler folder saw a 404 and the placeholder.
+    it('lc-tree-view: the glyphs of Markdown files and SVG images, with no request at all', () => {
+      const fixture = render(TreeViewComponent, { nodes: [{ name: 'planting-plan.md' }, { name: 'notes.mdx' }, { name: 'sketch.svg' }] });
+      httpMock.expectNone(() => true);
+      const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.lc-tree-view__icon lc-icon .icon-container'));
+      expect(rows.map((box) => box.children.length && pathsOf(box.children[0]))).toEqual(
+        [ICONS.ICON_MARKDOWN, ICONS.ICON_MARKDOWN, ICONS.ICON_FILE_VECTOR].map((icon) => pathsOf(icon.svg)),
+      );
+      expect(warnSpy).not.toHaveBeenCalled();
     });
 
     it('lc-file-upload: cloud-arrow-up (cloud-upload)', () => {

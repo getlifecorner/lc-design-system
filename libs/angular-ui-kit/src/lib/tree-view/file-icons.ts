@@ -7,6 +7,11 @@
  *   2. exact file name match (e.g. `package.json`, `Dockerfile`)
  *   3. file extension match (e.g. `.ts`, `.png`)
  *   4. generic file fallback
+ *
+ * The tree view draws folders, documents, images and settings itself. Every
+ * other glyph is fetched from the Tabler folder the app serves, and an app
+ * without one shows the "?" box there. `file-icons.spec.ts` checks each name
+ * and lists those that are fetched.
  */
 
 /** Icon used for collapsed folders. */

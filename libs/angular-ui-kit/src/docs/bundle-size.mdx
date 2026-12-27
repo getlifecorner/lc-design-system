@@ -34,7 +34,7 @@ export const appConfig: ApplicationConfig = {
 - **Aliases:** a name is looked up as written, then by its alias target: `envelope` finds `ICON_MAIL`,
   `x-circle` finds `ICON_CIRCLE_X`, `cog-6-tooth` finds `ICON_SETTINGS`.
 - **Which constant?** The story [Icon constants](?path=/story/components-icon--icon-constants) shows every
-  constant with its glyph and name. `BUNDLED_ICONS` holds all 194 (for tests or Storybook; an app that imports it
+  constant with its glyph and name. `BUNDLED_ICONS` holds all 204 (for tests or Storybook; an app that imports it
   bundles all of them).
 - **App under a sub-path:** names outside the inline set are fetched from `LC_ICON_BASE_PATH`
   (`@lifecorner/angular-ui-kit/icon`, default `'/tabler-icons'`): `${base}/outline/<name>.svg`, `filled/` for
@@ -107,7 +107,7 @@ with the component. Names you pass in (`icon`, `items[].icon`, …) are yours to
 | `lc-rating` | star, star (solid) |
 | `lc-sidenav` | chevron-down, chevron-left, chevron-right |
 | `lc-table` | chevron-right |
-| `lc-tree-view` | chevron-right, check, and the file-type glyphs file, file-text, key, settings |
+| `lc-tree-view` | chevron-right, check, fold-up, fold-down, folder, folder-open, and of the file types file, file-text, file-type-pdf, photo, braces, key, lock, settings, since 4.1 markdown and file-vector (SVG). Glyphs of other file types (source code, tables, archives, media) are fetched |
 
 Other glyphs these components show (`magnifying-glass`, `minus`, `bell`, …) are not in the inline set; they are
 fetched.
