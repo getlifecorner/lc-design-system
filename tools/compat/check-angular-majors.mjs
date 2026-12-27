@@ -759,12 +759,13 @@ const EXPECT_IN_HTML = [
       && new RegExp(String.raw`\.hero--align-center${scope}\s+\.hero__body${scope}\s*\{\s*margin-inline:\s*auto;?\s*\}`).test(html)
       && new RegExp(String.raw`:where\(\.hero${scope}:not\(\.hero--align-center${scope}\)\)\s*\.hero__inner`).test(html);
   }],
+  // Nothing follows the highlight here: the server marks that empty text with a comment (`<!--ngetn-->`).
   ['hero mediaLayout="overlap" and titleHighlight: the pair\'s class and rules, the title in one piece (092 AC-86, AC-88)', (html) => {
     const hero = html.match(/<lc-hero(?=[^>]*\sid="compat-hero-410-pair")[^>]*>([^]*?)<\/lc-hero>/)?.[1] ?? '';
     const scope = String.raw`(?:\[_ngcontent-[^\]]*\])?`;
     return /<div[^>]*\sclass="[^"]*\bhero--media-overlap\b/.test(hero)
       && (hero.match(/<lc-device-frame(?=[^>]*\shero-media)/g) ?? []).length === 2
-      && /<h2[^>]*\sclass="hero__title"[^>]*>Mehr Grün <span[^>]*\sclass="hero__title-highlight"[^>]*>fürs Dach\.<\/span><\/h2>/.test(hero)
+      && /<h2[^>]*\sclass="hero__title"[^>]*>Mehr Grün <span[^>]*\sclass="hero__title-highlight"[^>]*>fürs Dach\.<\/span>(?:<!--[^>]*-->)*<\/h2>/.test(hero)
       && new RegExp(String.raw`\.hero--media-overlap${scope}\s+\.hero__media${scope}\s*>\s*:nth-child\(2\)\s*\{\s*justify-self:\s*start;`).test(html);
   }],
   ['header linksAlign="end" and [showLogoOnDesktop]="false": the bar\'s classes and their rules, the logo in the DOM for a phone (092 AC-91, AC-23)', (html) => {
