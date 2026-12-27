@@ -15,17 +15,21 @@ describe('the options of a toggle group', () => {
   const GROUP = '.lc-toggle-group';
   const OPTION = '.lc-toggle-group__btn';
   const FULL = ':host(.lc-toggle-group--full-width)';
-  const wraps = { 'overflow-wrap': 'anywhere', ...HYPHENS, 'white-space': 'normal' };
+  // Not `anywhere`: one letter is the least width of an option then, and a row or a grid that
+  // has no room squeezes the switch to a column of letters.
+  const wraps = { 'overflow-wrap': 'break-word', ...HYPHENS, 'white-space': 'normal' };
 
   it('as wide as its box take rows and wrap a label wider than a row, at every text size', () => {
-    expect(valuesOf(file, `${FULL} ${GROUP}`)).toEqual({ display: 'flex', 'flex-wrap': 'wrap' });
+    expect(valuesOf(file, `${FULL} ${GROUP}`)).toMatchObject({ display: 'flex', 'flex-wrap': 'wrap' });
     // Never narrower than its words, but for a label that needs more than the whole row.
     expect(valuesOf(file, `${FULL} ${OPTION}`)).toEqual({ flex: '1 1 0', 'min-inline-size': 'fit-content', ...wraps });
   });
 
-  // As a least width 44 px would beat `fit-content`: "Quartal" ran 9 px into the next option.
-  it('as wide as its box have 44 px to touch as their basis, not as their least width', () => {
-    expect(valuesOf(file, `${FULL} ${OPTION}`, /^@media \(pointer: coarse\)$/)).toEqual({ 'flex-basis': '44px' });
+  it('as wide as its box ask a row or a grid for all options side by side, but never for more than the box has', () => {
+    expect(valuesOf(file, FULL)).toEqual({ display: 'block', 'max-inline-size': '100%' });
+    expect(valuesOf(file, `${FULL} ${GROUP}`)).toMatchObject({ 'inline-size': 'max-content', 'min-inline-size': '100%', 'max-inline-size': '100%' });
+    // At enlarged text they don't fit beside a neighbour: there they take rows, down to the longest word.
+    expect(valuesOf(file, `${FULL} ${GROUP}`, ENLARGED)).toEqual({ 'inline-size': 'auto' });
   });
 
   it('take rows at enlarged text and wrap a label wider than the page', () => {
@@ -34,9 +38,33 @@ describe('the options of a toggle group', () => {
     expect(valuesOf(file, OPTION, ENLARGED)).toEqual({ 'flex-shrink': '0', 'max-inline-size': '100%', ...wraps });
   });
 
+  // As the least width of the option 44 px would beat `fit-content`: "Quartal" ran 9 px into the next
+  // one. As its basis they don't count in what the group asks for: with 132 px instead of 140 the
+  // options of "All | Active only" took two rows on a tablet.
+  it.each(['sm', 'md', 'lg'])('as wide as its box have 44 px to touch at size %s through their label, however short it is', (size) => {
+    const COARSE = /^@media \(pointer: coarse\)$/;
+    const label = `${FULL} ${GROUP}--${size} ${GROUP}__label`;
+    const beside = `2 * ${valuesOf(file, `${GROUP}--${size} ${OPTION}`)['padding'].replace(/^0 /, '')}`;
+    expect(valuesOf(file, label, COARSE)).toEqual({ 'min-inline-size': `calc(44px - ${beside})` });
+    const [dot, { gap }] = [valuesOf(file, `${GROUP}__dot`), valuesOf(file, OPTION)];
+    expect(valuesOf(file, `${label}:not(:only-child)`, COARSE)).toEqual({ 'min-inline-size': `calc(44px - ${beside} - ${gap} - ${dot['width']})` });
+    expect(valuesOf(file, `${FULL} ${OPTION}`, COARSE)).toEqual({});
+  });
+
+  it('get narrower than their longest word where the whole row is', () => {
+    expect(valuesOf(file, `${GROUP}__label`)).toEqual({ 'min-inline-size': '0' });
+  });
+
   it('stay on one line at 100 % text', () => {
     expect(valuesOf(file, GROUP)['flex-wrap']).toBeUndefined();
     expect(valuesOf(file, OPTION)['white-space']).toBe('nowrap');
+  });
+
+  // `min-content` asked for the narrowest switch there is, now that its options take rows.
+  it('take a whole line of a filter bar on a phone where half of it is too narrow, and rows where all of it is', () => {
+    const phone = (part: string) => valuesOf('filter-bar/filter-bar.component.scss', `.lc-filter-bar__item${part}`, /^@media \(max-width: 639\.98px\)$/);
+    expect(phone('')).toEqual({ flex: '1 1 140px', 'min-width': '0' });
+    expect(phone('--toggle')).toEqual({ 'min-width': 'auto', 'max-width': '100%' });
   });
 });
 

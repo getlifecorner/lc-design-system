@@ -17,7 +17,7 @@
       (click)="select(option)"
       (keydown)="onKeydown($event, i)"
     >
-      {{ option.label }}
+      <span class="lc-toggle-group__label">{{ option.label }}</span>
       @if (dotTone(option); as tone) {
         <span
           class="lc-toggle-group__dot lc-toggle-group__dot--{{ tone }}"

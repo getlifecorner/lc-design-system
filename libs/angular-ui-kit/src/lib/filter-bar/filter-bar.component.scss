@@ -54,9 +54,11 @@
         flex-basis: 100%;
       }
 
-      // Its words don't shrink: where they need more than a half line, it takes a whole one.
+      // Its options stand side by side: where they need more than a half line, the switch
+      // takes a whole one, and it takes rows where they need more than that.
       &--toggle {
-        min-width: min-content;
+        min-width: auto;
+        max-width: 100%;
       }
     }
 

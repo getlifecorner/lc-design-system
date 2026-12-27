@@ -3,28 +3,45 @@
 
 // lc-toggle-group: one tinted ground, the current option a plate on it.
 
-// `fullWidth`: equal parts; a label that needs more than its part keeps its width. Since
-// 4.1 the options take rows where the labels don't fit side by side, and a label wider
-// than a row wraps in its option. Where people touch, 44 px is the basis of a part: as its
-// least width it would let the words run over the next option.
+// `fullWidth`: as wide as its box, in equal parts; a label that needs more than its part
+// keeps its width. Since 4.1 the options take rows where the labels don't fit side by side,
+// and a label wider than a row wraps in its option.
 :host(.lc-toggle-group--full-width) {
   display: block;
+  max-inline-size: 100%;
 
+  // Towards a row or a grid the group asks for its options side by side, as up to 4.0. They
+  // take rows only where the box itself is narrower.
   .lc-toggle-group {
     display: flex;
     flex-wrap: wrap;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    max-inline-size: 100%;
   }
 
   .lc-toggle-group__btn {
     flex: 1 1 0;
     min-inline-size: fit-content;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     hyphens: auto;
     hyphenate-limit-chars: 12 4 3;
     white-space: normal;
+  }
 
-    @media (pointer: coarse) {
-      flex-basis: 44px;
+  // Where people touch, the label brings the 44 px, less what stands beside it. As the least
+  // width of the option they would let the words run over the next one, and its basis doesn't
+  // count when the group asks for its room: "All | Active only" got 132 px and needed 140.
+  @media (pointer: coarse) {
+    @each $size, $padding in (sm: 0.625rem, md: 0.875rem, lg: 1rem) {
+      .lc-toggle-group--#{$size} .lc-toggle-group__label {
+        min-inline-size: calc(44px - 2 * #{$padding});
+
+        // The dot and its gap.
+        &:not(:only-child) {
+          min-inline-size: calc(44px - 2 * #{$padding} - 0.375rem - 0.5em);
+        }
+      }
     }
   }
 }
@@ -47,6 +64,11 @@
       opacity: var(--lc-disabled-opacity);
       cursor: not-allowed;
     }
+  }
+
+  // A text directly in the option would never get narrower than its longest word.
+  &__label {
+    min-inline-size: 0;
   }
 
   // Status dot next to an option label (e.g. unread indicator). Sized in em so
@@ -106,5 +128,10 @@
 
   .lc-toggle-group__btn {
     @include parts.segment-in-rows;
+  }
+
+  // Its options take rows beside a neighbour too, down to the longest word.
+  :host(.lc-toggle-group--full-width) .lc-toggle-group {
+    inline-size: auto;
   }
 }

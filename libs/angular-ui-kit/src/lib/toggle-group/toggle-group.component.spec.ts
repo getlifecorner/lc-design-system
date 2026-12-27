@@ -65,6 +65,11 @@ describe('ToggleGroupComponent', () => {
     expect(buttons[2].textContent.trim()).toBe('15M');
   });
 
+  it('should hold each label in an element of its own, which can get narrower than its longest word', () => {
+    const labels = fixture.nativeElement.querySelectorAll('.lc-toggle-group__btn > .lc-toggle-group__label');
+    expect(Array.from(labels as NodeListOf<HTMLElement>, (label) => label.textContent)).toEqual(host.options().map((option) => option.label));
+  });
+
   it('should fill its box only with fullWidth', () => {
     const group = fixture.nativeElement.querySelector('lc-toggle-group');
     expect(group.classList).not.toContain('lc-toggle-group--full-width');

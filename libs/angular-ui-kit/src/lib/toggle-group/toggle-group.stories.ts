@@ -142,7 +142,7 @@ export const FullWidthLongLabelsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1 the options of a `fullWidth` group take rows where their labels don’t fit side by side, and a label wider than a row wraps, with a hyphen in the page’s `lang` where the word has 12 letters or more. Before, a label ran into its neighbour on a phone and out of the group. Options that fit stay equal and in one row, and on a touch screen each is at least 44 px wide.',
+          'Since 4.1 the options of a `fullWidth` group take rows where their labels don’t fit side by side, and a label wider than a row wraps, with a hyphen in the page’s `lang` where the word has 12 letters or more. Before, a label ran into its neighbour on a phone and out of the group. Options that fit stay in one row and share it equally, but a word that needs more than its part keeps its width. On a touch screen each option is at least 44 px wide.',
       },
     },
   },
