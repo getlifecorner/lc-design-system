@@ -76,7 +76,7 @@ function prerenderedCode(html, id) {
   if (code === undefined) return null;
   return code
     .replace(/<span[^>]*class="code-block__line-number"[^>]*>[^<]*<\/span>/g, '')
-    .replace(/<!--[^]*?-->/g, '')
+    .replace(/<!--[^>]*-->/g, '')
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, String.fromCharCode(160))
     .replace(/&lt;/g, '<')
@@ -116,7 +116,7 @@ function codeBlockRegions(html) {
  */
 function shellEndPrerendered(html) {
   const shell = html.match(/<lc-app-shell(?=[^>]*id="compat-shell-39")[^>]*>[^]*?<\/lc-app-shell>/)?.[0];
-  const end = shell?.match(/<div(?=[^>]*class="lc-app-shell__end")[^>]*>((?:<!--[^]*?-->|\s)*<img\b[^>]*>(?:<!--[^]*?-->|\s)*)<\/div>/);
+  const end = shell?.match(/<div(?=[^>]*class="lc-app-shell__end")[^>]*>((?:<!--[^>]*-->|\s)*<img\b[^>]*>(?:<!--[^>]*-->|\s)*)<\/div>/);
   if (!end) return false;
   const tag = end[0].slice(0, end[0].indexOf('>') + 1);
   return /aria-hidden="true"/.test(tag) && /id="compat-shell-figure"/.test(end[1]);
@@ -210,7 +210,7 @@ const EXPECT_IN_HTML = [
   ['sidenav placeholder: inert, hidden, the docked rail (AS-18)', /<lc-sidenav-placeholder(?=[^>]*id="compat-sidenav-placeholder")(?=[^>]*aria-hidden="true")(?=[^>]*\binert\b)(?=[^>]*class="[^"]*\blc-sidenav-container--docked\b)[^>]*>[^]*?<div(?=[^>]*class="lc-sidenav(?=[^"]*\blc-sidenav--docked\b)(?=[^"]*\blc-sidenav--open\b)[^"]*")(?=[^>]*style="width: 240px;?")[^>]*>/],
   ['inline link in running text (AS-19)', /<a(?=[^>]*href="\/de\/datenschutz")(?=[^>]*class="[^"]*\bbtn-link\b)(?=[^>]*class="[^"]*\bbtn-inline\b)[^>]*>/],
   // 3.6.1 (request 003): lc-code-block's tokens are elements, written by the server
-  ['tt: code-block token spans (AS-20)', /class="code-block__line-content"[^>]*>(?:<!--[^]*?-->)*<span[^>]*class="token-keyword"[^>]*>const<\/span>/, 'tt/code/index.html'],
+  ['tt: code-block token spans (AS-20)', /class="code-block__line-content"[^>]*>(?:<!--[^>]*-->)*<span[^>]*class="token-keyword"[^>]*>const<\/span>/, 'tt/code/index.html'],
   ['tt: code-block markup in the source is text (AS-20)', /<span[^>]*class="token-tag"[^>]*>&lt;a<\/span>/, 'tt/code/index.html'],
   ['tt: code-block text equals the source (AS-20)', codeBlocksPrerendered, 'tt/code/index.html'],
   // 3.7 (request 004): the scroll body is a named region and a tab stop before JS
@@ -226,13 +226,13 @@ const EXPECT_IN_HTML = [
   ['input value escaped (G-CF2)', /<input(?=[^>]*\sname="name")(?=[^>]*\svalue="Anna &quot;Ann&quot; &amp; Co")[^>]*>/],
   // 3.10.1 (request 009): the header's end content is one group, after the nav;
   // the shell's clearance holds 112 px before JS and the server writes no bar height
-  ['header end group after the nav (AS-31)', /<nav[^>]*aria-label="Hauptnavigation"[^]*?<div[^>]*class="lc-header__end"[^>]*>(?:<!--[^]*?-->|\s)*<a(?=[^>]*hreflang="en")[^>]*>/],
+  ['header end group after the nav (AS-31)', /<nav[^>]*aria-label="Hauptnavigation"[^]*?<div[^>]*class="lc-header__end"[^>]*>(?:<!--[^>]*-->|\s)*<a(?=[^>]*hreflang="en")[^>]*>/],
   ['shell clearance fallback before JS (AS-31)', /--_clearance:\s*var\(\s*--lc-app-shell-bottom-clearance,\s*max\(\s*calc\(112px \+ env\(safe-area-inset-bottom,\s*0px\)\)\s*,\s*calc\(var\(--_lc-app-shell-bar,\s*72px\) \+ 40px/, 'tt/index.html'],
   ['no bar height written on the server (AS-31)', (html) => html.includes('lc-bottom-nav--floating') && !/style="[^"]*--_lc-app-shell-bar/.test(html), 'tt/index.html'],
   // 3.11 (request 010): the badge's wrap class is in the server HTML, so the
   // label wraps before JS (SI-15); the rules themselves are plain CSS. 3.49
   // (request 069, D-7): the text sits in the badge's label element.
-  ['badge wrap class before JS (SI-15)', /<span(?=[^>]*class="[^"]*\blc-badge--wrap\b)[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*class="lc-badge__label"[^>]*>(?:<!--[^]*?-->|\s)*Geschlossene Beta, nur mit Einladung/],
+  ['badge wrap class before JS (SI-15)', /<span(?=[^>]*class="[^"]*\blc-badge--wrap\b)[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*class="lc-badge__label"[^>]*>(?:<!--[^>]*-->|\s)*Geschlossene Beta, nur mit Einladung/],
   // 3.11.1 (request 011): lc-icon writes no style attribute for the default
   // colour (G-37); the size is the icon-<size> class, the svg keeps width/height
   ['lc-icon: no style attribute, the registered glyph and the plain icon (G-37)', (html) => iconsWithoutStyle(html, 3, ['id="compat-registered"', 'name="check"'])],
@@ -253,7 +253,7 @@ const EXPECT_IN_HTML = [
   // no placeholder text.
   ['tt: the header\'s user menu is the look-alike trigger before JS, no lc-menu (076 AC-26)', (html) => {
     const header = html.match(/<lc-header\b[^>]*>[^]*?<\/lc-header>/)?.[0] ?? '';
-    return /<div[^>]*\sclass="lc-header__user-menu"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-header__user-menu-box"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-header__user-menu-trigger"[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="lc-header__profile-trigger lc-header__profile-trigger--avatar")(?=[^>]*\stype="button")(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Menü für Johanna Apfelbaum, JA")(?![^>]*\saria-disabled)[^>]*>(?:<!--[^]*?-->|\s)*<lc-avatar[^>]*>(?:(?!<\/button>)[^])*?>JA</.test(header)
+    return /<div[^>]*\sclass="lc-header__user-menu"[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-header__user-menu-box"[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-header__user-menu-trigger"[^>]*>(?:<!--[^>]*-->|\s)*<button(?=[^>]*\sclass="lc-header__profile-trigger lc-header__profile-trigger--avatar")(?=[^>]*\stype="button")(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Menü für Johanna Apfelbaum, JA")(?![^>]*\saria-disabled)[^>]*>(?:<!--[^>]*-->|\s)*<lc-avatar[^>]*>(?:(?!<\/button>)[^])*?>JA</.test(header)
       && !/<lc-menu\b|lc-menu__|lc-header__menu-header/.test(header)
       && /\.lc-header__user-menu-box\s*\{\s*position:\s*relative;\s*display:\s*inline-block;?\s*\}/.test(html);
   }, 'tt/index.html'],
@@ -270,7 +270,7 @@ const EXPECT_IN_HTML = [
     return ids.length >= 3 && ids.every((id) => /^\d+(?:-label|-error|-helper)?$/.test(id));
   }],
   // 4.0: the link's 44 px come from a `::before`, so it takes no room above and below its text
-  ['alert text link in the action slot, styled before JS (G-CF8)', (html) => /<div[^>]*class="lc-alert__action"[^>]*>(?:<!--[^]*?-->|\s)*<a(?=[^>]*\sslot="action")(?=[^>]*\shref="mailto:kontakt@beispiel\.example")[^>]*>/.test(html)
+  ['alert text link in the action slot, styled before JS (G-CF8)', (html) => /<div[^>]*class="lc-alert__action"[^>]*>(?:<!--[^>]*-->|\s)*<a(?=[^>]*\sslot="action")(?=[^>]*\shref="mailto:kontakt@beispiel\.example")[^>]*>/.test(html)
     && /\.lc-alert__action\s*>\s*a:where\(:not\(\.btn\)\)\s*\{[^}]*min-width:\s*var\(--lc-touch\)/.test(html)],
   // 3.35 (request 055, 054-n1): an inline button action takes its own row from
   // 16rem to 30rem by a container query in the page CSS, so before JS too
@@ -288,7 +288,7 @@ const EXPECT_IN_HTML = [
     const body = card.match(/<div(?=[^>]*\sclass="card__body")[^>]*>/)?.[0] ?? '';
     const bodyId = body.match(/\sid="([^"]+)"/)?.[1];
     return !!bodyId && emptyAttr('hidden').test(body)
-      && new RegExp(`<h3[^>]*class="card__title"[^>]*>(?:<!--[^]*?-->|\\s)*<button(?=[^>]*\\sclass="card__toggle")(?=[^>]*\\saria-expanded="false")(?=[^>]*\\saria-controls="${bodyId}")[^>]*><span(?=[^>]*\\sclass="card__title-text")[^>]*>Direkte Zuordnung</span></button>`).test(card);
+      && new RegExp(`<h3[^>]*class="card__title"[^>]*>(?:<!--[^>]*-->|\\s)*<button(?=[^>]*\\sclass="card__toggle")(?=[^>]*\\saria-expanded="false")(?=[^>]*\\saria-controls="${bodyId}")[^>]*><span(?=[^>]*\\sclass="card__title-text")[^>]*>Direkte Zuordnung</span></button>`).test(card);
   }],
   ['band: parts as % of the width, no axes (AC-15)', (html) => {
     const band = html.match(/<lc-stacked-bar-chart[^>]*\sid="compat-band-336"[^]*?<\/lc-stacked-bar-chart>/)?.[0] ?? '';
@@ -296,7 +296,7 @@ const EXPECT_IN_HTML = [
       && /<rect(?=[^>]*\sx="93\.2%")(?=[^>]*\swidth="6\.8%")[^>]*>/.test(band)
       && !/lc-stacked-bar-chart__axis/.test(band) && !/viewBox=/.test(band);
   }],
-  ['table footer row in tfoot, first cell the row header (AC-17)', /<lc-table[^>]*\sid="compat-table-336"[^]*?<\/tbody>(?:<!--[^]*?-->|\s)*<tfoot[^>]*\sclass="lc-table__footer"[^>]*>(?:<!--[^]*?-->|\s)*<tr[^>]*>(?:<!--[^]*?-->|\s)*<th(?=[^>]*\sscope="row")[^>]*>(?:<!--[^]*?-->|\s)*Gesamtkosten Ist/],
+  ['table footer row in tfoot, first cell the row header (AC-17)', /<lc-table[^>]*\sid="compat-table-336"[^]*?<\/tbody>(?:<!--[^>]*-->|\s)*<tfoot[^>]*\sclass="lc-table__footer"[^>]*>(?:<!--[^>]*-->|\s)*<tr[^>]*>(?:<!--[^>]*-->|\s)*<th(?=[^>]*\sscope="row")[^>]*>(?:<!--[^>]*-->|\s)*Gesamtkosten Ist/],
   ['header context badge inside the button, in its name (AC-9)', /<lc-header[^>]*\sid="compat-header-336"[^]*?<button(?=[^>]*\sclass="lc-header__context-info lc-header__context-info--badge")(?=[^>]*\saria-label="Monatsstand wählen, Monatsstand Oktober 2026 · Fassung 1, Freigegeben")[^>]*>[^]*?<lc-badge[^>]*\sclass="lc-header__context-badge"[^>]*>[^]*?Freigegeben[^]*?<\/button>/],
   // 4.0: the inverse variants are gone; the band (`lc-band`) turns a plain outline button light by itself.
   ['hero title as h2, outline link on the band (AC-13, AC-27)', /<lc-hero(?=[^>]*\sid="compat-hero-336")(?=[^>]*\blc-band\b)[^>]*>[^]*?<h2[^>]*\sclass="hero__title"[^>]*>522\.530,00 €<\/h2>[^]*?<a(?=[^>]*\sid="compat-inverse-outline-336")(?=[^>]*\sclass="btn btn-lg btn-outline")[^>]*>/],
@@ -305,14 +305,14 @@ const EXPECT_IN_HTML = [
   ['description list: badge value and total with its hidden label (AC-7, AC-11)', (html) => {
     const dl = html.match(/<lc-description-list[^>]*\sid="compat-dl-336"[^]*?<\/lc-description-list>/)?.[0] ?? '';
     return /<lc-badge[^>]*\sclass="lc-dl__badge"[^>]*>/.test(dl)
-      && /<div(?=[^>]*\sclass="lc-dl__row lc-dl__row--total")[^>]*>(?:<!--[^]*?-->|\s)*<dt[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-dl__sr-only"[^>]*>Summe,<\/span>(?:<!--[^]*?-->)* (?:<!--[^]*?-->)*Gesamtkosten Ist(?:<!--[^]*?-->)*<\/dt>/.test(dl);
+      && /<div(?=[^>]*\sclass="lc-dl__row lc-dl__row--total")[^>]*>(?:<!--[^>]*-->|\s)*<dt[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-dl__sr-only"[^>]*>Summe,<\/span>(?:<!--[^>]*-->)* (?:<!--[^>]*-->)*Gesamtkosten Ist(?:<!--[^>]*-->)*<\/dt>/.test(dl);
   }],
   ['list chevron on the clickable row, decorative (AC-8)', /<lc-list[^>]*\sid="compat-list-336"[^]*?<lc-icon(?=[^>]*\sclass="lc-list__chevron")(?=[^>]*\sname="chevron-right")[^>]*>/],
   // 3.39 (request 059, probe-339.ts): the device frame and the picture in the server HTML, before JS
   ['device frame: size and notch classes, the decorative notch, the media in the screen (AC-8)', (html) => {
     const frame = html.match(/<lc-device-frame[^>]*\sid="compat-device-frame"[^]*?<\/lc-device-frame>/)?.[0] ?? '';
     return /^<lc-device-frame(?=[^>]*\sclass="lc-device-frame lc-device-frame--phone lc-device-frame--md lc-device-frame--notch")(?![^>]*\s(?:role|tabindex)=)[^>]*>/.test(frame)
-      && /<span(?=[^>]*\sclass="lc-device-frame__notch")(?=[^>]*\saria-hidden="true")[^>]*><\/span>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="lc-device-frame__screen lc-surface")[^>]*>(?:<!--[^]*?-->|\s)*<lc-picture(?=[^>]*\sid="compat-picture")/.test(frame);
+      && /<span(?=[^>]*\sclass="lc-device-frame__notch")(?=[^>]*\saria-hidden="true")[^>]*><\/span>(?:<!--[^>]*-->|\s)*<div(?=[^>]*\sclass="lc-device-frame__screen lc-surface")[^>]*>(?:<!--[^>]*-->|\s)*<lc-picture(?=[^>]*\sid="compat-picture")/.test(frame);
   }],
   ['picture: a light and a dark picture, the dark source first, the size reserved (AC-9b, AC-11)', (html) => {
     const picture = html.match(/<lc-picture[^>]*\sid="compat-picture"[^]*?<\/lc-picture>/)?.[0] ?? '';
@@ -320,13 +320,13 @@ const EXPECT_IN_HTML = [
     const img = (p) => /<img(?=[^>]*\sclass="lc-picture__img")(?=[^>]*\sloading="lazy")(?=[^>]*\sdecoding="async")(?=[^>]*\swidth="100")(?=[^>]*\sheight="100")(?=[^>]*\salt="Emblem")(?=[^>]*\ssrc="\/compat-logo\/lifecorner-emblem\.svg")(?![^>]*\sfetchpriority=)[^>]*>/.test(p);
     return pictures.length === 2
       && /^<picture(?=[^>]*\sclass="lc-picture__picture lc-picture__picture--light")[^>]*>/.test(pictures[0]) && !/<source/.test(pictures[0]) && img(pictures[0])
-      && /^<picture(?=[^>]*\sclass="lc-picture__picture lc-picture__picture--dark")[^>]*>(?:<!--[^]*?-->|\s)*<source(?=[^>]*\stype="image\/svg\+xml")(?=[^>]*\ssrcset="\/compat-logo\/lifecorner-emblem-on-dark\.svg")[^>]*>/.test(pictures[1]) && img(pictures[1]);
+      && /^<picture(?=[^>]*\sclass="lc-picture__picture lc-picture__picture--dark")[^>]*>(?:<!--[^>]*-->|\s)*<source(?=[^>]*\stype="image\/svg\+xml")(?=[^>]*\ssrcset="\/compat-logo\/lifecorner-emblem-on-dark\.svg")[^>]*>/.test(pictures[1]) && img(pictures[1]);
   }],
   ['picture: the theme pair rule in the page CSS (AC-9b)', /\.lc-picture__picture--dark\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*none;?\s*\}/],
   // 3.42 (request 062, probe-342.ts, AC-24): before JS
-  ['grouped select: the trigger shows the chosen option of the groups', /<div(?=[^>]*\sid="compat-select-342")[^>]*>[^]*?<div(?=[^>]*\srole="combobox")[^>]*>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-select__value"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*>\s*Extern\s*<\/span>/],
+  ['grouped select: the trigger shows the chosen option of the groups', /<div(?=[^>]*\sid="compat-select-342")[^>]*>[^]*?<div(?=[^>]*\srole="combobox")[^>]*>(?:<!--[^>]*-->|\s)*<div[^>]*\sclass="lc-select__value"[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*>\s*Extern\s*<\/span>/],
   ['number input: the inline minus glyph in the decrement button', /<div(?=[^>]*\sid="compat-number-342")[^>]*>[^]*?<button(?=[^>]*\sclass="number-input__button number-input__button--decrement")[^>]*>(?:(?!<\/button>)[^])*?<path(?=[^>]*\sd="M19\.5 12h-15")[^>]*>/],
-  ['spinner xs: inline host class and the xs status', /<div(?=[^>]*\sid="compat-spinner-342")[^>]*>[^]*?<lc-spinner(?=[^>]*\sclass="lc-spinner--inline")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\bspinner--xs\b)(?=[^>]*\srole="status")[^>]*>/],
+  ['spinner xs: inline host class and the xs status', /<div(?=[^>]*\sid="compat-spinner-342")[^>]*>[^]*?<lc-spinner(?=[^>]*\sclass="lc-spinner--inline")[^>]*>(?:<!--[^>]*-->|\s)*<div(?=[^>]*\sclass="[^"]*\bspinner--xs\b)(?=[^>]*\srole="status")[^>]*>/],
   ['disabled checked checkbox: checked and disabled classes and the check path (061-s1)', /<div(?=[^>]*\sid="compat-checkbox-342")[^>]*>[^]*?<label(?=[^>]*\sclass="[^"]*\bcheckbox-checked\b)(?=[^>]*\sclass="[^"]*\bcheckbox-disabled\b)(?![^>]*\sclass="[^"]*\bcheckbox-readonly\b)[^>]*>(?:(?!<\/label>)[^])*?<path(?=[^>]*\sd="M13\.5 4L6 11\.5L2\.5 8")[^>]*>/],
   // 3.43 (request 063, probe-343.ts, AC-33): before JS
   ['lazy tree row: collapsed row and chevron, no chevron without the field', (html) => {
@@ -346,7 +346,7 @@ const EXPECT_IN_HTML = [
       && /\.lc-textarea--one-line\[_ngcontent-[^\]]*\]\s*\{\s*(?:--_pad-block:[^;]*;\s*)?min-height:\s*var\(--lc-textarea-min-height,\s*0\);\s*display:\s*block;?\s*\}/.test(html);
   }],
   // 3.44 (request 064, probe-344.ts, AC-29): before JS
-  ['split button: a group of the face and the caret with aria-haspopup and aria-expanded', /<lc-split-button(?=[^>]*\sid="compat-split-344")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\srole="group")(?=[^>]*\sclass="[^"]*\blc-split-button\b)[^>]*>[^]*?<button(?=[^>]*\sclass="[^"]*\bbtn-sm\b)[^>]*>(?:(?!<\/button>)[^])*?Speichern(?:(?!<\/button>)[^])*<\/button>[^]*?<button(?=[^>]*\sclass="[^"]*\blc-split-button__caret\b)(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Weitere Aktionen")[^>]*>/],
+  ['split button: a group of the face and the caret with aria-haspopup and aria-expanded', /<lc-split-button(?=[^>]*\sid="compat-split-344")[^>]*>(?:<!--[^>]*-->|\s)*<div(?=[^>]*\srole="group")(?=[^>]*\sclass="[^"]*\blc-split-button\b)[^>]*>[^]*?<button(?=[^>]*\sclass="[^"]*\bbtn-sm\b)[^>]*>(?:(?!<\/button>)[^])*?Speichern(?:(?!<\/button>)[^])*<\/button>[^]*?<button(?=[^>]*\sclass="[^"]*\blc-split-button__caret\b)(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Weitere Aktionen")[^>]*>/],
   ['tabs links: role=tab links, the current one aria-selected with its ?tab= href, no kit panel', (html) => {
     const tabs = html.match(/<lc-tabs(?=[^>]*\sid="compat-tabs-344")[^>]*>([^]*?)<\/lc-tabs>/)?.[1] ?? '';
     const links = [...tabs.matchAll(/<a(?=[^>]*\srole="tab")[^>]*>/g)].map(([a]) => a);
@@ -357,7 +357,7 @@ const EXPECT_IN_HTML = [
       && /\sid="compat-tab-kosten"/.test(links[1]);
   }],
   // 3.45 (request 065, probe-345.ts, AC-13): before JS
-  ['command palette: closed, only its host', /<lc-command-palette(?=[^>]*\sid="compat-palette-345")[^>]*>(?:<!--[^]*?-->|\s)*<\/lc-command-palette>/],
+  ['command palette: closed, only its host', /<lc-command-palette(?=[^>]*\sid="compat-palette-345")[^>]*>(?:<!--[^>]*-->|\s)*<\/lc-command-palette>/],
   ['popover hover + focus: the trigger, no panel, no listener markup', (html) => {
     const pop = html.match(/<lc-popover(?=[^>]*\sid="compat-popover-345")[^>]*>([^]*?)<\/lc-popover>/)?.[1] ?? '';
     return /<button(?=[^>]*\spopover-trigger)[^>]*>Beziehung<\/button>/.test(pop) && !/role="(?:tooltip|dialog)"/.test(pop) && !/Kostenstelle 4711/.test(pop);
@@ -381,7 +381,7 @@ const EXPECT_IN_HTML = [
   // 3.46 (request 066, probe-336.ts and probe-346.ts): before JS
   ['description list: item icon in the value row, decorative, its row rule in the page CSS (AC-5)', (html) => {
     const dl = html.match(/<lc-description-list[^>]*\sid="compat-dl-336"[^]*?<\/lc-description-list>/)?.[0] ?? '';
-    return /<dd[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-dl__icon-row"[^>]*>(?:<!--[^]*?-->|\s)*<lc-icon(?=[^>]*\sclass="lc-dl__icon")(?=[^>]*\saria-hidden="true")[^>]*>[^]*?<\/lc-icon>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-dl__icon-text"[^>]*>(?:<!--[^]*?-->|\s)*6,7 % über Budget/.test(dl)
+    return /<dd[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-dl__icon-row"[^>]*>(?:<!--[^>]*-->|\s)*<lc-icon(?=[^>]*\sclass="lc-dl__icon")(?=[^>]*\saria-hidden="true")[^>]*>[^]*?<\/lc-icon>(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-dl__icon-text"[^>]*>(?:<!--[^>]*-->|\s)*6,7 % über Budget/.test(dl)
       && /\.lc-dl__icon-row\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*inline-flex/.test(html);
   }],
   ['timeline horizontal: no tab stop, name or scroll class on the server; titles centred (065-s1, 065-n1, AC-13, AC-14)', (html) => {
@@ -396,8 +396,8 @@ const EXPECT_IN_HTML = [
     const wf = html.match(/<div(?=[^>]*\sid="compat-waterfall-347")[^>]*>([^]*?)<\/lc-waterfall-chart>/)?.[1] ?? '';
     const svg = wf.match(/<svg[^>]*>/)?.[0] ?? '';
     return /\sheight="264"/.test(svg) && /\sviewbox="0 0 564 264"/i.test(svg)
-      && /<tspan[^>]*>Periodi-<\/tspan>(?:<!--[^]*?-->|\s)*<tspan(?=[^>]*\sdy="1\.2em")[^>]*>sierung<\/tspan>/.test(wf)
-      && /<text(?=[^>]*\sclass="lc-waterfall-chart__label")[^>]*>(?:<!--[^]*?-->|\s)*<title[^>]*>Nicht eingetreten<\/title>/.test(wf)
+      && /<tspan[^>]*>Periodi-<\/tspan>(?:<!--[^>]*-->|\s)*<tspan(?=[^>]*\sdy="1\.2em")[^>]*>sierung<\/tspan>/.test(wf)
+      && /<text(?=[^>]*\sclass="lc-waterfall-chart__label")[^>]*>(?:<!--[^>]*-->|\s)*<title[^>]*>Nicht eingetreten<\/title>/.test(wf)
       && (wf.match(/<title[^>]*>/g) ?? []).length === 2;
   }],
   // 4.0: the same causes in 328 px: a row per step, the full names, the bars in percent, final before JS
@@ -417,7 +417,7 @@ const EXPECT_IN_HTML = [
   ['sidenav: the top slot, a brand without link, the current item’s groups and a seeded one open, marks (AC-S12)', (html) => {
     const sn = html.match(/<div(?=[^>]*\sid="compat-sidenav-347")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
     const open = sn.match(/<button(?=[^>]*\sclass="[^"]*\blc-sidenav__nav-item--parent\b)(?=[^>]*\saria-expanded="true")[^>]*>/g) ?? [];
-    return /<div(?=[^>]*\sclass="lc-sidenav__top")[^>]*>(?:<!--[^]*?-->|\s)*<input(?=[^>]*\sid="compat-search-347")[^>]*>/.test(sn)
+    return /<div(?=[^>]*\sclass="lc-sidenav__top")[^>]*>(?:<!--[^>]*-->|\s)*<input(?=[^>]*\sid="compat-search-347")[^>]*>/.test(sn)
       && /<div(?=[^>]*\sclass="lc-sidenav__brand lc-sidenav__brand--static")(?![^>]*\s(?:tabindex|role|href)=)[^>]*>/.test(sn)
       && !/<a(?=[^>]*\sclass="lc-sidenav__brand")/.test(sn)
       && open.length === 4
@@ -437,7 +437,7 @@ const EXPECT_IN_HTML = [
     // review r1 (F-1): the head is the span's containing block before JS too
     return !!th && /\sstyle="width:\s*240px;?"/.test(th[0])
       && /^<th[^>]*\sclass="[^"]*\blc-table__actions-cell--label-hidden\b/.test(th[0])
-      && /^(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="lc-table__sr-only")[^>]*>Aktionen<\/span>(?:<!--[^]*?-->|\s)*$/.test(th[1]);
+      && /^(?:<!--[^>]*-->|\s)*<span(?=[^>]*\sclass="lc-table__sr-only")[^>]*>Aktionen<\/span>(?:<!--[^>]*-->|\s)*$/.test(th[1]);
   }],
   ['sidenav action popup state, declarative (backlog 067-n4)', (html) => {
     const sn = html.match(/<div(?=[^>]*\sid="compat-sidenav-348")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
@@ -448,7 +448,7 @@ const EXPECT_IN_HTML = [
     const tabs = html.match(/<div(?=[^>]*\sid="compat-tabs-348")[^>]*>([^]*?)<\/lc-tabs>/)?.[1] ?? '';
     return /<div(?=[^>]*\srole="tablist")(?=[^>]*\saria-label="Facetten")[^>]*>/.test(tabs)
       && /<span(?=[^>]*\sclass="lc-tabs__hint")[^>]*>12 Status<\/span>/.test(tabs)
-      && /<button(?=[^>]*\saria-disabled="true")(?![^>]*\sdisabled(?:=|\s|>))[^>]*>(?:<!--[^]*?-->|\s)*Workflow/.test(tabs)
+      && /<button(?=[^>]*\saria-disabled="true")(?![^>]*\sdisabled(?:=|\s|>))[^>]*>(?:<!--[^>]*-->|\s)*Workflow/.test(tabs)
       && /padding:\s*var\(--lc-tabs-panel-padding,\s*var\(--lc-card-padding\)\)/.test(html);
   }],
   // 3.50 (request 071, probe-350.ts): the collapsed rail's slot and railItems,
@@ -457,7 +457,7 @@ const EXPECT_IN_HTML = [
     const sn = html.match(/<div(?=[^>]*\sid="compat-sidenav-350")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
     const nav = sn.match(/<nav(?=[^>]*\sclass="lc-sidenav__nav lc-sidenav__nav--docked lc-sidenav__nav--rail-items")(?=[^>]*\saria-label="Navigation 350")[^>]*>([^]*?)<\/nav>/)?.[1] ?? '';
     return /<aside(?=[^>]*\sclass="[^"]*\blc-sidenav--collapsed\b)[^>]*>/.test(sn)
-      && /<div(?=[^>]*\sclass="lc-sidenav__rail-top")[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sid="compat-rail-top-350")[^>]*>/.test(sn)
+      && /<div(?=[^>]*\sclass="lc-sidenav__rail-top")[^>]*>(?:<!--[^>]*-->|\s)*<button(?=[^>]*\sid="compat-rail-top-350")[^>]*>/.test(sn)
       && (sn.match(/<nav\b/g) ?? []).length === 1
       && /<a(?=[^>]*\sdata-tooltip="Übersicht")(?=[^>]*\shref="\/compat-350\/start")[^>]*>/.test(nav)
       && /<button(?=[^>]*\sdata-tooltip="Stammdaten")(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")[^>]*>/.test(nav);
@@ -465,7 +465,7 @@ const EXPECT_IN_HTML = [
   ['card: headerActionWrap is a class and a CSS wrap, before JS', (html) => {
     const card = html.match(/<div(?=[^>]*\sid="compat-card-350")[^>]*>([^]*?)<\/lc-card>/)?.[1] ?? '';
     return /<div(?=[^>]*\sclass="[^"]*\bcard-header-wrap\b)[^>]*>/.test(card)
-      && /<div(?=[^>]*\sclass="card__header-action")[^>]*>(?:<!--[^]*?-->|\s)*<input(?=[^>]*\stype="search")[^>]*>/.test(card)
+      && /<div(?=[^>]*\sclass="card__header-action")[^>]*>(?:<!--[^>]*-->|\s)*<input(?=[^>]*\stype="search")[^>]*>/.test(card)
       && /\.card-header-wrap(?:\[_ngcontent-[^\]]*\])?\s+\.card__header(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex-wrap:\s*wrap;\s*row-gap:\s*var\(--lc-space-3\);?\s*\}/.test(html)
       && /\.card-header-wrap(?:\[_ngcontent-[^\]]*\])?\s+\.card__header-left(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex:\s*1000000 1 var\(--lc-card-header-title-min-width,\s*12rem\);?\s*\}/.test(html);
   }],
@@ -484,7 +484,7 @@ const EXPECT_IN_HTML = [
   ['sidenav: the [sidenav-brand-mark] in its hidden box inside the brand link, the name kept (backlog 071-n2, AC-6)', (html) => {
     const sn = html.match(/<div(?=[^>]*\sid="compat-sidenav-351")[^>]*>([^]*?)<\/lc-sidenav>/)?.[1] ?? '';
     const brand = sn.match(/<a(?=[^>]*\sclass="lc-sidenav__brand")[^>]*>([^]*?)<\/a>/)?.[1] ?? '';
-    return /^(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="lc-sidenav__brand-mark")(?=[^>]*\saria-hidden="true")[^>]*>(?:<!--[^]*?-->|\s)*<svg(?=[^>]*\sid="compat-mark-351")[^>]*>/.test(brand)
+    return /^(?:<!--[^>]*-->|\s)*<span(?=[^>]*\sclass="lc-sidenav__brand-mark")(?=[^>]*\saria-hidden="true")[^>]*>(?:<!--[^>]*-->|\s)*<svg(?=[^>]*\sid="compat-mark-351")[^>]*>/.test(brand)
       && /<span[^>]*\sclass="lc-sidenav__brand-name"[^>]*>Farnholm<\/span>/.test(brand);
   }],
   ['sidenav: an lcSidenavRail template draws the collapsed rail with the server width 66 (backlog 071-n5)', (html) => {
@@ -502,16 +502,16 @@ const EXPECT_IN_HTML = [
   ['list: clickable and href lcListItem template rows end with the chevron, a plain row has none', (html) => {
     const list = html.match(/<div(?=[^>]*\sid="compat-list-354")[^>]*>([^]*?)<\/lc-list>/)?.[1] ?? '';
     const links = html.match(/<div(?=[^>]*\sid="compat-links-354")[^>]*>([^]*?)<\/lc-list>/)?.[1] ?? '';
-    const chevronAfterTemplate = /<span(?=[^>]*\sclass="compat-own-354")[^>]*>[^<]*<\/span>(?:<!--[^]*?-->|\s)*<lc-icon(?=[^>]*\sclass="lc-list__chevron")(?=[^>]*\sname="chevron-right")[^>]*>/g;
+    const chevronAfterTemplate = /<span(?=[^>]*\sclass="compat-own-354")[^>]*>[^<]*<\/span>(?:<!--[^>]*-->|\s)*<lc-icon(?=[^>]*\sclass="lc-list__chevron")(?=[^>]*\sname="chevron-right")[^>]*>/g;
     return (list.match(chevronAfterTemplate) ?? []).length === 2
       && (links.match(chevronAfterTemplate) ?? []).length === 1
       && (links.match(/lc-list__chevron/g) ?? []).length === 1
-      && /<a(?=[^>]*\sclass="[^"]*\blc-list__item--link\b)[^>]*>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="compat-own-354")/.test(links)
+      && /<a(?=[^>]*\sclass="[^"]*\blc-list__item--link\b)[^>]*>(?:<!--[^>]*-->|\s)*<span(?=[^>]*\sclass="compat-own-354")/.test(links)
       && /\.lc-list__chevron(?:\[_ngcontent-[^\]]*\])?\s*\{\s*flex-shrink:\s*0;\s*margin-inline-start:\s*auto;/.test(html);
   }],
   ['description list: badgeIcon draws the icon before the badge word, the badge aligned to the line top', (html) => {
     const dl = html.match(/<div(?=[^>]*\sid="compat-dl-354")[^>]*>([^]*?)<\/lc-description-list>/)?.[1] ?? '';
-    return /<lc-badge(?=[^>]*\sclass="[^"]*\blc-dl__badge--icon\b)[^>]*>(?:(?!<\/lc-badge>)[^])*?<lc-icon(?=[^>]*\sclass="lc-badge__icon")[^>]*>(?:(?!<\/lc-badge>)[^])*?<span[^>]*\sclass="lc-badge__label"[^>]*>(?:<!--[^]*?-->|\s)*Entwurf/.test(dl)
+    return /<lc-badge(?=[^>]*\sclass="[^"]*\blc-dl__badge--icon\b)[^>]*>(?:(?!<\/lc-badge>)[^])*?<lc-icon(?=[^>]*\sclass="lc-badge__icon")[^>]*>(?:(?!<\/lc-badge>)[^])*?<span[^>]*\sclass="lc-badge__label"[^>]*>(?:<!--[^>]*-->|\s)*Entwurf/.test(dl)
       && /\.lc-dl__badge--icon(?:\[_ngcontent-[^\]]*\])?\s*\{\s*vertical-align:\s*top;?\s*\}/.test(html);
   }],
   // 3.55 (request 076, probe-355.ts): the one-pager parts, laid out by CSS before JS (AC-22), and no host title (D-13).
@@ -534,7 +534,7 @@ const EXPECT_IN_HTML = [
     name,
   ]),
   ['hero: aurora with grid and curved edge, classes and CSS before JS (G-OP1, G-OP4)', (html) => {
-    const hero = html.match(/<lc-hero(?=[^>]*\sid="compat-hero-355")[^>]*>(?:<!--[^]*?-->|\s)*<div[^>]*>/)?.[0] ?? '';
+    const hero = html.match(/<lc-hero(?=[^>]*\sid="compat-hero-355")[^>]*>(?:<!--[^>]*-->|\s)*<div[^>]*>/)?.[0] ?? '';
     return ['hero--aurora', 'hero--grid', 'hero--edge-curve', 'hero--lg', 'hero--radius-none'].every((c) => new RegExp(`<div[^>]*\\sclass="[^"]*\\b${c}\\b`).test(hero))
       && /\.hero--aurora(?:\[_ngcontent-[^\]]*\])?\s*\{\s*background:\s*radial-gradient\(/.test(html)
       // (the production CSS writes `:before`/`:after` with one colon)
@@ -543,17 +543,17 @@ const EXPECT_IN_HTML = [
   }],
   ['device frame notes: frame then notes as host children, lc-note with its chip and no host title (G-OP11)', (html) => {
     const notes = html.match(/<lc-device-frame-notes(?=[^>]*\sid="compat-frame-notes-355")[^>]*>([^]*?)<\/lc-device-frame-notes>/)?.[0] ?? '';
-    return /^<lc-device-frame-notes(?=[^>]*\sclass="lc-device-frame-notes")[^>]*>(?:<!--[^]*?-->|\s)*<lc-device-frame(?=[^>]*\sclass="lc-device-frame lc-device-frame--phone lc-device-frame--sm lc-device-frame--notch")/.test(notes)
-      && /<\/lc-device-frame>(?:<!--[^]*?-->|\s)*<ul(?=[^>]*\sframe-notes)(?=[^>]*\srole="list")/.test(notes)
+    return /^<lc-device-frame-notes(?=[^>]*\sclass="lc-device-frame-notes")[^>]*>(?:<!--[^>]*-->|\s)*<lc-device-frame(?=[^>]*\sclass="lc-device-frame lc-device-frame--phone lc-device-frame--sm lc-device-frame--notch")/.test(notes)
+      && /<\/lc-device-frame>(?:<!--[^>]*-->|\s)*<ul(?=[^>]*\sframe-notes)(?=[^>]*\srole="list")/.test(notes)
       && (notes.match(/<lc-note\b/g) ?? []).length === 2
       && !/<lc-note\b[^>]*\stitle=/.test(notes)
-      && /<div(?=[^>]*\sclass="[^"]*\blc-note\b)[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-note__example"[^>]*>Beispiel<\/span>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-note__head"[^>]*>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-note__start"[^>]*>(?:<!--[^]*?-->)*<\/div>(?:<!--[^]*?-->|\s)*<div[^>]*\sclass="lc-note__text"[^>]*>(?:<!--[^]*?-->|\s)*<p[^>]*\sclass="lc-note__title"[^>]*>Kündigen bis 31\. Januar<\/p>/.test(notes)
+      && /<div(?=[^>]*\sclass="[^"]*\blc-note\b)[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-note__example"[^>]*>Beispiel<\/span>(?:<!--[^>]*-->|\s)*<div[^>]*\sclass="lc-note__head"[^>]*>(?:<!--[^>]*-->|\s)*<div[^>]*\sclass="lc-note__start"[^>]*>(?:<!--[^>]*-->)*<\/div>(?:<!--[^>]*-->|\s)*<div[^>]*\sclass="lc-note__text"[^>]*>(?:<!--[^>]*-->|\s)*<p[^>]*\sclass="lc-note__title"[^>]*>Kündigen bis 31\. Januar<\/p>/.test(notes)
       && /:has\(\s*>\s*lc-device-frame\.lc-device-frame--sm\s*\)/.test(html);
   }],
   ['steps: an ol role="list" with numbered li, the switch in the CSS before JS (G-OP8)', (html) => {
     const steps = html.match(/<div(?=[^>]*\sid="compat-steps-355")[^>]*>([^]*?)<\/lc-steps>/)?.[1] ?? '';
     return /<ol(?=[^>]*\sclass="lc-steps")(?=[^>]*\srole="list")[^>]*>/.test(steps)
-      && (steps.match(/<li[^>]*\sclass="lc-steps__step"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-steps__node"[^>]*>\d<\/span>/g) ?? []).length === 3
+      && (steps.match(/<li[^>]*\sclass="lc-steps__step"[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-steps__node"[^>]*>\d<\/span>/g) ?? []).length === 3
       && !/<button|tabindex=/.test(steps)
       && /--_lc-steps-h:\s*clamp\(\s*0px\s*,\s*\(\s*100cqi\s*-\s*var\(--_lc-steps-breakpoint\)\s*\)\s*\*\s*10000\s*\+\s*10000px\s*,\s*10000px\s*\)/.test(html);
   }],
@@ -561,7 +561,7 @@ const EXPECT_IN_HTML = [
   // (minified or not: the 767.98 / 479.98 queries may also come as range syntax)
   ['short label: both texts in the HTML, the short one aria-hidden, the switch a viewport query (G-OP17, 077 AC-2)', (html) => {
     const header = html.match(/<div(?=[^>]*\sid="compat-header-356")[^>]*>([^]*?)<\/lc-header>/)?.[1] ?? '';
-    const pair = (full, short) => new RegExp(`<span class="btn__label"(?:\\s[^>]*)?>(?:<!--[^]*?-->|\\s)*${full}(?:<!--[^]*?-->|\\s)*</span>(?:<!--[^]*?-->|\\s)*<span(?=[^>]*\\sclass="btn__label-short")(?=[^>]*\\saria-hidden="true")[^>]*>${short}</span>`);
+    const pair = (full, short) => new RegExp(`<span class="btn__label"(?:\\s[^>]*)?>(?:<!--[^>]*-->|\\s)*${full}(?:<!--[^>]*-->|\\s)*</span>(?:<!--[^>]*-->|\\s)*<span(?=[^>]*\\sclass="btn__label-short")(?=[^>]*\\saria-hidden="true")[^>]*>${short}</span>`);
     const button = html.match(/<lc-button(?=[^>]*\sid="compat-button-356")[^>]*>([^]*?)<\/lc-button>/)?.[1] ?? '';
     return /<a(?=[^>]*\shreflang="en")(?=[^>]*\saria-label="Open this page in English, EN")(?=[^>]*\sclass="btn btn-ghost btn-lg")[^>]*>/.test(header)
       && pair('English', 'EN').test(header)
@@ -587,7 +587,7 @@ const EXPECT_IN_HTML = [
     const plan = button('Plan');
     const ist = button('Ist');
     return /\saria-busy="true"/.test(plan) && /\saria-disabled="true"/.test(plan) && /\sclass="[^"]*\bbtn-loading\b/.test(plan) && !/\sdisabled(?:=""|\s|>)/.test(plan)
-      && /<span(?=[^>]*\sclass="loading-spinner")[^>]*><\/span>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="lc-table__action-content")/.test(table)
+      && /<span(?=[^>]*\sclass="loading-spinner")[^>]*><\/span>(?:<!--[^>]*-->|\s)*<span(?=[^>]*\sclass="lc-table__action-content")/.test(table)
       && /\saria-busy="false"/.test(ist) && !/\bbtn-loading\b/.test(ist)
       && /\.lc-table__actions\[_ngcontent-[^\]]*\]\s*\.btn\.btn-loading\s*>\s*\.loading-spinner\s*\{\s*position:\s*absolute;\s*inset:\s*0;\s*margin:\s*auto;?\s*\}/.test(html);
   }],
@@ -595,7 +595,7 @@ const EXPECT_IN_HTML = [
   ['footer row: row classes and the row rule before JS (kit-gap-footer-row)', (html) => {
     const footer = html.match(/<div(?=[^>]*\sid="compat-footer-359")[^>]*>([^]*?)<\/lc-footer>/)?.[1] ?? '';
     return /<footer(?=[^>]*\sclass="[^"]*\bfooter--row\b)(?=[^>]*\sclass="[^"]*\bfooter--dark\b)(?![^>]*\bfooter--compact\b)[^>]*>/.test(footer)
-      && /<nav(?=[^>]*\sclass="footer__sections footer__sections--row")(?=[^>]*\saria-label="Rechtliches und Kontakt")[^>]*>(?:<!--[^]*?-->|\s)*<ul(?=[^>]*\sclass="footer__links footer__links--row")/.test(footer)
+      && /<nav(?=[^>]*\sclass="footer__sections footer__sections--row")(?=[^>]*\saria-label="Rechtliches und Kontakt")[^>]*>(?:<!--[^>]*-->|\s)*<ul(?=[^>]*\sclass="footer__links footer__links--row")/.test(footer)
       && (footer.match(/<a(?=[^>]*\sclass="footer__link)/g) ?? []).length === 4
       && !/<h[2-6]/.test(footer)
       && /\.footer--row\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*flex;\s*flex-wrap:\s*wrap;\s*align-items:\s*center;/.test(html);
@@ -608,7 +608,7 @@ const EXPECT_IN_HTML = [
   // 3.59 (request 082, probe-359.ts, AC-19): a button on a white card in an lc-hero (080-s3). 4.0: no
   // `[hero-surface]` and no ring rule; the card is `.lc-surface` and the band's reset gives it the page roles.
   ['hero: a button on a lc-surface card in the band, the surface reset rule before JS (080-s3)', (html) =>
-    /<div(?=[^>]*\sclass="[^"]*\blc-surface\b)[^>]*>(?:<!--[^]*?-->|\s)*<lc-button[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="[^"]*\bbtn-primary\b)/.test(html.match(/<div(?=[^>]*\sid="compat-hero-359")[^>]*>([^]*?)<\/lc-hero>/)?.[1] ?? '')
+    /<div(?=[^>]*\sclass="[^"]*\blc-surface\b)[^>]*>(?:<!--[^>]*-->|\s)*<lc-button[^>]*>(?:<!--[^>]*-->|\s)*<button(?=[^>]*\sclass="[^"]*\bbtn-primary\b)/.test(html.match(/<div(?=[^>]*\sid="compat-hero-359")[^>]*>([^]*?)<\/lc-hero>/)?.[1] ?? '')
       && /:is\([^{}]*\.lc-band\)\s*\.lc-surface,\.lc-band :is\(lc-card,lc-next-step-card\)\s*\{\s*color:\s*var\(--lc-ink\);\s*color-scheme:\s*var\(--_lc-scheme\)/.test(html)],
   // 3.59 (request 082 G, probe-359.ts, AC-23, AC-25): lc-accordion is a native
   // details/summary in the HTML, the question an h3 inside the summary, the
@@ -620,8 +620,8 @@ const EXPECT_IN_HTML = [
       && items.every((t) => /^<details(?=[^>]*\sclass="lc-accordion\b[^"]*\blc-accordion--grouped\b)/.test(t))
       // the latest 22 writes open="", 22.0 a bare open
       && !/\sopen(?:="")?(?=[\s>])/.test(items[0]) && /\sopen(?:="")?(?=[\s>])/.test(items[1])
-      && (d.match(/<summary[^>]*\sclass="lc-accordion__header"[^>]*>(?:<!--[^]*?-->|\s)*<h3[^>]*\sclass="lc-accordion__heading"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-accordion__title"[^>]*>/g) ?? []).length === 2
-      && /Wer kann meine Daten sehen\?<\/span>(?:<!--[^]*?-->|\s)*<\/h3>/.test(d)
+      && (d.match(/<summary[^>]*\sclass="lc-accordion__header"[^>]*>(?:<!--[^>]*-->|\s)*<h3[^>]*\sclass="lc-accordion__heading"[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-accordion__title"[^>]*>/g) ?? []).length === 2
+      && /Wer kann meine Daten sehen\?<\/span>(?:<!--[^>]*-->|\s)*<\/h3>/.test(d)
       && !/aria-expanded|aria-controls/.test(d)
       && /\.lc-accordion__header\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*(?:block|flex);/.test(html)
       && /\.lc-accordion__header\[_ngcontent-[^\]]*\]::-webkit-details-marker\s*\{\s*display:\s*none;?\s*\}/.test(html);
@@ -637,7 +637,7 @@ const EXPECT_IN_HTML = [
   // 3.60 (request 083 B9, AC-18): the term lines inside the dt, the value's time after it.
   ['description list termLines: a line under the term inside the dt, its rule before JS (datenlandkarte-build row 1)', (html) => {
     const d = html.match(/<div(?=[^>]*\sid="compat-dl-360")[^>]*>([^]*?)<\/lc-description-list>/)?.[1] ?? '';
-    return /<dt[^>]*\sclass="lc-dl__term"[^>]*>(?:<!--[^]*?-->)*Kontoauszug Sparkasse(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-dl__term-line"[^>]*>Primärquelle für Umsätze<\/span>(?:<!--[^]*?-->|\s)*<\/dt>/.test(d)
+    return /<dt[^>]*\sclass="lc-dl__term"[^>]*>(?:<!--[^>]*-->)*Kontoauszug Sparkasse(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-dl__term-line"[^>]*>Primärquelle für Umsätze<\/span>(?:<!--[^>]*-->|\s)*<\/dt>/.test(d)
       && /<\/dt>[^]*?<time(?=[^>]*\sdatetime="2026-03-12T08:15:00\+01:00")[^>]*>12\.03\.2026, 08:15<\/time>/.test(d)
       && /\.lc-dl__term\[_ngcontent-[^\]]*\]\s*\.lc-dl__term-line\[_ngcontent-[^\]]*\]\s*\{\s*display:\s*block;/.test(html);
   }],
@@ -652,7 +652,7 @@ const EXPECT_IN_HTML = [
   }],
   // 3.60 (request 083 B2, AC-5): a collapsible card with a wrapped header action keeps the chevron on the title line, CSS only.
   ['card headerActionWrap + collapsible: both classes and the chevron rule before JS (datenlandkarte-prove row 1)', (html) =>
-    /<div(?=[^>]*\sid="compat-card-360")[^>]*>(?:<!--[^]*?-->|\s)*<lc-card[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\bcard-collapsible\b)(?=[^>]*\sclass="[^"]*\bcard-header-wrap\b)/.test(html)
+    /<div(?=[^>]*\sid="compat-card-360")[^>]*>(?:<!--[^>]*-->|\s)*<lc-card[^>]*>(?:<!--[^>]*-->|\s)*<div(?=[^>]*\sclass="[^"]*\bcard-collapsible\b)(?=[^>]*\sclass="[^"]*\bcard-header-wrap\b)/.test(html)
       && /\.card-header-wrap\.card-collapsible\[_ngcontent-[^\]]*\]\s*\.card__chevron\[_ngcontent-[^\]]*\]\s*\{\s*margin-inline-start:\s*calc\(-1\s*\*/.test(html)],
   // 3.60.1 (request 084, AC-10): below 481 px the padding tokens and the soft next-step card
   // stop at their px value, CSS only (lc-container and the soft card are in home.html). The card
@@ -687,10 +687,10 @@ const EXPECT_IN_HTML = [
       && /tr\[aria-current=(["']?)true\1\][^{>]*>\s*(?:\[_ngcontent-[^\]]*\])?:first-child[^{]*\{\s*box-shadow:\s*inset 3px 0 0 var\(--lc-mark\)/.test(html);
   }],
   ['app page asideFill: the class with a named aside and its sticky rule before JS (agent window)', (html) =>
-    /<lc-app-page(?=[^>]*\sid="compat-page-361")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\blc-app-page--aside-fill\b)[^>]*>/.test(html)
+    /<lc-app-page(?=[^>]*\sid="compat-page-361")[^>]*>(?:<!--[^>]*-->|\s)*<div(?=[^>]*\sclass="[^"]*\blc-app-page--aside-fill\b)[^>]*>/.test(html)
       && /\.lc-app-page--aside-fill\[_ngcontent-[^\]]*\]\s*>\s*\.lc-app-page__aside\[_ngcontent-[^\]]*\]\s*\{\s*position:\s*sticky;/.test(html)],
   ['toolbar inset=false: the flush class on a transparent toolbar and its rule before JS (page title alignment)', (html) =>
-    /<div(?=[^>]*\sid="compat-toolbar-361")[^>]*>(?:<!--[^]*?-->|\s)*<lc-toolbar(?=[^>]*\sclass="[^"]*\blc-toolbar--flush\b)[^>]*>/.test(html)
+    /<div(?=[^>]*\sid="compat-toolbar-361")[^>]*>(?:<!--[^>]*-->|\s)*<lc-toolbar(?=[^>]*\sclass="[^"]*\blc-toolbar--flush\b)[^>]*>/.test(html)
       && /\.lc-toolbar\.lc-toolbar--flush\s*\{\s*padding-inline:\s*0;?\s*\}/.test(html)],
   ['next-step card stacked built-in actions: the primary before the secondary in the HTML (statement import)', (html) => {
     const n = html.match(/<div(?=[^>]*\sid="compat-nsc-361")[^>]*>([^]*?)<\/lc-next-step-card>/)?.[1] ?? '';
@@ -705,7 +705,7 @@ const EXPECT_IN_HTML = [
       && !/<(ul|ol)>(?:(?!<\/\1>)[^])*<br>/.test(m);
   }],
   ['alert surface="solid": the host class and the opaque layer and shadow rules before JS (fragen row 10)', (html) =>
-    /<div(?=[^>]*\sid="compat-alert-362")[^>]*>(?:<!--[^]*?-->|\s)*<lc-alert(?=[^>]*\sclass="[^"]*\blc-alert--solid\b)[^>]*>/.test(html)
+    /<div(?=[^>]*\sid="compat-alert-362")[^>]*>(?:<!--[^>]*-->|\s)*<lc-alert(?=[^>]*\sclass="[^"]*\blc-alert--solid\b)[^>]*>/.test(html)
       // 4.0: one solid rule for every tone: the opaque surface, the floating shadow.
       && /\.lc-alert--solid\{background-color:var\(--lc-surface\);[^}]*box-shadow:\s*var\(--lc-alert-shadow,\s*var\(--lc-shadow-float\)\)/.test(html)],
   ['description list iconLabel: role="img" named by the label on the lc-icon, not hidden; without it aria-hidden (fragen row 14)', (html) => {
@@ -723,7 +723,7 @@ const EXPECT_IN_HTML = [
   }],
   ['file upload variant="picker": only the hidden input in a host marked lc-file-upload--picker, display: contents (ST-10)', (html) => {
     const p = html.match(/<div(?=[^>]*\sid="compat-picker-363")[^>]*>([^]*?)<\/lc-file-upload>/)?.[1] ?? '';
-    const inner = p.replace(/^[^]*?<lc-file-upload[^>]*>/, '').replace(/<!--[^]*?-->/g, '').trim();
+    const inner = p.replace(/^[^]*?<lc-file-upload[^>]*>/, '').replace(/<!--[^>]*-->/g, '').trim();
     return /<lc-file-upload(?=[^>]*\sclass="[^"]*\blc-file-upload--picker\b)[^>]*>/.test(p)
       && /^<input(?=[^>]*\stype="file")[^>]*>$/.test(inner)
       && /\.lc-file-upload--picker[^{]*\{\s*display:\s*contents;?\s*\}/.test(html);
@@ -732,7 +732,7 @@ const EXPECT_IN_HTML = [
     const s = html.match(/<div(?=[^>]*\sid="compat-steps-363")[^>]*>([^]*?)<\/lc-pipeline>/)?.[1] ?? '';
     return (s.match(/aria-current="step"/g) ?? []).length === 1
       && /<li(?=[^>]*\saria-current="step")[^>]*>[^]*?Lesen/.test(s)
-      && /Wählen<\/span>(?:<!--[^]*?-->|\s)*<span[^>]*class="lc-pipeline__sr-only"[^>]*>, erledigt<\/span>/.test(s)
+      && /Wählen<\/span>(?:<!--[^>]*-->|\s)*<span[^>]*class="lc-pipeline__sr-only"[^>]*>, erledigt<\/span>/.test(s)
       && /\.lc-pipeline--progress[^{]*\.lc-pipeline__step--current[^{]*\.lc-pipeline__label[^{]*\{\s*font-weight:\s*var\(--lc-font-weight-semibold\)/.test(html);
   }],
   // 3.64 (request 089, probe-364.ts, AC-13, AC-15): in the server HTML, before JS.
@@ -754,7 +754,7 @@ const EXPECT_IN_HTML = [
     const hero = html.match(/<lc-hero(?=[^>]*\sid="compat-hero-410")[^>]*>([^]*?)<\/lc-hero>/)?.[1] ?? '';
     const scope = String.raw`(?:\[_ngcontent-[^\]]*\])?`;
     return /<div[^>]*\sclass="[^"]*\bhero--align-center\b/.test(hero)
-      && /<div[^>]*\sclass="hero__media"[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\shero-media)/.test(hero)
+      && /<div[^>]*\sclass="hero__media"[^>]*>(?:<!--[^>]*-->|\s)*<div(?=[^>]*\shero-media)/.test(hero)
       && new RegExp(String.raw`\.hero--align-center${scope}\s*\{\s*text-align:\s*center;?\s*\}`).test(html)
       && new RegExp(String.raw`\.hero--align-center${scope}\s+\.hero__body${scope}\s*\{\s*margin-inline:\s*auto;?\s*\}`).test(html)
       && new RegExp(String.raw`:where\(\.hero${scope}:not\(\.hero--align-center${scope}\)\)\s*\.hero__inner`).test(html);
@@ -857,13 +857,13 @@ const EXPECT_IN_HTML = [
   // (minified or not: spaces optional, the container longhands or their shorthand)
   ['vertical tabs stack in a narrow container, pure CSS (backlog 064-n8)', (html) => /\.lc-tabs:has\(\s*>\s*\.lc-tabs__container--vertical\s*\)\s*\{\s*(?:container-name:\s*lc-tabs;\s*container-type:\s*inline-size|container:\s*lc-tabs\s*\/\s*inline-size);?\s*\}/.test(html)
     && /@container\s+lc-tabs\s*\(\s*(?:width\s*<\s*31rem|max-width:\s*30\.\d+rem)\s*\)\s*\{\s*\.lc-tabs__container--vertical\s*\{\s*flex-direction:\s*column;?\s*\}/.test(html)],
-  ['icon size hook: the glyph at size sm, 18 px from a class, no style', (html) => /<div(?=[^>]*\sid="compat-icon-343")[^>]*>(?:<!--[^]*?-->|\s)*<lc-icon(?=[^>]*\sclass="compat-dense-icon")(?![^>]*\sstyle=)[^>]*>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="[^"]*\bicon-sm\b)[^>]*><svg(?=[^>]*\swidth="20px")[^>]*>/.test(html)
+  ['icon size hook: the glyph at size sm, 18 px from a class, no style', (html) => /<div(?=[^>]*\sid="compat-icon-343")[^>]*>(?:<!--[^>]*-->|\s)*<lc-icon(?=[^>]*\sclass="compat-dense-icon")(?![^>]*\sstyle=)[^>]*>(?:<!--[^>]*-->|\s)*<span(?=[^>]*\sclass="[^"]*\bicon-sm\b)[^>]*><svg(?=[^>]*\swidth="20px")[^>]*>/.test(html)
     && /\.compat-dense-icon\[_ngcontent-[^\]]*\]\s*\{\s*--lc-icon-size:\s*18px;?\s*\}/.test(html)
     && /@property\s+--lc-icon-size\s*\{\s*syntax:\s*"\*";\s*inherits:\s*false;?\s*\}/.test(html)
     && /\.icon-sm\[_ngcontent-[^\]]*\]\s*\{\s*width:\s*var\(--_lc-icon-size,\s*20px\)/.test(html)],
   // 3.13 (request 017): the link in the hero band before JS (4.0: a plain primary button on the band,
   // no inverse variant); lc-input's error state is `input-invalid` (G-WL3, probe-312.ts)
-  ['primary link in the hero band, class before JS (G-WL1)', /<lc-hero(?=[^>]*\sid="compat-band")[^>]*>[^]*?<a(?=[^>]*\sid="compat-inverse")(?=[^>]*\shref="#warteliste")(?=[^>]*\sclass="btn btn-lg btn-primary")[^>]*>(?:<!--[^]*?-->|\s)*Trag dich jetzt in die Warteliste ein/],
+  ['primary link in the hero band, class before JS (G-WL1)', /<lc-hero(?=[^>]*\sid="compat-band")[^>]*>[^]*?<a(?=[^>]*\sid="compat-inverse")(?=[^>]*\shref="#warteliste")(?=[^>]*\sclass="btn btn-lg btn-primary")[^>]*>(?:<!--[^>]*-->|\s)*Trag dich jetzt in die Warteliste ein/],
   // 4.0: no inverse variant; the band sets the fill (white) and the ink of its buttons itself.
   ['band rule in the page CSS: the fill and the ink of its buttons (G-WL1)', /\.lc-band\{[^}]*--lc-fill:\s*#ffffff[^}]*--lc-on-fill:\s*var\(--lc-band-1\)/],
   ['lc-input error state is input-invalid, not input-error (G-WL3)', (html) => /<div[^>]*\sclass="input-container[^"]*\binput-invalid\b[^"]*"/.test(html)
@@ -876,21 +876,21 @@ const EXPECT_IN_HTML = [
   ['sidenav text brand: one plain link home, tile hidden, name as text (G2)', /<a(?=[^>]*\sclass="lc-sidenav__brand")(?=[^>]*\shref="\/")(?=[^>]*\saria-label="Farnholm Budget – Startseite")[^>]*>(?:(?!<\/a>)[^])*?<span(?=[^>]*\sclass="lc-sidenav__brand-tile")(?=[^>]*\saria-hidden="true")[^>]*>(?:(?!<\/a>)[^])*?<span[^>]*\sclass="lc-sidenav__brand-name"[^>]*>Farnholm Budget<\/span>/],
   // The hidden text follows the change without a space (review r1 N2: "+3,1 % , gestiegen").
   // 4.0: `sentiment` is `tone`; a rise that is bad is the `danger` tone.
-  ['stat-trend tone: danger class and the hidden text (G4)', /<span(?=[^>]*\sclass="lc-stat-trend__change lc-stat-trend__change--danger")[^>]*>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="lc-stat-trend__icon")(?=[^>]*\saria-hidden="true")[^>]*>↑<\/span>(?:<!--[^]*?-->|[^<])*\+3,1 %(?:<!--[^]*?-->)*<span[^>]*\sclass="lc-stat-trend__sr-only"[^>]*>, gestiegen, ungünstig<\/span>/],
+  ['stat-trend tone: danger class and the hidden text (G4)', /<span(?=[^>]*\sclass="lc-stat-trend__change lc-stat-trend__change--danger")[^>]*>(?:<!--[^>]*-->|\s)*<span(?=[^>]*\sclass="lc-stat-trend__icon")(?=[^>]*\saria-hidden="true")[^>]*>↑<\/span>(?:<!--[^>]*-->|[^<])*\+3,1 %(?:<!--[^>]*-->)*<span[^>]*\sclass="lc-stat-trend__sr-only"[^>]*>, gestiegen, ungünstig<\/span>/],
   // 3.22.1 (request 031, gap file cockpit-2026-11-01 row 2): a space between label and value
   // and between value and change in the server HTML, so the text reads "Kosten (Monat) 48,2 Mio. €"
-  ['stat-trend: label, value and change separated by a space (WCAG 2.5.3)', /Kosten \(Monat\)<\/span>(?:<!--[^]*?-->)*<\/div> <div[^>]*\sclass="lc-stat-trend__row"[^>]*><span[^>]*>48,2 Mio\. €<\/span>(?:<!--[^]*?-->)* <span[^>]*\sclass="lc-stat-trend__change/],
+  ['stat-trend: label, value and change separated by a space (WCAG 2.5.3)', /Kosten \(Monat\)<\/span>(?:<!--[^>]*-->)*<\/div> <div[^>]*\sclass="lc-stat-trend__row"[^>]*><span[^>]*>48,2 Mio\. €<\/span>(?:<!--[^>]*-->)* <span[^>]*\sclass="lc-stat-trend__change/],
   // 3.15 (request 020, probe-315.ts): the state page's modifiers are classes in
   // the server HTML and the person glyph is the template's SVG, final before JS
-  ['app page lined up with the header: pad-x-header, pad-top-md (app-shell-prove 1–2)', /<lc-app-page(?=[^>]*\sid="compat-page-315")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\blc-app-page--pad-x-header\b)(?=[^>]*\sclass="[^"]*\blc-app-page--pad-top-md\b)[^>]*>/],
+  ['app page lined up with the header: pad-x-header, pad-top-md (app-shell-prove 1–2)', /<lc-app-page(?=[^>]*\sid="compat-page-315")[^>]*>(?:<!--[^>]*-->|\s)*<div(?=[^>]*\sclass="[^"]*\blc-app-page--pad-x-header\b)(?=[^>]*\sclass="[^"]*\blc-app-page--pad-top-md\b)[^>]*>/],
   ['page header pad-top-none (app-shell-prove 2)', /<lc-page-header(?=[^>]*\sid="compat-page-header-315")(?=[^>]*\sclass="[^"]*\blc-page-header--pad-top-none\b)[^>]*>/],
-  ['empty state: tone-primary circle, message-md (app-shell-prove 3–4)', /<lc-empty-state(?=[^>]*\sid="compat-empty-315")[^>]*>(?:<!--[^]*?-->|\s)*<div(?=[^>]*\sclass="[^"]*\bempty-state--tone-primary\b)(?=[^>]*\sclass="[^"]*\bempty-state--message-md\b)[^>]*>(?:<!--[^]*?-->|\s)*<span(?=[^>]*\sclass="empty-state__icon empty-state__icon--primary")(?=[^>]*\saria-hidden="true")[^>]*>/],
-  ['outline btn-tone-primary on a button and a link (app-shell-prove 6)', (html) => /<lc-button(?=[^>]*\sid="compat-tone-315")[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="[^"]*\bbtn-outline\b)(?=[^>]*\sclass="[^"]*\bbtn-tone-primary\b)[^>]*>/.test(html)
+  ['empty state: tone-primary circle, message-md (app-shell-prove 3–4)', /<lc-empty-state(?=[^>]*\sid="compat-empty-315")[^>]*>(?:<!--[^>]*-->|\s)*<div(?=[^>]*\sclass="[^"]*\bempty-state--tone-primary\b)(?=[^>]*\sclass="[^"]*\bempty-state--message-md\b)[^>]*>(?:<!--[^>]*-->|\s)*<span(?=[^>]*\sclass="empty-state__icon empty-state__icon--primary")(?=[^>]*\saria-hidden="true")[^>]*>/],
+  ['outline btn-tone-primary on a button and a link (app-shell-prove 6)', (html) => /<lc-button(?=[^>]*\sid="compat-tone-315")[^>]*>(?:<!--[^>]*-->|\s)*<button(?=[^>]*\sclass="[^"]*\bbtn-outline\b)(?=[^>]*\sclass="[^"]*\bbtn-tone-primary\b)[^>]*>/.test(html)
     && /<a(?=[^>]*\sid="compat-tone-link-315")(?=[^>]*\sclass="[^"]*\bbtn-outline\b)(?=[^>]*\sclass="[^"]*\bbtn-tone-primary\b)[^>]*>/.test(html)],
   ['avatar lc-avatar--person with the template SVG, alone and in the header trigger (app-shell-prove 5)', (html) => {
-    const person = '<div(?=[^>]*\\sclass="[^"]*\\blc-avatar--person\\b)[^>]*>(?:<!--[^]*?-->|\\s)*<svg(?=[^>]*\\sclass="lc-avatar__person")(?=[^>]*\\saria-hidden="true")(?=[^>]*\\sfocusable="false")[^>]*>(?:<!--[^]*?-->|\\s)*<path[^>]*\\sd="M7\\.5 6a4\\.5';
-    return new RegExp(`<lc-avatar(?=[^>]*\\sid="compat-avatar-315")[^>]*>(?:<!--[^]*?-->|\\s)*${person}`).test(html)
-      && new RegExp(`<button(?=[^>]*lc-header__profile-trigger--avatar)(?=[^>]*\\saria-label="Benutzermenü")[^>]*>(?:<!--[^]*?-->|\\s)*<lc-avatar[^>]*>(?:<!--[^]*?-->|\\s)*${person}`).test(html);
+    const person = '<div(?=[^>]*\\sclass="[^"]*\\blc-avatar--person\\b)[^>]*>(?:<!--[^>]*-->|\\s)*<svg(?=[^>]*\\sclass="lc-avatar__person")(?=[^>]*\\saria-hidden="true")(?=[^>]*\\sfocusable="false")[^>]*>(?:<!--[^>]*-->|\\s)*<path[^>]*\\sd="M7\\.5 6a4\\.5';
+    return new RegExp(`<lc-avatar(?=[^>]*\\sid="compat-avatar-315")[^>]*>(?:<!--[^>]*-->|\\s)*${person}`).test(html)
+      && new RegExp(`<button(?=[^>]*lc-header__profile-trigger--avatar)(?=[^>]*\\saria-label="Benutzermenü")[^>]*>(?:<!--[^>]*-->|\\s)*<lc-avatar[^>]*>(?:<!--[^>]*-->|\\s)*${person}`).test(html);
   }],
   // 3.16 (request 022, probe-316.ts): lc-money's visible amount and spoken text
   // in the server HTML, de-DE and on LOCALE_ID (en-US); the NBSP may be &nbsp; (008).
@@ -898,7 +898,7 @@ const EXPECT_IN_HTML = [
   ['money: de-DE, LOCALE_ID and symbol-free amounts with their spoken text before JS (BA-4, 027 AC-10)', (html) => {
     const nbsp = '(?:\\u00a0|&nbsp;|&#160;)';
     const minus = '(?:\\u2212|&minus;|&#8722;)';
-    const money = (id, text, spoken) => new RegExp(`<lc-money(?=[^>]*\\sid="${id}")(?=[^>]*\\sclass="lc-money")[^>]*>(?:<!--[^]*?-->|\\s)*<span(?=[^>]*\\sclass="lc-money__amount")(?=[^>]*\\saria-hidden="true")(?=[^>]*\\sdir="ltr")[^>]*>${text}</span>(?:<!--[^]*?-->)*<span[^>]*\\sclass="lc-money__spoken"[^>]*>${spoken}</span>`).test(html);
+    const money = (id, text, spoken) => new RegExp(`<lc-money(?=[^>]*\\sid="${id}")(?=[^>]*\\sclass="lc-money")[^>]*>(?:<!--[^>]*-->|\\s)*<span(?=[^>]*\\sclass="lc-money__amount")(?=[^>]*\\saria-hidden="true")(?=[^>]*\\sdir="ltr")[^>]*>${text}</span>(?:<!--[^>]*-->)*<span[^>]*\\sclass="lc-money__spoken"[^>]*>${spoken}</span>`).test(html);
     return money('compat-money-de', `${minus}42,17${nbsp}€`, 'minus 42,17 Euro')
       && money('compat-money-app', `${minus}\\$42\\.17`, 'minus 42\\.17 US dollars')
       && money('compat-money-bare', `${minus}42,17`, 'minus 42,17 Euro');
@@ -908,9 +908,9 @@ const EXPECT_IN_HTML = [
   // natively disabled, before JS. Since 4.1 the label stands in a condition
   // (`labelHidden`), so a comment anchor comes before it.
   ['table end column: lc-table__cell--end on the th and the td (021 AC-16)', (html) =>
-    /<th(?=[^>]*\sclass="[^"]*\blc-table__cell--end\b)[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-table__sort-label"[^>]*>(?:<!--[^>]*-->)*Betrag(?:<!--[^]*?-->)*<\/span>/.test(html)
-    && /<td(?=[^>]*\sclass="[^"]*\blc-table__cell--end\b)[^>]*>(?:<!--[^]*?-->|\s)*82(?:<!--[^]*?-->|\s)*<\/td>/.test(html)],
-  ['loading button: aria-disabled and aria-busy, no native disabled (021 AC-16)', /<lc-button(?=[^>]*\sid="compat-loading-317")[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\saria-disabled="true")(?=[^>]*\saria-busy="true")(?=[^>]*\sclass="[^"]*\bbtn-loading\b)(?![^>]*\sdisabled[\s=/>])[^>]*>/],
+    /<th(?=[^>]*\sclass="[^"]*\blc-table__cell--end\b)[^>]*>(?:<!--[^>]*-->|\s)*<span[^>]*\sclass="lc-table__sort-label"[^>]*>(?:<!--[^>]*-->)*Betrag(?:<!--[^>]*-->)*<\/span>/.test(html)
+    && /<td(?=[^>]*\sclass="[^"]*\blc-table__cell--end\b)[^>]*>(?:<!--[^>]*-->|\s)*82(?:<!--[^>]*-->|\s)*<\/td>/.test(html)],
+  ['loading button: aria-disabled and aria-busy, no native disabled (021 AC-16)', /<lc-button(?=[^>]*\sid="compat-loading-317")[^>]*>(?:<!--[^>]*-->|\s)*<button(?=[^>]*\saria-disabled="true")(?=[^>]*\saria-busy="true")(?=[^>]*\sclass="[^"]*\bbtn-loading\b)(?![^>]*\sdisabled[\s=/>])[^>]*>/],
   // 3.18 (request 023, home.html): `showMore` puts the "Mehr" link after the
   // two destinations of the floating bar, the same markup as on overflow, before JS
   // 3.19 (request 024, home.html): the paginated table keeps the md size class,
@@ -919,14 +919,14 @@ const EXPECT_IN_HTML = [
     const table = html.match(/<lc-table(?=[^>]*\sid="compat-table-319")[^>]*>(?:(?!<\/lc-table>)[^])*<\/lc-table>/)?.[0] ?? '';
     return /<div(?=[^>]*\sclass="lc-table-pagination lc-table-pagination--md")[^>]*>/.test(table)
       && /<lc-select(?=[^>]*\sclass="[^"]*\blc-table-pagination__size\b)[^>]*>(?:(?!<\/lc-select>)[^])*?>\s*5 \/ page\s*</.test(table)
-      && /<div[^>]*\sclass="lc-table-pagination__pager"[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="lc-table-pagination__btn")(?=[^>]*\saria-label="Previous page")[^>]*>/.test(table);
+      && /<div[^>]*\sclass="lc-table-pagination__pager"[^>]*>(?:<!--[^>]*-->|\s)*<button(?=[^>]*\sclass="lc-table-pagination__btn")(?=[^>]*\saria-label="Previous page")[^>]*>/.test(table);
   }],
   // 3.19.1 (request 025, home.html): a standalone toast keeps its classes, and
   // its element rule (block, at most 400 px; `:host` never applied) is in the page's styles before JS
   ['standalone toast: its classes and the block rule before JS (025 AC-12)', (html) =>
     /<lc-toast(?=[^>]*\sid="compat-toast-3191")(?=[^>]*\sclass="lc-toast lc-toast--success")[^>]*>/.test(html)
     && /lc-toast:not\(lc-toast-outlet lc-toast\)\s*\{\s*display:\s*block;\s*width:\s*100%;\s*max-width:\s*400px/.test(html)],
-  ['bottom nav "Mehr" on request (023 AC-8)', /<nav(?=[^>]*\saria-label="Hauptnavigation unten")[^>]*>(?:(?!<\/nav>)[^])*?<li[^>]*>(?:<!--[^]*?-->|\s)*<a(?=[^>]*\sclass="[^"]*\blc-bottom-nav__item\b)(?=[^>]*\shref="[^"]*\/mehr")[^>]*>(?:(?!<\/a>)[^])*?<span[^>]*\sclass="lc-bottom-nav__label"[^>]*>(?:<!--[^]*?-->|\s)*Mehr(?:<!--[^]*?-->|\s)*<\/span>/],
+  ['bottom nav "Mehr" on request (023 AC-8)', /<nav(?=[^>]*\saria-label="Hauptnavigation unten")[^>]*>(?:(?!<\/nav>)[^])*?<li[^>]*>(?:<!--[^>]*-->|\s)*<a(?=[^>]*\sclass="[^"]*\blc-bottom-nav__item\b)(?=[^>]*\shref="[^"]*\/mehr")[^>]*>(?:(?!<\/a>)[^])*?<span[^>]*\sclass="lc-bottom-nav__label"[^>]*>(?:<!--[^>]*-->|\s)*Mehr(?:<!--[^>]*-->|\s)*<\/span>/],
   // 3.21 (request 028, probe-321.ts): lc-bar-chart labelLayout="wrap" before JS.
   // Horizontal: the named img, each row's label and valueText as text, the
   // longest bar 0% → 100% of its track, no inline style below the host (CSP).
@@ -936,7 +936,7 @@ const EXPECT_IN_HTML = [
   ['bar chart wrap: rows, values and column labels as text before JS (028 AC-2, AC-7, AC-13)', (html) => {
     const nbsp = '(?:\\u00a0|&nbsp;|&#160;)';
     const dot = '(?:\\u00b7|&middot;|&#183;|&#xb7;)';
-    const c = '(?:<!--[^]*?-->)*';
+    const c = '(?:<!--[^>]*-->)*';
     const chart = (id) => html.match(new RegExp(`<lc-bar-chart(?=[^>]*\\sid="${id}")[^>]*>(?:(?!</lc-bar-chart>)[^])*</lc-bar-chart>`))?.[0] ?? '';
     const rows = chart('compat-bar-321');
     const columns = chart('compat-bar-321-columns');
@@ -950,7 +950,7 @@ const EXPECT_IN_HTML = [
       && /<svg(?=[^>]*\srole="img")[^>]*>/.test(columns)
       && !/lc-bar-chart__label\b/.test(columns)
       && /class="lc-bar-chart__grid-label"[^>]*>\s*100k\s*</.test(columns)
-      && new RegExp(`<div(?=[^>]*\\sclass="lc-bar-chart__category-labels")(?=[^>]*\\saria-hidden="true")[^>]*>(?:(?:<!--[^]*?-->|\\s)*<span[^>]*\\sclass="lc-bar-chart__category-label"[^>]*>${c}(?:Demo Applikation|Demo Arbeitsplatz|Demo Netz)${c}</span>){3}`).test(columns)
+      && new RegExp(`<div(?=[^>]*\\sclass="lc-bar-chart__category-labels")(?=[^>]*\\saria-hidden="true")[^>]*>(?:(?:<!--[^>]*-->|\\s)*<span[^>]*\\sclass="lc-bar-chart__category-label"[^>]*>${c}(?:Demo Applikation|Demo Arbeitsplatz|Demo Netz)${c}</span>){3}`).test(columns)
       && new RegExp(`<span[^>]*\\sclass="lc-bar-chart__row-value"[^>]*>${c}313000 ${dot} 54\\.8%${c}</span>`).test(share);
   }],
   // 3.22 (request 030, probe-322.ts): with `unregistered: 'placeholder'` and
@@ -959,7 +959,7 @@ const EXPECT_IN_HTML = [
   // the placeholder (BA-6, 030 AC-6).
   ['search input: the magnifier prerendered, not the placeholder (BA-6, 030 AC-6)', (html) => {
     const icon = html.match(/<lc-search-input(?=[^>]*\sid="compat-search-322")[^>]*>(?:(?!<\/lc-search-input>)[^])*?<lc-icon(?=[^>]*\sclass="[^"]*\bsearch-input__icon\b)[^>]*>(?:(?!<\/lc-icon>)[^])*<\/lc-icon>/)?.[0] ?? '';
-    return /<span[^>]*\sclass="icon-container[^"]*"[^>]*>(?:<!--[^]*?-->|\s)*<svg(?=[^>]*\saria-hidden="true")(?=[^>]*\swidth="24px")[^>]*>(?:<!--[^]*?-->|\s)*<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/.test(icon)
+    return /<span[^>]*\sclass="icon-container[^"]*"[^>]*>(?:<!--[^>]*-->|\s)*<svg(?=[^>]*\saria-hidden="true")(?=[^>]*\swidth="24px")[^>]*>(?:<!--[^>]*-->|\s)*<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/.test(icon)
       && !/<rect\b|<text\b/.test(icon);
   }],
   // 3.23 (request 035, home.html): the flush form's class is in the server
@@ -972,8 +972,8 @@ const EXPECT_IN_HTML = [
   // 3.24 (request 037, home.html): a link card is a real link before JS, its
   // anchor inside the heading (quellen row 1, 037 AC-15). The static `href`
   // also stays on the lc-card host, so the checks name the anchor's class.
-  ['link card route', /<h2\b[^>]*class="card__title"[^>]*>(?:<!--[^]*?-->|\s)*<a(?=[^>]*\sclass="card__link")(?=[^>]*\shref="\/quellen\/usm\?ansicht=laeufe")[^>]*>Quelle<\/a>/],
-  ['link card href', /<h3\b[^>]*class="card__title"[^>]*>(?:<!--[^]*?-->|\s)*<a(?=[^>]*\sclass="card__link")(?=[^>]*\shref="\/de\/hilfe")[^>]*>Hilfe<\/a>/],
+  ['link card route', /<h2\b[^>]*class="card__title"[^>]*>(?:<!--[^>]*-->|\s)*<a(?=[^>]*\sclass="card__link")(?=[^>]*\shref="\/quellen\/usm\?ansicht=laeufe")[^>]*>Quelle<\/a>/],
+  ['link card href', /<h3\b[^>]*class="card__title"[^>]*>(?:<!--[^>]*-->|\s)*<a(?=[^>]*\sclass="card__link")(?=[^>]*\shref="\/de\/hilfe")[^>]*>Hilfe<\/a>/],
   // 3.25 (request 039, F-17, home.html): a clickable description-list row
   // keeps its dt + dd pair (no role, no tabindex on the row) and ends its dd
   // with a native button named by the term and value ids, before JS.
@@ -983,7 +983,7 @@ const EXPECT_IN_HTML = [
     return Boolean(uid)
       && /<div(?=[^>]*\sclass="lc-dl__row lc-dl__row--clickable")[^>]*>/.test(dl)
       && new RegExp(`<dd(?=[^>]*\\sid="${uid}-v0")[^>]*>`).test(dl)
-      && new RegExp(`<button(?=[^>]*\\stype="button")(?=[^>]*\\sclass="lc-dl__action")(?=[^>]*\\saria-labelledby="${uid}-t0 ${uid}-v0")[^>]*></button>(?:<!--[^]*?-->|\\s)*</dd>`).test(dl)
+      && new RegExp(`<button(?=[^>]*\\stype="button")(?=[^>]*\\sclass="lc-dl__action")(?=[^>]*\\saria-labelledby="${uid}-t0 ${uid}-v0")[^>]*></button>(?:<!--[^>]*-->|\\s)*</dd>`).test(dl)
       && !/\s(?:role|tabindex)=/.test(dl);
   }],
   // 3.25.2 (request 040, probe-3252.ts, 037 review finding 5): the native file
@@ -996,7 +996,7 @@ const EXPECT_IN_HTML = [
     const input = upload.match(/<input\b[^>]*>/)?.[0] ?? '';
     const zoneAt = upload.search(/<div(?=[^>]*\srole="button")/);
     const zone = zoneAt < 0 ? '' : upload.slice(zoneAt);
-    const c = '(?:<!--[^]*?-->)*';
+    const c = '(?:<!--[^>]*-->)*';
     return /\stype="file"/.test(input) && /\sclass="file-upload__input"/.test(input)
       && !/\s(?:tabindex|aria-hidden)=/.test(input)
       && upload.indexOf('<input') < zoneAt
@@ -1082,12 +1082,12 @@ const EXPECT_IN_HTML = [
   // the badge and its hidden "1 offen"; the sidenav's Kosten link (probe-314.ts)
   // hides its lc-badge and reads "1 offen" from the hidden span (050 AC-13).
   ['badge text before JS: bottom nav "Mehr" and a sidenav item (050 AC-13)', (html) => {
-    const c = '(?:<!--[^]*?-->|\\s)*';
+    const c = '(?:<!--[^>]*-->|\\s)*';
     const more = html.match(/<a(?=[^>]*\sclass="[^"]*\blc-bottom-nav__item\b)(?=[^>]*\shref="[^"]*\/mehr")[^>]*>(?:(?!<\/a>)[^])*<\/a>/)?.[0] ?? '';
     const costs = html.match(/<a(?=[^>]*\sclass="[^"]*\blc-sidenav__nav-item\b)(?=[^>]*\shref="\/kosten")[^>]*>(?:(?!<\/a>)[^])*<\/a>/)?.[0] ?? '';
     return new RegExp(`<span[^>]*\\sclass="lc-bottom-nav__badge"[^>]*>${c}<lc-badge[^>]*>(?:(?!</lc-badge>)[^])*>${c}1${c}</`).test(more)
       && new RegExp(`<span[^>]*\\sclass="lc-bottom-nav__label"[^>]*>${c}Mehr${c}</span>${c}<span[^>]*\\sclass="lc-bottom-nav__sr-only"[^>]*>1 offen</span>`).test(more)
-      && new RegExp(`<lc-badge(?=[^>]*\\saria-hidden="true")(?=[^>]*\\sclass="[^"]*\\blc-sidenav__nav-badge\\b)[^>]*>(?:(?!</lc-badge>)[^])*</lc-badge>(?:<!--[^]*?-->)* <span[^>]*\\sclass="lc-sidenav__sr-only"[^>]*>1 offen</span>`).test(costs);
+      && new RegExp(`<lc-badge(?=[^>]*\\saria-hidden="true")(?=[^>]*\\sclass="[^"]*\\blc-sidenav__nav-badge\\b)[^>]*>(?:(?!</lc-badge>)[^])*</lc-badge>(?:<!--[^>]*-->)* <span[^>]*\\sclass="lc-sidenav__sr-only"[^>]*>1 offen</span>`).test(costs);
   }],
   // 3.33 (request 052, app-shell row 1, probe-333.ts): `contextPlacement="below"`
   // is a class and CSS only: the header carries the class, the context button is
@@ -1100,7 +1100,7 @@ const EXPECT_IN_HTML = [
     return /<header[^>]*\sclass="[^"]*\blc-header--context-below\b/.test(h)
       && (h.match(/\sclass="lc-header__context-info"/g) ?? []).length === 1
       && (h.match(/\sclass="lc-header__context-info lc-header__context-info--row"/g) ?? []).length === 1
-      && /<\/div>(?:<!--[^]*?-->)*<button[^>]*\sclass="lc-header__context-info lc-header__context-info--row"/.test(h)
+      && /<\/div>(?:<!--[^>]*-->)*<button[^>]*\sclass="lc-header__context-info lc-header__context-info--row"/.test(h)
       && /\.lc-header__context-info--row\s*\{\s*display:\s*none;?\s*\}/.test(html)
       && /\.lc-header--context-below\s+\.lc-header__end\s*>\s*\.lc-header__context-info\s*\{\s*display:\s*none;?\s*\}/.test(html)
       && /\saria-label="Monatsstand wählen, Monatsstand September 2026 · Fassung 1"/.test(h)
