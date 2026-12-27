@@ -193,7 +193,7 @@ export const BesideALongText: Story = {
     docs: {
       description: {
         story:
-          'Beside other content stars and value count as one line, so a long text doesn\'t send the value below the stars: the stars of a list stand on one edge, and the rows of a table are as high as their text. A read-only or disabled rating in `sm` or `md` with up to five stars and no count does so at every width, every other one from 768 px. In a place narrower than the line, and with enlarged text, the value still goes below the stars. The stars keep their size, so let a row wrap where it has no room for them and the longest word, here below 18rem.',
+          'Beside other content stars and value count as one line, so a long text doesn\'t send the value below the stars: the stars of a list stand on one edge, and the rows of a table are as high as their text. A read-only or disabled rating in `sm` or `md` with up to five stars and no count does so at every width, every other one from 768 px. In a place narrower than the line, and with enlarged text, the value still goes below the stars; in a row that wraps, `flex: none` on the rating keeps them together. The stars keep their size, so let a row wrap where it has no room for them and the longest word, here below 20rem.',
       },
     },
   },
@@ -219,7 +219,8 @@ export const BesideALongText: Story = {
       <style>
         .rated-projects { container-type: inline-size; display: grid; gap: var(--lc-space-3); max-inline-size: 32rem; margin: 0; padding: 0; list-style: none; }
         .rated-projects li { display: flex; justify-content: space-between; align-items: center; gap: var(--lc-space-1) var(--lc-space-3); }
-        @container (width < 18rem) {
+        .rated-projects lc-rating { flex: none; }
+        @container (width < 20rem) {
           .rated-projects li { flex-wrap: wrap; }
         }
       </style>`,
