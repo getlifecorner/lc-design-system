@@ -29,7 +29,8 @@ describe('the options of a toggle group', () => {
     expect(valuesOf(file, FULL)).toEqual({ display: 'block', 'max-inline-size': '100%' });
     expect(valuesOf(file, `${FULL} ${GROUP}`)).toMatchObject({ 'inline-size': 'max-content', 'min-inline-size': '100%', 'max-inline-size': '100%' });
     // At enlarged text they don't fit beside a neighbour: there they take rows, down to the longest word.
-    expect(valuesOf(file, `${FULL} ${GROUP}`, ENLARGED)).toEqual({ 'inline-size': 'auto', 'margin-inline-end': '0' });
+    // The sides stay 0.5rem for every number of options: with less, one letter would ask for under 44 px.
+    expect(valuesOf(file, `${FULL} ${GROUP}`, ENLARGED)).toEqual({ '--_side': '0.5rem', 'inline-size': 'auto', 'margin-inline-end': '0' });
   });
 
   it('take rows at enlarged text and wrap a label wider than the page', () => {
@@ -48,7 +49,7 @@ describe('the options of a toggle group', () => {
   // a grid for: with 132 px instead of 140 the options of "All | Active only" took two rows on a
   // tablet. There the label brings them.
   it.each(SIZES)('as wide as its box have 44 px to touch at size %s, however short their label is', (size) => {
-    expect(valuesOf(file, `${FULL} ${GROUP} ${OPTION}`, COARSE)).toEqual({ 'flex-basis': '44px', 'padding-inline': '0.5rem' });
+    expect(valuesOf(file, `${FULL} ${GROUP} ${OPTION}`, COARSE)).toEqual({ 'flex-basis': '44px', 'padding-inline': 'var(--_side)' });
     expect(valuesOf(file, `${FULL} ${OPTION}`, COARSE)).toEqual({});
     const label = `${FULL} ${GROUP}--${size} ${GROUP}__label`;
     expect(valuesOf(file, label, COARSE)).toEqual({ 'min-inline-size': `calc(44px - 2 * ${side(size)})` });
@@ -58,10 +59,16 @@ describe('the options of a toggle group', () => {
 
   // With the full sides "Tag | Woche | Monat | Quartal | Jahr" took two rows on a phone, where one
   // was enough up to 4.0. The margin is what a row or a grid sees of them: the group fills its box.
-  it.each(SIZES)('as wide as its box have sides of 8 px on a touch screen, but ask a row or a grid for the full ones at size %s', (size) => {
+  it.each(SIZES)('as wide as its box have narrower sides on a touch screen, but ask a row or a grid for the full ones at size %s', (size) => {
     expect(valuesOf(file, `${FULL} ${GROUP}--${size}`, COARSE)).toEqual({
       'margin-inline-end': `calc(var(--_options, 0) * 2 * (${side(size)} - ${valuesOf(file, `${FULL} ${GROUP} ${OPTION}`, COARSE)['padding-inline']}))`,
     });
+  });
+
+  // With 8 px for every number of options "Mon … Sun", or "Mo … So" with a dot on a day, missed a few
+  // px of a phone of 360 px, and the seventh day stood alone in a second row.
+  it('as wide as its box have sides of 8 px on a touch screen, from seven options on 4 px', () => {
+    expect(valuesOf(file, `${FULL} ${GROUP}`, COARSE)).toEqual({ '--_side': 'clamp(0.25rem, (6.5 - var(--_options, 0)) * 1rem, 0.5rem)' });
   });
 
   // The margin would be room to scroll in a host with `overflow`.

@@ -142,7 +142,7 @@ export const FullWidthLongLabelsDe: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1 the options of a `fullWidth` group take rows where their labels don’t fit side by side, and a label wider than a row wraps, with a hyphen in the page’s `lang` where the word has 12 letters or more. Before, a label ran into its neighbour on a phone and out of the group. Options that fit stay in one row and share it equally, but a word that needs more than its part keeps its width. On a touch screen each option is at least 44 px wide.',
+          'Since 4.1 the options of a `fullWidth` group take rows where their labels don’t fit side by side, and a label wider than a row wraps, with a hyphen in the page’s `lang` where the word has 12 letters or more. Before, a label ran into its neighbour on a phone and out of the group. Options that fit stay in one row and share it equally, but a word that needs more than its part keeps its width. On a touch screen each option is at least 44 px wide, and from seven options on it keeps 4 px beside its label instead of 8, so that a week stays in one row on a phone.',
       },
     },
   },
@@ -158,14 +158,18 @@ export const FullWidthLongLabelsDe: Story = {
         { value: 'year', label: 'Jahr' },
       ],
       views: ['Tag', 'Woche', 'Monat', 'Quartal', 'Jahr'].map((label) => ({ value: label, label })),
-      days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((label) => ({ value: label, label })),
+      days: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((label) => ({
+        value: label,
+        label,
+        dot: ['Mo', 'Do'].includes(label) ? 'warning' : undefined,
+      })),
     },
     template: `
       <div lang="de" style="display: flex; flex-direction: column; gap: 24px; max-inline-size: 328px;">
         <lc-toggle-group [options]="areas" value="budgets" fullWidth ariaLabel="Bereich" />
         <lc-toggle-group [options]="periods" value="quarter" fullWidth ariaLabel="Zeitraum" />
         <lc-toggle-group [options]="views" value="Woche" fullWidth ariaLabel="Ansicht" />
-        <lc-toggle-group [options]="days" value="Mi" size="sm" fullWidth ariaLabel="Wochentag" />
+        <lc-toggle-group [options]="days" value="Mi" fullWidth ariaLabel="Wochentag" />
       </div>`,
   }),
 };

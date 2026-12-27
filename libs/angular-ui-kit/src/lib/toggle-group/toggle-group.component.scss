@@ -36,16 +36,22 @@
   // Where people touch, an option has at least 44 px, its sides counted in. Sides of 8 px, so
   // as many options stand side by side as up to 4.0, with 18 px between two labels.
   @media (pointer: coarse) {
+    // From seven options on they are 4 px: such labels are short, and a week stays in one row
+    // on a phone of 360 px, as up to 4.0, with "Mon, Tue, Wed" or a dot on its days too.
+    .lc-toggle-group {
+      --_side: clamp(0.25rem, (6.5 - var(--_options, 0)) * 1rem, 0.5rem);
+    }
+
     .lc-toggle-group .lc-toggle-group__btn {
       flex-basis: 44px;
-      padding-inline: 0.5rem;
+      padding-inline: var(--_side);
     }
 
     @each $size, $side in (sm: 0.625rem, md: 0.875rem, lg: 1rem) {
       // Towards a row or a grid the group asks for the full sides, as up to 4.0. The margin
       // counts only there: the group fills its box, which leaves no room for it.
       .lc-toggle-group--#{$size} {
-        margin-inline-end: calc(var(--_options, 0) * 2 * (#{$side} - 0.5rem));
+        margin-inline-end: calc(var(--_options, 0) * 2 * (#{$side} - var(--_side)));
       }
 
       // A basis doesn't count there, so the label brings the 44 px, less the full sides.
@@ -150,8 +156,11 @@
     @include parts.segment-in-rows;
   }
 
-  // Its options take rows beside a neighbour too, down to the longest word.
+  // Its options take rows beside a neighbour too, down to the longest word. The sides stay
+  // 0.5rem for every number of options: with less, one letter would ask for under 44 px.
   :host(.lc-toggle-group--full-width) .lc-toggle-group {
+    --_side: 0.5rem;
+
     inline-size: auto;
     margin-inline-end: 0;
   }
