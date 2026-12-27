@@ -473,6 +473,13 @@
   }
 }
 
+// The switch at enlarged text: options that don't fit side by side take another row. Goes
+// into the component's one `mix.enlarged-text` block.
+@mixin segments-in-rows {
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+}
+
 // ── Steps on a line ──────────────────────────────────────────────────────
 
 // The mark of a step: a circle with its number or icon. Without one of the states

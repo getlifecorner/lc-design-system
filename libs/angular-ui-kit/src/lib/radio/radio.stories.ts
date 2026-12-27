@@ -141,6 +141,25 @@ export const Sizes: Story = {
   }),
 };
 
+export const LongLabelDe: Story = {
+  name: 'Long Label (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'As in `lc-checkbox`: since 4.1 a single word that is wider than its place at enlarged text (from 125 %) gets a hyphen in the page’s `lang`, in the label, the helper text and the error text.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 12px; max-width: 20rem">
+        <lc-radio name="report" value="week" label="Wöchentliche Zusammenfassung der Baustellenberichte" helperText="Freitags, mit den Dachbegrünungsterminen der nächsten Woche." [checked]="true" />
+        <lc-radio name="report" value="each" label="Einzelbenachrichtigungen" />
+      </div>`,
+  }),
+};
+
 export const ShippingMethod: Story = {
   name: 'Shipping Method (Composition)',
   render: () => ({

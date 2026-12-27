@@ -365,6 +365,21 @@
   }
 }
 
+// Enlarged text: the modes take rows instead of standing outside the frame, which clips.
+@include mix.enlarged-text {
+  .lc-rich-text-editor__modes {
+    @include parts.segments-in-rows;
+  }
+
+  .lc-rich-text-editor__mode-btn {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
+    white-space: normal;
+  }
+}
+
 // The text itself: the same look as in lc-markdown. It is written as HTML, so it
 // has no scope attribute, and rules inside the component never reached it: in 3.x
 // lists had no marks, quotes and links no look of their own (4.0).

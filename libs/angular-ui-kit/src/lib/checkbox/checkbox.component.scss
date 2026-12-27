@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 
 // Checkbox Component Styles
@@ -284,5 +285,27 @@
   // keeps the text below it 4 px away. One line still fits the 44 px row.
   .checkbox-label:has(+ .checkbox-help-text, + .checkbox-error-message) .checkbox-label-text {
     padding-block: 0.5rem;
+  }
+}
+
+// Enlarged text: a word wider than the field gets a hyphen in the page's `lang`, or breaks,
+// instead of running out of the page. `break-word`, not `anywhere`: in a table or a grid
+// the label still asks for the width of its longest word.
+@include mix.enlarged-text {
+  :where(:host),
+  .checkbox-label {
+    max-inline-size: 100%;
+  }
+
+  .checkbox-label-text {
+    min-inline-size: 0;
+  }
+
+  .checkbox-label-text,
+  .checkbox-help-text,
+  .checkbox-error-message {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
   }
 }

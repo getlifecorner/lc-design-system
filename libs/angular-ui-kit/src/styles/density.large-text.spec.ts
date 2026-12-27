@@ -159,10 +159,12 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by thirteen components, each in one block after the rules it changes', () => {
+    it('is read by seventeen components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         'card/card.component.scss',
+        // Since 4.1: a word wider than the field gets a hyphen (`labels.large-text.spec.ts`).
+        'checkbox/checkbox.component.scss',
         'choice-prompt/choice-prompt.component.scss',
         'date-range-picker/date-range-picker.component.scss',
         'description-list/description-list.component.scss',
@@ -174,8 +176,11 @@ describe('rules for enlarged text only', () => {
         'list/list.component.scss',
         'log-viewer/log-viewer.component.scss',
         'pagination/pagination.component.scss',
+        'radio/radio.component.scss',
         // Since 4.1: at enlarged text the value of the stars may take a line of its own at every width.
         'rating/rating.component.scss',
+        // Since 4.1: the modes take rows instead of standing outside the frame.
+        'rich-text-editor/rich-text-editor.component.scss',
         'stat-trend/stat-trend.component.scss',
         'toast/toast.component.scss',
         'toggle-group/toggle-group.component.scss',

@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 
 // Radio Component Styles
@@ -261,5 +262,27 @@
   // keeps the text below it 4 px away. One line still fits the 44 px row.
   .radio-label:has(+ .radio-help-text, + .radio-error-message) .radio-label-text {
     padding-block: 0.5rem;
+  }
+}
+
+// Enlarged text: a word wider than the field gets a hyphen in the page's `lang`, or breaks,
+// instead of running out of the page. `break-word`, not `anywhere`: in a table or a grid
+// the label still asks for the width of its longest word.
+@include mix.enlarged-text {
+  :where(:host),
+  .radio-label {
+    max-inline-size: 100%;
+  }
+
+  .radio-label-text {
+    min-inline-size: 0;
+  }
+
+  .radio-label-text,
+  .radio-help-text,
+  .radio-error-message {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
   }
 }

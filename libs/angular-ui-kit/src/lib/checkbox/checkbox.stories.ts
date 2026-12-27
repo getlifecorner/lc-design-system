@@ -183,6 +183,26 @@ export const SizesWithHelpText: Story = {
   }),
 };
 
+export const LongLabelDe: Story = {
+  name: 'Long Label (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A long label takes as many lines as it needs. Since 4.1 a single word that is wider than its place at enlarged text (from 125 %) gets a hyphen in the page’s `lang`, in the label, the helper text and the error text; before, it ran out of the page.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 12px; max-width: 20rem">
+        <lc-checkbox label="Wöchentliche Zusammenfassung der Baustellenberichte" helperText="Freitags, mit den Dachbegrünungsterminen der nächsten Woche." [checked]="true" />
+        <lc-checkbox label="Benachrichtigungen" />
+        <lc-checkbox label="Ich akzeptiere die Nutzungsbedingungen" error="Bitte bestätige die Nutzungsbedingungen." />
+      </div>`,
+  }),
+};
+
 export const Indeterminate: Story = {
   parameters: {
     docs: { description: { story: 'Partially selected parent checkbox; the state clears on the next user toggle.' } },
