@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { valuesOf } from '../../testing/css-rules';
 import { GanttChartComponent, GanttTask } from './gantt-chart.component';
 
 /**
@@ -197,6 +198,12 @@ describe('GanttChartComponent (4.1)', () => {
       expect(heights('.lc-gantt__bar')).toEqual([50, 50, 50]);
       expect(tops('.lc-gantt__bar')).toEqual([44, 182, 320]);
       expect(arrows()).toEqual([[69, 69, 345, 345]]);
+    });
+
+    it('cuts a name after two lines, and with enlarged text after six', () => {
+      const lines = (selector: string) => valuesOf('gantt-chart/gantt-chart.component.scss', selector)['-webkit-line-clamp'];
+      expect(lines('.lc-gantt__label-text')).toBe('2');
+      expect(lines('.lc-gantt--enlarged .lc-gantt__label-text')).toBe('6');
     });
 
     // 36 px per day from 31 October; today is the 17th, the 18th column.

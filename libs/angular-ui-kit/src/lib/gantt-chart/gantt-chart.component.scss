@@ -78,11 +78,12 @@
 }
 
 // Since 4.1: from 125 % text the component measures the names and makes the rows as
-// tall. A name takes up to four lines, and the paddings leave it their room; in a card
-// it still begins at the card's text edge.
+// tall. On a phone a name that is whole in its two lines at 100 % needs up to six at
+// 200 %. The paddings leave it their room; in a card it still begins at the card's text
+// edge.
 .lc-gantt--enlarged {
   .lc-gantt__label-text {
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 6;
   }
 
   .lc-gantt__labels-header,
