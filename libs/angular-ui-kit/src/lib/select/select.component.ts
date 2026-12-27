@@ -64,6 +64,9 @@ interface VisibleSelectGroup {
  *
  * The dropdown takes the `lang` of the host's closest `[lang]` (since 3.31).
  *
+ * Beside a text without a width it gives way, down to 6rem (since 4.1): give that text `flex: 1` or a `1fr` column,
+ * and the field keeps its own width.
+ *
  * @example
  * ```html
  * <lc-select [options]="options" placeholder="Choose" [(ngModel)]="selected" />

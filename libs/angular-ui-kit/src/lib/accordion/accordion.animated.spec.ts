@@ -93,10 +93,12 @@ describe('lc-accordion animated (4.1)', () => {
 });
 
 describe('lc-accordion with a line that never wraps (4.1)', () => {
-  it('lays its host out as one column that may be narrower than the content', () => {
+  it('lays its host out as one column that may be narrower than the content, down to 6rem', () => {
     expect(valuesOf(SHEET, ':host')).toEqual({
       display: 'grid',
-      'grid-template-columns': 'minmax(0, 1fr)',
+      // Not from 0: a text without a width beside the accordion would push it away. `30vw`
+      // counts on a phone with 200 % text, where 6rem are 192 px.
+      'grid-template-columns': 'minmax(min(6rem, 30vw), 1fr)',
       'align-content': 'start',
     });
   });

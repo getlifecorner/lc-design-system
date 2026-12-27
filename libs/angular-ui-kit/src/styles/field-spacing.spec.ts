@@ -93,6 +93,17 @@ describe('the spacing of a field', () => {
     expect(valuesOf('assignment/assignment.component.scss', place)).toEqual({ 'align-content': 'stretch', 'block-size': '100%' });
   });
 
+  // The column from 0 alone let a text without a width beside the field push it away, to 0 px.
+  it('select: a line without height keeps 6rem of it in sight, and never widens a narrower place', () => {
+    expect(valuesOf('select/select.component.scss', ':host::before')).toEqual({
+      content: '""',
+      display: 'block',
+      'flex-basis': '0',
+      'inline-size': 'min(6rem, 30vw)',
+      'max-inline-size': '100%',
+    });
+  });
+
   it('rich-text-editor: the row below the field brings the 4 px, for the error as for the helper text', () => {
     const file = 'rich-text-editor/rich-text-editor.component.scss';
     expect(px(valuesOf(file, '.lc-rich-text-editor__footer')['padding-block-start'])).toBe(4);

@@ -13,6 +13,18 @@
   position: relative;
 }
 
+// 4.1: a line without height, the floor for a text without a width beside the field, which would
+// push it away. It counts only where the browser asks how narrow the field can get; in a place
+// that is narrower, `100%` wins. `30vw` keeps it inside a phone with 200 % text, and `flex-basis`
+// takes its width away where the host itself is a flex row.
+:host::before {
+  content: '';
+  display: block;
+  flex-basis: 0;
+  inline-size: min(6rem, 30vw);
+  max-inline-size: 100%;
+}
+
 // Computed classes applied via TypeScript
 .lc-select {
   position: relative;

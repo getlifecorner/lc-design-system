@@ -46,6 +46,8 @@ export type AccordionHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
  *   browser's page search, which opens the section), or a lazy or destroyable
  *   one (`lcAccordionContent` + `[lazy]` / `[destroyOnClose]`). A line that never
  *   wraps needs its own `overflow: hidden`, in a flex row also `min-width: 0`.
+ * - Beside a text without a width it gives way, down to 6rem (since 4.1): give
+ *   that text `flex: 1` or a `1fr` column, and the accordion keeps its own width
  * - Accessible: the header is the native `<summary>` with a real heading
  *   (`headingLevel`) in it; the closed body is out of the tab order
  * - CSS hooks, set on the host or an ancestor: `--lc-accordion-border` (frame
