@@ -2,7 +2,7 @@
 
 - **From:** bundle (life-os, finance-intelligence, owner)
 - **Received:** 2026-12-26
-- **Gap IDs:** K4-1 to K4-22, FI4-1 to FI4-10, G-BA-avatar-size, G-CC-icons, CC-4 to CC-16, DP-1 to DP-22 (life-os); quellen-2026-12-21 rows 3 and 4, desktop-2026-12-22 rows 6 to 17 (finance-intelligence); 090-s1, backlog 091-n1 to 091-n12, 089-n1, 089-n5, 090-n1 to 090-n5 (owner)
+- **Gap IDs:** K4-1 to K4-23, FI4-1 to FI4-10, G-BA-avatar-size, G-CC-icons, CC-4 to CC-16, DP-1 to DP-22 (life-os); quellen-2026-12-21 rows 3 and 4, desktop-2026-12-22 rows 6 to 17 (finance-intelligence); 090-s1, backlog 091-n1 to 091-n12, 089-n1, 089-n5, 090-n1 to 090-n5 (owner)
 - **Referenced files:** /Users/eric/Documents/Projekte/usm/finance-intelligence/.claude/worktrees/048-column-mapping/docs/ux/gaps/quellen-2026-12-21.md (rows 3, 4); /Users/eric/Documents/Projekte/usm/finance-intelligence/.claude/worktrees/desktop-konzept/docs/ux/gaps/desktop-2026-12-22.md (rows 6 to 17); /Users/eric/Documents/Projekte/life-cockpit/life-os/docs/ux/concepts/bank-accounts.md (section 6.1d); /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/005-contract-discovery/docs/ux/concepts/contract-candidates.md; /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/012-desktop-pages/specs/012-desktop-pages/kit-gaps.md; requests/090-desktop-layout-assignment-touch-targets/review.md (round 3, finding 12); requests/BACKLOG.md
 - **Kit version at intake:** 4.0.0
 
@@ -22,7 +22,7 @@ The agents' memory holds names and values from 3.x (`--color-…`, `--spacing-�
 
 ## Requirement (verbatim)
 
-# Bundle of 10 collected requirements (items 11 to 14 came later)
+# Bundle of 10 collected requirements (items 11 to 15 came later)
 
 Started by the owner on 2026-12-26 15:04: one request and one version for all items. Each item keeps its requester (from:), its directory (dir:) and its date.
 
@@ -251,3 +251,14 @@ FI4-8 (lc-card): the body of a card is a flex column without a gap and without a
 FI4-9 (lc-pipeline, belongs to AC-67 / desktop row 10): four steps, size="sm", with captions, inside a card on a phone page: the host is 292 px wide (360 px minus the page's and the card's padding), a step's text box 70 px, the caption "Freigegeben" (12 px) 70.7 px. It breaks into "Freigegebe" and "n", without a hyphen, twice in one row. In 3.65 it broke as "Freige-ben" with a hyphen. Captions compute `hyphens: manual`; only labels from five steps on hyphenate. Wanted: a caption (and a label) wider than its step breaks at a syllable with a hyphen (`hyphens: auto` before `overflow-wrap: anywhere`) for any number of steps, or uses the few pixels up to the next step first. Accepted when: at a host width of 292 px with four steps no caption or label ends in a single letter on its own line.
 
 FI4-10 (lc-bottom-nav, floating, five items): at 360 px an item is 64.4 px wide and the label "Maßnahmen" (11 px, medium) 65.8 px. It breaks into "Maßnah-" and "men" because of 1.4 px, and the bar becomes one line taller for all five. Wanted: a single long label may use a few pixels of the free space beside the neighbours' labels (they are 27 to 46 px wide in items of 64 px), for example up to 4 px on each side as long as the labels keep a visible distance. Accepted when: with the five items Cockpit, Services, Kosten, Maßnahmen, Mehr at 360 px every label stands on one line, no two labels are closer than 4 px, and 200 % text still wraps as today.
+
+## Item 15 (20261226-214120-4645)
+
+from: life-os
+dir: /Users/eric/Documents/Projekte/life-cockpit/life-os/.claude/worktrees/kit-4
+date: 2026-12-26 21:41
+
+K4-23 (layout, text at 200 %), found while moving LifeCorner to kit 4.0.0. lc-next-step-card with a small form in `[slot='body']` (one field, a consent text) and its submit button in `[slot='actions']`.
+1. Narrow card (under 30rem): since 4.0.0 the body stays in the column beside the icon tile. In 3.65 only the title stood beside the icon, and message, body and actions took the full width of the card. At 320 px and 200 % text the column is now 174 px (roomy density: 22 px padding, 36 px tile, 20 px gap); at 360 px the field is 214 px wide instead of 270.
+2. Wide card (30rem to 44rem, here 560 px): the inline actions stand beside the title, before the field they submit, and take about 200 px from the text for the whole height of the card (text column 250 px of 560). `actionsLayout="stacked"` puts them under the body, but as wide as the row.
+Accepted when, for a card with a form in the body, the text column is at least 200 px at 320 px and 200 % text, the submit button can stand under the body at its natural width from 30rem on without CSS of the consumer (an `actionsLayout` value, for example `below`), nothing changes for cards that don't use it, and a story shows it at 360 and 1280 px. LifeCorner sets both by CSS until then.

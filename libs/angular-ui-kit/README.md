@@ -47,7 +47,8 @@ The profile of your app, on the root element:
 |---|---|---|
 | Theme (class) | `light`, `dark`, `system` | `dark` |
 | `data-lc-frame` | `brand`: header and navigation in the brand colour · `light` | `brand` |
-| `data-lc-density` | `compact` for tools · `roomy` for websites; also on a part of a page | `compact` |
+| `data-lc-density` | `compact` for tools · `roomy` for websites; also on a part of a page; below 768 px `roomy` has the gaps and card paddings of `compact` | `compact` |
+| `data-lc-top-layer` | `off`: dialogs, drawers and toasts stay on the page with a `z-index`, not in the browser's top layer (since 4.1) | on |
 | `--lc-brand` | One colour. Shades, dark mode and contrast follow from it | `#1a6a79` |
 | `--lc-radius` | The corner of the controls | `12px` |
 
@@ -139,7 +140,7 @@ Reactive forms (`[formControl]`) and `[(ngModel)]` work on the same components.
 | Component | What it is for |
 |---|---|
 | `lc-header`, `lc-footer` | The top and the end of an app or a website |
-| `lc-sidenav`, `lc-sidenav-placeholder` | The side navigation with levels, collapsible to icons; its placeholder while it loads |
+| `lc-sidenav`, `lc-sidenav-placeholder` | The side navigation with levels, where a group can have a page of its own, collapsible to icons; its placeholder while it loads |
 | `lc-bottom-nav` | The bar at the lower edge of a phone |
 | `lc-tabs`, `lc-breadcrumbs`, `lc-pagination` | Views of one thing, the way back, pages of a list |
 | `lc-command-palette` | A search over pages and actions, by keyboard |
@@ -151,7 +152,7 @@ Reactive forms (`[formControl]`) and `[(ngModel)]` work on the same components.
 |---|---|
 | `lc-card`, `lc-summary-band`, `lc-next-step-card` | A card; the most important number of a page on a coloured area; the one next step |
 | `lc-table`, `th[lcSortableHead]` | A table with sorting, selection, sticky and bar columns, own cells and loading on scroll; its head cell for a table of your own |
-| `lc-list`, `lc-description-list`, `lc-tree-view` | Rows, terms with their values, a hierarchy |
+| `lc-list`, `lc-description-list`, `lc-tree-view` | Rows, terms with their values and an action, a hierarchy |
 | `lc-accordion`, `lc-accordion-group` | Parts that open and close, without JavaScript too |
 | `lc-badge`, `lc-chip`, `lc-status-dot`, `lc-state-strip`, `lc-stat-trend` | A state, a tag or filter, a state in one dot, the states of the last runs, a change |
 | `lc-avatar`, `lc-avatar-group` | A person, several people |
@@ -212,6 +213,8 @@ Use the kit's custom properties, and a part of yours follows theme, density and 
 
 On a coloured ground of your own, put the class `lc-band` on the element: buttons, links, badges and lines inside
 adapt to it. An amber or an orange also gets `lc-band--bright`: a bright band with dark text. The documentation lists all properties under *Design Tokens*.
+
+A component of your own around `lc-card`, `lc-drawer`, `lc-modal` or `lc-popover` provides `provideSurface()` from `@lifecorner/angular-ui-kit/card`. A list, a table or a chart in it then leaves its own frame out.
 
 ## Your own logo
 

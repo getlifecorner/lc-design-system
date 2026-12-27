@@ -12,3 +12,4 @@ metadata:
 - WCAG contrast: compute it inside `--measure` (a JS luminance function on computed colours), not with a separate node script.
 - If story-shots says "build is older than src" after the developer amended a commit, `build-storybook` may be an Nx cache hit that leaves the old mtimes: use `npx nx run angular-ui-kit:build-storybook --skip-nx-cache` (about 20 s). The rebuild wipes the developer's `dist/storybook/angular-ui-kit/zz-<NNN>/` measure modules.
 - story-shots measure runs before the screenshot, so a measure can click or scroll first (log-viewer search toggle, scroll up for jump-to-bottom).
+- **Frozen builds of 4.0.0 for comparison (092):** Storybook `tmp/092/storybook-4.0.0`, demo in the sibling copy `lc-design-system-v4/dist/demo/browser`. `tmp/092/shots.mjs` is `story-shots.mjs` without the stale check (`SB_DIR`, `DEMO_DIR`). `tmp/092/pw.mjs` starts a server at import, so each script on it ends with `process.exit(0)` (`done()` of `lib.mjs`).
