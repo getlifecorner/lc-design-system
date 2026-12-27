@@ -138,6 +138,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.lc-stacked-bar-chart__legend {
+  @include anatomy.legend-with-values($name: text, $dot: 10px, $gap: 0.5rem);
+}
+
 @media (forced-colors: active) {
   .lc-stacked-bar-chart__svg--plain .lc-stacked-bar-chart__segment {
     stroke: Canvas;

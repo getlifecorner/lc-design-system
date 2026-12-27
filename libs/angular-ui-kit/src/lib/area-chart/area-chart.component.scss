@@ -27,4 +27,5 @@
     forced-color-adjust: none;
   }
 }
-.lc-area-chart__legend-text { color: var(--lc-ink-2); }
+// A long name wraps inside its entry, and a word longer than the line breaks (4.1).
+.lc-area-chart__legend-text { min-inline-size: 0; color: var(--lc-ink-2); overflow-wrap: anywhere; }

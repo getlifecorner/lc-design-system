@@ -58,7 +58,8 @@ export class GaugeComponent {
 
   /**
    * Size preset: the arc's diameter is 100, 160 or 220 px at most; the gauge takes
-   * less than its cell, never more.
+   * less than its cell, never more. With enlarged text it grows as a whole, as far as
+   * its cell is wide (since 4.1).
    * @default 'md'
    */
   size = input<GaugeSize>('md');
@@ -185,13 +186,14 @@ export class GaugeComponent {
     return `${chartNameStart(this.label() || this.chartLabel())}${summary}`;
   });
 
+  // In units of the drawing: it grows with the text as a whole, so its texts stop at their size at 100 % (4.1).
   protected readonly valueFontSize = computed(() => {
-    const map: Record<GaugeSize, string> = { sm: '1.25rem', md: '2rem', lg: '2.75rem' };
+    const map: Record<GaugeSize, string> = { sm: 'min(1.25rem, 20px)', md: 'min(2rem, 32px)', lg: 'min(2.75rem, 44px)' };
     return map[this.size()];
   });
 
   protected readonly labelFontSize = computed(() => {
-    const map: Record<GaugeSize, string> = { sm: '0.75rem', md: '0.8125rem', lg: '0.9375rem' };
+    const map: Record<GaugeSize, string> = { sm: 'min(0.75rem, 12px)', md: 'min(0.8125rem, 13px)', lg: 'min(0.9375rem, 15px)' };
     return map[this.size()];
   });
 }

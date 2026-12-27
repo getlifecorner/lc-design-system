@@ -13,17 +13,31 @@ import {
 } from '@angular/core';
 import { chartColor, readableInk } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
+  CHART_NAME_DROP,
   CHART_TICK_FONT_PX,
+  CHART_TICK_GAP,
   chartNameStart,
   ChartValueFormatter,
   formatChartValue,
+  LABEL_PER_TICK_FONT,
+  labelText,
+  labelWidth,
+  layoutColumns,
+  MAX_LABEL_SHARE,
   niceScale,
   observeTextSize,
+  placeRowTexts,
+  placeValuesWith,
   readSvgTextFontPx,
+  SEMIBOLD_FIGURES,
+  shortenToWidth,
   thinTickLabels,
   tickBandEnd,
   tickBandStart,
   toFinite,
+  VALUE_PER_TICK_FONT,
+  VALUE_RISE,
+  valueOnTick,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
 export interface StackedBarCategory {
@@ -62,6 +76,12 @@ const PLAIN_MAX_BAR_PX = 46;
 
 /** Segments shorter than this along the value axis get no inline value label. */
 const MIN_SEGMENT_LABEL_PX = 14;
+
+/** The names of `variant="plain"` (0.75rem) are 1.2 times as large as the tick labels. */
+const PLAIN_LABEL_PER_TICK_FONT = 1.2;
+
+/** A total has 1.3 times the tick label's size, and its figures are 0.73 of that high. */
+const FIGURES_PER_TICK_FONT = 1.3 * 0.73;
 
 /** An area colour token, such as `var(--lc-area-1)`. */
 const AREA_TOKEN = /^var\(--lc-area-\d\)$/;
@@ -158,7 +178,9 @@ export class StackedBarChartComponent {
    */
   orientation = input<StackedBarOrientation>('vertical');
   /**
-   * Show the category labels.
+   * Show the category labels. With enlarged text (since 4.1) a name that has no room ends in
+   * „…“, or only every second, third, … column keeps its name and its total, the
+   * `emphasized` one always.
    * @default true
    */
   showLabels = input<boolean>(true);
@@ -279,11 +301,33 @@ export class StackedBarChartComponent {
   private readonly PT = 10;
   private readonly PB = 30;
 
-  /** The paddings of the plot: `plain` has only the lines of its labels and totals. */
+  /** What enlarged text adds to the tick label's 10 px (since 4.1): 0 at 100 %, 10 at 200 %. */
+  private readonly textGrowth = computed(() => Math.max(0, this._tickFontPx() - CHART_TICK_FONT_PX));
+
+  private readonly drawsTotals = computed(() => this.showValues() || this.isPlain());
+
+  /** The names and the totals that the chart shows, `''` where it shows none, and their font sizes in px. */
+  private readonly texts = computed(() => {
+    const fmt = this.formatValue();
+    return {
+      names: (this.categories() ?? []).map((cat) => (this.showLabels() ? cat.label : '')),
+      totals: this.extents().map(({ total }) => (this.drawsTotals() ? fmt(total) : '')),
+      namePx: this._tickFontPx() * (this.isPlain() ? PLAIN_LABEL_PER_TICK_FONT : LABEL_PER_TICK_FONT),
+      totalPx: this._tickFontPx() * VALUE_PER_TICK_FONT,
+    };
+  });
+
+  /** The paddings of the plot: `plain` has only the lines of its labels and totals. With enlarged text these lines grow (since 4.1). */
   private readonly pads = computed(() => {
-    if (!this.isPlain()) return { l: this.PL, r: this.PR, t: this.PT, b: this.PB };
+    const isV = this.isVertical();
+    const growth = this.textGrowth();
+    // The total of the highest column stands 6 px over the plot, and 1 px stays free above it.
+    const withTotal = (top: number) =>
+      growth && isV && this.drawsTotals() ? Math.max(top + VALUE_RISE * growth, 7 + FIGURES_PER_TICK_FONT * this._tickFontPx()) : top;
+    if (!this.isPlain()) return { l: this.PL, r: this.PR, t: withTotal(this.PT), b: this.PB };
     const labels = this.showLabels();
-    return this.isVertical() ? { l: 0, r: 0, t: 20, b: labels ? 22 : 0 } : { l: labels ? 72 : 0, r: 56, t: 0, b: 0 };
+    const names = 22 + PLAIN_LABEL_PER_TICK_FONT * growth;
+    return isV ? { l: 0, r: 0, t: withTotal(20), b: labels ? names : 0 } : { l: labels ? 72 : 0, r: 56, t: 0, b: 0 };
   });
 
   protected readonly effectiveWidth = computed(
@@ -306,7 +350,7 @@ export class StackedBarChartComponent {
    * the widest tick; horizontal, the first and last tick are centred on the
    * plot's ends. 40 / 10 for every tick that fits.
    */
-  private readonly bands = computed(() => {
+  private readonly tickBands = computed(() => {
     const labels = this.tickLabels();
     const px = this._tickFontPx();
     if (this.isPlain()) return { left: this.pads().l, right: this.pads().r };
@@ -316,6 +360,50 @@ export class StackedBarChartComponent {
       right: tickBandEnd(labels[labels.length - 1], this.PR, px),
     };
   });
+
+  /** The column whose name and total are drawn in any case. */
+  private readonly kept = computed(() => Math.max(0, this.emphasized() ?? 0));
+
+  /** Vertical with enlarged text (since 4.1): bands, names and steps by the rules of `lc-bar-chart`; else `null`. */
+  private readonly columns = computed(() => {
+    if (!this.textGrowth() || !this.isVertical()) return null;
+    const { names, totals, namePx, totalPx } = this.texts();
+    const width = this.effectiveWidth();
+    return layoutColumns({
+      width, names, values: totals, namePx, valuePx: totalPx, ...this.tickBands(), most: width * MAX_LABEL_SHARE, crowded: 'shorten', keep: this.kept(),
+    });
+  });
+
+  /**
+   * The side bands of the plot. With enlarged text (since 4.1) they also hold the names:
+   * vertical the halves of the first and the last one, horizontal all of them, up to 40 %
+   * of the width, and at the end the totals.
+   */
+  private readonly bands = computed(() => {
+    const ticks = this.tickBands();
+    if (!this.textGrowth()) return ticks;
+    const columns = this.columns();
+    if (columns) return columns;
+    const { names, namePx } = this.texts();
+    const width = this.effectiveWidth();
+    const left = Math.max(ticks.left, Math.min(tickBandStart(names, 0, namePx), width * MAX_LABEL_SHARE));
+    return { left, right: this.totalBand(width - left, ticks.right) };
+  });
+
+  /**
+   * Horizontal: the end band in which every total stays inside the chart, at most half of the
+   * `room` right of the names. A stack that ends at the share `f` of the plot and needs `n` px
+   * after it fits when `f × plot + n ≤ room`.
+   */
+  private totalBand(room: number, least: number): number {
+    const { totals, totalPx } = this.texts();
+    const { min, max } = this.scale();
+    return this.extents().reduce((band, { pos }, i) => {
+      const share = (pos - min) / (max - min || 1);
+      const needs = tickBandStart([totals[i]], 0, totalPx);
+      return share > 0 && needs ? Math.max(band, Math.min(Math.ceil(room - (room - needs) / share), room / 2)) : band;
+    }, least);
+  }
 
   private readonly plot = computed(() => {
     const { left, right } = this.bands();
@@ -366,8 +454,21 @@ export class StackedBarChartComponent {
     const ticks = this.scale().ticks.slice(0, labels.length);
     // Horizontal, the tick labels stand side by side and must not touch (since 4.0).
     const texts = this.isVertical() ? labels : thinTickLabels(labels, ticks, this.plot().w, this._tickFontPx());
-    return ticks.map((tick, i) => ({ pos: this.valueToPos(tick), label: texts[i] }));
+    return ticks.map((tick, i) => {
+      const pos = this.valueToPos(tick);
+      return { pos, label: this.meetsTotal(pos) ? '' : texts[i] };
+    });
   });
+
+  /** With enlarged text the tick label at the height of a total gives way where they meet (since 4.1). */
+  private meetsTotal(tick: number): boolean {
+    if (!this.columns()) return false;
+    const { totalPx } = this.texts();
+    return this.stacks().some(({ showTotal, totalText, totalPos }) => {
+      const start = totalPos.x - labelWidth(totalText, totalPx) / 2;
+      return showTotal && valueOnTick({ start, baseline: totalPos.y }, tick, this.plot().x - CHART_TICK_GAP, this._tickFontPx());
+    });
+  }
 
   protected readonly stacks = computed(() => {
     const cats = this.categories();
@@ -384,9 +485,39 @@ export class StackedBarChartComponent {
     const slot = (isV ? p.w : p.h) / cats.length;
     const thickness = this.isPlain() ? Math.min(slot * (1 - gap), PLAIN_MAX_BAR_PX) : slot * (1 - gap);
     const off = (slot - thickness) / 2;
+    const alongOf = (ci: number) => (isV ? p.x : p.y) + ci * slot + off;
+
+    // With enlarged text (since 4.1): what is drawn, and where a total keeps clear of the stacks beside it.
+    const px = this._tickFontPx();
+    const growth = this.textGrowth();
+    const columns = this.columns();
+    const { totals, namePx, totalPx } = this.texts();
+    const inStep = (ci: number, step = 1) => (ci - this.kept()) % step === 0;
+    const middleOf = (ci: number) => alongOf(ci) + thickness / 2;
+    const overColumns = columns
+      ? placeValuesWith(
+          this.emphasized() ?? -1,
+          totals.map((text, ci) => {
+            const bottom = this.valueToPos(ext[ci].pos) - 6;
+            return text && inStep(ci, columns.valueStep)
+              ? { middle: middleOf(ci), half: labelWidth(text, totalPx) / 2, top: bottom - FIGURES_PER_TICK_FONT * px - 1, bottom: bottom + 1, reach: thickness / 2 }
+              : null;
+          }),
+          ext.map(({ pos, neg }, ci) => ({ column: ci, start: alongOf(ci), end: alongOf(ci) + thickness, top: this.valueToPos(pos), bottom: this.valueToPos(neg) })),
+          this.effectiveWidth()
+        )
+      : [];
+    const besideRows = growth && !isV
+      ? placeRowTexts({ middles: cats.map((_, ci) => p.y + (ci + 0.5) * slot), fontPx: namePx, top: 0, bottom: p.y + p.h, keep: this.kept() })
+      : null;
+    /** Whether a segment, `len` px long on the value axis, has room for its value. */
+    const valueFits = (text: string, len: number) => {
+      const [wide, high] = isV ? [thickness, len] : [len, thickness];
+      return len >= MIN_SEGMENT_LABEL_PX && high >= 0.73 * px + 3 && wide >= labelWidth(text, px * SEMIBOLD_FIGURES);
+    };
 
     return cats.map((cat, ci) => {
-      const along = (isV ? p.x : p.y) + ci * slot + off;
+      const along = alongOf(ci);
       let cumPos = 0;
       let cumNeg = 0;
 
@@ -408,13 +539,14 @@ export class StackedBarChartComponent {
         // The value sits on the fill in an ink that reads on it: picked from a literal
         // colour, `--lc-on-area` on an area colour, else no value inside (4.0).
         const valueInk = readableInk(color) ?? (AREA_TOKEN.test(color) ? 'var(--lc-on-area)' : null);
+        const valueText = fmt(val);
         return {
           ...rect,
           color,
           value: val,
-          valueText: fmt(val),
+          valueText,
           valueInk,
-          showValue: len >= MIN_SEGMENT_LABEL_PX && valueInk !== null,
+          showValue: valueInk !== null && (growth ? valueFits(valueText, len) : len >= MIN_SEGMENT_LABEL_PX),
           valueX: rect.x + rect.w / 2,
           valueY: rect.y + rect.h / 2,
         };
@@ -422,15 +554,28 @@ export class StackedBarChartComponent {
 
       const total = ext[ci].total;
       const posEnd = this.valueToPos(ext[ci].pos);
+      const row = besideRows ? besideRows[ci] : p.y + (ci + 0.5) * slot;
       const labelPos = isV
-        ? { x: p.x + (ci + 0.5) * slot, y: h - this.pads().b + 16 }
-        : { x: p.x - 6, y: p.y + (ci + 0.5) * slot };
+        ? { x: p.x + (ci + 0.5) * slot, y: h - this.pads().b + 16 + CHART_NAME_DROP * growth }
+        : { x: p.x - CHART_TICK_GAP, y: row ?? 0 };
+      const label = columns ? columns.names[ci] : growth ? shortenToWidth(labelText(cat.label), labelPos.x, namePx) : cat.label;
       // Total sits past the positive end of the stack (or at the baseline for all-negative stacks).
+      const place = overColumns[ci];
       const totalPos = isV
-        ? { x: along + thickness / 2, y: posEnd - 6, anchor: 'middle' }
-        : { x: posEnd + 6, y: along + thickness / 2, anchor: 'start' };
+        ? { x: place?.middle ?? middleOf(ci), y: place ? place.bottom - 1 : posEnd - 6, anchor: 'middle' }
+        : { x: posEnd + 6, y: besideRows ? row ?? 0 : middleOf(ci), anchor: 'start' };
 
-      return { label: cat.label, segments, labelPos, total, totalText: fmt(total), totalPos, strong: ci === this.emphasized() };
+      return {
+        label,
+        segments,
+        labelPos,
+        showLabel: this.showLabels() && row !== null && inStep(ci, columns?.nameStep),
+        total,
+        totalText: totals[ci],
+        totalPos,
+        showTotal: this.drawsTotals() && row !== null && (!columns || !!place),
+        strong: ci === this.emphasized(),
+      };
     });
   });
 
@@ -456,7 +601,8 @@ export class StackedBarChartComponent {
     };
   });
 
-  protected readonly plotBottom = computed(() => this.plot().y + this.plot().h);
+  /** Horizontal: the baseline of the ticks under the plot; with enlarged text it moves down, clear of the axis (since 4.1). */
+  protected readonly tickBaseline = computed(() => this.plot().y + this.plot().h + 12 + CHART_NAME_DROP * this.textGrowth());
 
   protected readonly effectiveAriaLabel = computed(() => {
     const explicit = this.ariaLabel();

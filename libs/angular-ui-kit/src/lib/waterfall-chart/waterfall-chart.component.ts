@@ -10,17 +10,23 @@ import {
   signal,
 } from '@angular/core';
 import {
+  CHART_NAME_DROP,
   CHART_TICK_FONT_PX,
+  CHART_TICK_GAP,
   chartNameStart,
   ChartValueFormatter,
   estimateTextWidth,
   fillLabel,
   formatChartValue,
+  labelWidth,
   niceScale,
   observeTextSize,
   readSvgTextFontPx,
   tickBandStart,
   toFinite,
+  VALUE_PER_TICK_FONT,
+  VALUE_RISE,
+  valueOnTick,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
   WATERFALL_LABEL_FONT_PX,
@@ -65,9 +71,6 @@ export type WaterfallLayout = 'auto' | 'columns' | 'rows';
 
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 500;
-
-/** Size of a value label (13 px compact, 14 px roomy, semibold) for one px of the measured tick label (10 px). */
-const VALUE_PER_TICK_FONT = 1.38;
 
 /** The least room in px between two values that still read apart. */
 const VALUE_GAP = 4;
@@ -210,7 +213,9 @@ export class WaterfallChartComponent {
    * How the steps are drawn (since 4.0). `'columns'`: columns from left to
    * right. `'rows'`: a row per step, the full name and the value above a bar, in
    * text that follows the page. `'auto'`: columns, and rows where a name would be
-   * cut or two values would touch, for example on a phone.
+   * cut or two values would touch, for example on a phone. With enlarged text
+   * (since 4.1) `'columns'` changes to rows in the same cases, because columns
+   * would have to leave out amounts that the reader adds up.
    * @default 'auto'
    */
   readonly layout = input<WaterfallLayout>('auto');
@@ -293,7 +298,7 @@ export class WaterfallChartComponent {
    * `<title>` with the full label (since 3.47). The chart grows by one line (14
    * px at 11 px text) only when a label wraps. Labels that fit draw as before.
    * Prerendered with estimated widths, measured in the browser. `false`: one
-   * line each, as before 3.47.
+   * line each, as before 3.47; enlarged text wraps all the same (since 4.1).
    * @default true
    */
   wrapLabels = input<boolean>(true);
@@ -307,6 +312,12 @@ export class WaterfallChartComponent {
     () => this._containerWidth() || this.width() || DEFAULT_WIDTH
   );
 
+  /** What enlarged text adds to the tick label's 10 px (since 4.1): 0 at 100 %, 10 at 200 %. */
+  private readonly textGrowth = computed(() => Math.max(0, this._tickFontPx() - CHART_TICK_FONT_PX));
+
+  /** The room over the plot: with enlarged text the value of the highest column needs more (since 4.1). */
+  private readonly padTop = computed(() => this.PT + (this.showValues() ? VALUE_RISE * this.textGrowth() : 0));
+
   /** The formatted value ticks (none without data or with `showGrid` off). */
   private readonly tickLabels = computed(() => {
     if (!this.showGrid() || !this.entries().length) return [];
@@ -319,11 +330,11 @@ export class WaterfallChartComponent {
 
   /**
    * Per bar: the wrapped or cut label (since 3.47), or `null` when it is drawn
-   * as before (it fits, or `wrapLabels` is off).
+   * as before (it fits, or `wrapLabels` is off and the text isn't enlarged).
    */
   protected readonly labelLayout = computed<(WaterfallLabelView | null)[]>(() => {
     const labels = this.entries().map((e) => e.label);
-    if (!this.wrapLabels() || !labels.length) return labels.map(() => null);
+    if (!labels.length || !(this.wrapLabels() || this.textGrowth())) return labels.map(() => null);
     const fontPx = this._labelFontPx();
     const measure = this._measure() ?? ((text: string) => estimateLabelWidth(text, fontPx));
     return layoutWaterfallLabels(labels, this.effectiveWidth(), measure, this.bandLeft()).map((r, i) =>
@@ -334,7 +345,9 @@ export class WaterfallChartComponent {
   /** Rows instead of columns: asked for, or because the columns have no room for the text. */
   protected readonly inRows = computed(() => {
     const layout = this.layout();
-    if (layout !== 'auto') return layout === 'rows';
+    if (layout === 'rows') return true;
+    // Columns that were asked for give way to enlarged text only (since 4.1).
+    if (layout === 'columns' && !this.textGrowth()) return false;
     return this.labelLayout().some((label) => !!label?.title) || this.valuesTouch();
   });
 
@@ -433,11 +446,11 @@ export class WaterfallChartComponent {
     return niceScale(Math.min(0, ...allVals), Math.max(0, ...allVals), 4);
   });
 
-  private readonly plotH = computed(() => this.height() - this.PT - this.PB);
+  private readonly plotH = computed(() => this.height() - this.padTop() - this.PB);
 
   private toY(value: number): number {
     const { min, max } = this.scale();
-    return this.PT + this.plotH() - ((value - min) / (max - min || 1)) * this.plotH();
+    return this.padTop() + this.plotH() - ((value - min) / (max - min || 1)) * this.plotH();
   }
 
   protected readonly computedBars = computed(() => {
@@ -468,7 +481,7 @@ export class WaterfallChartComponent {
         value: e.delta,
         valueText: this.valueLabel(e),
         labelX: left + i * totalBarW + totalBarW / 2,
-        labelY: h - this.PB + 16,
+        labelY: h - this.PB + 16 + CHART_NAME_DROP * this.textGrowth(),
         valueY: top - 6,
         endVal: e.end,
       };
@@ -486,7 +499,15 @@ export class WaterfallChartComponent {
     }
 
     const labels = this.tickLabels();
-    const gridLines = this.scale().ticks.slice(0, labels.length).map((tick, i) => ({ y: this.toY(tick), label: labels[i] }));
+    const px = this._tickFontPx();
+    // With enlarged text the tick label at the height of a value gives way where they meet (since 4.1).
+    const values = this.textGrowth() && this.showValues()
+      ? bars.map((bar) => ({ start: bar.labelX - labelWidth(bar.valueText, px * VALUE_PER_TICK_FONT) / 2, baseline: bar.valueY }))
+      : [];
+    const gridLines = this.scale().ticks.slice(0, labels.length).map((tick, i) => {
+      const y = this.toY(tick);
+      return { y, label: values.some((value) => valueOnTick(value, y, left - CHART_TICK_GAP, px)) ? '' : labels[i] };
+    });
 
     return { bars, connectors, gridLines };
   });
@@ -496,7 +517,7 @@ export class WaterfallChartComponent {
     const zeroY = this.entries().length ? this.toY(0) : this.height() - this.PB;
     const left = this.bandLeft();
     return {
-      vx1: left, vy1: this.PT,
+      vx1: left, vy1: this.padTop(),
       vx2: left, vy2: this.height() - this.PB,
       hx1: left, hy1: zeroY,
       hx2: this.effectiveWidth() - this.PR, hy2: zeroY,

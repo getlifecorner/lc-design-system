@@ -1,4 +1,19 @@
-import { CHART_LABEL_GAP, labelsApart, labelWidth, shortenToWidth } from './chart-text';
+import { CHART_LABEL_GAP, labelsApart, labelText, labelWidth, shortenToWidth } from './chart-text';
+
+/** Category labels (0.6875rem) are 1.1 times as large as the tick labels (0.625rem). */
+export const LABEL_PER_TICK_FONT = 1.1;
+
+/** Semibold figures of one width take about 6 % more room than the estimate's. */
+export const SEMIBOLD_FIGURES = 1.06;
+
+/** Values over a column (0.8125rem) are 1.3 times as large as the tick labels, in semibold figures. */
+export const VALUE_PER_TICK_FONT = 1.38;
+
+/** The most room a side band takes for the category labels, as a share of the chart's width. */
+export const MAX_LABEL_SHARE = 0.4;
+
+/** The room that the values past the end of a column need, per px that the tick labels grow with enlarged text. */
+export const VALUE_RISE = 1.26;
 
 /** The least gap in px between a value and the next one or a bar beside it: figures of one width need less than names. */
 const VALUE_GAP = 1;
@@ -30,6 +45,8 @@ export interface ColumnChart {
    * only where that leaves fewer than three letters.
    */
   crowded: 'keep' | 'thin' | 'shorten';
+  /** The column that keeps its name and its value: the steps are counted from it, by default from the first. */
+  keep?: number;
 }
 
 export interface ColumnLayout {
@@ -37,7 +54,7 @@ export interface ColumnLayout {
   right: number;
   /** The names as they are drawn, with an ellipsis where the room ends. */
   names: string[];
-  /** Every n-th name and every n-th value is drawn, counted from the first. */
+  /** Every n-th name and every n-th value is drawn, counted from the first or from `keep`. */
   nameStep: number;
   valueStep: number;
 }
@@ -49,8 +66,10 @@ export interface ColumnLayout {
  * Pure, so the prerendered HTML follows the same rules.
  */
 export function layoutColumns(chart: ColumnChart): ColumnLayout {
-  const { width, names, crowded } = chart;
+  const { width, crowded } = chart;
+  const names = chart.names.map(labelText);
   const count = names.length;
+  const keep = Math.max(0, chart.keep ?? 0);
   if (!count) return { left: chart.left, right: chart.right, names: [], nameStep: 1, valueStep: 1 };
 
   const nameWidths = names.map((name) => labelWidth(name, chart.namePx));
@@ -58,15 +77,17 @@ export function layoutColumns(chart: ColumnChart): ColumnLayout {
   const least = { left: chart.left, right: chart.right };
   const slotOf = (bands: { left: number; right: number }) => (width - bands.left - bands.right) / count;
 
-  /** The bands in which the first name and the name `last` end inside the chart. */
-  const bandsFor = (last: number) => {
+  /** The bands in which the first and the last name of the step end inside the chart. */
+  const bandsFor = (step: number) => {
+    const first = Math.min(keep % step, count - 1);
+    const last = count - 1 - ((count - 1 - first) % step);
+    const share = (first + 0.5) / count;
     let { left, right } = least;
     for (let round = 0; round < ROUNDS; round++) {
       const room = width - left;
       const end = Math.ceil(room - ((room - nameWidths[last] / 2) * count) / (last + 0.5));
       right = Math.max(least.right, Math.min(end, chart.most, room / 2));
-      const half = 1 / (2 * count);
-      const start = Math.ceil((nameWidths[0] / 2 - (width - right) * half) / (1 - half));
+      const start = Math.ceil((nameWidths[first] / 2 - (width - right) * share) / (1 - share));
       left = Math.max(least.left, Math.min(start, chart.most));
     }
     return { left, right };
@@ -74,7 +95,7 @@ export function layoutColumns(chart: ColumnChart): ColumnLayout {
 
   let drawn: readonly string[] = names;
   let nameStep = 1;
-  let bands = bandsFor(count - 1);
+  let bands = bandsFor(1);
   if (crowded !== 'keep' && !labelsApart(nameWidths, slotOf(bands), 1, CHART_LABEL_GAP)) {
     const short = names.map((name) => shortenToWidth(name, slotOf(least) - CHART_LABEL_GAP, chart.namePx));
     if (crowded === 'shorten' && short.every((name, i) => name === names[i] || Array.from(name).length > LEAST_LETTERS)) {
@@ -82,9 +103,8 @@ export function layoutColumns(chart: ColumnChart): ColumnLayout {
       bands = least;
     } else {
       do {
-        nameStep++;
-        bands = bandsFor(Math.floor((count - 1) / nameStep) * nameStep);
-      } while (nameStep < count && !labelsApart(nameWidths, slotOf(bands), nameStep, CHART_LABEL_GAP));
+        bands = bandsFor(++nameStep);
+      } while (nameStep < count && !labelsApart(nameWidths, slotOf(bands), nameStep, CHART_LABEL_GAP, keep));
     }
   }
 
@@ -92,7 +112,7 @@ export function layoutColumns(chart: ColumnChart): ColumnLayout {
   let valueStep = 1;
   if (!labelsApart(valueWidths, slot, 1, VALUE_GAP)) {
     valueStep = nameStep;
-    while (valueStep < count && !labelsApart(valueWidths, slot, valueStep, VALUE_GAP)) valueStep += nameStep;
+    while (valueStep < count && !labelsApart(valueWidths, slot, valueStep, VALUE_GAP, keep)) valueStep += nameStep;
   }
 
   return {
@@ -147,4 +167,48 @@ export function placeValues(values: readonly (ColumnValue | null)[], shapes: rea
     last = place + half + VALUE_GAP;
     return place;
   });
+}
+
+/** A value over its column, as {@link valueOnTick} reads it: where its text starts, and its baseline. */
+export interface ValueText {
+  start: number;
+  baseline: number;
+}
+
+/**
+ * Enlarged, a value can be wider than its column and reach into the tick labels, which end at
+ * `ticksEnd`. Whether it meets the one centred on the line at `tick`, whose font is `px` large;
+ * that label gives way then (since 4.1): the ticks beside it still tell its number.
+ */
+export function valueOnTick({ start, baseline }: ValueText, tick: number, ticksEnd: number, px: number): boolean {
+  // Figures are 0.73 of their size high, and those of a value 1.3 times as large as the tick label's.
+  return start < ticksEnd + 1 && tick > baseline - 1.32 * px && tick < baseline + 0.37 * px;
+}
+
+/** Where a value stands: its middle and the end of its box, in px. */
+export interface ValuePlace {
+  middle: number;
+  bottom: number;
+}
+
+/**
+ * The places of all values, as {@link placeValues} finds them, and one that is never left out: where
+ * the value of the column `keep` has no room over its own column, it moves inside the chart and rises
+ * over every column that it crosses, and the other values keep clear of it.
+ */
+export function placeValuesWith(keep: number, values: readonly (ColumnValue | null)[], shapes: readonly ColumnShape[], width: number): (ValuePlace | null)[] {
+  let middles = placeValues(values, shapes, width);
+  const value = values[keep];
+  const own = shapes.find(({ column }) => column === keep);
+  let raised: ValuePlace | null = null;
+  if (value && own && middles[keep] === null) {
+    const { half, top, bottom } = value;
+    const middle = Math.max(half, Math.min(value.middle, width - half));
+    const crossed = shapes.filter(({ start, end }) => start - VALUE_GAP < middle + half && end + VALUE_GAP > middle - half);
+    const rise = own.top - Math.min(own.top, ...crossed.map((shape) => shape.top));
+    raised = { middle, bottom: bottom - rise };
+    const box = { column: keep, start: middle - half, end: middle + half, top: top - rise, bottom: bottom - rise };
+    middles = placeValues(values.map((other, i) => (i === keep ? null : other)), [...shapes, box], width);
+  }
+  return middles.map((middle, i) => (i === keep && raised ? raised : middle === null ? null : { middle, bottom: values[i]?.bottom ?? 0 }));
 }

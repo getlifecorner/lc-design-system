@@ -48,7 +48,8 @@ export class DonutChartComponent {
   segments = input.required<DonutSegment[]>();
 
   /**
-   * Size preset: the ring is 96 (`sm`), 140 (`md`) or 200 (`lg`) px across.
+   * Size preset: the ring is 96 (`sm`), 140 (`md`) or 200 (`lg`) px across. With enlarged
+   * text it grows together with the texts in it, as far as its container is wide (since 4.1).
    * @default 'md'
    */
   size = input<DonutChartSize>('md');

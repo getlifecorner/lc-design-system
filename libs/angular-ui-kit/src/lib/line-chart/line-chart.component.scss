@@ -61,9 +61,11 @@
   flex-shrink: 0;
 }
 
+// A long name wraps inside its entry, and a word longer than the line breaks (4.1).
 .lc-line-chart__legend-label {
+  min-inline-size: 0;
   color: var(--lc-ink-2);
-
+  overflow-wrap: anywhere;
 }
 
 // Dashed series (3.43, request 063): butt caps keep the 3·sw / 2·sw pattern

@@ -12,11 +12,13 @@ import {
 import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 import { linearPath, smoothPath } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
+  CHART_NAME_DROP,
   CHART_TICK_FONT_PX,
   chartNameStart,
   ChartValueFormatter,
   fillLabel,
   formatChartValue,
+  layoutPoints,
   niceScale,
   observeTextSize,
   pointsText,
@@ -93,7 +95,8 @@ export class AreaChartComponent {
    */
   series = input.required<AreaChartSeries[]>();
   /**
-   * X-axis labels, one per data point of the series.
+   * X-axis labels, one per data point of the series. With enlarged text only every second,
+   * third, … label is drawn where they would touch (since 4.1).
    * @default []
    */
   labels = input<string[]>([]);
@@ -228,15 +231,28 @@ export class AreaChartComponent {
     return this.scale().ticks.map((tick) => fmt(tick));
   });
 
-  /** The left band (since 3.63): the widest y tick plus its 6 px gap, at least 40. */
-  private readonly bandLeft = computed(() => tickBandStart(this.tickLabels(), this.PL, this._tickFontPx()));
+  /** How much larger than 10 px the tick labels are drawn, in px (since 4.1): 0 at 100 % text. */
+  private readonly textGrowth = computed(() => Math.max(0, this._tickFontPx() - CHART_TICK_FONT_PX));
+
+  /**
+   * The side bands and the X-axis labels: the left band holds the widest y tick plus its 6 px
+   * gap, at least 40 (since 3.63). With enlarged text (since 4.1) both bands also hold the half
+   * of their label, and labels that would touch are drawn in steps.
+   */
+  private readonly axisNames = computed(() => {
+    const names = this.showXLabels() ? this.labels() : [];
+    const px = this._tickFontPx();
+    const bands = { left: tickBandStart(this.tickLabels(), this.PL, px), right: this.PR };
+    if (!this.textGrowth()) return { ...bands, names, nameStep: 1 };
+    return layoutPoints({ width: this.effectiveWidth(), names, namePx: px, ...bands });
+  });
 
   protected readonly plotArea = computed(() => {
-    const left = this.bandLeft();
+    const { left, right } = this.axisNames();
     return {
       x: left,
       y: this.PT,
-      w: this.effectiveWidth() - left - this.PR,
+      w: this.effectiveWidth() - left - right,
       h: this.height() - this.PT - this.PB,
     };
   });
@@ -311,14 +327,12 @@ export class AreaChartComponent {
   });
 
   protected readonly xLabelItems = computed(() => {
-    const lbls = this.labels();
-    if (!this.showXLabels() || !lbls.length) return [];
+    const { names, nameStep } = this.axisNames();
     const pa = this.plotArea();
-    return lbls.map((l, i) => ({
-      x: pa.x + (lbls.length > 1 ? (i / (lbls.length - 1)) * pa.w : pa.w / 2),
-      y: this.height() - this.PB + 16,
-      label: l,
-    }));
+    const y = this.height() - this.PB + 16 + CHART_NAME_DROP * this.textGrowth();
+    return names
+      .map((label, i) => ({ x: pa.x + (names.length > 1 ? (i / (names.length - 1)) * pa.w : pa.w / 2), y, label }))
+      .filter((_, i) => i % nameStep === 0);
   });
 
   private toPoints(data: number[]) {

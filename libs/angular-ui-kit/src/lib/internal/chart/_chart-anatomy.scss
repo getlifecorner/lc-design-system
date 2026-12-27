@@ -10,6 +10,8 @@
 //
 // Used as: @use '../internal/chart/chart-anatomy' as anatomy; then @include anatomy.legend;
 
+@use '../../../styles/mixins' as mix;
+
 /// The legend row: wraps, starts at the chart's start edge.
 @mixin legend {
   display: flex;
@@ -39,6 +41,41 @@
   // Forced colours paint every ground in the page's own; the legend would name no colour.
   @media (forced-colors: active) {
     forced-color-adjust: none;
+  }
+}
+
+/// Long names in a legend whose entries hold a value after the name (4.1), included in the
+/// legend's own rule after the rules of its parts. A name wraps beside its value while its
+/// longest word has room there; else the value stands on a line of its own, under the name.
+/// So neither leaves the chart, and an entry that fits looks as before. `$name`: how the class
+/// of the name ends; `$dot` and `$gap`: the mark and the gap after it.
+@mixin legend-with-values($name, $dot, $gap) {
+  max-inline-size: 100%;
+
+  &-item {
+    flex-wrap: wrap;
+    gap: 0 $gap;
+    min-inline-size: 0;
+    padding-inline-start: calc(#{$dot} + #{$gap});
+  }
+
+  // In front of the lines: the start of the entry is the start of its text.
+  &-dot {
+    margin-inline-start: calc(-1 * (#{$dot} + #{$gap}));
+  }
+
+  &-#{$name} {
+    flex: 1 1 0;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+
+    // Enlarged, the longest word no longer sets the least width of the chart, so in a grid
+    // or a flex row it doesn't widen the page.
+    @include mix.enlarged-text {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
   }
 }
 

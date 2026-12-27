@@ -205,7 +205,7 @@ svg.lc-bar-chart {
   min-width: 0;
   color: var(--lc-ink-2);
   line-height: var(--lc-line-height-normal);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 // The rows' bars are Highlight in forced colours, so is their swatch.

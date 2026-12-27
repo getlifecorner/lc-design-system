@@ -37,6 +37,8 @@ const TEXT_SIZES: readonly Exception[] = [
   { sheet: 'provider-button', value: /^0\.875rem$/, reason: "the sign-in providers' brand rules" },
   { sheet: 'progress-ring', value: /^0\.5rem$/, reason: 'the number inside the smallest ring, 32 px wide; it is also its accessible name' },
   { sheet: 'dependency-viewer', value: /^(9|11|12)px$/, reason: 'texts inside the drawing: the component measures them in px, whatever the root text size is' },
+  { sheet: 'gauge', value: /^min\(var\(--lc-font-size-3xs\), 10px\)$/, reason: 'units of the drawing, which grows with an enlarged text as a whole' },
+  { sheet: 'donut-chart', value: /^min\(var\(--lc-font-size-(?:xl\), 20|2xs\), 11)px\)$/, reason: 'units of the drawing, which grows with an enlarged text as a whole' },
 ];
 
 /** Hooks a sheet hands on without a fallback, because "not set" is a meaning of its own. */

@@ -16,13 +16,13 @@ const meta: Meta<WaterfallChartComponent> = {
       control: 'inline-radio',
       options: ['auto', 'columns', 'rows'],
       description:
-        'Since 4.0: `columns` from left to right, `rows` with the full name and the value above a bar, or `auto`: columns, and rows where a name would be cut or two values would touch, for example on a phone',
+        'Since 4.0: `columns` from left to right, `rows` with the full name and the value above a bar, or `auto`: columns, and rows where a name would be cut or two values would touch, for example on a phone. With enlarged text `columns` changes to rows in the same cases (since 4.1)',
       table: { defaultValue: { summary: 'auto' } },
     },
     wrapLabels: {
       control: 'boolean',
       description:
-        'Since 3.47: a category label that would run into a neighbour wraps onto a second line at a space, after a hyphen or at a soft hyphen (U+00AD in the label, drawn as „-“); a line still too wide, or a single word, ends in „…“ with the full label as SVG `<title>` (a tooltip on hover). The chart grows by one line (14 px at 11 px text) only when a label wraps; labels that fit draw as before. Prerendered with estimated widths, measured in the browser. `false`: one line each, as before 3.47',
+        'Since 3.47: a category label that would run into a neighbour wraps onto a second line at a space, after a hyphen or at a soft hyphen (U+00AD in the label, drawn as „-“); a line still too wide, or a single word, ends in „…“ with the full label as SVG `<title>` (a tooltip on hover). The chart grows by one line (14 px at 11 px text) only when a label wraps; labels that fit draw as before. Prerendered with estimated widths, measured in the browser. `false`: one line each, as before 3.47; enlarged text wraps all the same (since 4.1)',
       table: { defaultValue: { summary: 'true' } },
     },
     chartLabel: {
@@ -125,7 +125,7 @@ export const GermanCauseNames: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: the variance causes of a cost page, nine bars at 564 px (each bar 56 px of room). Labels that would run into a neighbour wrap: „Periodi-/sierung“, „Verschie-/bung“ and „Unge-/plant“ break at their soft hyphen (U+00AD in the data), „Nicht/erklärt“ at the space; „Nicht/eingetr…“ still does not fit and shows the full label as a tooltip (SVG `<title>`). „Preis“, „Menge“, „Einmalig“ and „Summe“ fit and draw as before. The chart grows by one line (264 instead of 250 px). The generated name of the chart lists the full labels, in German through `chartLabel` (since 4.1). `layout="columns"` keeps the columns here; by default the chart takes rows as soon as a name would be cut (see *Nine Causes*). Switch `wrapLabels` off for the one-line drawing of 3.46.',
+          'Since 3.47: the variance causes of a cost page, nine bars at 564 px (each bar 56 px of room). Labels that would run into a neighbour wrap: „Periodi-/sierung“, „Verschie-/bung“ and „Unge-/plant“ break at their soft hyphen (U+00AD in the data), „Nicht/erklärt“ at the space; „Nicht/eingetr…“ still does not fit and shows the full label as a tooltip (SVG `<title>`). „Preis“, „Menge“, „Einmalig“ and „Summe“ fit and draw as before. The chart grows by one line (264 instead of 250 px). The generated name of the chart lists the full labels, in German through `chartLabel` (since 4.1). `layout="columns"` keeps the columns here at 100 % text; by default, and with enlarged text (since 4.1), the chart takes rows as soon as a name would be cut (see *Nine Causes*). Switch `wrapLabels` off for the one-line drawing of 3.46.',
       },
     },
   },

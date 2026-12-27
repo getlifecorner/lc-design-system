@@ -1,5 +1,6 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import { LABEL_PER_TICK_FONT } from '../lib/internal/chart/chart-columns';
 import { CHART_TICK_FONT_PX } from '../lib/internal/chart/chart-text';
 import { WATERFALL_LABEL_FONT_PX } from '../lib/waterfall-chart/waterfall-labels';
 import { valuesOf } from '../testing/css-rules';
@@ -27,12 +28,19 @@ describe('text sizes the components calculate with', () => {
     expect(valuesOf(`${chart}/${chart}.component.scss`, selector)['font-size']).toContain('var(--lc-font-size-3xs)');
   });
 
-  it('bar and waterfall charts draw their category labels in the size of the estimate', () => {
+  it('the charts with columns draw their category labels in the size of the estimate', () => {
     expect(px('2xs')).toBe(WATERFALL_LABEL_FONT_PX);
-    expect(px('2xs') / px('3xs')).toBeCloseTo(constant('bar-chart/bar-chart.component.ts', 'LABEL_PER_TICK_FONT'), 10);
-    for (const chart of ['bar-chart', 'waterfall-chart']) {
+    expect(px('2xs') / px('3xs')).toBeCloseTo(LABEL_PER_TICK_FONT, 10);
+    for (const chart of ['bar-chart', 'waterfall-chart', 'stacked-bar-chart']) {
       expect(valuesOf(`${chart}/${chart}.component.scss`, `.lc-${chart}__label`)['font-size']).toBe('var(--lc-font-size-2xs)');
     }
+    expect(valuesOf('heatmap/heatmap.component.scss', '.lc-heatmap__label')['font-size']).toContain('var(--lc-font-size-2xs)');
+  });
+
+  it('the plain stacked bars draw their names in the size of the estimate', () => {
+    const file = 'stacked-bar-chart/stacked-bar-chart.component';
+    expect(px('xs') / px('3xs')).toBeCloseTo(constant(`${file}.ts`, 'PLAIN_LABEL_PER_TICK_FONT'), 10);
+    expect(valuesOf(`${file}.scss`, '.lc-stacked-bar-chart__svg--plain .lc-stacked-bar-chart__label')['font-size']).toBe('var(--lc-font-size-xs)');
   });
 
   it.each([

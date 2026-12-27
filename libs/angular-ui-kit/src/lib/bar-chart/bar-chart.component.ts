@@ -12,14 +12,17 @@ import {
 import {
   barPath,
   chartColor,
+  CHART_NAME_DROP,
   CHART_TICK_FONT_PX,
   CHART_TICK_GAP,
   formatChartValue,
   niceScale,
   estimateTextWidth,
   joinParts,
+  LABEL_PER_TICK_FONT,
   labelWidth,
   layoutColumns,
+  MAX_LABEL_SHARE,
   percentOf,
   placeValues,
   observeTextSize,
@@ -29,6 +32,9 @@ import {
   tickBandEnd,
   tickBandStart,
   toFinite,
+  VALUE_PER_TICK_FONT,
+  VALUE_RISE,
+  valueOnTick,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
 export interface BarChartItem {
@@ -92,27 +98,10 @@ const BAR_RADIUS = 4;
 /** Colour of a bar without a group, colour or chart colour: the first area colour. */
 const SERIES_COLOR = 'var(--lc-area-1)';
 
-/** Category labels (0.6875rem) are 1.1 times as large as the tick labels (0.625rem). */
-const LABEL_PER_TICK_FONT = 1.1;
-
 /**
- * Value labels (0.8125rem) are 1.3 times as large as the tick labels, and their
- * semibold figures of one width take about 6 % more room than the estimate's.
+ * Vertical, per px that the tick labels grow (since 4.1): how far the baseline of a value
+ * below a negative bar moves down, so its figures stay clear of the bar.
  */
-const VALUE_PER_TICK_FONT = 1.38;
-
-/** The most room a side band takes for the category labels, as a share of the chart's width. */
-const MAX_LABEL_SHARE = 0.4;
-
-/**
- * Per px that the tick labels grow (since 4.1), vertical: the room that the values
- * above the highest and below the lowest bar need, and how far two baselines move
- * down: the one of the category labels, so 8 px stay between the axis and their
- * capitals, and the one of a value below a negative bar, so its figures stay clear
- * of the bar.
- */
-const VALUE_RISE = 1.26;
-const NAME_DROP = 0.79;
 const VALUE_DROP = 0.95;
 
 /**
@@ -518,19 +507,13 @@ export class BarChartComponent {
     });
   });
 
-  /**
-   * With enlarged text the value of the first column can be wider than its column
-   * and reach into the tick labels. The tick label at its height gives way (since 4.1):
-   * the ticks beside it still tell its number.
-   */
+  /** With enlarged text the tick label at the height of the first value gives way where they meet (since 4.1). */
   private meetsFirstValue(pos: number): boolean {
     const bar = this.bars()[0];
     const middle = this.valueMiddles()[0] ?? null;
     if (!this.textGrowth() || !this.showValues() || this.wrapColumns() || middle === null) return false;
-    const px = this._tickFontPx();
     const start = middle - labelWidth(bar.valueText, this.valueFontPx()) / 2;
-    // Figures are 0.73 of their size high: a tick's stand centred on its line, the value's (1.3 × as large) on a baseline.
-    return start < this.plot().x - CHART_TICK_GAP + 1 && pos > bar.valueY - 1.32 * px && pos < bar.valueY + 0.37 * px;
+    return valueOnTick({ start, baseline: bar.valueY }, pos, this.plot().x - CHART_TICK_GAP, this._tickFontPx());
   }
 
   protected readonly bars = computed(() => {
@@ -573,7 +556,7 @@ export class BarChartComponent {
           tick: tickPos(i),
           valueText: this.textOf(item, value, fmt),
           labelX: p.x + i * totalBarWidth + totalBarWidth / 2,
-          labelY: h - this.PADDING_BOTTOM + 16 + NAME_DROP * this.textGrowth(),
+          labelY: h - this.PADDING_BOTTOM + 16 + CHART_NAME_DROP * this.textGrowth(),
           valueX: p.x + i * totalBarWidth + totalBarWidth / 2,
           // Above a positive bar, below a negative one.
           valueY: this.valueYPastTick(value >= 0 ? y - 6 : y + barH + valueDrop, value, tickPos(i)),

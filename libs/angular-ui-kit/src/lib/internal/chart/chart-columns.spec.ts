@@ -1,4 +1,4 @@
-import { ColumnChart, ColumnShape, ColumnValue, layoutColumns, placeValues } from './chart-columns';
+import { ColumnChart, ColumnShape, ColumnValue, layoutColumns, placeValues, placeValuesWith, valueOnTick } from './chart-columns';
 import { labelWidth } from './chart-text';
 
 /** Since 4.1: names and values of vertical columns stay inside the chart and apart. */
@@ -28,10 +28,10 @@ describe('layoutColumns', () => {
     const slot = (options.width - left - right) / options.names.length;
     const [texts, step, px] = of === 'names' ? [names, nameStep, options.namePx] : [options.values, valueStep, options.valuePx];
     return texts.flatMap((text, i) => {
-      if (i % step || !text) return [];
+      if ((i - (options.keep ?? 0)) % step || !text) return [];
       const centre = left + (i + 0.5) * slot;
       const half = labelWidth(text, px) / 2;
-      return [{ text, start: centre - half, end: centre + half }];
+      return [{ text, column: i, start: centre - half, end: centre + half }];
     });
   };
   const gaps = (list: { start: number; end: number }[]) => list.slice(1).map((box, i) => box.start - list[i].end);
@@ -117,6 +117,31 @@ describe('layoutColumns', () => {
     expect(layoutColumns(chart(312, 15, { names: SHORT, values: SHORT.map(() => '42') }))).toMatchObject({ nameStep: 2, valueStep: 2 });
   });
 
+  it.each([0, 5, 10, 11])('the column %i that keeps its texts has its name and its value at every text size', (keep) => {
+    for (const width of [328, 296, 256]) {
+      for (const px of [10, 15, 20]) {
+        for (const names of [MONTHS, SHORT]) {
+          const options = chart(width, px, { names, values: COSTS, crowded: 'shorten', keep });
+          for (const [of, gap] of [['names', 3.99], ['values', 0.99]] as const) {
+            const list = boxes(options, of);
+            expect(list.map((box) => box.column)).toContain(keep);
+            expect(Math.min(...gaps(list), 4)).toBeGreaterThan(gap);
+          }
+          const drawnNames = boxes(options, 'names');
+          expect(drawnNames[0].start).toBeGreaterThanOrEqual(-0.5);
+          expect(drawnNames[drawnNames.length - 1].end).toBeLessThanOrEqual(width + 0.5);
+        }
+      }
+    }
+  });
+
+  it('the first column is the one to keep unless another one is named', () => {
+    for (const px of [10, 20]) {
+      const options = chart(296, px, { names: SHORT, values: COSTS });
+      expect(layoutColumns({ ...options, keep: 0 })).toEqual(layoutColumns(options));
+    }
+  });
+
   it('an empty value takes no room', () => {
     const everyOther = COSTS.map((cost, i) => (i % 2 ? '' : cost));
     expect(layoutColumns(chart(328, 15, { names: SHORT.map(() => ''), values: COSTS })).valueStep).toBeGreaterThan(1);
@@ -159,5 +184,64 @@ describe('placeValues', () => {
   it('keeps 1 px to the value before it and stays inside the chart', () => {
     expect(placeValues([value(0, { middle: 16 }), value(1, { middle: 44 })], [], 80)).toEqual([16, 47]);
     expect(placeValues([value(0), value(1, { middle: 50 })], [], 62)).toEqual([15, 47]);
+  });
+
+  describe('with one that is never left out', () => {
+    it('stands as the others while it has room', () => {
+      const values = [null, value(1), null];
+      const bars = [bar(0, 60), bar(1, 66), bar(2, 30)];
+      expect(placeValuesWith(1, values, bars, 60)).toEqual([null, { middle: 27, bottom: 60 }, null]);
+      expect(placeValuesWith(-1, values, bars, 60)).toEqual([null, { middle: 27, bottom: 60 }, null]);
+    });
+
+    it('rises over the columns that it crosses', () => {
+      // Its own bar ends at 66, the bars beside it at 30 and 20: it needs 46 px more.
+      const bars = [bar(0, 30), bar(1, 66), bar(2, 20)];
+      expect(placeValuesWith(-1, [null, value(1), null], bars, 60)).toEqual([null, null, null]);
+      expect(placeValuesWith(1, [null, value(1), null], bars, 60)).toEqual([null, { middle: 30, bottom: 14 }, null]);
+    });
+
+    it('moves inside at the edge of the chart, as far as it has to', () => {
+      const wide = value(2, { half: 25, top: 40, bottom: 60 });
+      expect(placeValuesWith(-1, [null, null, wide], [bar(2, 66)], 60)).toEqual([null, null, null]);
+      expect(placeValuesWith(2, [null, null, wide], [bar(2, 66)], 60)).toEqual([null, null, { middle: 35, bottom: 60 }]);
+      // Moved, it stands over the higher bar of the column before.
+      expect(placeValuesWith(2, [null, null, wide], [bar(1, 50), bar(2, 66)], 60)).toEqual([null, null, { middle: 35, bottom: 44 }]);
+    });
+
+    it('the others keep clear of it', () => {
+      const wide = value(2, { half: 25 });
+      const others = placeValuesWith(2, [value(0, { half: 12, middle: 12 }), null, wide], [bar(2, 66)], 60);
+      expect(others).toEqual([null, null, { middle: 35, bottom: 60 }]);
+      // One that ends lower than the risen value stays.
+      const risen = placeValuesWith(2, [value(0, { top: 45, bottom: 60 }), null, wide], [bar(1, 45), bar(2, 66)], 60);
+      expect(risen[2]).toEqual({ middle: 35, bottom: 39 });
+      expect(risen[0]).toBeNull();
+    });
+
+    it('a column without a value, or a number past the last one, changes nothing', () => {
+      const values = [value(0, { middle: 16 }), null, value(2, { middle: 44 })];
+      const bars = [bar(0, 66), bar(1, 80), bar(2, 66)];
+      const plain = placeValuesWith(-1, values, bars, 80);
+      expect(plain).toEqual([{ middle: 16, bottom: 60 }, null, { middle: 47, bottom: 60 }]);
+      expect(placeValuesWith(1, values, bars, 80)).toEqual(plain);
+      expect(placeValuesWith(7, values, bars, 80)).toEqual(plain);
+    });
+  });
+});
+
+describe('valueOnTick', () => {
+  /** A value of 26 px on the baseline 50, 19 px high, beside tick labels of 20 px that end at 40. */
+  const meets = (start: number, tick: number) => valueOnTick({ start, baseline: 50 }, tick, 40, 20);
+
+  it('a value that starts 1 px after the tick labels meets none', () => {
+    expect(meets(41, 40)).toBe(false);
+    expect(meets(40.9, 40)).toBe(true);
+    expect(meets(12, 40)).toBe(true);
+  });
+
+  it('it meets the label whose figures are as high as its own, not one above or below them', () => {
+    // A label's figures reach 7.3 px over and under its line.
+    expect([20, 23, 24, 40, 57, 58, 70].map((tick) => meets(30, tick))).toEqual([false, false, true, true, true, false, false]);
   });
 });

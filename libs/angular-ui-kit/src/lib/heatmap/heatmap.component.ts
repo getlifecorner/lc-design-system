@@ -10,13 +10,23 @@ import {
   signal,
 } from '@angular/core';
 import {
+  CHART_TICK_FONT_PX,
   chartNameStart,
   chartTextScale,
   ChartValueFormatter,
   cleanNumber,
   fillLabel,
   formatChartValue,
+  LABEL_PER_TICK_FONT,
+  labelWidth,
+  MAX_LABEL_SHARE,
   observeSvgWidth,
+  observeTextSize,
+  placeGridNames,
+  placeRowTexts,
+  SEMIBOLD_FIGURES,
+  shortenToWidth,
+  tickBandStart,
   toFinite,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
@@ -59,11 +69,15 @@ export class HeatmapComponent {
   /** Rendered width of the SVG in px; 0 before it is measured. */
   private readonly _svgWidth = signal(0);
 
+  /** The size of the smallest text in px: read in the browser, again when the text size changes (since 4.1); 10 before. */
+  private readonly _tickFontPx = signal<number>(CHART_TICK_FONT_PX);
+
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       destroyRef.onDestroy(observeSvgWidth(host, (width) => this._svgWidth.set(width)));
+      destroyRef.onDestroy(observeTextSize(host, (px) => this._tickFontPx.set(px)));
     });
   }
 
@@ -71,13 +85,16 @@ export class HeatmapComponent {
   data = input.required<number[][]>();
 
   /**
-   * Row labels (Y axis).
+   * Row labels (Y axis). With enlarged text (since 4.1) their column grows with the longest
+   * label, up to 40 % of the width; a longer one ends in „…“, and where rows are lower than
+   * a line only every second, third, … row keeps its label.
    * @default []
    */
   rowLabels = input<string[]>([]);
 
   /**
-   * Column labels (X axis).
+   * Column labels (X axis). With enlarged text only every second, third, … label is drawn
+   * where they would touch (since 4.1).
    * @default []
    */
   colLabels = input<string[]>([]);
@@ -111,7 +128,8 @@ export class HeatmapComponent {
   colorMax = input<string>('var(--lc-mark)');
 
   /**
-   * Show values inside cells.
+   * Show values inside cells. With enlarged text they grow as far as the widest one has room
+   * in its cell, all to the same size (since 4.1).
    * @default false
    */
   showValues = input<boolean>(false);
@@ -178,12 +196,43 @@ export class HeatmapComponent {
   private readonly LABEL_W = 60;
   private readonly LABEL_H = 20;
 
-  /** The width of a cell in px: the input, else what fills the measured width (640 px before it is measured). */
+  /** How many times its size at 100 % the visitor's text has (since 4.1): 2 at 200 % text, never less than 1. */
+  private readonly textZoom = computed(() => Math.max(1, this._tickFontPx() / CHART_TICK_FONT_PX));
+
+  /** The font size of the labels in px, before the text scale. */
+  private readonly labelPx = computed(() => CHART_TICK_FONT_PX * this.textZoom() * LABEL_PER_TICK_FONT);
+
+  /**
+   * The font size of the values in the cells with enlarged text (since 4.1), one for the whole
+   * grid: it grows as far as the widest value stays 2 px clear of both sides of its cell, and is
+   * never smaller than at 100 %. `null` at 100 %, where the style sheet sets it.
+   */
+  protected readonly valueSize = computed(() => {
+    if (this.textZoom() === 1 || !this.showValues()) return null;
+    const scale = this.textScale();
+    const widest = Math.max(0, ...this.cells().map(({ valueText }) => labelWidth(valueText, SEMIBOLD_FIGURES)));
+    const room = widest ? (this.cellW() - 4) / widest : Infinity;
+    const px = Math.max(CHART_TICK_FONT_PX * LABEL_PER_TICK_FONT * scale, Math.min(this.labelPx() * scale, room));
+    return `${Math.floor(px * 100) / 100}px`;
+  });
+
+  /** The measured width, 640 px before it is measured. */
+  private readonly room = computed(() => this._svgWidth() || 640);
+
+  /** The column of the row labels in px, before the text scale: 60, with enlarged text as wide as the longest label needs. */
+  private readonly labelW = computed(() => {
+    const labels = this.rowLabels();
+    if (!labels.length) return 0;
+    if (this.textZoom() === 1) return this.LABEL_W;
+    const most = Math.max(this.LABEL_W, this.room() * MAX_LABEL_SHARE);
+    return Math.min(tickBandStart(labels, this.LABEL_W, this.labelPx()), most);
+  });
+
+  /** The width of a cell in px: the input, else what fills the measured width. */
   protected readonly cellW = computed(() => {
     const fixed = this.cellSize();
     if (fixed) return fixed;
-    const room = (this._svgWidth() || 640) - (this.rowLabels().length ? this.LABEL_W : 0);
-    return Math.max(12, Math.floor(room / Math.max(1, this.cols())) - this.cellGap());
+    return Math.max(12, Math.floor((this.room() - this.labelW()) / Math.max(1, this.cols())) - this.cellGap());
   });
 
   /** The height of a cell in px: a square, and in a wide container no higher than a row of a table. */
@@ -199,7 +248,7 @@ export class HeatmapComponent {
 
   /** Factor on font size and label room, so a shrunken heatmap stays readable (since 3.65). */
   protected readonly textScale = computed(() =>
-    chartTextScale(this._svgWidth(), this.cellsWidth(), this.rowLabels().length ? this.LABEL_W : 0)
+    chartTextScale(this._svgWidth(), this.cellsWidth(), this.labelW())
   );
 
   /** Rows with every value coerced to a finite number (holes → 0). */
@@ -233,8 +282,8 @@ export class HeatmapComponent {
 
   protected readonly viewBox = computed(() => `0 0 ${this.svgWidth()} ${this.svgHeight()}`);
 
-  protected readonly offsetX = computed(() => this.rowLabels().length ? this.LABEL_W * this.textScale() : 0);
-  protected readonly offsetY = computed(() => this.colLabels().length ? this.LABEL_H * this.textScale() : 0);
+  protected readonly offsetX = computed(() => this.labelW() * this.textScale());
+  protected readonly offsetY = computed(() => this.colLabels().length ? this.LABEL_H * this.textScale() * this.textZoom() : 0);
 
   protected readonly cells = computed(() => {
     const d = this.cleanData();
@@ -283,11 +332,17 @@ export class HeatmapComponent {
     const cs = this.cellH();
     const cg = this.cellGap();
     const oy = this.offsetY();
-    return labels.map((l, i) => ({
-      x: (this.LABEL_W - 6) * this.textScale(),
-      y: oy + i * (cs + cg) + cs / 2,
-      label: l,
-    }));
+    const scale = this.textScale();
+    const width = this.labelW() - 6;
+    const middles = labels.map((_, i) => oy + i * (cs + cg) + cs / 2);
+    if (this.textZoom() === 1) return labels.map((label, i) => ({ x: width * scale, y: middles[i], label }));
+    // Since 4.1: a name that is too long ends in an ellipsis, and rows lower than a line have every n-th name.
+    const px = this.labelPx();
+    const places = placeRowTexts({ middles, fontPx: px * scale, top: oy, bottom: this.svgHeight() });
+    return labels.flatMap((label, i) => {
+      const y = places[i];
+      return y === null ? [] : [{ x: width * scale, y, label: shortenToWidth(label, width, px) }];
+    });
   });
 
   protected readonly colLabelItems = computed(() => {
@@ -296,11 +351,15 @@ export class HeatmapComponent {
     const cs = this.cellW();
     const cg = this.cellGap();
     const ox = this.offsetX();
-    return labels.map((l, i) => ({
-      x: ox + i * (cs + cg) + cs / 2,
-      y: (this.LABEL_H - 4) * this.textScale(),
-      label: l,
-    }));
+    const scale = this.textScale();
+    const y = (this.LABEL_H - 4) * scale * this.textZoom();
+    if (this.textZoom() === 1) return labels.map((label, i) => ({ x: ox + i * (cs + cg) + cs / 2, y, label }));
+    // The grid reaches to the end of the chart, so a label at the edge moves inside (since 4.1).
+    const places = placeGridNames({ names: labels, namePx: this.labelPx() * scale, start: ox - cg / 2, slot: cs + cg, width: this.svgWidth() });
+    return labels.flatMap((label, i) => {
+      const x = places[i];
+      return x === null ? [] : [{ x, y, label }];
+    });
   });
 
   protected readonly effectiveAriaLabel = computed(() => {
