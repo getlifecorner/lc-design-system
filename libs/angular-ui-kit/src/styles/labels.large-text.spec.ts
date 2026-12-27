@@ -1,10 +1,10 @@
 import { rulesOf, valuesOf } from '../testing/css-rules';
 
 /**
- * Words that ran out of their control at enlarged text (4.1): the options of a switch, the
- * names in a calendar and the texts of a tick box. jsdom lays nothing out, so the rules are
- * read from the compiled CSS. At 100 % text none of them may apply, but for the switch as wide as its box: there
- * long labels don't fit beside each other at any text size.
+ * Words that ran out of their control or ended in "…" at enlarged text (4.1): the options of
+ * a switch, the names in a calendar and in a drawer, the texts of a tick box. jsdom lays nothing
+ * out, so the rules are read from the compiled CSS. At 100 % text none of them may apply, but for
+ * the switch as wide as its box: there long labels don't fit beside each other at any text size.
  */
 const ENLARGED = /^@container style\(--_lc-text-enlarged: 1px\)$/;
 /** A word from 12 letters gets a hyphen, a shorter one stays whole. */
@@ -140,5 +140,79 @@ describe.each(['checkbox', 'radio'])('the texts of a %s', (name) => {
   it('are unchanged at 100 % text', () => {
     const normal = rulesOf(file).filter((rule) => !ENLARGED.test(rule.at));
     expect(normal.filter((rule) => /overflow-wrap|hyphen|max-inline-size/.test(Object.keys(rule.body).join()))).toEqual([]);
+  });
+});
+
+describe('the names in the drawer of a sidenav', () => {
+  const file = 'sidenav/sidenav.component.scss';
+  const DRAWER = '.lc-sidenav--drawer';
+  const PHONE = /^@container style\(--_lc-text-enlarged: 1px\) @media \(max-width: 480px\)$/;
+  const rule = (selector: string) => valuesOf(file, `${DRAWER} ${selector}`, ENLARGED);
+  /** A length of the sheet in px at 100 % text. */
+  const px = (value: string): number => (value === 'var(--lc-touch)' ? 44 : parseFloat(value) * (value.endsWith('rem') ? 16 : 1));
+
+  // The docked rail keeps one line, "…" and tooltip, and its placeholder reserves exactly that room.
+  it('are the only ones that change: the rail and its placeholder get no rule', () => {
+    const enlarged = (path: string) => rulesOf(path).filter((r) => r.at.includes('--_lc-text-enlarged')).flatMap((r) => r.selectors);
+    expect(enlarged(file).length).toBeGreaterThan(10);
+    expect(enlarged(file).filter((selector) => !/^\.lc-sidenav--drawer(?: |$)/.test(selector))).toEqual([]);
+    expect(enlarged('sidenav-placeholder/sidenav-placeholder.component.scss')).toEqual([]);
+  });
+
+  it('take as many lines as they need, the brand and its second line too', () => {
+    const wraps = { 'white-space': 'normal', 'overflow-wrap': 'anywhere', hyphens: 'auto' };
+    for (const name of ['nav-label', 'brand-name--one-line', 'brand-subtitle']) {
+      expect([name, rule(`.lc-sidenav__${name}`)]).toEqual([name, wraps]);
+      expect([name, valuesOf(file, `.lc-sidenav__${name}`)['white-space']]).toEqual([name, 'nowrap']);
+    }
+    // The name of a brand without a second line ends after two lines at 100 % text.
+    expect(rule('.lc-sidenav__brand-name')).toEqual({ '-webkit-line-clamp': 'none' });
+    expect(valuesOf(file, '.lc-sidenav__brand-name')['-webkit-line-clamp']).toBe('2');
+  });
+
+  it('have the panel as wide as leaves 44 px of the page to tap, and never less than at 100 %', () => {
+    expect(valuesOf(file, DRAWER, PHONE)).toEqual({ 'max-width': 'max(280px, min(320px, 100vw - 44px))' });
+    expect(valuesOf(file, DRAWER, /^@media \(max-width: 480px\)$/)).toEqual({ 'max-width': '280px' });
+    expect([320, 360, 480].map((window) => Math.max(280, Math.min(320, window - 44)))).toEqual([280, 316, 320]);
+  });
+
+  it('have no further indent from the third level on', () => {
+    expect(rule('.lc-sidenav__nav-children .lc-sidenav__nav-children')).toEqual({ 'margin-inline-start': '0' });
+  });
+
+  it('have their hint in the next line, from the start of the name on', () => {
+    expect(rule('.lc-sidenav__nav-item--hint')).toEqual({ 'flex-wrap': 'wrap', 'row-gap': '0' });
+    // From a basis of 0 the name stays in the line of its icon and its badge, however long it is.
+    expect(rule('.lc-sidenav__nav-item--hint .lc-sidenav__nav-label')).toEqual({ flex: '1 1 0' });
+    const start = (box: string) => {
+      const { width } = valuesOf(file, `${box}.lc-sidenav__nav-icon`);
+      return `calc(${width} + ${valuesOf(file, `${box}.lc-sidenav__nav-item`)['gap']})`;
+    };
+    expect(rule('.lc-sidenav__nav-hint')).toEqual({
+      order: '1',
+      flex: '0 0 100%',
+      'box-sizing': 'border-box',
+      'padding-inline-start': start(''),
+      'white-space': 'normal',
+      'overflow-wrap': 'anywhere',
+      'text-align': 'start',
+    });
+    // In a group the icon and its gap are smaller; an item may have no icon at all.
+    const GROUP = '.lc-sidenav__nav-children ';
+    expect(rule(`${GROUP}.lc-sidenav__nav-hint`)).toEqual({ 'padding-inline-start': start(GROUP) });
+    expect(rule('.lc-sidenav__nav-item:not(:has(> .lc-sidenav__nav-icon)) > .lc-sidenav__nav-hint')).toEqual({ 'padding-inline-start': '0' });
+  });
+
+  // In rem it was 80 px wide at 200 % text and lay over the brand and the first row.
+  it('stand beside a close button that keeps its px of 100 % text', () => {
+    const CLOSE = '.lc-sidenav__close';
+    const BESIDE_BRAND = '.lc-sidenav__logo--brand ~ .lc-sidenav__close';
+    const sizes = (body: Record<string, string>) => ['inset-inline-end', 'width', 'height'].map((name) => px(body[name]));
+    expect(rule(CLOSE)).toEqual({ 'inset-inline-end': '16px', width: '40px', height: '40px' });
+    expect(sizes(valuesOf(file, CLOSE))).toEqual([16, 40, 40]);
+    expect(rule(BESIDE_BRAND)).toEqual({ 'inset-inline-end': '10px', width: '44px', height: '44px' });
+    expect(sizes(valuesOf(file, `${DRAWER} ${BESIDE_BRAND}`))).toEqual([10, 44, 44]);
+    expect(rule(`${CLOSE} svg`)).toEqual({ width: '20px', height: '20px' });
+    expect(px(valuesOf(file, `${CLOSE} svg`)['width'])).toBe(20);
   });
 });

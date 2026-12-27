@@ -1539,3 +1539,84 @@
 // ── Row height (3.65, `itemSize="sm"`) ─────────────────────────────────────
 @include docked.items-sm-boxes;
 @include docked.items-sm-rest;
+
+// ── Enlarged text (4.1) ────────────────────────────────────────────────────
+// From 125 % text on, the drawer shows every name whole: on touch no tooltip gives the
+// rest of a cut one, and the drawer has the height for more lines. Everything here stands
+// below the drawer: the docked rail keeps its one line, "…" and tooltip at every text size,
+// and with it lc-sidenav-placeholder, which shares its boxes.
+@include mix.enlarged-text {
+  .lc-sidenav--drawer {
+    // Wider than the 280 px of 100 % text, and still 44 px of the page to tap beside it.
+    @media (max-width: 480px) {
+      max-width: max(280px, min(320px, 100vw - 44px));
+    }
+
+    // `overflow: hidden` stays from above: without it the rows run out of the panel.
+    .lc-sidenav__nav-label,
+    .lc-sidenav__brand-name--one-line,
+    .lc-sidenav__brand-subtitle {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+
+    // Without a second line the brand name ends after two lines at 100 % text.
+    .lc-sidenav__brand-name {
+      -webkit-line-clamp: none;
+    }
+
+    // From the third level on the names need the indent; the lines still show the levels.
+    .lc-sidenav__nav-children .lc-sidenav__nav-children {
+      margin-inline-start: 0;
+    }
+
+    // The hint takes the line under its name, from the name on.
+    .lc-sidenav__nav-item--hint {
+      flex-wrap: wrap;
+      row-gap: 0;
+
+      .lc-sidenav__nav-label {
+        flex: 1 1 0;
+      }
+    }
+
+    .lc-sidenav__nav-hint {
+      order: 1;
+      flex: 0 0 100%;
+      box-sizing: border-box;
+      padding-inline-start: calc(var(--lc-sidenav-icon-size, 20px) + var(--lc-space-3));
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: start;
+    }
+
+    // Inside a group the icon and its gap are smaller, and an item may have no icon.
+    .lc-sidenav__nav-children .lc-sidenav__nav-hint {
+      padding-inline-start: calc(18px + var(--lc-space-2-5));
+    }
+
+    .lc-sidenav__nav-item:not(:has(> .lc-sidenav__nav-icon)) > .lc-sidenav__nav-hint {
+      padding-inline-start: 0;
+    }
+
+    // The close button keeps its px of 100 % text, as the room for it does: in rem it
+    // covered the brand and the top slot.
+    .lc-sidenav__close {
+      inset-inline-end: 16px;
+      width: 40px;
+      height: 40px;
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .lc-sidenav__logo--brand ~ .lc-sidenav__close {
+      inset-inline-end: 10px;
+      width: 44px;
+      height: 44px;
+    }
+  }
+}

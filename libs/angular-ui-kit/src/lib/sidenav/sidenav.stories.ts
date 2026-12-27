@@ -2906,3 +2906,66 @@ export const BottomSlotBelowHeader: StoryObj<SidenavComponent & { entries: 3 | 1
       </lc-app-shell>`,
   }),
 };
+
+/** Three levels, a hint and one long name, for the drawer at enlarged text. */
+const LARGE_TEXT_AREAS_DE: NavigationItem[] = [
+  { id: 'overview', icon: 'home', label: 'Übersicht', route: '/uebersicht', displayOrder: 1 },
+  {
+    id: 'projects', icon: 'folder', label: 'Projekte', route: '', displayOrder: 2,
+    children: [
+      {
+        id: 'ostkai', icon: 'folder', label: 'Innenhof Ostkai', route: '', displayOrder: 1,
+        children: [
+          { id: 'tasks', icon: 'check-circle', label: 'Aufgaben', route: '/projekte/ostkai/aufgaben', displayOrder: 1 },
+          { id: 'members', icon: 'users', label: 'Projektteammitgliederverwaltung', route: '/projekte/ostkai/team', displayOrder: 2 },
+        ],
+      },
+      { id: 'morgenbucht', icon: 'sun', label: 'Dachgarten Morgenbucht', route: '/projekte/morgenbucht', displayOrder: 2 },
+    ],
+  },
+  { id: 'cost-centres', icon: 'chart-bar', label: 'Kostenstellen', route: '/kostenstellen', hint: 'Desktop-App', displayOrder: 3 },
+  { id: 'settings', icon: 'cog-6-tooth', label: 'Einstellungen', route: '/einstellungen', displayOrder: 4 },
+];
+
+/** Root text size of a large-text story: `200%` is a phone set to large text (not browser zoom). */
+type StoryTextSize = '200%' | '100%';
+
+/** Since 4.1 (WCAG 1.4.4): at enlarged text every name is whole and the close button stands beside the first row. */
+export const DrawerLargeTextDe: StoryObj<SidenavComponent & { textSize: StoryTextSize }> = {
+  name: 'Drawer at 200 % Text (phone, German)',
+  args: { textSize: '200%' },
+  argTypes: {
+    textSize: {
+      control: 'inline-radio',
+      options: ['200%', '100%'],
+      description:
+        "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+      table: { defaultValue: { summary: "'200%'" } },
+    },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.1: from 125 % text size (a 20 px root) the drawer shows every name whole: the names of the items, the brand and its second line take as many lines as they need instead of ending in "…", with a hyphen where the language of the page has one (`lang`). A `hint` stands on the line under its name, and from the third level on the names get no further indent. On a phone the panel is up to 320 px wide instead of 280 and leaves 44 px of the page to tap (40 in a window of 320 px, as before). The close button keeps its 40 px, so it no longer grows over the first row of `[sidenav-top]`. At 100 % (`textSize`) nothing changes, and the docked rail keeps one line, "…" and the tooltip at every text size. Open it in the canvas at 360 or 320 px.',
+      },
+    },
+  },
+  render: ({ textSize }) => ({
+    props: { textSize, items: LARGE_TEXT_AREAS_DE, open: ['projects', 'ostkai'] },
+    styles: [
+      `.story-home { display: flex; align-items: center; gap: 10px; min-block-size: 44px; margin-inline-end: 52px; padding-inline: 13px 0; border-radius: var(--lc-radius-control); color: var(--lc-ink); font-weight: var(--lc-font-weight-semibold); text-decoration: none; }
+       .story-home:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: -2px; }`,
+    ],
+    template: `
+      <div lang="de" [attr.data-lc-story-text]="textSize" style="min-height: 100vh;">
+        <lc-sidenav [open]="true" mode="drawer" [items]="items" [(expandedGroups)]="open" activeRoute="/projekte/ostkai/team"
+                    closeAriaLabel="Navigation schließen" ariaLabel="Hauptnavigation" style="--lc-sidenav-drawer-top: 0.875rem;">
+          <a sidenav-top class="story-home" href="#uebersicht" aria-label="Farnholm – Startseite"><img src="/sample/mark.svg" width="28" height="28" alt="" />Farnholm</a>
+        </lc-sidenav>
+      </div>
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+  }),
+};

@@ -258,6 +258,10 @@ interface LabelPart {
  *   beside a button that unfolds its items (`groupToggleAriaLabel`); its page
  *   opens the group. `reserveIcon`: the items of a section without an icon keep
  *   the icon column. Give `lc-sidenav-placeholder` the same values
+ * - Since 4.1: from 125 % text size on the drawer shows every name whole, on as
+ *   many lines as it needs, with a hint under its name; on a phone it is up to
+ *   320 px wide instead of 280. The docked rail keeps one line, "…" and the
+ *   tooltip
  *
  * @example
  * ```html
