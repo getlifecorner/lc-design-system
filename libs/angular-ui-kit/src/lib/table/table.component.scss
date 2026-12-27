@@ -1496,6 +1496,12 @@
       text-align: start;
     }
 
+    // The part after a number starts on the edge of the others: the distance between the two
+    // is for columns side by side.
+    > * > tr > .lc-table__cell--end + :is(.lc-table__cell--phone-title, .lc-table__cell--phone-detail, .lc-table__cell--phone-meta) {
+      padding-inline-start: 0;
+    }
+
     tbody tr :is(td, th).lc-table__cell--phone-title {
       order: 1;
       flex: 0 0 100%;

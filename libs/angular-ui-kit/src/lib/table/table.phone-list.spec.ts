@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { audit, violations } from '../../testing/axe-jsdom';
+import { rulesOf } from '../../testing/css-rules';
 import { TableCellDirective } from './table-cell.directive';
 import { TableRowLinkDirective } from './table-row-link.directive';
 import { TableComponent, type TableColumn } from './table.component';
@@ -73,6 +74,16 @@ describe('lc-table by its own width (4.0)', () => {
     expect(css).toMatch(/tr > :first-child:not\(\.lc-table__select-cell\) \{\s*padding-inline-start: var\(--_lc-table-edge\);/);
     const list = css.slice(css.indexOf('.lc-table--phone-list {', css.indexOf('@container lc-table (width < 560px)')));
     expect(list.slice(0, list.indexOf('}'))).toContain('--_lc-table-edge: 0px;');
+  });
+
+  it('starts every line of a row on one edge, also after a number column (4.1)', () => {
+    const rules = rulesOf('table/table.component.scss').filter(({ selectors }) => selectors.some((selector) => selector.includes('> .lc-table__cell--end + ')));
+    const places = ['title', 'detail', 'meta'].map((place) => `.lc-table__cell--phone-${place}`).join(', ');
+    // Both rules weigh the same, so the one of the list stands after the one of the columns.
+    expect(rules.map(({ at, selectors, body }) => [at, selectors, body])).toEqual([
+      ['', ['.lc-table > * > tr > .lc-table__cell--end + :not(.lc-table__cell--end, .lc-table__actions-cell)'], { 'padding-inline-start': '1.375rem' }],
+      ['@container lc-table (width < 560px)', [`.lc-table--phone-list > * > tr > .lc-table__cell--end + :is(${places})`], { 'padding-inline-start': '0' }],
+    ]);
   });
 
   it('keeps rows and cells for screen readers, and names the values, because the list has no head', () => {
