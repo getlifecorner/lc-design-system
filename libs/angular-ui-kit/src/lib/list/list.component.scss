@@ -723,42 +723,49 @@ $_list-row-padding: (
   }
 }
 
-// Enlarged text (4.1): a badge, a metadata text or an action goes below the text of its
-// row, at the end edge, where the text would keep less than 7rem. The end part keeps the
-// room of the chevron, so the chevron stays beside it. `horizontal` lists wrap as a whole.
-@include mix.enlarged-text {
-  .lc-list--vertical .lc-list__item:has(> .lc-list__trailing:not(:empty)) {
-    $chevron: calc(20px + var(--_lc-list-gap));
+// A badge, a metadata text or an action goes below the text of its row, at the end edge,
+// where the text would keep less than 7rem (4.1 at enlarged text, 4.2 at every size). The
+// end part keeps the room of the chevron, so the chevron stays beside it. `horizontal`
+// lists wrap as a whole.
+.lc-list--vertical .lc-list__item:has(> .lc-list__trailing:not(:empty)) {
+  $chevron: calc(20px + var(--_lc-list-gap));
 
-    flex-wrap: wrap;
-    row-gap: 4px;
+  flex-wrap: wrap;
+  row-gap: 4px;
 
-    > .lc-list__content {
-      flex-basis: min(7rem, 100% - var(--_lc-list-lead) - var(--_lc-list-lead-gap));
-    }
-
-    > .lc-list__trailing {
-      margin-inline-start: auto;
-      max-inline-size: 100%;
-    }
-
-    > .lc-list__trailing:has(+ .lc-list__chevron) {
-      margin-inline-end: $chevron;
-      max-inline-size: calc(100% - #{$chevron});
-    }
-
-    > .lc-list__chevron {
-      margin-inline-start: calc(-1 * #{$chevron});
-    }
-
-    .lc-list__metadata {
-      white-space: normal;
-      text-align: end;
-    }
+  // A text that needs less than 7rem counts as what it needs, so a short one stays beside its
+  // badge; one with less than 3rem beside a picture goes below that, too.
+  > .lc-list__content {
+    flex-basis: min(7rem, max(3rem, 100% - var(--_lc-list-lead) - var(--_lc-list-lead-gap)));
+    max-inline-size: max-content;
   }
 
-  // The circle of the initials is a length in px, so its letters stop at 0.42 of it instead
-  // of leaving it. The widest pair ("MW") keeps 2.5 px to the edge.
+  > .lc-list__trailing {
+    margin-inline-start: auto;
+    max-inline-size: 100%;
+  }
+
+  > .lc-list__trailing:has(+ .lc-list__chevron) {
+    margin-inline-end: $chevron;
+    max-inline-size: calc(100% - #{$chevron});
+  }
+
+  > .lc-list__chevron {
+    margin-inline-start: calc(-1 * #{$chevron});
+  }
+
+  // The whole text counts for the least width of the list, and it breaks where the row ends.
+  .lc-list__metadata {
+    inline-size: max-content;
+    max-inline-size: 100%;
+    white-space: normal;
+    text-align: end;
+  }
+}
+
+// Enlarged text (4.1): the circle of the initials is a length in px, so its letters stop at
+// 0.42 of it instead of leaving it. The widest pair ("MW") keeps 2.5 px to the edge.
+@include mix.enlarged-text {
   .lc-list .lc-list__avatar-initials {
     font-size: calc(var(--_lc-list-lead) * 0.42);
   }

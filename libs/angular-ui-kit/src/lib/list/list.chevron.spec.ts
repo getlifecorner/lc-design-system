@@ -140,10 +140,9 @@ describe('ListComponent — showChevron (3.36)', () => {
     expect(css).toMatch(/\n\.lc-list__chevron:dir\(rtl\) \{\s*transform: scaleX\(-1\);\s*\}/);
     // 3.60: + one modifier rule, `.lc-list__chevron--reserved { visibility: hidden }`
     // (reserveChevron only; it never matches by default). The chevron itself keeps its two rules.
-    // 4.1: two more rules for enlarged text only (`list.large-text.spec.ts`), behind the style query.
-    const [normal, enlarged] = css.split('@container style(--_lc-text-enlarged: 1px)');
-    expect(normal.match(/lc-list__chevron(?!--reserved)/g)).toHaveLength(2);
-    expect(enlarged.match(/lc-list__chevron(?!--reserved)/g)).toHaveLength(2);
+    // 4.1: two more rules keep its place beside an end part below the text (`list.end-part.spec.ts`),
+    // since 4.2 at every text size.
+    expect(css.match(/lc-list__chevron(?!--reserved)/g)).toHaveLength(4);
     expect(css.match(/lc-list__chevron--reserved/g)).toHaveLength(1);
   });
 });
