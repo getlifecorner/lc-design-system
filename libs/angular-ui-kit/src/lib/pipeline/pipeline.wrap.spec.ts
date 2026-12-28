@@ -120,22 +120,39 @@ describe('pipeline: a long English word (4.2)', () => {
 describe('pipeline: a horizontal line in a narrow place (4.2)', () => {
   const ENLARGED = /^@container style\(--_lc-text-enlarged: 1px\)$/;
   const NARROW = /^@container lc-pipeline \(width < 16rem\)$/;
+  const PROGRESS = ':host(.lc-pipeline-host--progress)';
+  const HORIZONTAL = ':host(.lc-pipeline-host--horizontal)';
 
   it('with enlarged text every horizontal line measures its place, at normal text only the progress line', () => {
     const containers = rulesOf(SHEET).filter((rule) => rule.body['container']);
     expect(containers.map((rule) => [rule.at, rule.selectors])).toEqual([
-      ['', [':host(.lc-pipeline-host--progress)']],
-      [expect.stringMatching(ENLARGED), [':host(.lc-pipeline-host--horizontal)']],
+      ['', [`${PROGRESS} > .lc-pipeline-frame`]],
+      [expect.stringMatching(ENLARGED), [`${HORIZONTAL} > .lc-pipeline-frame`]],
     ]);
   });
 
-  it('keeps a width in a place that asks for one', () => {
-    expect(valuesOf(SHEET, ':host(.lc-pipeline-host--horizontal)', ENLARGED)).toEqual({
+  // The width a container asks for is its least one too. With both at the host, two lines in equal columns
+  // widened a page of 360 px by 332 px at 200 % text, and one with `activeStep` was 0 px wide in a flex row.
+  // No `max-inline-size` either: it would cut a width of the app's own in a box that scrolls.
+  it.each([
+    ['with activeStep, at every text size', PROGRESS, ''],
+    ['every horizontal line, with enlarged text', HORIZONTAL, ENLARGED],
+  ] as const)('%s: the frame asks for 16rem, the host around it gets as narrow as its place', (_, host, at) => {
+    expect(valuesOf(SHEET, `${host} > .lc-pipeline-frame`, at)).toEqual({
       container: 'lc-pipeline/inline-size',
       'contain-intrinsic-inline-size': 'min(16rem, 80vw)',
-      'min-inline-size': '0',
-      'max-inline-size': '100%',
     });
+    expect(valuesOf(SHEET, host, at)).toEqual({ display: 'grid', 'grid-template-columns': 'minmax(0, 1fr)' });
+  });
+
+  it('the frame is a plain block around the list, the only child of the host', () => {
+    const fixture = TestBed.createComponent(PipelineComponent);
+    fixture.componentRef.setInput('steps', [{ label: 'Planung', status: 'current' }]);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(Array.from(host.children).map((el) => el.className)).toEqual(['lc-pipeline-frame']);
+    expect(Array.from(host.children[0].children).map((el) => el.tagName)).toEqual(['OL']);
+    expect(rulesOf(SHEET).filter((rule) => rule.selectors.includes('.lc-pipeline-frame'))).toEqual([]);
   });
 
   it('stands upright below 16rem, a step that is a button too', () => {

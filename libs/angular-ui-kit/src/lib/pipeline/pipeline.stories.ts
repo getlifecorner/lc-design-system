@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import { CardComponent } from '../card/card.component';
 import { PipelineComponent } from './pipeline.component';
 
 const meta: Meta<PipelineComponent> = {
@@ -163,6 +165,33 @@ export const ProgressDe: Story = {
       <div lang="de" style="max-width: 480px; display: flex; flex-direction: column; gap: 24px;">
         <lc-pipeline [steps]="steps" [activeStep]="activeStep" [statusLabels]="statusLabels" [orientation]="orientation" />
         <lc-pipeline [steps]="steps" [activeStep]="activeStep" [statusLabels]="statusLabels" [orientation]="orientation" size="sm" />
+      </div>`,
+  }),
+};
+
+export const ProgressInColumns: Story = {
+  name: 'Progress in columns',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Two progress lines in cards that share a row (`grid-template-columns: 1fr 1fr`), and one in a place that gives it no width. In a column the line gets as narrow as the column and stands upright below 16rem, so it never widens the page, at 200 % text either. Where nothing sets its width (a centred box, a flex row, `width: fit-content`) it asks for 16rem, since 4.2.',
+      },
+    },
+  },
+  args: { steps: PROGRESS_EN, activeStep: 1 },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 16px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <lc-card title="Plant list"><lc-pipeline [steps]="steps" [activeStep]="activeStep" /></lc-card>
+          <lc-card title="Price list"><lc-pipeline [steps]="steps" [activeStep]="activeStep + 1" /></lc-card>
+        </div>
+        <div style="display: flex; justify-content: center;">
+          <lc-pipeline [steps]="steps" [activeStep]="steps.length" />
+        </div>
       </div>`,
   }),
 };

@@ -116,7 +116,8 @@ describe('PipelineComponent activeStep (3.63, request 087)', () => {
     const css = compile(resolve(__dirname, 'pipeline.component.scss')).css;
     expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__label \{[^}]*font-weight: var\(--lc-font-weight-medium\);[^}]*overflow-wrap: anywhere;/);
     expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__step--current \.lc-pipeline__label \{\s*font-weight: var\(--lc-font-weight-semibold\);/);
-    expect(css).toMatch(/:host\(\.lc-pipeline-host--progress\) \{\s*container: lc-pipeline ?\/ ?inline-size;/);
+    // 4.2: the container is the frame inside the host, no longer the host itself (`pipeline.wrap.spec.ts` says why).
+    expect(css).toMatch(/:host\(\.lc-pipeline-host--progress\) > \.lc-pipeline-frame \{\s*container: lc-pipeline ?\/ ?inline-size;/);
     // 4.2: for every horizontal line; one without `activeStep` is a container with enlarged text only (`pipeline.wrap.spec.ts`).
     expect(css).toMatch(/@container lc-pipeline \(width < 16rem\) \{\s*\.lc-pipeline--horizontal \{\s*flex-direction: column;/);
   });

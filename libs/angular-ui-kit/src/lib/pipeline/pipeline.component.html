@@ -1,21 +1,24 @@
-<ol [class]="hostClass()">
-  @for (step of steps(); track $index; let i = $index, last = $last) {
-    @let status = statusAt(i, step);
-    <li
-      [class]="stepClass(status)"
-      [class.lc-pipeline__step--last]="last"
-      [attr.aria-current]="progress() && status === 'current' ? 'step' : null"
-    >
-      @if (clickable() && !progress()) {
-        <button type="button" class="lc-pipeline__hit" (click)="onActivate(step)">
+<!-- The frame is the size container, the host around it a grid: see the sheet. Without a rule it is a plain block. -->
+<div class="lc-pipeline-frame">
+  <ol [class]="hostClass()">
+    @for (step of steps(); track $index; let i = $index, last = $last) {
+      @let status = statusAt(i, step);
+      <li
+        [class]="stepClass(status)"
+        [class.lc-pipeline__step--last]="last"
+        [attr.aria-current]="progress() && status === 'current' ? 'step' : null"
+      >
+        @if (clickable() && !progress()) {
+          <button type="button" class="lc-pipeline__hit" (click)="onActivate(step)">
+            <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: step, status: status }" />
+          </button>
+        } @else {
           <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: step, status: status }" />
-        </button>
-      } @else {
-        <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: step, status: status }" />
-      }
-    </li>
-  }
-</ol>
+        }
+      </li>
+    }
+  </ol>
+</div>
 
 <ng-template #body let-step let-status="status">
   <span class="lc-pipeline__marker">

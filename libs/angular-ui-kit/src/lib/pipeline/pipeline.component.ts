@@ -83,7 +83,8 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
  *
  * Below a host width of 16rem (200 % text on a phone) a horizontal line stacks
  * vertically: with `activeStep` at every text size, since 4.2 without it too from
- * a text of 125 %.
+ * a text of 125 %. Such a line asks for 16rem where its place gives it no width (a
+ * flex row, `width: fit-content`), and gets narrower in a column (since 4.2).
  *
  * @example
  * ```html
@@ -104,8 +105,8 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
   templateUrl: './pipeline.component.html',
   styleUrls: ['./pipeline.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // The host is a size container (stacks below 16rem): in progress mode since 3.63, with enlarged text for
-  // every horizontal line since 4.2.
+  // The frame inside is a size container (the line stacks below 16rem): in progress mode since 3.63, with
+  // enlarged text for every horizontal line since 4.2.
   host: {
     '[class.lc-pipeline-host--progress]': 'progress()',
     '[class.lc-pipeline-host--horizontal]': "orientation() === 'horizontal'",
