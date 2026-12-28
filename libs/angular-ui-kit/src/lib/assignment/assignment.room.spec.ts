@@ -2,7 +2,8 @@ import { rulesOf, valuesOf } from '../../testing/css-rules';
 
 /**
  * Who gets the room in lc-assignment (since 4.2): at enlarged text the item and not the icons
- * beside it, beside a longer group nobody, and at the start of a line the text of "Show all".
+ * beside it, beside a longer group nobody, at the start of a line the text of "Show all", and
+ * for the action of a slot one column over all groups.
  * jsdom has no layout, so the rules are read from the compiled CSS.
  */
 const FILE = 'assignment/assignment.component.scss';
@@ -82,5 +83,34 @@ describe('AssignmentComponent, "Show all" in a line of its own', () => {
 
   it('its focus ring is inside, because the box ends at the edge of the card and the card clips', () => {
     expect(valuesOf(FILE, ':host ::ng-deep .lc-assignment__toggle button:focus-visible')).toEqual({ 'outline-offset': '-2px' });
+  });
+});
+
+describe('AssignmentComponent, the action of a slot', () => {
+  const WIDE = /^@container lc-assignment \(width >= 36rem\)$/;
+  const GROUPS = '.lc-assignment__groups--action';
+
+  // Until 4.1 every group had a column of its own: 276 and 296.7 px for the fields of two groups at 1024 px.
+  it('has one column for all groups from 36rem on, which the widest action sets', () => {
+    expect(valuesOf(FILE, GROUPS, WIDE)['grid-template-columns']).toBe('minmax(0, 1fr) minmax(0, 2fr) auto');
+    expect(valuesOf(FILE, `${GROUPS} > .lc-assignment__group`, WIDE)).toEqual({ display: 'grid', 'grid-column': '1/-1', 'grid-template': 'auto 1fr/subgrid' });
+    expect(valuesOf(FILE, `${GROUPS} .lc-assignment__slots`, WIDE)).toEqual({ 'grid-area': '2/1/auto/-1', 'grid-template-columns': 'subgrid' });
+    expect(valuesOf(FILE, '.lc-assignment__slots--action', WIDE)).toEqual({});
+  });
+
+  it('has the same column in both halves', () => {
+    const split = '.lc-assignment__groups--split.lc-assignment__groups--action';
+    expect(valuesOf(FILE, split, SPLIT)['grid-template-columns']).toBe('repeat(2, minmax(0, 1fr) minmax(0, 2fr) auto)');
+    expect(valuesOf(FILE, `${split} > .lc-assignment__group`, SPLIT)['grid-column']).toBe('auto/span 3');
+  });
+
+  // At 360 px a field had 250 px beside an action, 302 px without.
+  it('stands in the line of the label below 36rem, and the field takes the full width', () => {
+    const narrow = (part: string) => valuesOf(FILE, `.lc-assignment__slots--action ${part}`, NARROW);
+    expect(valuesOf(FILE, '.lc-assignment__slots--action')).toEqual({});
+    expect(narrow('> .lc-assignment__slot')).toMatchObject({ display: 'flex', 'flex-wrap': 'wrap' });
+    expect(narrow('.lc-assignment__drop')).toEqual({ order: '2', flex: '1 0 100%' });
+    expect(narrow('.lc-assignment__action')['order']).toBe('1');
+    expect(narrow('.lc-assignment__action:empty')).toEqual({ display: 'none' });
   });
 });

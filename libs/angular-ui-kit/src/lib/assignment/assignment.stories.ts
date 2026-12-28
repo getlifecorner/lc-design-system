@@ -348,6 +348,43 @@ export const TrailingAction: Story = {
   }),
 };
 
+/**
+ * An action in one group only. Since 4.2 all groups keep one column for it, so the fields of
+ * both groups are equally wide; on a phone it stands in the line of the slot's label.
+ */
+export const ActionInOneGroupDe: Story = {
+  ...De,
+  name: 'Action in One Group (DE)',
+  args: {
+    ...De.args,
+    slots: [
+      { key: 'task', label: 'Titel', required: true, group: 'Pflichtangaben', description: 'Kurzer Name der Aufgabe' },
+      { key: 'date', label: 'Fällig am', required: true, group: 'Pflichtangaben', description: 'Datum ohne Uhrzeit' },
+      { key: 'project', label: 'Projekt', required: true, group: 'Pflichtangaben' },
+      { key: 'person', label: 'Verantwortlich', group: 'Weitere Angaben', description: 'Jemand aus dem Team' },
+      { key: 'customer', label: 'Kunde', group: 'Weitere Angaben' },
+      { key: 'effort', label: 'Aufwand in Stunden', group: 'Weitere Angaben' },
+    ],
+    value: { task: 'title', date: 'due', person: 'responsible' },
+  },
+  render: (args) => ({
+    props: { ...args, open: fn() },
+    template: `
+      <div lang="de">
+        <lc-assignment [slots]="slots" [items]="items" [(value)]="value" [poolLabel]="poolLabel" [slotsLabel]="slotsLabel" [labels]="labels" [size]="size || 'md'">
+          <ng-template lcAssignmentAction let-slot>
+            @if (slot.required) {
+              <lc-button variant="ghost" size="sm" hitArea="touch" [iconOnly]="true" [ariaLabel]="'Optionen für ' + slot.label" (clicked)="open(slot)">
+                <lc-icon name="dots-vertical" size="sm" [decorative]="true" />
+              </lc-button>
+            }
+          </ng-template>
+        </lc-assignment>
+      </div>
+    `,
+  }),
+};
+
 /** A long name of the pool leaves no room beside it: since 4.2 "Show all" starts where the name starts. */
 export const LongPoolLabelDe: Story = {
   ...De,

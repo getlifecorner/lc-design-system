@@ -269,6 +269,17 @@ describe('AssignmentComponent', () => {
       expect(one('.lc-assignment__slots--action')).not.toBeNull();
     });
 
+    // Below 36rem the action is painted in the line of the label; who tabs or listens meets it after the field.
+    it('keeps label, field, action in the DOM, and one column for all groups only with a template', () => {
+      create((h) => h.action.set(true));
+      expect([...slot('task').children].map((child) => child.className.split(' ')[0])).toEqual(['lc-assignment__slot-text', 'lc-assignment__drop', 'lc-assignment__action']);
+      expect(one('.lc-assignment__groups')?.classList).toContain('lc-assignment__groups--action');
+      host.action.set(false);
+      fixture.detectChanges();
+      expect(one('.lc-assignment__groups')?.classList).not.toContain('lc-assignment__groups--action');
+      expect(one('.lc-assignment__slots--action')).toBeNull();
+    });
+
     it('has no axe violation at rest and while an item is picked', async () => {
       create((h) => {
         h.value.set({ task: 'title' });

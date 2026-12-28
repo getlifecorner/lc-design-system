@@ -447,10 +447,6 @@
   list-style: none;
 }
 
-.lc-assignment__slots--action {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
 .lc-assignment__slot {
   display: grid;
   grid-column: 1 / -1;
@@ -806,10 +802,6 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 
-  .lc-assignment__slots--action {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
-  }
-
   .lc-assignment__slot {
     column-gap: var(--lc-space-4);
     padding-block: 6px;
@@ -837,6 +829,81 @@
       .lc-assignment__title--group {
         border-block-start: 0;
       }
+    }
+  }
+}
+
+// One column for the actions of all groups (4.2): the widest action of any group sets it, so
+// every field is equally wide, also in a group without an action.
+@container lc-assignment (width >= 36rem) {
+  .lc-assignment__groups--action {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+
+    > .lc-assignment__group {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template: auto 1fr / subgrid;
+    }
+
+    .lc-assignment__title--group {
+      grid-column: 1 / -1;
+    }
+
+    .lc-assignment__slots {
+      grid-area: 2 / 1 / auto / -1;
+      grid-template-columns: subgrid;
+    }
+  }
+}
+
+@container lc-assignment (width >= 60rem) {
+  .lc-assignment__groups--split.lc-assignment__groups--action {
+    grid-template-columns: repeat(2, minmax(0, 1fr) minmax(0, 2fr) auto);
+
+    > .lc-assignment__group {
+      grid-column: auto / span 3;
+    }
+
+    // The line between the halves takes no width from the labels.
+    > .lc-assignment__group:nth-child(even) {
+      margin-inline-start: -1px;
+    }
+  }
+}
+
+// Narrower, the action stands at the end of the label's line and the field has the full
+// width. The DOM keeps label, field, action: Tab and a screen reader follow it as before.
+@container lc-assignment (width < 36rem) {
+  .lc-assignment__slots--action {
+    > .lc-assignment__slot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .lc-assignment__slot-text {
+      flex: 1 1 min(7rem, 100%);
+    }
+
+    .lc-assignment__slot:has(> .lc-assignment__action:not(:empty)) > .lc-assignment__slot-text {
+      margin-block-start: 2px;
+    }
+
+    .lc-assignment__drop {
+      order: 2;
+      flex: 1 0 100%;
+    }
+
+    // Its centre is on the first line of the label.
+    .lc-assignment__action {
+      order: 1;
+      max-inline-size: 100%;
+      margin-inline-start: auto;
+      margin-block: calc(0.625rem + 2px - var(--_field) / 2) -6px;
+    }
+
+    .lc-assignment__action:empty {
+      display: none;
     }
   }
 }

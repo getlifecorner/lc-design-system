@@ -103,7 +103,7 @@
       }
     </div>
 
-    <div class="lc-assignment__groups" [class.lc-assignment__groups--split]="groups().length > 1">
+    <div class="lc-assignment__groups" [class.lc-assignment__groups--split]="groups().length > 1" [class.lc-assignment__groups--action]="action()">
       @for (group of groups(); track group.label) {
         <div class="lc-assignment__group">
           @if (group.label) {

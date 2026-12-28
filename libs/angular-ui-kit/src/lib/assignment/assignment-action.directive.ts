@@ -11,7 +11,9 @@ export interface AssignmentActionContext {
 
 /**
  * A trailing action per slot of `lc-assignment`, for example an options button
- * (since 3.65). The template is rendered at the end of every slot row.
+ * (since 3.65). The template is rendered at the end of every slot row. All groups keep
+ * one column for the action; where the component is narrower than 36rem it stands in the
+ * line of the slot's label.
  *
  * @example
  * ```html
