@@ -173,6 +173,19 @@
     border-color: var(--lc-mark);
   }
 
+  // Forced colours drop the ground and the accent. Its line is 1 px and 2 px outside it, so
+  // its height stays, and it differs from `highlighted` (2 px); the focus ring wins.
+  @media (forced-colors: active) {
+    &-selected,
+    &-selected:hover {
+      border-color: Highlight;
+    }
+
+    &-selected:not(:focus-visible):not(:has(.card__link:focus-visible)) {
+      outline: 2px solid Highlight;
+    }
+  }
+
   // The one card of a page that asks for something (since 4.1): only its line is in the
   // accent colour, also while hovered. `selected` is the state with the tint.
   &-highlighted,
