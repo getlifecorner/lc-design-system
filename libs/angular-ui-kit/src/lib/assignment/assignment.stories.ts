@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { fn, userEvent, within } from 'storybook/test';
 import { ButtonComponent } from '../button';
+import { CardComponent } from '../card';
 import { IconComponent } from '../icon';
 import { ModalComponent } from '../modal';
 import { AssignmentActionDirective } from './assignment-action.directive';
@@ -435,6 +436,37 @@ export const RoomyDensity: Story = {
 export const NarrowContainer: Story = {
   name: 'Narrow Container',
   render: (args) => ({ props: { ...args }, template: `<div style="max-width: 480px;">${TEMPLATE}</div>` }),
+};
+
+/** Two cards in equal columns (`1fr 1fr`, one column below 768 px): since 4.2 an assignment gets as narrow as its place. */
+export const TwoInColumns: Story = {
+  name: 'Two In Columns',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2 the assignment has no least width, so in a card in a column of `1fr` it takes the width of the column. Before, it kept up to 40rem there and widened the page. In a place without a width of its own it still asks for 40rem, the width from which a label stands beside its field.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, tasks: { task: 'title', person: 'responsible' }, visits: { task: 'project' } },
+    template: `
+      <style>
+        .assignment-columns { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 768px) { .assignment-columns { grid-template-columns: 1fr 1fr; } }
+      </style>
+      <div class="assignment-columns">
+        <lc-card variant="outlined" title="Task list">
+          <lc-assignment [slots]="slots.slice(0, 3)" [items]="items" [(value)]="tasks" poolLabel="Columns of the task list" slotsLabel="Fields of a task" />
+        </lc-card>
+        <lc-card variant="outlined" title="Visit list">
+          <lc-assignment [slots]="slots.slice(0, 3)" [items]="items" [(value)]="visits" poolLabel="Columns of the visit list" slotsLabel="Fields of a visit" />
+        </lc-card>
+      </div>`,
+  }),
 };
 
 /** From the right: the arrow keys follow the reading direction. */

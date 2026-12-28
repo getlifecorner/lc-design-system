@@ -10,11 +10,17 @@
 // shows the item, because a select has one line and cuts it.
 
 :host {
-  display: block;
+  display: grid;
+  // Its least width is 0 and the one it asks for that of the frame (4.2). On the host itself
+  // the frame's width was the least one too, so a card around it widened the page.
+  grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
   // In a row of a grid as high as the parts beside it, like `lc-card`. What is left stays
   // empty below the slots (4.2; before, they shared it).
   block-size: 100%;
+}
+
+.lc-assignment-frame {
   container: lc-assignment / inline-size;
   // A size container has no content width: a parent that shrinks to its content
   // gets the width from which a label stands beside its place.
@@ -967,7 +973,7 @@
 }
 
 // ── No card in a card ────────────────────────────────────────────────────
-:host(.lc-frameless) > .lc-assignment {
+:host(.lc-frameless) .lc-assignment {
   @include parts.frameless;
 }
 

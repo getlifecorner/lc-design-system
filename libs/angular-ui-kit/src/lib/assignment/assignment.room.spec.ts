@@ -1,4 +1,6 @@
+import { TestBed } from '@angular/core/testing';
 import { rulesOf, valuesOf } from '../../testing/css-rules';
+import { AssignmentComponent } from './assignment.component';
 
 /**
  * Who gets the room in lc-assignment (since 4.2): at enlarged text the item and not the icons
@@ -14,6 +16,32 @@ const px = (value: string): number => {
   expect(value).toMatch(/^-?\d+px$/);
   return parseInt(value, 10);
 };
+
+// `contain-intrinsic-inline-size` is the wished and the least width of its box. On the host it
+// widened the page by 612 px, with two assignments in cards in equal columns at 768 px.
+describe('AssignmentComponent, its own width', () => {
+  const host = valuesOf(FILE, ':host');
+
+  it('has 0 as its least width: the container is a frame in a column that may shrink', () => {
+    expect(host).toMatchObject({ display: 'grid', 'grid-template-columns': 'minmax(0, 1fr)', 'min-inline-size': '0' });
+    expect(Object.keys(host).filter((name) => name.startsWith('contain'))).toEqual([]);
+  });
+
+  it('asks for 40rem in a place without a width', () => {
+    expect(valuesOf(FILE, '.lc-assignment-frame')).toEqual({
+      container: 'lc-assignment/inline-size',
+      'contain-intrinsic-inline-size': 'min(40rem, 100vw - 2rem)',
+    });
+  });
+
+  it('the frame is around the whole component', () => {
+    const fixture = TestBed.createComponent(AssignmentComponent);
+    fixture.detectChanges();
+    const parts = [...(fixture.nativeElement as HTMLElement).children];
+    expect(parts.map((part) => part.className)).toEqual(['lc-assignment-frame']);
+    expect([...parts[0].children].map((part) => part.classList[0])).toEqual(['lc-assignment']);
+  });
+});
 
 describe('AssignmentComponent, × and chevron at enlarged text', () => {
   const PLACE = ':host ::ng-deep .lc-assignment__drop .lc-assignment__select';
