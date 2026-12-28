@@ -128,7 +128,7 @@ Use to pair a pool of items with one slot each, such as table columns to fields.
 
 **Layout:** one card with the pool as its head and one row per slot. From 36rem of width the label stands beside its place, below it above. The pool stays in view and scrolls inside. CSS only, so it holds in prerendered HTML.
 
-**Hooks:** \`--lc-assignment-pool-max-height\` (default \`min(40dvh, 14rem)\`) and \`--lc-assignment-pool-top\` (below the header of \`lc-app-shell\`).
+**Hooks:** \`--lc-assignment-pool-max-height\` (default \`min(40dvh, 14rem)\`; on a phone, where the items are one row to swipe, the pool is as high as its content) and \`--lc-assignment-pool-top\` (below the header of \`lc-app-shell\`).
 
 **Checking:** it is not a form control. Read \`value\`, check it on submit and report with \`invalidSlots\`: a message of your own per slot or, since 4.1, \`true\` for a slot that is only empty. It then shows the short text of \`labels.missing\`, until an item is in it. While the items load, show \`lc-skeleton\` in its place.
 

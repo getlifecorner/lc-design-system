@@ -167,6 +167,13 @@ describe('AssignmentComponent, the pool at enlarged text below 36rem', () => {
     expect(valuesOf(FILE, '.lc-assignment__entry', NARROW)).toEqual({ 'max-inline-size': 'calc(50% - 4px)' });
   });
 
+  // 4.3: at 320 px a tile of 76 px stood beside one of 148 px. The entries stretch, their tiles follow.
+  it('makes the tiles of a row for a finger equally high', () => {
+    expect(valuesOf(FILE, '.lc-assignment__item', TOUCH)).toEqual({ 'block-size': '100%' });
+    expect(rulesOf(FILE).filter((rule) => rule.selectors.includes('.lc-assignment__item') && rule.body['block-size'])).toHaveLength(1);
+    expect(valuesOf(FILE, list)['align-items']).toBeUndefined();
+  });
+
   it('covers nothing, so a control that takes the focus keeps no room for it', () => {
     expect(valuesOf(FILE, '.lc-assignment', ENLARGED)).toEqual({ '--_lc-assignment-pool': '0px' });
   });
@@ -176,6 +183,23 @@ describe('AssignmentComponent, the pool at enlarged text below 36rem', () => {
     const at = (selector: string, value: string) => rulesOf(FILE).findIndex((rule) => rule.selectors.includes(selector) && rule.body['position'] === value);
     expect(at('.lc-assignment--sticky .lc-assignment__pool', 'sticky')).toBeGreaterThan(-1);
     expect(at(pool, 'static')).toBeGreaterThan(at('.lc-assignment--sticky .lc-assignment__pool', 'sticky'));
+  });
+});
+
+// Under a heading of two lines the pool of 224 px was 17 px too low at 360 px: the row of tiles reached 4 px over the slots.
+describe('AssignmentComponent, the pool on a phone at normal text (4.3)', () => {
+  const SWIPED = /^@container lc-assignment \(width < 36rem\) @media \(pointer: coarse\)$/;
+  const pool = '.lc-assignment .lc-assignment__pool';
+
+  it('is as high as what it holds, where its items are one row that keeps its height', () => {
+    expect(valuesOf(FILE, pool, SWIPED)).toEqual({ 'max-block-size': 'none' });
+    expect(valuesOf(FILE, '.lc-assignment__items', SWIPED)).toMatchObject({ 'flex-wrap': 'nowrap', 'flex-shrink': '0', overflow: 'auto hidden' });
+  });
+
+  it('comes after the limit of a pool that sticks, which has the same weight', () => {
+    const at = (selector: string, value: string) => rulesOf(FILE).findIndex((rule) => rule.selectors.includes(selector) && rule.body['max-block-size'] === value);
+    expect(at('.lc-assignment--sticky .lc-assignment__pool', 'var(--_pool-max)')).toBeGreaterThan(-1);
+    expect(at(pool, 'none')).toBeGreaterThan(at('.lc-assignment--sticky .lc-assignment__pool', 'var(--_pool-max)'));
   });
 });
 

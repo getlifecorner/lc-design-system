@@ -209,7 +209,8 @@ let nextId = 0;
  * Not a form control: read `value`, check it and report errors with
  * `invalidSlots`, as a message or as `true` for a slot that is only empty.
  *
- * Hooks: `--lc-assignment-pool-max-height` (default `min(40dvh, 14rem)`),
+ * Hooks: `--lc-assignment-pool-max-height` (default `min(40dvh, 14rem)`; on a phone,
+ * where the items are one row to swipe, the pool is as high as its content),
  * `--lc-assignment-pool-top` (below the header of `lc-app-shell`).
  *
  * @example

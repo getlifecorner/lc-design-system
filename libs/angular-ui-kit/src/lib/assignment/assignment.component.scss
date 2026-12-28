@@ -813,6 +813,12 @@
       flex: none;
       max-inline-size: 60%;
     }
+
+    // One row of tiles, so nothing in the pool scrolls: it is as high as what it holds (4.3).
+    // Under a heading of two lines the row lay 4 px over the slots.
+    .lc-assignment .lc-assignment__pool {
+      max-block-size: none;
+    }
   }
 }
 
@@ -977,6 +983,13 @@
 
       @media (pointer: coarse) {
         max-inline-size: 85%;
+      }
+    }
+
+    // A name of two lines beside one of four left 72 px of the row empty below it (4.3).
+    .lc-assignment__item {
+      @media (pointer: coarse) {
+        block-size: 100%;
       }
     }
   }
