@@ -33,6 +33,12 @@
     color: var(--lc-ink-2);
   }
 
+  // Centred lines are about equally long, so no word stands alone on the last one (since 4.2).
+  // Not at the start edge: a browser without `pretty` (Firefox) would balance the text there too.
+  &:not(.empty-state--start) .empty-state__message {
+    text-wrap: balance;
+  }
+
   // ── Sizes ─────────────────────────────────────────────────────
   &--sm {
     padding: 0.5rem 0;
@@ -125,6 +131,12 @@
     &:not(.empty-state--lg, .empty-state--message-md) .empty-state__heading {
       font-size: var(--lc-text);
       line-height: var(--lc-line-height-normal);
+    }
+
+    // At the start edge the lines keep their full length; only a short last one gets
+    // company (since 4.2; Firefox keeps its break).
+    .empty-state__message {
+      text-wrap: pretty;
     }
 
     .empty-state__heading + .empty-state__message {
