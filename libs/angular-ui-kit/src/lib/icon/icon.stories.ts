@@ -58,6 +58,12 @@ const ALL_ICONS = Object.keys(tablerIcons).sort((a, b) => a.localeCompare(b));
       cursor: pointer;
     }
 
+    /* The place of a glyph that is not loaded yet, as large as the glyph. */
+    .icon-gallery__glyph {
+      inline-size: 24px;
+      block-size: 24px;
+    }
+
     .icon-gallery__item:hover {
       background-color: var(--lc-hover);
     }
@@ -75,14 +81,20 @@ const ALL_ICONS = Object.keys(tablerIcons).sort((a, b) => a.localeCompare(b));
       <lc-switch label="Solid" [(checked)]="showSolid" style="margin-inline-start: auto;" />
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 4px;">
-      @for (icon of filtered(); track icon) {
+      <!-- A glyph is a request of its own, and a browser drops some of 5,000 at once. So a tile loads its
+           glyph when it comes into view; the other variant starts with new tiles. -->
+      @for (icon of filtered(); track icon + showSolid()) {
         <button
           type="button"
           class="icon-gallery__item"
           (click)="copyName(icon)"
           [title]="'Click to copy: ' + icon"
         >
-          <lc-icon [name]="icon" [variant]="showSolid() ? 'solid' : 'outline'" size="md" [decorative]="true"></lc-icon>
+          @defer (on viewport({ rootMargin: '100px' })) {
+            <lc-icon [name]="icon" [variant]="showSolid() ? 'solid' : 'outline'" size="md" [decorative]="true"></lc-icon>
+          } @placeholder {
+            <span class="icon-gallery__glyph"></span>
+          }
           <span style="font-size: 10px; color: var(--lc-ink-2); margin-top: 6px; text-align: center; word-break: break-all; line-height: 1.3;">{{ icon }}</span>
         </button>
       }
