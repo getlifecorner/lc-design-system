@@ -413,3 +413,13 @@
     }
   }
 }
+
+// On paper (since 4.3) the active filter has no fill: its label and its line take the
+// colour of a chosen part, so the sheet is the same with and without background graphics.
+@media print {
+  .gallery__filter-btn.gallery__filter-btn--active {
+    background: transparent;
+    color: var(--lc-mark);
+    border-color: currentColor;
+  }
+}
