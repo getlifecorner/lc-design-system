@@ -1,3 +1,5 @@
+@use '../internal/chart/chart-anatomy' as anatomy;
+
 // Since 4.0 the chart fills its container and draws at the width it gets; its height
 // is fixed, so the prerendered page doesn't move once the width is measured.
 :host {
@@ -124,7 +126,7 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  font-size: var(--lc-font-size-sm);
+  @include anatomy.legend-size;
 }
 
 .lc-scatter-plot__legend-dot {

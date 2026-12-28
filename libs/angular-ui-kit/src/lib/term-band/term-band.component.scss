@@ -1,3 +1,4 @@
+@use '../internal/chart/chart-anatomy' as anatomy;
 @use '../internal/chart/chart-marks' as marks;
 
 // Term band (since 3.65): as high as a line of text, so a table row with a band
@@ -65,7 +66,7 @@
   margin-block-start: var(--lc-space-1);
   padding-inline: 6px;
   color: var(--lc-ink-2);
-  font-size: var(--lc-font-size-sm);
+  @include anatomy.legend-size;
   line-height: var(--lc-line-height-normal);
 }
 

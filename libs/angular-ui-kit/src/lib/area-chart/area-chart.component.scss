@@ -1,3 +1,5 @@
+@use '../internal/chart/chart-anatomy' as anatomy;
+
 :host { display: block; }
 .lc-area-chart { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; }
 .lc-area-chart__svg { overflow: visible; direction: ltr; }
@@ -15,7 +17,7 @@
 .lc-area-chart__dot { transition: r 0.15s ease; &:hover { r: 5; } }
 .lc-area-chart__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
 .lc-area-chart__legend--start { justify-content: flex-start; }
-.lc-area-chart__legend-item { display: flex; align-items: center; gap: 0.375rem; font-size: var(--lc-font-size-sm); }
+.lc-area-chart__legend-item { display: flex; align-items: center; gap: 0.375rem; @include anatomy.legend-size; }
 .lc-area-chart__legend-swatch {
   width: 0.75rem;
   height: 0.75rem;
