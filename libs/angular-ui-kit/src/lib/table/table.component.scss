@@ -1401,6 +1401,10 @@
 // (`phone`). Pure CSS on one DOM, so it holds in prerendered HTML.
 .lc-table-wrapper--adaptive {
   container: lc-table / inline-size;
+  // Since 4.2: a size container has no width of its own, so in a box that shrinks to its content
+  // the table had 0 px in Firefox, and in every browser with `responsive` off. It asks for the
+  // floor of the wrapper above; not a `min-width`, so a narrower place still gets a narrower table.
+  contain-intrinsic-inline-size: min(6rem, 30vw);
 }
 
 .lc-table__phone-label {

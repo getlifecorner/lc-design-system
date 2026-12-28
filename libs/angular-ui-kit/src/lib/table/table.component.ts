@@ -116,6 +116,11 @@ export interface TableColumn {
    * Hides the column while the table itself is narrower than 560 (`sm`), 760
    * (`md`) or 900 px (`lg`) (since 4.0). It is the table's width that counts,
    * not the window's, so an open side panel hides it too.
+   *
+   * A table with `hideBelow` or `phone` takes its width from its place, not
+   * from its content: in a box that shrinks to its content (`fit-content`, a
+   * flex item without `flex: 1`, an `auto` track) it is 96 px wide and scrolls,
+   * so give that box a width.
    * @default undefined
    */
   hideBelow?: TableColumnHideBelow;

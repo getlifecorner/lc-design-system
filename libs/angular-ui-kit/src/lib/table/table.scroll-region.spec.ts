@@ -118,6 +118,17 @@ describe('TableComponent scroll area (4.1)', () => {
     });
   });
 
+  it('asks for the same 6rem with phone or hideBelow, where a size container has no width of its own (4.2)', () => {
+    // Measured in three engines in boxes that shrink to their content: 96 px, 108 px at 360 px with 200 % text.
+    const floor = valuesOf(TABLE, '.lc-table-wrapper--responsive')['grid-template-columns'].match(/^minmax\((min\(.+?\)), 1fr\)$/)?.[1];
+    expect(valuesOf(TABLE, '.lc-table-wrapper--adaptive')).toEqual({
+      container: 'lc-table/inline-size',
+      // No `min-width`: in a place that is narrower still, the table is as narrow as the place.
+      'contain-intrinsic-inline-size': floor,
+    });
+    expect(floor).toBe('min(6rem, 30vw)');
+  });
+
   it('is as wide as its content in WebKit too, so a sticky column stays and a table right to left scrolls', () => {
     // WebKit makes a table in a grid as wide as its column. jsdom has no layout: this is measured
     // in WebKit, in the stories `sticky-first-column-de` and `-rtl`, scrolled by 500 px.
