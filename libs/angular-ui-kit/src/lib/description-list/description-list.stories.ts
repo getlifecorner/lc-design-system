@@ -386,7 +386,7 @@ export const LinkAndPrimaryValues: Story = {
     docs: {
       description: {
         story:
-          'A link value uses `--lc-mark` (hover `--lc-mark-hover`, underlined) and a `primary` value `--lc-on-selected`, both at least 4.5:1 at 14 px (`md`) and 12 px (`sm`) on the page, in both themes.',
+          'A link value uses `--lc-mark` (hover `--lc-mark-hover`, underlined) and a `primary` value `--lc-on-selected`, both at least 4.5:1 at 14 px (`md`) and 12 px (`sm`) on the page, in both themes. Since 4.2 a link value is 44 px high to touch, and its row in `rows` too; beside a mouse nothing changes.',
       },
     },
   },

@@ -42,7 +42,7 @@ export interface DescriptionListItem {
    * combined value + suffix exceed the available width.
    */
   valueSuffix?: string;
-  /** Optional link — renders the value as an anchor. */
+  /** Optional link — renders the value as an anchor. 44 px high to touch (since 4.2). */
   href?: string;
   /**
    * Opens `href` in a new tab (since 3.49): `target="_blank"`, `rel="noopener

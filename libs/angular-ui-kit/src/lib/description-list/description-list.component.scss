@@ -412,6 +412,21 @@ $_share: 1000000;
   padding-block: max(var(--lc-space-1), calc((var(--lc-touch) - 1lh) / 2));
 }
 
+// To touch a link that is a value is 44 px high too (since 4.2). The padding of its
+// inline box moves neither its text nor its line; the row gets the height. A chevron
+// row takes the press on its whole area already.
+@media (pointer: coarse) {
+  .lc-dl__row:not(.lc-dl__row--link) .lc-dl__link {
+    padding-block: max(0px, calc((44px - 1.1em) / 2));
+  }
+
+  .lc-dl--rows > .lc-dl__row:has(> .lc-dl__value .lc-dl__link) {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    align-content: center;
+  }
+}
+
 // Forced colours keep the outline but force its colour to the system's
 // focus colour (system colours survive forcing).
 @media (forced-colors: active) {
