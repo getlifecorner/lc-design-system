@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 // lc-state-strip: one bar per run, on one baseline.
 // The host is the caption's containing block; without segments it is gone.
 :host {
@@ -191,5 +193,18 @@
 
   .lc-state-strip__caption {
     border: 1px solid CanvasText;
+  }
+}
+
+// Enlarged text (since 4.2): a long word in the legend breaks inside its entry, so the legend
+// stays in its box; the mark stands beside the first line. An entry that fits looks as before.
+@include mix.enlarged-text {
+  .lc-state-strip__legend-item {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+  }
+
+  .lc-state-strip__dot {
+    margin-block-start: calc((1lh - 0.5rem) / 2);
   }
 }

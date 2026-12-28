@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 // lc-month-grid: twelve months, one tile each.
 // The columns follow the container (6 / 12, in rem), so the layout holds in
 // prerendered HTML and a phone shows the year as two rows of six.
@@ -249,5 +251,18 @@
   .lc-month-grid__tile--current {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+}
+
+// Enlarged text (since 4.2): a long word in the legend breaks inside its entry, so the legend
+// stays in its box; the mark stands beside the first line. An entry that fits looks as before.
+@include mix.enlarged-text {
+  .lc-month-grid__legend-item {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+  }
+
+  .lc-month-grid__legend-tile {
+    margin-block-start: calc((1lh - 1rem) / 2);
   }
 }

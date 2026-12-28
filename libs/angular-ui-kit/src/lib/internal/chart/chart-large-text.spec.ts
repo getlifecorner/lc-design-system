@@ -492,5 +492,18 @@ describe('the charts with enlarged text (4.1)', () => {
       expect(values(name)).toMatchObject({ flex: '1 1 0', 'max-inline-size': '100%', 'overflow-wrap': 'break-word' });
       expect(values(name, ENLARGED)).toEqual({ flex: '0 1 auto', 'min-inline-size': '0', 'overflow-wrap': 'anywhere' });
     });
+
+    // Since 4.2. The legends of days, states and kinds: the entry is one text beside its mark.
+    it.each([
+      ['state-strip', '.lc-state-strip__legend-item', '.lc-state-strip__dot', '0.5rem'],
+      ['month-grid', '.lc-month-grid__legend-item', '.lc-month-grid__legend-tile', '1rem'],
+      ['dependency-viewer', '.dep-viewer__legend-item', '.dep-viewer__legend-item > svg', '10px'],
+    ])('%s: enlarged, a long word breaks beside its mark, which keeps to the first line', (name, item, mark, height) => {
+      expect(valuesOf(sheet(name), item, ENLARGED)).toEqual({ 'align-items': 'flex-start', 'overflow-wrap': 'anywhere' });
+      expect(valuesOf(sheet(name), mark, ENLARGED)['margin-block-start']).toBe(`calc((1lh - ${height}) / 2)`);
+      // At 100 % an entry looks as before.
+      expect(valuesOf(sheet(name), item)).toMatchObject({ 'align-items': 'center' });
+      expect(valuesOf(sheet(name), item)).not.toHaveProperty('overflow-wrap');
+    });
   });
 });

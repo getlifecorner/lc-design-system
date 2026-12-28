@@ -385,4 +385,20 @@
   border-radius: 0;
 }
 
+// Enlarged text (since 4.2): a long word in the legend breaks inside its entry, so the legend
+// stays in its box; the mark stands beside the first line. An entry that fits looks as before.
+@include mix.enlarged-text {
+  .dep-viewer__legend-item {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+
+    // The lines of the text are the measure: 1lh reads its size.
+    > svg {
+      flex: none;
+      margin-block-start: calc((1lh - 10px) / 2);
+      font-size: var(--lc-font-size-2xs);
+    }
+  }
+}
+
 @include parts.on-surface;
