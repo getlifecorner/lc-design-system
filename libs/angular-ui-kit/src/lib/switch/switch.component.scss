@@ -51,6 +51,10 @@
   }
 }
 
+:host(.lc-switch--label-semibold) .lc-switch-label {
+  font-weight: var(--lc-font-weight-semibold);
+}
+
 // Label + help text. It may shrink below its longest word (`min-width: 0`
 // beside the fixed switch), so long German words break instead of overflowing.
 // The top padding centres the track on the label's first 21 px line.

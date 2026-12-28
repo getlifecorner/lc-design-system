@@ -43,6 +43,13 @@ const meta: Meta<SwitchComponent> = {
         "The row takes the width of its box and the text what the switch leaves (since 4.0). With `labelPosition=\"start\"` the switches of a settings list stand below each other at the end of their rows",
       table: { defaultValue: { summary: 'false' } },
     },
+    labelWeight: {
+      control: 'inline-radio',
+      options: ['medium', 'semibold'],
+      description:
+        "Weight of the label (since 4.2): `'semibold'` lets the labels of a settings list stand out as the titles of their rows, above their help texts",
+      table: { defaultValue: { summary: "'medium'" } },
+    },
     checked: { description: 'Whether the switch is currently on', table: { defaultValue: { summary: 'false' } } },
     disabled: { description: 'Prevents interaction', table: { defaultValue: { summary: 'false' } } },
     loading: { description: 'Shows a loading indicator (e.g. while saving)', table: { defaultValue: { summary: 'false' } } },
@@ -79,7 +86,7 @@ Use for a setting that takes effect at once. A choice applied on submit (consent
 - Size options (sm, md, lg)
 - Loading state with spinner
 - Configurable label side (start/end, mirrored in RTL)
-- Rows of a settings list: text at the start, switch at the end (\`fullWidth\`, since 4.0)
+- Rows of a settings list: text at the start, switch at the end (\`fullWidth\`, since 4.0), their labels as titles with \`labelWeight="semibold"\` (since 4.2)
 - Help text below the label (\`helperText\`), linked by \`aria-describedby\`; an \`error\` of the page stands below the row (since 4.1)
 - Rows with a label or help text are at least 42 px high with a mouse and 44 px on a touch screen. The CSS hook
   \`--lc-switch-min-height\` (default \`var(--lc-row-height)\`, or \`var(--lc-touch)\` on a touch screen) is read
@@ -166,6 +173,31 @@ export const NotificationSettings: Story = {
         <lc-switch fullWidth labelPosition="start" label="Overdue invoices" helperText="On the first day after the due date" [checked]="true" />
         <lc-divider spacing="sm" />
         <lc-switch fullWidth labelPosition="start" label="Tickets from customers" helperText="Every new ticket and every answer, also from customers of projects that are finished" />
+      </lc-card>`,
+  }),
+};
+
+/** Since 4.2: semibold labels are the titles of the rows, the help texts stand below them. */
+export const SemiboldLabels: Story = {
+  name: 'Semibold Labels (Settings List)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: `labelWeight="semibold"` sets the labels in the semibold weight of the kit. In a list whose rows each have a help text, the labels read as the titles of the rows. The size, the colour, the wrapping and the tap area stay the same; the default is `medium`.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [CardComponent, DividerComponent] },
+    template: `
+      <lc-card title="Project settings" subtitle="Morgenbucht roof garden" style="display: block; max-width: 34rem;">
+        <lc-switch fullWidth labelPosition="start" labelWeight="semibold" label="Show the plan to the customer" helperText="Hotel Morgenbucht sees the visits and how far the tasks are" [checked]="true" />
+        <lc-divider spacing="sm" />
+        <lc-switch fullWidth labelPosition="start" labelWeight="semibold" label="Remind the team before a visit" helperText="By e-mail, on the working day before" [checked]="true" />
+        <lc-divider spacing="sm" />
+        <lc-switch fullWidth labelPosition="start" labelWeight="semibold" label="Include finished tasks in the weekly report" helperText="Otherwise it lists only what is open" />
       </lc-card>`,
   }),
 };

@@ -18,6 +18,9 @@ let nextUniqueId = 0;
 /** Tone of a switch that is on. */
 export type SwitchTone = Exclude<Tone, 'pending'>;
 
+/** Weight of the label of `lc-switch` (since 4.2). */
+export type SwitchLabelWeight = 'medium' | 'semibold';
+
 /**
  * Switch component for boolean toggle functionality.
  *
@@ -28,7 +31,8 @@ export type SwitchTone = Exclude<Tone, 'pending'>;
  * - Size options (sm, md, lg)
  * - Loading state with spinner
  * - Configurable label positioning (left/right)
- * - Rows of a settings list: text at the start, switch at the end (`fullWidth`, since 4.0)
+ * - Rows of a settings list: text at the start, switch at the end (`fullWidth`, since 4.0),
+ *   their labels as titles with `labelWeight="semibold"` (since 4.2)
  * - Help text below the label, linked by `aria-describedby` (`helperText`, since 3.16)
  * - `describedBy`: ids of a reason outside the switch, after the help text (since 3.61)
  * - Rows with a label or help text are at least 42 px high with a mouse and 44 px on a touch screen
@@ -52,7 +56,10 @@ export type SwitchTone = Exclude<Tone, 'pending'>;
   styleUrl: './switch.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
-  host: { '[class.lc-switch--full-width]': 'fullWidth()' },
+  host: {
+    '[class.lc-switch--full-width]': 'fullWidth()',
+    '[class.lc-switch--label-semibold]': "labelWeight() === 'semibold'",
+  },
 })
 export class SwitchComponent implements FormCheckboxControl {
   /**
@@ -151,6 +158,13 @@ export class SwitchComponent implements FormCheckboxControl {
    * @default false
    */
   readonly fullWidth = input(false, { transform: booleanAttribute });
+
+  /**
+   * Weight of the label (since 4.2): `'semibold'` lets the labels of a settings list stand
+   * out as the titles of their rows, above their help texts.
+   * @default 'medium'
+   */
+  readonly labelWeight = input<SwitchLabelWeight>('medium');
 
   /**
    * ARIA label for accessibility (overrides the visible label as accessible name).

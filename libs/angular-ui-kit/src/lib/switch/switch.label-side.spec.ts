@@ -3,8 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
-import { SwitchComponent } from './switch.component';
+import { SwitchComponent, type SwitchLabelWeight } from './switch.component';
 import { audit, violations } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 
 /**
  * 3.60 (AC-6, D-4 … D-4c):
@@ -51,6 +52,21 @@ describe('lc-switch label side (3.60)', () => {
     expect(flat).toContain(
       ':host(.lc-switch--full-width) .lc-switch-wrapper > .lc-switch-label, :host(.lc-switch--full-width) .lc-switch-wrapper > .lc-switch-text { flex: 1 1 auto; }',
     );
+  });
+
+  it('a semibold label only with `labelWeight` (4.2)', () => {
+    const sheet = 'switch/switch.component.scss';
+    expect(valuesOf(sheet, '.lc-switch-label')['font-weight']).toBe('var(--lc-font-weight-medium)');
+    expect(valuesOf(sheet, ':host(.lc-switch--label-semibold) .lc-switch-label')).toEqual({ 'font-weight': 'var(--lc-font-weight-semibold)' });
+
+    const fixture = TestBed.createComponent(SwitchComponent);
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('label', 'Benachrichtigungen per E-Mail');
+    fixture.detectChanges();
+    expect(host.className).toBe('');
+    fixture.componentRef.setInput('labelWeight', 'semibold' satisfies SwitchLabelWeight);
+    fixture.detectChanges();
+    expect(host.className).toBe('lc-switch--label-semibold');
   });
 
   it.each([
