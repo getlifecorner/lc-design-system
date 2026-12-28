@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
+import { NgTemplateOutlet } from '@angular/common';
 import { TmplAstContent, TmplAstElement, TmplAstLetDeclaration, TmplAstNode, parseTemplate } from '@angular/compiler';
-import { Component, Type } from '@angular/core';
+import { Component, TemplateRef, Type, contentChild, input } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { AppShellComponent } from '@lifecorner/angular-ui-kit/app-shell';
 import { ConfirmDialogComponent } from '@lifecorner/angular-ui-kit/confirm-dialog';
@@ -41,6 +42,13 @@ const page = (template: string, imports: Type<unknown>[]): Type<unknown> => {
   return PageComponent;
 };
 
+/** A component of the app that draws a template of its page, as `lcSidenavLabel` does. */
+@Component({ selector: 'lc-rows', template: '@for (row of rows(); track row) {<ng-container [ngTemplateOutlet]="cell()" [ngTemplateOutletContext]="{ $implicit: row }" />}', imports: [NgTemplateOutlet] })
+class RowsComponent {
+  readonly rows = input<readonly unknown[]>([]);
+  readonly cell = contentChild.required(TemplateRef);
+}
+
 const nav = '[items]="items" [expandedGroups]="open"';
 /** What the page is, a text or attribute that proves it was drawn, its template and its components. */
 const PAGES: [string, string, string, Type<unknown>[]][] = [
@@ -53,6 +61,9 @@ const PAGES: [string, string, string, Type<unknown>[]][] = [
   ['the placeholder of a sidenav', 'lc-sidenav__nav-children', `<lc-sidenav-placeholder ${nav} [reserveIcon]="true" />`, [SidenavPlaceholderComponent]],
   ['an open modal', 'role="dialog"', '<lc-modal [open]="true" title="Move the task">@if (items.length) {<p>To which project?</p>}</lc-modal>', [ModalComponent]],
   ['an open drawer', 'role="dialog"', '<lc-drawer [open]="true" title="Filters">@if (items.length) {<p>Status</p>}</lc-drawer>', [DrawerComponent]],
+  ['an open drawer around a template of the page', '<b>Overview</b>', '<lc-drawer [open]="true" title="Filters"><lc-rows [rows]="items"><ng-template let-row>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-drawer>', [DrawerComponent, RowsComponent]],
+  ['… with an element before the @let', '<b>Overview</b>', '<lc-drawer [open]="true" title="Filters"><lc-rows [rows]="items"><ng-template let-row><i></i>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-drawer>', [DrawerComponent, RowsComponent]],
+  ['… in a drawer without a backdrop', '<b>Overview</b>', '<lc-drawer [open]="true" title="Filters" [showBackdrop]="false"><lc-rows [rows]="items"><ng-template let-row><i></i>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-drawer>', [DrawerComponent, RowsComponent]],
   ['an open confirm dialog', 'role="dialog"', '<lc-confirm-dialog [open]="true" title="Delete the task?" message="The task is removed." />', [ConfirmDialogComponent]],
   ['an @let at the top of a loop', 'Plants', '<lc-pipeline [steps]="steps" /><lc-waterfall-chart [data]="costs" />', [PipelineComponent, WaterfallChartComponent]],
 ];
@@ -63,6 +74,8 @@ const PAGES: [string, string, string, Type<unknown>[]][] = [
  * element of that block above it, the path starts at the component's host. If the template has a
  * `cdkTrapFocus`, its anchor stands in front of the trapped element by then, and the server
  * didn't send it: the path ends one node off (NG0502), links do nothing and rows are missing.
+ * A page can write such a template too and have it drawn inside a drawer. That is why `lc-drawer`
+ * adds the anchors of its trap after the render (since 4.2).
  */
 describe('hydration of a prerendered page', () => {
   let topLayer: ReturnType<typeof fakeTopLayer>;

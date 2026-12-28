@@ -24,6 +24,7 @@ import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/ico
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { OverlayStackService, TopLayerService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { provideSurface } from '@lifecorner/angular-ui-kit/internal/surface';
+import { lateFocusTrap } from './drawer.focus-trap';
 
 export type DrawerPosition = 'left' | 'right';
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -83,7 +84,7 @@ const CLOSE_ANIMATION_MS = 250;
   standalone: true,
   imports: [A11yModule, IconComponent],
   providers: [provideSurface()],
-  viewProviders: [ɵprovideKitIcons([ICON_X_MARK])],
+  viewProviders: [lateFocusTrap, ɵprovideKitIcons([ICON_X_MARK])],
   templateUrl: './drawer.component.html',
   styleUrl: './drawer.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
