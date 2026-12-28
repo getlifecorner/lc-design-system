@@ -157,6 +157,7 @@
 
     &:hover {
       background-color: var(--lc-hover);
+      --_lc-plate: var(--lc-surface); // the ground of a `secondary` button on the tint (since 4.2)
     }
   }
   
@@ -366,6 +367,7 @@
 
 .lc-table__row--selected {
   background-color: var(--lc-selected) !important;
+  --_lc-plate: var(--lc-surface);
 }
 
 // Row actions
@@ -1147,6 +1149,7 @@
   border-top: 2px solid var(--lc-mark);
   border-bottom: 0;
   background-color: var(--lc-selected);
+  --_lc-plate: var(--lc-surface);
 
   > th,
   > td {
@@ -1225,6 +1228,7 @@
 
   &:hover {
     background-color: var(--lc-hover);
+    --_lc-plate: var(--lc-surface);
   }
 
   .lc-table__select-cell,

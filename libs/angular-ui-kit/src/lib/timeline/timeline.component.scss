@@ -403,6 +403,13 @@
   background-color: var(--lc-selected);
 }
 
+// The tint lies on the button's `::before`: a `secondary` button of the item stands
+// on the plain surface there, so its label keeps 4.5:1 (since 4.2).
+.timeline__item--selected,
+.timeline__item:has(.timeline__button:hover) {
+  --_lc-plate: var(--lc-surface);
+}
+
 @media (forced-colors: active) {
   .timeline__button:focus-visible::before {
     outline-color: Highlight;
