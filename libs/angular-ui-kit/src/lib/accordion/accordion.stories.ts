@@ -70,7 +70,10 @@ class FirstWrongFieldStoryComponent {
   template: `
     <lc-button (clicked)="open.set(true)">Plan the visit</lc-button>
     @if (place() === 'dialog') {
-      <lc-modal title="Site visit" size="sm" [open]="open()" (closed)="open.set(false)"><ng-container [ngTemplateOutlet]="form" /></lc-modal>
+      <lc-modal ariaLabelledBy="visit-title" size="sm" [open]="open()" (closed)="open.set(false)">
+        <h2 slot="header" id="visit-title">Site visit</h2>
+        <ng-container [ngTemplateOutlet]="form" />
+      </lc-modal>
     } @else {
       <lc-drawer title="Site visit" [open]="open()" (closed)="open.set(false)"><ng-container [ngTemplateOutlet]="form" /></lc-drawer>
     }
@@ -693,7 +696,7 @@ export const FirstWrongFieldInADialog: Story = {
     docs: {
       description: {
         story:
-          'Since 4.3: press Enter in "Project". The section with the wrong field opens, the field takes the focus and stands completely inside the scrolling body of the dialog, in every browser (before, Firefox left its last 11 to 15 px below the edge).',
+          'Since 4.3: press Enter in "Project". The section with the wrong field opens, the field takes the focus and stands completely inside the scrolling body of the dialog, in every browser (before, Firefox could leave its lower edge outside).',
       },
     },
   },

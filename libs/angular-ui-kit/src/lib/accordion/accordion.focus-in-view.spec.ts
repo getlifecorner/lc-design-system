@@ -5,7 +5,7 @@ import { AccordionComponent } from './accordion.component';
 /**
  * 4.3: an app opens a section and puts the focus into its field, as a form does with the first
  * wrong field. After a key press Firefox scrolls only as far as the line of the caret, and in the
- * body of a dialog the field's last 11 to 15 px stayed below the edge. The section now asks for the
+ * body of a dialog the lower edge of the field could stay outside. The section now asks for the
  * whole field once it is open. jsdom has no layout, so the call is checked; the place is measured
  * in the browsers (story *First Wrong Field In A Dialog*).
  */
