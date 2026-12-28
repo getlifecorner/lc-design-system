@@ -96,7 +96,7 @@ export class CostsPage {
     const signed = new Intl.NumberFormat(this.lang.locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
     return [
       { key: 'name', label: t.centre, sortable: true, phone: 'title' },
-      { key: 'bar', label: t.bar, width: '20%', hideBelow: 'md' },
+      { key: 'bar', label: t.bar, width: '18%', hideBelow: 'md' },
       { key: 'actual', label: t.amount, sortable: true, align: 'end', phone: 'detail' },
       {
         key: 'variance', label: t.variance, sortable: true, align: 'end', width: '176px', phone: 'detail',

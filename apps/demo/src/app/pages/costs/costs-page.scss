@@ -13,9 +13,11 @@
 /* Under the sum of the table, on the edge of the card. */
 .pages { display: block; margin-block-start: var(--lc-card-padding); }
 
-/* In the list on a phone a value has no column name, and one date is enough. */
+/* In the list on a phone a value has no column name, and one date is enough.
+   In the table a sum and its budget are two lines, one each. */
 @media (min-width: 768px) {
   .on-phone { display: none; }
+  .of { white-space: nowrap; }
 }
 
 @media (max-width: 767.98px) {

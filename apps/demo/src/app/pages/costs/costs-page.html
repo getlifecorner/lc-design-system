@@ -83,7 +83,7 @@
         }
       </ng-template>
       <ng-template lcTableCell="actual" let-row>
-        <span class="demo-lines demo-num"><span>{{ euro(row.actual) }}</span><span>{{ t().of.replace('{amount}', euro(row.budget)) }}</span></span>
+        <span class="demo-lines demo-num"><span>{{ euro(row.actual) }}</span><span class="of">{{ t().of.replace('{amount}', euro(row.budget)) }}</span></span>
       </ng-template>
       <ng-template lcTableHead="term">
         <lc-term-scale [scaleStart]="scaleStart" [scaleEnd]="scaleEnd" [today]="today" [locale]="lang.locale()" />
