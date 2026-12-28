@@ -119,7 +119,8 @@ describe('lc-header, the row from 1024 px (4.1)', () => {
 
     it('and only there: not beside a middle or an end group', () => {
       const bars = ['', '<button slot="middle" type="button">Search</button>', '<a slot="end" href="/de/">Deutsch</a>'].map((slots) => {
-        @Component({ imports: [HeaderComponent], template: `<lc-header title="Farnholm" titleTag="span" brandHref="/" [showUserMenu]="false" [navItems]="items" linksAlign="end">${slots}</lc-header>` })
+        const template = `<lc-header title="Farnholm" titleTag="span" brandHref="/" [showUserMenu]="false" [navItems]="items" linksAlign="end">${slots}</lc-header>`;
+        @Component({ imports: [HeaderComponent], template })
         class SlotsComponent {
           readonly items = [{ label: 'Projects', href: '#projects' }];
         }
