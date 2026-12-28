@@ -67,7 +67,7 @@ const panel = 'display: grid; align-content: start; gap: var(--lc-gap); min-widt
 export const SideBySide: Story = {
   name: 'Side By Side',
   parameters: {
-    docs: { description: { story: 'The same components twice. Only `data-lc-density` differs. Below 768 px the gaps, the paddings and the heights are the same in both (since 4.1); the headings stay larger in `roomy`.' } },
+    docs: { description: { story: 'The same components twice. Only `data-lc-density` differs. Below 768 px the gaps, the card paddings and the heights are the same in both (since 4.1); the headings stay larger in `roomy`.' } },
   },
   render: () => ({
     props,
