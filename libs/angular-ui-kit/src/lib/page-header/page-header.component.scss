@@ -159,7 +159,7 @@
     // longest word; "Hallo, Johanna-Friederike" ran 38 px past a 320 px
     // screen at 200 % text. A word only breaks when it is wider than the
     // whole line, and hyphenation is still tried first.
-    hyphens: var(--lc-page-header-title-hyphens, auto);
+    @include mix.hyphenate(inherit, var(--lc-page-header-title-hyphens, auto));
     overflow-wrap: anywhere;
 
     // 3.60 (request 083, D-13): focused by `focusTitle()` after a keyboard

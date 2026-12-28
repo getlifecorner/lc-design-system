@@ -140,8 +140,7 @@
 .lc-accordion__title,
 .lc-accordion__body {
   overflow-wrap: break-word;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
 }
 
 // Text written directly in the body hyphenates; a projected element starts anew (since

@@ -9,6 +9,8 @@ import { rulesOf, valuesOf } from '../testing/css-rules';
 const ENLARGED = /^@container style\(--_lc-text-enlarged: 1px\)$/;
 /** A word from 12 letters gets a hyphen, a shorter one stays whole. */
 const HYPHENS = { hyphens: 'auto', 'hyphenate-limit-chars': '12 4 3' };
+/** The shared form since 4.2 (`hyphenation.spec.ts`); at normal text the same limit. */
+const SHARED_HYPHENS = { hyphens: 'auto', 'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, 12 4 3)' };
 
 describe('the options of a toggle group', () => {
   const file = 'toggle-group/toggle-group.component.scss';
@@ -17,12 +19,12 @@ describe('the options of a toggle group', () => {
   const FULL = ':host(.lc-toggle-group--full-width)';
   // Not `anywhere`: one letter is the least width of an option then, and a row or a grid that
   // has no room squeezes the switch to a column of letters.
-  const wraps = { 'overflow-wrap': 'break-word', ...HYPHENS, 'white-space': 'normal' };
+  const wraps = { 'overflow-wrap': 'break-word', ...SHARED_HYPHENS, 'white-space': 'normal' };
 
   it('as wide as its box take rows and wrap a label wider than a row, at every text size', () => {
     expect(valuesOf(file, `${FULL} ${GROUP}`)).toMatchObject({ display: 'flex', 'flex-wrap': 'wrap' });
     // Never narrower than its words, but for a label that needs more than the whole row.
-    expect(valuesOf(file, `${FULL} ${OPTION}`)).toEqual({ flex: '1 1 0', 'min-inline-size': 'fit-content', ...wraps });
+    expect(valuesOf(file, `${FULL} ${OPTION}`)).toEqual({ flex: '1 1 0', 'min-inline-size': 'fit-content', ...wraps, ...HYPHENS });
   });
 
   it('as wide as its box ask a row or a grid for all options side by side, but never for more than the box has', () => {

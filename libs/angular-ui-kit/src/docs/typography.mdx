@@ -122,6 +122,11 @@ The kit hyphenates its own titles, labels and messages, so a long German word br
 running out of a narrow column. The browser needs the language for that: set `lang` on `<html>`, or on the part
 that has another one.
 
+With enlarged text (from 125 %) the kit hyphenates words from six letters on and leaves at least three letters on
+each side; at normal text size words of up to eleven letters stay whole (since 4.2). Chromium and Firefox don't
+hyphenate an English word that starts with a capital letter. Where such a word is longer than its column, set a
+soft hyphen yourself: `API Inte\u00ADgration`.
+
 What you put into a component isn't hyphenated (since 4.1, also in `lc-accordion`, `lc-note` and a narrow
 `lc-alert`), so a file name or an ID on one line never gets a hyphen. Longer text hyphenates with a class of
 your own:

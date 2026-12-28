@@ -5,6 +5,8 @@
 //   @use '../../styles/parts';
 //   .my-list { @include parts.panel; }
 
+@use './mixins' as mix;
+
 // ── Surfaces ─────────────────────────────────────────────────────────────
 
 // A card on the page: a hairline, no shadow.
@@ -502,8 +504,7 @@ $close-ground: min(2rem, 32px);
   // Not `anywhere`: one letter would be the least width of an option, and a row or a grid
   // squeezes the switch to it.
   overflow-wrap: break-word;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
   white-space: normal;
 }
 
