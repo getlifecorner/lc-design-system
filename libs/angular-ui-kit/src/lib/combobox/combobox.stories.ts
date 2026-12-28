@@ -140,6 +140,12 @@ Use when the reader types a value, or when options come from a server (\`loadOpt
         'Since 3.52: whether a selected single value shows the clear (×) button. `false` for required single choices such as a status: no button is rendered, the input reaches the frame\'s end padding, and the tab order loses that stop. Typing still filters, choosing another option replaces the value, and `clear()` and `[(value)]` still clear it. No effect with `multiple` (chips keep their ×).',
       table: { defaultValue: { summary: 'true' } },
     },
+    showArrow: {
+      control: 'boolean',
+      description:
+        'Shows the arrow of `lc-select` at the end of the field (since 4.2), for a single choice from a given list that stands beside other selects. The arrow turns while the list is open and closes it; a click on the field opens it, also with `openOnFocus` off or when the field has the focus already. The list then shows every option until the user types. No effect with `multiple`.',
+      table: { defaultValue: { summary: 'false' } },
+    },
     required: {
       control: 'boolean',
       description:
@@ -756,6 +762,73 @@ export const InANarrowColumn: Story = {
         <lc-tag-input label="Labels" placeholder="Add a label" [value]="labels" />
         <lc-color-picker label="Colour in the calendar" value="#4a7c59" [swatches]="[]" />
         <lc-select label="Responsible" [options]="people" value="aylin" />
+      </div>`,
+  }),
+};
+
+const costCentres: ComboboxOption[] = [
+  { value: '4711', label: '4711 Administration' },
+  { value: '4712', label: '4712 Sales' },
+  { value: '4713', label: '4713 Construction' },
+  { value: '4717', label: '4717 Irrigation' },
+  { value: '4718', label: '4718 Lighting' },
+];
+
+/** Since 4.2: the arrow of a select, for a given list. */
+export const WithArrow: Story = {
+  args: {
+    options: costCentres,
+    label: 'Cost centre',
+    placeholder: 'Choose a cost centre',
+    showArrow: true,
+    value: '4713',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.2: `showArrow` for a single choice from a given list. A click on the field opens the list with every option, also when a choice stands in it; typing filters as before, and the arrow closes the list again. The keyboard keeps ArrowDown and Escape, so the arrow is no tab stop and has no name. Without it the field says „type here“, which is right for a search with `loadOptions`.',
+      },
+    },
+  },
+};
+
+/** Since 4.2: select and combobox side by side, German names. */
+export const ArrowBesideASelectDe: Story = {
+  name: 'Arrow beside a select (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: with `showArrow` the closed field is the picture of an `lc-select` of the same size: frame, start of the text, × and arrow stand at the same place, with a mouse and on a touch screen. On the left `lc-select`, on the right `lc-combobox`, in `sm`, `md` and `lg`; the last two rows without a choice and with a long one.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [SelectComponent] },
+    props: {
+      people: [
+        { value: 'marlene', label: 'Marlene Lindqvist' },
+        { value: 'ben', label: 'Ben Ito' },
+        { value: 'aylin', label: 'Aylin Demir' },
+        { value: 'jonas', label: 'Jonas Weber' },
+        { value: 'marlene-wilhelmine', label: 'Marlene-Wilhelmine Lindqvist-Sonnenberger-Abendroth' },
+      ],
+      rows: [
+        { size: 'sm', value: 'ben' },
+        { size: 'md', value: 'ben' },
+        { size: 'lg', value: 'ben' },
+        { size: 'md', value: null },
+        { size: 'md', value: 'marlene-wilhelmine' },
+      ],
+    },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 560px;">
+        @for (row of rows; track $index) {
+          <lc-select label="Verantwortlich" placeholder="Auswählen" clearAriaLabel="Auswahl löschen" [options]="people" [size]="row.size" [value]="row.value" />
+          <lc-combobox label="Verantwortlich" placeholder="Auswählen" clearAriaLabel="Auswahl löschen" emptyMessage="Keine Treffer" [showArrow]="true" [options]="people" [size]="row.size" [value]="row.value" />
+        }
       </div>`,
   }),
 };

@@ -56,7 +56,7 @@
 
     @if (isLoading() || loading()) {
       <lc-spinner size="sm" class="lc-combobox__spinner" />
-    } @else if (!multiple() && selectedSingle() && clearable()) {
+    } @else if (!multiple() && selectedSingle() && clearable() && !(arrow() && disabled())) {
       <button
         type="button"
         class="lc-combobox__clear"
@@ -66,8 +66,30 @@
         (blur)="onPartBlur($event)"
         [attr.aria-label]="clearAriaLabel()"
       >
-        <lc-icon name="x-mark" size="xs" [decorative]="true" />
+        @if (arrow()) {
+          <!-- The × of lc-select, so the two fields look the same beside each other. -->
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path
+              d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
+            />
+          </svg>
+        } @else {
+          <lc-icon name="x-mark" size="xs" [decorative]="true" />
+        }
       </button>
+    }
+
+    @if (arrow()) {
+      <!-- Pointer only: the keyboard has ArrowDown and Escape. -->
+      <span class="lc-combobox__arrow" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </span>
     }
   </div>
 

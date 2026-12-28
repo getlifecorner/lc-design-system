@@ -302,6 +302,16 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   readonly openOnFocus = input<boolean>(true);
 
   /**
+   * Shows the arrow of `lc-select` at the end of the field (since 4.2), for a
+   * single choice from a given list that stands beside other selects. The arrow
+   * turns while the list is open and closes it; a click on the field opens it,
+   * also with `openOnFocus` off or when the field has the focus already. The
+   * list then shows every option until the user types. No effect with `multiple`.
+   * @default false
+   */
+  readonly showArrow = input(false, { transform: booleanAttribute });
+
+  /**
    * The `value` of the chosen option, two-way (since 4.0): `[(value)]="month"`,
    * the option's `value` string. With `multiple` an array of them,
    * `null` without a choice. Shows the label from `options`; a value they don't
@@ -351,6 +361,9 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   /** Below the field, or above it where the window has no room. */
   protected readonly positions = FIELD_LIST_POSITIONS;
 
+  /** `showArrow`, for a single choice only. */
+  protected readonly arrow = computed(() => this.showArrow() && !this.multiple());
+
   /** The chosen values as a list, also those `options` don't hold (yet). */
   private readonly values = computed<readonly string[]>(() => {
     const value: ComboboxValue = this.value();
@@ -390,7 +403,9 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       opts = this.asyncOptions();
     } else {
       opts = this.options();
-      if (q.length >= this.minChars()) {
+      // With the arrow the label of the choice is no query: it would leave a list of one.
+      const untouched = this.arrow() && this.values().length > 0 && this.query() === this.selectedLabel();
+      if (!untouched && q.length >= this.minChars()) {
         opts = opts.filter(
           (o) =>
             o.label.toLowerCase().includes(q) ||
@@ -466,6 +481,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     if (this.disabled()) classes.push('lc-combobox--disabled');
     if (this.isInvalid()) classes.push('lc-combobox--error');
     if (this.isOpen()) classes.push('lc-combobox--open');
+    if (this.arrow()) classes.push('lc-combobox--arrow');
     return classes.join(' ');
   });
 
@@ -591,16 +607,22 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   /**
    * A click on the frame beside the input and its buttons focuses the input.
    * With `openOnFocus` off (since 3.32), a click or tap on the input or the
-   * frame also opens the list, which focus alone no longer does.
+   * frame also opens the list, which focus alone no longer does. With
+   * `showArrow` (since 4.2) every click opens it, and one on the arrow closes it again.
    */
   protected onFrameClick(event: MouseEvent): void {
     if (this.disabled()) return;
+    if (this.isOpen() && (event.target as Element).closest('.lc-combobox__arrow')) {
+      this.isOpen.set(false);
+      this.highlightedIndex.set(-1);
+      return;
+    }
     const onInput = event.target === this.inputEl()?.nativeElement;
     if (!onInput) {
       if (this.hitsFrameControl(event)) return;
       this.inputEl()?.nativeElement.focus();
     }
-    if (!this.openOnFocus()) this.openIfAny();
+    if (!this.openOnFocus() || this.arrow()) this.openIfAny();
   }
 
   protected onInputChange(event: Event): void {
