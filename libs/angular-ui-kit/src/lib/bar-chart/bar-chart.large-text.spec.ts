@@ -169,6 +169,24 @@ describe('BarChartComponent with enlarged text', () => {
     expect(texts('.lc-bar-chart__value')).toHaveLength(3);
   });
 
+  // Since 4.2; before, half of the figures stood on the bar.
+  it('wrap: the value below a negative bar stays clear of it and inside the drawing', () => {
+    const RESULTS: BarChartItem[] = [
+      { label: 'Planung', value: 24 },
+      { label: 'Gewächshaus', value: -20 },
+      { label: 'Dachbegrünung', value: -9 },
+    ];
+    for (const px of [10, 15, 20]) {
+      render(296, px, { data: RESULTS, labelLayout: 'wrap' });
+      const bars = fixture.componentInstance['bars']();
+      const values = at('.lc-bar-chart__value', 'y');
+      for (const i of [1, 2]) expect(values[i] - 0.727 * 1.3 * px - (bars[i].y + bars[i].height)).toBeCloseTo(12 - 0.727 * 13, 0);
+      // The lowest bar ends on the edge of the plot; the font's descent is a quarter of its size.
+      expect(values[1] + 0.25 * 1.3 * px).toBeLessThanOrEqual(200);
+      expect(Math.max(...at('.lc-bar-chart__grid-line', 'y1'))).toBeCloseTo(182 - 1.26 * (px - 10), 5);
+    }
+  });
+
   it('horizontal keeps its plot', () => {
     render(600, 20, { data: DEPARTMENTS, orientation: 'horizontal' });
     expect(at('.lc-bar-chart__axis', 'y2')).toEqual([170]);

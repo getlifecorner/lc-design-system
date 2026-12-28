@@ -402,14 +402,15 @@ export class BarChartComponent {
    * Room under the plot. `'axis'` keeps 30 for the SVG labels; vertical
    * `'wrap'` labels sit under the SVG, so only 2 are left, or 18 when a
    * negative bar's value label hangs below it. A negative target adds 14, and
-   * under SVG labels such a value takes more with enlarged text (since 4.1).
+   * such a value takes more with enlarged text (since 4.1, with `'wrap'` since 4.2).
    */
   private readonly paddingBottom = computed(() => {
     const { values, targets } = this.numbers();
     const pastTick = this.isVertical() && this.labelsPassTicks() && targets.some((t) => (t ?? 0) < 0) ? 14 : 0;
     const negative = this.showValues() && values.some((v) => (v ?? 0) < 0);
-    if (this.wrapColumns()) return (negative ? 18 : 2) + pastTick;
-    return this.PADDING_BOTTOM + pastTick + (this.isVertical() && negative ? VALUE_RISE * this.textGrowth() : 0);
+    const rise = this.isVertical() && negative ? VALUE_RISE * this.textGrowth() : 0;
+    if (this.wrapColumns()) return (negative ? 18 : 2) + pastTick + rise;
+    return this.PADDING_BOTTOM + pastTick + rise;
   });
 
   /** The formatted axis ticks (none without data or with `showGrid` off). */
@@ -553,7 +554,7 @@ export class BarChartComponent {
 
     if (isVertical) {
       const names = this.wrapColumns() ? d.map((item) => item.label || '') : this.columns().names;
-      const valueDrop = 12 + (this.wrapColumns() ? 0 : VALUE_DROP * this.textGrowth());
+      const valueDrop = 12 + VALUE_DROP * this.textGrowth();
       const totalBarWidth = p.w / d.length;
       const barWidth = Math.min(totalBarWidth * (1 - gap), MAX_BAR_THICKNESS);
       const barOffset = (totalBarWidth - barWidth) / 2;
