@@ -248,6 +248,48 @@ export const CompactLineDe: Story = {
   }),
 };
 
+/** Since 4.2: two steppers in equal columns, and one in a place without a width of its own. */
+export const InColumnsDe: Story = {
+  name: 'In Columns (German)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.2 a horizontal stepper gets as narrow as its column, so two beside each other keep their columns equal; before, each pushed the page aside until it had 576 px. The third stands in a place without a width of its own and still takes 576 px (on a phone the width of the window without 80 px). Beside a long text a stepper keeps at least 96 px.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      roof: [
+        { label: 'Umfang', description: 'Was das Projekt umfasst' },
+        { label: 'Beteiligte', description: 'Wer am Projekt mitwirkt' },
+        { label: 'Freigabe', description: 'Prüfen und anlegen' },
+      ],
+      care: [
+        { label: 'Ortstermin' },
+        { label: 'Bepflanzung', description: 'Pflanzliste und Bewässerung' },
+        { label: 'Pflege', description: 'Nach festem Plan' },
+      ],
+    },
+    template: `
+      <div lang="de" style="display: grid; gap: 16px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div style="padding: 16px; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card);">
+            <lc-stepper [steps]="roof" [activeStep]="1" stepAriaLabel="Schritt {n} von {m}: {label}" progressLabel="Schritt {n} von {m}"></lc-stepper>
+          </div>
+          <div style="padding: 16px; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card);">
+            <lc-stepper [steps]="care" [activeStep]="1" stepAriaLabel="Schritt {n} von {m}: {label}" progressLabel="Schritt {n} von {m}"></lc-stepper>
+          </div>
+        </div>
+        <div style="justify-self: center;">
+          <lc-stepper [steps]="roof" [activeStep]="2" stepAriaLabel="Schritt {n} von {m}: {label}" progressLabel="Schritt {n} von {m}"></lc-stepper>
+        </div>
+      </div>
+    `,
+  }),
+};
+
 export const CheckoutFlow: Story = {
   parameters: {
     docs: { description: { story: 'Real-world example: stepper combined with form content for a checkout flow.' } },

@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { StepperComponent, StepperStep } from './stepper.component';
-import { valuesOf } from '../../testing/css-rules';
+import { rulesOf, valuesOf } from '../../testing/css-rules';
 
 @Component({
   standalone: true,
@@ -313,6 +313,25 @@ describe('StepperComponent narrow form', () => {
   it('the horizontal stepper is the container; a vertical one is not', () => {
     expect(css).toMatch(/\.lc-stepper--horizontal \{\s*container: lc-stepper ?\/ ?inline-size;/);
     expect(css).not.toMatch(/--vertical[^{]*\{[^}]*container/);
+  });
+
+  // The intrinsic size is the wished and the least width of the box: until 4.1 two steppers in
+  // equal columns widened the page by 416 px at 768 px.
+  it('gives up the wished width in a narrow column, down to a least width; a vertical or hidden one keeps its host', () => {
+    const sheet = 'stepper/stepper.component.scss';
+    expect(valuesOf(sheet, '.lc-stepper--horizontal')['contain-intrinsic-inline-size']).toBe('min(36rem, 100vw - 5rem)');
+    expect(valuesOf(sheet, ':where(:host:has(> .lc-stepper--horizontal):not([hidden]))')).toEqual({
+      display: 'grid',
+      'grid-template-columns': 'minmax(min(6rem, 26vw), 1fr)',
+    });
+    expect(rulesOf(sheet).flatMap((rule) => rule.selectors).filter((selector) => selector.includes(':host'))).toHaveLength(1);
+  });
+
+  it('a word wider than the compact line breaks, with a hyphen in a narrow column', () => {
+    const summary = '.lc-stepper--horizontal > .lc-stepper__summary';
+    expect(valuesOf('stepper/stepper.component.scss', '.lc-stepper__summary')['overflow-wrap']).toBe('break-word');
+    expect(valuesOf('stepper/stepper.component.scss', summary, /width < 8rem\) or \(width < 160px/)['hyphens']).toBe('auto');
+    expect(valuesOf('stepper/stepper.component.scss', summary, /width < 36rem/)).toEqual({ display: 'block' });
   });
 
   it('below 36rem: a summary line and one thin segment per step, no circles or connectors', () => {

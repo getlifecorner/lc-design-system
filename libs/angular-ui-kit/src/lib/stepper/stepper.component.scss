@@ -205,6 +205,7 @@
     font-size: var(--lc-text);
     line-height: var(--lc-line-height-normal);
     color: var(--lc-ink-2);
+    overflow-wrap: break-word;
   }
 
   &__summary-current {
@@ -250,6 +251,16 @@
 // stepper, so the summary line can follow the width too. Container query, so it
 // holds in prerendered HTML. A size container has no width of its own: the intrinsic
 // size stands in where the parent shrinks to its content (a flex row, an inline-block).
+//
+// Since 4.2 that size is only the wished width. The browser takes it as the least width
+// too, so two steppers in equal columns pushed the page aside. The column of the host
+// lets go of it down to a width that keeps the compact line readable beside a long text;
+// 26vw lets three columns stay equal on a phone. No specificity: a rule of the app wins.
+:where(:host:has(> .lc-stepper--horizontal):not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(min(6rem, 26vw), 1fr);
+}
+
 .lc-stepper--horizontal {
   container: lc-stepper / inline-size;
   contain-intrinsic-inline-size: min(36rem, 100vw - 5rem);
@@ -334,5 +345,13 @@
 
   .lc-stepper--horizontal .lc-stepper__connector {
     display: none;
+  }
+}
+
+// 4.2: in a column narrower than most long words the line gets hyphens, as its description has
+// them everywhere. Wider, a word that doesn't fit beside "Step 2 of 4" moves down whole.
+@container lc-stepper (width < 8rem) or (width < 160px) {
+  .lc-stepper--horizontal > .lc-stepper__summary {
+    @include mix.hyphenate;
   }
 }
