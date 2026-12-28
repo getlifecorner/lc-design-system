@@ -159,7 +159,7 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by thirty-four components, each in one block after the rules it changes', () => {
+    it('is read by thirty-seven components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.2: a group wider than its place takes a second line.
