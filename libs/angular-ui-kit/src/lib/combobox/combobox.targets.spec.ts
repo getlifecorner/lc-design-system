@@ -146,7 +146,7 @@ describe('lc-combobox 3.30 styles (request 047)', () => {
   it('AC-3: the clear button is a 24 px box with a 20 px footprint and content-box fill', () => {
     const clear = rule('.lc-combobox__clear');
     expect(clear).toContain('position: relative');
-    expect(clear).toMatch(/width: 1\.5rem;\n\s*height: 1\.5rem;\n\s*margin: -0\.125rem;\n\s*padding: 0\.125rem;/);
+    expect(clear).toMatch(/width: min\(1\.5rem, 24px\);\n\s*height: min\(1\.5rem, 24px\);\n\s*margin: calc\(-1 \* min\(0\.125rem, 2px\)\);\n\s*padding: min\(0\.125rem, 2px\);/);
     // After the `background` shorthand, which would reset the clip.
     expect(clear).toMatch(/background: transparent;\n\s*background-clip: content-box;/);
     expect(clear).toContain('border-radius: calc(var(--lc-radius-badge) + 0.125rem)');
@@ -160,9 +160,9 @@ describe('lc-combobox 3.30 styles (request 047)', () => {
   });
 
   it('AC-3: lg moves the clear 12 px from the input and gives it a 44 × 44 hit area to the inner border edge', () => {
-    expect(rule('.lc-combobox--lg .lc-combobox__clear')).toContain('margin-inline-start: 0.625rem');
+    expect(rule('.lc-combobox--lg .lc-combobox__clear')).toContain('margin-inline-start: min(0.625rem, 10px)');
     expect(rule('.lc-combobox--lg .lc-combobox__clear::before')).toMatch(
-      /content: "";\n\s*position: absolute;\n\s*inset-block: -0\.625rem;\n\s*inset-inline: -0\.875rem -0\.375rem;/,
+      /content: "";\n\s*position: absolute;\n\s*inset-block: calc\(-1 \* min\(0\.625rem, 10px\)\);\n\s*inset-inline: calc\(-1 \* min\(0\.875rem, 14px\)\) calc\(-1 \* min\(0\.375rem, 6px\)\);/,
     );
     // Changed in 3.64 (request 089, review r3 A-8): md has the same hit area, but only
     // below 1024 px (pinned in touch-targets-364.spec.ts); xs and sm have none.

@@ -111,9 +111,10 @@ describe('controls whose neighbours leave no room for 44 px', () => {
   it('the × of a select is a 24 px box that takes 20 px in the layout', () => {
     const file = 'select/select.component.scss';
     const clear = valuesOf(file, '.lc-select__clear');
-    expect([root(clear['width']), root(clear['height'])]).toEqual([24, 24]);
-    expect(root(clear['width']) + 2 * root(clear['margin'])).toBe(20);
-    expect(root(clear['padding'])).toBe(-root(clear['margin']));
+    // 4.2: the box stops at 24 px, also with enlarged text.
+    expect([clear['width'], clear['height']]).toEqual(['min(1.5rem, 24px)', 'min(1.5rem, 24px)']);
+    expect(clear['margin']).toBe(`calc(-1 * ${clear['padding']})`);
+    expect(clear['padding']).toBe('min(0.125rem, 2px)');
     expect(clear['background-clip']).toBe('content-box');
     expect(valuesOf(file, '.lc-select__clear:focus-visible')['outline-offset']).toBe('0');
     expect(valuesOf(file, '.lc-select__clear:hover')['background-clip']).toBeUndefined();

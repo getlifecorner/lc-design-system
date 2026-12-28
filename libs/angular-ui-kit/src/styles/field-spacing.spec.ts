@@ -1,5 +1,6 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import { compile } from 'sass';
 import { valuesOf } from '../testing/css-rules';
 
 /**
@@ -49,6 +50,76 @@ function px(value: string | undefined): number {
   throw new Error(`${value} changes with the density`);
 }
 
+/** The same value with each part that stops at its size of 100 % text in px. A part that grows on keeps its rem. */
+const capped = (value: string): string =>
+  value.replace(/min\((?:([\d.]+)rem|var\(--lc-space-(\d+)\)), ([\d.]+)px\)/g, (part, rem, step, max) =>
+    Number(rem ?? step / 4) * 16 === Number(max) ? `${max}px` : part,
+  );
+
+/** What stands beside the text of a field: its size is the same at every text size (4.2). */
+const FRAME: readonly [sheet: string, rules: Record<string, Record<string, string>>][] = [
+  [
+    'select',
+    {
+      '.lc-select.lc-select--xs': { 'padding-inline-end': '32px' },
+      '.lc-select.lc-select--sm': { 'padding-inline-end': '36px' },
+      '.lc-select.lc-select--md': { 'padding-inline-end': '40px' },
+      '.lc-select.lc-select--lg': { 'padding-inline-end': '48px' },
+      // 62 px, and 76 px where the × takes taps on 44 px.
+      '.lc-select.lc-select--md:has(.lc-select__clear)': { 'padding-inline-end': 'calc(12px + 20px + 4px + 24px - 2px + 4px)' },
+      '.lc-select.lc-select--lg:has(.lc-select__clear)': {
+        'padding-inline-end': 'calc(12px + 20px + 4px + calc((44px - 24px) / 2 - 4px) + 24px + (44px - 24px) / 2)',
+      },
+      '.lc-select__icons': { 'inset-inline-end': '12px', gap: '4px' },
+      '.lc-select__chevron': { width: '20px', height: '20px' },
+      '.lc-select__clear': { width: '24px', height: '24px', margin: 'calc(-1 * 2px)', padding: '2px' },
+      '.lc-select__clear svg': { width: '16px', height: '16px' },
+    },
+  ],
+  [
+    'datepicker',
+    {
+      '.lc-datepicker.lc-datepicker--xs': { 'padding-inline-end': '40px' },
+      '.lc-datepicker.lc-datepicker--sm': { 'padding-inline-end': '48px' },
+      '.lc-datepicker.lc-datepicker--md': { 'padding-inline-end': '56px' },
+      '.lc-datepicker.lc-datepicker--lg': { 'padding-inline-end': '64px' },
+      '.lc-datepicker-icons': { 'inset-inline-end': '12px', gap: '4px' },
+      '.lc-datepicker-calendar-icon': { width: '20px', height: '20px' },
+      '.lc-datepicker-clear': { width: '24px', height: '24px', margin: 'calc(-1 * 2px)', padding: '2px' },
+      '.lc-datepicker-clear svg': { width: '16px', height: '16px' },
+    },
+  ],
+  [
+    'combobox',
+    {
+      '.lc-combobox--xs': { '--_inset': '8px' },
+      '.lc-combobox--sm': { '--_inset': '12px' },
+      '.lc-combobox--lg': { '--_inset': '20px' },
+      '.lc-combobox__input-wrapper': { gap: '4px' },
+      '.lc-combobox__clear': { width: '24px', height: '24px', margin: 'calc(-1 * 2px)', padding: '2px' },
+      '.lc-combobox--lg .lc-combobox__clear': { 'margin-inline-start': '10px' },
+    },
+  ],
+  [
+    'color-picker',
+    {
+      '.color-picker__field': { gap: '8px', 'padding-inline': '6px 8px' },
+      '.color-picker__native': { 'inline-size': '24px', 'block-size': '24px' },
+    },
+  ],
+  [
+    'search-input',
+    {
+      '.search-input': { gap: '8px' },
+      '.search-input--sm': { padding: '0 10px' },
+      '.search-input--md': { padding: '0 12px' },
+      '.search-input--lg': { padding: '0 16px' },
+      '.search-input__icon': { '--lc-icon-size': '16px' },
+      '.search-input__clear': { width: '20px', height: '20px' },
+    },
+  ],
+];
+
 /** The host rule of a line that several fields share; its styles stand in the class. */
 function line(name: string): Record<string, string> {
   const file = resolve(__dirname, `../lib/internal/forms/${name}.component.ts`);
@@ -95,7 +166,7 @@ describe('the spacing of a field', () => {
 
   // Beside a text without a width the browser gives a field the least it can take: a search
   // field had 4 px for its text there and a colour picker 0.
-  it.each(LEAST_WIDTH)('%s: a line without height keeps 8rem, or 37vw on a phone, and moves nothing', (sheet, box, after) => {
+  it.each(LEAST_WIDTH)('%s: a line without height keeps 8rem, 37vw on a phone and at most 160 px, and moves nothing', (sheet, box, after) => {
     const file = `${sheet}/${sheet}.component.scss`;
     const { 'margin-block-start': margin, ...rest } = valuesOf(file, after);
     expect(rest).toEqual({
@@ -103,7 +174,7 @@ describe('the spacing of a field', () => {
       display: 'block',
       flex: '0 0 0',
       'block-size': '0',
-      'inline-size': 'min(8rem, 37vw)',
+      'inline-size': 'min(8rem, 37vw, 160px)',
       'max-inline-size': '100%',
     });
     // In a column the line would add a gap: its margin takes exactly that one back.
@@ -120,7 +191,7 @@ describe('the spacing of a field', () => {
       visibility: 'hidden',
       overflow: 'hidden',
       'block-size': '0',
-      'max-inline-size': 'calc(min(8rem, 37vw) - 2rem)',
+      'max-inline-size': 'calc(min(8rem, 37vw, 160px) - min(2rem, 32px))',
       'white-space': 'nowrap',
     });
   });
@@ -135,7 +206,7 @@ describe('the spacing of a field', () => {
   it('filter-bar: as much as a field, and a filter that is wider than the bar gets as narrow as the bar', () => {
     const file = 'filter-bar/filter-bar.component.scss';
     const item = '.lc-filter-bar__item';
-    expect(valuesOf(file, ':host')['min-width']).toBe('min(8rem, 37vw)');
+    expect(valuesOf(file, ':host')['min-width']).toBe('min(8rem, 37vw, 160px)');
     expect(valuesOf(file, item)['min-width']).toBe('0');
     expect(valuesOf(file, '.lc-filter-bar__select')).toEqual({ display: 'block' });
     expect(valuesOf(file, '.lc-filter-bar__search')).toEqual({ display: 'block' });
@@ -148,21 +219,31 @@ describe('the spacing of a field', () => {
     expect(valuesOf(file, `${item}::after`, /^@media \(max-width: 639\.98px\)$/)).toEqual({ content: 'none' });
   });
 
-  // 4.2: the frame grew with the text. With text at 200 % it left 4 px of a field of 128 px.
-  it('search-input: the spaces, the icon and the × are as wide at every text size', () => {
-    const file = 'search-input/search-input.component.scss';
-    /** The px of a length that stops growing at 100 % text, or the length itself. */
-    const fixed = (length: string) => {
-      const [, rem, max] = length.match(/^min\(([\d.]+)rem, ([\d.]+)px\)$/) ?? [];
-      return max && Number(rem) * 16 === Number(max) ? Number(max) : length;
-    };
-    const paddings = ['sm', 'md', 'lg'].map((size) => valuesOf(file, `.search-input--${size}`)['padding'].replace(/^0 /, ''));
-    expect(paddings.map(fixed)).toEqual([10, 12, 16]);
-    expect(fixed(valuesOf(file, '.search-input')['gap'])).toBe(8);
-    expect(valuesOf(file, '.search-input__icon')['--lc-icon-size']).toBe('16px');
-    const clear = valuesOf(file, '.search-input__clear');
-    expect([fixed(clear['width']), fixed(clear['height'])]).toEqual([20, 20]);
-    expect(fixed(valuesOf(file, '.search-input--lg .search-input__clear', /^@media \(max-width: 1023\.98px\)$/)['margin-inline-start'])).toBe(4);
+  // 4.2: the frame grew with the text. With text at 200 % it left 4 px of a search field of
+  // 128 px, and a select passed a column of 160 px by 50 px.
+  it.each(FRAME)('%s: what stands beside the text is as wide at every text size', (sheet, rules) => {
+    const file = `${sheet}/${sheet}.component.scss`;
+    for (const [selector, sizes] of Object.entries(rules)) {
+      const values = valuesOf(file, selector);
+      const found = Object.fromEntries(Object.keys(sizes).map((name) => [name, capped(values[name] ?? '')]));
+      expect([selector, found]).toEqual([selector, sizes]);
+    }
+  });
+
+  it('so is the padding of the input, the select and the date field, and the room before the × of a search', () => {
+    const measures = compile(resolve(__dirname, 'index.scss')).css;
+    const padding = (size: string) => capped(measures.match(new RegExp(`--lc-control-padding-${size}: ([^;]+);`))?.[1] ?? '');
+    expect(['xs', 'sm', 'lg'].map(padding)).toEqual(['0 8px', '0 12px', '0 20px']);
+    const clear = valuesOf('search-input/search-input.component.scss', '.search-input--lg .search-input__clear', /^@media \(max-width: 1023\.98px\)$/);
+    expect(capped(clear['margin-inline-start'])).toBe('4px');
+  });
+
+  // The time field asked for 7rem, 224 px at 200 % text, in a column of 160 px.
+  it('datepicker: the time beside a date is never wider than its row', () => {
+    expect(valuesOf('datepicker/datepicker.component.scss', '.lc-datepicker-wrapper--datetime > .lc-datepicker-time-wrapper')).toEqual({
+      flex: '0 1 8rem',
+      'min-width': 'min(7rem, 100%)',
+    });
   });
 
   it('select: neither has a long choice, which ends in an ellipsis', () => {
@@ -179,9 +260,11 @@ describe('the spacing of a field', () => {
       visibility: 'hidden',
       overflow: 'hidden',
       'block-size': '0',
-      'max-inline-size': 'min(3.5rem, 22vw)',
+      'max-inline-size': 'min(3.5rem, 22vw, 90px)',
       'white-space': 'nowrap',
     });
+    // With the × there is 28 px less for the choice in a column of 160 px.
+    expect(valuesOf(file, '.lc-select:has(.lc-select__clear)::after')).toEqual({ 'max-inline-size': 'min(3.5rem, 22vw, 62px)' });
     // Below each other: the wider of the two counts. In one row their widths would add up.
     expect(valuesOf(file, '.lc-select')).toMatchObject({ display: 'flex', 'flex-direction': 'column', 'justify-content': 'center' });
   });

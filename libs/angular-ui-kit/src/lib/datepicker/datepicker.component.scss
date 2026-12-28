@@ -102,32 +102,33 @@
     }
   }
 
-  // Size variants
+  // Size variants. 4.2: the room for the icons and the icons stop at their size of
+  // 100 % text, so the room for the date is the same at every text size.
   &.lc-datepicker--xs {
     height: var(--lc-control-height-xs);
     padding: var(--lc-control-padding-xs);
-    padding-inline-end: var(--lc-space-10);
+    padding-inline-end: min(var(--lc-space-10), 40px);
     font-size: var(--lc-field-text-xs);
   }
 
   &.lc-datepicker--sm {
     height: var(--lc-control-height-sm);
     padding: var(--lc-control-padding-sm);
-    padding-inline-end: var(--lc-space-12);
+    padding-inline-end: min(var(--lc-space-12), 48px);
     font-size: var(--lc-field-text-sm);
   }
 
   &.lc-datepicker--md {
     height: var(--lc-control-height);
     padding: var(--lc-control-padding);
-    padding-inline-end: var(--lc-space-14);
+    padding-inline-end: min(var(--lc-space-14), 56px);
     font-size: var(--lc-field-text);
   }
 
   &.lc-datepicker--lg {
     height: var(--lc-control-height-lg);
     padding: var(--lc-control-padding-lg);
-    padding-inline-end: var(--lc-space-16);
+    padding-inline-end: min(var(--lc-space-16), 64px);
     font-size: var(--lc-field-text-lg);
   }
 
@@ -168,18 +169,18 @@
 // Icons container
 .lc-datepicker-icons {
   position: absolute;
-  inset-inline-end: var(--lc-space-3);
+  inset-inline-end: min(var(--lc-space-3), 12px);
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
-  gap: var(--lc-space-1);
+  gap: min(var(--lc-space-1), 4px);
   pointer-events: none;
 }
 
 .lc-datepicker-calendar-icon {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: mix.capped(1.25rem);
+  height: mix.capped(1.25rem);
   color: var(--lc-ink-2);
 }
 
@@ -191,8 +192,8 @@
   @include parts.field-clear;
 
   svg {
-    width: 1rem;
-    height: 1rem;
+    width: mix.capped(1rem);
+    height: mix.capped(1rem);
   }
 }
 
@@ -202,8 +203,8 @@
 .lc-datepicker--lg ~ .lc-datepicker-icons .lc-datepicker-clear::before {
   content: '';
   position: absolute;
-  inset-block: -0.625rem;
-  inset-inline: -1.125rem -0.125rem;
+  inset-block: calc(-1 * #{mix.capped(0.625rem)});
+  inset-inline: calc(-1 * #{mix.capped(1.125rem)}) calc(-1 * #{mix.capped(0.125rem)});
 }
 
 // The time field is 8rem wide: a click into its middle opens the times, so the area of
@@ -560,7 +561,8 @@
 
   > .lc-datepicker-time-wrapper {
     flex: 0 1 8rem;
-    min-width: 7rem;
+    // Never wider than its row: in a narrow column 7rem of enlarged text passed it.
+    min-width: min(7rem, 100%);
   }
 }
 

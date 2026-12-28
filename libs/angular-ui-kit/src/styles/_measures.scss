@@ -76,11 +76,12 @@
 @mixin derived {
   --lc-section-gap: calc(var(--lc-gap) * 1.6);
 
-  // Fields have a height, so their padding is only the one at the sides.
-  --lc-control-padding-xs: 0 0.5rem;
-  --lc-control-padding-sm: 0 0.75rem;
+  // Fields have a height, so their padding is only the one at the sides. It stops at its value
+  // of 100 % text (4.2), as the height does, so the text has as much room at every text size.
+  --lc-control-padding-xs: 0 min(0.5rem, 8px);
+  --lc-control-padding-sm: 0 min(0.75rem, 12px);
   --lc-control-padding: 0 calc(var(--lc-control-height) * 0.42);
-  --lc-control-padding-lg: 0 1.25rem;
+  --lc-control-padding-lg: 0 min(1.25rem, 20px);
   --lc-field-text-xs: 0.75rem;
   --lc-field-text-sm: var(--lc-text-sm);
   --lc-field-text: var(--lc-text);

@@ -265,12 +265,12 @@ describe('lc-datepicker 3.30 styles', () => {
   it('AC-1: the clear button is a 24 px box with a 20 px footprint and content-box fill, ring at the old place', () => {
     const clear = rule('.lc-datepicker-clear');
     expect(clear).toContain('position: relative');
-    expect(clear).toMatch(/width: 1\.5rem;\n\s*height: 1\.5rem;\n\s*margin: -0\.125rem;\n\s*padding: 0\.125rem;/);
+    expect(clear).toMatch(/width: min\(1\.5rem, 24px\);\n\s*height: min\(1\.5rem, 24px\);\n\s*margin: calc\(-1 \* min\(0\.125rem, 2px\)\);\n\s*padding: min\(0\.125rem, 2px\);/);
     // After the `background` shorthand, which would reset the clip.
     expect(clear).toMatch(/background: none;\n\s*background-clip: content-box;/);
     expect(clear).toContain('border-radius: calc(var(--lc-radius-badge) + 0.125rem)');
     expect(rule('.lc-datepicker-clear:focus-visible')).toMatch(/outline: 2px solid var\(--lc-focus\);\n\s*outline-offset: -1px;/);
-    expect(rule('.lc-datepicker-clear svg')).toMatch(/width: 1rem;\n\s*height: 1rem;/);
+    expect(rule('.lc-datepicker-clear svg')).toMatch(/width: min\(1rem, 16px\);\n\s*height: min\(1rem, 16px\);/);
   });
 
   it('the × of the narrow time field leaves the middle of the field to the times', () => {
@@ -282,7 +282,7 @@ describe('lc-datepicker 3.30 styles', () => {
     expect(at).toBeGreaterThan(-1);
     const hit = css.slice(at, css.indexOf('}', at));
     // 4.0: the same area on logical sides, so it changes sides with the icons in RTL.
-    expect(hit).toMatch(/content: "";\n\s*position: absolute;\n\s*inset-block: -0\.625rem;\n\s*inset-inline: -1\.125rem -0\.125rem;/);
+    expect(hit).toMatch(/content: "";\n\s*position: absolute;\n\s*inset-block: calc\(-1 \* min\(0\.625rem, 10px\)\);\n\s*inset-inline: calc\(-1 \* min\(1\.125rem, 18px\)\) calc\(-1 \* min\(0\.125rem, 2px\)\);/);
     expect(css).not.toMatch(/lc-datepicker--(xs|sm) ~/);
   });
 
@@ -290,7 +290,7 @@ describe('lc-datepicker 3.30 styles', () => {
     for (const size of ['xs', 'sm', 'md', 'lg']) {
       expect(rule(`.lc-datepicker.lc-datepicker--${size}`)).toContain(`height: var(--lc-control-height${size === 'md' ? '' : `-${size}`})`);
     }
-    expect(rule('.lc-datepicker-icons')).toMatch(/inset-inline-end: var\(--lc-space-3\);[\s\S]*gap: var\(--lc-space-1\);\n\s*pointer-events: none;/);
+    expect(rule('.lc-datepicker-icons')).toMatch(/inset-inline-end: min\(var\(--lc-space-3\), 12px\);[\s\S]*gap: min\(var\(--lc-space-1\), 4px\);\n\s*pointer-events: none;/);
   });
 
   it('AC-2: the selected day keeps its fill and gains the inset primary-500 ring, at every width', () => {

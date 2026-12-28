@@ -53,14 +53,15 @@
 // field as little as it can take, and an input with `inline-size: 100%` takes next to nothing.
 // This line without height counts only there: the natural width of the field and a width the
 // app gives it stay as they are. `37vw` lets two equal columns in a card stay equal on a phone
-// of 320 px. In a column with a gap, `$gap` is that gap, and the margin takes it back.
+// of 320 px, and 160 px let the columns win in a wide window with enlarged text (4.2). In a
+// column with a gap, `$gap` is that gap, and the margin takes it back.
 @mixin least-width($gap: null) {
   &::after {
     content: '';
     display: block;
     flex: 0 0 0;
     block-size: 0;
-    inline-size: min(8rem, 37vw);
+    inline-size: min(8rem, 37vw, 160px);
     max-inline-size: 100%;
 
     @if $gap {

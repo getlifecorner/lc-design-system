@@ -3,7 +3,7 @@
   // In a toolbar or another row the bar takes the room that is left. Beside a text without a
   // width it keeps as much as a field (`mix.least-width`).
   flex: 1 1 auto;
-  min-width: min(8rem, 37vw);
+  min-width: min(8rem, 37vw, 160px);
 }
 
 .lc-filter-bar {

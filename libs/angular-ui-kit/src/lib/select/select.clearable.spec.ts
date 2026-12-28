@@ -128,7 +128,9 @@ describe('lc-select — clearable (3.39, request 059)', () => {
 
   describe('AC-19 / 057-n1: the room for the button at xs/sm/md', () => {
     const css = compile(resolve(__dirname, 'select.component.scss')).css;
-    const ROOM = 'padding-inline-end: calc(var(--lc-space-3) + 1.25rem + var(--lc-space-1) + 1.5rem - 0.125rem + var(--lc-space-1));';
+    // 4.2: every part of the sum stops at its size of 100 % text, where the sum is the same 62 px.
+    const ROOM =
+      'padding-inline-end: calc(min(var(--lc-space-3), 12px) + min(1.25rem, 20px) + min(var(--lc-space-1), 4px) + min(1.5rem, 24px) - min(0.125rem, 2px) + min(var(--lc-space-1), 4px));';
 
     it('62 px only while the button is in the DOM, one rule for the three sizes', () => {
       expect(css).toContain(

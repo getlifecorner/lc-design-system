@@ -242,15 +242,15 @@ describe('lc-select — lg clear tap area and focus return (3.37, request 057)',
     };
 
     it('lg with a clear button: the 76 px end padding; without one the 48 px of before', () => {
-      expect(rule('.lc-select.lc-select--lg')).toMatch(/padding-inline-end: var\(--lc-space-12\);/);
+      expect(rule('.lc-select.lc-select--lg')).toMatch(/padding-inline-end: min\(var\(--lc-space-12\), 48px\);/);
       expect(rule('.lc-select.lc-select--lg:has(.lc-select__clear)')).toMatch(
-        /padding-inline-end: calc\(var\(--lc-space-3\) \+ 1\.25rem \+ var\(--lc-space-1\) \+ max\(-0\.125rem, \(44px - 1\.5rem\) \/ 2 - 0\.25rem\) \+ 1\.5rem \+ max\(0px, \(44px - 1\.5rem\) \/ 2\)\);/,
+        /padding-inline-end: calc\(min\(var\(--lc-space-3\), 12px\) \+ min\(1\.25rem, 20px\) \+ min\(var\(--lc-space-1\), 4px\) \+ calc\(\(44px - min\(1\.5rem, 24px\)\) \/ 2 - min\(0\.25rem, 4px\)\) \+ min\(1\.5rem, 24px\) \+ \(44px - min\(1\.5rem, 24px\)\) \/ 2\);/,
       );
     });
 
     it('lg clear: 6 px end margin and an unpainted 44 px ::before centred on the 24 px box', () => {
       expect(rule('.lc-select--lg .lc-select__clear')).toMatch(
-        /^\s*\.lc-select--lg \.lc-select__clear \{\s*margin-inline-end: max\(-0\.125rem, \(44px - 1\.5rem\) \/ 2 - 0\.25rem\);\s*$/,
+        /^\s*\.lc-select--lg \.lc-select__clear \{\s*margin-inline-end: calc\(\(44px - min\(1\.5rem, 24px\)\) \/ 2 - min\(0\.25rem, 4px\)\);\s*$/,
       );
       const before = rule('.lc-select--lg .lc-select__clear::before');
       expect(before).toMatch(/content: "";\s*position: absolute;\s*inset: min\(0px, \(100% - 44px\) \/ 2\);\s*$/);
@@ -258,20 +258,21 @@ describe('lc-select — lg clear tap area and focus return (3.37, request 057)',
     });
 
     it('the 24 px box, its margin and the xs/sm/md paddings are as in 3.36', () => {
-      expect(rule('.lc-select__clear')).toMatch(/width: 1\.5rem;\s*height: 1\.5rem;\s*margin: -0\.125rem;\s*padding: 0\.125rem;/);
-      expect(rule('.lc-select.lc-select--xs')).toMatch(/padding-inline-end: var\(--lc-space-8\);/);
-      expect(rule('.lc-select.lc-select--sm')).toMatch(/padding-inline-end: var\(--lc-space-9\);/);
-      expect(rule('.lc-select.lc-select--md')).toMatch(/padding-inline-end: var\(--lc-space-10\);/);
+      expect(rule('.lc-select__clear')).toMatch(/width: min\(1\.5rem, 24px\);\s*height: min\(1\.5rem, 24px\);\s*margin: calc\(-1 \* min\(0\.125rem, 2px\)\);\s*padding: min\(0\.125rem, 2px\);/);
+      expect(rule('.lc-select.lc-select--xs')).toMatch(/padding-inline-end: min\(var\(--lc-space-8\), 32px\);/);
+      expect(rule('.lc-select.lc-select--sm')).toMatch(/padding-inline-end: min\(var\(--lc-space-9\), 36px\);/);
+      expect(rule('.lc-select.lc-select--md')).toMatch(/padding-inline-end: min\(var\(--lc-space-10\), 40px\);/);
       // 3.39 (request 059, D-5, folds 057-n1): xs/sm/md got their own
       // `:has(.lc-select__clear)` padding (select.clearable.spec.ts pins it);
       // the base paddings above stay those of 3.36.
       // 3.64 (request 089, review r1 T-10): below 1024 px md takes the lg ×
       // rules, one more `:has()` padding and one more `::before`, both inside
       // the 1023.98 px block (touch-targets-364.spec.ts pins them).
-      expect(css.match(/:has\(\.lc-select__clear\)/g)?.length).toBe(5);
+      // 4.2: the line that keeps the least width reads the × too, so only the paddings count.
+      expect(css.match(/:has\(\.lc-select__clear\)(?!::after)/g)?.length).toBe(5);
       expect(css.match(/\.lc-select__clear::before/g)?.length).toBe(2);
       const outside = css.replace(/@media \(max-width: 1023\.98px\) \{[\s\S]*?\n\}/g, '');
-      expect(outside.match(/:has\(\.lc-select__clear\)/g)?.length).toBe(4);
+      expect(outside.match(/:has\(\.lc-select__clear\)(?!::after)/g)?.length).toBe(4);
       expect(outside.match(/\.lc-select__clear::before/g)?.length).toBe(1);
     });
   });
