@@ -1,5 +1,6 @@
 // Table Component Styles
 @use 'sortable-head';
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 @use '../internal/chart/chart-marks' as marks;
 
@@ -1508,6 +1509,13 @@
       text-align: start;
     }
 
+    // Since 4.2: a word longer than its line breaks. The title cut it, the label of a sum row lost
+    // its start, and anywhere else the list scrolled sideways for it (WCAG 1.4.4).
+    > :is(tbody, tfoot) > tr > :is(.lc-table__cell--phone-title, .lc-table__cell--phone-detail, .lc-table__cell--phone-meta, .lc-table__empty),
+    > .lc-table__caption {
+      overflow-wrap: anywhere;
+    }
+
     // The part after a number starts on the edge of the others: the distance between the two
     // is for columns side by side.
     > * > tr > .lc-table__cell--end + :is(.lc-table__cell--phone-title, .lc-table__cell--phone-detail, .lc-table__cell--phone-meta) {
@@ -1638,6 +1646,19 @@
         height: auto;
         padding: 0 !important;
       }
+    }
+  }
+}
+
+// Since 4.2: at enlarged text (from a 20 px root) the title of a phone row shows all of its lines
+// (WCAG 1.4.4). A block, because a `-webkit-box` without a clamp puts each element of the title on
+// a line of its own.
+@include mix.enlarged-text {
+  @container lc-table (width < 560px) {
+    .lc-table--phone-list tbody tr :is(td, th).lc-table__cell--phone-title {
+      display: block;
+      -webkit-line-clamp: none;
+      line-clamp: none;
     }
   }
 }

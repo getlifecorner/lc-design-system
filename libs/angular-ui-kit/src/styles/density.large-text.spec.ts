@@ -159,7 +159,7 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by twenty-two components, each in one block after the rules it changes', () => {
+    it('is read by twenty-three components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.1: the view switch takes rows, and a day keeps to its column.
@@ -193,6 +193,8 @@ describe('rules for enlarged text only', () => {
         // Since 4.1: as in the donut chart.
         'stacked-bar-chart/stacked-bar-chart.component.scss',
         'stat-trend/stat-trend.component.scss',
+        // Since 4.2: the title of a phone row shows all of its lines.
+        'table/table.component.scss',
         'toast/toast.component.scss',
         'toggle-group/toggle-group.component.scss',
       ]);

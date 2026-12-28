@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { audit, violations } from '../../testing/axe-jsdom';
-import { rulesOf } from '../../testing/css-rules';
+import { rulesOf, valuesOf } from '../../testing/css-rules';
 import { TableCellDirective } from './table-cell.directive';
 import { TableRowLinkDirective } from './table-row-link.directive';
 import { TableComponent, type TableColumn } from './table.component';
@@ -84,6 +84,24 @@ describe('lc-table by its own width (4.0)', () => {
       ['', ['.lc-table > * > tr > .lc-table__cell--end + :not(.lc-table__cell--end, .lc-table__actions-cell)'], { 'padding-inline-start': '1.375rem' }],
       ['@container lc-table (width < 560px)', [`.lc-table--phone-list > * > tr > .lc-table__cell--end + :is(${places})`], { 'padding-inline-start': '0' }],
     ]);
+  });
+
+  it('breaks a word longer than its line, in the rows, the sum row, an empty list and the caption (4.2)', () => {
+    const rules = rulesOf('table/table.component.scss').filter(({ body }) => body['overflow-wrap'] === 'anywhere');
+    const texts = ['cell--phone-title', 'cell--phone-detail', 'cell--phone-meta', 'empty'].map((part) => `.lc-table__${part}`).join(', ');
+    expect(rules.map(({ at, selectors }) => [at, selectors])).toEqual([
+      ['@container lc-table (width < 560px)', [`.lc-table--phone-list > :is(tbody, tfoot) > tr > :is(${texts})`, '.lc-table--phone-list > .lc-table__caption']],
+    ]);
+    // A hyphen at a place the browser guesses is no help in a list of names.
+    expect(css).not.toContain('hyphens: auto');
+  });
+
+  it('cuts a title after two lines, and at enlarged text it shows all of them (4.2)', () => {
+    const file = 'table/table.component.scss';
+    const title = '.lc-table--phone-list tbody tr :is(td, th).lc-table__cell--phone-title';
+    expect(valuesOf(file, title, /^@container lc-table \(width < 560px\)$/)).toMatchObject({ display: '-webkit-box', '-webkit-line-clamp': '2' });
+    // `block`: a `-webkit-box` without a clamp puts each element of the title on a line of its own.
+    expect(valuesOf(file, title, /--_lc-text-enlarged.*lc-table \(width < 560px\)$/)).toEqual({ display: 'block', '-webkit-line-clamp': 'none', 'line-clamp': 'none' });
   });
 
   it('keeps rows and cells for screen readers, and names the values, because the list has no head', () => {
