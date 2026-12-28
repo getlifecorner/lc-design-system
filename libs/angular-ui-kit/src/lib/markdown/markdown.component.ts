@@ -61,6 +61,12 @@ const blockPlaceholder = (idx: number): string => `${BLOCK_MARK}LCBLOCK${idx}${B
 // eslint-disable-next-line no-control-regex -- the NUL bracket is the point: unforgeable
 const BLOCK_PLACEHOLDER = /\u0000LCBLOCK(\d+)\u0000/g;
 
+/**
+ * Mermaid has one configuration for the whole page, so a drawing sets its colours and is
+ * finished before the next one starts, also between two `<lc-markdown>`.
+ */
+let lastDrawing: Promise<unknown> = Promise.resolve();
+
 /** Instances numbered so their mermaid render ids never collide on one page. */
 let markdownInstances = 0;
 
@@ -1075,16 +1081,9 @@ export class MarkdownComponent implements OnDestroy {
     try {
       const mermaidApi = await this.getMermaidApi();
       if (runId !== this.mermaidRenderRun) return;
-      // Initialised on every run: the colours come from the theme in force now.
-      mermaidApi.initialize({
-        startOnLoad: false,
-        securityLevel: 'strict',
-        theme: 'base',
-        htmlLabels: false,
-        flowchart: { htmlLabels: false },
-        themeVariables: this.mermaidThemeVariables(),
-      });
-
+      // Read on every run: the colours come from the theme in force now.
+      const colours = this.mermaidThemeVariables();
+      const drawn: Record<number, string> = {};
       const nextSvgs: Record<number, SafeHtml> = {};
       const nextErrors: Record<number, string> = {};
 
@@ -1093,10 +1092,9 @@ export class MarkdownComponent implements OnDestroy {
           // Per instance, per run, per part: mermaid's render() removes any
           // element already carrying the id it is given, so an id shared with
           // another <lc-markdown> on the page would delete that one's diagram.
-          const renderId = `lc-md-mermaid-${this.instanceId}-${runId}-${part.index}`;
-          const { svg: rendered } = await mermaidApi.render(renderId, part.code!);
+          const svg = await this.drawMermaid(mermaidApi, `${runId}-${part.index}`, part.code!, colours);
           if (runId !== this.mermaidRenderRun) return;
-          const svg = this.fitMermaidViewBox(rendered);
+          drawn[part.index] = svg;
           // Mermaid emits self-contained SVG with internal <style> rules.
           // Angular HTML sanitization strips critical style declarations,
           // which leaves only labels visible (no edges/shapes). We trust
@@ -1110,6 +1108,18 @@ export class MarkdownComponent implements OnDestroy {
       if (runId !== this.mermaidRenderRun) return;
       this.mermaidSvgs.set(nextSvgs);
       this.mermaidErrors.set(nextErrors);
+
+      // A drawing keeps the colours it was drawn in, and the page prints in the light theme
+      // (since 4.2): one in dark colours gets a light twin, which the styles show in print only.
+      const light = this.mermaidThemeVariables('lc-theme-light');
+      if (Object.keys(light).every((name) => light[name] === colours[name])) return;
+      const withTwins = { ...nextSvgs };
+      for (const part of mermaidParts.filter(({ index }) => drawn[index])) {
+        const twin = await this.drawMermaid(mermaidApi, `${runId}-${part.index}-print`, part.code!, light).catch(() => '');
+        if (runId !== this.mermaidRenderRun) return;
+        withTwins[part.index] = this.sanitizer.bypassSecurityTrustHtml(drawn[part.index] + twin);
+      }
+      this.mermaidSvgs.set(withTwins);
     } catch {
       if (runId !== this.mermaidRenderRun) return;
       const fallbackErrors: Record<number, string> = {};
@@ -1118,6 +1128,24 @@ export class MarkdownComponent implements OnDestroy {
       }
       this.mermaidErrors.set(fallbackErrors);
     }
+  }
+
+  /** Draws one diagram in these colours, after the drawings asked for before it. */
+  private drawMermaid(mermaidApi: any, id: string, code: string, themeVariables: Record<string, string>): Promise<string> {
+    const drawing = lastDrawing.then(async () => {
+      mermaidApi.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'base',
+        htmlLabels: false,
+        flowchart: { htmlLabels: false },
+        themeVariables,
+      });
+      const { svg } = await mermaidApi.render(`lc-md-mermaid-${this.instanceId}-${id}`, code);
+      return this.fitMermaidViewBox(svg);
+    });
+    lastDrawing = drawing.catch(() => undefined);
+    return drawing;
   }
 
   /** Redraws the diagrams when the page changes between light and dark. */
@@ -1153,10 +1181,11 @@ export class MarkdownComponent implements OnDestroy {
     }
   }
 
-  /** The kit's roles as Mermaid colours, resolved in the theme now in force. */
-  private mermaidThemeVariables(): Record<string, string> {
+  /** The kit's roles as Mermaid colours, resolved in the theme now in force or in that of a theme class. */
+  private mermaidThemeVariables(themeClass = ''): Record<string, string> {
     const colour = (role: string): string => {
       const probe = this.doc.createElement('span');
+      probe.className = themeClass;
       probe.style.color = `var(${role})`;
       this.host.nativeElement.appendChild(probe);
       const resolved = getComputedStyle(probe).color;

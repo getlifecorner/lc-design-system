@@ -156,6 +156,21 @@
       max-width: 100%;
       height: auto;
     }
+
+    // Behind a drawing in dark colours stands its light twin, for print only.
+    > svg + svg {
+      display: none;
+    }
+
+    @media print {
+      > svg:has(+ svg) {
+        display: none;
+      }
+
+      > svg + svg {
+        display: block;
+      }
+    }
   }
 
   // Until the drawing is there: a sunken block of the same size, no jump.
