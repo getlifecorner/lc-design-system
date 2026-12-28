@@ -412,18 +412,23 @@ $_share: 1000000;
 }
 
 // To touch a link that is a value is 44 px high too (since 4.2). The padding of its
-// inline box moves neither its text nor its line; the row gets the height. A chevron
-// row takes the press on its whole area already.
+// inline box moves neither its text nor its line, and it stands above the first and below
+// the last line, so the row gets the same room: a link of two lines doesn't reach into the
+// rows beside it. A row with an action has that room; a clickable row takes the press on
+// its whole area.
 @media (pointer: coarse) {
   .lc-dl__row:not(.lc-dl__row--link) .lc-dl__link {
     position: relative; // over a badge or a suffix on the next line, which would take its lower part
     padding-block: max(0px, calc((44px - 1.1em) / 2));
   }
 
-  .lc-dl--rows > .lc-dl__row:has(> .lc-dl__value .lc-dl__link) {
-    box-sizing: border-box;
-    min-block-size: 44px;
-    align-content: center;
+  .lc-dl--rows > .lc-dl__row:not(.lc-dl__row--with-action, .lc-dl__row--clickable):has(> .lc-dl__value .lc-dl__link) {
+    padding-block: max(var(--lc-space-2), calc((44px - 1lh) / 2));
+  }
+
+  // A total keeps the 8 px of `md`.
+  .lc-dl--rows.lc-dl--sm > .lc-dl__row:not(.lc-dl__row--with-action, .lc-dl__row--clickable, .lc-dl__row--total):has(> .lc-dl__value .lc-dl__link) {
+    padding-block: max(var(--lc-space-1), calc((44px - 1lh) / 2));
   }
 }
 

@@ -2,7 +2,7 @@ import { rulesOf } from '../../testing/css-rules';
 
 /**
  * 4.2: a link that is a value is 44 px high to touch (WCAG 2.5.5). jsdom has no layout: here
- * the two rules and where they hold; link and row are measured with touch on the stories
+ * the rules and where they hold; link and row are measured with touch on the stories
  * "Link and primary values" and "External Links".
  */
 describe('DescriptionListComponent, value links to touch (4.2)', () => {
@@ -15,10 +15,21 @@ describe('DescriptionListComponent, value links to touch (4.2)', () => {
     expect(link?.body).toEqual({ position: 'relative', 'padding-block': 'max(0px, (44px - 1.1em) / 2)' });
   });
 
-  it('its row in `rows` is at least as high; `stacked` has the room already', () => {
-    const row = touch.find((rule) => 'min-block-size' in rule.body && rule.selectors.some((selector) => selector.includes('.lc-dl__link')));
-    expect(row?.selectors).toEqual(['.lc-dl--rows > .lc-dl__row:has(> .lc-dl__value .lc-dl__link)']);
-    expect(row?.body).toEqual({ 'box-sizing': 'border-box', 'min-block-size': '44px', 'align-content': 'center' });
+  // The link stands above its first and below its last line, so the row has that room as padding: a
+  // least height helps a link of one line only. Measured at 360 px, `sm`: a link of two lines reached
+  // 10 px into the rows beside it, and a tap there opened the wrong link.
+  it('its row in `rows` has the same room around all lines; `stacked` has it already', () => {
+    const rows = touch.filter((rule) => rule.selectors.some((selector) => selector.includes(':has(> .lc-dl__value .lc-dl__link)')));
+    expect(rows.map((rule) => [rule.selectors, rule.body])).toEqual([
+      [
+        ['.lc-dl--rows > .lc-dl__row:not(.lc-dl__row--with-action, .lc-dl__row--clickable):has(> .lc-dl__value .lc-dl__link)'],
+        { 'padding-block': 'max(var(--lc-space-2), (44px - 1lh) / 2)' },
+      ],
+      [
+        ['.lc-dl--rows.lc-dl--sm > .lc-dl__row:not(.lc-dl__row--with-action, .lc-dl__row--clickable, .lc-dl__row--total):has(> .lc-dl__value .lc-dl__link)'],
+        { 'padding-block': 'max(var(--lc-space-1), (44px - 1lh) / 2)' },
+      ],
+    ]);
   });
 
   it('beside a mouse a value link has no padding', () => {
