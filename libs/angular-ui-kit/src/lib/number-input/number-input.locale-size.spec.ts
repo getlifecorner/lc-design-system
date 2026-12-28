@@ -319,6 +319,17 @@ describe('lc-number-input size and suffix styles (3.29, AC-16)', () => {
     expect(host.className).toBe('lc-number-input--full-width');
   });
 
+  it('without steppers and a unit the value of the wide field starts where the text of lc-input does (4.2)', () => {
+    const sheet = 'number-input/number-input.component.scss';
+    const bare = '.number-input__control:not(:has(.number-input__button, .number-input__suffix)) .number-input__input';
+    expect(valuesOf(sheet, `:host(.lc-number-input--full-width) ${bare}`)).toEqual({ padding: 'var(--_padding)', 'text-align': 'start' });
+    // The field as wide as its value box, and the one with steppers, keep the value in the middle.
+    expect(valuesOf(sheet, '.number-input__input')).toMatchObject({ 'text-align': 'center', padding: '0 0.25rem' });
+    for (const [number, input] of [['.number-input', 'md'], ['.number-input--xs', 'xs'], ['.number-input--sm', 'sm'], ['.number-input--lg', 'lg']]) {
+      expect([input, valuesOf(sheet, number)['--_padding']]).toEqual([input, valuesOf('input/input.component.scss', `.input-${input} .input-field`)['padding']]);
+    }
+  });
+
   it('puts the value at the end next to a unit in the secondary text colour', () => {
     expect(rule('.number-input__suffix')).toMatch(/padding-inline: 0\.25em var\(--lc-space-2\);/);
     expect(rule('.number-input__suffix')).toContain('color: var(--lc-ink-2)');

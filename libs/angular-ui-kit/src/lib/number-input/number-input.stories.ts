@@ -73,7 +73,7 @@ const meta: Meta<NumberInputComponent> = {
     fullWidth: {
       control: 'boolean',
       description:
-        'Since 4.2: the field takes the width of its column, so in a form it stands as wide as an `lc-input` above it: the value takes what the two steppers leave. Without it the field is as wide as its value box',
+        'Since 4.2: the field takes the width of its column, so in a form it stands as wide as an `lc-input` above it: the value takes what the two steppers leave. With `[showSteppers]="false"` and no unit the value starts where the text of an `lc-input` does. Without it the field is as wide as its value box, with the value in the middle',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -401,6 +401,36 @@ export const FullWidthDe: Story = {
       material: 'Material', name: 'Hochbeet, Lärche', hint: 'Wie im Angebot bezeichnet', amount: 'Bestellmenge für den ersten Bauabschnitt', pallets: 'Lieferung auf Paletten zu sechs Stück',
       price: 'Einzelpreis', missing: 'Bitte den Preis aus dem Angebot eintragen.', less: 'Wert verringern', more: 'Wert erhöhen', locale: 'de-DE',
     }),
+  }),
+};
+
+/** Since 4.2: typed amounts in a form, their text under the text of the other fields. */
+export const FullWidthWithoutSteppersDe: Story = {
+  name: 'Full Width Without Steppers (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: with `fullWidth` and `[showSteppers]="false"` the value starts where the text of the `lc-input` above it does, in every size. With a unit it stands at the end, beside the unit. Without `fullWidth` the value stays in the middle of its box.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [InputComponent] },
+    props: { sizes: ['sm', 'md', 'lg'] },
+    template: `
+      <div lang="de" style="display: grid; gap: var(--lc-space-4); max-width: 24rem;">
+        <lc-input label="Material" value="Hochbeet, Lärche" />
+        <lc-number-input fullWidth label="Bestellmenge" locale="de-DE" [showSteppers]="false" [value]="24" [min]="0" helperText="Lieferung auf Paletten zu sechs Stück" />
+        <lc-number-input fullWidth label="Einzelpreis" locale="de-DE" suffix="€" suffixAriaLabel="Euro" valueType="string" [showSteppers]="false" value="1250.00" [min]="0" [step]="0.01" />
+        @for (size of sizes; track size) {
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--lc-space-4);">
+            <lc-input label="Artikelnummer" value="4100" [size]="size" />
+            <lc-number-input fullWidth label="Lieferzeit in Tagen" locale="de-DE" placeholder="Tage" [showSteppers]="false" [value]="14" [min]="0" [size]="size" />
+          </div>
+        }
+      </div>`,
   }),
 };
 

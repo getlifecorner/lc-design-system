@@ -433,7 +433,9 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
   /**
    * The field takes the width of its column (since 4.2), so in a form it stands as wide as
    * an `lc-input` above it: the value takes what the two steppers leave, whatever
-   * `--lc-number-input-value-width` says. Without it the field is as wide as its value box.
+   * `--lc-number-input-value-width` says. With `[showSteppers]="false"` and no unit the
+   * value starts where the text of an `lc-input` does. Without it the field is as wide as
+   * its value box, with the value in the middle.
    * @default false
    */
   readonly fullWidth = input(false, { transform: booleanAttribute });

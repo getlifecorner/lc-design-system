@@ -1,6 +1,8 @@
 @use '../../styles/mixins' as mix;
 .number-input {
   --_height: var(--lc-control-height);
+  // The sides of lc-input, for the wide field without steppers (below).
+  --_padding: var(--lc-control-padding);
 
   display: inline-flex;
   flex-direction: column;
@@ -141,6 +143,7 @@
   // (no class).
   &--xs {
     --_height: var(--lc-control-height-xs);
+    --_padding: var(--lc-control-padding-xs);
 
     .number-input__input {
       width: var(--lc-number-input-value-width, 3rem);
@@ -154,6 +157,7 @@
 
   &--sm {
     --_height: var(--lc-control-height-sm);
+    --_padding: var(--lc-control-padding-sm);
 
     .number-input__input {
       width: var(--lc-number-input-value-width, 3.5rem);
@@ -167,6 +171,7 @@
 
   &--lg {
     --_height: var(--lc-control-height-lg);
+    --_padding: var(--lc-control-padding-lg);
 
     .number-input__input {
       width: var(--lc-number-input-value-width, 4.5rem);
@@ -234,6 +239,13 @@
   .number-input__input {
     flex: 1 1 auto;
     width: min(4rem, 37vw);
+  }
+
+  // Without steppers it is a text field in a column of text fields: the value starts where
+  // theirs does. The middle is right between two steppers, and with a unit it ends beside it.
+  .number-input__control:not(:has(.number-input__button, .number-input__suffix)) .number-input__input {
+    padding: var(--_padding);
+    text-align: start;
   }
 
   .number-input__helper,
