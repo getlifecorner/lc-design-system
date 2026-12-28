@@ -192,7 +192,7 @@
 }
 
 .lc-command-palette__label {
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-medium);
   line-height: 1.25rem;
 }
@@ -254,7 +254,7 @@
   box-sizing: border-box;
   min-height: var(--lc-touch);
   padding: var(--lc-space-2) var(--lc-space-3);
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   line-height: 1.25rem;
   color: var(--lc-ink-2);
 
@@ -266,7 +266,7 @@
 .lc-command-palette__empty {
   margin: var(--lc-space-2) var(--lc-space-3);
   padding: var(--lc-space-6) var(--lc-space-3);
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   line-height: 1.25rem;
   text-align: center;
   color: var(--lc-ink-2);
