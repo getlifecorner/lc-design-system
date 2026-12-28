@@ -28,7 +28,7 @@ import { ICON_PLUS, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { ChipComponent } from '@lifecorner/angular-ui-kit/chip';
 import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { FIELD_LIST_POSITIONS } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { FIELD_LIST_POSITIONS, fieldListLayer } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface ComboboxOption {
@@ -516,6 +516,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   }
 
   constructor() {
+    fieldListLayer(this.isOpen);
     // Async loading pipe. `debounce` (not `debounceTime`) reads the signal per
     // emission, so `debounceMs` is honoured after inputs are populated.
     this.querySubject

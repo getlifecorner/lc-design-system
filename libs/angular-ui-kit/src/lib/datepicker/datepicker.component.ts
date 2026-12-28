@@ -26,6 +26,7 @@ import { ICON_CALENDAR } from '@lifecorner/angular-ui-kit/icons';
 import { injectLang, openPanelLang, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { isSameDay, isoDateOf, parseIsoDate, startOfDay } from '@lifecorner/angular-ui-kit/internal/date';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { fieldListLayer } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { DatepickerValidator } from './datepicker-validator';
 
 export type DateValue = Date | string | null;
@@ -802,6 +803,8 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   private validated: ValidationErrors | null = null;
 
   constructor() {
+    fieldListLayer(this.isOpen);
+    fieldListLayer(this.timeOpen);
     this.validator.check = (value) => this.checkFormValue(value);
     // Limits, a value from outside and a form's reset change the errors as well.
     effect(() => {

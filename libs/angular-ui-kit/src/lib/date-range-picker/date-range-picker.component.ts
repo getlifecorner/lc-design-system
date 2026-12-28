@@ -25,6 +25,7 @@ import { ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_X } from '@l
 import { injectLang, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { isSameDay, startOfDay } from '@lifecorner/angular-ui-kit/internal/date';
 import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { fieldListLayer } from '@lifecorner/angular-ui-kit/internal/overlay';
 
 export interface DateRange {
   start: Date | null;
@@ -323,6 +324,7 @@ export class DateRangePickerComponent implements OnChanges, FormValueControl<Dat
   });
 
   constructor() {
+    fieldListLayer(this.isOpen);
     // Move focus into the panel once it is rendered so keyboard users land on
     // the calendar instead of having to tab through the trigger's siblings.
     afterRenderEffect(() => {

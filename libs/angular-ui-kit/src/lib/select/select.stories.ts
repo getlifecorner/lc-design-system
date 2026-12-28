@@ -7,6 +7,9 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { SelectComponent, SelectValue } from './select.component';
 import { ComboboxComponent } from '../combobox/combobox.component';
 import { NumberInputComponent } from '../number-input/number-input.component';
+import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
+import { DateRangePickerComponent } from '@lifecorner/angular-ui-kit/date-range-picker';
+import { PopoverComponent } from '@lifecorner/angular-ui-kit/popover';
 
 /**
  * The Select component provides dropdown selection with single or multiple options.
@@ -905,5 +908,54 @@ export const Controlled: Story = {
     await userEvent.click(await within(document.body).findByRole('option', { name: '4718 Lighting' }));
     await waitFor(() => expect(within(canvasElement).getByText(/It stays with 4713 Construction/)).toBeVisible());
     await expect(trigger).toHaveTextContent('4713 Construction');
+  },
+};
+
+/** What a pointer meets beside the panels: the page, or the backdrop of an open list. */
+const clickBeside = () => userEvent.click(document.elementFromPoint(8, window.innerHeight - 8) ?? document.body);
+
+export const InAPopover: Story = {
+  decorators: [moduleMetadata({ imports: [ButtonComponent, ComboboxComponent, DateRangePickerComponent, PopoverComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.3 the open list of a field is a layer of its own: a click beside it closes the list and leaves the filter open, the next click closes the filter. Escape has always gone in these two steps. It holds for `lc-select`, `lc-combobox`, `lc-datepicker` and `lc-date-range-picker`, in `lc-popover`, `lc-modal` and `lc-drawer`.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      projects: [
+        { value: 'ostkai', label: 'Ostkai courtyard' },
+        { value: 'halmgrund', label: 'Halmgrund green roof' },
+      ],
+      people: [
+        { value: 'demir', label: 'Aylin Demir' },
+        { value: 'ito', label: 'Ben Ito' },
+      ],
+    },
+    template: `
+      <div style="min-height: 420px">
+        <lc-popover position="bottom" [showArrow]="false">
+          <lc-button popover-trigger variant="outline">Filter</lc-button>
+          <div popover-content style="display: grid; gap: 16px; width: 264px; padding: 16px">
+            <lc-select label="Project" [options]="projects" />
+            <lc-combobox label="Responsible" [options]="people" />
+            <lc-date-range-picker label="Due on" />
+          </div>
+        </lc-popover>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Filter' }));
+    const project = await body.findByRole('combobox', { name: /Project/ });
+    await userEvent.click(project);
+    await body.findByRole('option', { name: 'Ostkai courtyard' });
+    await clickBeside();
+    await waitFor(() => expect(body.queryByRole('option')).toBeNull());
+    await expect(project).toBeVisible();
   },
 };

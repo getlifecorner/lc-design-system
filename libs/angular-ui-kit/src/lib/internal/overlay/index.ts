@@ -11,3 +11,4 @@ export * from './raised-panel';
 export * from './overlay-insets.service';
 export * from './focus-return';
 export * from './field-list-positions';
+export * from './field-list-layer';

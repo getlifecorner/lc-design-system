@@ -21,7 +21,7 @@ import { FormsModule } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { FIELD_LIST_POSITIONS } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { FIELD_LIST_POSITIONS, fieldListLayer } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface SelectOption {
@@ -458,6 +458,10 @@ export class SelectComponent implements OnChanges, FormValueControl<SelectValue>
   // Private properties
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+
+  constructor() {
+    fieldListLayer(this.isOpen);
+  }
 
   /** The focus went to `<body>` while the list was open: `close()` decides whether the visit ended. */
   private leftWhileOpen = false;
