@@ -1255,6 +1255,105 @@ export const SearchInHeadDe: Story = {
   }),
 };
 
+/** Since 4.2: three controls in the head wrap inside the card. */
+export const HeadControls: Story = {
+  name: 'Head Controls',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: two or more controls in `[card-header-action]` wrap inside the head when they are wider than the card; before, three buttons of 100 px ended 38 px past it on a phone. They stand at least 12 px under the title and 13 px above the body, and the chevron of a collapsible card keeps its place beside them. Where they fit they stay on one line, beside the title or below it. With `headerActionWrap` the rows are 8 px apart. A search field beside a button narrows instead. CSS only, so it holds before JavaScript.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-card variant="outlined" [headingLevel]="2" title="Halmgrund green roof">
+          <lc-button card-header-action variant="outline" size="sm">Duplicate</lc-button>
+          <lc-button card-header-action variant="outline" size="sm">Archive</lc-button>
+          <lc-button card-header-action size="sm">Add a task</lc-button>
+          <p style="margin: 0;">14 of 24 tasks are done.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Ostkai courtyard" subtitle="Ostkai Offices" [collapsible]="true">
+          <lc-button card-header-action variant="outline" size="sm">Duplicate</lc-button>
+          <lc-button card-header-action variant="outline" size="sm">Archive</lc-button>
+          <lc-button card-header-action size="sm">Add a task</lc-button>
+          <p style="margin: 0;">The courtyard is being planned.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Files" badge="12" [headerActionWrap]="true">
+          <lc-button card-header-action variant="outline" size="sm">Download</lc-button>
+          <lc-button card-header-action variant="outline" size="sm">Share</lc-button>
+          <lc-button card-header-action size="sm">Upload files</lc-button>
+          <p style="margin: 0;">The newest one is from Monday.</p>
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.2: the same in German, whose labels are longer. */
+export const HeadControlsDe: Story = {
+  name: 'Head Controls De',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: *Head Controls* with German labels, the second card collapsible, the third with `headerActionWrap`. On a phone every button lies inside its card, also at 200 % text.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: flex; flex-direction: column; gap: 16px;">
+        <lc-card variant="outlined" [headingLevel]="2" title="Gründach Halmgrund">
+          <lc-button card-header-action variant="outline" size="sm">Duplizieren</lc-button>
+          <lc-button card-header-action variant="outline" size="sm">Archivieren</lc-button>
+          <lc-button card-header-action size="sm">Aufgabe hinzufügen</lc-button>
+          <p style="margin: 0;">14 von 24 Aufgaben sind erledigt.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Innenhof Ostkai" subtitle="Kontorhaus Ostkai" [collapsible]="true">
+          <lc-button card-header-action variant="outline" size="sm">Duplizieren</lc-button>
+          <lc-button card-header-action variant="outline" size="sm">Archivieren</lc-button>
+          <lc-button card-header-action size="sm">Aufgabe hinzufügen</lc-button>
+          <p style="margin: 0;">Der Innenhof ist in Planung.</p>
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Dateien" badge="12" [headerActionWrap]="true">
+          <lc-button card-header-action variant="outline" size="sm">Herunterladen</lc-button>
+          <lc-button card-header-action variant="outline" size="sm">Teilen</lc-button>
+          <lc-button card-header-action size="sm">Dateien hochladen</lc-button>
+          <p style="margin: 0;">Die neueste ist von Montag.</p>
+        </lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.2: a long title beside its count. */
+export const LongTitleWithBadge: Story = {
+  name: 'Long Title With Badge',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: a long title wraps and the count beside it keeps its width (33.6 px for three digits); before, the title squeezed it to 25 px and the digits ran past its ground. The second card is in German. To keep the title on one line set `truncateTitle`.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; max-width: 640px; align-items: start;">
+        <lc-card variant="outlined" [headingLevel]="2" title="Watering, pruning and winter protection for every roof garden" badge="128">
+          <p style="margin: 0;">128 visits this year.</p>
+        </lc-card>
+        <lc-card lang="de" variant="outlined" [headingLevel]="2" title="Bewässerung, Schnitt und Winterschutz für alle Dachgärten" badge="128">
+          <p style="margin: 0;">128 Termine in diesem Jahr.</p>
+        </lc-card>
+      </div>`,
+  }),
+};
+
 /** Since 3.53: the subtitle size hook. */
 export const SubtitleSizeHook: Story = {
   name: 'Subtitle Size Hook',

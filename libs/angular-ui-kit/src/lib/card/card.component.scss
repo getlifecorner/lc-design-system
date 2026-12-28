@@ -164,6 +164,11 @@
     background-color: var(--lc-selected);
   }
 
+  // It keeps that line under the pointer (since 4.2).
+  &-selected:hover {
+    border-color: var(--lc-mark);
+  }
+
   // The one card of a page that asks for something (since 4.1): only its line is in the
   // accent colour, also while hovered. `selected` is the state with the tint.
   &-highlighted,
@@ -720,6 +725,53 @@
   margin-inline-start: calc(-1 * (var(--lc-gap) + 20px));
 }
 
+// ── A long title beside its badge (since 4.2) ───────────────
+// The title wraps, and the count keeps its width.
+.card__badge {
+  flex-shrink: 0;
+}
+
+// ── Two or more controls in the head (since 4.2) ────────────
+// They wrap inside the action instead of running past the card. A field narrows instead, as
+// before: its `width: 100%` would take a row of its own on every card. The first and the last
+// row bring the room above and below with them: like the box of the head, these two get a
+// width and a height only where a row has free room, so never beside the title.
+.card__header-action:where(:has(> :nth-child(2)):not(:has(input, select, textarea))) {
+  flex-wrap: wrap;
+  row-gap: 0;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1 1 0;
+    min-inline-size: 0;
+    max-inline-size: 0.1px;
+    aspect-ratio: 1 / 1000;
+    max-block-size: calc(var(--lc-control-height) + 24px);
+  }
+
+  &::before {
+    margin-inline-end: -0.5rem;
+  }
+
+  &::after {
+    margin-inline-start: -0.5rem;
+  }
+}
+
+// A control wider than its row narrows and leaves these boxes their 0.1 px.
+:where(.card__header-action:has(> :nth-child(2)):not(:has(input, select, textarea))) > ::ng-deep * {
+  max-width: calc(100% - 0.1px);
+}
+
+.card > .card__header:where(:has(> .card__header-action > :nth-child(2)):not(:has(> .card__header-action :is(input, select, textarea)))) {
+  --_lc-card-head-top: 0px;
+
+  &::after {
+    content: none;
+  }
+}
+
 // ── Head that wraps (3.50, `headerActionWrap`) ──
 // The title column asks for `--lc-card-header-title-min-width` (12rem) and takes
 // all free room on its line (the large grow factor); when the action doesn't
@@ -761,6 +813,21 @@
 
 .card-header-wrap.card-collapsible .card__chevron {
   margin-inline-start: calc(-1 * (var(--lc-gap) + 20px));
+}
+
+// Two or more controls that wrap (since 4.2): no overhang here either, and the chevron keeps
+// its place beside them.
+.card-header-wrap .card__header-action:where(:has(> :nth-child(2))) {
+  row-gap: 0.5rem;
+
+  &::before,
+  &::after {
+    content: none;
+  }
+}
+
+.card-header-wrap.card-collapsible .card__header-action:where(:has(> :nth-child(2))) {
+  max-width: calc(100% - var(--lc-gap) - 20px);
 }
 
 // Since 3.65: below 1024 px the toggle's layer over a head of 44 px with a
@@ -826,6 +893,15 @@ $gap: var(--_lc-card-head-gap);
     max-width: 100%;
     min-height: 0;
     margin-block: 0;
+  }
+
+  .card__header-action:where(:has(> :nth-child(2))) {
+    row-gap: 0.5rem;
+
+    &::before,
+    &::after {
+      content: none;
+    }
   }
 
   // An empty slot never takes a line of its own.
