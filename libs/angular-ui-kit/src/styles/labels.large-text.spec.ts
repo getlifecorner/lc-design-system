@@ -294,5 +294,9 @@ describe('the names in a sidenav', () => {
     expect(sizes(valuesOf(file, `${DRAWER} ${BESIDE_BRAND}`))).toEqual([10, 44, 44]);
     expect(inDrawer(`${CLOSE} svg`)).toEqual({ width: '20px', height: '20px' });
     expect(px(valuesOf(file, `${CLOSE} svg`)['width'])).toBe(20);
+    // The row of the image logo keeps the room of 100 % text too (4.2): in rem it was 136 px at 200 % text.
+    const LOGO = ':not(.lc-sidenav--collapsed) .lc-sidenav__logo:not(.lc-sidenav__logo--brand)';
+    expect(valuesOf(file, `${DRAWER}${LOGO}`)).toEqual({ 'padding-inline-end': 'calc(var(--lc-space-4) + 2.5rem + var(--lc-space-3))' });
+    expect(valuesOf(file, `${DRAWER}${LOGO}`, ENLARGED)).toEqual({ 'padding-inline-end': '68px' });
   });
 });

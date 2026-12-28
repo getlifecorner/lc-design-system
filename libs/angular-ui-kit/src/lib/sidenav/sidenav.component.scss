@@ -1564,5 +1564,10 @@
       width: 44px;
       height: 44px;
     }
+
+    // Beside the image logo too (since 4.2): 16 + close 40 + gap 12 px.
+    &:not(.lc-sidenav--collapsed) .lc-sidenav__logo:not(.lc-sidenav__logo--brand) {
+      padding-inline-end: 68px;
+    }
   }
 }

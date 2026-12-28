@@ -2364,7 +2364,7 @@ const ACCOUNT_STYLES = `
   .story-account:focus-visible, .story-help:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 2px; }
   .story-account__avatar { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--lc-member-1); color: var(--lc-on-member); font-size: 11px; font-weight: 600; }
   .story-account__avatar::before { content: attr(data-initials); }
-  .story-account__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--lc-ink); }
+  .story-account__name { min-inline-size: 0; overflow-wrap: anywhere; color: var(--lc-ink); }
   .story-help { display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); background: none; color: inherit; cursor: pointer; }
 `;
 
