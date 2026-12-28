@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 :host {
   display: block;
 }
@@ -154,7 +156,20 @@
     .lc-pipeline__label,
     .lc-pipeline__caption {
       overflow-wrap: anywhere;
-      hyphens: auto;
+      @include mix.hyphenate(inherit);
+    }
+
+    // An English word that starts with a capital has no syllables in Chromium and
+    // Firefox. From 8 letters Chromium gets its hyphen, Firefox breaks it into halves.
+    .lc-pipeline__word--long {
+      @include mix.hyphenate-capital;
+    }
+
+    @supports (-moz-appearance: none) {
+      .lc-pipeline__word--long:lang(en) {
+        word-break: break-all;
+        text-wrap: balance;
+      }
     }
 
     // Without a `lang` there are no syllables: a text of one word breaks into
@@ -284,6 +299,18 @@
   container: lc-pipeline / inline-size;
 }
 
+// With enlarged text every horizontal line stacks there, since 4.2: a step of 46 px
+// broke a word letter by letter.
+@include mix.enlarged-text {
+  :host(.lc-pipeline-host--horizontal) {
+    container: lc-pipeline / inline-size;
+    // A container has no width of its own: in a flex row or with `width: fit-content` it asks for this one.
+    contain-intrinsic-inline-size: min(16rem, 80vw);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
 .lc-pipeline--progress {
   .lc-pipeline__label {
     font-weight: var(--lc-font-weight-medium);
@@ -296,7 +323,7 @@
 }
 
 @container lc-pipeline (width < 16rem) {
-  .lc-pipeline--progress.lc-pipeline--horizontal {
+  .lc-pipeline--horizontal {
     flex-direction: column;
     gap: 0;
 
@@ -306,6 +333,12 @@
       align-items: flex-start;
       gap: var(--lc-space-3);
       padding-bottom: var(--lc-space-4);
+    }
+
+    .lc-pipeline__hit {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--lc-space-3);
     }
 
     .lc-pipeline__connector {

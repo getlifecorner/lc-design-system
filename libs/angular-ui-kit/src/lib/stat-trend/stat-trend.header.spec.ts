@@ -164,7 +164,7 @@ describe('lc-stat-trend — header arrangement (3.52)', () => {
       expect(body(':host(.lc-stat-trend--icon-after-label) .lc-stat-trend__header-icon')).toBe('margin-inline-end: auto;');
       expect(body('.lc-stat-trend__header > ::ng-deep [stat-trend-end]')).toBe('display: flex;');
       expect(body('.lc-stat-trend__header:has(> [stat-trend-end])')).toBe('flex-wrap: wrap; row-gap: 0.25rem;');
-      expect(body('.lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label')).toBe('overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 12 4 3;');
+      expect(body('.lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label')).toBe('overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: var(--_lc-hyphenate-limit, 12 4 3);');
       expect(body('.lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label:has(+ .lc-stat-trend__header-icon)')).toBe('max-inline-size: calc(100% - 1.625rem - 0.5rem);');
       expect(body(':host(:not(.lc-stat-trend--icon-after-label)) .lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label')).toBe('margin-inline-end: auto;');
     });
@@ -258,7 +258,7 @@ describe('lc-stat-trend: a long label beside its icon (4.2)', () => {
 
   it('the label shrinks and breaks, the tile keeps its size', () => {
     const label = valuesOf(SHEET, '.lc-stat-trend__label');
-    expect(label).toMatchObject({ 'min-inline-size': '0', 'overflow-wrap': 'break-word', hyphens: 'auto', 'hyphenate-limit-chars': '12 4 3' });
+    expect(label).toMatchObject({ 'min-inline-size': '0', 'overflow-wrap': 'break-word', hyphens: 'auto', 'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, 12 4 3)' });
     expect(label).not.toHaveProperty('white-space');
     expect(valuesOf(SHEET, '.lc-stat-trend__header-icon')['flex-shrink']).toBe('0');
   });

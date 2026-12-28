@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { encapsulateStyle } from '@angular/compiler';
 import { compile } from 'sass';
 import { resolve } from 'path';
+import { rulesOf, valuesOf } from '../../testing/css-rules';
 import { PipelineComponent, PipelineStep } from './pipeline.component';
 
 /**
@@ -11,13 +12,15 @@ import { PipelineComponent, PipelineStep } from './pipeline.component';
  * overlapped by 5.3 px at 320 px). jsdom lays nothing out, so the rule is read
  * from the compiled CSS; the gaps are measured on the stories.
  */
+const SHEET = 'pipeline/pipeline.component.scss';
 const css = compile(resolve(__dirname, 'pipeline.component.scss')).css;
 
 describe('pipeline: horizontal labels break inside their column (3.64, request 089)', () => {
   // 4.1: with hyphens again; they reach only a word that is wider than its step.
   it('the label and caption of every horizontal line wrap anywhere, a word at a syllable', () => {
     expect(css).toMatch(
-      /\n\.lc-pipeline--horizontal \.lc-pipeline__label,\n\.lc-pipeline--horizontal \.lc-pipeline__caption \{\s*overflow-wrap: anywhere;\s*hyphens: auto;\s*\}/,
+      // 4.2: with the kit's limit for enlarged text; at normal text the limit of the text around it, as before.
+      /\n\.lc-pipeline--horizontal \.lc-pipeline__label,\n\.lc-pipeline--horizontal \.lc-pipeline__caption \{\s*overflow-wrap: anywhere;\s*hyphens: auto;\s*hyphenate-limit-chars: var\(--_lc-hyphenate-limit, inherit\);\s*\}/,
     );
   });
 
@@ -48,7 +51,8 @@ describe('pipeline: a word without a language (4.1)', () => {
 
   it('breaks into even halves, on a horizontal line only', () => {
     expect(css).toMatch(/\n\.lc-pipeline--horizontal \.lc-pipeline__word:not\(\[lang\] \*\) \{\s*word-break: break-all;\s*text-wrap: balance;\s*\}/);
-    expect(css.split('.lc-pipeline__word')).toHaveLength(2);
+    // 4.2: beside the two rules of a long English word (`__word--long`, below).
+    expect(css.match(/\.lc-pipeline__word(?!--long)/g)).toHaveLength(1);
     expect(css.indexOf(RULE)).toBeGreaterThan(css.indexOf('.lc-pipeline--horizontal .lc-pipeline__label,'));
     expect(css.indexOf(RULE)).toBeLessThan(css.indexOf('.lc-pipeline--vertical {'));
   });
@@ -78,6 +82,13 @@ describe('pipeline: a word without a language (4.1)', () => {
       expect(marked()).toEqual(['Freigegeben']);
     });
 
+    it('says from 8 letters that the word is long (4.2)', () => {
+      render(['Construction', 'Released'], ['Preview', 'In construction']);
+      expect(
+        [...(fixture.nativeElement as HTMLElement).querySelectorAll('.lc-pipeline__word--long')].map((el) => (el.textContent ?? '').trim()),
+      ).toEqual(['Construction', 'Released']);
+    });
+
     it('changes neither the text nor the order of the elements', () => {
       render(['Planung', 'In Prüfung']);
       const text = (fixture.nativeElement as HTMLElement).querySelector('.lc-pipeline__text');
@@ -87,5 +98,63 @@ describe('pipeline: a word without a language (4.1)', () => {
         ['lc-pipeline__caption', 'In Prüfung'],
       ]);
     });
+  });
+});
+
+/**
+ * 4.2: Chromium and Firefox don't hyphenate an English word with a capital, so *Construction* broke before its last
+ * letter. In Chromium it gets its hyphen as soon as its first letter is a box of its own, in Firefox it breaks into halves.
+ */
+describe('pipeline: a long English word (4.2)', () => {
+  const LONG = '.lc-pipeline--horizontal .lc-pipeline__word--long:lang(en)';
+
+  it('gets a hyphen, on a horizontal line only', () => {
+    expect(valuesOf(SHEET, `${LONG}::first-letter`)).toEqual({ color: 'inherit' });
+    const firefox = rulesOf(SHEET).filter((rule) => rule.at === '@supports (-moz-appearance: none)');
+    expect(firefox.map((rule) => [rule.selectors, rule.body])).toEqual([[[LONG], { 'word-break': 'break-all', 'text-wrap': 'balance' }]]);
+    expect(css.match(/__word--long/g)).toHaveLength(2);
+  });
+});
+
+/** 4.2: six steps on a phone at 200 % text have 46 px each, a word broke letter by letter. */
+describe('pipeline: a horizontal line in a narrow place (4.2)', () => {
+  const ENLARGED = /^@container style\(--_lc-text-enlarged: 1px\)$/;
+  const NARROW = /^@container lc-pipeline \(width < 16rem\)$/;
+
+  it('with enlarged text every horizontal line measures its place, at normal text only the progress line', () => {
+    const containers = rulesOf(SHEET).filter((rule) => rule.body['container']);
+    expect(containers.map((rule) => [rule.at, rule.selectors])).toEqual([
+      ['', [':host(.lc-pipeline-host--progress)']],
+      [expect.stringMatching(ENLARGED), [':host(.lc-pipeline-host--horizontal)']],
+    ]);
+  });
+
+  it('keeps a width in a place that asks for one', () => {
+    expect(valuesOf(SHEET, ':host(.lc-pipeline-host--horizontal)', ENLARGED)).toEqual({
+      container: 'lc-pipeline/inline-size',
+      'contain-intrinsic-inline-size': 'min(16rem, 80vw)',
+      'min-inline-size': '0',
+      'max-inline-size': '100%',
+    });
+  });
+
+  it('stands upright below 16rem, a step that is a button too', () => {
+    const at = (selector: string) => valuesOf(SHEET, selector, NARROW);
+    expect(at('.lc-pipeline--horizontal')).toEqual({ 'flex-direction': 'column', gap: '0' });
+    for (const part of ['step', 'hit']) {
+      expect(at(`.lc-pipeline--horizontal .lc-pipeline__${part}`)).toMatchObject({ 'flex-direction': 'row', 'align-items': 'flex-start', gap: 'var(--lc-space-3)' });
+    }
+    expect(css).not.toContain('.lc-pipeline--progress.lc-pipeline--horizontal');
+  });
+
+  it.each([
+    ['horizontal', true],
+    ['vertical', false],
+  ] as const)('a %s line: %s', (orientation, horizontal) => {
+    const fixture = TestBed.createComponent(PipelineComponent);
+    fixture.componentRef.setInput('steps', [{ label: 'Planung', status: 'current' }]);
+    fixture.componentRef.setInput('orientation', orientation);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).classList.contains('lc-pipeline-host--horizontal')).toBe(horizontal);
   });
 });

@@ -117,7 +117,8 @@ describe('PipelineComponent activeStep (3.63, request 087)', () => {
     expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__label \{[^}]*font-weight: var\(--lc-font-weight-medium\);[^}]*overflow-wrap: anywhere;/);
     expect(css).toMatch(/\.lc-pipeline--progress \.lc-pipeline__step--current \.lc-pipeline__label \{\s*font-weight: var\(--lc-font-weight-semibold\);/);
     expect(css).toMatch(/:host\(\.lc-pipeline-host--progress\) \{\s*container: lc-pipeline ?\/ ?inline-size;/);
-    expect(css).toMatch(/@container lc-pipeline \(width < 16rem\) \{\s*\.lc-pipeline--progress\.lc-pipeline--horizontal \{\s*flex-direction: column;/);
+    // 4.2: for every horizontal line; one without `activeStep` is a container with enlarged text only (`pipeline.wrap.spec.ts`).
+    expect(css).toMatch(/@container lc-pipeline \(width < 16rem\) \{\s*\.lc-pipeline--horizontal \{\s*flex-direction: column;/);
   });
 
   it('review 087 r1-1: every node is top-aligned, so a pending label sits as far below its node as the others (compiled CSS)', () => {

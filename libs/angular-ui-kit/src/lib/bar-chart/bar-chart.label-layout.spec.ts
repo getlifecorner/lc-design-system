@@ -386,7 +386,8 @@ describe('BarChartComponent labelLayout, valueText and the item formatter', () =
       const label = body('.lc-bar-chart__row-label');
       expect(label).toMatch(/color: var\(--lc-ink\);/);
       expect(label).toMatch(/hyphens: auto;/);
-      expect(label).toMatch(/hyphenate-limit-chars: 12 4 3;/);
+      // The kit's shared form since 4.2: the same limit, and a lower one with enlarged text.
+      expect(label).toContain('hyphenate-limit-chars: var(--_lc-hyphenate-limit, 12 4 3);');
       const value = body('.lc-bar-chart__row-value');
       expect(value).toMatch(/color: var\(--lc-ink\);/);
       expect(value).toMatch(/font-weight: var\(--lc-font-weight-semibold\);/);

@@ -27,13 +27,13 @@
     </span>
   </span>
   <span class="lc-pipeline__text">
-    <span class="lc-pipeline__label" [class.lc-pipeline__word]="oneWord(step.label)">{{ step.label }}</span>
+    <span class="lc-pipeline__label" [class.lc-pipeline__word]="oneWord(step.label)" [class.lc-pipeline__word--long]="longWord(step.label)">{{ step.label }}</span>
     <!-- Since 3.63: the state in words for assistive technology („Wählen, erledigt“). -->
     @if (wordFor(status); as word) {
       <span class="lc-pipeline__sr-only">, {{ word }}</span>
     }
     @if (step.caption) {
-      <span class="lc-pipeline__caption" [class.lc-pipeline__word]="oneWord(step.caption)">{{ step.caption }}</span>
+      <span class="lc-pipeline__caption" [class.lc-pipeline__word]="oneWord(step.caption)" [class.lc-pipeline__word--long]="longWord(step.caption)">{{ step.caption }}</span>
     }
   </span>
 </ng-template>

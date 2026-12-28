@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../internal/chart/chart-marks' as marks;
 @use '../internal/chart/chart-anatomy' as anatomy;
 
@@ -91,8 +92,7 @@ svg.lc-bar-chart {
   color: var(--lc-ink);
   font-weight: var(--lc-font-weight-normal);
   overflow-wrap: break-word;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
 }
 
 .lc-bar-chart__row-value {
@@ -144,8 +144,7 @@ svg.lc-bar-chart {
   line-height: var(--lc-line-height-tight);
   color: var(--lc-ink-2);
   overflow-wrap: break-word;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
 }
 
 // Forced colours: the bars are author fills the system palette doesn't

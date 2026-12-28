@@ -77,10 +77,13 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
  * Since 3.63: `activeStep` makes the chain a read-only progress line of a flow
  * the system advances (Choose · Read · Check · Done): steps before it are done
  * (check), it is current (`aria-current="step"`, semibold label), the rest
- * pending (medium labels). Nothing is focusable and nothing emits. Below a host
- * width of 16rem (200 % text on a phone) the horizontal line stacks vertically.
- * Every step's state is read after its label (`statusLabels`, „Wählen,
- * erledigt“), also in status mode.
+ * pending (medium labels). Nothing is focusable and nothing emits. Every step's
+ * state is read after its label (`statusLabels`, „Wählen, erledigt“), also in
+ * status mode.
+ *
+ * Below a host width of 16rem (200 % text on a phone) a horizontal line stacks
+ * vertically: with `activeStep` at every text size, since 4.2 without it too from
+ * a text of 125 %.
  *
  * @example
  * ```html
@@ -101,8 +104,12 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
   templateUrl: './pipeline.component.html',
   styleUrls: ['./pipeline.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // Since 3.63: the host is a size container in progress mode (stacks below 16rem).
-  host: { '[class.lc-pipeline-host--progress]': 'progress()' },
+  // The host is a size container (stacks below 16rem): in progress mode since 3.63, with enlarged text for
+  // every horizontal line since 4.2.
+  host: {
+    '[class.lc-pipeline-host--progress]': 'progress()',
+    '[class.lc-pipeline-host--horizontal]': "orientation() === 'horizontal'",
+  },
 })
 export class PipelineComponent {
   /** Ordered pipeline nodes. */
@@ -186,6 +193,11 @@ export class PipelineComponent {
   /** Whether a text is one word: no space, hyphen or soft hyphen to break at (since 4.1). */
   protected oneWord(text: string): boolean {
     return !/[\s\u00AD-]/.test(text.trim());
+  }
+
+  /** Whether that word has 8 letters or more: in English it breaks into two halves when its step is narrower (since 4.2). */
+  protected longWord(text: string): boolean {
+    return this.oneWord(text) && text.trim().length >= 8;
   }
 
   protected onActivate(step: PipelineStep): void {

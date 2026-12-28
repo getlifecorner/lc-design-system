@@ -159,7 +159,7 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by thirty-one components, each in one block after the rules it changes', () => {
+    it('is read by thirty-four components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.1: the view switch takes rows, and a day keeps to its column.
@@ -179,6 +179,8 @@ describe('rules for enlarged text only', () => {
         // Since 4.1: a long name in the legend wraps at any letter.
         'donut-chart/donut-chart.component.scss',
         'empty-state/empty-state.component.scss',
+        // Since 4.2: an English name gets a hyphen although it starts with a capital.
+        'gantt-chart/gantt-chart.component.scss',
         'header/header.component.scss',
         // Since 4.1: the media goes below the text while the hero has no room for both.
         'hero/hero.component.scss',
@@ -193,6 +195,8 @@ describe('rules for enlarged text only', () => {
         // Since 4.1: a long title takes a second line inside the panel; since 4.2 that of a row, too.
         'notification-center/notification-center.component.scss',
         'pagination/pagination.component.scss',
+        // Since 4.2: every horizontal line stacks in a narrow place, as the progress line does.
+        'pipeline/pipeline.component.scss',
         'radio/radio.component.scss',
         // Since 4.1: at enlarged text the value of the stars may take a line of its own at every width.
         'rating/rating.component.scss',
@@ -293,8 +297,14 @@ describe('rules for enlarged text only', () => {
     expect(valuesOf(file, '.lc-stat-trend__value', ENLARGED)).toEqual(inside);
     // A change with words takes a second line: on one line it left its pill and the card.
     expect(valuesOf(file, '.lc-stat-trend__change', ENLARGED)).toEqual({ ...inside, 'white-space': 'normal', 'border-radius': 'var(--lc-radius-control)' });
-    // Its limit is the browser's, not the 12 letters of normal text (4.2).
-    expect(valuesOf(file, '.lc-stat-trend__label', ENLARGED)).toEqual({ 'min-inline-size': '0', 'overflow-wrap': 'break-word', hyphens: 'auto', 'hyphenate-limit-chars': 'auto' });
+    // The label needs no rule of its own there: the kit's limit is 12 letters at normal text and 6 with enlarged text (4.2).
+    expect(valuesOf(file, '.lc-stat-trend__label', ENLARGED)).toEqual({});
+    expect(valuesOf(file, '.lc-stat-trend__label')).toMatchObject({
+      'min-inline-size': '0',
+      'overflow-wrap': 'break-word',
+      hyphens: 'auto',
+      'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, 12 4 3)',
+    });
   });
 
   it('the empty state breaks a long word at every text size and hyphenates only the heading', () => {

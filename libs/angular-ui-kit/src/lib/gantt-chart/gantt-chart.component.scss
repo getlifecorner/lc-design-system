@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/tones';
 @use '../../styles/parts';
 
@@ -61,7 +62,7 @@
   color: var(--lc-ink);
   overflow: hidden;
   overflow-wrap: anywhere;
-  hyphens: auto;
+  @include mix.hyphenate(inherit);
 }
 
 // A group's name, as a band with the group's rows below it.
@@ -89,7 +90,7 @@
   // The word over the names breaks as they do.
   .lc-gantt__labels-header {
     overflow-wrap: anywhere;
-    hyphens: auto;
+    @include mix.hyphenate(inherit);
   }
 
   .lc-gantt__labels-header,
@@ -316,4 +317,12 @@
 
 @include parts.on-surface {
   --_lc-part-in: var(--_lc-surface-in, var(--lc-card-padding));
+}
+
+// ── Enlarged text ───────────────────────────────────────────
+// An English name that starts with a capital gets a hyphen too.
+@include mix.enlarged-text {
+  .lc-gantt__label-text {
+    @include mix.hyphenate-capital;
+  }
 }

@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 :host { display: block; width: 100%; }
 .lc-waterfall-chart { overflow: visible; direction: ltr; }
 .lc-waterfall-chart__axis { stroke: var(--lc-hairline); stroke-width: 1; }
@@ -31,8 +33,7 @@
   min-width: 0;
   color: var(--lc-ink);
   overflow-wrap: anywhere;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
 }
 
 .lc-waterfall-chart__amount {
