@@ -3,6 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { compile } from 'sass';
 import { resolve } from 'path';
 import { audit, violations } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 import { SelectComponent, type SelectOption, type SelectOptionGroup, type SelectValue } from './select.component';
 
 /**
@@ -212,8 +213,8 @@ describe('lc-select option groups (3.42, request 062)', () => {
   });
 
   describe('D-6: the keyboard highlight scrolls into view', () => {
-    /** Lays the rows out 37 px apart in a 200 px panel (jsdom has no layout). */
-    const layout = () => {
+    /** Lays the rows out 37 px high in a 200 px panel (jsdom has no layout), the headers as high as told. */
+    const layout = (headerHeight = 37) => {
       const p = panel();
       let scrollTop = 0;
       Object.defineProperty(p, 'scrollTop', {
@@ -224,13 +225,12 @@ describe('lc-select option groups (3.42, request 062)', () => {
       Object.defineProperty(p, 'clientHeight', { configurable: true, value: 200 });
       Object.defineProperty(p, 'clientTop', { configurable: true, value: 1 });
       p.getBoundingClientRect = () => ({ top: 100, bottom: 302 }) as DOMRect;
-      const rows = Array.from(listbox().querySelectorAll('.lc-select__group-label, [role="option"]')) as HTMLElement[];
-      rows.forEach((row, i) => {
-        row.getBoundingClientRect = () => {
-          const top = 101 + 8 + i * 37 - p.scrollTop;
-          return { top, bottom: top + 37 } as DOMRect;
-        };
-      });
+      let y = 101 + 8;
+      for (const row of Array.from(listbox().querySelectorAll<HTMLElement>('.lc-select__group-label, [role="option"]'))) {
+        const [start, height] = [y, row.getAttribute('role') === 'option' ? 37 : headerHeight];
+        row.getBoundingClientRect = () => ({ top: start - p.scrollTop, bottom: start - p.scrollTop + height }) as DOMRect;
+        y += height;
+      }
     };
 
     it('ArrowDown/End scroll down by the least amount, Home back to the first header', () => {
@@ -255,6 +255,21 @@ describe('lc-select option groups (3.42, request 062)', () => {
       key('ArrowUp'); // Stadtwerke (row 5): visible
       key('ArrowUp'); // Allianz (row 4), header "Kunden" row 3 → top 8 + 3 × 37 = 119
       expect(panel().scrollTop).toBe(119);
+    });
+
+    // 4.2: a header shows every line at enlarged text, so it can be nearly as high as the panel.
+    it('a header that leaves no room for its option gives way to it', () => {
+      open();
+      layout(180);
+      key('End');
+      key('Home');
+      // first option: 8 + 180 = 188, its header 217 px above its lower edge → the option alone
+      expect(panel().scrollTop).toBe(188);
+      layout(160);
+      key('End');
+      key('Home');
+      // 160 + 37 = 197 px fit
+      expect(panel().scrollTop).toBe(8);
     });
 
     it('hover does not scroll', () => {
@@ -288,6 +303,13 @@ describe('lc-select option groups (3.42, request 062)', () => {
       expect(rule('.lc-select__group-label')).toBe(
         'padding: 0.375rem 0.75rem; color: var(--lc-ink-2); font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); line-height: var(--lc-line-height-normal); overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3; cursor: default; user-select: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;',
       );
+    });
+
+    it('the header shows every line at enlarged text (4.2)', () => {
+      expect(valuesOf('select/select.component.scss', '.lc-select__group-label', /^@container style\(--_lc-text-enlarged: 1px\)$/)).toEqual({
+        '-webkit-line-clamp': 'none',
+        'line-clamp': 'none',
+      });
     });
 
     it('groups after the first get a divider', () => {

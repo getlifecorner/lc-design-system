@@ -727,8 +727,8 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   /**
    * Scrolls the panel by the least amount that shows the highlighted option
    * inside its padding box (since 3.42, WCAG 2.4.11); for the first option of a
-   * group its header is shown too. Instant, the panel only (never the page),
-   * and only for keyboard moves, never on hover.
+   * group its header is shown too, if both fit. Instant, the panel only (never
+   * the page), and only for keyboard moves, never on hover.
    */
   private revealHighlighted(): void {
     const panel = this.dropdownPanel()?.nativeElement;
@@ -737,11 +737,15 @@ export class SelectComponent implements FormValueControl<SelectValue> {
     if (!panel || !option) {
       return;
     }
-    const header = option.previousElementSibling;
-    const topEl = header?.classList.contains('lc-select__group-label') ? header : option;
+    const before = option.previousElementSibling;
+    const header = before?.classList.contains('lc-select__group-label') ? before : null;
     const origin = panel.getBoundingClientRect().top + panel.clientTop - panel.scrollTop;
-    const top = topEl.getBoundingClientRect().top - origin;
     const bottom = option.getBoundingClientRect().bottom - origin;
+    let top = option.getBoundingClientRect().top - origin;
+    const headerTop = header ? header.getBoundingClientRect().top - origin : top;
+    if (bottom - headerTop <= panel.clientHeight) {
+      top = headerTop;
+    }
     if (top < panel.scrollTop) {
       panel.scrollTop = top;
     } else if (bottom > panel.scrollTop + panel.clientHeight) {

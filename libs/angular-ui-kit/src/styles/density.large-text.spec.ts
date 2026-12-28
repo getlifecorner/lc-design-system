@@ -188,6 +188,8 @@ describe('rules for enlarged text only', () => {
         'rating/rating.component.scss',
         // Since 4.1: the modes take rows instead of standing outside the frame.
         'rich-text-editor/rich-text-editor.component.scss',
+        // Since 4.2: a group header shows every line.
+        'select/select.component.scss',
         // Since 4.1: the drawer shows every name whole.
         'sidenav/sidenav.component.scss',
         // Since 4.1: as in the donut chart.
