@@ -135,11 +135,11 @@ const STATUS_TEXTS = {
 const statusBands = (lang: 'en' | 'de', width = '') => {
   const t = STATUS_TEXTS[lang];
   const amount = (status: string) => `
-        <lc-summary-band label="${t.label}" value="${t.value}" valueSize="lg" [progress]="64" note="${t.note}" [figures]="figures" layout="split">
+        <lc-summary-band label="${t.label}" value="${t.value}" valueSize="lg" [progress]="64" note="${t.note}" [figures]="figures" layout="split" [headingLevel]="2">
           ${status}
         </lc-summary-band>`;
   const greeting = (status: string) => `
-        <lc-summary-band value="${t.greeting}" note="${t.due}">
+        <lc-summary-band value="${t.greeting}" note="${t.due}" [headingLevel]="2">
           ${status}
         </lc-summary-band>`;
   return {
@@ -211,6 +211,9 @@ export const SpokenValue: Story = {
 /** Raises the root text in the canvas only (`#storybook-root`), so the docs page keeps 100 %. */
 const TEXT_SIZE_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
 
+/** Keeps the day and the month of a date on one line. */
+const NO_BREAK_SPACE = String.fromCharCode(0xa0);
+
 /** Since 4.1: the note takes the lines it needs, and at large text the figures stand one below the other. */
 export const LongNoteDe: StoryObj<SummaryBandComponent & { textSize: '200%' | '100%' }> = {
   name: 'Long note (DE)',
@@ -242,7 +245,7 @@ export const LongNoteDe: StoryObj<SummaryBandComponent & { textSize: '200%' | '1
     template: `
       <div lang="de" [attr.data-lc-story-text]="textSize" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lc-gap); max-width: 328px;">
         <lc-summary-band label="Im November übrig" value="12.360 €" valueSize="lg" [progress]="64" [figures]="amounts"
-          note="Der größte Posten ist die Gartenpflege. Die nächste Rechnung kommt am Montag, 30. November." />
+          note="Der größte Posten ist die Gartenpflege. Die nächste Rechnung kommt am Montag, 30.${NO_BREAK_SPACE}November." />
         <lc-summary-band value="Guten Morgen, Marlene" [figures]="counts"
           note="Zwei Aufgaben sind heute fällig, die erste um 14:30 Uhr. Freitag ist Ortstermin am Ostkai." />
       </div>
