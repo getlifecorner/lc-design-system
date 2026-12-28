@@ -159,7 +159,7 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by forty-four components, each in one block after the rules it changes', () => {
+    it('is read by forty-five components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.2: the parts of a projected header wrap.
@@ -189,6 +189,8 @@ describe('rules for enlarged text only', () => {
         // Since 4.1: a long name in the legend wraps at any letter.
         'donut-chart/donut-chart.component.scss',
         'empty-state/empty-state.component.scss',
+        // Since 4.3: beside a long text the field gets as narrow as the others (`file-upload.large-text.spec.ts`).
+        'file-upload/file-upload.component.scss',
         // Since 4.2: toolbar, picture and caption of the lightbox take a row each.
         'gallery/gallery.component.scss',
         // Since 4.2: an English name gets a hyphen although it starts with a capital.

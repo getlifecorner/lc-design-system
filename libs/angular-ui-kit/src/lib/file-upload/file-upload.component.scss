@@ -431,6 +431,38 @@
   }
 }
 
+// 4.3: with enlarged text the field gets as narrow as a long text beside it asks for, down to
+// its least width. The longest word, the 10rem of the image tile and a file name in one line
+// asked for up to 320 px there. A word breaks at a hyphen, or inside where none fits, also in
+// the buttons; a column of `minmax(0, 1fr)` asks for no width of its own.
+@include mix.enlarged-text {
+  .file-upload__hint,
+  .file-upload__accept,
+  .file-upload__count,
+  .file-upload__file-state,
+  .file-upload-image__actions {
+    overflow-wrap: anywhere;
+    @include mix.hyphenate;
+  }
+
+  .file-upload__hint,
+  .file-upload__accept {
+    @include mix.hyphenate-capital;
+  }
+
+  .file-upload__list,
+  .file-upload-image {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .file-upload-image__actions {
+    --lc-button-overflow-wrap: anywhere;
+
+    max-inline-size: 100%;
+  }
+}
+
 // Forced colours: the ring is Highlight (request 042). 3.49 (request 069):
 // the image tile's edge is the text colour, its drag ring the system
 // highlight; the image is drawn as it is. 3.49.1 (request 070): a chosen

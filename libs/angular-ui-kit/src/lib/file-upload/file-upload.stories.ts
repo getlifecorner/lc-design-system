@@ -1048,3 +1048,67 @@ export const ZoneLook: Story = {
       </div>`,
   }),
 };
+
+const BESIDE_STYLES = `
+  .settings { display: grid; gap: 24px; max-inline-size: 600px; }
+  .setting { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+  p { margin: 0; color: var(--lc-ink-2); font-size: var(--lc-text); overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 12 4 3; }
+  strong { display: block; color: var(--lc-ink); font-weight: var(--lc-font-weight-medium); }`;
+
+export const BesideALongText: Story = {
+  name: 'Beside a Long Text',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'A field in a grid `auto 1fr`, beside a text that would take the whole row. Since 4.3 the field gets as narrow as the other fields when the reader enlarges the text: 118 px in a window of 320 px and 133 px in one of 360 px with text at 200 %. Before, its longest word asked for 216 px and the image tile for 320 px, and the page ran out of the window. A word breaks at a hyphen, or inside where none fits. At normal text nothing changes.',
+      },
+    },
+  },
+  render: () => ({
+    props: { logo: LOGO },
+    styles: [BESIDE_STYLES],
+    template: `
+      <div class="settings">
+        <div class="setting">
+          <p><strong>Site documents</strong>Plans and photos that everybody on the site needs. A file is kept until the project is closed, and its older versions stay.</p>
+          <lc-file-upload accept=".pdf,.png,.jpg,.jpeg" [maxSizeBytes]="5242880" hint="Upload your documents (PDF, PNG, JPG)" />
+        </div>
+        <div class="setting">
+          <p><strong>Company logo</strong>Stands at the top of the side navigation, on every report and on every invoice that leaves the workspace.</p>
+          <lc-file-upload variant="image" [imageSrc]="logo" imageAlt="Company logo" [maxSizeBytes]="87040" imageHint="Shown at the top of the side navigation and on invoices." />
+        </div>
+      </div>`,
+  }),
+};
+
+export const BesideALongTextDe: Story = {
+  name: 'Beside a Long Text DE',
+  parameters: {
+    lang: 'de',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'The same in German, whose words are longer: „hierher“, „auswählen“ and „Seitenleiste“ get their hyphens with text at 200 %, and the buttons „Bild ersetzen“ and „Bild entfernen“ take the lines they need.',
+      },
+    },
+  },
+  render: () => ({
+    props: { logo: LOGO },
+    styles: [BESIDE_STYLES],
+    template: `
+      <div lang="de" class="settings">
+        <div class="setting">
+          <p><strong>Unterlagen</strong>Pläne und Fotos, die alle auf der Baustelle brauchen. Eine Datei bleibt bis zum Abschluss des Projekts, ihre älteren Fassungen auch.</p>
+          <lc-file-upload accept=".pdf,.png" [maxSizeBytes]="5242880" locale="de-DE" acceptedLabel="Erlaubt:" maxSizeLabel="Höchstens:"
+                          hint="Unterlagen hierher ziehen oder zum Auswählen klicken" removeFileAriaLabel="Datei entfernen" />
+        </div>
+        <div class="setting">
+          <p><strong>Firmenlogo</strong>Steht oben in der Seitenleiste, auf jedem Bericht und auf jeder Rechnung, die den Arbeitsbereich verlässt.</p>
+          <lc-file-upload variant="image" [imageSrc]="logo" imageAlt="Firmenlogo" ${IMAGE_DE} />
+        </div>
+      </div>`,
+  }),
+};
