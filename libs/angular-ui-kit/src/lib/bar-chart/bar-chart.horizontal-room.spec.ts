@@ -26,7 +26,8 @@ function render(inputs: Record<string, unknown>, width = 292) {
   fixture.detectChanges();
   const texts = (name: string) =>
     Array.from((fixture.nativeElement as HTMLElement).querySelectorAll(`.lc-bar-chart__${name}`)).map((el) => ({
-      text: (el.textContent ?? '').trim(),
+      // Without the `<title>` that a cut name has (4.2).
+      text: Array.from(el.childNodes).filter((node) => node.nodeType === 3).map((node) => node.textContent).join('').trim(),
       x: Number(el.getAttribute('x')),
       anchor: el.getAttribute('text-anchor'),
     }));

@@ -75,7 +75,10 @@ const host = () => fixture.nativeElement as HTMLElement;
 const all = (selector: string) => Array.from(host().querySelectorAll<SVGElement>(selector));
 /** The drawing without the counter in its clip's name and the empty style that a reset leaves behind. */
 const drawing = () => host().innerHTML.replace(/lc-chart-clip-\d+/g, 'clip').replace(/ style=""/g, '');
-const texts = (selector: string) => all(selector).map((el) => (el.textContent ?? '').trim());
+/** The drawn text of an element: without the `<title>` that a cut name has. */
+const inked = (el: Element) => Array.from(el.childNodes).filter((node) => node.nodeType === 3).map((node) => node.textContent).join('').trim();
+const texts = (selector: string) => all(selector).map(inked);
+const titles = (selector: string) => all(selector).map((el) => el.querySelector('title')?.textContent ?? null);
 const at = (selector: string, name: string) => all(selector).map((el) => Number(el.getAttribute(name)));
 
 /** The browser's part: the width of the chart and the size of its tick labels (10 px at 100 % text). */
@@ -187,6 +190,25 @@ describe('the charts with enlarged text (4.1)', () => {
       render(component, quarter, 200, 20);
       expect(texts(names)).toEqual(['Dezem…', 'Februar…']);
       expect(findings(20)).toEqual([]);
+    });
+
+    it('have the whole name as their title where they are cut (4.2)', () => {
+      const labels = ['Dezember 2025', 'Januar 2026', 'Februar 2026'];
+      render(component, { series: [{ label: 'Stunden', data: [148, 162, 155] }], labels }, 200, 20);
+      expect(titles(names)).toEqual(['Dezember 2025', 'Februar 2026']);
+      measure(900, 20);
+      expect(texts(names)).toEqual(labels);
+      expect(titles(names)).toEqual([null, null, null]);
+    });
+
+    it("aren't drawn when only the ellipsis is left (4.2)", () => {
+      const labels = ['Öffentlichkeitsarbeit', 'IT', 'Softwareentwicklung'];
+      const teams: Inputs = { series: [{ label: 'Stunden', data: [148, 162, 155] }], labels };
+      for (const width of [120, 90, 70, 60]) {
+        render(component, teams, width, 20);
+        for (const text of texts(names)) expect(text).toMatch(/[\p{L}\p{N}]/u);
+      }
+      expect(texts(names)).toEqual([]);
     });
   });
 

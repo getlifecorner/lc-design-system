@@ -167,7 +167,8 @@
         </text>
       }
 
-      <!-- One block (not nested), so the SVG's comment anchors stay as before 3.21. -->
+      <!-- One block (not nested), so the SVG's comment anchors stay as before 3.21.
+           A cut name has the whole one as its <title> (since 4.2). -->
       @if (showLabels() && !wrapColumns() && bar.text) {
         <text
           [attr.x]="bar.labelX"
@@ -176,6 +177,7 @@
           [attr.dominant-baseline]="isVertical() ? 'auto' : 'central'"
           class="lc-bar-chart__label"
         >
+          @if (bar.title) {<title>{{ bar.title }}</title>}
           {{ bar.label }}
         </text>
       }

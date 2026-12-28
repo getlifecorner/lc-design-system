@@ -12,6 +12,7 @@ import {
 import { chartColor } from '@lifecorner/angular-ui-kit/internal/chart';
 import { linearPath, smoothPath } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
+  axisName,
   CHART_NAME_DROP,
   CHART_TICK_FONT_PX,
   chartNameStart,
@@ -46,6 +47,10 @@ const DEFAULT_WIDTH = 400;
  * Area chart component for visualizing trends over time.
  *
  * Use for how an amount changes over time, stacked or not; how categories make up a total is `lc-stacked-bar-chart`.
+ *
+ * With enlarged text (WCAG 1.4.4) a label of the x-axis may be left out where it would touch the next one, and the
+ * accessible name gives only the number of points and the range of each series, at every text size: show the data in a table
+ * beside the chart as well.
  *
  * Features:
  * - Multiple data series with stacking support
@@ -96,7 +101,8 @@ export class AreaChartComponent {
   series = input.required<AreaChartSeries[]>();
   /**
    * X-axis labels, one per data point of the series. With enlarged text only every second,
-   * third, … label is drawn where they would touch (since 4.1).
+   * third, … label is drawn where they would touch (since 4.1); the accessible name doesn't
+   * give them, so show the data in a table beside the chart as well.
    * @default []
    */
   labels = input<string[]>([]);
@@ -178,7 +184,7 @@ export class AreaChartComponent {
   formatValue = input<ChartValueFormatter>(formatChartValue);
   /**
    * Accessible name of the chart. Defaults to a generated summary naming each
-   * series with its point count and value range.
+   * series with its point count and value range, not the single points.
    * @default ''
    */
   ariaLabel = input<string>('');
@@ -330,9 +336,11 @@ export class AreaChartComponent {
     const { names, nameStep } = this.axisNames();
     const pa = this.plotArea();
     const y = this.height() - this.PB + 16 + CHART_NAME_DROP * this.textGrowth();
-    return names
-      .map((label, i) => ({ x: pa.x + (names.length > 1 ? (i / (names.length - 1)) * pa.w : pa.w / 2), y, label }))
-      .filter((_, i) => i % nameStep === 0);
+    const labels = this.labels();
+    return names.flatMap((drawn, i) => {
+      const name = i % nameStep ? null : axisName(drawn, labels[i]);
+      return name ? [{ x: pa.x + (names.length > 1 ? (i / (names.length - 1)) * pa.w : pa.w / 2), y, ...name }] : [];
+    });
   });
 
   private toPoints(data: number[]) {

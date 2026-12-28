@@ -1,4 +1,4 @@
-import { CHART_LABEL_GAP, labelsApart, labelText, labelWidth, shortenToWidth } from './chart-text';
+import { CHART_LABEL_GAP, labelsApart, labelText, labelWidth, shortenToWidth, SOFT_HYPHEN } from './chart-text';
 
 /**
  * How far the line of names under a plot moves down per px that the tick labels grow
@@ -73,6 +73,23 @@ export function layoutPoints(chart: PointChart): PointLayout {
     }),
     nameStep,
   };
+}
+
+/** A name as an axis draws it. */
+export interface AxisName {
+  label: string;
+  /** The whole name where the drawn one is cut, for the `<title>` of its text; else `''`. */
+  title: string;
+}
+
+/**
+ * The name `drawn` for the whole name (since 4.2), `null` where the cut has left no letter and
+ * no digit of it: an ellipsis alone names nothing, so it isn't drawn.
+ */
+export function axisName(drawn: string, whole: string | null | undefined): AxisName | null {
+  const label = labelText(drawn);
+  if (label === labelText(whole)) return { label, title: '' };
+  return /[\p{L}\p{N}]/u.test(label) ? { label, title: labelText(whole).split(SOFT_HYPHEN).join('') } : null;
 }
 
 /** What {@link placeGridNames} reads: columns of `slot` px, the first one from `start` on, in a chart that ends at `width`. */

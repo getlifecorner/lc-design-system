@@ -12,7 +12,7 @@
     <line [attr.x1]="axisLine().hx1" [attr.y1]="axisLine().hy1" [attr.x2]="axisLine().hx2" [attr.y2]="axisLine().hy2" class="lc-area-chart__axis" />
 
     @for (lbl of xLabelItems(); track lbl.x) {
-      <text [attr.x]="lbl.x" [attr.y]="lbl.y" text-anchor="middle" class="lc-area-chart__axis-label">{{ lbl.label }}</text>
+      <text [attr.x]="lbl.x" [attr.y]="lbl.y" text-anchor="middle" class="lc-area-chart__axis-label">@if (lbl.title) {<title>{{ lbl.title }}</title>}{{ lbl.label }}</text>
     }
 
     @for (ser of renderedSeries(); track $index) {

@@ -1,4 +1,4 @@
-import { ChartRows, layoutPoints, placeGridNames, placeRowTexts, PointChart } from './chart-axis-names';
+import { axisName, ChartRows, layoutPoints, placeGridNames, placeRowTexts, PointChart } from './chart-axis-names';
 import { labelWidth } from './chart-text';
 
 const MONTHS = 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split(' ');
@@ -113,6 +113,27 @@ describe('placeGridNames', () => {
   it('an empty name takes no room, and no names give no places', () => {
     expect(grid(['18 Uhr', '', '20 Uhr', ''], 11)).toEqual([80, 120, 160, 200]);
     expect(grid([], 11)).toEqual([]);
+  });
+});
+
+/** Since 4.2: a cut name has the whole one as its title, and an ellipsis alone isn't drawn. */
+describe('axisName', () => {
+  it('a name that stands whole needs no title', () => {
+    expect(axisName('Planung', 'Planung')).toEqual({ label: 'Planung', title: '' });
+    expect(axisName('…', '…')).toEqual({ label: '…', title: '' });
+    expect(axisName('', '')).toEqual({ label: '', title: '' });
+    expect(axisName('', null)).toEqual({ label: '', title: '' });
+  });
+
+  it('a cut name has the whole one, without its soft hyphens', () => {
+    expect(axisName('Dachb…', 'Dachbegrünung')).toEqual({ label: 'Dachb…', title: 'Dachbegrünung' });
+    expect(axisName('Dachb…', 'Dach\u00adbegrünung')).toEqual({ label: 'Dachb…', title: 'Dachbegrünung' });
+    expect(axisName('2…', '2026')).toEqual({ label: '2…', title: '2026' });
+    expect(axisName('Ö…', 'Öffentlichkeitsarbeit')).toEqual({ label: 'Ö…', title: 'Öffentlichkeitsarbeit' });
+  });
+
+  it.each(['…', ' …', '(…', ''])("a cut that leaves no letter and no digit ('%s') isn't drawn", (drawn) => {
+    expect(axisName(drawn, 'Planung')).toBeNull();
   });
 });
 

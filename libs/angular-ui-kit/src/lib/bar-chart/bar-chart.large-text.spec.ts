@@ -18,7 +18,8 @@ describe('BarChartComponent with enlarged text', () => {
 
   let fixture: ComponentFixture<BarChartComponent>;
   const all = (selector: string) => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll(selector));
-  const texts = (selector: string) => all(selector).map((el) => (el.textContent ?? '').trim());
+  /** The drawn text: without the `<title>` that a cut name has. */
+  const texts = (selector: string) => all(selector).map((el) => Array.from(el.childNodes).filter((node) => node.nodeType === 3).map((node) => node.textContent).join('').trim());
   const at = (selector: string, name: string) => all(selector).map((el) => Number(el.getAttribute(name)));
   /** A chart `width` px wide whose tick labels are `px` px large (10 at 100 % text). */
   const render = (width: number, px: number, inputs: Record<string, unknown>) => {
@@ -232,5 +233,28 @@ describe('BarChartComponent with enlarged text', () => {
     for (const px of [12, 15, 20]) expect(clear(px)).toBeGreaterThanOrEqual(4.7);
     // Their descenders still end inside the chart.
     expect(at('.lc-bar-chart__grid-label', 'y')[0] + 0.25 * 20).toBeLessThan(200);
+  });
+
+  // Since 4.2.
+  it.each([
+    ['columns', { data: [{ label: 'Öffentlichkeitsarbeit', value: 148 }, { label: 'IT', value: 62 }, { label: 'Softwareentwicklung', value: 120 }] }, 260],
+    ['rows', { orientation: 'horizontal', data: [{ label: 'Öffentlichkeitsarbeit', value: 148 }, { label: 'IT', value: 62 }] }, 260],
+  ])('a cut name of the %s has the whole one as its title', (_, inputs, width) => {
+    const whole = inputs.data.map((item) => item.label);
+    const titles = () => all('.lc-bar-chart__label').map((el) => el.querySelector('title')?.textContent ?? null);
+    render(width, 20, inputs);
+    const drawn = texts('.lc-bar-chart__label');
+    expect(drawn.some((name) => name.endsWith('…'))).toBe(true);
+    expect(titles()).toEqual(drawn.map((name) => (name.endsWith('…') ? whole.find((label) => label.startsWith(name.slice(0, 3))) : null)));
+    render(1500, 20, inputs);
+    expect(texts('.lc-bar-chart__label')).toEqual(whole);
+    expect(titles()).toEqual(whole.map(() => null));
+  });
+
+  it('an ellipsis alone is not drawn (4.2)', () => {
+    for (const width of [120, 90, 70, 60]) {
+      render(width, 20, { data: DEPARTMENTS, showValues: false });
+      for (const name of texts('.lc-bar-chart__label')) expect(name).toMatch(/[\p{L}\p{N}]/u);
+    }
   });
 });

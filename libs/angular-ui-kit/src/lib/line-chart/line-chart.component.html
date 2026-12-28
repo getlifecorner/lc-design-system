@@ -40,7 +40,7 @@
       class="lc-line-chart__axis"
     />
 
-    <!-- X labels -->
+    <!-- X labels; a cut one has the whole name as its <title> (since 4.2). -->
     @for (lbl of xLabels(); track lbl.x) {
       <text
         [attr.x]="lbl.x"
@@ -48,6 +48,7 @@
         text-anchor="middle"
         class="lc-line-chart__x-label"
       >
+        @if (lbl.title) {<title>{{ lbl.title }}</title>}
         {{ lbl.label }}
       </text>
     }

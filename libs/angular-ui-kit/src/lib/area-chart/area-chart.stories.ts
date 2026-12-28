@@ -14,6 +14,8 @@ Shows how an amount changes over time, or how it is made up when the areas are s
 
 Use for how an amount changes over time, stacked or not; how categories make up a total is \`lc-stacked-bar-chart\`.
 
+With enlarged text a label of the x-axis may be left out where it would touch the next one, and the accessible name gives only the number of points and the range of each series, at every text size: show the data in a table beside the chart as well.
+
 **Key Features:**
 - One or several series, over each other or stacked
 - Smooth or straight lines, with dots when you want them

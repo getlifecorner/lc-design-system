@@ -45,6 +45,10 @@ const sizeText = (rows: number, columns: number): string =>
  *
  * Use for a count over two categories, shown as a grid; two measures of the same things as dots are `lc-scatter-plot`.
  *
+ * With enlarged text (WCAG 1.4.4) a label of a row or a column may be left out where it would touch the next one, and the
+ * accessible name gives only the size of the grid and the range of the values, at every text size: show the data in a table
+ * beside the chart as well.
+ *
  * Features:
  * - Cells blended from `colorMin` (lowest value) to `colorMax` (highest value)
  * - Configurable cell size, gap, and corner radius
@@ -87,14 +91,16 @@ export class HeatmapComponent {
   /**
    * Row labels (Y axis). With enlarged text (since 4.1) their column grows with the longest
    * label, up to 40 % of the width; a longer one ends in „…“, and where rows are lower than
-   * a line only every second, third, … row keeps its label.
+   * a line only every second, third, … row keeps its label. The accessible name doesn't give
+   * them, so show the data in a table beside the chart as well.
    * @default []
    */
   rowLabels = input<string[]>([]);
 
   /**
    * Column labels (X axis). With enlarged text only every second, third, … label is drawn
-   * where they would touch (since 4.1).
+   * where they would touch (since 4.1); the accessible name doesn't give them, so show the
+   * data in a table beside the chart as well.
    * @default []
    */
   colLabels = input<string[]>([]);
@@ -162,7 +168,8 @@ export class HeatmapComponent {
 
   /**
    * Accessible name of the chart. Defaults to a generated summary of the grid
-   * shape and value range, e.g. "Heatmap: 5 rows by 7 columns, values from 0 to 15".
+   * shape and value range, e.g. "Heatmap: 5 rows by 7 columns, values from 0 to 15",
+   * not the single cells.
    * @default ''
    */
   ariaLabel = input<string>('');

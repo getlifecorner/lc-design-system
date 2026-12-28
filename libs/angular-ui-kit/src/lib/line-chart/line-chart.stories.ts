@@ -16,6 +16,8 @@ Line chart component for visualizing data trends.
 
 Use for a trend the reader reads from axes; a trend without axes is \`lc-sparkline\`, how an amount changes over time is \`lc-area-chart\`.
 
+With enlarged text a label of the x-axis may be left out where it would touch the next one, and the accessible name gives only the number of points and the range of each series, at every text size: show the data in a table beside the chart as well.
+
 **Key Features:**
 - Multiple data series support
 - Smooth or linear curve interpolation

@@ -13,6 +13,8 @@ Heatmap component for visualizing 2D data density.
 
 Use for a count over two categories, shown as a grid; two measures of the same things as dots are \`lc-scatter-plot\`.
 
+With enlarged text a label of a row or a column may be left out where it would touch the next one, and the accessible name gives only the size of the grid and the range of the values, at every text size: show the data in a table beside the chart as well.
+
 **Key Features:**
 - Color-interpolated cells from min to max value
 - Configurable cell size, gap, and corner radius

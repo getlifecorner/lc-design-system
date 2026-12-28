@@ -18,6 +18,7 @@ import {
   type ChartPoint,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 import {
+  axisName,
   CHART_NAME_DROP,
   CHART_TICK_FONT_PX,
   chartNameStart,
@@ -73,6 +74,10 @@ let nextClipId = 0;
  *
  * Use for a trend the reader reads from axes; a trend without axes is `lc-sparkline`, how an amount changes over time is `lc-area-chart`.
  *
+ * With enlarged text (WCAG 1.4.4) a label of the x-axis may be left out where it would touch the next one, and the
+ * accessible name gives only the number of points and the range of each series, at every text size: show the data in a table
+ * beside the chart as well.
+ *
  * Features:
  * - Multiple data series support
  * - Smooth or linear curve interpolation
@@ -121,7 +126,8 @@ export class LineChartComponent {
 
   /**
    * X-axis labels. With enlarged text only every second, third, … label is drawn where they
-   * would touch (since 4.1).
+   * would touch (since 4.1); the accessible name doesn't give them, so show the data in a table
+   * beside the chart as well.
    * @default []
    */
   labels = input<string[]>([]);
@@ -217,7 +223,7 @@ export class LineChartComponent {
 
   /**
    * Accessible name of the chart. Defaults to a generated summary naming each
-   * series with its point count and value range.
+   * series with its point count and value range, not the single points.
    * @default ''
    */
   ariaLabel = input<string>('');
@@ -355,9 +361,11 @@ export class LineChartComponent {
     const { names, nameStep } = this.axisNames();
     const pa = this.plotArea();
     const y = this.height() - this.PB + 16 + CHART_NAME_DROP * this.textGrowth();
-    return names
-      .map((label, i) => ({ x: pa.x + (names.length > 1 ? (i / (names.length - 1)) * pa.w : pa.w / 2), y, label }))
-      .filter((_, i) => i % nameStep === 0);
+    const labels = this.labels();
+    return names.flatMap((drawn, i) => {
+      const name = i % nameStep ? null : axisName(drawn, labels[i]);
+      return name ? [{ x: pa.x + (names.length > 1 ? (i / (names.length - 1)) * pa.w : pa.w / 2), y, ...name }] : [];
+    });
   });
 
   /** Opacity of the areas under the lines; shared, so several over each other don't mix to grey. */

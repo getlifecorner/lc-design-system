@@ -46,7 +46,7 @@ describe('prerendered charts', () => {
 
   afterAll(() => jest.restoreAllMocks());
 
-  const texts = (selector: string) => Array.from(sent.querySelectorAll(selector)).map((el) => (el.firstChild?.textContent ?? '').trim());
+  const texts = (selector: string) => Array.from(sent.querySelectorAll(selector)).map((el) => (Array.from(el.childNodes).find((node) => node.nodeType === 3 && node.textContent?.trim())?.textContent ?? '').trim());
 
   it('start on the HTML they were sent with', () => {
     expect([page.errors, page.lost]).toEqual([[], []]);

@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  axisName,
   barPath,
   chartColor,
   CHART_NAME_DROP,
@@ -701,22 +702,25 @@ export class BarChartComponent {
     // What is left out stays in the accessible name.
     const { nameStep } = vertical ? this.columns() : { nameStep: 1 };
     const middles = this.valueMiddles();
+    const data = this.data() ?? [];
     return [
-      ...bars.map((bar, i) =>
-        bar.drawn
+      ...bars.map((bar, i) => {
+        const name = i % nameStep ? null : axisName(bar.label, data[i].label);
+        const text = { text: name !== null, title: name?.title ?? '' };
+        return bar.drawn
           ? {
               ...bar,
+              ...text,
               valueText: middles[i] === null ? null : bar.valueText,
               valueX: middles[i] ?? bar.valueX,
               d: barPath(bar.x, bar.y, bar.width, bar.height, BAR_RADIUS, vertical ? (bar.value >= 0 ? 'up' : 'down') : bar.value >= 0 ? 'right' : 'left'),
               class: 'lc-bar-chart__bar',
-              text: i % nameStep === 0,
             }
-          : { ...bar, x: null, y: null, width: null, height: null, color: null, d: null, class: 'lc-bar-chart__no-value', valueText: null, text: i % nameStep === 0 }
-      ),
+          : { ...bar, ...text, x: null, y: null, width: null, height: null, color: null, d: null, class: 'lc-bar-chart__no-value', valueText: null };
+      }),
       ...bars.flatMap((bar) => {
         const box = this.targetBox(bar);
-        return box ? [{ ...bar, ...box, color: null, d: null, class: 'lc-bar-chart__target', valueText: null, text: false }] : [];
+        return box ? [{ ...bar, ...box, color: null, d: null, class: 'lc-bar-chart__target', valueText: null, text: false, title: '' }] : [];
       }),
     ];
   });
