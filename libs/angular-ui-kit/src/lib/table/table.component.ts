@@ -413,6 +413,7 @@ function isFromNestedControl(event: Event): boolean {
  * - Since 4.1: `TableColumn.labelHidden` hides the label of a column that holds
  *   only a button, a link or an icon; screen readers still read it
  * - Since 4.2: the caption of a table that scrolls sideways stays in view
+ * - Since 4.2: the `footerRow` follows `size`, 4 px higher than a row
  * - Accessible with proper table semantics
  *
  * @example
@@ -477,6 +478,7 @@ export class TableComponent {
   /**
    * Row height and padding: `sm` 34 px, `md` 42 px and `lg` 56 px with a mouse
    * (a touch device makes every row taller). A row with two-line cells grows.
+   * The `footerRow` is 4 px higher than a row (in every size since 4.2).
    * @default 'md'
    */
   size = input<TableSize>('md');

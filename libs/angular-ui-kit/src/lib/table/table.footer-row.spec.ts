@@ -4,6 +4,7 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 import { TableComponent, type TableAction, type TableColumn } from './table.component';
 import { TableCellDirective } from './table-cell.directive';
+import { rulesOf, valuesOf } from '../../testing/css-rules';
 
 /**
  * 3.36: `footerRow` and `TableAction.ariaLabel`.
@@ -181,6 +182,27 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
       expect(css).toMatch(/\.lc-table tfoot tr th,\s*\.lc-table tfoot tr td \{\s*padding: var\(--lc-card-padding-sm\) var\(--lc-card-padding\);/);
       // Stated reason (4.1): with `rowHeaderKey` a body cell may be a `th`; same padding, same weight.
       expect(css).toMatch(/\.lc-table tbody tr :is\(td, th\) \{\s*padding: var\(--lc-space-2\) var\(--lc-card-padding\);/);
+    });
+
+    it('follows `size`: 4 px higher than a row (4.2)', () => {
+      const sheet = 'table/table.component.scss';
+      const height = (selector: string) => valuesOf(sheet, selector)['height'];
+      expect(height('.lc-table > tfoot > tr > td')).toBe('calc(var(--lc-row-height) + 0.25rem)');
+      // A row of `sm`: max(small control, row - 8 px); of `lg`: row + 14 px.
+      expect(height('.lc-table--sm > tbody > tr > :is(td, th)')).toBe('max(var(--lc-control-height-sm), var(--lc-row-height) - 0.5rem)');
+      expect(height('.lc-table--sm > tfoot > tr > :is(th, td)')).toBe('calc(max(var(--lc-control-height-sm), var(--lc-row-height) - 0.5rem) + 0.25rem)');
+      expect(height('.lc-table--lg > tbody > tr > :is(td, th)')).toBe('calc(var(--lc-row-height) + 0.875rem)');
+      expect(height('.lc-table--lg > tfoot > tr > :is(th, td)')).toBe('calc(var(--lc-row-height) + 1.125rem)');
+    });
+
+    it('in the phone list the sum of a small table has the size of the details above it (4.2)', () => {
+      const phone = rulesOf('table/table.component.scss').filter((rule) => rule.at.includes('width < 560px') && rule.body['font-size']);
+      const detail = phone.find((rule) => rule.selectors.some((selector) => selector.includes('tbody') && selector.includes('phone-detail')));
+      const sum = phone.find((rule) => rule.selectors.some((selector) => selector.includes('lc-table--sm') && selector.includes('tfoot')));
+      expect(detail?.body['font-size']).toBe('var(--lc-font-size-sm)');
+      expect(sum?.body).toEqual({ 'font-size': 'var(--lc-font-size-sm)' });
+      // No weight, so the class of a cell still sets its own size.
+      expect(sum?.selectors.every((selector) => selector.startsWith(':where('))).toBe(true);
     });
   });
 

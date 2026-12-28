@@ -1153,6 +1153,15 @@
   }
 }
 
+// Since 4.2: the footer row follows `size`, always 4 px higher than a row of one line.
+.lc-table--sm > tfoot > tr > :is(th, td) {
+  height: calc(max(var(--lc-control-height-sm), calc(var(--lc-row-height) - 0.5rem)) + 0.25rem);
+}
+
+.lc-table--lg > tfoot > tr > :is(th, td) {
+  height: calc(var(--lc-row-height) + 1.125rem);
+}
+
 // 4.0: the indent alone shows the level, without the guide line.
 .lc-table .lc-table__tree-indent::before {
   content: none;
@@ -1577,6 +1586,11 @@
       :where(#{&} tbody tr :is(td, th).lc-table__cell--phone-meta) {
         font-size: var(--lc-text-sm);
         color: var(--lc-ink-2);
+      }
+
+      // Since 4.2: the sum in the size of the details above it, which don't shrink with `size="sm"`.
+      :where(#{&}.lc-table--sm tfoot tr :is(td, th)) {
+        font-size: var(--lc-font-size-sm);
       }
     }
 

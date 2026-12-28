@@ -190,6 +190,7 @@ Use for rows with columns to compare, sort, filter or select; one name per item 
 - Since 4.1: \`focusRow()\` reaches a row that isn't clickable too, and its ring shows after a click as well (see *Focus A Plain Row*)
 - Since 4.1: \`TableColumn.labelHidden\` hides the label of a column that holds only a button, a link or an icon. Screen readers still read it, and a sortable column shows an arrow (see *Hidden Column Heads (EN, DE)*)
 - Since 4.2: the caption of a table that scrolls sideways stays in view (see *Scroll Region De*)
+- Since 4.2: the \`footerRow\` follows \`size\`: 38, 46 and 60 px with a mouse, 4 px higher than a row (see *Footer Row Sizes De*)
         `,
       },
     },
@@ -204,7 +205,7 @@ Use for rows with columns to compare, sort, filter or select; one name per item 
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Row height and padding: `sm` 34 px, `md` 42 px (default) and `lg` 56 px with a mouse; a touch device makes every row taller. A row with two-line cells grows',
+      description: 'Row height and padding: `sm` 34 px, `md` 42 px (default) and `lg` 56 px with a mouse; a touch device makes every row taller. A row with two-line cells grows. The `footerRow` is 4 px higher than a row (in every size since 4.2)',
       table: { defaultValue: { summary: 'md' } },
     },
     hoverable: { control: 'boolean', description: 'Highlight rows on hover', table: { defaultValue: { summary: 'false' } } },
@@ -3191,6 +3192,29 @@ export const CompactAtTheEdge: Story = {
             <lc-table size="sm" idKey="id" rowHeaderKey="name" [caption]="texts.title" [showCaption]="false" [columns]="columns" [data]="data" [footerRow]="sum" />
           </lc-card>
         </div>
+      </div>`,
+  }),
+};
+
+/** Since 4.2: the sum row follows `size`. */
+export const FooterRowSizesDe: Story = {
+  name: 'Footer Row Sizes De',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: the `footerRow` follows `size`, 4 px higher than a row: 38 px for `sm`, 46 px for `md` and 60 px for `lg` with a mouse; 52, 60 and 74 px roomy; 48, 52 and 66 px to touch. Before, it had 46 px in every size, so it was lower than the rows of `lg`. In the phone list it is as high as its lines, and the sum has the size of the details above it (14 px, also with `size="sm"`).',
+      },
+    },
+  },
+  render: () => ({
+    props: { ...edgeProps('de'), sizes: ['sm', 'md', 'lg'] },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px;">
+        @for (size of sizes; track size) {
+          <lc-table [size]="size" idKey="id" rowHeaderKey="name" [caption]="texts.title + ', ' + size" [framed]="true" [columns]="columns" [data]="data" [footerRow]="sum" />
+        }
       </div>`,
   }),
 };
