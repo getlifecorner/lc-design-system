@@ -41,6 +41,9 @@ export const appConfig: ApplicationConfig = {
   `variant="solid"`; a trailing `/` is ignored. An app served under `<base href="/portal/">` provides
   `{ provide: LC_ICON_BASE_PATH, useValue: '/portal/tabler-icons' }`, or the relative `'tabler-icons'`, which the
   browser resolves against `<base href>`. Registered and inline names never touch the network.
+- **App without the icon folder:** `<lc-icon name="brand-python" fallback="file" />` (since 4.2) shows the glyph
+  `file` when the name can't be fetched. A fallback is a glyph of the kit's inline set or a registered one; the file
+  and folder rows of `lc-tree-view` name theirs themselves.
 - **Trusted Types:** registered glyphs go through the `lc-icon` policy and must pass the same
   allow-list as a fetched icon; markup you write yourself is not supported.
 
