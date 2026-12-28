@@ -30,7 +30,7 @@
 
   @defer (on idle) {
     <div class="demo-grid">
-      <lc-card class="demo-span-8 half" variant="outlined" [title]="t().hours" [headingLevel]="2">
+      <lc-card class="demo-span-8 demo-half" variant="outlined" [title]="t().hours" [headingLevel]="2">
         <b card-header-action class="demo-num">{{ hoursTotal() }}</b>
         <lc-line-chart [series]="hourSeries()" [labels]="months()" [height]="260" [showLegend]="true" legendAlign="start" [chartLabel]="t().hours" [pointsLabel]="kit().chart.points" [rangeLabel]="kit().chart.range" />
       </lc-card>
@@ -43,7 +43,7 @@
         <b card-header-action class="demo-num">{{ costsTotal() }}</b>
         <lc-stacked-bar-chart [categories]="costMonths()" [legends]="costLegends()" [height]="280" [showLegend]="false" [formatValue]="shortEuro()" [chartLabel]="t().costs" />
       </lc-card>
-      <lc-card class="demo-span-5 half" variant="outlined" [title]="t().centres" [headingLevel]="2">
+      <lc-card class="demo-span-5 demo-half" variant="outlined" [title]="t().centres" [headingLevel]="2">
         <!-- The list is the legend of the columns beside it. -->
         <ul class="rows centres" role="list">
           @for (centre of centres(); track centre.id) {
@@ -57,7 +57,7 @@
         </ul>
       </lc-card>
 
-      <lc-card class="demo-span-5 half" variant="outlined" [title]="t().progress" [headingLevel]="2">
+      <lc-card class="demo-span-5 demo-half" variant="outlined" [title]="t().progress" [headingLevel]="2">
         <ul class="rows" role="list">
           @for (ring of rings(); track ring.slug) {
             <li>

@@ -1,21 +1,15 @@
-/* The switch and the days it stands for: two lines on a phone, one from the tablet on. */
-.period { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lc-gap-sm); }
+/* The switch and the days it stands for: two lines on a phone, one from the tablet on, where both fit. */
+.period { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--lc-gap-sm); }
 .switch, .days { flex: 1 1 100%; }
 
 @media (min-width: 768px) {
-  .period { flex-wrap: nowrap; }
-  .switch { flex: none; }
-  .days { flex: 0 0 16.5rem; }
+  .switch, .days { flex: 0 1 auto; max-width: 100%; }
+  .days { width: 16.5rem; }
 }
 
 /* Two figures beside each other on a phone, one below the other with enlarged text. */
 @media (max-width: 767.98px) {
   .figures { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 40%)), 1fr)); }
-}
-
-/* On a tablet these cards stand in pairs, so no row has a hole. */
-@media (min-width: 768px) and (max-width: 1279.98px) {
-  .demo-grid > .half { grid-column: span 6; }
 }
 
 .centred { display: grid; flex: 1; place-content: center; justify-items: center; }
@@ -40,6 +34,7 @@
   }
 
   li + li { border-block-start: 1px solid var(--lc-divider); }
+  span { overflow-wrap: break-word; hyphens: auto; }
   b { text-align: end; }
 
   /* Enlarged text on a phone: the value stands below the name. */

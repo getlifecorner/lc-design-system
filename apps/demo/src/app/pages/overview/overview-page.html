@@ -5,21 +5,23 @@
   </lc-summary-band>
 
   <h2 class="sr-only">{{ o().projects }}</h2>
-  <ul class="projects">
-    @for (p of cards(); track p.slug) {
-      <li>
-        <lc-card variant="outlined" [route]="['/projects', p.slug]" [ariaLabel]="p.label">
-          <div class="project">
-            <p class="share"><lc-icon-tile [icon]="p.icon" [accent]="p.accent" size="sm" /><b>{{ p.share }}</b></p>
-            <p class="name">{{ p.name }}</p>
-            <p class="state"><lc-status-dot size="sm" [tone]="p.tone" />{{ p.status }}</p>
-            <p class="due">{{ p.due }}</p>
-            <lc-progress-bar aria-hidden="true" size="xs" [value]="p.progress" [accent]="p.accent" />
-          </div>
-        </lc-card>
-      </li>
-    }
-  </ul>
+  <div class="frame">
+    <ul class="projects">
+      @for (p of cards(); track p.slug) {
+        <li>
+          <lc-card variant="outlined" [route]="['/projects', p.slug]" [ariaLabel]="p.label">
+            <div class="project">
+              <p class="share"><lc-icon-tile [icon]="p.icon" [accent]="p.accent" size="sm" /><b>{{ p.share }}</b></p>
+              <p class="name">{{ p.name }}</p>
+              <p class="state"><lc-status-dot size="sm" [tone]="p.tone" />{{ p.status }}</p>
+              <p class="due">{{ p.due }}</p>
+              <lc-progress-bar aria-hidden="true" size="xs" [value]="p.progress" [accent]="p.accent" />
+            </div>
+          </lc-card>
+        </li>
+      }
+    </ul>
+  </div>
 
   <div class="demo-grid">
     <lc-card class="demo-span-8" variant="outlined" [title]="o().next" [headingLevel]="2">

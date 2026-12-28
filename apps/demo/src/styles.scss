@@ -12,8 +12,12 @@ body {
 // ── Page ────────────────────────────────────────────────────────────
 
 // One gap for every card. Phones stack; from 768 px (beside the navigation
-// from 1024) small cards pair up; from 1280 px the twelve columns count.
+// from 1024) small cards pair up; from 1280 px the twelve columns count, where
+// the text leaves them the room (enlarged text keeps the pairs).
+$pairs: '.demo-span-3, .demo-span-4, .demo-span-6, .demo-half';
+
 .demo-grid {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--lc-gap);
@@ -32,17 +36,22 @@ body {
       grid-column: span 12;
     }
 
-    > .demo-span-3,
-    > .demo-span-4,
-    > .demo-span-6 {
+    > :is(#{$pairs}) {
       grid-column: span 6;
+    }
+
+    // A small card between wide ones has nothing beside it: it takes the row.
+    > :is(#{$pairs}):where(:not(:is(#{$pairs}) + *, :has(+ :is(#{$pairs})))) {
+      grid-column: span 12;
     }
   }
 
   @media (min-width: 1280px) {
-    @each $n in (3, 4, 5, 6, 7, 8, 9) {
-      > .demo-span-#{$n} {
-        grid-column: span $n;
+    @container (min-width: 40rem) {
+      @each $n in (3, 4, 5, 6, 7, 8, 9) {
+        > .demo-span-#{$n} {
+          grid-column: span $n;
+        }
       }
     }
   }

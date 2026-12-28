@@ -1,7 +1,8 @@
 .parts { display: grid; gap: var(--lc-gap-xl); }
-.all { margin-block-start: var(--lc-gap); }
+.all { margin-block-start: var(--lc-gap); container-type: inline-size; }
 
-/* What a part is about, and its fields in a card: under each other, from the laptop on side by side. */
+/* What a part is about, and its fields in a card: under each other, from the laptop on side by side.
+   Enlarged text keeps them under each other until the card has room for its fields. */
 .part {
   display: grid;
   gap: var(--lc-gap);
@@ -9,8 +10,10 @@
   > * { min-width: 0; }
 
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
-    gap: var(--lc-gap-lg);
+    @container (min-width: 34rem) {
+      grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
+      gap: var(--lc-gap-lg);
+    }
   }
 }
 

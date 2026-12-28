@@ -1,5 +1,8 @@
 /* Five projects: one wide and four in pairs on phones (one below the other with enlarged text), three and two on
-   tablets, one row on the desktop. */
+   tablets, one row on the desktop. With enlarged text each step waits until its cards hold "100%" and
+   "Abgeschlossen": the frame is measured in rem, so it follows the text size. */
+.frame { container-type: inline-size; }
+
 .projects {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 40%)), 1fr));
@@ -12,16 +15,20 @@
   > li:first-child { grid-column: 1 / -1; }
 
   @media (min-width: 768px) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    @container (min-width: 22rem) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
 
-    > li, > li:first-child { grid-column: span 2; }
-    > li:nth-child(n + 4) { grid-column: span 3; }
+      > li, > li:first-child { grid-column: span 2; }
+      > li:nth-child(n + 4) { grid-column: span 3; }
+    }
   }
 
   @media (min-width: 1280px) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    @container (min-width: 40rem) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
 
-    > li:nth-child(n) { grid-column: auto; }
+      > li:nth-child(n) { grid-column: auto; }
+    }
   }
 }
 
