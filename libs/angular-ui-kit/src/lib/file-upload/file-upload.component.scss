@@ -357,9 +357,16 @@
     border-style: dashed;
   }
 
-  // The dark rail (#070e15 in both page themes).
+  // The colour of the frame, dark in both page themes. In print too (since 4.2, where other
+  // parts turn light): the image is judged on it, so the ground is printed.
   &__tile--dark {
     background-color: var(--lc-frame);
+
+    @media print {
+      --_lc-scheme: dark;
+
+      print-color-adjust: exact;
+    }
   }
 
   // Transparency checks, with an image only (the empty tile shows the surface).

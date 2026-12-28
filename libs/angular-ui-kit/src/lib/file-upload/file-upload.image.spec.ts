@@ -206,6 +206,8 @@ describe('lc-file-upload variant="image" (3.49, request 069)', () => {
     it('rules: tokens only; dark is the rail, the checks need an image; the image is contained', () => {
       const flat = COMPONENT_CSS.replace(/\s+/g, ' ');
       expect(flat).toContain('.file-upload-image__tile--dark { background-color: var(--lc-frame); }');
+      // Since 4.2 a dark page prints light; the ground the image is judged on is printed as chosen.
+      expect(flat).toContain('@media print { .file-upload-image__tile--dark { --_lc-scheme: dark; print-color-adjust: exact; } }');
       expect(flat).toContain(
         '.file-upload-image__tile--checkered:not(.file-upload-image__tile--empty) { background: repeating-conic-gradient(var(--lc-hairline) 0 25%, var(--lc-surface) 0 50%) 0 0/16px 16px; }',
       );

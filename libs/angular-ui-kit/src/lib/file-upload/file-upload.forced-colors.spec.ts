@@ -156,6 +156,8 @@ describe('lc-file-upload image grounds in forced colours (3.49.1, request 070)',
         ],
         ['.file-upload-image__tile--empty', 'border-style: dashed;'],
         ['.file-upload-image__tile--dark', 'background-color: var(--lc-frame);'],
+        // Since 4.2, in `@media print`: a dark page prints light, the ground the image is judged on stays.
+        ['.file-upload-image__tile--dark', '--_lc-scheme: dark; print-color-adjust: exact;'],
         [
           '.file-upload-image__tile--checkered:not(.file-upload-image__tile--empty)',
           'background: repeating-conic-gradient(var(--lc-hairline) 0 25%, var(--lc-surface) 0 50%) 0 0/16px 16px;',
