@@ -50,6 +50,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import migration from '../../libs/angular-ui-kit/schematics/v4/api.js';
+import { avatarTrigger } from './header-trigger.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -479,7 +480,7 @@ try {
     check('076 AC-23', 'the kit menu is in a lazy chunk', hdr.menuInLazy);
     const header = html.match(/<lc-header\b[^>]*>[^]*?<\/lc-header>/)?.[0] ?? '';
     check('076 AC-26', 'the prerendered header has the look-alike avatar trigger (named, aria-haspopup, aria-expanded="false") and no lc-menu',
-      /<div[^>]*\sclass="lc-header__user-menu"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-header__user-menu-box"[^>]*>(?:<!--[^]*?-->|\s)*<span[^>]*\sclass="lc-header__user-menu-trigger"[^>]*>(?:<!--[^]*?-->|\s)*<button(?=[^>]*\sclass="lc-header__profile-trigger lc-header__profile-trigger--avatar")(?=[^>]*\saria-haspopup="menu")(?=[^>]*\saria-expanded="false")(?=[^>]*\saria-label="Menü für Johanna Apfelbaum, JA")[^>]*>(?:<!--[^]*?-->|\s)*<lc-avatar/.test(header)
+      avatarTrigger.test(header)
         && !/<lc-menu\b/.test(header));
   }
   if (headerBefore) {
