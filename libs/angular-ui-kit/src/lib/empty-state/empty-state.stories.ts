@@ -47,7 +47,7 @@ const meta: Meta<EmptyStateComponent> = {
       control: 'inline-radio',
       options: ['sm', 'md'],
       description:
-        "Since 3.15: the text scale, independent of `size` (the padding). `'sm'`: as before (14 px message). `'md'`: the state-page scale: 16/24 message up to 32rem wide, 20 px heading, 16 px below the icon, 24 px before the action",
+        "Since 3.15: the text scale, independent of `size` (the padding). `'sm'`: a message in the text size of the page (14 px; since 4.2 15 px below 1024 px, on touch and in `roomy`). `'md'`: the state-page scale: 16/24 message up to 32rem wide, 20 px heading, 16 px below the icon, 24 px before the action",
       table: { defaultValue: { summary: "'sm'" } },
     },
     align: {

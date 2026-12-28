@@ -15,7 +15,8 @@ export type EmptyStateIconTone = 'neutral' | 'primary';
 
 /**
  * Text scale of `lc-empty-state` (since 3.15), beside `size` (the padding).
- * - `sm`: 14 px message
+ * - `sm`: a message in the text size of the page (`--lc-text`: 14 px; since 4.2 15 px below 1024 px,
+ *   on touch and in `roomy`)
  * - `md`: the state-page scale — 16/24 px message, 20 px heading, 16 px below
  *   the icon and 24 px before the projected action
  */
@@ -105,7 +106,8 @@ export class EmptyStateComponent {
   readonly iconTone = input<EmptyStateIconTone>('neutral');
 
   /**
-   * `'sm'`: 14 px message. `'md'`, for a state page: 16/24 px message, 20 px
+   * `'sm'`: a message in the text size of the page (14 px; 15 px below 1024 px, on touch
+   * and in `roomy`). `'md'`, for a state page: 16/24 px message, 20 px
    * heading, 16 px below the icon and 24 px before the projected action.
    * Wrap several actions in one row element.
    * @default 'sm'

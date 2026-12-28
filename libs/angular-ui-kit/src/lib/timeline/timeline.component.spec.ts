@@ -8,6 +8,7 @@ import {
   TimelineMetaDirective,
 } from './timeline-templates.directive';
 import { IconComponent } from '../icon/icon.component';
+import { valuesOf } from '../../testing/css-rules';
 
 @Component({
   standalone: true,
@@ -287,3 +288,12 @@ describe('TimelineComponent 3.3: list and time semantics', () => {
   });
 });
 
+it('the title has the text size of the page, as a list row and a field beside it (4.2)', () => {
+  // `--lc-text`: 14 px in `compact`, 15 px below 1024 px, on touch and in `roomy`; the base size stays at 14 px.
+  expect(valuesOf('timeline/timeline.component.scss', '.timeline__title')['font-size']).toBe('var(--lc-text)');
+});
+
+it('a long word of the description breaks inside the entry (4.2)', () => {
+  // „Auffälligkeiten“ ran 15 px out of the list at 320 px with 200 % text.
+  expect(valuesOf('timeline/timeline.component.scss', '.timeline__description')['overflow-wrap']).toBe('break-word');
+});

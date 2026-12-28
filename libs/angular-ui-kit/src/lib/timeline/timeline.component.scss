@@ -220,7 +220,7 @@
   margin: 0;
   font-family: inherit;
   line-height: inherit;
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink);
   overflow-wrap: anywhere;
@@ -274,6 +274,8 @@
   font-size: var(--lc-text-sm);
   color: var(--lc-ink-2);
   line-height: 1.5;
+  // Since 4.2: a long word breaks inside the entry (at 200 % text on a phone it ran out of it).
+  overflow-wrap: break-word;
 }
 
 .timeline__timestamp {

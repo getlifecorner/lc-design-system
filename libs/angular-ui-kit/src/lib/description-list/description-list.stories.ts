@@ -108,7 +108,7 @@ Use for the fields of one record as term and value; a collection of items is \`l
     size: {
       control: 'inline-radio',
       options: ['sm', 'md'],
-      description: 'Text size and row padding: `sm` 12 px text with 4 px row padding, `md` 14 px text with 8 px (default).',
+      description: 'Text size and row padding: `sm` 12 px text with 4 px row padding, `md` the text size of the page (14 px; 15 px below 1024 px, on touch and in `roomy`, since 4.2) with 8 px (default).',
       table: { defaultValue: { summary: 'md' } },
     },
     clickable: {

@@ -202,7 +202,7 @@ $_share: 1000000;
   }
 
   &--md {
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
   }
 }
 
@@ -638,7 +638,7 @@ lc-badge.lc-dl__badge {
 }
 
 // ── item icon (3.46) ─────────────────────────────
-// The icon is 1em square (md 14, sm 12 px) in the value's ink, centred on the
+// The icon is 1em square (md 14 or 15, sm 12 px) in the value's ink, centred on the
 // first line box, 4 px before the value, and never alone on a line. `stacked`
 // Stacked: icon and value share one inline-flex row, so the left-aligned lines
 // hang after the icon. The text sets the baseline, so term and value keep one

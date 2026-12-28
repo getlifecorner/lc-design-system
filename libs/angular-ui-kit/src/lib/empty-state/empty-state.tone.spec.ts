@@ -110,8 +110,11 @@ describe('EmptyStateComponent — iconTone and messageSize (020)', () => {
       );
     });
 
-    it('keeps the 3.14 message size for the default (14 px)', () => {
-      expect(rule('.empty-state__message')).toContain('font-size: var(--lc-font-size-sm);');
+    it('the default message has the text size of the page (4.2)', () => {
+      // 14 px in `compact`, 15 px below 1024 px, on touch and in `roomy`; the base size stayed at 14 px beside rows of 15.
+      for (const message of ['.empty-state__message', '.empty-state--sm .empty-state__message']) {
+        expect(rule(message)).toContain('font-size: var(--lc-text);');
+      }
     });
   });
 });

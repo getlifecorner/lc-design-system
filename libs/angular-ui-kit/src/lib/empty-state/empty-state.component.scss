@@ -29,7 +29,7 @@
     max-width: 45ch;
     margin: 0;
     overflow-wrap: break-word;
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     color: var(--lc-ink-2);
   }
 
@@ -38,7 +38,7 @@
     padding: 0.5rem 0;
 
     .empty-state__message {
-      font-size: var(--lc-font-size-sm);
+      font-size: var(--lc-text);
     }
   }
 

@@ -8,6 +8,7 @@ import {
   DescriptionListLayout,
   DescriptionListSeparator,
 } from './description-list.component';
+import { valuesOf } from '../../testing/css-rules';
 
 @Component({
   standalone: true,
@@ -170,6 +171,13 @@ describe('DescriptionListComponent', () => {
       expect(value).toMatch(/flex:\s*0 1 auto/);
       expect(value).toMatch(/min-width:\s*0/);
       expect(value).toMatch(/overflow-wrap:\s*anywhere/);
+    });
+
+    it('`md` has the text size of the page, as a list row and a field beside it (4.2)', () => {
+      // `--lc-text`: 14 px in `compact`, 15 px below 1024 px, on touch and in `roomy`; the base size stays at 14 px.
+      const file = 'description-list/description-list.component.scss';
+      expect(valuesOf(file, '.lc-dl--md')).toEqual({ 'font-size': 'var(--lc-text)' });
+      expect(valuesOf(file, '.lc-dl--sm')).toEqual({ 'font-size': 'var(--lc-font-size-xs)' });
     });
 
     it('resets the browser margin of term and value', () => {

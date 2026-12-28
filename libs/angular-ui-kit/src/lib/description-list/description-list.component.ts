@@ -288,7 +288,7 @@ export class DescriptionListComponent {
    */
   readonly showLeaders = input<boolean>(false);
 
-  /** Text size and row padding: `sm` 12 px text with 4 px rows, `md` 14 px text with 8 px rows. @default 'md' */
+  /** Text size and row padding: `sm` 12 px text with 4 px rows, `md` the text size of the page (14 px; 15 px below 1024 px, on touch and in `roomy`, since 4.2) with 8 px rows. @default 'md' */
   readonly size = input<DescriptionListSize>('md');
 
   /**
