@@ -21,7 +21,7 @@ import {
   Renderer2,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
-import { needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { lateFocusTrap, needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { OverlayStackService, TopLayerService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';
@@ -95,7 +95,7 @@ export type ModalBodyPadding = 'default' | 'none';
   standalone: true,
   imports: [A11yModule, IconComponent],
   providers: [provideSurface()],
-  viewProviders: [ɵprovideKitIcons([ICON_X_MARK])],
+  viewProviders: [lateFocusTrap, ɵprovideKitIcons([ICON_X_MARK])],
   templateUrl: './modal.component.html',
   styleUrls: ['./modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

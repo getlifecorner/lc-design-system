@@ -10,7 +10,7 @@ import { DrawerComponent } from '@lifecorner/angular-ui-kit/drawer';
 import { ModalComponent } from '@lifecorner/angular-ui-kit/modal';
 import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
 import { PipelineComponent } from '@lifecorner/angular-ui-kit/pipeline';
-import { SidenavComponent, SidenavLabelDirective } from '@lifecorner/angular-ui-kit/sidenav';
+import { SidenavComponent, SidenavLabelDirective, SidenavRailDirective } from '@lifecorner/angular-ui-kit/sidenav';
 import { SidenavPlaceholderComponent } from '@lifecorner/angular-ui-kit/sidenav-placeholder';
 import { WaterfallChartComponent } from '@lifecorner/angular-ui-kit/waterfall-chart';
 import { PAGE, hydrate } from '../testing/hydrate';
@@ -64,6 +64,13 @@ const PAGES: [string, string, string, Type<unknown>[]][] = [
   ['an open drawer around a template of the page', '<b>Overview</b>', '<lc-drawer [open]="true" title="Filters"><lc-rows [rows]="items"><ng-template let-row>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-drawer>', [DrawerComponent, RowsComponent]],
   ['… with an element before the @let', '<b>Overview</b>', '<lc-drawer [open]="true" title="Filters"><lc-rows [rows]="items"><ng-template let-row><i></i>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-drawer>', [DrawerComponent, RowsComponent]],
   ['… in a drawer without a backdrop', '<b>Overview</b>', '<lc-drawer [open]="true" title="Filters" [showBackdrop]="false"><lc-rows [rows]="items"><ng-template let-row><i></i>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-drawer>', [DrawerComponent, RowsComponent]],
+  ['an open modal around a template of the page', '<b>Overview</b>', '<lc-modal [open]="true" title="Move the task"><lc-rows [rows]="items"><ng-template let-row>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-modal>', [ModalComponent, RowsComponent]],
+  ['… in the footer of the modal', '<b>Overview</b>', '<lc-modal [open]="true" title="Move the task"><lc-rows slot="footer" [rows]="items"><ng-template let-row>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-modal>', [ModalComponent, RowsComponent]],
+  ['an open navigation drawer around a template of the page', '<b>Overview</b>', `<lc-sidenav mode="drawer" ${nav} [open]="true"><lc-rows [rows]="items"><ng-template let-row>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-sidenav>`, [SidenavComponent, RowsComponent]],
+  ['… above the entries of the drawer', '<b>Overview</b>', `<lc-sidenav mode="drawer" ${nav} [open]="true"><lc-rows sidenav-top [rows]="items"><ng-template let-row>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-sidenav>`, [SidenavComponent, RowsComponent]],
+  ['a docked sidenav around a template of the page', '<b>Overview</b>', `<lc-sidenav mode="docked" ${nav}><lc-rows sidenav-bottom [rows]="items"><ng-template let-row>@let label = row.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-rows></lc-sidenav>`, [SidenavComponent, RowsComponent]],
+  ['a sidenav with labels of the app that begin with an @let', '<b>Absences</b>', `<lc-sidenav mode="docked" ${nav}><ng-template lcSidenavLabel let-item>@let label = item.label;@if (label) {<b>{{ label }}</b>}</ng-template></lc-sidenav>`, [SidenavComponent, SidenavLabelDirective]],
+  ['a rail drawn by the app that begins with an @let', '<b>Overview</b>', `<lc-sidenav mode="docked" ${nav} [collapsed]="true"><ng-template lcSidenavRail let-entries>@let first = entries[0];@if (first) {<b>{{ first.label }}</b>}</ng-template></lc-sidenav>`, [SidenavComponent, SidenavRailDirective]],
   ['an open confirm dialog', 'role="dialog"', '<lc-confirm-dialog [open]="true" title="Delete the task?" message="The task is removed." />', [ConfirmDialogComponent]],
   ['an @let at the top of a loop', 'Plants', '<lc-pipeline [steps]="steps" /><lc-waterfall-chart [data]="costs" />', [PipelineComponent, WaterfallChartComponent]],
 ];
@@ -74,8 +81,10 @@ const PAGES: [string, string, string, Type<unknown>[]][] = [
  * element of that block above it, the path starts at the component's host. If the template has a
  * `cdkTrapFocus`, its anchor stands in front of the trapped element by then, and the server
  * didn't send it: the path ends one node off (NG0502), links do nothing and rows are missing.
- * A page can write such a template too and have it drawn inside a drawer. That is why `lc-drawer`
- * adds the anchors of its trap after the render (since 4.2).
+ * A page can write such a template too and have it drawn inside a panel. That is why `lc-drawer`,
+ * `lc-modal` and `lc-sidenav` (docked too) add the anchors of their trap after the render (since
+ * 4.2). The lightbox of `lc-gallery` and the calendar of `lc-date-range-picker` open only in the
+ * browser.
  */
 describe('hydration of a prerendered page', () => {
   let topLayer: ReturnType<typeof fakeTopLayer>;

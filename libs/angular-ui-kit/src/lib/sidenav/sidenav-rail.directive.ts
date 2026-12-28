@@ -26,8 +26,8 @@ export interface SidenavRailContext {
  * tooltip from `data-tooltip` (name each control; a name must contain the
  * visible text, WCAG 2.5.3: initials „EM“ → „EM, Einkauf München“). The kit's
  * rules weigh one class plus the state, so an app class wins. Not with
- * `railGroupMenu` (the template wins). An `@let` goes inside a link or button,
- * not in front of it: a prerendered page fails to start otherwise (NG0502).
+ * `railGroupMenu` (the template wins). Since 4.2 the template may begin with an
+ * `@let` in a prerendered page too.
  *
  * @example
  * ```html

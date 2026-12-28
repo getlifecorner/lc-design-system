@@ -16,8 +16,8 @@ export interface SidenavLabelContext {
  * inside `.lc-sidenav__nav-label` (one line, ellipsis kept). The template must
  * show the label text: it is the link's accessible name. Put nothing
  * interactive in it. The sidenav's `highlight` is not applied; the template
- * gets it in its context. An `@let` goes inside an element, not in front of
- * it: a prerendered page fails to start otherwise (NG0502).
+ * gets it in its context. Since 4.2 the template may begin with an `@let` in a
+ * prerendered page too.
  *
  * @example
  * ```html

@@ -28,6 +28,7 @@ import { NgTemplateOutlet, NgStyle } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { A11yModule } from '@angular/cdk/a11y';
+import { lateFocusTrap } from '@lifecorner/angular-ui-kit/internal/a11y';
 import {
   NavigationItem,
   NavigationItemActionEvent,
@@ -295,7 +296,7 @@ interface LabelPart {
     SpinnerComponent,
     TooltipDirective,
   ],
-  viewProviders: [ɵprovideKitIcons([ICON_CHEVRON_DOWN, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT])],
+  viewProviders: [lateFocusTrap, ɵprovideKitIcons([ICON_CHEVRON_DOWN, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT])],
   templateUrl: './sidenav.component.html',
   styleUrl: './sidenav.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
