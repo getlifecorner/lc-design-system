@@ -23,12 +23,12 @@ describe('lc-chat padding hooks and connector without avatars (086)', () => {
     return found[0].body;
   };
 
-  /** The 3.61 value of each hook, now its fallback. */
+  /** The 3.61 value of each hook, now its fallback; the text reads the role since 4.2 (15 px on touch). */
   const HOOKS: Record<string, string> = {
     '--lc-chat-thread-gap': 'var(--lc-space-3)',
     '--lc-chat-messages-padding-block': 'var(--lc-space-4)',
     '--lc-chat-messages-padding-inline': 'var(--lc-space-3)',
-    '--lc-chat-bubble-font-size': 'var(--lc-font-size-sm)',
+    '--lc-chat-bubble-font-size': 'var(--lc-text)',
     '--lc-chat-bubble-line-height': 'var(--lc-line-height-normal)',
     '--lc-chat-bubble-padding-block': 'var(--lc-space-2)',
     '--lc-chat-bubble-padding-inline': 'var(--lc-space-3)',

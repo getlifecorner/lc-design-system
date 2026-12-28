@@ -372,7 +372,7 @@
       font-size: var(--lc-page-header-title-font-size, var(--lc-font-size-lg));
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-font-size-sm));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-text));
     }
   }
 
@@ -388,7 +388,7 @@
       font-size: var(--lc-page-header-title-font-size, var(--lc-font-size-xl));
     }
     .lc-page-header__subtitle {
-      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-font-size-sm));
+      font-size: var(--lc-page-header-subtitle-font-size, var(--lc-text));
     }
   }
 

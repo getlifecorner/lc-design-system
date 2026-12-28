@@ -27,7 +27,7 @@
     border: 1px solid var(--lc-hairline);
     border-radius: var(--lc-radius-control);
     font-family: inherit;
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     font-weight: var(--lc-font-weight-semibold);
     line-height: 1.45;
     color: var(--lc-ink);
@@ -110,7 +110,7 @@
     background: none;
     border: none;
     font-family: inherit;
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     color: var(--lc-mark);
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -137,7 +137,7 @@
     background: none;
     border: none;
     font-family: inherit;
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     color: var(--lc-ink-3);
     cursor: pointer;
 

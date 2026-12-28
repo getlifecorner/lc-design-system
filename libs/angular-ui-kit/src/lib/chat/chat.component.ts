@@ -149,21 +149,22 @@ export interface ChatFileAttachEvent {
  *   and stop 44 px targets; `characterCountFrom` sets where the counter starts,
  *   and the counter groups digits by `locale` („3.612 von 4.000“). Markdown
  *   hooks (set on `lc-chat` or higher; each default is the look before):
- *   `--lc-chat-content-h1-font-size` (1.25rem), `-h2-size` (1.125rem), `-h3-size`
- *   (1rem), `-h4-size` (0.9375rem, also h5, h6), `-heading-margin` (8px 0 4px),
- *   `-block-gap` (0.5rem, below paragraphs, lists, tables), `-list-indent`
- *   (1.25em), `-table-font-size` (`var(--lc-font-size-sm)`), `-table-cell-padding`
- *   (0.5rem 0.75rem).
+ *   `--lc-chat-content-h1-font-size` (1.25rem), `-h2-font-size` (1.125rem),
+ *   `-h3-font-size` (1rem), `-h4-font-size` (0.9375rem, also h5, h6),
+ *   `-heading-margin` (8px 0 4px), `-block-gap` (0.5rem, below paragraphs, lists,
+ *   tables), `-list-indent` (1.25em), `-table-font-size` (`var(--lc-font-size-sm)`),
+ *   `-table-cell-padding` (0.5rem 0.75rem).
  * - Since 3.62: the spacing hooks are read on `lc-chat` or any ancestor
  *   (before, only on the inner `.lc-chat`), each default the look before:
- *   `--lc-chat-thread-gap` (12px), `-messages-pad-block` (16px),
- *   `-messages-pad-inline` (12px), `-bubble-font` (`var(--lc-font-size-sm)`),
- *   `-bubble-line` (1.5), `-bubble-pad-block` (8px), `-bubble-pad-inline`
- *   (12px), `-header-pad-block` (8px), `-input-area-pad` (12px),
- *   `-composer-pad` (8px). Lengths need a unit (`0px`, not `0`: the thread gap
- *   is used in `calc()`); `-input-area-pad` and `-composer-pad` take a
- *   `padding` shorthand (`12px 0px`). With `showAvatars=false` a message with a tone
- *   draws no connector line (no rail column stands).
+ *   `--lc-chat-thread-gap` (12px), `-messages-padding-block` (16px),
+ *   `-messages-padding-inline` (12px), `-bubble-font-size` (`var(--lc-text)`, since 4.2:
+ *   15 px on touch), `-bubble-line-height` (1.5), `-bubble-padding-block` (8px),
+ *   `-bubble-padding-inline` (12px), `-header-padding-block` (8px),
+ *   `-input-area-padding` (12px), `-composer-padding` (8px). Lengths need a unit
+ *   (`0px`, not `0`: the thread gap is used in `calc()`); `-input-area-padding` and
+ *   `-composer-padding` take a `padding` shorthand (`12px 0px`). With
+ *   `showAvatars=false` a message with a tone draws no connector line (no rail
+ *   column stands).
  * - Since 3.63: `stopActive` with `stoppable` shows the stop button without
  *   `streaming` (no typing dots, cursor or badge) and keeps it enabled while
  *   `disabled` locks the field and attach.

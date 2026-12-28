@@ -56,7 +56,7 @@
 }
 
 .lc-chat__title {
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink);
 }
@@ -318,7 +318,7 @@
 .lc-chat__bubble {
   flex: 1;
   min-width: 0;
-  font-size: var(--lc-chat-bubble-font-size, var(--lc-font-size-sm));
+  font-size: var(--lc-chat-bubble-font-size, var(--lc-text));
   line-height: var(--lc-chat-bubble-line-height, var(--lc-line-height-normal));
   word-break: break-word;
   color: var(--lc-ink);
@@ -347,7 +347,7 @@
     padding: 0;
     background: transparent;
     color: var(--lc-ink-3);
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
   }
 }
 

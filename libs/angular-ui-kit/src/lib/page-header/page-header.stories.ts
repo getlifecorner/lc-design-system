@@ -596,7 +596,7 @@ export const TitleCompact: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65: `size="title-compact"` has the title scale\'s line height and letter spacing (1.15, −0.02em) and a 14 px subtitle, but the title stays 32 px at every window width, for app pages whose content should start high up. First `title-compact`, then `default` for comparison: its title is 23 px in compact and, in roomy, 27 px below 768 px and 32 px above. The hook `--lc-page-header-title-font-size` still wins.',
+          'Since 3.65: `size="title-compact"` has the title scale\'s line height and letter spacing (1.15, −0.02em) and a subtitle at `--lc-text`, but the title stays 32 px at every window width, for app pages whose content should start high up. First `title-compact`, then `default` for comparison: its title is 23 px in compact and, in roomy, 27 px below 768 px and 32 px above. The hook `--lc-page-header-title-font-size` still wins.',
       },
     },
   },
@@ -668,7 +668,7 @@ export const Secondary: Story = {
     docs: {
       description: {
         story:
-          '`size="secondary"`: the title at `--lc-font-size-xl` (20 px, line height 25 px, bold), the subtitle at 14 px, with the `compact` gaps and padding. The heading level stays a separate choice (`headingLevel`).',
+          '`size="secondary"`: the title at `--lc-font-size-xl` (20 px, line height 25 px, bold), the subtitle at `--lc-text`, with the `compact` gaps and padding. The heading level stays a separate choice (`headingLevel`).',
       },
     },
   },

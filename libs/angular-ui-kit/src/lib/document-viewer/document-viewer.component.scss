@@ -157,7 +157,7 @@
     height: 100%;
     min-height: 200px;
     color: var(--lc-ink-3);
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
   }
 
   &__error {
@@ -169,7 +169,7 @@
     height: 100%;
     min-height: 200px;
     color: var(--lc-ink-3);
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     padding: 2rem;
     text-align: center;
   }
@@ -271,7 +271,7 @@
   }
 
   &__unsupported-msg {
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     color: var(--lc-ink-3);
     text-align: center;
   }
@@ -287,7 +287,7 @@
     background: transparent;
     // On hover the fill with white text; the line in the mark stays around it.
     color: var(--lc-mark);
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     font-weight: var(--lc-font-weight-medium);
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
