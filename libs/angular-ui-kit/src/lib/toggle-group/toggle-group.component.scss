@@ -75,8 +75,17 @@
 .lc-toggle-group {
   @include parts.segments;
 
+  // Holds the hit areas, which lie under the options (below).
+  isolation: isolate;
+
   &__btn {
     @include parts.segment;
+
+    // Since 4.2: with a mouse the rows stand 2 px apart and an area reaches 3 px over its
+    // option. Under the options it never takes the lowest pixel of the row above.
+    &::before {
+      z-index: -1;
+    }
 
     &:hover:not(:disabled):not(.lc-toggle-group__btn--active) {
       @include parts.segment-hover;
@@ -89,6 +98,11 @@
     &--disabled {
       opacity: var(--lc-disabled-opacity);
       cursor: not-allowed;
+
+      // The opacity lifts its area over the row above again.
+      &::before {
+        content: none;
+      }
     }
   }
 

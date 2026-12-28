@@ -89,6 +89,15 @@ describe('lc-toggle-group touch target (4.0)', () => {
     expect(coarse('.lc-toggle-group__btn::before')).toEqual({ 'inset-block': 'min(-3px, (100% - 44px) / 2)' });
   });
 
+  // `elementFromPoint` at the lowest and the highest pixel of every option is measured on the stories.
+  it('CSS: the areas lie under the options, so the lowest pixel of an option is its own (4.2)', () => {
+    const file = 'toggle-group/toggle-group.component.scss';
+    expect(valuesOf(file, '.lc-toggle-group')['isolation']).toBe('isolate');
+    expect(valuesOf(file, '.lc-toggle-group__btn::before')['z-index']).toBe('-1');
+    // Its opacity makes a layer of its own, where the area would lie over the row above again.
+    expect(valuesOf(file, '.lc-toggle-group__btn--disabled::before')).toEqual({ content: 'none' });
+  });
+
   it('CSS: every size takes its height from the density, less the 2 × 3 px of the group (4.0)', () => {
     expect(rule('.lc-toggle-group--sm .lc-toggle-group__btn')).toBe(
       'min-height: calc(var(--lc-control-height-sm) - 6px); padding: 0 0.625rem; font-size: var(--lc-text-sm);',
