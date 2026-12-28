@@ -1,5 +1,13 @@
 @use '../../styles/parts';
 
+// The shift along the window's width is a margin, not a transform: Safari
+// counts a moved panel at its first place too and the page gets wider. The
+// opposite margin keeps the panel's width.
+@mixin shifted {
+  margin-left: var(--_lc-popover-shift, 0px);
+  margin-right: calc(-1 * var(--_lc-popover-shift, 0px));
+}
+
 :host {
   display: inline-block;
   position: relative;
@@ -20,7 +28,9 @@
   &__panel {
     position: absolute;
     z-index: 50;
-    min-width: 12rem;
+    // 12rem grow with the text size: at 200 % they are 384 px, so the
+    // minimum gives way to the maximum below.
+    min-width: min(12rem, calc(100vw - 2.5rem - 2px));
     // The border box stays 16 px narrower than the viewport (content box +
     // 2 × 12 px padding + 2 × 1 px border).
     max-inline-size: calc(100vw - 2.5rem - 2px);
@@ -35,13 +45,15 @@
     &--bottom {
       top: calc(100% + 0.5rem);
       left: 50%;
-      transform: translateX(calc(-50% + var(--_lc-popover-shift, 0px)));
+      transform: translateX(-50%);
+      @include shifted;
     }
 
     &--top {
       bottom: calc(100% + 0.5rem);
       left: 50%;
-      transform: translateX(calc(-50% + var(--_lc-popover-shift, 0px)));
+      transform: translateX(-50%);
+      @include shifted;
     }
 
     &--left {
@@ -108,14 +120,14 @@
 .popover__panel--align-start.popover__panel--top {
   left: auto;
   inset-inline-start: 0;
-  transform: translateX(var(--_lc-popover-shift, 0px));
+  transform: none;
 }
 
 .popover__panel--align-end.popover__panel--bottom,
 .popover__panel--align-end.popover__panel--top {
   left: auto;
   inset-inline-end: 0;
-  transform: translateX(var(--_lc-popover-shift, 0px));
+  transform: none;
 }
 
 .popover__panel--align-start.popover__panel--left,

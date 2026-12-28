@@ -518,6 +518,11 @@ export class PopoverComponent implements OnDestroy {
     const order: PopoverPosition[] =
       wanted === 'bottom' ? ['bottom', 'top'] : wanted === 'top' ? ['top', 'bottom'] : [wanted, 'bottom', 'top'];
     const side = order.find((p) => fits[p]) ?? wanted;
+    // Safari counts a flipped panel at its first side too, and the page gets
+    // wider than the window; taken out of the layout once, it forgets that side.
+    if (this.placed() === null && side !== wanted) {
+      afterNextRender(() => this.layOutAnew(panel), { injector: this.injector });
+    }
     this.placed.set(side);
 
     // Where the CSS puts the panel's start edge on the cross axis, unshifted.
@@ -551,6 +556,14 @@ export class PopoverComponent implements OnDestroy {
     // The arrow is placed in the padding box: 1 px (the border) less.
     if (Math.abs(arrow - length / 2) > 0.5) panel.style.setProperty('--_lc-popover-arrow', `${Math.round(arrow - 1)}px`);
     else panel.style.removeProperty('--_lc-popover-arrow');
+  }
+
+  /** Lays the panel out as if it were new; one that has focus stays (it would lose it). */
+  private layOutAnew(panel: HTMLElement): void {
+    if (!panel.isConnected || panel.contains(panel.ownerDocument.activeElement)) return;
+    panel.style.display = 'none';
+    panel.getBoundingClientRect();
+    panel.style.removeProperty('display');
   }
 
   /** Adds or removes the panel id in the trigger's `aria-describedby`, keeping the page's ids. */

@@ -4,6 +4,7 @@ import { PopoverAlign, PopoverComponent, PopoverPosition, PopoverTriggerKind } f
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { audit, violations } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 
 @Component({
   standalone: true,
@@ -334,6 +335,26 @@ describe('lc-popover triggers and placement', () => {
       expect(p.style.getPropertyValue('--_lc-popover-arrow')).toBe('207px');
     });
 
+    it.each([
+      ['right', ['popover__panel--bottom']],
+      ['bottom', []],
+    ] as const)('position="%s": Safari forgets the first side of a flipped panel only when it is laid out anew (4.2)', (position, anew) => {
+      host.position.set(position);
+      fixture.detectChanges();
+      const hidden: string[] = [];
+      Element.prototype.getBoundingClientRect = function (this: Element) {
+        if (this.classList.contains('popover__trigger')) return rect(300, 100, 40, 40);
+        if (this.classList.contains('popover__panel') && (this as HTMLElement).style.display === 'none') hidden.push([...this.classList].find((name) => /--(top|bottom|left|right)$/.test(name)) ?? '');
+        return rect(0, 0, 0, 0);
+      };
+      host.popover().open();
+      fixture.detectChanges();
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(hidden).toEqual(anew);
+      expect((panel() as HTMLElement).style.display).toBe('');
+    });
+
     it('align="end" lines the panel up with the trigger end; no shift while it fits', () => {
       host.align.set('end');
       fixture.detectChanges();
@@ -374,5 +395,26 @@ describe('lc-popover panel text alignment', () => {
     const start = css.indexOf('\n.popover__panel {');
     expect(start).toBeGreaterThan(-1);
     expect(css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start))).toMatch(/\btext-align: start;/);
+  });
+});
+
+describe('lc-popover panel in a narrow window with large text (4.2)', () => {
+  const panel = valuesOf('popover/popover.component.scss', '.popover__panel');
+
+  it('the minimum width gives way to the window: 12rem are 384 px at 200 % text', () => {
+    expect(panel['min-width']).toBe('min(12rem, 100vw - 2.5rem - 2px)');
+    expect(panel['max-inline-size']).toBe('calc(100vw - 2.5rem - 2px)');
+  });
+
+  it('the shift along the width is a margin, not a transform: Safari counts a moved panel at its first place too', () => {
+    for (const side of ['bottom', 'top']) {
+      const rule = valuesOf('popover/popover.component.scss', `.popover__panel--${side}`);
+      expect(rule['margin-left']).toBe('var(--_lc-popover-shift, 0px)');
+      expect(rule['margin-right']).toBe('calc(-1 * var(--_lc-popover-shift, 0px))');
+      expect(rule['transform']).toBe('translateX(-50%)');
+      for (const align of ['start', 'end']) {
+        expect(valuesOf('popover/popover.component.scss', `.popover__panel--align-${align}.popover__panel--${side}`)['transform']).toBe('none');
+      }
+    }
   });
 });

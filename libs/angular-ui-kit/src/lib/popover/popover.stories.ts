@@ -16,25 +16,25 @@ const NOTE_STYLE = 'margin: 0; font-size: 14px; line-height: 20px; color: var(--
       <div style="display: flex; justify-content: flex-start;">
         <lc-popover align="start">
           <lc-button popover-trigger variant="outline">Start</lc-button>
-          <div popover-content style="width: 15rem;"><p style="${NOTE_STYLE}">align="start": die Startkante des Panels liegt auf der des Auslösers.</p></div>
+          <div popover-content style="width: 15rem; max-width: 100%;"><p style="${NOTE_STYLE}">align="start": die Startkante des Panels liegt auf der des Auslösers.</p></div>
         </lc-popover>
       </div>
       <div style="display: flex; justify-content: flex-end;">
         <lc-popover align="end">
           <lc-button popover-trigger variant="outline">Ende</lc-button>
-          <div popover-content style="width: 15rem;"><p style="${NOTE_STYLE}">align="end": die Endkante des Panels liegt auf der des Auslösers.</p></div>
+          <div popover-content style="width: 15rem; max-width: 100%;"><p style="${NOTE_STYLE}">align="end": die Endkante des Panels liegt auf der des Auslösers.</p></div>
         </lc-popover>
       </div>
       <div style="display: flex; justify-content: flex-start;">
         <lc-popover>
           <lc-button popover-trigger variant="outline">Mitte am Rand</lc-button>
-          <div popover-content style="width: 15rem;"><p style="${NOTE_STYLE}">Zentriert, aber 8 px vom Rand verschoben; der Pfeil zeigt auf den Auslöser.</p></div>
+          <div popover-content style="width: 15rem; max-width: 100%;"><p style="${NOTE_STYLE}">Zentriert, aber 8 px vom Rand verschoben; der Pfeil zeigt auf den Auslöser.</p></div>
         </lc-popover>
       </div>
       <div style="display: flex; justify-content: flex-end;">
         <lc-popover position="right">
           <lc-button popover-trigger variant="outline">Rechts</lc-button>
-          <div popover-content style="width: 15rem;"><p style="${NOTE_STYLE}">position="right" passt nicht: das Panel weicht nach unten aus.</p></div>
+          <div popover-content style="width: 15rem; max-width: 100%;"><p style="${NOTE_STYLE}">position="right" passt nicht: das Panel weicht nach unten aus.</p></div>
         </lc-popover>
       </div>
     </div>
@@ -64,7 +64,7 @@ class PopoverPlacementDemoComponent implements AfterViewInit {
           style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--lc-radius-full); background: var(--lc-field); border: 1px solid var(--lc-field-line); color: var(--lc-ink); text-decoration: none; font: inherit;"
           >Ticket 4711</a
         >
-        <div popover-content style="width: 16rem;">
+        <div popover-content style="width: 16rem; max-width: 100%;">
           <p style="${NOTE_STYLE}"><strong>Drucker im 3. OG</strong></p>
           <p style="${NOTE_STYLE} color: var(--lc-ink-2);">Offen · Priorität hoch · seit 4 Tagen</p>
         </div>
@@ -256,22 +256,22 @@ export const Triggers: Story = {
       <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding-bottom: 160px;">
         <lc-popover [trigger]="['hover', 'focus', 'longpress']" [openDelay]="300" [closeDelay]="200">
           <lc-button popover-trigger variant="outline">Info card (hover, focus, long press)</lc-button>
-          <div popover-content style="width: 16rem;">
+          <div popover-content style="width: 16rem; max-width: 100%;">
             <p style="${NOTE_STYLE}"><strong>Cost centre 4711</strong><br />Garden care · owner J. Weber</p>
           </div>
         </lc-popover>
         <lc-popover trigger="focus">
           <lc-button popover-trigger variant="outline">Keyboard focus only</lc-button>
-          <div popover-content style="width: 16rem;"><p style="${NOTE_STYLE}">Opens when the button gets keyboard focus.</p></div>
+          <div popover-content style="width: 16rem; max-width: 100%;"><p style="${NOTE_STYLE}">Opens when the button gets keyboard focus.</p></div>
         </lc-popover>
         <lc-popover trigger="longpress">
           <lc-button popover-trigger variant="outline">Long press or right click</lc-button>
-          <div popover-content style="width: 16rem;"><p style="${NOTE_STYLE}">Hold 500 ms on touch, right click, Shift+F10 or the Menu key.</p></div>
+          <div popover-content style="width: 16rem; max-width: 100%;"><p style="${NOTE_STYLE}">Hold 500 ms on touch, right click, Shift+F10 or the Menu key.</p></div>
         </lc-popover>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
           <lc-popover #pop>
             <lc-button popover-trigger variant="outline">Programmatic</lc-button>
-            <div popover-content style="width: 16rem;"><p style="${NOTE_STYLE}">Opened by open(), closed by close().</p></div>
+            <div popover-content style="width: 16rem; max-width: 100%;"><p style="${NOTE_STYLE}">Opened by open(), closed by close().</p></div>
           </lc-popover>
           <lc-button variant="outline" (clicked)="$event.stopPropagation(); pop.open()">open()</lc-button>
           <lc-button variant="outline" (clicked)="$event.stopPropagation(); pop.close()">close()</lc-button>
