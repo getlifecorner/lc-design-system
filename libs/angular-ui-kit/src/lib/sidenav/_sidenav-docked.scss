@@ -358,9 +358,11 @@
 }
 
 // Inside `.lc-sidenav__nav-loading`, the loading row of an open group
-// (`childrenLoading`): the item's box with the text of a group.
+// (`childrenLoading`): the item's box with the text and the insets of a group.
 @mixin loading {
   @include item;
+  gap: var(--lc-space-2-5);
+  padding-inline: var(--lc-space-2-5);
   font-size: var(--lc-font-size-sm);
 }
 
@@ -513,6 +515,12 @@
     font-size: var(--lc-font-size-base);
     font-weight: var(--lc-font-weight-medium);
   }
+
+  // The loading row starts on the line of the pills.
+  .lc-sidenav__nav-loading {
+    gap: var(--lc-space-3);
+    padding-inline: var(--lc-space-4);
+  }
 }
 
 // Inside `.lc-sidenav--transparent`.
@@ -540,6 +548,12 @@
     min-height: 3rem;
     padding: 0 var(--lc-space-4);
     font-size: var(--lc-font-size-base);
+  }
+
+  // The loading row starts on the line of the pills.
+  .lc-sidenav__nav-loading {
+    gap: var(--lc-space-3);
+    padding-inline: var(--lc-space-4);
   }
 }
 

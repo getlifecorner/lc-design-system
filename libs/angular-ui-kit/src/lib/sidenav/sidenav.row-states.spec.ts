@@ -8,6 +8,7 @@ import { join } from 'path';
 import { SidenavComponent } from './sidenav.component';
 import type { NavigationItem, NavigationItemContextMenuEvent } from '@lifecorner/angular-ui-kit/models';
 import { audit, computedName, violations } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -365,6 +366,19 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
       expect(rule('.lc-sidenav__nav-hint')).toContain('text-overflow: ellipsis;');
       expect(rule('.lc-sidenav__nav-item--hint .lc-sidenav__nav-label')).toBe('flex: 1 1 auto;');
       expect(rule('.lc-sidenav--collapsed .lc-sidenav__nav-hint')).toBe('display: none;');
+    });
+
+    // 4.2: the row had the insets of an item outside a group, so spinner and text stood 3 and 5 px beside the others.
+    it.each(['sidenav/sidenav', 'sidenav-placeholder/sidenav-placeholder'])('%s: the loading row starts on the line of the rows beside it', (name) => {
+      const line = (selector: string) => {
+        const { gap, padding, 'padding-inline': inline } = valuesOf(`${name}.component.scss`, selector);
+        return { gap, inline: inline ?? padding?.split(' ').slice(1).join(' ') };
+      };
+      expect(line('.lc-sidenav__nav-loading')).toEqual({ gap: 'var(--lc-space-2-5)', inline: 'var(--lc-space-2-5)' });
+      expect(line('.lc-sidenav__nav-children .lc-sidenav__nav-item')).toEqual(line('.lc-sidenav__nav-loading'));
+      const pill = '.lc-sidenav--transparent .lc-sidenav__nav-';
+      expect(line(`${pill}loading`)).toEqual({ gap: 'var(--lc-space-3)', inline: 'var(--lc-space-4)' });
+      expect(line(`${pill}item`)).toEqual(line(`${pill}loading`));
     });
 
     it('disabled content is dimmed, not the control; GrayText in forced colours', () => {
