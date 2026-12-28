@@ -1,4 +1,10 @@
 <style>
+  /* A story stands on the page colour of its theme. Without this line the window behind a story
+     in the dark theme keeps the grey (#121212) that a system in light mode leaves there. */
+  html.dark {
+    background: var(--lc-sheet);
+  }
+
   /* The stripes of Storybook's own tables are a neutral grey. On the petrol of the docs pages
      they are a step of that colour: between the page (#0d2e3c) and a card (#1c3f4f). */
   #storybook-docs table tr:nth-of-type(2n) {
