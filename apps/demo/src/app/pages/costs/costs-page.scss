@@ -27,7 +27,8 @@
 /* A cost centre is a category: its mark is a square, so the round dot beside it is a state. */
 .spent { --lc-chart-legend-radius: calc(var(--lc-radius-mark) / 2); }
 
-/* The one number of the card, and what it means. */
+/* The one number of the card, and what it means. On a narrow phone with large text it
+   ends inside its card. */
 .figure {
   display: flex;
   flex-wrap: wrap;
@@ -35,7 +36,7 @@
   gap: var(--lc-space-1) var(--lc-space-3);
   margin: 0 0 var(--lc-space-3);
 
-  lc-money { font-size: 1.625rem; font-weight: 700; line-height: var(--lc-line-height-tight); }
+  lc-money { font-size: min(1.625rem, 15vw); font-weight: 700; line-height: var(--lc-line-height-tight); }
 }
 
 .ends {
