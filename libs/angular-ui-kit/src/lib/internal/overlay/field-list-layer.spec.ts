@@ -12,30 +12,35 @@ import { SelectComponent } from '../../select';
 import { fieldListLayer } from './field-list-layer';
 import { OverlayStackService } from './overlay-stack.service';
 
-const FIELDS = `
-  <p class="inside">Show only</p>
-  <lc-select label="Project" [options]="options" />
-  <lc-combobox label="Cost centre" [options]="options" />
-  <lc-datepicker label="From" />
-  <lc-datepicker class="appointment" label="Appointment" mode="datetime" />
-  <lc-date-range-picker label="Period" />
-`;
-const FIELD_IMPORTS = [SelectComponent, ComboboxComponent, DatepickerComponent, DateRangePickerComponent];
-const OPTIONS = [
-  { value: 'harbour', label: 'Harbour office' },
-  { value: 'library', label: 'Library' },
-];
+@Component({
+  selector: 'lc-test-fields',
+  imports: [SelectComponent, ComboboxComponent, DatepickerComponent, DateRangePickerComponent],
+  template: `
+    <p class="inside">Show only</p>
+    <lc-select label="Project" [options]="options" />
+    <lc-combobox label="Cost centre" [options]="options" />
+    <lc-datepicker label="From" />
+    <lc-datepicker class="appointment" label="Appointment" mode="datetime" />
+    <lc-date-range-picker label="Period" />
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class FieldsComponent {
+  readonly options = [
+    { value: 'harbour', label: 'Harbour office' },
+    { value: 'library', label: 'Library' },
+  ];
+}
 
 @Component({
-  imports: [...FIELD_IMPORTS, PopoverComponent],
+  imports: [FieldsComponent, PopoverComponent],
   template: `
     <p class="page">Beside</p>
-    <lc-popover><button popover-trigger type="button">Filter</button><div popover-content>${FIELDS}</div></lc-popover>
+    <lc-popover><button popover-trigger type="button">Filter</button><div popover-content><lc-test-fields /></div></lc-popover>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class InPopover {
-  readonly options = OPTIONS;
   private readonly popover = viewChild.required(PopoverComponent);
   show(): void {
     this.popover().open();
@@ -43,12 +48,11 @@ class InPopover {
 }
 
 @Component({
-  imports: [...FIELD_IMPORTS, ModalComponent],
-  template: `<lc-modal [open]="open()" (openChange)="open.set($event)"><div slot="body">${FIELDS}</div></lc-modal>`,
+  imports: [FieldsComponent, ModalComponent],
+  template: `<lc-modal [open]="open()" (openChange)="open.set($event)"><div slot="body"><lc-test-fields /></div></lc-modal>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class InModal {
-  readonly options = OPTIONS;
   readonly open = signal(false);
   show(): void {
     this.open.set(true);
@@ -56,12 +60,11 @@ class InModal {
 }
 
 @Component({
-  imports: [...FIELD_IMPORTS, DrawerComponent],
-  template: `<lc-drawer title="Filter" [open]="open()" (closed)="open.set(false)">${FIELDS}</lc-drawer>`,
+  imports: [FieldsComponent, DrawerComponent],
+  template: `<lc-drawer title="Filter" [open]="open()" (closed)="open.set(false)"><lc-test-fields /></lc-drawer>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class InDrawer {
-  readonly options = OPTIONS;
   readonly open = signal(false);
   show(): void {
     this.open.set(true);
