@@ -162,6 +162,8 @@ describe('rules for enlarged text only', () => {
     it('is read by thirty-four components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
+        // Since 4.2: a group wider than its place takes a second line.
+        'avatar-group/avatar-group.component.scss',
         // Since 4.1: the view switch takes rows, and a day keeps to its column.
         'calendar/calendar.component.scss',
         'card/card.component.scss',

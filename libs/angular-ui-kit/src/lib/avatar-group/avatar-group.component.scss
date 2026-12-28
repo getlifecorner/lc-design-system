@@ -1,4 +1,5 @@
 @use 'sass:math';
+@use '../../styles/mixins' as mix;
 
 // Each size at 100 % text: the avatar's box and the overlap in px, the text of the count.
 $_sizes: (
@@ -47,6 +48,12 @@ $_sizes: (
     font-weight: var(--lc-font-weight-medium);
     flex-shrink: 0;
     user-select: none;
+
+    // With a direction of its own the count would overlap to the wrong side in a page from
+    // right to left (since 4.2).
+    &:dir(rtl) {
+      margin-inline: 0 calc(-1 * var(--lc-avatar-group-overlap, var(--_overlap)));
+    }
   }
 
   // `--lc-avatar-size` and `--lc-avatar-font-size` (4.1) reach the avatars by inheritance;
@@ -80,6 +87,22 @@ $_sizes: (
     &.avatar-group--xs-sm .avatar-group__overflow,
     &.avatar-group--sm .avatar-group__overflow {
       box-shadow: 0 0 0 var(--lc-avatar-ring-width, 2px) var(--lc-avatar-ring-color, var(--lc-sheet));
+    }
+  }
+}
+
+// Enlarged text (since 4.2): a group wider than its place takes a second line, so every
+// name keeps its initials. The faces overlap in each line as in the first; that every line
+// starts at the group's edge, the group pads what the first face of a line reaches out.
+@include mix.enlarged-text {
+  .avatar-group {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    max-inline-size: 100%;
+    padding-inline-start: var(--lc-avatar-group-overlap, var(--_overlap));
+
+    > .avatar-group__item:first-child {
+      margin-inline-start: calc(-1 * var(--lc-avatar-group-overlap, var(--_overlap)));
     }
   }
 }

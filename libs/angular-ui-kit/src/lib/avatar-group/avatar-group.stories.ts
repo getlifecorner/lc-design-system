@@ -7,7 +7,7 @@ const meta: Meta<AvatarGroupComponent> = {
   argTypes: {
     avatars: {
       description:
-      'Avatars to show (`AvatarGroupItem[]`: `name`, `src`, `alt`, `color` — `default` or a member colour `member-1` … `member-6`). Since 3.48: `bg` / `fg` set the item\'s identity colours (`--lc-avatar-bg` / `--lc-avatar-fg` on that avatar; any colour or `var()`), pick a 4.5:1 pair',
+      'Avatars to show (`AvatarGroupItem[]`: `name`, `src`, `alt`, `color` — `default` or a member colour `member-1` … `member-6`). Since 3.48: `bg` / `fg` set the item\'s identity colours (`--lc-avatar-bg` / `--lc-avatar-fg` on that avatar; any colour or `var()`), pick a 4.5:1 pair. At enlarged text (from 125 %) a group wider than its place takes a second line (since 4.2)',
       table: { defaultValue: { summary: '[]' } },
     },
     size: {
@@ -132,3 +132,39 @@ export const IdentityColours: Story = {
   },
 };
 
+type StoryTextSize = '200%' | '100%';
+
+/** At 200 % text a group wider than its place takes a second line. */
+export const LargeText: StoryObj<AvatarGroupComponent & { textSize: StoryTextSize }> = {
+  name: 'Groups at 200 % Text (phone)',
+  args: { textSize: '200%' },
+  argTypes: {
+    textSize: {
+      control: 'inline-radio',
+      options: ['200%', '100%'],
+      description:
+        "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+      table: { defaultValue: { summary: "'200%'" } },
+    },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: from 125 % text size (a 20 px root) a group that is wider than its place wraps, and every line starts at the edge of the group with the same overlap. Until then six faces of size `md` were 440 px wide at 200 % and made the page wider than a phone. At 100 % (`textSize`) nothing changes. Where a second line has no room, `--lc-avatar-size` in px keeps the faces at one size. Open it in the canvas at 360 or 320 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, avatars: teamMembers },
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="display: grid; gap: 24px; padding: 16px;">
+        <lc-avatar-group [avatars]="avatars" />
+        <lc-avatar-group [avatars]="avatars" size="sm" [showRing]="true" />
+      </div>
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+    moduleMetadata: { imports: [AvatarGroupComponent] },
+  }),
+};

@@ -60,7 +60,10 @@ export interface AvatarGroupItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvatarGroupComponent {
-  /** List of avatars to show */
+  /**
+   * List of avatars to show. At enlarged text (from 125 %) a group wider than its place
+   * takes a second line (since 4.2).
+   */
   avatars = input.required<AvatarGroupItem[]>();
 
   /**
