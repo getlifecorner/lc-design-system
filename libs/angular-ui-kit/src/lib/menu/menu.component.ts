@@ -460,7 +460,8 @@ export class MenuComponent implements OnDestroy {
    * scrolling or `overflow: hidden` container can't clip it) at an element
    * (below or above it as `position` says, 8 px apart) or at a viewport point
    * (`{ x: clientX, y: clientY }`, a context menu). The panel flips and shifts
-   * to stay 8 px inside the viewport, and closes on Escape, Tab, a click
+   * to stay 8 px inside the viewport (since 4.3 also where it fitted at 0 to 7
+   * px from the left or the top edge), and closes on Escape, Tab, a click
    * outside the panel and the anchor element, and any scroll outside the panel
    * (the app's `closed` handler sets `open` false). Focus returns to the
    * projected trigger, else the anchor element, else the element focused
@@ -912,6 +913,18 @@ export class MenuComponent implements OnDestroy {
       });
     });
 
+    // Since 4.3: a panel in the overlay as well. In the read phase, because CDK places
+    // the pane in the phase before it.
+    afterRenderEffect({
+      read: () => {
+        const open = this.popupOpen() && !!this.activeAnchor();
+        this.items();
+        this.loading();
+        this.room();
+        if (open) untracked(() => this.keepOverlayInWindow());
+      },
+    });
+
     // Since 4.2: a room panel knows its size and its side one render later.
     afterRenderEffect(() => {
       if (this.room()) untracked(() => this.leaveParent());
@@ -923,10 +936,14 @@ export class MenuComponent implements OnDestroy {
       const room = this.roomMode();
       const atTrigger = !this.activeAnchor();
       const beside = isSidePosition(this.position());
-      if (!room && !atTrigger) return;
       const subscription = this.viewportRuler.change().subscribe(() => {
         if (room) this.measureRoom(false);
-        if (atTrigger && !beside) this.keepInWindow();
+        if (!atTrigger) {
+          this.connectedOverlay()?.overlayRef?.updatePosition();
+          this.keepOverlayInWindow();
+          return;
+        }
+        if (!beside) this.keepInWindow();
         this.leaveParent();
       });
       onCleanup(() => subscription.unsubscribe());
@@ -1362,9 +1379,32 @@ export class MenuComponent implements OnDestroy {
     const shifted = parseFloat(panel.style.getPropertyValue('--_lc-menu-shift')) || 0;
     const start = box.getBoundingClientRect().left + box.clientLeft + panel.offsetLeft - shifted;
     const end = panel.ownerDocument.documentElement.clientWidth - ROOM_MARGIN - panel.offsetWidth;
-    const shift = Math.round(Math.max(ROOM_MARGIN, Math.min(start, end)) - start);
+    // Whole pixels, rounded away from the edge (since 4.3; up to half a px of the 8 was missing).
+    const missing = Math.max(ROOM_MARGIN, Math.min(start, end)) - start;
+    const shift = missing > 0 ? Math.ceil(missing) : Math.floor(missing);
     if (shift) this.renderer.setStyle(panel, '--_lc-menu-shift', `${shift}px`, RendererStyleFlags2.DashCase);
     else this.renderer.removeStyle(panel, '--_lc-menu-shift', RendererStyleFlags2.DashCase);
+  }
+
+  /**
+   * Since 4.3: a panel in the overlay stands 8 px from the left and the top edge
+   * of the window too. CDK's fit test counts the viewport margin at the right and
+   * the bottom only, so there a panel "fits" at 0 to 7 px. Counted from the pane
+   * and the panel's margin, which neither the entrance animation nor this moves.
+   */
+  private keepOverlayInWindow(): void {
+    const panel = this.panelElement()?.nativeElement;
+    const pane = this.connectedOverlay()?.overlayRef?.overlayElement;
+    if (!panel || !pane) return;
+    const { left, top } = pane.getBoundingClientRect();
+    const { marginLeft, marginTop } = getComputedStyle(panel);
+    for (const [name, start] of [
+      ['--_lc-menu-shift', left + (parseFloat(marginLeft) || 0)],
+      ['--_lc-menu-drop', top + (parseFloat(marginTop) || 0)],
+    ] as const) {
+      if (start < ROOM_MARGIN) this.renderer.setStyle(panel, name, `${ROOM_MARGIN - start}px`, RendererStyleFlags2.DashCase);
+      else this.renderer.removeStyle(panel, name, RendererStyleFlags2.DashCase);
+    }
   }
 
   /**

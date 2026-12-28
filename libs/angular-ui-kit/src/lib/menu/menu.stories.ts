@@ -1109,6 +1109,57 @@ class MenuSidePositionsDemoComponent {
   }
 }
 
+/**
+ * Since 4.3: menus at the left edge of the window: below and above a button that
+ * stands 3 px from it, and at a point. They stay open (the demo ignores `closed`).
+ */
+@Component({
+  selector: 'lc-menu-window-edge-demo',
+  standalone: true,
+  imports: [MenuComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div dir="ltr" style="display: flex; flex-direction: column; align-items: flex-start; gap: 184px; min-height: 680px; padding: 8px 0 0; margin-left: 3px;">
+      <span #below><lc-button variant="outline">Below</lc-button></span>
+      <span #above><lc-button variant="outline">Above</lc-button></span>
+      <lc-menu [items]="items" [open]="open()" [anchor]="below" position="bottom-left" ariaLabel="Actions, below" />
+      <lc-menu [items]="items" [open]="open()" [anchor]="above" position="top-left" ariaLabel="Actions, above" />
+      <lc-menu [items]="items" [open]="open()" [anchor]="point" ariaLabel="Actions, at a point" />
+    </div>
+  `,
+})
+class MenuWindowEdgeDemoComponent {
+  protected readonly items: MenuItem[] = [
+    { id: 'open', label: 'Open' },
+    { id: 'duplicate', label: 'Duplicate' },
+  ];
+  protected readonly point = { x: 3, y: 480 };
+  protected readonly open = signal(false);
+
+  constructor() {
+    afterNextRender(() => setTimeout(() => this.open.set(true), 100));
+  }
+}
+
+/** Since 4.3: 8 px from the window's edge, also where the trigger stands closer. */
+export const AtTheWindowEdge: Story = {
+  name: 'At the Window Edge',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.3: with `[anchor]` a panel stands at least 8 px from every edge of the window. The two buttons stand 3 px from its left edge, the third menu opens at the point `{ x: 3, y: 480 }`; all three panels start at 8 px (before, a panel stayed at 0 to 7 px where it just fitted). In a page with `dir="rtl"` the same holds at that edge, the end of the row. Three menus are open at once here (the demo keeps them open).',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [MenuWindowEdgeDemoComponent] },
+    template: `<lc-menu-window-edge-demo />`,
+  }),
+};
+
 /** Since 3.51: `right-start` and `left-start`. */
 export const SidePositions: Story = {
   name: 'Side Positions',

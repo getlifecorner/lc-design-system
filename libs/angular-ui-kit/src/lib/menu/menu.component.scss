@@ -285,9 +285,10 @@
 
 // The overlay pane holds the panel in flow (CDK places the pane): 8 px from
 // an element on either side, so a flipped panel keeps the gap; none at a point.
+// The two hooks are the way back to 8 px from the window's left and top edge.
 .lc-menu__dropdown.lc-menu__dropdown--overlay {
   position: relative;
-  inset: auto;
+  inset: var(--_lc-menu-drop, 0px) auto auto var(--_lc-menu-shift, 0px);
   z-index: auto;
   margin-block: var(--lc-space-2);
   max-height: calc(100dvh - 32px);
