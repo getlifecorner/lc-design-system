@@ -491,7 +491,7 @@ export const BesideALongText: Story = {
     docs: {
       description: {
         story:
-          'Since 4.2 `lc-input`, `lc-datepicker` and `lc-filter-bar` keep at least `min(8rem, 37vw)` beside a text without a width: 128 px, and 133 px on a phone of 360 px with text at 200 %. `lc-select`, `lc-combobox`, `lc-tag-input`, `lc-search-input` and `lc-color-picker` do so since 4.1. Before, such a text left 35 px to an input and 73 px to a date field, and the filter bar had no width at all, with its search standing 200 px outside it. Now the text wraps, and the filters get as narrow as their bar. A width the app sets still wins, and in columns of plain `1fr` no field is wider than its column. The first eight rows are a grid `auto 1fr`, the next two a flex row, the last two a table.',
+          'Since 4.2 `lc-input`, `lc-datepicker` and `lc-filter-bar` keep at least `min(8rem, 37vw)` beside a text without a width: 128 px, and 133 px on a phone of 360 px with text at 200 %. `lc-combobox`, `lc-tag-input`, `lc-search-input` and `lc-color-picker` do so since 4.1, and `lc-select` keeps the start of its choice in sight. Before, such a text left 35 px to an input and 73 px to a date field, and the filter bar had no width at all, with its search standing 200 px outside it. Now the text wraps, and the filters get as narrow as their bar. A width the app sets still wins, and in columns of plain `1fr` no field is wider than its column. The first eight rows are a grid `auto 1fr`, the next two a flex row, the last two a table.',
       },
     },
   },
@@ -522,7 +522,7 @@ export const BesideALongText: Story = {
       filters: [
         { key: 'search', label: 'Search', type: 'search', placeholder: 'Find a task' },
         { key: 'project', label: 'Project', type: 'select', options: [{ value: 'morgenbucht', label: 'Morgenbucht roof garden' }, { value: 'ostkai', label: 'Ostkai courtyard' }] },
-        { key: 'due', label: 'Due', type: 'toggle', options: [{ value: '', label: 'All' }, { value: 'overdue', label: 'Overdue only' }] },
+        { key: 'due', label: 'Show', type: 'toggle', options: [{ value: '', label: 'All' }, { value: 'due', label: 'Due' }] },
       ],
     },
     styles: [
@@ -532,7 +532,8 @@ export const BesideALongText: Story = {
        p { margin: 0; color: var(--lc-ink-2); font-size: var(--lc-text); }
        strong { display: block; color: var(--lc-ink); font-weight: var(--lc-font-weight-medium); }
        table { inline-size: 100%; border-collapse: collapse; font-size: var(--lc-text); }
-       th, td { padding: 8px; border-block-end: 1px solid var(--lc-hairline); text-align: start; }`,
+       th, td { padding: 8px; border-block-end: 1px solid var(--lc-hairline); text-align: start; }
+       p, th, td { overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 12 4 3; }`,
     ],
     template: `
       <div class="settings">

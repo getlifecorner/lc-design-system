@@ -220,7 +220,7 @@ export const TagInput: Story = {
 
 /** One 10rem (160 px) column of wrapping chips in one size and language. */
 const wrapColumn = (lang: string, size: string, long: string, short: string, remove: string) => `
-  <div lang="${lang}" style="width: 10rem; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
+  <div lang="${lang}" style="width: 10rem; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
     <div style="font: 11px monospace; color: var(--lc-ink-3);">${size} · ${lang}</div>
     <lc-chip tone="info" size="${size}" icon="heart" [wrap]="true">${long}</lc-chip>
     <lc-chip tone="info" size="${size}" [removable]="true" removeAriaLabel="${remove}" [wrap]="true">${long}</lc-chip>
@@ -248,7 +248,7 @@ export const Wrap: Story = {
     props: args,
     template: `
       <div style="display: flex; flex-direction: column; gap: 24px;">
-        <div lang="en" style="width: 10rem;">
+        <div lang="en" style="width: 10rem; max-width: 100%;">
           <lc-chip [tone]="tone" [variant]="variant" [size]="size" [icon]="icon" [wrap]="wrap">Irrigation, lighting, planting</lc-chip>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start;">
