@@ -90,13 +90,14 @@ export interface ListItem extends ItemRowState {
   /**
    * Label of the row's action: a button at the end of the row, a control of its own
    * (`actionClick`). Since 4.2 also beside `href`: the row is the link, the action
-   * stands above it and is no part of it.
+   * stands above it and is no part of it. A symbol such as `›` or `×` is no name: a
+   * screen reader reads the character or nothing, so set `actionAriaLabel` with it.
    */
   action?: string;
   /**
    * Accessible name of this row's action when the visible label repeats on
-   * every row (e.g. „Entfernen“ → „iPhone · Safari entfernen“). The visible
-   * label must be part of it (WCAG 2.5.3).
+   * every row (e.g. „Entfernen“ → „iPhone · Safari entfernen“) or is only a symbol
+   * (`›` → "Open Billing"). A visible word must be part of it (WCAG 2.5.3).
    */
   actionAriaLabel?: string;
   /**

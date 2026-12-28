@@ -168,7 +168,7 @@ Use for one name per item with an optional line or action; rows with columns to 
 - Trailing badges with color variants
 - Metadata text (dates, sizes, counts)
 - Action buttons with click events; since 3.3: \`actionVariant\`, \`actionSize\` and a per-row
-  \`ListItem.actionAriaLabel\` when the visible label repeats on every row
+  \`ListItem.actionAriaLabel\` when the visible label repeats on every row or is only a symbol
 - Long unbroken texts wrap (since 3.3); pointer and hover only on \`clickable\` rows (since 3.3)
 - Selected state: a tinted row and, since 3.33, \`aria-current="true"\` on the row element (pair it with a visible mark such as a badge)
 - Accessible with ARIA list role; \`clickable\` rows are keyboard-operable
@@ -307,15 +307,16 @@ export const WithDisabled: Story = {
   },
 };
 
+/** The action is only a symbol, so each row names it with `actionAriaLabel`. */
 export const SettingsMenu: Story = {
   name: 'Settings Menu (Composition)',
   args: {
     items: [
-      { label: 'General', icon: 'cog-6-tooth', action: '›' },
-      { label: 'Notifications', icon: 'bell', action: '›' },
-      { label: 'Privacy & Security', icon: 'shield-check', action: '›' },
-      { label: 'Billing', icon: 'credit-card', action: '›' },
-      { label: 'Integrations', icon: 'puzzle-piece', action: '›' },
+      { label: 'General', icon: 'cog-6-tooth', action: '›', actionAriaLabel: 'Open General' },
+      { label: 'Notifications', icon: 'bell', action: '›', actionAriaLabel: 'Open Notifications' },
+      { label: 'Privacy & Security', icon: 'shield-check', action: '›', actionAriaLabel: 'Open Privacy & Security' },
+      { label: 'Billing', icon: 'credit-card', action: '›', actionAriaLabel: 'Open Billing' },
+      { label: 'Integrations', icon: 'puzzle-piece', action: '›', actionAriaLabel: 'Open Integrations' },
       { label: 'Delete Account', icon: 'trash' },
     ],
     variant: 'card',
