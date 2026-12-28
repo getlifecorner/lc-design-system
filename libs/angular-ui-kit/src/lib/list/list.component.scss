@@ -371,6 +371,12 @@
     outline-offset: -2px;
   }
 
+  // The browser paints the transparent border between two rows there. A corner would bend its
+  // ends, and those of the bar of a selected row; the list keeps its own corners (4.2).
+  .lc-list--default .lc-list__item {
+    border-radius: 0;
+  }
+
   // 3.44: a disabled row with a reason (its rules are at the end of this
   // file; one more class, so this wins) in the system's disabled ink.
   .lc-list .lc-list__item--disabled.lc-list__item--has-reason > * {
