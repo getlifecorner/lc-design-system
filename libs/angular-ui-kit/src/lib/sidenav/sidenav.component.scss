@@ -1495,6 +1495,12 @@
     }
   }
 
+  // Half of a pill's least height instead of `full`: one or two lines look the same, and with
+  // more of them the corner stays off the text.
+  .lc-sidenav--transparent:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item {
+    border-radius: 1.5rem;
+  }
+
   .lc-sidenav--drawer {
     // Wider than the 280 px of 100 % text, and still 44 px of the page to tap beside it.
     @media (max-width: 480px) {

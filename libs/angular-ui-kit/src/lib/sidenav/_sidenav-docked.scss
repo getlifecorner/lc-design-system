@@ -345,7 +345,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--lc-space-3);
+  // Between the icon, the name and what follows. Since 4.2 it keeps its px with larger text, as the
+  // icon and the insets do: in a rail with a width in px the names need that room.
+  --_icon-gap: min(var(--lc-space-3), 12px);
+  gap: var(--_icon-gap);
   // Since 4.0 the density sets the height: 42 px, 44 px below 1024 px and on
   // a touch screen. Items inside a group are 36 px with a mouse.
   min-height: var(--_lc-sidenav-item-height, var(--lc-nav-item-height));
@@ -363,8 +366,8 @@
 // (`childrenLoading`): the item's box with the text and the insets of a group.
 @mixin loading {
   @include item;
-  gap: var(--lc-space-2-5);
-  padding-inline: var(--lc-space-2-5);
+  --_icon-gap: min(var(--lc-space-2-5), 10px);
+  padding-inline: min(var(--lc-space-2-5), 10px);
   font-size: var(--lc-font-size-sm);
 }
 
@@ -390,7 +393,8 @@
   }
 }
 
-// Every deeper level indents another 26 px (the first step 30 px).
+// Every deeper level indents another 26 px (the first step 30 px). The insets keep their px with
+// larger text, as the rows' do (4.2); only the step from the second level on grows with it.
 @mixin children {
   // Since 4.0 a line shows how far a group reaches, at every level: it starts
   // under the middle of the group's icon.
@@ -401,20 +405,21 @@
     flex-direction: column;
     gap: 1px;
     margin-inline-start: calc(var(--lc-sidenav-item-padding-inline) + var(--lc-sidenav-icon-size, 20px) * 0.5);
-    padding-inline-start: var(--lc-space-1-5);
+    padding-inline-start: min(var(--lc-space-1-5), 6px);
     border-inline-start: 1px solid var(--lc-sidenav-guide, color-mix(in srgb, currentColor 32%, transparent));
     color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
   }
 
   .lc-sidenav__nav-children .lc-sidenav__nav-children {
-    margin-inline-start: calc(var(--lc-space-2-5) + 9px);
+    margin-inline-start: calc(min(var(--lc-space-2-5), 10px) + 9px);
+    padding-inline-start: var(--lc-space-1-5);
   }
 
   // Only what stands inside a group is smaller; an item of a section has the size
   // of a loose one. At this weight the transparent rail's 16 px still win.
   .lc-sidenav__nav-children .lc-sidenav__nav-item {
-    gap: var(--lc-space-2-5);
-    padding-inline: var(--lc-space-2-5);
+    --_icon-gap: min(var(--lc-space-2-5), 10px);
+    padding-inline: min(var(--lc-space-2-5), 10px);
     font-size: var(--lc-font-size-sm);
   }
 
@@ -509,8 +514,13 @@
     gap: var(--lc-space-1);
   }
 
+  // The insets belong to the pill and grow with its text.
+  .lc-sidenav__nav-children {
+    padding-inline-start: var(--lc-space-1-5);
+  }
+
   .lc-sidenav__nav-item {
-    gap: var(--lc-space-3);
+    --_icon-gap: var(--lc-space-3);
     min-height: 3rem;
     padding: 0 var(--lc-space-4);
     border-radius: var(--lc-radius-full);
@@ -520,7 +530,7 @@
 
   // The loading row starts on the line of the pills.
   .lc-sidenav__nav-loading {
-    gap: var(--lc-space-3);
+    --_icon-gap: var(--lc-space-3);
     padding-inline: var(--lc-space-4);
   }
 }
@@ -545,8 +555,13 @@
     gap: var(--lc-space-1);
   }
 
+  // The insets belong to the pill and grow with its text.
+  .lc-sidenav__nav-children {
+    padding-inline-start: var(--lc-space-1-5);
+  }
+
   .lc-sidenav__nav-item {
-    gap: var(--lc-space-3);
+    --_icon-gap: var(--lc-space-3);
     min-height: 3rem;
     padding: 0 var(--lc-space-4);
     font-size: var(--lc-font-size-base);
@@ -554,7 +569,7 @@
 
   // The loading row starts on the line of the pills.
   .lc-sidenav__nav-loading {
-    gap: var(--lc-space-3);
+    --_icon-gap: var(--lc-space-3);
     padding-inline: var(--lc-space-4);
   }
 }
@@ -793,7 +808,7 @@
   }
 
   .lc-sidenav__nav-children .lc-sidenav__nav-item-row {
-    --_row-end: var(--lc-space-2-5);
+    --_row-end: min(var(--lc-space-2-5), 10px);
   }
 
   .lc-sidenav--transparent .lc-sidenav__nav-item-row {
@@ -814,7 +829,8 @@
       padding-inline-end: var(--_row-end);
 
       > .lc-sidenav__nav-chevron {
-        margin-inline-start: calc(36px - var(--lc-space-3));
+        // Inside a group too the gap of the first level counts.
+        margin-inline-start: calc(36px - max(var(--_icon-gap), min(var(--lc-space-3), 12px)));
       }
     }
   }
@@ -868,15 +884,15 @@
     order: 1;
     flex: 0 0 100%;
     box-sizing: border-box;
-    padding-inline-start: calc(var(--lc-sidenav-icon-size, 20px) + var(--lc-space-3));
+    padding-inline-start: calc(var(--lc-sidenav-icon-size, 20px) + var(--_icon-gap));
     white-space: normal;
     overflow-wrap: anywhere;
     text-align: start;
   }
 
-  // Inside a group the icon and its gap are smaller, and an item may have no icon.
+  // Inside a group the icon is smaller, and an item may have no icon.
   .lc-sidenav__nav-children .lc-sidenav__nav-hint {
-    padding-inline-start: calc(18px + var(--lc-space-2-5));
+    padding-inline-start: calc(18px + var(--_icon-gap));
   }
 
   .lc-sidenav__nav-item:not(:has(> .lc-sidenav__nav-icon)) > .lc-sidenav__nav-hint {

@@ -227,6 +227,7 @@ describe.each(['checkbox', 'radio'])('the texts of a %s', (name) => {
 describe('the names in a sidenav', () => {
   const file = 'sidenav/sidenav.component.scss';
   const DRAWER = '.lc-sidenav--drawer';
+  const PILL = '.lc-sidenav--transparent';
   const PHONE = /^@container style\(--_lc-text-enlarged: 1px\) @media \(max-width: 480px\)$/;
   /** A rule for the names, in the drawer and on the docked rail; one for the panel stands below `DRAWER`. */
   const rule = (selector: string) => valuesOf(file, `.lc-sidenav ${selector}`, ENLARGED);
@@ -238,7 +239,8 @@ describe('the names in a sidenav', () => {
   // its placeholder takes the same lines, so no row moves when the sidenav comes.
   it('follow the same rules in the drawer, on the docked rail and in its placeholder', () => {
     const enlarged = (path: string) => rulesOf(path).filter((r) => r.at.includes('--_lc-text-enlarged'));
-    const names = enlarged(file).filter((r) => !r.selectors[0].startsWith(DRAWER));
+    // The drawer's own box, and the corner of a pill, which the placeholder doesn't draw.
+    const names = enlarged(file).filter((r) => !r.selectors[0].startsWith(DRAWER) && !r.selectors[0].startsWith(PILL));
     for (const { selectors } of names) expect(selectors.filter((selector) => !selector.startsWith('.lc-sidenav '))).toEqual([]);
     const placeholder = enlarged('sidenav-placeholder/sidenav-placeholder.component.scss');
     const rows = names.filter((r) => !r.selectors[0].includes('__brand'));
@@ -284,10 +286,9 @@ describe('the names in a sidenav', () => {
     expect(rule('.lc-sidenav__nav-item--hint')).toEqual({ 'flex-wrap': 'wrap', 'row-gap': '0' });
     // From a basis of 0 the name stays in the line of its icon and its badge, however long it is.
     expect(rule('.lc-sidenav__nav-item--hint .lc-sidenav__nav-label')).toEqual({ flex: '1 1 0' });
-    const start = (box: string) => {
-      const { width } = valuesOf(file, `${box}.lc-sidenav__nav-icon`);
-      return `calc(${width} + ${valuesOf(file, `${box}.lc-sidenav__nav-item`)['gap']})`;
-    };
+    // The gap of the row, whatever the rail: the hint inherits it from its item.
+    expect(valuesOf(file, '.lc-sidenav__nav-item')['gap']).toBe('var(--_icon-gap)');
+    const start = (box: string) => `calc(${valuesOf(file, `${box}.lc-sidenav__nav-icon`)['width']} + var(--_icon-gap))`;
     expect(rule('.lc-sidenav__nav-hint')).toEqual({
       order: '1',
       flex: '0 0 100%',
@@ -297,10 +298,36 @@ describe('the names in a sidenav', () => {
       'overflow-wrap': 'anywhere',
       'text-align': 'start',
     });
-    // In a group the icon and its gap are smaller; an item may have no icon at all.
+    // In a group the icon is smaller; an item may have no icon at all.
     const GROUP = '.lc-sidenav__nav-children ';
     expect(rule(`${GROUP}.lc-sidenav__nav-hint`)).toEqual({ 'padding-inline-start': start(GROUP) });
     expect(rule('.lc-sidenav__nav-item:not(:has(> .lc-sidenav__nav-icon)) > .lc-sidenav__nav-hint')).toEqual({ 'padding-inline-start': '0' });
+  });
+
+  // In rem they took up to 60 px more at 200 % text: a name in a group had 63 px left and broke in the middle of a syllable.
+  it.each(['sidenav/sidenav', 'sidenav-placeholder/sidenav-placeholder'])('%s: have gaps and insets that keep the px of 100 % text', (name) => {
+    const sheet = `${name}.component.scss`;
+    const GROUP = '.lc-sidenav__nav-children';
+    const [gap, inset, step] = ['min(var(--lc-space-3), 12px)', 'min(var(--lc-space-2-5), 10px)', 'min(var(--lc-space-1-5), 6px)'];
+    expect(valuesOf(sheet, '.lc-sidenav__nav-item')).toMatchObject({ '--_icon-gap': gap, gap: 'var(--_icon-gap)' });
+    for (const row of [`${GROUP} .lc-sidenav__nav-item`, '.lc-sidenav__nav-loading']) {
+      expect(valuesOf(sheet, row)).toMatchObject({ '--_icon-gap': inset, 'padding-inline': inset });
+    }
+    expect(valuesOf(sheet, `${GROUP} .lc-sidenav__nav-item-row`)).toEqual({ '--_row-end': inset });
+    expect(valuesOf(sheet, GROUP)['padding-inline-start']).toBe(step);
+    // One level further in is a step that grows with the text; the line stays under the middle of the group's icon.
+    expect(valuesOf(sheet, `${GROUP} ${GROUP}`)).toEqual({ 'margin-inline-start': `calc(${inset} + 9px)`, 'padding-inline-start': 'var(--lc-space-1-5)' });
+    // The insets of the transparent rail belong to its pills.
+    expect(valuesOf(sheet, `${PILL} .lc-sidenav__nav-item`)).toMatchObject({ '--_icon-gap': 'var(--lc-space-3)', padding: '0 var(--lc-space-4)' });
+    expect(valuesOf(sheet, `${PILL} .lc-sidenav__nav-loading`)).toEqual({ '--_icon-gap': 'var(--lc-space-3)', 'padding-inline': 'var(--lc-space-4)' });
+    expect(valuesOf(sheet, `${PILL} ${GROUP}`)['padding-inline-start']).toBe('var(--lc-space-1-5)');
+  });
+
+  // With `full` the corner of a pill of seven lines reached 18 px over the end of its first line.
+  it('stand in a pill whose corner is half of its least height', () => {
+    const pill = valuesOf(file, `${PILL} .lc-sidenav__nav-item`);
+    expect(pill).toMatchObject({ 'border-radius': 'var(--lc-radius-full)', 'min-height': '3rem' });
+    expect(valuesOf(file, `${PILL}:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item`, ENLARGED)).toEqual({ 'border-radius': '1.5rem' });
   });
 
   // In rem it was 80 px wide at 200 % text and lay over the brand and the first row.

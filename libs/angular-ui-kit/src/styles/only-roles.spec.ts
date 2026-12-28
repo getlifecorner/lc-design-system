@@ -30,6 +30,7 @@ const CORNERS: readonly Exception[] = [
   { sheet: 'provider-button', value: /^4px$/, reason: "the sign-in providers' brand rules" },
   { sheet: 'badge', value: /^math\.div\(\$height, 2\)$/, reason: 'half of one line, so a wrapped badge is a rounded box and not a pill' },
   { sheet: 'log-viewer', value: /^calc\(0\.5lh/, reason: 'half of one line, so a jump button of two lines is a rounded box and not a pill' },
+  { sheet: 'sidenav', value: /^1\.5rem$/, reason: 'half of the least height of a row on the transparent rail, so a name of many lines stands in a rounded box and not a pill' },
   { sheet: 'device-frame', value: /_lc-device-frame-bezel/, reason: "concentric with the device's bezel" },
   { sheet: 'slider', value: /^2px \/ 22px$/, reason: 'round ends of the 4 px track inside the 44 px of touch' },
 ];

@@ -455,9 +455,10 @@ export class SidenavComponent implements OnDestroy {
   /**
    * A second line under `brandName` (since 3.44), e.g. the area
    * ("Settings"); the name then keeps one line, each with an ellipsis, and
-   * the block keeps its height. Joins the link's name after the brand name
-   * (`brandAriaLabel` still wins). Hidden on the rail. Empty: one name of up to
-   * two lines, as before.
+   * the block keeps its height. With enlarged text (125 % and more, in the
+   * drawer above 100 %) both take the lines they need and the block grows.
+   * Joins the link's name after the brand name (`brandAriaLabel` still wins).
+   * Hidden on the rail. Empty: one name of up to two lines, as before.
    * @default ''
    */
   readonly brandSubtitle = input('');

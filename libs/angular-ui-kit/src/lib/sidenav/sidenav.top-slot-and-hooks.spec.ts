@@ -632,9 +632,12 @@ describe('lc-sidenav 3.47 styles (AC-S1, S4, S5, S7, S8, S10, S11)', () => {
   it('AC-S5: every deeper level hangs on a guide line under the middle of its parent’s icon (4.0)', () => {
     const first = rule('.lc-sidenav__nav-children');
     expect(first).toContain('margin-inline-start: calc(var(--lc-sidenav-item-padding-inline) + var(--lc-sidenav-icon-size, 20px) * 0.5)');
-    expect(first).toContain('padding-inline-start: var(--lc-space-1-5)');
+    // 6 px, also with larger text (4.2); a level further in is a step that grows with the text.
+    expect(first).toContain('padding-inline-start: min(var(--lc-space-1-5), 6px)');
     expect(first).toContain('border-inline-start: 1px solid var(--lc-sidenav-guide,');
-    expect(rule('.lc-sidenav__nav-children .lc-sidenav__nav-children')).toContain('margin-inline-start: calc(var(--lc-space-2-5) + 9px)');
+    const deeper = rule('.lc-sidenav__nav-children .lc-sidenav__nav-children');
+    expect(deeper).toContain('margin-inline-start: calc(min(var(--lc-space-2-5), 10px) + 9px)');
+    expect(deeper).toContain('padding-inline-start: var(--lc-space-1-5)');
   });
 
   it('AC-S7: a row’s action button has a 44 × 44 hit area (28 + 2 × 8)', () => {

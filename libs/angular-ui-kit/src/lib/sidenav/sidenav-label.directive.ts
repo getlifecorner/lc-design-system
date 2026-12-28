@@ -13,11 +13,12 @@ export interface SidenavLabelContext {
 
 /**
  * Replaces an `lc-sidenav` item's label text at every level (since 3.47),
- * inside `.lc-sidenav__nav-label` (one line, ellipsis kept). The template must
- * show the label text: it is the link's accessible name. Put nothing
- * interactive in it. The sidenav's `highlight` is not applied; the template
- * gets it in its context. Since 4.2 the template may begin with an `@let` in a
- * prerendered page too.
+ * inside `.lc-sidenav__nav-label`: one line that ends in an ellipsis, and with
+ * enlarged text (125 % and more, in the drawer above 100 %) as many lines as it
+ * needs. The template must show the label text: it is the link's accessible
+ * name. Put nothing interactive in it. The sidenav's `highlight` is not
+ * applied; the template gets it in its context. Since 4.2 the template may
+ * begin with an `@let` in a prerendered page too.
  *
  * @example
  * ```html

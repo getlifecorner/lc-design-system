@@ -185,7 +185,7 @@ const meta: Meta<SidenavComponent> = {
     },
     brandSubtitle: {
       control: 'text',
-      description: 'Since 3.44: a second line under `brandName` (the name then keeps one line); joins the link name. Hidden on the rail',
+      description: 'Since 3.44: a second line under `brandName` (the name then keeps one line, with enlarged text as many as it needs); joins the link name. Hidden on the rail',
       table: { defaultValue: { summary: "''" } },
     },
     brandLetter: {

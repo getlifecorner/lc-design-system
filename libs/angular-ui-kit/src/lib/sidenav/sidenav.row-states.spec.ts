@@ -371,10 +371,10 @@ describe('lc-sidenav row states, action items, lazy children (3.44)', () => {
     // 4.2: the row had the insets of an item outside a group, so spinner and text stood 3 and 5 px beside the others.
     it.each(['sidenav/sidenav', 'sidenav-placeholder/sidenav-placeholder'])('%s: the loading row starts on the line of the rows beside it', (name) => {
       const line = (selector: string) => {
-        const { gap, padding, 'padding-inline': inline } = valuesOf(`${name}.component.scss`, selector);
+        const { '--_icon-gap': gap, padding, 'padding-inline': inline } = valuesOf(`${name}.component.scss`, selector);
         return { gap, inline: inline ?? padding?.split(' ').slice(1).join(' ') };
       };
-      expect(line('.lc-sidenav__nav-loading')).toEqual({ gap: 'var(--lc-space-2-5)', inline: 'var(--lc-space-2-5)' });
+      expect(line('.lc-sidenav__nav-loading')).toEqual({ gap: 'min(var(--lc-space-2-5), 10px)', inline: 'min(var(--lc-space-2-5), 10px)' });
       expect(line('.lc-sidenav__nav-children .lc-sidenav__nav-item')).toEqual(line('.lc-sidenav__nav-loading'));
       const pill = '.lc-sidenav--transparent .lc-sidenav__nav-';
       expect(line(`${pill}loading`)).toEqual({ gap: 'var(--lc-space-3)', inline: 'var(--lc-space-4)' });
