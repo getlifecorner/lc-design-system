@@ -338,9 +338,10 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       solo.componentRef.setInput('open', true);
       solo.detectChanges();
       const shape = (name: string) => `span.lc-sidenav-placeholder__shape.lc-sidenav-placeholder__${name}`;
+      // 4.2: `__more` draws no box below 125 % text (see "at enlarged text"), and `__text` has no rule there.
       const describe = (el: Element): string => {
-        const name = `${el.tagName.toLowerCase()}.${Array.from(el.classList).join('.')}`;
-        const inner = Array.from(el.children).map(describe).join(' ');
+        const name = `${el.tagName.toLowerCase()}.${Array.from(el.classList).filter((c) => !c.startsWith('lc-sidenav-placeholder__text')).join('.')}`;
+        const inner = Array.from(el.children).filter((child) => !child.classList.contains('lc-sidenav-placeholder__more')).map(describe).join(' ');
         return inner ? `${name}(${inner})` : name;
       };
       const icon = 'span.lc-sidenav__nav-icon.lc-sidenav-placeholder__shape.lc-sidenav-placeholder__icon';
@@ -358,6 +359,61 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       ]);
       const widths = Array.from((solo.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.lc-sidenav-placeholder__label')).map((el) => el.style.width);
       expect(widths).toEqual(['64%', '48%', '64%', '48%', '48%', '72%']);
+    });
+  });
+
+  // From 125 % text on a name takes the lines it needs, in the sidenav and here: how many depends on the words, on their
+  // weight and on what stands beside them. jsdom breaks no lines, so these compare what the rows hold.
+  describe('4.2: at enlarged text a row takes the lines of its name', () => {
+    const open = ['projects', 'school', 'visits', 'customers', 'papers', 'keys', 'billing'];
+    const rich: NavigationItem[] = [
+      ...deep,
+      { id: 'inbox', icon: 'inbox', label: 'Inbox', route: '/inbox', displayOrder: 7, hint: '2 days', badge: { value: 12, tone: 'warning' }, action: { icon: 'plus' } },
+      { id: 'late', icon: 'clock', label: 'Late invoices', route: '/late', displayOrder: 8, muted: true, badge: { value: 'New', tone: 'info' } },
+      {
+        id: 'billing', icon: 'banknotes', label: 'Billing', route: '/billing', displayOrder: 9, badge: { value: 3 }, action: { icon: 'plus' },
+        children: [{ id: 'reminders', icon: '', label: 'Reminders', route: '/billing/reminders', displayOrder: 1, hint: 'from 14 days' }],
+      },
+    ];
+    /** What a row or a heading holds beside its icon, in document order: the kind of the part, and its text. */
+    function parts(host: HTMLElement): string[] {
+      const kinds: [string, string][] = [
+        ['heading', '.lc-sidenav__section-title'], ['name', '.lc-sidenav__nav-item .lc-sidenav__nav-label'], ['hint', '.lc-sidenav__nav-hint'],
+        ['badge', '.lc-sidenav__nav-badge'], ['arrow', '.lc-sidenav__nav-item > .lc-sidenav__nav-chevron'],
+        ['unfold', '.lc-sidenav__disclosure'], ['action', '.lc-sidenav__action-btn'],
+      ];
+      const shown = Array.from(host.querySelectorAll<HTMLElement>(kinds.map(([, selector]) => selector).join())).filter((el) => !el.closest('[hidden]'));
+      return shown.map((el) => {
+        const kind = kinds.find(([, selector]) => el.matches(selector))?.[0] ?? '';
+        const text = (host === placeholder() ? el.closest('[data-text]') ?? el.querySelector('[data-text]') : null)?.getAttribute('data-text');
+        return `${kind} ${(text ?? el.textContent ?? '').trim()}`.trim();
+      });
+    }
+
+    it.each([
+      ['every group open', { expandedGroups: open }],
+      ['linked groups', { expandedGroups: open, groupLinks: true }],
+      ['folded sections, one with an action', { collapsedSections: ['team', 'office'] }],
+      ['the transparent column', { expandedGroups: open, variant: 'transparent' }],
+    ])('holds the names, headings, hints, counts and buttons of lc-sidenav, in its order: %s', (_label, inputs) => {
+      set({ items: rich, ...inputs });
+      const want = parts(real());
+      expect(want).toEqual(expect.arrayContaining(['heading Team', 'name Late invoices', 'hint 2 days', 'badge 12', 'badge New', 'action']));
+      expect(parts(placeholder())).toEqual(want);
+      expect(placeholder().textContent?.trim()).toBe('');
+    });
+
+    it.each([
+      ['the current item', { activeRoute: '/late' }, 'Late invoices', 'strong'],
+      ['a muted item', {}, 'Late invoices', 'quiet'],
+      ['a group around the current item', { activeRoute: '/projects/school/plans' }, 'Projects', 'strong'],
+      ['any other item', {}, 'Inbox', null],
+      ['a muted item of the transparent column', { variant: 'transparent' }, 'Late invoices', null],
+      ['a group around the current item in the transparent column', { variant: 'transparent', activeRoute: '/projects/school/plans' }, 'Projects', null],
+    ])('sets it in the weight it has in lc-sidenav: %s', (_label, inputs, name, weight) => {
+      set({ items: rich, ...inputs });
+      const label = placeholder().querySelector(`.lc-sidenav__nav-label[data-text="${name}"]`) as HTMLElement;
+      expect(['strong', 'quiet'].filter((w) => label.classList.contains(`lc-sidenav-placeholder__text--${w}`))).toEqual(weight ? [weight] : []);
     });
   });
 
@@ -391,7 +447,34 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
         '.lc-sidenav__nav-children .lc-sidenav__nav-item',
         '.lc-sidenav--transparent .lc-sidenav__nav-item',
         '.lc-sidenav__nav-loading',
+        // 4.2, at enlarged text only: these two have the size of theirs in lc-sidenav.
+        '.lc-sidenav__nav-hint.lc-sidenav-placeholder__more',
+        '.lc-sidenav-placeholder__badge::before',
       ]);
+    });
+
+    it('4.2: what stands beside a name has its box from 125 % text on, as wide as in lc-sidenav, and none below', () => {
+      const own = rules(css('sidenav-placeholder.component.scss'));
+      const value = (list: typeof own, selector: string, property: string) =>
+        list.filter((r) => r.selector === selector).flatMap((r) => r.declarations).filter((d) => d.startsWith(`${property}: `)).pop()?.slice(property.length + 2);
+      expect(value(own, '.lc-sidenav-placeholder__more', 'display')).toBe('none');
+      const enlarged = css('sidenav-placeholder.component.scss').split('@container style(--_lc-text-enlarged: 1px) {');
+      expect(enlarged).toHaveLength(2);
+      expect(enlarged[0]).not.toMatch(/__text|__badge|data-text/);
+
+      const sidenav = rules(css('../sidenav/sidenav.component.scss'));
+      for (const part of ['.lc-sidenav__nav-chevron', '.lc-sidenav__action-btn']) {
+        expect([part, value(own, `${part}.lc-sidenav-placeholder__more`, 'width')]).toEqual([part, value(sidenav, part, 'width')]);
+      }
+      const badge = rules(css('../badge/badge.component.scss'));
+      for (const property of ['padding', 'min-width', 'height', 'font-size']) {
+        expect([property, value(own, '.lc-sidenav-placeholder__badge::before', property)]).toEqual([property, value(badge, '.lc-badge--sm', property)]);
+      }
+      // An inline box on the line of the row's text, as the badge is one: the line can be 1 px higher.
+      for (const property of ['display', 'align-items', 'line-height']) {
+        expect([property, value(own, '.lc-sidenav-placeholder__badge::before', property)]).toEqual([property, value(badge, '.lc-badge', property)]);
+      }
+      expect(value(own, '.lc-sidenav__nav-hint.lc-sidenav-placeholder__more', 'font-size')).toBe(value(sidenav, '.lc-sidenav__nav-hint', 'font-size'));
     });
 
     it('fills the shapes through --lc-sidenav-placeholder-fill, GrayText in forced colours, no animation', () => {

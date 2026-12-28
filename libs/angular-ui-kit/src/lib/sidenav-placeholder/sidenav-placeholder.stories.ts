@@ -311,6 +311,10 @@ hidden below 1024 px, so on a phone the trigger never fires and the sidenav's Ja
   column is. In a shrink-to-fit container (a flex-row item, an inline block) the sidenav's width follows its
   labels, which the placeholder cannot know.
 - The section titles are 64 px bars: their line is the same height, the bar is not as wide as the text.
+- Since 4.2: from 125 % text on \`lc-sidenav\` shows every name whole, on as many lines as it needs. The placeholder keeps
+  their room: the names, hints, counts, arrows and actions of \`items\` take part, out of sight and as no text of its own.
+  Put both into one element with the \`lang\` of the names. It doesn't know what is no part of \`items\`: a label from
+  \`lcSidenavLabel\`, a \`childrenLoadingLabel\` of two lines, and \`brandName\` (its logo block has the height of a logo).
 - \`topHeight\` is the height of everything in \`[sidenav-top]\`: \`40px\` for a search field of that height, for two of
   them also the 8 px between (\`88px\`). A length in \`rem\` grows with the text.
 - It leaves no room for \`railItems\`, \`[sidenav-rail-top]\` and \`[sidenav-bottom]\`. The bottom slot moves no row; a
@@ -484,6 +488,72 @@ export const OpenGroups: StoryObj<DensityArgs> = {
     },
   },
   render: (args) => ({ props: args, template: `<div [attr.data-lc-density]="density">${pair('auto', '780px')}</div>` }),
+};
+
+/** All that takes room beside a name, in German: a hint, counts, actions, arrows, headings, three levels. */
+const largeText: NavigationItem[] = [
+  { id: 'overview', icon: 'home', label: 'Übersicht', route: '/uebersicht', displayOrder: 1, badge: { value: 4 } },
+  {
+    id: 'invoices', icon: 'document-text', label: 'Rechnungen und Gutschriften', route: '/rechnungen', displayOrder: 2,
+    action: { icon: 'plus', ariaLabel: 'Rechnung anlegen' },
+    children: [
+      {
+        id: 'incoming', icon: 'bell', label: 'Rechnungseingangsprüfung', route: '/rechnungen/eingang', displayOrder: 1,
+        badge: { value: 12, tone: 'warning', ariaLabel: '12 Rechnungen zu prüfen' },
+      },
+      {
+        id: 'approval', icon: 'check-circle', label: 'Freigabe', route: '', displayOrder: 2,
+        children: [{ id: 'site', icon: 'clock', label: 'Bauleitung Halmgrund', route: '/rechnungen/freigabe/bauleitung', displayOrder: 1 }],
+      },
+    ],
+  },
+  { id: 'cost-centres', icon: 'chart-bar', label: 'Kostenstellen', route: '/kostenstellen', hint: 'Desktop-App', displayOrder: 3 },
+  {
+    id: 'staff', icon: '', label: 'Personalverwaltung', route: '', displayOrder: 4, isSection: true, collapsible: true,
+    children: [
+      { id: 'team', icon: 'users', label: 'Projektteam', route: '/personal/team', displayOrder: 1, action: { icon: 'plus', ariaLabel: 'Person hinzufügen' } },
+      { id: 'former', icon: 'archive-box', label: 'Ausgeschiedene Mitarbeitende', route: '/personal/archiv', displayOrder: 2, muted: true },
+    ],
+  },
+  {
+    id: 'documents', icon: '', label: 'Baustellenunterlagen', route: '', displayOrder: 5, isSection: true, action: { icon: 'plus', ariaLabel: 'Unterlage hinzufügen' },
+    children: [{ id: 'plans', icon: 'folder', label: 'Pläne', route: '/unterlagen/plaene', displayOrder: 1 }],
+  },
+];
+
+/** Root text size of a large-text story: `200%` is a browser or a phone set to large text (not browser zoom). */
+type StoryTextSize = '200%' | '100%';
+
+/** Since 4.2 (WCAG 1.4.4): at enlarged text the docked rail shows every name whole, and the placeholder keeps their room. */
+export const LargeTextDe: StoryObj<Args & { textSize: StoryTextSize }> = {
+  name: 'At 200 % Text (German)',
+  args: {
+    items: largeText, activeRoute: '/rechnungen/eingang', groupLinks: true, expandedGroups: ['invoices', 'approval'], width: '264px', textSize: '200%',
+  },
+  argTypes: {
+    textSize: {
+      control: 'inline-radio',
+      options: ['200%', '100%'],
+      description:
+        "Root font size of the canvas (`html { font-size }`), the way a browser's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+      table: { defaultValue: { summary: "'200%'" } },
+    },
+  },
+  parameters: {
+    lang: 'de',
+    docs: {
+      description: {
+        story:
+          'Since 4.2: from 125 % text size (a 20 px root) the docked rail shows every name whole, on as many lines as it needs, with a hyphen where the language of the page has one (`lang`). A rail with a `width` in px does not grow with the text and cut most names to a few letters. A `hint` stands on the line under its name, and from the third level on the names get no further indent. The placeholder keeps the same room, so nothing moves when the sidenav comes. At 100 % (`textSize`) nothing changes: one line, "…" and the tooltip.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" [attr.data-lc-story-text]="textSize">${pair('auto', 'auto')}</div>
+      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+  }),
 };
 
 /** Since 4.1: the room of `[sidenav-top]`. */

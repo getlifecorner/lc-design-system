@@ -2,7 +2,7 @@ import { rulesOf, valuesOf } from '../testing/css-rules';
 
 /**
  * Words that ran out of their control or ended in "…" at enlarged text (4.1): the options of
- * a switch, the names in a calendar and in a drawer, the texts of a tick box. jsdom lays nothing
+ * a switch, the names in a calendar and in a sidenav, the texts of a tick box. jsdom lays nothing
  * out, so the rules are read from the compiled CSS. At 100 % text none of them may apply, but for
  * the switch as wide as its box: there long labels don't fit beside each other at any text size.
  */
@@ -204,20 +204,39 @@ describe.each(['checkbox', 'radio'])('the texts of a %s', (name) => {
   });
 });
 
-describe('the names in the drawer of a sidenav', () => {
+describe('the names in a sidenav', () => {
   const file = 'sidenav/sidenav.component.scss';
   const DRAWER = '.lc-sidenav--drawer';
   const PHONE = /^@container style\(--_lc-text-enlarged: 1px\) @media \(max-width: 480px\)$/;
-  const rule = (selector: string) => valuesOf(file, `${DRAWER} ${selector}`, ENLARGED);
+  /** A rule for the names, in the drawer and on the docked rail; one for the panel stands below `DRAWER`. */
+  const rule = (selector: string) => valuesOf(file, `.lc-sidenav ${selector}`, ENLARGED);
+  const inDrawer = (selector: string) => valuesOf(file, `${DRAWER} ${selector}`, ENLARGED);
   /** A length of the sheet in px at 100 % text. */
   const px = (value: string): number => (value === 'var(--lc-touch)' ? 44 : parseFloat(value) * (value.endsWith('rem') ? 16 : 1));
 
-  // The docked rail keeps one line, "…" and tooltip, and its placeholder reserves exactly that room.
-  it('are the only ones that change: the rail and its placeholder get no rule', () => {
-    const enlarged = (path: string) => rulesOf(path).filter((r) => r.at.includes('--_lc-text-enlarged')).flatMap((r) => r.selectors);
-    expect(enlarged(file).length).toBeGreaterThan(10);
-    expect(enlarged(file).filter((selector) => !/^\.lc-sidenav--drawer(?: |$)/.test(selector))).toEqual([]);
-    expect(enlarged('sidenav-placeholder/sidenav-placeholder.component.scss')).toEqual([]);
+  // In 4.1 the drawer alone. A docked rail with a width in px doesn't grow with the text and cut most of its names;
+  // its placeholder takes the same lines, so no row moves when the sidenav comes.
+  it('follow the same rules in the drawer, on the docked rail and in its placeholder', () => {
+    const enlarged = (path: string) => rulesOf(path).filter((r) => r.at.includes('--_lc-text-enlarged'));
+    const names = enlarged(file).filter((r) => !r.selectors[0].startsWith(DRAWER));
+    for (const { selectors } of names) expect(selectors.filter((selector) => !selector.startsWith('.lc-sidenav '))).toEqual([]);
+    const placeholder = enlarged('sidenav-placeholder/sidenav-placeholder.component.scss');
+    const rows = names.filter((r) => !r.selectors[0].includes('__brand'));
+    expect(rows.map((r) => r.selectors.join(', ').replaceAll('.lc-sidenav', ''))).toEqual([
+      ' __nav-label',
+      ' __section-title',
+      ' __nav-children __nav-children',
+      ' __nav-item--hint',
+      ' __nav-item--hint __nav-label',
+      ' __nav-hint',
+      ' __nav-children __nav-hint',
+      ' __nav-item:not(:has(> __nav-icon)) > __nav-hint',
+    ]);
+    for (const { selectors, body } of rows) expect(placeholder.filter((r) => r.selectors.join() === selectors.join()).map((r) => r.body)).toEqual([body]);
+  });
+
+  it('break a word of a heading that is longer than its line', () => {
+    expect(rule('.lc-sidenav__section-title')).toEqual({ 'overflow-wrap': 'anywhere', hyphens: 'auto' });
   });
 
   it('take as many lines as they need, the brand and its second line too', () => {
@@ -269,11 +288,11 @@ describe('the names in the drawer of a sidenav', () => {
     const CLOSE = '.lc-sidenav__close';
     const BESIDE_BRAND = '.lc-sidenav__logo--brand ~ .lc-sidenav__close';
     const sizes = (body: Record<string, string>) => ['inset-inline-end', 'width', 'height'].map((name) => px(body[name]));
-    expect(rule(CLOSE)).toEqual({ 'inset-inline-end': '16px', width: '40px', height: '40px' });
+    expect(inDrawer(CLOSE)).toEqual({ 'inset-inline-end': '16px', width: '40px', height: '40px' });
     expect(sizes(valuesOf(file, CLOSE))).toEqual([16, 40, 40]);
-    expect(rule(BESIDE_BRAND)).toEqual({ 'inset-inline-end': '10px', width: '44px', height: '44px' });
+    expect(inDrawer(BESIDE_BRAND)).toEqual({ 'inset-inline-end': '10px', width: '44px', height: '44px' });
     expect(sizes(valuesOf(file, `${DRAWER} ${BESIDE_BRAND}`))).toEqual([10, 44, 44]);
-    expect(rule(`${CLOSE} svg`)).toEqual({ width: '20px', height: '20px' });
+    expect(inDrawer(`${CLOSE} svg`)).toEqual({ width: '20px', height: '20px' });
     expect(px(valuesOf(file, `${CLOSE} svg`)['width'])).toBe(20);
   });
 });

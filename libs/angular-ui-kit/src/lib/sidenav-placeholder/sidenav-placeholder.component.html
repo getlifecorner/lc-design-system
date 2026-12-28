@@ -1,7 +1,9 @@
 <!-- The docked lc-sidenav's DOM skeleton: same classes and element types, so
      the shared box rules (sidenav/_sidenav-docked.scss) give the same boxes.
      <aside>, <nav> and <a> become <div>s, a <button> a <div> or <span>: the host
-     is inert and aria-hidden, so nothing here is a landmark, a link or a tab stop. -->
+     is inert and aria-hidden, so nothing here is a landmark, a link or a tab stop.
+     `data-text` and `__more` (since 4.2) count from 125 % text on: there a name
+     takes the lines it needs, so its row needs the text and what stands beside it. -->
 <div [class]="railClasses()" [style.width]="railWidth()">
   @if (showLogo()) {
     <div class="lc-sidenav__logo" [class]="'lc-sidenav__logo--size-' + logoSize()">
@@ -23,13 +25,18 @@
               @if (item.collapsible) {
                 <!-- Since 4.1: the heading of a foldable section is a row of its own, with the chevron at the end. -->
                 <h2 class="lc-sidenav__section-title lc-sidenav__section-title--foldable">
-                  <span class="lc-sidenav__section-toggle">
+                  <span class="lc-sidenav__section-toggle lc-sidenav-placeholder__text lc-sidenav-placeholder__text--strong" [attr.data-text]="item.label">
                     <span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__title"></span>
                     <span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__chevron"></span>
                   </span>
                 </h2>
               } @else {
-                <h2 class="lc-sidenav__section-title"><span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__title"></span></h2>
+                <h2 class="lc-sidenav__section-title lc-sidenav-placeholder__text lc-sidenav-placeholder__text--strong" [attr.data-text]="item.label"
+                  ><span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__title"></span
+                ></h2>
+              }
+              @if (item.action) {
+                <span class="lc-sidenav__action-btn lc-sidenav-placeholder__more"></span>
               }
             </div>
             @if (item.children?.length && !isFolded(item)) {
@@ -58,6 +65,12 @@
 <ng-template #row let-item let-index="index" let-optionalIcon="optionalIcon" let-reserve="reserve">
   <div class="lc-sidenav__nav-item-row">
     <ng-container [ngTemplateOutlet]="box" [ngTemplateOutletContext]="{ $implicit: item, index: index, optionalIcon: optionalIcon, reserve: reserve }" />
+    @if (item.action) {
+      <span class="lc-sidenav__action-btn lc-sidenav-placeholder__more"></span>
+    }
+    @if (isLinked(item) && !collapsed()) {
+      <span class="lc-sidenav__action-btn lc-sidenav__disclosure lc-sidenav-placeholder__more"></span>
+    }
   </div>
   @if (isExpanded(item) && (item.children?.length || item.childrenLoading)) {
     <div class="lc-sidenav__nav-children">
@@ -80,12 +93,30 @@
 <!-- An item's box: the icon column and the label. An item of a section draws no
      icon without one; `reserve` (`reserveIcon`, since 4.1) keeps its column. -->
 <ng-template #box let-item let-index="index" let-optionalIcon="optionalIcon" let-reserve="reserve">
-  <div class="lc-sidenav__nav-item" [class.lc-sidenav__nav-item--parent]="isGroup(item)">
+  <div class="lc-sidenav__nav-item" [class.lc-sidenav__nav-item--parent]="isGroup(item)" [class.lc-sidenav__nav-item--hint]="!!item.hint">
     @if (!optionalIcon || item.icon || item.iconUrl || item.loading) {
       <span class="lc-sidenav__nav-icon lc-sidenav-placeholder__shape lc-sidenav-placeholder__icon"></span>
     } @else if (reserve && !collapsed()) {
       <span class="lc-sidenav__nav-icon"></span>
     }
-    <span class="lc-sidenav__nav-label"><span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__label" [style.width]="labelWidth(index)"></span></span>
+    <span
+      class="lc-sidenav__nav-label lc-sidenav-placeholder__text"
+      [class.lc-sidenav-placeholder__text--strong]="weight(item) === 'strong'"
+      [class.lc-sidenav-placeholder__text--quiet]="weight(item) === 'quiet'"
+      [attr.data-text]="item.label"
+      ><span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__label" [style.width]="labelWidth(index)"></span
+    ></span>
+    @if (item.hint) {
+      <span class="lc-sidenav__nav-hint lc-sidenav-placeholder__more lc-sidenav-placeholder__text lc-sidenav-placeholder__text--quiet" [attr.data-text]="item.hint"></span>
+    }
+    @if (item.badge) {
+      <span
+        class="lc-sidenav__nav-badge lc-sidenav-placeholder__more lc-sidenav-placeholder__text lc-sidenav-placeholder__badge"
+        [class.lc-sidenav-placeholder__badge--count]="!item.badge.tone || item.badge.tone === 'neutral' || item.badge.tone === 'warning'"
+        [attr.data-text]="item.badge.value"></span>
+    }
+    @if (isGroup(item) && !isLinked(item)) {
+      <span class="lc-sidenav__nav-chevron lc-sidenav-placeholder__more"></span>
+    }
   </div>
 </ng-template>

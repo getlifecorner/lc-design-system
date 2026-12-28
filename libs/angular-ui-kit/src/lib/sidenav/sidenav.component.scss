@@ -1029,25 +1029,11 @@
 
 // Since 4.0 the ground of a row (hover, current page) and its focus ring run over
 // the whole row, also under its action: the button stands on the row's end, the
-// label and the count end before it. `--_row-end` is the item's own end padding.
-.lc-sidenav__nav-item-row {
-  --_row-end: var(--lc-sidenav-item-padding-inline);
-}
-
-.lc-sidenav__nav-children .lc-sidenav__nav-item-row {
-  --_row-end: var(--lc-space-2-5);
-}
-
-.lc-sidenav--transparent .lc-sidenav__nav-item-row {
-  --_row-end: var(--lc-space-4);
-}
+// label and the count end before it.
+@include docked.row-end;
 
 .lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item-row:has(> .lc-sidenav__action-btn) {
   position: relative;
-
-  > .lc-sidenav__nav-item {
-    padding-inline-end: calc(var(--_row-end) + 26px);
-  }
 
   > .lc-sidenav__action-btn {
     position: absolute;
@@ -1061,20 +1047,11 @@
     }
   }
 
-  // A group keeps its arrow at the row's end; the action stands directly before it.
-  > .lc-sidenav__nav-item--parent {
-    padding-inline-end: var(--_row-end);
+  > .lc-sidenav__nav-item--parent + .lc-sidenav__action-btn {
+    inset-inline-end: calc(var(--_row-end) + 20px);
 
-    > .lc-sidenav__nav-chevron {
-      margin-inline-start: calc(36px - var(--lc-space-3));
-    }
-
-    + .lc-sidenav__action-btn {
-      inset-inline-end: calc(var(--_row-end) + 20px);
-
-      &::before {
-        inset-inline: -12px -4px;
-      }
+    &::before {
+      inset-inline: -12px -4px;
     }
   }
 
@@ -1089,15 +1066,6 @@
 // the arrow of an unlinked one stands: 28 px with a 44 px layer (43 … 87 px from the
 // row's end for the action, −1 … 43 px for this one, so the two never overlap).
 .lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item-row:has(> .lc-sidenav__disclosure) {
-  > .lc-sidenav__nav-item--parent {
-    padding-inline-end: calc(var(--_row-end) + 26px);
-  }
-
-  // The disclosure is the third child when the row has an action.
-  &:has(> .lc-sidenav__disclosure:nth-child(3)) > .lc-sidenav__nav-item--parent {
-    padding-inline-end: calc(var(--_row-end) + 66px);
-  }
-
   // The link stays in each selector: Angular weighs every compound, and the rule
   // `--parent + action-btn` above has four.
   > .lc-sidenav__nav-item--parent ~ .lc-sidenav__disclosure {
@@ -1541,19 +1509,13 @@
 @include docked.items-sm-rest;
 
 // ── Enlarged text (4.1) ────────────────────────────────────────────────────
-// From 125 % text on, the drawer shows every name whole: on touch no tooltip gives the
-// rest of a cut one, and the drawer has the height for more lines. Everything here stands
-// below the drawer: the docked rail keeps its one line, "…" and tooltip at every text size,
-// and with it lc-sidenav-placeholder, which shares its boxes.
+// From 125 % text on every name is whole. The drawer since 4.1: on touch no tooltip gives
+// the rest of a cut one. The docked rail since 4.2, with lc-sidenav-placeholder, which shares
+// its boxes: a rail with a width in px doesn't grow with the text and cut most of its names.
 @include mix.enlarged-text {
-  .lc-sidenav--drawer {
-    // Wider than the 280 px of 100 % text, and still 44 px of the page to tap beside it.
-    @media (max-width: 480px) {
-      max-width: max(280px, min(320px, 100vw - 44px));
-    }
+  .lc-sidenav {
+    @include docked.large-text-rows;
 
-    // `overflow: hidden` stays from above: without it the rows run out of the panel.
-    .lc-sidenav__nav-label,
     .lc-sidenav__brand-name--one-line,
     .lc-sidenav__brand-subtitle {
       white-space: normal;
@@ -1565,39 +1527,12 @@
     .lc-sidenav__brand-name {
       -webkit-line-clamp: none;
     }
+  }
 
-    // From the third level on the names need the indent; the lines still show the levels.
-    .lc-sidenav__nav-children .lc-sidenav__nav-children {
-      margin-inline-start: 0;
-    }
-
-    // The hint takes the line under its name, from the name on.
-    .lc-sidenav__nav-item--hint {
-      flex-wrap: wrap;
-      row-gap: 0;
-
-      .lc-sidenav__nav-label {
-        flex: 1 1 0;
-      }
-    }
-
-    .lc-sidenav__nav-hint {
-      order: 1;
-      flex: 0 0 100%;
-      box-sizing: border-box;
-      padding-inline-start: calc(var(--lc-sidenav-icon-size, 20px) + var(--lc-space-3));
-      white-space: normal;
-      overflow-wrap: anywhere;
-      text-align: start;
-    }
-
-    // Inside a group the icon and its gap are smaller, and an item may have no icon.
-    .lc-sidenav__nav-children .lc-sidenav__nav-hint {
-      padding-inline-start: calc(18px + var(--lc-space-2-5));
-    }
-
-    .lc-sidenav__nav-item:not(:has(> .lc-sidenav__nav-icon)) > .lc-sidenav__nav-hint {
-      padding-inline-start: 0;
+  .lc-sidenav--drawer {
+    // Wider than the 280 px of 100 % text, and still 44 px of the page to tap beside it.
+    @media (max-width: 480px) {
+      max-width: max(280px, min(320px, 100vw - 44px));
     }
 
     // The close button keeps its px of 100 % text, as the room for it does: in rem it

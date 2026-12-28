@@ -260,8 +260,8 @@ interface LabelPart {
  *   the icon column. Give `lc-sidenav-placeholder` the same values
  * - Since 4.1: from 125 % text size on the drawer shows every name whole, on as
  *   many lines as it needs, with a hint under its name; on a phone it is up to
- *   320 px wide instead of 280. The docked rail keeps one line, "…" and the
- *   tooltip
+ *   320 px wide instead of 280. Since 4.2 the docked rail does the same, and
+ *   `lc-sidenav-placeholder` with it
  *
  * @example
  * ```html

@@ -194,7 +194,9 @@ describe('rules for enlarged text only', () => {
         'rich-text-editor/rich-text-editor.component.scss',
         // Since 4.2: a group header shows every line.
         'select/select.component.scss',
-        // Since 4.1: the drawer shows every name whole.
+        // Since 4.2: the names take the lines they have in the sidenav.
+        'sidenav-placeholder/sidenav-placeholder.component.scss',
+        // Since 4.1 the drawer, since 4.2 the docked rail: every name is whole.
         'sidenav/sidenav.component.scss',
         // Since 4.1: as in the donut chart.
         'stacked-bar-chart/stacked-bar-chart.component.scss',

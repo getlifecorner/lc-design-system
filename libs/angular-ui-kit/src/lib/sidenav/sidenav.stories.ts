@@ -2949,7 +2949,7 @@ export const DrawerLargeTextDe: StoryObj<SidenavComponent & { textSize: StoryTex
     docs: {
       description: {
         story:
-          'Since 4.1: from 125 % text size (a 20 px root) the drawer shows every name whole: the names of the items, the brand and its second line take as many lines as they need instead of ending in "…", with a hyphen where the language of the page has one (`lang`). A `hint` stands on the line under its name, and from the third level on the names get no further indent. On a phone the panel is up to 320 px wide instead of 280 and leaves 44 px of the page to tap (40 in a window of 320 px, as before). The close button keeps its 40 px, so it no longer grows over the first row of `[sidenav-top]`. At 100 % (`textSize`) nothing changes, and the docked rail keeps one line, "…" and the tooltip at every text size. Open it in the canvas at 360 or 320 px.',
+          'Since 4.1: from 125 % text size (a 20 px root) the drawer shows every name whole: the names of the items, the brand and its second line take as many lines as they need instead of ending in "…", with a hyphen where the language of the page has one (`lang`). A `hint` stands on the line under its name, and from the third level on the names get no further indent. On a phone the panel is up to 320 px wide instead of 280 and leaves 44 px of the page to tap (40 in a window of 320 px, as before). The close button keeps its 40 px, so it no longer grows over the first row of `[sidenav-top]`. Since 4.2 the docked rail shows every name whole too, and `lc-sidenav-placeholder` with it (its story „At 200 % Text“). At 100 % (`textSize`) nothing changes: one line, "…" and the tooltip. Open it in the canvas at 360 or 320 px.',
       },
     },
   },

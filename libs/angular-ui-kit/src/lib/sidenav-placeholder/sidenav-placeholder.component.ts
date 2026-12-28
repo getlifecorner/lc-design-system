@@ -11,6 +11,7 @@ import {
   currentItemParents,
   currentNavigationItem,
   hasIconColumn,
+  isLinkedGroup,
   isNavigationGroup,
   navigationLinks,
   navigationPath,
@@ -28,6 +29,10 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
  * (CLS 0). Give it the sidenav's bindings, with `expandedGroups` and
  * `collapsedSections` where the app sets them. Content in `[sidenav-top]` needs its
  * height in `topHeight` (since 4.1), e.g. `topHeight="40px"` for a search field.
+ *
+ * Since 4.2 that holds at enlarged text too: from 125 % text on `lc-sidenav` shows every
+ * name whole, on as many lines as it needs, and the placeholder keeps their room. Set the
+ * language (`lang`) around both, as it decides the hyphens.
  *
  * Use it as the `@placeholder` of a `@defer (on viewport)` block. In the app
  * shell the navigation column is hidden below 1024 px, so on a phone the
@@ -229,6 +234,20 @@ export class SidenavPlaceholderComponent {
 
   /** Whether the item is a group. @internal */
   protected readonly isGroup = isNavigationGroup;
+
+  /** Whether the item is a group with a page of its own: its arrow is a button beside it. @internal */
+  protected isLinked(item: NavigationItem): boolean {
+    return isLinkedGroup(item, this.groupLinks());
+  }
+
+  /** How heavy `lc-sidenav` draws the label: it decides where the lines break. @internal */
+  protected weight(item: NavigationItem): 'strong' | 'quiet' | null {
+    const current = this.current();
+    if (item === current) return 'strong';
+    if (this.variant() === 'transparent') return null;
+    if (item.muted) return 'quiet';
+    return current && containsItem(item, current) ? 'strong' : null;
+  }
 
   /** Whether an item of the group draws an icon. @internal */
   protected readonly hasIconColumn = hasIconColumn;

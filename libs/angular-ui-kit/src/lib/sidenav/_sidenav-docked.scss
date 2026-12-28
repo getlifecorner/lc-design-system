@@ -433,6 +433,7 @@
 @mixin label-boxes {
   .lc-sidenav__nav-label {
     flex: 1;
+    overflow: hidden;
   }
 }
 
@@ -700,5 +701,100 @@
     ::ng-deep :where(.lc-sidenav--docked.lc-sidenav--items-sm) .lc-sidenav__rail-item {
       block-size: 36px;
     }
+  }
+}
+
+// What a row keeps free at its end for the action and the arrow (4.0, `groupLinks` 4.1);
+// the buttons stand there in lc-sidenav. `--_row-end` is the item's own end padding.
+@mixin row-end {
+  .lc-sidenav__nav-item-row {
+    --_row-end: var(--lc-sidenav-item-padding-inline);
+  }
+
+  .lc-sidenav__nav-children .lc-sidenav__nav-item-row {
+    --_row-end: var(--lc-space-2-5);
+  }
+
+  .lc-sidenav--transparent .lc-sidenav__nav-item-row {
+    --_row-end: var(--lc-space-4);
+  }
+
+  .lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item-row:has(> .lc-sidenav__action-btn) {
+    > .lc-sidenav__nav-item {
+      padding-inline-end: calc(var(--_row-end) + 26px);
+    }
+
+    // A group keeps its arrow at the row's end; the action stands directly before it.
+    > .lc-sidenav__nav-item--parent {
+      padding-inline-end: var(--_row-end);
+
+      > .lc-sidenav__nav-chevron {
+        margin-inline-start: calc(36px - var(--lc-space-3));
+      }
+    }
+  }
+
+  // A linked group ends in the button that unfolds it.
+  .lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item-row:has(> .lc-sidenav__disclosure) {
+    > .lc-sidenav__nav-item--parent {
+      padding-inline-end: calc(var(--_row-end) + 26px);
+    }
+
+    // The disclosure is the third child when the row has an action.
+    &:has(> .lc-sidenav__disclosure:nth-child(3)) > .lc-sidenav__nav-item--parent {
+      padding-inline-end: calc(var(--_row-end) + 66px);
+    }
+  }
+}
+
+// Inside `mix.enlarged-text` and `.lc-sidenav`, in both sheets: from 125 % text on every
+// name is whole, on as many lines as it needs (the drawer since 4.1, the docked rail with
+// its placeholder since 4.2). One that fits keeps its one line.
+@mixin large-text-rows {
+  // `overflow: hidden` stays from above: without it the rows run out of the panel.
+  .lc-sidenav__nav-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  // A heading wraps at every text size; here a word longer than its line breaks too.
+  .lc-sidenav__section-title {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  // From the third level on the names need the indent; the lines still show the levels.
+  .lc-sidenav__nav-children .lc-sidenav__nav-children {
+    margin-inline-start: 0;
+  }
+
+  // The hint takes the line under its name, from the name on.
+  .lc-sidenav__nav-item--hint {
+    flex-wrap: wrap;
+    row-gap: 0;
+
+    .lc-sidenav__nav-label {
+      flex: 1 1 0;
+    }
+  }
+
+  .lc-sidenav__nav-hint {
+    order: 1;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    padding-inline-start: calc(var(--lc-sidenav-icon-size, 20px) + var(--lc-space-3));
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  // Inside a group the icon and its gap are smaller, and an item may have no icon.
+  .lc-sidenav__nav-children .lc-sidenav__nav-hint {
+    padding-inline-start: calc(18px + var(--lc-space-2-5));
+  }
+
+  .lc-sidenav__nav-item:not(:has(> .lc-sidenav__nav-icon)) > .lc-sidenav__nav-hint {
+    padding-inline-start: 0;
   }
 }
