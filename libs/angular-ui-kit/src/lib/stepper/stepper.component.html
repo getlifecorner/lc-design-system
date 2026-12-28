@@ -8,6 +8,9 @@
     <span>{{ progressText() }}</span>&ngsp;
     @if (steps()[activeStep()]; as current) {
       <span class="lc-stepper__summary-current">{{ current.label }}</span>
+      @if (current.description) {
+        &ngsp;<span class="lc-stepper__summary-description">{{ current.description }}</span>
+      }
     }
   </p>
 

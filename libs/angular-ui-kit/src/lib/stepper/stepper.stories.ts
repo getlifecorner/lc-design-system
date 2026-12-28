@@ -48,7 +48,7 @@ Use for steps the reader moves between with an active step; nodes that each carr
     },
     progressLabel: {
       control: 'text',
-      description: 'The compact line on phones, below 36rem of the stepper\'s width: `{n}` (current step), `{m}` (step count); the current label follows it. Since 4.0',
+      description: 'The compact line on phones, below 36rem of the stepper\'s width: `{n}` (current step), `{m}` (step count); the current label follows it, its description stands below. Since 4.0',
       table: { defaultValue: { summary: 'Step {n} of {m}' } },
     },
     stepAriaLabel: {
@@ -163,7 +163,7 @@ export const NarrowContainer: Story = {
     docs: {
       description: {
         story:
-          'Since 3.65 a horizontal stepper follows its own width. In this 320 px box (below 36rem) it is compact since 4.0: the line "Step 2 of 3 · Team" and one thin segment per step; the steps stay buttons with their names. From 36rem the circles and labels stand in a row.',
+          'Since 3.65 a horizontal stepper follows its own width. In this 320 px box (below 36rem) it is compact since 4.0: the line "Step 2 of 3 · Team", its description and one thin segment per step; the steps stay buttons with their names. From 36rem the circles and labels stand in a row.',
       },
     },
   },
@@ -209,6 +209,39 @@ export const HorizontalDe: Story = {
           stepAriaLabel="Schritt {n} von {m}: {label}"
           progressLabel="Schritt {n} von {m}"
           optionalLabel="Optional"
+        ></lc-stepper>
+      </div>
+    `,
+  }),
+};
+
+/** Since 4.2: the compact form shows the description of the current step. */
+export const CompactLineDe: Story = {
+  name: 'Compact Line (German)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.2 the compact form (below 36rem of the stepper\'s width, here a box of 328 px) shows the description of the current step under its label, so the text is there on a phone and at 400 % zoom too. A step without a description has the one line. The other steps keep theirs in the names of their buttons.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      steps: [
+        { label: 'Umfang', description: 'Was das Projekt umfasst' },
+        { label: 'Freigabe', description: 'Wartet auf die Kostenstellenverantwortlichen' },
+        { label: 'Kostenstelle' },
+        { label: 'Zusammenfassung', description: 'Prüfen und anlegen' },
+      ],
+    },
+    template: `
+      <div lang="de" style="inline-size: 328px; max-inline-size: 100%;">
+        <lc-stepper
+          [steps]="steps"
+          [activeStep]="1"
+          stepAriaLabel="Schritt {n} von {m}: {label}"
+          progressLabel="Schritt {n} von {m}"
         ></lc-stepper>
       </div>
     `,

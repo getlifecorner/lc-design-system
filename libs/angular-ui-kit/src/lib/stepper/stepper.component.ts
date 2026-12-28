@@ -8,6 +8,10 @@ import {
 
 export interface StepperStep {
   readonly label: string;
+  /**
+   * A second line under the label. In the compact form (below 36rem of the stepper's width) the
+   * description of the current step stands under its label (since 4.2).
+   */
   readonly description?: string;
   readonly optional?: boolean;
 }
@@ -80,7 +84,7 @@ export class StepperComponent {
 
   /**
    * The compact line on phones (below 36rem of the stepper's width), with the
-   * current label after it. Placeholders: `{n}` (1-based current step), `{m}`
+   * current label after it and its description below. Placeholders: `{n}` (1-based current step), `{m}`
    * (step count). Since 4.0.
    * @default 'Step {n} of {m}'
    */

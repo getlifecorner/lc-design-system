@@ -131,6 +131,13 @@
     overflow-wrap: break-word;
   }
 
+  // 4.2: the column of a vertical stepper is narrow with large text, so a long word
+  // gets a hyphen. Beside each other the labels stand in one line and keep their words.
+  &--vertical &__label {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
+  }
+
   &__title {
     font-size: var(--lc-text);
     font-weight: var(--lc-font-weight-medium);
@@ -203,6 +210,16 @@
   &__summary-current {
     font-weight: var(--lc-font-weight-semibold);
     color: var(--lc-ink);
+  }
+
+  // 4.2: the description of the current step, a line of its own below its label.
+  &__summary-description {
+    display: block;
+    margin-block-start: 0.125rem;
+    font-size: var(--lc-text-sm);
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
   }
 
   // ── Content area ──────────────────────────────────────────────────────

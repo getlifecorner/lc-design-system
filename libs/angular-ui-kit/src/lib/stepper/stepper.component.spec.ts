@@ -331,7 +331,10 @@ describe('StepperComponent narrow form', () => {
   });
 
   it('hides the labels of the steps visually only (the buttons keep their names)', () => {
-    expect(css).not.toMatch(/hyphens: auto/);
+    // Since 4.2 only the vertical labels and the compact line's description are hyphenated.
+    const label = valuesOf('stepper/stepper.component.scss', '.lc-stepper__label');
+    expect(label['hyphens']).toBeUndefined();
+    expect(css).not.toMatch(/--horizontal[^{]*__label[^{]*\{[^}]*hyphens/);
     expect(css).not.toMatch(/overflow-wrap: anywhere/);
   });
 
@@ -346,6 +349,7 @@ describe('StepperComponent narrow form', () => {
     expect(valuesOf(sheet, '.lc-stepper--vertical .lc-stepper__item')['max-inline-size']).toBe('100%');
     expect(valuesOf(sheet, '.lc-stepper--vertical .lc-stepper__step')).toEqual({ 'max-inline-size': '100%' });
     expect(valuesOf(sheet, '.lc-stepper__label')).toMatchObject({ 'min-width': '0', 'overflow-wrap': 'break-word' });
+    expect(valuesOf(sheet, '.lc-stepper--vertical .lc-stepper__label')['hyphens']).toBe('auto');
   });
 
   // 4.2: the track alone stands at 1.2:1 on a card, and each segment is a button.
@@ -353,6 +357,23 @@ describe('StepperComponent narrow form', () => {
     const sheet = 'stepper/stepper.component.scss';
     expect(valuesOf(sheet, '.lc-stepper--horizontal .lc-stepper__step--pending::after', /width < 36rem/)['box-shadow']).toBe('inset 0 0 0 1px var(--lc-field-line)');
     expect(valuesOf(sheet, '.lc-stepper--horizontal .lc-stepper__step::after', /forced-colors/)['box-shadow']).toBe('none');
+  });
+
+  // Until 4.1 the text of the current step was gone below 36rem (WCAG 1.4.10).
+  it('the summary shows the description of the current step, and nothing for a step without one', () => {
+    const fixture = TestBed.createComponent(StepperComponent);
+    fixture.componentRef.setInput('steps', [{ label: 'Cart', description: '3 items' }, { label: 'Shipping', description: 'Delivery address' }, { label: 'Pay' }]);
+    const summary = fixture.nativeElement.querySelector('.lc-stepper__summary') as HTMLElement;
+    const at = (step: number) => {
+      fixture.componentRef.setInput('activeStep', step);
+      fixture.detectChanges();
+      return [summary.querySelector('.lc-stepper__summary-description')?.textContent, summary.textContent?.replace(/\s+/g, ' ').trim()];
+    };
+    expect(at(0)).toEqual(['3 items', 'Step 1 of 3 Cart 3 items']);
+    expect(at(1)).toEqual(['Delivery address', 'Step 2 of 3 Shipping Delivery address']);
+    expect(at(2)).toEqual([undefined, 'Step 3 of 3 Pay']);
+    expect(summary.getAttribute('aria-hidden')).toBe('true');
+    expect(valuesOf('stepper/stepper.component.scss', '.lc-stepper__summary-description')).toMatchObject({ display: 'block', 'font-size': 'var(--lc-text-sm)', hyphens: 'auto' });
   });
 
   it('the summary is hidden from assistive tech and shows the progress text', () => {
