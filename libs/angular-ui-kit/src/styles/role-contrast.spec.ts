@@ -97,6 +97,12 @@ describe('contrast of the roles', () => {
       if (profile.frame === 'light') expectAll(4.5, tint(page, 'frame-selected', ['mark']));
     });
 
+    // On a row with a tint of its own `secondary` loses its tint and stands on the plain surface.
+    it('the label of a secondary button on a tinted row reaches 4.5:1 on the plain surface', () => {
+      const labels = ['mark', 'ink', ...TEXT_TONES];
+      expectAll(4.5, [...pairs(page, labels, ['surface']), ...pairs(frame, labels, ['surface'], 'frame')]);
+    });
+
     // `lc-button` with a `tone` on `outline` and `ghost`, and a toggle that is on, hovered:
     // 4 % of the text colour over the tint of the hovered button.
     it('the label of a pressed button with a tone reaches 4.5:1 on the page, in the frame and in a band', () => {

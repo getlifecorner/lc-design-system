@@ -95,6 +95,13 @@ describe('contrast on a band', () => {
     expectAll(4.5, TONES.map((tone): Pair => [`${tone} on its soft ground`, band.contrast(role(tone), role(`${tone}-soft`))]));
   });
 
+  // `lc-button` with `variant="secondary"` in a band: with a tone it stands on that tone's soft ground, as the
+  // badge above, and on a hovered or selected row, without a tone, on the plain surface.
+  it.each(cases)('%s: the label of a secondary button reaches 4.5:1 on the surface of a tinted row', (_name, band) => {
+    expectAll(4.5, GROUNDS.flatMap((ground) => ['mark', 'ink'].map((ink): Pair => [`${ink} on the surface on ${ground}`, band.contrast(role(ink), role('surface'), role(ground))])));
+    expectAll(4.5, GROUNDS.flatMap((ground) => TONES.map((tone): Pair => [`${tone} on its soft ground on ${ground}`, band.contrast(role(tone), role(`${tone}-soft`), role(ground))])));
+  });
+
   // `[slot=status]` of `lc-summary-band` (4.1): a badge of any tone (`_tones.scss`), or a dot with its text.
   it.each(cases)('%s: a status beside a value: the badge of every tone and the text beside a dot reach 4.5:1, the dot 3:1', (_name, band) => {
     const badges = [...TONES.map((tone) => [tone, `${tone}-soft`]), ['ink-2', 'tone-neutral-soft'], ['mark', 'selected']];
