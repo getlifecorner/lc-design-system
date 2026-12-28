@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, signal } from '@angular/core';
+import { FormField, form, required, submit } from '@angular/forms/signals';
 import { AccordionComponent } from './accordion.component';
 import { AccordionHeaderDirective } from './accordion-header.directive';
 import { AccordionContentDirective } from './accordion-content.directive';
@@ -7,7 +9,50 @@ import { BadgeComponent } from '../badge/badge.component';
 import { CardComponent } from '../card/card.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
 import { ButtonComponent } from '../button/button.component';
+import { InputComponent } from '../input/input.component';
 import { NoteComponent } from '../note/note.component';
+
+/** A form in two sections; sending it opens the section with the first wrong field (since 4.2). */
+@Component({
+  selector: 'lc-story-first-wrong-field',
+  imports: [AccordionComponent, ButtonComponent, FormField, InputComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <form novalidate style="display: grid; gap: 16px; max-width: 480px" (submit)="send($event)">
+      <lc-accordion title="Site visit" [(expanded)]="visitOpen">
+        <lc-input label="Project" [formField]="f.project" />
+      </lc-accordion>
+      <lc-accordion title="Access to the roof" [(expanded)]="accessOpen">
+        <lc-input label="Who has the key?" [formField]="f.key" />
+      </lc-accordion>
+      <div><lc-button type="submit">Save visit</lc-button></div>
+      <p role="status" style="margin: 0">{{ sent() }}</p>
+    </form>
+  `,
+})
+class FirstWrongFieldStoryComponent {
+  private readonly injector = inject(Injector);
+  protected readonly visitOpen = signal(true);
+  protected readonly accessOpen = signal(false);
+  protected readonly sent = signal('');
+  protected readonly f = form(signal({ project: 'Morgenbucht roof garden', key: '' }), (p) => {
+    required(p.project, { message: 'Enter a project.' });
+    required(p.key, { message: 'Enter who has the key.' });
+  });
+
+  protected send(event: Event) {
+    event.preventDefault();
+    this.sent.set('');
+    void submit(this.f, {
+      action: async () => this.sent.set('Visit saved.'),
+      onInvalid: () => {
+        const field = this.f().errorSummary()[0]?.fieldTree;
+        (field === this.f.project ? this.visitOpen : this.accessOpen).set(true);
+        afterNextRender(() => field?.().focusBoundControl(), { injector: this.injector });
+      },
+    });
+  }
+}
 
 /**
  * Accordions expand and collapse sections of content, helping users focus on
@@ -89,6 +134,8 @@ and Enter, Space and screen readers need nothing else.
 - Several items that belong together, e.g. an FAQ: \`lc-accordion-group\`
 - An accordion in the body of another one keeps its own variant, size and state
 - \`[animated]="false"\` opens and closes at once (since 4.1), for a body of many lines
+- A field in the body can take the focus as soon as the section is open (since 4.2): set \`expanded\`,
+  then focus it in \`afterNextRender\`, as in *First Wrong Field*
 - A line in the body that never wraps doesn't widen the page (since 4.1). Give it its own
   \`overflow: hidden\`, in a flex row also \`min-width: 0\`
 
@@ -552,4 +599,25 @@ export const OpensAtOnce: Story = {
         <lc-accordion title="All steps, growing and shrinking" [expanded]="true">${STEP_LIST}</lc-accordion>
       </div>`,
   }),
+};
+
+/** Since 4.2: a field in a section that has just been opened takes the focus. */
+export const FirstWrongField: Story = {
+  name: 'First Wrong Field',
+  decorators: [moduleMetadata({ imports: [FirstWrongFieldStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: `Since 4.2: "Save visit" opens the section with the first wrong field and puts the focus in it, so a
+screen reader says what is wrong. No wait for the end of the opening is needed:
+
+\`\`\`ts
+this.accessOpen.set(true);
+afterNextRender(() => field().focusBoundControl(), { injector: this.injector });
+\`\`\``,
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-first-wrong-field />' }),
 };

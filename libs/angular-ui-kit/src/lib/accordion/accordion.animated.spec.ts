@@ -92,6 +92,22 @@ describe('lc-accordion animated (4.1)', () => {
   });
 });
 
+describe('lc-accordion, the focus in a section that has just been opened (4.2)', () => {
+  const open = '.lc-accordion[open]::details-content';
+  const closed = '.lc-accordion::details-content';
+
+  // Only the property: a time here would win over the 0s of `animated` off, whose selector is weaker.
+  it('shows the content from the first frame: opening moves the height only', () => {
+    expect(valuesOf(SHEET, open, MOTION)).toEqual({ 'block-size': 'auto', 'transition-property': 'block-size' });
+  });
+
+  it('keeps the content visible until the end of closing', () => {
+    expect(valuesOf(SHEET, closed, MOTION)['transition']).toMatch(
+      /^block-size var\(--lc-duration\) ease,\s*content-visibility var\(--lc-duration\) allow-discrete$/,
+    );
+  });
+});
+
 describe('lc-accordion with a line that never wraps (4.1)', () => {
   const alone = () => {
     const fixture = TestBed.createComponent(HostComponent);

@@ -272,8 +272,12 @@
       content-visibility var(--lc-duration) allow-discrete;
   }
 
+  // Opening has no `content-visibility` in its transition: it would hide the content for one or
+  // two frames more, and a field in it couldn't take the focus. Closing keeps it, so the content
+  // stays visible until the end. Only the property: the time stays with the rules around it.
   .lc-accordion[open]::details-content {
     block-size: auto;
+    transition-property: block-size;
   }
 
   // Without the steps between (`animated`), for its own body and chevron only.
