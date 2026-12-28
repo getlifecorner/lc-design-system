@@ -371,6 +371,16 @@
   }
 }
 
+// ── Print (4.3) ───────────────────────────────────────────────────────────
+// A browser prints without grounds unless the reader asks for them. The state of a step is
+// the ground of its node and of the line after it: they are printed.
+@media print {
+  .lc-pipeline__node,
+  .lc-pipeline__connector {
+    print-color-adjust: exact;
+  }
+}
+
 // ── Forced colours (3.63, review 087 r1-3) ────────────────────────────────
 // The connectors are background fills, which forced colours paint as Canvas:
 // they vanished. They keep their line in CanvasText; the nodes and the check

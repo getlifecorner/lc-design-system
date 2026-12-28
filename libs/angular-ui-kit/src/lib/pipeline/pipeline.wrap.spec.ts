@@ -175,3 +175,10 @@ describe('pipeline: a horizontal line in a narrow place (4.2)', () => {
     expect((fixture.nativeElement as HTMLElement).classList.contains('lc-pipeline-host--horizontal')).toBe(horizontal);
   });
 });
+
+/** Without background graphics a sheet showed the labels of the steps only: the state is in the grounds. */
+describe('pipeline: on paper (4.3)', () => {
+  it.each(['.lc-pipeline__node', '.lc-pipeline__connector'])('%s is printed without background graphics too', (selector) => {
+    expect(valuesOf(SHEET, selector, /^@media print$/)).toEqual({ 'print-color-adjust': 'exact' });
+  });
+});
