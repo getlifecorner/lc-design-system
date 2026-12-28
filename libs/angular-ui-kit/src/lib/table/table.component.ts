@@ -139,6 +139,11 @@ export interface TableColumn {
    * column for screen readers, in the head and in the phone list. A `sortable`
    * column shows its arrow, and `↕` while it isn't sorted. Give the column a
    * `width`: the head no longer widens it.
+   *
+   * With `filterable` on the table the filter field under the head still shows the
+   * label in its placeholder („Filter Attachment“): set `filterable: false` on the
+   * column. A `th[lcSortableHead]` of your own has no such option: its label is the
+   * text you put into it.
    * @default false
    */
   labelHidden?: boolean;
