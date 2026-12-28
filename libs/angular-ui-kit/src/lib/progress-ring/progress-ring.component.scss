@@ -30,15 +30,15 @@
 
 .lc-progress-ring__text {
   fill: var(--lc-ink);
-  font-size: var(--lc-font-size-sm);
+  font-size: min(var(--lc-font-size-sm), 14px);
   font-weight: var(--lc-font-weight-bold);
 }
 
 // The number stands in a ring of a fixed size, so its size is fixed too: the ring
-// does not grow with the text.
-.lc-progress-ring--xs .lc-progress-ring__text { font-size: 0.5rem; }
-.lc-progress-ring--sm .lc-progress-ring__text { font-size: var(--lc-font-size-2xs); }
-.lc-progress-ring--lg .lc-progress-ring__text { font-size: var(--lc-font-size-xl); }
+// does not grow with the text, and a larger number would lie over the arc.
+.lc-progress-ring--xs .lc-progress-ring__text { font-size: min(0.5rem, 8px); }
+.lc-progress-ring--sm .lc-progress-ring__text { font-size: min(var(--lc-font-size-2xs), 11px); }
+.lc-progress-ring--lg .lc-progress-ring__text { font-size: min(var(--lc-font-size-xl), 20px); }
 
 // The whole drawing turns: the arc's own `transform` attribute stays untouched.
 .lc-progress-ring--indeterminate {

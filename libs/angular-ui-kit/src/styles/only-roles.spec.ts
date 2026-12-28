@@ -35,7 +35,7 @@ const CORNERS: readonly Exception[] = [
 
 const TEXT_SIZES: readonly Exception[] = [
   { sheet: 'provider-button', value: /^0\.875rem$/, reason: "the sign-in providers' brand rules" },
-  { sheet: 'progress-ring', value: /^0\.5rem$/, reason: 'the number inside the smallest ring, 32 px wide; it is also its accessible name' },
+  { sheet: 'progress-ring', value: /^min\((?:0\.5rem, 8|var\(--lc-font-size-(?:2xs\), 11|sm\), 14|xl\), 20))px\)$/, reason: 'the number inside a ring of 32 to 96 px, which does not grow with the text; it is also its accessible value' },
   { sheet: 'dependency-viewer', value: /^(9|11|12)px$/, reason: 'texts inside the drawing: the component measures them in px, whatever the root text size is' },
   { sheet: 'gauge', value: /^min\(var\(--lc-font-size-3xs\), 10px\)$/, reason: 'units of the drawing, which grows with an enlarged text as a whole' },
   { sheet: 'donut-chart', value: /^min\(var\(--lc-font-size-(?:xl\), 20|2xs\), 11)px\)$/, reason: 'units of the drawing, which grows with an enlarged text as a whole' },

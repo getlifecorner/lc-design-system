@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { valuesOf } from '../../testing/css-rules';
 import { ProgressRingComponent } from './progress-ring.component';
 
 describe('ProgressRingComponent', () => {
@@ -63,6 +64,14 @@ describe('ProgressRingComponent', () => {
     fixture.componentRef.setInput('ariaLabel', 'Upload');
     fixture.detectChanges();
     expect(svg.getAttribute('aria-label')).toBe('Upload');
+  });
+
+  it('the percentage keeps its size at any text size, as the ring does', () => {
+    const size = (ring: string) => valuesOf('progress-ring/progress-ring.component.scss', `${ring}.lc-progress-ring__text`)['font-size'];
+    expect(size('')).toBe('min(var(--lc-font-size-sm), 14px)');
+    expect(size('.lc-progress-ring--xs ')).toBe('min(0.5rem, 8px)');
+    expect(size('.lc-progress-ring--sm ')).toBe('min(var(--lc-font-size-2xs), 11px)');
+    expect(size('.lc-progress-ring--lg ')).toBe('min(var(--lc-font-size-xl), 20px)');
   });
 
   it('shows the percentage only with showValue', () => {
