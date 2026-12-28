@@ -182,11 +182,11 @@ describe('lc-hero: titleHighlight, the size of the title, mediaLayout', () => {
   });
 
   describe('the media at large text', () => {
-    const NARROW = /^@media \(min-width: 1024px\) @container style\(--_lc-text-enlarged: 1px\) @container lc-hero \(max-width: 53\.98rem\)$/;
+    const NARROW = /^@container style\(--_lc-text-enlarged: 1px\) @media \(min-width: 1024px\) @container lc-hero \(max-width: 53\.98rem\)$/;
     const inner = ':where(.hero:not(.hero--align-center)) .hero__inner:has(> .hero__media:not(:empty))';
 
     it('goes below the text while the hero has less than 54rem, as on a phone', () => {
-      expect(valuesOf(file, '.hero', /^@media \(min-width: 1024px\) @container style\(--_lc-text-enlarged: 1px\)$/)).toEqual({ container: 'lc-hero/inline-size' });
+      expect(valuesOf(file, '.hero', /^@container style\(--_lc-text-enlarged: 1px\) @media \(min-width: 1024px\)$/)).toEqual({ container: 'lc-hero/inline-size' });
       expect(valuesOf(file, inner, NARROW)).toEqual({ display: 'block' });
       expect(valuesOf(file, `${inner} > .hero__media`, NARROW)).toEqual({
         'max-width': 'var(--lc-hero-media-width, 23rem)',

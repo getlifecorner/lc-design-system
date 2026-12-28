@@ -305,13 +305,6 @@
   }
 }
 
-// Since 4.2: an English word with a capital letter gets its hyphen in Chromium too.
-@include mix.enlarged-text {
-  .hero__title {
-    @include mix.hyphenate-capital;
-  }
-}
-
 .hero__title-highlight {
   color: var(--_highlight);
 }
@@ -373,11 +366,18 @@
       border-top: 0;
     }
   }
+}
+
+@include mix.enlarged-text {
+  // Since 4.2: an English word with a capital letter gets its hyphen in Chromium too.
+  .hero__title {
+    @include mix.hyphenate-capital;
+  }
 
   // Since 4.1: at 200 % text in a 1024 px window the title had 168 px beside the media.
   // The two columns need 54rem of the hero's own width; below it the media follows the
   // text as on a phone.
-  @include mix.enlarged-text {
+  @media (min-width: 1024px) {
     .hero {
       container: lc-hero / inline-size;
     }
