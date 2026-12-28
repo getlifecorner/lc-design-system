@@ -214,3 +214,32 @@ describe('dense toolbars', () => {
     expect(valuesOf('log-viewer/log-viewer.component.scss', '.lc-log-viewer__toolbar')['padding']).toBe('0.5rem calc(var(--_lc-part-in, 0.75rem) - 0.25rem)');
   });
 });
+
+// 4.3: in a month the number stands 4 px from the corner of its cell. An area of 44 px around
+// its middle reached 4 px into the day above and into the day before.
+describe('the days of a month in the calendar', () => {
+  const file = 'calendar/calendar.component.scss';
+  const NUMBER = '.lc-calendar__day-number';
+  const TOUCHED = /^@media \(max-width: 1023\.98px\), \(pointer: coarse\)$/;
+  const CORNER = /^-(\d+)px min\(0px, 100% - (\d+)px\)$/;
+
+  it('the area starts at the corner of the cell and is 44 px in both directions', () => {
+    const padding = root(valuesOf(file, '.lc-calendar__day-cell')['padding']);
+    const area = valuesOf(file, `${NUMBER}::before`, TOUCHED);
+    expect(area['inset-inline']).toBe(area['inset-block']);
+    const [, out, rest] = (area['inset-block'].match(CORNER) ?? []).map(Number);
+    expect(out).toBe(padding);
+    // From the corner to the end of the area: the 4 px, the number and what stands out of it.
+    expect(out + rest).toBe(44);
+  });
+
+  it('an event below the number lies above the area and keeps its own taps', () => {
+    for (const below of ['.lc-calendar__event-dot', '.lc-calendar__more']) {
+      expect([below, valuesOf(file, `${NUMBER} ~ ${below}`, TOUCHED)]).toEqual([below, { position: 'relative' }]);
+    }
+  });
+
+  it('in a narrow calendar the area is the cell, as before', () => {
+    expect(valuesOf(file, `${NUMBER}::before`, /^@container lc-calendar \(max-width: 40rem\)$/)).toEqual({ inset: '0' });
+  });
+});

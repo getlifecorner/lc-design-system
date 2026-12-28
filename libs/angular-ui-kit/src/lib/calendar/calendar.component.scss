@@ -300,6 +300,21 @@ $event-tones: neutral primary success warning danger info;
 
   @include mix.touch-area;
 
+  // 4.3: the area starts at the corner of its cell, 4 px from the number, and not in the middle
+  // of the number: there it reached 4 px into the day above and the day before. An event below
+  // the number lies above the area, so it keeps the taps on its whole box.
+  @media (max-width: 1023.98px), (pointer: coarse) {
+    &::before {
+      inset-block: -4px min(0px, 100% - 40px);
+      inset-inline: -4px min(0px, 100% - 40px);
+    }
+
+    ~ .lc-calendar__event-dot,
+    ~ .lc-calendar__more {
+      position: relative;
+    }
+  }
+
   &:hover {
     background-color: var(--lc-selected);
   }

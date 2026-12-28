@@ -401,3 +401,26 @@ export const NarrowDe: Story = {
     moduleMetadata: { imports: [CalendarComponent] },
   }),
 };
+
+/** The number of a day on a tablet: its hit area stays in its cell. */
+export const MonthOnATabletDe: Story = {
+  name: 'Month on a tablet (DE)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Below 1024 px and on every touch device a tap within 44 × 44 px at the start corner of a day hits its number. Since 4.3 the area ends with its cell, ' +
+          'so a tap on the lowest line of a day never opens the day below it, and an event keeps the taps on its whole line.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="max-inline-size: 48rem">
+        <lc-calendar view="month" locale="de-DE" [firstDayOfWeek]="1" [labels]="labels" [date]="today" [today]="today" [events]="events" />
+      </div>
+    `,
+    props: { today, labels: labelsDe, events: visitsDe },
+    moduleMetadata: { imports: [CalendarComponent] },
+  }),
+};
