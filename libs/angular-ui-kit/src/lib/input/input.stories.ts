@@ -4,7 +4,13 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormField, form, maxLength, required, submit } from '@angular/forms/signals';
 import { ButtonComponent } from '../button/button.component';
 import { CheckboxComponent } from '../checkbox/checkbox.component';
+import { ColorPickerComponent } from '../color-picker/color-picker.component';
+import { ComboboxComponent } from '../combobox/combobox.component';
+import { DatepickerComponent } from '../datepicker/datepicker.component';
+import { FilterBarComponent } from '../filter-bar/filter-bar.component';
+import { SearchInputComponent } from '../search-input/search-input.component';
 import { SelectComponent } from '../select/select.component';
+import { TagInputComponent } from '../tag-input/tag-input.component';
 import { TextareaComponent } from '../textarea/textarea.component';
 import { InputComponent } from './input.component';
 
@@ -473,6 +479,121 @@ export const RequiredAsterisk: Story = {
         <lc-textarea size="sm" label="Nachricht (sm)" [required]="true" [rows]="2"></lc-textarea>
         <lc-textarea size="md" label="Nachricht (md)" [required]="true" [rows]="2"></lc-textarea>
         <lc-textarea size="lg" label="Nachricht (lg)" [required]="true" [rows]="2"></lc-textarea>
+      </div>`,
+  }),
+};
+
+/** Since 4.2: the fields beside a text that takes all the room it gets, in a grid, a row and a table. */
+export const BesideALongText: Story = {
+  name: 'Beside a Long Text',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2 `lc-input`, `lc-datepicker` and `lc-filter-bar` keep at least `min(8rem, 37vw)` beside a text without a width: 128 px, and 133 px on a phone of 360 px with text at 200 %. `lc-select`, `lc-combobox`, `lc-tag-input`, `lc-search-input` and `lc-color-picker` do so since 4.1. Before, such a text left 35 px to an input and 73 px to a date field, and the filter bar had no width at all, with its search standing 200 px outside it. Now the text wraps, and the filters get as narrow as their bar. A width the app sets still wins, and in columns of plain `1fr` no field is wider than its column. The first eight rows are a grid `auto 1fr`, the next two a flex row, the last two a table.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: {
+      imports: [
+        ColorPickerComponent,
+        ComboboxComponent,
+        DatepickerComponent,
+        FilterBarComponent,
+        SearchInputComponent,
+        SelectComponent,
+        TagInputComponent,
+      ],
+    },
+    props: {
+      start: '2027-03-01',
+      languages: [
+        { value: 'de', label: 'German' },
+        { value: 'en', label: 'English' },
+      ],
+      projects: [
+        { value: 'morgenbucht', label: 'Morgenbucht roof garden' },
+        { value: 'ostkai', label: 'Ostkai courtyard' },
+        { value: 'talbrueck', label: 'Talbrück reading garden' },
+      ],
+      labels: ['Garden care'],
+      filters: [
+        { key: 'search', label: 'Search', type: 'search', placeholder: 'Find a task' },
+        { key: 'project', label: 'Project', type: 'select', options: [{ value: 'morgenbucht', label: 'Morgenbucht roof garden' }, { value: 'ostkai', label: 'Ostkai courtyard' }] },
+        { key: 'due', label: 'Due', type: 'toggle', options: [{ value: '', label: 'All' }, { value: 'overdue', label: 'Overdue only' }] },
+      ],
+    },
+    styles: [
+      `.settings { display: grid; gap: 24px; max-inline-size: 600px; }
+       .setting { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+       .setting--row { display: flex; }
+       p { margin: 0; color: var(--lc-ink-2); font-size: var(--lc-text); }
+       strong { display: block; color: var(--lc-ink); font-weight: var(--lc-font-weight-medium); }
+       table { inline-size: 100%; border-collapse: collapse; font-size: var(--lc-text); }
+       th, td { padding: 8px; border-block-end: 1px solid var(--lc-hairline); text-align: start; }`,
+    ],
+    template: `
+      <div class="settings">
+        <div class="setting">
+          <p><strong>Name on reports</strong>Printed on every report and invoice, and shown in the header of the workspace until somebody changes it here.</p>
+          <lc-input ariaLabel="Name on reports" value="Farnholm" />
+        </div>
+        <div class="setting">
+          <p><strong>Start of garden care</strong>Visits are planned from this day on. A visit with an earlier date keeps it, so nothing moves in the calendar.</p>
+          <lc-datepicker ariaLabel="Start of garden care" valueType="string" locale="en-GB" [value]="start" />
+        </div>
+        <div class="setting">
+          <p><strong>Language</strong>Applies to menus, messages and reports in this workspace, and to new members until they choose one themselves.</p>
+          <lc-select ariaLabel="Language" [options]="languages" value="en" [clearable]="false" />
+        </div>
+        <div class="setting">
+          <p><strong>Project for new tasks</strong>A task is filed here when nobody chooses another project. Its lead gets a message about every new task.</p>
+          <lc-combobox ariaLabel="Project for new tasks" placeholder="Find a project" [options]="projects" />
+        </div>
+        <div class="setting">
+          <p><strong>Labels for new tasks</strong>Every new task starts with these labels. Everybody who works on the task can add to them or remove them.</p>
+          <lc-tag-input ariaLabel="Labels for new tasks" placeholder="Add a label" [value]="labels" />
+        </div>
+        <div class="setting">
+          <p><strong>Members</strong>Finds people by their name, their role and the projects they work on, also those who have left the team.</p>
+          <lc-search-input ariaLabel="Members" placeholder="Find people" />
+        </div>
+        <div class="setting">
+          <p><strong>Colour of the project</strong>Marks the project in the calendar, on its cards and in every chart, for all members of the workspace.</p>
+          <lc-color-picker ariaLabel="Colour of the project" value="#4a7c59" [swatches]="[]" />
+        </div>
+        <div class="setting">
+          <p><strong>Open tasks</strong>The list shows the tasks of every project and every member until somebody narrows it down with a filter.</p>
+          <lc-filter-bar [filters]="filters" />
+        </div>
+        <div class="setting setting--row">
+          <p><strong>Reply address</strong>Customers who answer a message write to this address. Leave it empty and the answers go to the project lead.</p>
+          <lc-input ariaLabel="Reply address" type="email" placeholder="Email" />
+        </div>
+        <div class="setting setting--row">
+          <p><strong>End of garden care</strong>The last visit of the season is planned before this day. Leave it empty and the visits go on all year.</p>
+          <lc-datepicker ariaLabel="End of garden care" valueType="string" locale="en-GB" placeholder="Date" />
+        </div>
+        <table>
+          <thead><tr><th scope="col">Task</th><th scope="col">Note</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Order the raised beds: four of larch wood with a liner, on site before the crane arrives on Monday.</td>
+              <td><lc-input ariaLabel="Note on the raised beds" placeholder="Add a note" /></td>
+            </tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th scope="col">Task</th><th scope="col">Due</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Choose the lighting: path and accent lights on timers, low voltage, with a sample of each on site.</td>
+              <td><lc-datepicker ariaLabel="Lighting due" valueType="string" locale="en-GB" placeholder="Date" /></td>
+            </tr>
+          </tbody>
+        </table>
       </div>`,
   }),
 };

@@ -2,6 +2,11 @@
 @use '../../styles/parts';
 
 // DatePicker Component Styles
+// On the host: the wrapper of `datetime` is a container, whose content gives it no width.
+:host {
+  @include mix.least-width;
+}
+
 .lc-datepicker-wrapper {
   display: flex;
   flex-direction: column;

@@ -29,8 +29,10 @@ const TEXT_FIELDS: readonly [sheet: string, input: string][] = [
   ['color-picker', '.color-picker__hex-input'],
 ];
 
-/** The boxes that hold them, with the line that keeps their least width (4.1). */
+/** The boxes of the text fields, with the line that keeps their least width (4.1; input and datepicker 4.2). */
 const LEAST_WIDTH: readonly [sheet: string, box: string, line: string][] = [
+  ['input', '.input-wrapper', '.input-wrapper:not(:has(> .input-readonly-wrap))::after'],
+  ['datepicker', ':host', ':host::after'],
   ['combobox', '.lc-combobox', '.lc-combobox::after'],
   ['search-input', ':host', ':host::after'],
   ['tag-input', ':host', ':host::after'],
@@ -107,6 +109,43 @@ describe('the spacing of a field', () => {
     // In a column the line would add a gap: its margin takes exactly that one back.
     const { gap } = valuesOf(file, box);
     expect(margin).toBe(gap && (gap.startsWith('var(') ? `calc(-1 * ${gap})` : `-${gap}`));
+  });
+
+  // The value of a read-only field that wraps breaks anywhere, so its least width was one letter.
+  it('input: a read-only value that wraps keeps a short value whole and as much of a long one', () => {
+    const value = valuesOf('input/input.component.scss', '.input-readonly-value');
+    expect(value).toMatchObject({ display: 'flex', 'flex-direction': 'column', 'justify-content': 'center' });
+    expect(valuesOf('input/input.component.scss', '.input-readonly-value::after')).toEqual({
+      content: 'attr(data-text)',
+      visibility: 'hidden',
+      overflow: 'hidden',
+      'block-size': '0',
+      'max-inline-size': 'calc(min(8rem, 37vw) - 2rem)',
+      'white-space': 'nowrap',
+    });
+  });
+
+  // lc-table has a filter in the head of every column: with the line a column was 160 px wide at
+  // least, and a table with five of them 800 px on a phone, where it was 398.
+  it('input: in the head of a table it is as wide as its column', () => {
+    expect(valuesOf('input/input.component.scss', ':host-context(th) .input-wrapper::after')).toEqual({ content: 'none' });
+  });
+
+  // 4.2: the bar had no width at all there, and its search stood 200 px outside it.
+  it('filter-bar: as much as a field, and a filter that is wider than the bar gets as narrow as the bar', () => {
+    const file = 'filter-bar/filter-bar.component.scss';
+    const item = '.lc-filter-bar__item';
+    expect(valuesOf(file, ':host')['min-width']).toBe('min(8rem, 37vw)');
+    expect(valuesOf(file, item)['min-width']).toBe('0');
+    expect(valuesOf(file, '.lc-filter-bar__select')).toEqual({ display: 'block' });
+    expect(valuesOf(file, '.lc-filter-bar__search')).toEqual({ display: 'block' });
+    // The width that a select and a search ask for stands in a line without height.
+    const { 'margin-block-start': margin, ...line } = valuesOf(file, `${item}::after`);
+    expect(line).toEqual({ content: '""', 'inline-size': '140px', 'max-inline-size': '100%' });
+    expect(margin).toBe(`-${valuesOf(file, item)['gap']}`);
+    expect(valuesOf(file, `${item}--search::after`)).toEqual({ 'inline-size': '200px' });
+    expect(valuesOf(file, `${item}--toggle::after`)).toEqual({ content: 'none' });
+    expect(valuesOf(file, `${item}::after`, /^@media \(max-width: 639\.98px\)$/)).toEqual({ content: 'none' });
   });
 
   it('select: neither has a long choice, which ends in an ellipsis', () => {

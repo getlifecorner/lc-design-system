@@ -7,6 +7,16 @@
   flex-direction: column;
   gap: var(--lc-space-1);
   width: 100%;
+
+  // A read-only value that wraps has a line of its own (`.input-readonly-value`).
+  &:not(:has(> .input-readonly-wrap)) {
+    @include mix.least-width(var(--lc-space-1));
+  }
+}
+
+// The filter in the head of a table is as wide as its column. The line would widen the column.
+:host-context(th) .input-wrapper::after {
+  content: none;
 }
 
 .input-label {
@@ -89,11 +99,24 @@
 
 .input-readonly-value {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
   user-select: text;
+
+  // 4.2: the value once more, as a line without height. The visible one breaks anywhere, so
+  // beside a text without a width it would shrink to one letter. This one keeps a short value
+  // whole and a long one as wide as the other fields there (`mix.least-width`), frame included.
+  &::after {
+    content: attr(data-text);
+    visibility: hidden;
+    overflow: hidden;
+    block-size: 0;
+    max-inline-size: calc(min(8rem, 37vw) - 2rem);
+    white-space: nowrap;
+  }
 }
 
 // One line is as high as the field, more lines keep the same space to the frame.
