@@ -301,6 +301,131 @@ describe('LogViewerComponent', () => {
         scrolledTo(el, 1900);
         expect(states).toEqual([false]);
       });
+
+      it('is at its end again in a taller window or with fewer lines, also after the reader has left it', () => {
+        scrolledTo(el, 1840);
+        layout(el, 2200, 400);
+        // The browser moves the position up to the new end.
+        scrolledTo(el, 1800);
+        expect(states).toEqual([false, true]);
+        scrolledTo(el, 1000);
+        layout(el, 660, 400);
+        scrolledTo(el, 260);
+        expect(states).toEqual([false, true, false, true]);
+      });
+    });
+
+    describe('the reader goes up', () => {
+      let el: HTMLElement;
+      let states: boolean[];
+      const show = (count: number): void => {
+        fixture.componentRef.setInput('lines', Array.from({ length: count }, (_, i) => ({ text: `l${i}` })));
+        fixture.detectChanges();
+      };
+      const wheel = (init: WheelEventInit) => () => el.dispatchEvent(new WheelEvent('wheel', init));
+      const key = (init: KeyboardEventInit) => () => el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+      /** A press at `offsetX` in the output (300 px of it are content) or on the element `on`. */
+      const press = (offsetX: number, on = '') => () => {
+        const event = Object.defineProperty(new MouseEvent('pointerdown', { bubbles: true }), 'offsetX', { value: offsetX });
+        (on ? (el.querySelector(on) as HTMLElement) : el).dispatchEvent(event);
+      };
+      /** One finger, or as many as the last number says, on its way through these places. */
+      const finger = (places: [x: number, y: number][], count = 1) => () =>
+        places.forEach(([clientX, clientY], i) => {
+          const touches = Array.from({ length: count }, () => ({ clientX, clientY }));
+          el.dispatchEvent(Object.assign(new Event(i ? 'touchmove' : 'touchstart'), { touches }));
+        });
+
+      beforeEach(() => {
+        show(100);
+        states = [];
+        component.scrollStateChange.subscribe(({ atBottom }) => states.push(atBottom));
+        el = content();
+        Object.defineProperty(el, 'clientWidth', { value: 300, configurable: true });
+        layout(el, 2200, 300);
+        scrolledTo(el, 1900);
+      });
+
+      it.each<[string, () => void]>([
+        ['a wheel upwards, however small the step', wheel({ deltaY: -1 })],
+        ['Page Up', key({ key: 'PageUp' })],
+        ['Home', key({ key: 'Home' })],
+        ['Arrow Up', key({ key: 'ArrowUp' })],
+        ['Shift and Space', key({ key: ' ', shiftKey: true })],
+        ['g', key({ key: 'g' })],
+        ['a finger that moves down', finger([[50, 200], [50, 209]])],
+        ['a finger that turns downwards after it went up', finger([[50, 200], [50, 100], [52, 110]])],
+        ['a press on the scroll bar', press(301)],
+      ])('leaves the end with %s, and the next lines do not bring it back', (_, input) => {
+        el.scrollTo = jest.fn();
+        input();
+        expect(states).toEqual([false]);
+        layout(el, 4400, 300);
+        show(200);
+        expect(el.scrollTop).toBe(1900);
+        const jump = fixture.nativeElement.querySelector('.lc-log-viewer__jump-bottom') as HTMLElement;
+        expect(jump).toBeTruthy();
+
+        jump.click();
+        fixture.detectChanges();
+        expect(el.scrollTop).toBe(4400);
+        expect(states).toEqual([false, true]);
+        expect(fixture.nativeElement.querySelector('.lc-log-viewer__jump-bottom')).toBeNull();
+      });
+
+      it.each<[string, () => void]>([
+        ['a wheel downwards', wheel({ deltaY: 40 })],
+        ['a wheel sideways', wheel({ deltaX: 40, deltaY: -3 })],
+        ['a wheel that zooms', wheel({ deltaY: -40, ctrlKey: true })],
+        ['a wheel that Shift turns sideways', wheel({ deltaY: -40, shiftKey: true })],
+        ['Page Down', key({ key: 'PageDown' })],
+        ['End', key({ key: 'End' })],
+        ['Space', key({ key: ' ' })],
+        ['a finger that moves up', finger([[50, 200], [50, 100]])],
+        ['a finger that moves sideways', finger([[50, 200], [90, 212]])],
+        ['a tap', finger([[50, 200], [50, 208]])],
+        ['two fingers', finger([[50, 200], [50, 260]], 2)],
+        ['a press on a line', press(301, '.lc-log-viewer__line')],
+        ['a press beside the lines or on the scroll bar below them', press(299)],
+      ])('stays at the end with %s', (_, input) => {
+        input();
+        expect(states).toEqual([]);
+        show(200);
+        expect(el.scrollTop).toBe(2200);
+      });
+
+      it('leaves a key to the line that has used it', () => {
+        fixture.componentRef.setInput('clickableLines', true);
+        fixture.detectChanges();
+        el.querySelector('.lc-log-viewer__line')?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', shiftKey: true, bubbles: true, cancelable: true }));
+        expect(states).toEqual([]);
+      });
+
+      it('has nothing to leave without a line above or when it does not follow', () => {
+        el.scrollTop = 0;
+        wheel({ deltaY: -40 })();
+        fixture.componentRef.setInput('autoScroll', false);
+        el.scrollTop = 1900;
+        wheel({ deltaY: -40 })();
+        expect(states).toEqual([]);
+      });
+
+      it('is not back at the end by its own last scroll, nor on the way up through the last lines', () => {
+        wheel({ deltaY: -4 })();
+        // The browser reports the end where the log has put itself before the step.
+        scrolledTo(el, 1900);
+        scrolledTo(el, 1896);
+        scrolledTo(el, 1880);
+        expect(states).toEqual([false]);
+        scrolledTo(el, 1890);
+        expect(states).toEqual([false, true]);
+      });
+
+      it('stops listening when it is destroyed', () => {
+        fixture.destroy();
+        wheel({ deltaY: -40 })();
+        expect(states).toEqual([]);
+      });
     });
   });
 
@@ -354,6 +479,68 @@ describe('LogViewerComponent', () => {
       } finally {
         globalThis.ResizeObserver = original;
       }
+    });
+
+    describe('at the end of a long log', () => {
+      const many = (count: number, level: LogLine['level'] = 'info') => Array.from({ length: count }, (_, i): LogLine => ({ text: `${level} ${i}`, level }));
+      let el: HTMLElement;
+      let bar: number;
+      let top: number;
+
+      beforeEach(() => {
+        fixture.componentRef.setInput('lines', [...many(1000), ...many(100, 'warn')]);
+        fixture.detectChanges();
+        el = content();
+        bar = 0;
+        top = 0;
+        // 409 px, less the scroll bar below the lines, as in the browsers.
+        const spacer = el.firstElementChild as HTMLElement;
+        layout(el, 0, 0);
+        Object.defineProperty(el, 'scrollHeight', { get: () => parseFloat(spacer.style.height) + 12, configurable: true });
+        Object.defineProperty(el, 'clientHeight', { get: () => 409 - bar, configurable: true });
+        Object.defineProperty(el, 'scrollTop', { get: () => (top = Math.min(top, el.scrollHeight - 409 + bar)), set: (to: number) => (top = to), configurable: true });
+        component['viewportHeight'].set(409);
+        component['outputHeight'].set(409);
+        fixture.detectChanges();
+        el.dispatchEvent(new Event('scroll'));
+        fixture.detectChanges();
+        expect(top).toBe(1100 * 22 + 12 - 409);
+      });
+
+      // Drawn a frame later, the lines changed the room below them once the log had scrolled: in Safari
+      // it stood 8 px, the height of the scroll bar, short of its end after a filter.
+      it('draws the last lines together with a filter and without it, before the browser reports the place', () => {
+        component['toggleLevelFilter']('warn');
+        fixture.detectChanges();
+        expect(lineTexts().slice(-1)).toEqual(['warn 99']);
+        expect(top).toBe(100 * 22 + 12 - 409);
+        component['toggleLevelFilter']('warn');
+        fixture.detectChanges();
+        expect(lineTexts().slice(-1)).toEqual(['warn 99']);
+        expect(range().end).toBe(1100);
+        expect(range().end - range().start).toBeLessThan(25);
+        expect(top).toBe(1100 * 22 + 12 - 409);
+      });
+
+      it('draws the same lines with and without a scroll bar below them, so it does not come and go', () => {
+        // At the end by itself 24212 - 409 = 23803 = 1081.95 lines; 8 px further it would begin one line later.
+        const lines = lineTexts();
+        bar = 8;
+        component['viewportHeight'].set(401);
+        fixture.detectChanges();
+        el.dispatchEvent(new Event('scroll'));
+        fixture.detectChanges();
+        expect(top).toBe(1100 * 22 + 12 - 401);
+        expect(lineTexts()).toEqual(lines);
+      });
+
+      it('leaves the lines to a reader above the end', () => {
+        scrolledTo(el, 11_000);
+        component['buffer'].update((lines) => [...lines, ...many(100)]);
+        fixture.detectChanges();
+        expect(range().start).toBe(499);
+        expect(top).toBe(11_000);
+      });
     });
 
     it('positions the window using the line height', () => {
@@ -493,6 +680,17 @@ describe('LogViewerComponent', () => {
       const label = fixture.nativeElement.querySelector(`label[for="${input.id}"]`) as HTMLLabelElement;
       expect(label?.textContent?.trim()).toBe('Search logs');
       expect(document.activeElement).toBe(input);
+    });
+
+    it('asks for the room of the placeholder in the search field', () => {
+      fixture.detectChanges();
+      (fixture.nativeElement.querySelector('[aria-label="Search log"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      const input = fixture.nativeElement.querySelector('.lc-log-viewer__search-input') as HTMLInputElement;
+      expect(input.size).toBe('Search logs...'.length);
+      fixture.componentRef.setInput('searchPlaceholder', '');
+      fixture.detectChanges();
+      expect(input.hasAttribute('size')).toBe(false);
     });
 
     it('marks the content area as a log region', () => {

@@ -426,6 +426,9 @@
   bottom: 1rem;
   left: 50%;
   transform: translateX(-50%);
+  // From the middle it would have half the viewer's width, and its label two or three lines.
+  inline-size: max-content;
+  max-inline-size: calc(100% - 8px);
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -542,6 +545,25 @@
 
   .lc-log-viewer__content {
     min-block-size: calc(3 * var(--lc-log-viewer-line-height, var(--_lc-log-line)) + 12px);
+  }
+
+  // The field is as wide as its placeholder (`size`), below the icon where both have no room.
+  .lc-log-viewer__search {
+    flex-wrap: wrap;
+    padding-inline: 12px;
+  }
+
+  .lc-log-viewer__search-input {
+    flex-basis: auto;
+  }
+
+  // A long label stands below the icon rather than on two lines. The corners are those of
+  // one row, so they are clear of the label then.
+  .lc-log-viewer__jump-bottom {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-inline: 8px;
+    border-radius: calc(0.5lh + 0.375rem + 1px);
   }
 
   // One above the other, so an area around each would lie over its neighbour.

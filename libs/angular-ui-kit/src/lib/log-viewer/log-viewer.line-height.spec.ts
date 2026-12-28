@@ -88,16 +88,41 @@ describe('LogViewerComponent line height', () => {
     change(33);
     expect(scrollTo).toBe(3312);
 
-    // The reader is further up: the place stays.
-    fixture.componentInstance['atBottom'].set(false);
+    // The reader is further up: not the end, but the line they read (next test).
     scrollTo = 700;
+    output.dispatchEvent(new Event('scroll'));
     change(44);
-    expect(scrollTo).toBe(700);
+    expect(scrollTo).toBeLessThan(1000);
 
     fixture.componentInstance['atBottom'].set(true);
     render({ autoScroll: false });
     change(22);
-    expect(scrollTo).toBe(700);
+    expect(scrollTo).toBeLessThan(1000);
+  });
+
+  // Until 4.1 the position in px stayed, and with it another line came to the top: 3290 instead of 4935 at 24 px.
+  it.each([true, false])('keeps the line at the top of the window for a reader above the end (autoScroll %s)', (autoScroll) => {
+    render({ lines: many(1000), autoScroll });
+    const output = part('content');
+    let scrollTo = 22_000;
+    Object.defineProperty(output, 'scrollHeight', { get: () => parseFloat(part('spacer').style.height), configurable: true });
+    Object.defineProperty(output, 'clientHeight', { get: () => 220, configurable: true });
+    Object.defineProperty(output, 'scrollTop', { get: () => scrollTo, set: (value: number) => (scrollTo = Math.min(value, output.scrollHeight - 220)), configurable: true });
+    output.dispatchEvent(new Event('scroll'));
+    scrollTo = 500 * 22;
+    output.dispatchEvent(new Event('scroll'));
+    for (const height of [33, 44, 27.5, 22]) {
+      change(height);
+      expect(scrollTo).toBeCloseTo(500 * height, 3);
+      // The lines of the new place are drawn at once, not a frame later.
+      expect(part('window').textContent).toContain('line 500');
+      expect(part('window').style.transform).toBe(`translateY(${499 * height}px)`);
+    }
+    // Its own scroll is no return to the end and no step of the reader.
+    output.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(scrollTo).toBe(11_000);
+    expect(part('jump-bottom')).toBeTruthy();
   });
 
   it('stays at the end when the output gets lower, as when the toolbar takes a second row', () => {
@@ -176,6 +201,25 @@ describe('LogViewerComponent line height', () => {
 
     it('the search field gives way before it is wider than the viewer', () => {
       expect(valuesOf(file, '.lc-log-viewer__search-input')['min-width']).toBe('0');
+    });
+
+    it('with enlarged text the search field has the width of its placeholder and goes below the icon without room', () => {
+      expect(valuesOf(file, '.lc-log-viewer__search', ENLARGED)).toEqual({ 'flex-wrap': 'wrap', 'padding-inline': '12px' });
+      expect(valuesOf(file, '.lc-log-viewer__search-input', ENLARGED)).toEqual({ 'flex-basis': 'auto' });
+      expect(valuesOf(file, '.lc-log-viewer__search-input')['flex']).toBe('1');
+    });
+
+    it('the jump button has the width of its label, up to the viewer, and with enlarged text its icon goes above', () => {
+      const button = valuesOf(file, '.lc-log-viewer__jump-bottom');
+      expect(button['inline-size']).toBe('max-content');
+      expect(button['max-inline-size']).toBe('calc(100% - 8px)');
+      expect(button['flex-wrap']).toBeUndefined();
+      expect(valuesOf(file, '.lc-log-viewer__jump-bottom', ENLARGED)).toEqual({
+        'flex-wrap': 'wrap',
+        'justify-content': 'center',
+        'padding-inline': '8px',
+        'border-radius': 'calc(0.5lh + 0.375rem + 1px)',
+      });
     });
 
     it('with enlarged text the toolbar wraps and three lines stay in the output', () => {

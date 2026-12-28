@@ -68,6 +68,15 @@ const DEFAULT_LINE_HEIGHT = 22;
 /** Distance from the bottom (px) still counted as "at the bottom". */
 const AT_BOTTOM_THRESHOLD = 30;
 
+/** The room above the first and below the last line together (px): the margins of the spacer. */
+const LINES_MARGIN = 12;
+
+/** Keys that scroll the focused output upwards; Space does with Shift. */
+const UP_KEYS = ['ArrowUp', 'PageUp', 'Home'];
+
+/** A finger that moves less (px) is a tap: the browsers begin to scroll after 10 to 15 px. */
+const TAP_SLOP = 8;
+
 /**
  * Streaming log / terminal viewer component.
  *
@@ -147,7 +156,9 @@ export class LogViewerComponent {
   /**
    * Follow new lines: scroll to the bottom whenever the visible line count
    * changes — but only while the reader is already at the bottom, so scrolling
-   * up to inspect older output is never fought.
+   * up to inspect older output is never fought. The reader's first step upwards
+   * (wheel, finger, Page Up, Home, Arrow Up, a press on the scroll bar) leaves the
+   * bottom, however fast the lines arrive (since 4.2).
    * @default true
    */
   readonly autoScroll = input<boolean>(true);
@@ -352,7 +363,10 @@ export class LogViewerComponent {
    */
   readonly copyAll = output<string>();
 
-  /** Emitted when scroll state changes */
+  /**
+   * Emitted when scroll state changes: `atBottom: false` when the reader leaves the
+   * bottom, `true` when they are back, by scrolling or with the jump button.
+   */
   readonly scrollStateChange = output<{ atBottom: boolean }>();
 
   /** Internal buffer of all lines */
@@ -398,7 +412,7 @@ export class LogViewerComponent {
 
   protected scrollTop = signal(0);
 
-  /** Where the output stood at the last `scroll` event or its own scroll to the end: it tells the reader from the layout. */
+  /** Where the output stood at the last `scroll` event or its own scroll: it tells the reader from the layout. */
   private lastScroll = { top: 0, height: 0 };
 
   /**
@@ -406,6 +420,9 @@ export class LogViewerComponent {
    * bar by construction). 0 until the first ResizeObserver callback.
    */
   private readonly viewportHeight = signal(0);
+
+  /** The same with a scroll bar below the lines, so it doesn't change when one comes or goes. */
+  private readonly outputHeight = signal(0);
 
   /** Height of a line in px, measured from the rendered ones; the rounding of the computed style is no change. */
   protected readonly lineHeight = signal(DEFAULT_LINE_HEIGHT, { equal: (a, b) => Math.abs(a - b) < 0.01 });
@@ -417,7 +434,13 @@ export class LogViewerComponent {
     // nominal toolbar) so the first frame already shows a plausible window.
     const viewHeight = measured > 0 ? measured : (parseInt(this.height(), 10) || 400) - 40;
     const total = this.filteredLines().length;
-    const start = Math.floor(this.scrollTop() / lineHeight);
+    // No position is below the end, also right after a filter has left fewer lines, and a log that is about
+    // to go to its end draws the lines there already. Both without the scroll bar below the lines: they
+    // decide whether it is there, so it may not decide which of them are drawn.
+    const output = this.outputHeight();
+    const end = Math.max(0, total * lineHeight + LINES_MARGIN - output);
+    const goesToEnd = output > 0 && this.autoScroll() && this.atBottom() && end - this.scrollTop() > AT_BOTTOM_THRESHOLD;
+    const start = Math.floor((goesToEnd ? end : Math.min(this.scrollTop(), end)) / lineHeight);
     const visible = Math.ceil(viewHeight / lineHeight) + 2;
     return {
       start: Math.max(0, start - 1),
@@ -490,9 +513,35 @@ export class LogViewerComponent {
       const rows = this.rows().nativeElement;
 
       // Passive scroll tracking outside the zone.
-      const onScroll = () => this.onScroll();
-      this.ngZone.runOutsideAngular(() => el.addEventListener('scroll', onScroll, { passive: true }));
-      this.destroyRef.onDestroy(() => el.removeEventListener('scroll', onScroll));
+      const on = <K extends keyof HTMLElementEventMap>(type: K, handler: (event: HTMLElementEventMap[K]) => void): void => {
+        this.ngZone.runOutsideAngular(() => el.addEventListener(type, handler, { passive: true }));
+        this.destroyRef.onDestroy(() => el.removeEventListener(type, handler));
+      };
+      on('scroll', () => this.onScroll());
+
+      // What the reader does to go up. Their input comes before the position changes, and with a
+      // line in every frame the log is back at its end before the position could tell.
+      on('wheel', (event) => {
+        // Not a zoom (Ctrl, also a pinch) and not a move sideways (Shift, or mostly in x).
+        if (-event.deltaY > Math.abs(event.deltaX) && !event.ctrlKey && !event.shiftKey) this.leaveBottom();
+      });
+      on('keydown', (event) => {
+        const up = UP_KEYS.includes(event.key) || (event.key === ' ' && event.shiftKey);
+        if (up && !event.defaultPrevented) this.leaveBottom();
+      });
+      on('pointerdown', (event) => {
+        // The scroll bar lies beside the content, and a press on it has the output as its target.
+        if (event.target === el && event.offsetX >= el.clientWidth) this.leaveBottom();
+      });
+      const finger = ({ touches: { 0: touch } }: TouchEvent) => ({ x: touch.clientX, y: touch.clientY });
+      let highest = { x: 0, y: 0 };
+      on('touchstart', (event) => (highest = finger(event)));
+      on('touchmove', (event) => {
+        const { x, y } = finger(event);
+        if (y <= highest.y) highest = { x, y };
+        const down = y - highest.y;
+        if (event.touches.length === 1 && down > TAP_SLOP && down > Math.abs(x - highest.x)) this.leaveBottom();
+      });
 
       // Measure the scroll area so `height="100%"`, `50vh`, flex parents … all
       // yield a correctly sized window (not one derived from parseInt(height)),
@@ -500,8 +549,11 @@ export class LogViewerComponent {
       // and at any text size. Without a line the last height stays.
       const measure = (): void => {
         this.viewportHeight.set(el.clientHeight);
+        this.outputHeight.set(el.offsetHeight);
         const line = parseFloat(getComputedStyle(rows).height) / rows.childElementCount;
+        const before = this.lineHeight();
         if (line > 0) this.lineHeight.set(line);
+        if (this.lineHeight() !== before) this.keepPlace(line / before);
       };
       measure();
       if (typeof ResizeObserver === 'undefined') return;
@@ -525,29 +577,58 @@ export class LogViewerComponent {
 
   protected onScroll(): void {
     const el = this.scrollContainer().nativeElement;
+    const last = this.lastScroll;
     this.scrollTop.set(el.scrollTop);
-    const isAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < AT_BOTTOM_THRESHOLD;
-    // Only the reader leaves the end while the log follows it: upwards, in content that hasn't
-    // become lower. Another text size or window moves the position as well, and the log goes
-    // back to its end then.
-    const byReader = el.scrollTop < this.lastScroll.top && el.scrollHeight >= this.lastScroll.height;
     this.lastScroll = { top: el.scrollTop, height: el.scrollHeight };
-    if (!isAtBottom && this.autoScroll() && !byReader) return;
-    if (this.atBottom() !== isAtBottom) {
-      this.ngZone.run(() => {
-        this.atBottom.set(isAtBottom);
-        this.scrollStateChange.emit({ atBottom: isAtBottom });
-      });
+    const below = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const isAtBottom = below < AT_BOTTOM_THRESHOLD;
+    if (this.autoScroll()) {
+      const lower = el.scrollHeight < last.height;
+      // The log's own scroll: whoever has left the end meanwhile stays away.
+      if (!lower && Math.abs(el.scrollTop - last.top) < 1) return;
+      // Only the reader leaves the end while the log follows it: upwards, in content that hasn't
+      // become lower. Another text size or window moves the position as well, and the log goes
+      // back to its end then. On the way up, the last lines aren't the end reached again.
+      const byReader = !lower && el.scrollTop < last.top && below >= 1;
+      if (isAtBottom === byReader) return;
     }
+    this.setAtBottom(isAtBottom);
+  }
+
+  /** The reader goes up. A log that doesn't follow its end, or has no line above, has nothing to leave. */
+  private leaveBottom(): void {
+    if (this.autoScroll() && this.scrollContainer().nativeElement.scrollTop > 0) this.setAtBottom(false);
+  }
+
+  /** Another height of the lines: whoever reads above the end finds the same line at the top. */
+  private keepPlace(ratio: number): void {
+    if (this.autoScroll() && this.atBottom()) return;
+    const top = this.scrollTop() * ratio;
+    // The lines of the new place first, then the place itself, once the output is as high as they need.
+    this.scrollTop.set(top);
+    afterNextRender(() => this.scrollTo(top), { injector: this.injector });
+  }
+
+  private setAtBottom(atBottom: boolean): void {
+    if (this.atBottom() === atBottom) return;
+    this.ngZone.run(() => {
+      this.atBottom.set(atBottom);
+      this.scrollStateChange.emit({ atBottom });
+    });
   }
 
   protected scrollToBottom(): void {
+    this.scrollTo(this.scrollContainer().nativeElement.scrollHeight);
+    this.setAtBottom(true);
+  }
+
+  /** The log's own scroll. */
+  private scrollTo(top: number): void {
     const el = this.scrollContainer().nativeElement;
-    el.scrollTop = el.scrollHeight;
+    el.scrollTop = top;
     // Read back, because the browser stops at the end. The reader's next step counts from here, also
     // while several lines a frame arrive and the event of this position hasn't come yet.
     this.lastScroll = { top: el.scrollTop, height: el.scrollHeight };
-    this.atBottom.set(true);
   }
 
   protected togglePause(): void {
@@ -631,6 +712,7 @@ export class LogViewerComponent {
       this.toggleSearch();
     }
     if (event.key === 'g' && !event.shiftKey && !this.showSearch()) {
+      this.leaveBottom();
       this.scrollContainer().nativeElement.scrollTo(0, 0);
     }
     if (event.key === 'G' && !this.showSearch()) {

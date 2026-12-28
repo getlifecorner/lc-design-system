@@ -99,6 +99,7 @@
         type="text"
         [id]="searchInputId"
         class="lc-log-viewer__search-input"
+        [attr.size]="searchPlaceholder().length || null"
         [placeholder]="searchPlaceholder()"
         [value]="internalSearch()"
         (input)="internalSearch.set(getInputValue($event))"
