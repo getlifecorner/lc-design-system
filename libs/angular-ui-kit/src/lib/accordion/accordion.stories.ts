@@ -65,24 +65,27 @@ class FirstWrongFieldStoryComponent {
 /** The same form in a dialog or a drawer, whose body scrolls on a phone. */
 @Component({
   selector: 'lc-story-wrong-field-in-overlay',
-  imports: [AccordionComponent, ButtonComponent, DescriptionListComponent, DrawerComponent, FormField, InputComponent, ModalComponent, NgTemplateOutlet],
+  imports: [AccordionComponent, ButtonComponent, DescriptionListComponent, DrawerComponent, FormField, InputComponent, ModalComponent, NgTemplateOutlet, NoteComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <lc-button (clicked)="open.set(true)">Plan the visit</lc-button>
     @if (place() === 'dialog') {
-      <lc-modal title="Site visit" size="sm" [open]="open()" (closed)="open.set(false)"><ng-container [ngTemplateOutlet]="visit" /></lc-modal>
+      <lc-modal title="Site visit" size="sm" [open]="open()" (closed)="open.set(false)"><ng-container [ngTemplateOutlet]="form" /></lc-modal>
     } @else {
-      <lc-drawer title="Site visit" [open]="open()" (closed)="open.set(false)"><ng-container [ngTemplateOutlet]="visit" /></lc-drawer>
+      <lc-drawer title="Site visit" [open]="open()" (closed)="open.set(false)"><ng-container [ngTemplateOutlet]="form" /></lc-drawer>
     }
-    <ng-template #visit>
+    <ng-template #form>
       <form novalidate style="display: grid; gap: 16px" (submit)="send($event)">
         <lc-accordion title="Site visit" [(expanded)]="visitOpen">
           <lc-input label="Project" [formField]="f.project" />
-          <lc-description-list [items]="facts" />
+          <lc-description-list [items]="visit" />
         </lc-accordion>
         <lc-accordion title="Access to the roof" [(expanded)]="accessOpen">
+          <lc-description-list [items]="access" />
           <lc-input label="Who has the key?" [formField]="f.key" />
         </lc-accordion>
+        <lc-accordion title="Tools for the visit"><lc-description-list [items]="tools" /></lc-accordion>
+        <lc-note tone="info">The customer gets the time by e-mail.</lc-note>
         <div><lc-button type="submit">Save visit</lc-button></div>
         <p role="status" style="margin: 0">{{ sent() }}</p>
       </form>
@@ -92,11 +95,17 @@ class FirstWrongFieldStoryComponent {
 class WrongFieldInOverlayStoryComponent extends FirstWrongFieldStoryComponent {
   readonly place = input<'dialog' | 'drawer'>('dialog');
   protected readonly open = signal(false);
-  protected readonly facts = [
+  protected readonly visit = [
     { term: 'Customer', value: 'Hotel Morgenbucht' },
     { term: 'Team', value: 'Aylin Demir, Ben Ito' },
-    { term: 'Service', value: 'Green roofs' },
-    { term: 'Tools', value: 'Tape measure, soil probe' },
+  ];
+  protected readonly access = [
+    { term: 'Way up', value: 'Service lift' },
+    { term: 'Door', value: 'Fifth floor' },
+  ];
+  protected readonly tools = [
+    { term: 'Soil', value: 'Probe' },
+    { term: 'Edges', value: 'Tape measure' },
   ];
 }
 

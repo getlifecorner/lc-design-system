@@ -1119,12 +1119,12 @@ class MenuSidePositionsDemoComponent {
   imports: [MenuComponent, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div dir="ltr" style="display: flex; flex-direction: column; align-items: flex-start; gap: 184px; min-height: 680px; padding: 8px 0 0; margin-left: 3px;">
+    <div dir="ltr" style="display: flex; flex-direction: column; align-items: flex-start; gap: 15rem; min-height: 36rem; padding: 8px 0 0; margin-left: 3px;">
       <span #below><lc-button variant="outline">Below</lc-button></span>
       <span #above><lc-button variant="outline">Above</lc-button></span>
       <lc-menu [items]="items" [open]="open()" [anchor]="below" position="bottom-left" ariaLabel="Actions, below" />
       <lc-menu [items]="items" [open]="open()" [anchor]="above" position="top-left" ariaLabel="Actions, above" />
-      <lc-menu [items]="items" [open]="open()" [anchor]="point" ariaLabel="Actions, at a point" />
+      <lc-menu [items]="items" [open]="open()" [anchor]="point()" ariaLabel="Actions, at a point" />
     </div>
   `,
 })
@@ -1133,11 +1133,17 @@ class MenuWindowEdgeDemoComponent {
     { id: 'open', label: 'Open' },
     { id: 'duplicate', label: 'Duplicate' },
   ];
-  protected readonly point = { x: 3, y: 480 };
+  protected readonly point = signal<MenuAnchor | null>(null);
   protected readonly open = signal(false);
+  private readonly above = viewChild.required<ElementRef<HTMLElement>>('above');
 
   constructor() {
-    afterNextRender(() => setTimeout(() => this.open.set(true), 100));
+    afterNextRender(() =>
+      setTimeout(() => {
+        this.point.set({ x: 3, y: this.above().nativeElement.getBoundingClientRect().bottom + 16 });
+        this.open.set(true);
+      }, 100),
+    );
   }
 }
 
@@ -1150,7 +1156,7 @@ export const AtTheWindowEdge: Story = {
     docs: {
       description: {
         story:
-          'Since 4.3: with `[anchor]` a panel stands at least 8 px from every edge of the window. The two buttons stand 3 px from its left edge, the third menu opens at the point `{ x: 3, y: 480 }`; all three panels start at 8 px (before, a panel stayed at 0 to 7 px where it just fitted). In a page with `dir="rtl"` the same holds at that edge, the end of the row. Three menus are open at once here (the demo keeps them open).',
+          'Since 4.3: with `[anchor]` a panel stands at least 8 px from every edge of the window. The two buttons stand 3 px from its left edge, the third menu opens at a point 3 px from it; all three panels start at 8 px (before, a panel stayed at 0 to 7 px where it just fitted). In a page with `dir="rtl"` the same holds at that edge, the end of the row. Three menus are open at once here (the demo keeps them open).',
       },
     },
   },

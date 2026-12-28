@@ -673,7 +673,6 @@ export const BottomSlot: Story = {
   render: (args) => ({ props: args, template: pair() }),
 };
 
-/** Since 4.1: the placeholder becomes the sidenav after 1.5 s, and nothing moves. */
 /** Expanded and as the 66 px rail, each beside the sidenav it stands in for. */
 export const CollapseToggle: Story = {
   name: 'Collapse toggle',
@@ -696,6 +695,7 @@ export const CollapseToggle: Story = {
   }),
 };
 
+/** Since 4.1: the placeholder becomes the sidenav after 1.5 s, and nothing moves. */
 export const Swap: Story = {
   name: 'Swap',
   args: {
