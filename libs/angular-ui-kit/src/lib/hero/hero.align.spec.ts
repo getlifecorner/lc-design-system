@@ -63,7 +63,8 @@ describe('lc-hero: align', () => {
 
   it('puts the text in the middle and the visual below it, without its line', () => {
     expect(valuesOf(file, '.hero--align-center')).toEqual({ 'text-align': 'center' });
-    expect(valuesOf(file, '.hero--align-center .hero__body')).toEqual({ 'margin-inline': 'auto' });
+    // Stated reason (4.2): centred lines are balanced, see hero.text-wrap.spec.
+    expect(valuesOf(file, '.hero--align-center .hero__body')).toEqual({ 'margin-inline': 'auto', 'text-wrap': 'balance' });
     // its own content keeps the start edge
     expect(valuesOf(file, '.hero--align-center .hero__media')).toEqual({
       'margin-inline': 'auto',
@@ -133,8 +134,11 @@ describe('lc-hero: align', () => {
       expect((host.querySelector('form') as HTMLElement).matches(form)).toBe(true);
       expect((host.querySelector('fieldset') as HTMLElement).matches(form)).toBe(true);
       expect((host.querySelector('p') as HTMLElement).matches(form)).toBe(false);
-      // Stated reason (4.1): the rule names the alert as well, see the next case.
-      expect(valuesOf(file, ':where(.hero--align-center .hero__body) ::ng-deep :where(form, fieldset, .lc-alert--with-icon)')).toEqual({ 'text-align': 'start' });
+      // Stated reason (4.1): the rule names the alert as well, see the next case. (4.2): what starts at the start edge isn't balanced.
+      expect(valuesOf(file, ':where(.hero--align-center .hero__body) ::ng-deep :where(form, fieldset, .lc-alert--with-icon)')).toEqual({
+        'text-align': 'start',
+        'text-wrap': 'initial',
+      });
     });
 
     it('the alert that takes the place of a sent form keeps the start edge beside its icon', () => {

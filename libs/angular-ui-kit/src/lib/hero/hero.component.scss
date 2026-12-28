@@ -305,6 +305,13 @@
   }
 }
 
+// Since 4.2: an English word with a capital letter gets its hyphen in Chromium too.
+@include mix.enlarged-text {
+  .hero__title {
+    @include mix.hyphenate-capital;
+  }
+}
+
 .hero__title-highlight {
   color: var(--_highlight);
 }
@@ -316,6 +323,8 @@
   margin-top: 1rem;
   font-size: var(--lc-font-size-base);
   line-height: 1.6;
+  // No word alone on the last line (since 4.2). Inherited, so a rule of the app on its paragraph wins.
+  text-wrap: pretty;
   --lc-button-overflow-wrap: anywhere;
 
   @media (min-width: 640px) {
@@ -464,6 +473,7 @@
 
   .hero__body {
     margin-inline: auto;
+    text-wrap: balance;
   }
 
   // Below the text at every width, without the line above it.
@@ -486,6 +496,7 @@
 // alert that takes its place once it is sent: its title starts beside the icon.
 :where(.hero--align-center .hero__body) ::ng-deep :where(form, fieldset, .lc-alert--with-icon) {
   text-align: start;
+  text-wrap: initial;
 }
 
 // Centred, the one column of a grid would shrink to its content: 218 px in a form of 544.
