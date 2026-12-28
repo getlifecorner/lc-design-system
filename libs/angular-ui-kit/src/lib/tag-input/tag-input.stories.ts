@@ -4,6 +4,7 @@ import { moduleMetadata } from '@storybook/angular';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
 import { TagInputComponent } from './tag-input.component';
+import { ChipComponent } from '@lifecorner/angular-ui-kit/chip';
 
 const meta: Meta<TagInputComponent> = {
   title: 'Form/Tag Input',
@@ -44,6 +45,7 @@ Use for free words typed with Enter or a comma. Tags from a list of known values
 - Disabled state support
 - Accessible keyboard navigation
 - Helper text below the field, and an error in its place (\`helperText\`, \`error\`, since 4.1)
+- CSS hook \`--lc-chip-radius\` (default half the height of one line, a pill): the corners of the tags, on the field or any ancestor, as for \`lc-chip\` (since 4.2)
         `,
       },
     },
@@ -233,6 +235,32 @@ export const LongTags: Story = {
     moduleMetadata: { imports: [TagInputComponent, FormsModule] },
     props: { ...behaviour(args), seedTags: ['Leistungsverrechnungsschlüssel Gartenpflege 2026', 'Kostenstellenverantwortung', 'Q3'] },
     template: `<lc-tag-input lang="de" label="Schlagwörter" placeholder="Schlagwort hinzufügen…" removeAriaLabel="Entfernen" [ngModel]="seedTags" ${BEHAVIOUR_BINDINGS}></lc-tag-input>`,
+  }),
+};
+
+/** Since 4.2: `--lc-chip-radius` sets the corners of the tags, as those of `lc-chip`. */
+export const Corners: Story = {
+  name: 'Corners of the Tags (CSS Hook)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: the tags read `--lc-chip-radius`, the hook that sets the corners of `lc-chip`, on the field or on any ancestor. Here `--lc-chip-radius: 4px` stands on the block around both, so the tags in the field and the chips below it have the same corners. Without the hook a tag is a pill as before.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [ChipComponent] },
+    props: { seedTags: ['Roof garden', 'Irrigation', 'Maintenance contract'] },
+    template: `
+      <div style="--lc-chip-radius: 4px; display: grid; gap: var(--lc-space-4); max-width: 24rem;">
+        <lc-tag-input label="Keywords" placeholder="Add a keyword" [value]="seedTags" />
+        <div style="display: flex; flex-wrap: wrap; gap: var(--lc-space-2);">
+          <lc-chip>Hotel Morgenbucht</lc-chip>
+          <lc-chip tone="success">In progress</lc-chip>
+        </div>
+      </div>`,
   }),
 };
 

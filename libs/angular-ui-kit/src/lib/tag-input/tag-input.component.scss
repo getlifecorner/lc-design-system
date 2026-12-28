@@ -71,18 +71,22 @@
   align-items: center;
   gap: 2px;
   padding: 2px 8px;
-  border-radius: var(--lc-radius-full);
-  // 3.33 (request 052, D-8): half a one-line chip (0.5lh + padding-block 2 +
-  // border 1 = 12.8 px at 100 %). A one-line chip stays a pill; a wrapped chip
-  // becomes a rounded rectangle whose text keeps the one-line clearance from
-  // the curve. Browsers without `lh` keep the pill above.
-  border-radius: calc(0.5lh + 3px);
+  // `--lc-chip-radius` sets the corners, as those of lc-chip (since 4.2).
+  border-radius: var(--lc-chip-radius, var(--lc-radius-full));
   background: var(--lc-selected);
   border: 1px solid var(--lc-field-line);
   color: var(--lc-on-selected);
   font-size: var(--lc-font-size-sm);
   line-height: 1.4;
   user-select: none;
+
+  // 3.33 (request 052, D-8): half a one-line chip (0.5lh + padding-block 2 +
+  // border 1 = 12.8 px at 100 %). A one-line chip stays a pill; a wrapped chip
+  // becomes a rounded rectangle whose text keeps the one-line clearance from
+  // the curve. Browsers without `lh` keep the pill above.
+  @supports (block-size: 1lh) {
+    border-radius: var(--lc-chip-radius, calc(0.5lh + 3px));
+  }
 }
 
 // 3.33 (request 052, F-32, D-8): a long tag wraps (no line limit) instead of

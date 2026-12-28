@@ -22,6 +22,9 @@ import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDi
  * Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
  * (since 4.0 as a `FormValueControl`).
  *
+ * CSS hook `--lc-chip-radius` (default half the height of one line, a pill): the corners
+ * of the tags, set on the field or any ancestor, as for `lc-chip` (since 4.2).
+ *
  * @example
  * ```html
  * <lc-tag-input label="Topics" [suggestions]="topics" [(value)]="chosen" />

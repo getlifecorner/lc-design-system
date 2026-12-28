@@ -29,7 +29,6 @@ const COLOURS: readonly Exception[] = [
 const CORNERS: readonly Exception[] = [
   { sheet: 'provider-button', value: /^4px$/, reason: "the sign-in providers' brand rules" },
   { sheet: 'badge', value: /^math\.div\(\$height, 2\)$/, reason: 'half of one line, so a wrapped badge is a rounded box and not a pill' },
-  { sheet: 'tag-input', value: /^calc\(0\.5lh/, reason: 'half of one line, so a wrapped tag is a rounded box and not a pill' },
   { sheet: 'device-frame', value: /_lc-device-frame-bezel/, reason: "concentric with the device's bezel" },
 ];
 

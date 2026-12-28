@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { TagInputComponent } from './tag-input.component';
+import { valuesOf } from '../../testing/css-rules';
 
 /**
  * 3.33 (request 052, F-32, AC-11, D-8): a long tag wraps instead of ending
@@ -34,11 +35,11 @@ describe('lc-tag-input — long tags (3.33, F-32)', () => {
   });
 
   it('rounds a wrapped chip with half a one-line chip, after the pill fallback (D-8, review r1 #1)', () => {
-    const chipAt = css.indexOf('\n.lc-tag-input__tag {');
-    const chip = css.slice(chipAt, css.indexOf('}', chipAt));
-    expect(chipAt).toBeGreaterThan(-1);
-    expect(chip).toMatch(/border-radius: var\(--lc-radius-full\);\s*border-radius: calc\(0\.5lh \+ 3px\);/);
-    expect(chip.match(/border-radius:/g)).toHaveLength(2);
+    // 4.2: both values stand behind the hook of lc-chip. A browser without `lh` would drop the
+    // whole `var()` value and not only the `lh` in it, so the second one asks for `lh` first.
+    const radius = (at: RegExp | '') => valuesOf('tag-input/tag-input.component.scss', '.lc-tag-input__tag', at)['border-radius'];
+    expect(radius('')).toBe('var(--lc-chip-radius, var(--lc-radius-full))');
+    expect(radius(/^@supports \(block-size: 1lh\)$/)).toBe('var(--lc-chip-radius, calc(0.5lh + 3px))');
   });
 
   it('keeps the × hit area (24 × 24 px inside the chip) unchanged', () => {

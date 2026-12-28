@@ -36,7 +36,8 @@ export type ChipSize = 'sm' | 'md' | 'lg';
  * - CSS hook `--lc-chip-radius` (`--lc-radius-full`; with `wrap` half the height
  *   of one line): corners of the chip and of its action's focus ring, set on the
  *   chip or any ancestor (since 4.1). `var(--lc-radius-control)` gives it the
- *   corners of the buttons and fields beside it; the chips of `lc-combobox` follow
+ *   corners of the buttons and fields beside it; the chips of `lc-combobox` follow,
+ *   and the tags of `lc-tag-input` (since 4.2)
  *
  * @example
  * ```html
