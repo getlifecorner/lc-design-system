@@ -172,6 +172,15 @@ describe('BarChartComponent target and noValue (3.65)', () => {
       expect(all('[role="img"] .lc-bar-chart__legend')).toHaveLength(0);
     });
 
+    // Since 4.2 the sheet places each beside the first line of its name, by its height (`chart-large-text.spec.ts`).
+    it('the swatch is 10 px high, the tick 12 px, which its class says', () => {
+      const { all } = render({ data: YEAR, showLegend: true });
+      expect(all('.lc-bar-chart__legend-glyph').map((glyph) => [glyph.getAttribute('height'), glyph.classList.contains('lc-bar-chart__legend-glyph--tick')])).toEqual([
+        ['10', false],
+        ['12', true],
+      ]);
+    });
+
     it('bars in several colours: the swatch is a colour a bar has; no targets: no tick entry', () => {
       const { texts, all } = render({ data: [{ value: 1, color: 'red' }, { value: 2, color: 'blue' }], showLegend: true });
       expect(texts('.lc-bar-chart__legend-item')).toEqual(['Value']);

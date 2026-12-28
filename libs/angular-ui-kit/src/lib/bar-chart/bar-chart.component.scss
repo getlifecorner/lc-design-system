@@ -187,8 +187,13 @@ svg.lc-bar-chart {
 
 .lc-bar-chart__legend-glyph {
   flex-shrink: 0;
+  @include anatomy.legend-mark-place(10px);
 
   @include marks.drawing;
+}
+
+.lc-bar-chart__legend-glyph--tick {
+  @include anatomy.legend-mark-place(12px);
 }
 
 // The property wins over the attribute `rx="5"` of the rect (since 4.1).

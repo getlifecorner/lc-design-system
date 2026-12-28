@@ -506,6 +506,22 @@ describe('the charts with enlarged text (4.1)', () => {
       expect(values['min-inline-size'] ?? values['min-width']).toBe('0');
     });
 
+    // Since 4.2: centred on the entry, the mark stood between the lines of a name of two.
+    it.each([
+      ['area-chart', 'legend-swatch', '0.75rem'],
+      ['bar-chart', 'legend-glyph', '10px'],
+      ['bar-chart', 'legend-glyph--tick', '12px'],
+      ['line-chart', 'legend-line', '0.1875rem'],
+      ['radar-chart', 'legend-dot', '10px'],
+      ['scatter-plot', 'legend-dot', '10px'],
+    ])('%s: the mark (%s) stands beside the first line of its name', (chart, mark, height) => {
+      expect(valuesOf(sheet(chart), `.lc-${chart}__legend-item`)).toMatchObject({ display: 'flex', 'align-items': 'flex-start' });
+      const values = valuesOf(sheet(chart), `.lc-${chart}__${mark}`);
+      expect(values['margin-block-start']).toBe(`calc((1lh - ${height}) / 2)`);
+      // The mark is as high as the rule says; a drawing has its height in the template (`bar-chart.target.spec.ts`).
+      if (chart !== 'bar-chart') expect(values['height']).toBe(height);
+    });
+
     it.each(WITH_VALUES)('%s: a value that has no room beside the name goes under it', (chart, name, mark, gap) => {
       const values = (part: string, enlarged: RegExp | '' = '') => valuesOf(sheet(chart), `.lc-${chart}__${part}`, enlarged);
       expect(values('legend')).toMatchObject({ 'flex-wrap': 'wrap', 'max-inline-size': '100%' });

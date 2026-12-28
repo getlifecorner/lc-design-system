@@ -51,7 +51,7 @@
 
 .lc-line-chart__legend-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.375rem;
   @include anatomy.legend-size;
 }
@@ -59,6 +59,7 @@
 .lc-line-chart__legend-line {
   width: 1rem;
   height: 0.1875rem;
+  @include anatomy.legend-mark-place(0.1875rem);
   border-radius: var(--lc-radius-full);
   flex-shrink: 0;
 }
