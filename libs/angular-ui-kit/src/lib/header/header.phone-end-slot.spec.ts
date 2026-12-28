@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { resolve } from 'path';
@@ -8,6 +8,7 @@ import { HeaderComponent, type HeaderNavItem } from './header.component';
 import { ButtonComponent } from '../button/button.component';
 import { ButtonLinkComponent } from '../button/button-link.component';
 import { computedName } from '../../testing/axe-jsdom';
+import { rulesOf } from '../../testing/css-rules';
 
 /**
  * 3.56 (request 077): the phone end slot below 480 px (G-OP17, AC-7 … AC-11,
@@ -161,6 +162,36 @@ describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
       expect(hit).toEqual(['both']);
       fixture.destroy();
     });
+  });
+
+  describe('the avatar at enlarged text (4.3)', () => {
+    const ENLARGED = '@container style(--_lc-text-enlarged: 1px)';
+    const rules = rulesOf('header/header.component.scss').filter((rule) => rule.at === ENLARGED && rule.selectors.some((s) => s.includes('__profile-trigger')));
+
+    it('keeps 8 px to both edges of the bar: never higher than the bar less 16 px, but 1.5rem for two initials', () => {
+      // A size from the app's own `--lc-avatar-size` counts, on any ancestor.
+      const box = 'min(var(--lc-avatar-size, 2rem), max(1.5rem, var(--lc-header-row-height, 64px) - 16px))';
+      expect(rules.map(({ at, selectors, body }) => [at, selectors, body])).toEqual([
+        [ENLARGED, ['.lc-header__profile-trigger--avatar'], { 'margin-block': '8px calc(8px - var(--_lc-header-border-width, 1px))' }],
+        [ENLARGED, ['.lc-header__profile-trigger--avatar > lc-avatar ::ng-deep .lc-avatar'], { width: box, height: box }],
+      ]);
+    });
+
+    it('reaches the avatar before the menu has loaded and after', async () => {
+      TestBed.configureTestingModule({ imports: [AvatarHost], providers: [provideRouter([]), provideHttpClient(withXhr())] });
+      const fixture = TestBed.createComponent(AvatarHost);
+      fixture.detectChanges();
+      const sized = () => (fixture.nativeElement as HTMLElement).querySelectorAll('.lc-header__profile-trigger--avatar > lc-avatar .lc-avatar').length;
+      expect(sized()).toBe(2);
+      for (const block of await fixture.getDeferBlocks()) await block.render(DeferBlockState.Complete);
+      fixture.detectChanges();
+      expect(sized()).toBe(2);
+      fixture.destroy();
+    });
+  });
+
+  it('has no rule for a menu header it does not draw (4.3)', () => {
+    expect(css).not.toContain('.lc-menu__header');
   });
 
   describe('nav spacing hooks (AC-23, AC-25, AC-26, D-7)', () => {

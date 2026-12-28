@@ -670,15 +670,6 @@ $hamburger-box: 36px;
   }
 }
 
-// Enlarged text (from 125 %): the name needs its width, so the actions take the second row.
-@include mix.enlarged-text {
-  @media (max-width: 640px) {
-    .lc-header__brand {
-      flex-basis: auto;
-    }
-  }
-}
-
 // The header's own buttons take its hooks. 4.0: their box is 36 px; the 44 px
 // touch layer of `hitArea="touch"` is drawn around it, without layout.
 .lc-header__theme-toggle,
@@ -781,16 +772,6 @@ $hamburger-box: 36px;
   border-bottom-width: 0;
 }
 
-// Menu header (email display)
-.lc-menu__header {
-  padding: var(--lc-space-3) var(--lc-space-4);
-  font-size: var(--lc-text);
-  color: var(--lc-ink-2);
-  border-bottom: 1px solid var(--lc-divider);
-  margin-bottom: var(--lc-space-1);
-  word-break: break-word;
-}
-
 // Menu header with avatar
 // NOTE: These elements render inside the lc-menu dropdown panel, which has its
 // own background (light or dark via global theme). We must NOT use --lc-header-*
@@ -868,5 +849,27 @@ $hamburger-box: 36px;
   .lc-header__context-info--row,
   .lc-header--has-nav .lc-header__nav {
     --lc-space-3: #{mix.capped(0.75rem)};
+  }
+}
+
+// Enlarged text (from 125 %): the name needs its width, so the actions take the second row.
+@include mix.enlarged-text {
+  @media (max-width: 640px) {
+    .lc-header__brand {
+      flex-basis: auto;
+    }
+  }
+
+  // Since 4.3 the avatar keeps 8 px to both edges of the bar: at 200 % it was 64 px high in a bar
+  // of 64 px. It stops at the bar's height less 16 px, but not under 1.5rem, so two initials still
+  // fit; the bar's border counts in the space below it. A size the app sets counts.
+  .lc-header__profile-trigger--avatar {
+    margin-block: 8px calc(8px - var(--_lc-header-border-width, 1px));
+  }
+
+  .lc-header__profile-trigger--avatar > lc-avatar ::ng-deep .lc-avatar {
+    $box: min(var(--lc-avatar-size, 2rem), max(1.5rem, var(--lc-header-row-height, 64px) - 16px));
+    width: $box;
+    height: $box;
   }
 }
