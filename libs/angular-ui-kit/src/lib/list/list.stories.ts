@@ -766,7 +766,7 @@ export const LinkRowsWithAction: Story = {
     docs: {
       description: {
         story:
-          'Since 4.2: each row opens its project and has an action of its own. The link covers the row and is named by it (label, subtitle, badge), the action stands above it: Tab reaches the link, then the action, and a click on the action emits `actionClick` without following the link. Where the text would keep less than 7rem beside badge and action, they stand below it.',
+          'Since 4.2: each row opens its project and has an action of its own. The link covers the row and is named by it (label, subtitle, badge), the action stands above it: Tab reaches the link, then the action, and a click on the action emits `actionClick` without following the link. Where the text would keep less than 7rem beside badge and action, they stand below it, side by side at the end edge (since 4.3), and one below the other where they stay beside the text.',
       },
     },
   },

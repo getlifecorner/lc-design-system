@@ -141,8 +141,8 @@ describe('ListComponent — showChevron (3.36)', () => {
     // 3.60: + one modifier rule, `.lc-list__chevron--reserved { visibility: hidden }`
     // (reserveChevron only; it never matches by default). The chevron itself keeps its two rules.
     // 4.1: two more rules keep its place beside an end part below the text (`list.end-part.spec.ts`),
-    // since 4.2 at every text size.
-    expect(css.match(/lc-list__chevron(?!--reserved)/g)).toHaveLength(4);
+    // since 4.2 at every text size; 4.3: a third keeps its order behind an end part of two or three parts.
+    expect(css.match(/lc-list__chevron(?!--reserved)/g)).toHaveLength(5);
     expect(css.match(/lc-list__chevron--reserved/g)).toHaveLength(1);
   });
 });

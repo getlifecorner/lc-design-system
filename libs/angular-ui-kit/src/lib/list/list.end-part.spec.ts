@@ -46,6 +46,32 @@ describe('ListComponent, the end part of a row', () => {
     expect(row(' > .lc-list__chevron')).toEqual({ 'margin-inline-start': `calc(-1 * ${CHEVRON})` });
   });
 
+  // 4.3: badge and action stood one below the other also where they had a line of their own (137 px a row on a phone).
+  describe('with two or three parts', () => {
+    const TWO = ':has(> .lc-list__trailing > :nth-child(2))';
+
+    it('they wrap side by side, and ask for the widest of them only', () => {
+      expect(row(`${TWO} > .lc-list__trailing`)).toEqual({
+        order: '2',
+        flex: '1 0 min-content',
+        'flex-flow': 'row wrap',
+        'justify-content': 'flex-end',
+        'align-items': 'center',
+        'column-gap': 'var(--lc-space-2)',
+      });
+    });
+
+    it('beside the text the free room goes to the text, then to the pseudo-element, and next to none to the end part', () => {
+      expect(row(`${TWO} > .lc-list__content`)).toEqual({ 'flex-grow': '1000000000000' });
+      expect(row(`${TWO}::after`)).toEqual({ content: '""', order: '1', flex: '1000000 0 0', 'margin-inline-start': 'calc(-1 * var(--_lc-list-gap))' });
+      expect(row(`${TWO} > .lc-list__chevron`)).toEqual({ order: '3' });
+    });
+
+    it('a row with one part keeps the column', () => {
+      expect(valuesOf(FILE, '.lc-list__trailing')).toMatchObject({ 'flex-direction': 'column', 'align-items': 'flex-end', gap: '4px' });
+    });
+  });
+
   describe('the rendered row', () => {
     const LIST: ListItem[] = [
       { id: 'none', label: 'Dachbegrünung' },

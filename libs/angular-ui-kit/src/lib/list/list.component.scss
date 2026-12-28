@@ -809,6 +809,37 @@ $_list-row-padding: (
     margin-inline-start: calc(-1 * #{$chevron});
   }
 
+  // Two or three parts (4.3) ask for the widest of them beside the text, where they stand one
+  // below the other. Alone on a line the end part takes all of it, and they stand side by side.
+  // The row's own wrap decides, in three steps: the text takes the free room up to its width,
+  // what is left goes to the pseudo-element, so the end part grows only without the two.
+  &:has(> .lc-list__trailing > :nth-child(2)) {
+    > .lc-list__content {
+      flex-grow: 1e12;
+    }
+
+    &::after {
+      content: '';
+      order: 1;
+      flex: 1e6 0 0;
+      margin-inline-start: calc(-1 * var(--_lc-list-gap));
+    }
+
+    // The order on the screen is the order in the document.
+    > .lc-list__trailing {
+      order: 2;
+      flex: 1 0 min-content;
+      flex-flow: row wrap;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: var(--lc-space-2);
+    }
+
+    > .lc-list__chevron {
+      order: 3;
+    }
+  }
+
   // The whole text counts for the least width of the list, and it breaks where the row ends.
   .lc-list__metadata {
     inline-size: max-content;
