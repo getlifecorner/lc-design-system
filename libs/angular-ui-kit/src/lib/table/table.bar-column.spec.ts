@@ -2,6 +2,7 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { valuesOf } from '../../testing/css-rules';
 import { TableComponent, type TableColumn } from './table.component';
 import { TableCellDirective } from './table-cell.directive';
 import { TableHeadDirective } from './table-head.directive';
@@ -192,6 +193,16 @@ describe('TableComponent bar column', () => {
       expect(rule('.lc-table__bar')).toContain('min-inline-size: var(--lc-space-4);');
       expect(rule('.lc-table__bar-text')).toContain('flex: 0 0 calc(var(--_lc-bar-text, 8) * 1ch);');
       expect(rule('.lc-table__bar-text')).toContain('min-inline-size: max-content;');
+    });
+
+    it("gives the amounts of a phone list one width in every engine, the total's in regular digits (4.2)", () => {
+      const file = 'table/table.component.scss';
+      const list = /^@container lc-table \(width < 560px\)$/;
+      // A width, not only the `flex-basis` above: WebKit and Firefox size the cell of the list without it.
+      expect(valuesOf(file, '.lc-table--phone-list .lc-table__bar-text', list)).toEqual({ 'inline-size': 'calc(var(--_lc-bar-text, 8) * 1ch)' });
+      expect(valuesOf(file, '.lc-table--phone-list tfoot tr > :not([style*=font-weight]) .lc-table__bar-text', list)).toEqual({ 'inline-size': 'var(--_lc-table-total-width)' });
+      // In a table its column sets the width of the cell, as before.
+      expect(rule('.lc-table__bar-text')).not.toContain('inline-size: calc(');
     });
 
     it("the total's amount is semibold in a box of regular digits, unless the cell has a weight of its own", () => {

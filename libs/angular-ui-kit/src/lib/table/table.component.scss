@@ -1592,6 +1592,17 @@
       }
     }
 
+    // Since 4.2: a bar cell is as wide as its content here, and WebKit and Firefox count the amount's
+    // own width for that, not its `flex-basis`. As a width all three count the column's longest one,
+    // so the drawings and their zero lines stand below one another.
+    .lc-table__bar-text {
+      inline-size: calc(var(--_lc-bar-text, 8) * 1ch);
+    }
+
+    tfoot tr > :not([style*='font-weight']) .lc-table__bar-text {
+      inline-size: var(--_lc-table-total-width);
+    }
+
     tbody tr :is(td, th).lc-table__cell--phone-meta {
       display: flex;
       align-items: center;

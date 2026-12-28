@@ -3349,6 +3349,51 @@ export const RowHeaderDe: Story = {
   }),
 };
 
+/** Since 4.2: the numbers of a phone list below one another, whatever stands beside them. */
+export const PhoneAmountsDe: Story = {
+  name: 'Phone Amounts De',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: below 560 px a number (`align: \'end\'`) after another `detail` ends on the edge of the row, and the sum of `footerRow` stands right below. Here „Abweichung“ is such a column, with a `bar`: the bars, their zero lines and the amounts stand below one another, whatever the length of „Ist“ before them. A template that renders nothing for the sum row („Kündigung bis“) leaves no gap behind the sum.',
+      },
+    },
+  },
+  render: () => {
+    const data = varianceRows('de').slice(0, 6);
+    const sum = (key: 'budget' | 'actual' | 'variance') => data.reduce((total, row) => total + row[key], 0);
+    return {
+      props: {
+        columns: [
+          { key: 'name', label: 'Kostenstelle', phone: 'title' },
+          { key: 'actual', label: 'Ist', align: 'end', phone: 'detail' },
+          { key: 'variance', label: 'Abweichung', align: 'end', width: '200px', phone: 'detail', bar: { diverging: true, tone: varianceTone, formatValue: wholeEuro('de-DE', true) } },
+          { key: 'notice', label: 'Kündigung bis', align: 'end', phone: 'meta' },
+        ] satisfies TableColumn[],
+        data,
+        total: { name: 'Summe', budget: sum('budget'), actual: sum('actual'), variance: sum('variance') },
+        euro: wholeEuro('de-DE'),
+        day: deDate,
+      },
+      template: `
+        <div lang="de">
+          <lc-table caption="Ist und Abweichung je Kostenstelle, 2026" idKey="id" rowHeaderKey="name" [columns]="columns" [data]="data" [footerRow]="total">
+            <ng-template lcTableCell="actual" let-row>
+              <span style="display: grid;"><span>{{ euro(row.actual) }}</span><span style="font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-normal); color: var(--lc-ink-2);">von {{ euro(row.budget) }}</span></span>
+            </ng-template>
+            <ng-template lcTableCell="notice" let-row>
+              @if (row.notice) {
+                <span>Kündigung bis {{ day(row.notice) }}</span>
+              }
+            </ng-template>
+          </lc-table>
+        </div>`,
+    };
+  },
+};
+
 /** Since 4.1: a table that scrolls takes the keys. */
 export const ScrollRegionDe: Story = {
   name: 'Scroll Region De',
