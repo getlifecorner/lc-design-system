@@ -1514,8 +1514,8 @@
       display: none;
     }
 
-    // Three lines: title, details, small print. The empty `::after` between
-    // the details (order 2) and the small print (order 4) breaks the line.
+    // Three lines: title, details, small print. The empty `::after` between the
+    // details (orders 2 and 3) and the small print (order 5) breaks the line.
     tbody tr {
       display: flex;
       flex-wrap: wrap;
@@ -1534,7 +1534,7 @@
 
       &::after {
         content: '';
-        order: 3;
+        order: 4;
         flex: 0 0 100%;
       }
     }
@@ -1580,10 +1580,22 @@
       margin-inline-end: 1rem;
     }
 
+    // Since 4.2: a number after another detail ends on the edge of the row, below one another and
+    // above the sum. Behind a text of another length in each row it stood somewhere else each time.
+    tbody tr .lc-table__cell--phone-detail ~ .lc-table__cell--phone-detail.lc-table__cell--end {
+      order: 3;
+      margin-inline-start: auto;
+      text-align: end;
+
+      &:not(:has(~ .lc-table__cell--phone-detail.lc-table__cell--end)) {
+        margin-inline-end: 0;
+      }
+    }
+
     tbody tr :is(td, th).lc-table__cell--phone-meta {
       display: flex;
       align-items: center;
-      order: 4;
+      order: 5;
       font-weight: var(--lc-font-weight-normal);
     }
 
@@ -1663,6 +1675,7 @@
       justify-content: flex-end;
       gap: 0.1875rem 1rem;
       padding: 0.75rem var(--_lc-table-in, var(--lc-card-padding));
+      text-align: end;
     }
 
     tfoot tr th,
@@ -1673,7 +1686,22 @@
       padding: 0;
     }
 
+    // Since 4.2: a template that renders nothing for the sum row leaves no gap behind the last sum.
+    // A value without an element has no box there: its text stays an item of the line (with the
+    // alignment of the row), no text is none.
+    tfoot tr .lc-table__cell--end ~ td:not(.lc-table__cell--phone-hidden, .lc-table__cell--blank, .lc-table__select-cell, .lc-table__actions-cell):not(:has(> :not(.lc-table__phone-label))) {
+      display: contents;
+    }
+
+    // Since 4.2: the sum below the numbers on the edge of the row ends the line, as they do: the sum
+    // of a column after it stands behind the label.
+    tfoot tr .lc-table__cell--phone-detail ~ .lc-table__cell--phone-detail.lc-table__cell--end ~ :is(.lc-table__cell--phone-detail, .lc-table__cell--phone-meta):not(.lc-table__cell--blank, .lc-table__cell--phone-detail.lc-table__cell--end) {
+      display: block;
+      order: -1;
+    }
+
     tfoot tr th {
+      order: -1;
       flex: 1 1 auto;
     }
 

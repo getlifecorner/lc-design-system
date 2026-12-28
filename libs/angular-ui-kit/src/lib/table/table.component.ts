@@ -129,6 +129,8 @@ export interface TableColumn {
    * a `phone` place, the table turns into a list below 560 px of its own width:
    * no head, and per row the `title` (16 px, up to two lines), a line with the
    * `detail` columns and a small line with the `meta` columns, joined by dots.
+   * A number (`align: 'end'`) after another `detail` ends on the edge of the
+   * row, above the sum of `footerRow` (since 4.2); of several, the last one.
    * `hidden`, or no place at all, leaves the column out.
    * @default undefined
    */

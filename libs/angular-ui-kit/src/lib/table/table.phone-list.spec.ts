@@ -86,6 +86,41 @@ describe('lc-table by its own width (4.0)', () => {
     ]);
   });
 
+  it('ends a number after another detail on the edge of the row, whatever the row holds beside it (4.2)', () => {
+    const file = 'table/table.component.scss';
+    const list = /^@container lc-table \(width < 560px\)$/;
+    const detail = '.lc-table__cell--phone-detail';
+    const number = `.lc-table--phone-list tbody tr ${detail} ~ ${detail}.lc-table__cell--end`;
+    const cell = '.lc-table--phone-list tbody tr :is(td, th).lc-table__cell--phone';
+    // Not the first detail: that one starts on the edge of the title, as every first part of a line.
+    expect(valuesOf(file, number, list)).toEqual({ order: '3', 'margin-inline-start': 'auto', 'text-align': 'end' });
+    // Between two numbers the distance of the details stays.
+    expect(valuesOf(file, `${number}:not(:has(~ ${detail}.lc-table__cell--end))`, list)).toEqual({ 'margin-inline-end': '0' });
+    expect(valuesOf(file, `${cell}-detail`, list)['margin-inline-end']).toBe('1rem');
+    // After every other detail, and still before the break and the small print.
+    const lines = [`${cell}-title`, `${cell}-detail`, number, '.lc-table--phone-list tbody tr::after', `${cell}-meta`];
+    expect(lines.map((selector) => valuesOf(file, selector, list)['order'])).toEqual(['1', '2', '3', '4', '5']);
+  });
+
+  it('ends the sum row with the sum below those numbers, and leaves no gap for a template that renders nothing (4.2)', () => {
+    const file = 'table/table.component.scss';
+    const list = /^@container lc-table \(width < 560px\)$/;
+    const row = '.lc-table--phone-list tfoot tr';
+    const cells = (...parts: string[]) => parts.map((part) => `.lc-table__${part}`).join(', ');
+    // Behind a number a value without an element has no box, and no text is no item of the line.
+    const [rule, ...others] = rulesOf(file).filter(({ body }) => body['display'] === 'contents');
+    expect(others).toEqual([]);
+    expect(rule.at).toMatch(list);
+    expect(rule.selectors).toEqual([`${row} .lc-table__cell--end ~ td:not(${cells('cell--phone-hidden', 'cell--blank', 'select-cell', 'actions-cell')}):not(:has(> :not(.lc-table__phone-label)))`]);
+    expect(valuesOf(file, row, list)['text-align']).toBe('end');
+    // What comes after the number stands behind the label; `order` needs a box.
+    const [detail, meta] = ['.lc-table__cell--phone-detail', '.lc-table__cell--phone-meta'];
+    const number = `${detail}.lc-table__cell--end`;
+    const after = `${row} ${detail} ~ ${number} ~ :is(${detail}, ${meta}):not(.lc-table__cell--blank, ${number})`;
+    expect(valuesOf(file, after, list)).toEqual({ display: 'block', order: '-1' });
+    expect(valuesOf(file, `${row} th`, list)).toMatchObject({ order: '-1', flex: '1 1 auto' });
+  });
+
   it('breaks a word longer than its line, in the rows, the sum row, an empty list and the caption (4.2)', () => {
     const rules = rulesOf('table/table.component.scss').filter(({ body }) => body['overflow-wrap'] === 'anywhere');
     const texts = ['cell--phone-title', 'cell--phone-detail', 'cell--phone-meta', 'empty'].map((part) => `.lc-table__${part}`).join(', ');
