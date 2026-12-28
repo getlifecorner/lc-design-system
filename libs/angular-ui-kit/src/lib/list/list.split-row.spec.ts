@@ -216,7 +216,7 @@ describe('lc-list — clickable row with an action (3.37)', () => {
     });
 
     it('the label hyphenates in the page language before it breaks anywhere', () => {
-      expect(rule('.lc-list__label')).toMatch(/overflow-wrap: anywhere;\s*hyphens: auto;\s*hyphenate-limit-chars: 12 4 3;/);
+      expect(rule('.lc-list__label')).toMatch(/overflow-wrap: anywhere;\s*hyphens: auto;\s*hyphenate-limit-chars: var\(--_lc-hyphenate-limit, 12 4 3\);/);
     });
   });
 });

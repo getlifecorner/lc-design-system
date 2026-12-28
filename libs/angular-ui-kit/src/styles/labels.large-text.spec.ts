@@ -163,8 +163,9 @@ describe('a narrow calendar', () => {
       'white-space': 'normal',
       'overflow-wrap': 'break-word',
       hyphens: 'auto',
+      'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, inherit)',
     });
-    expect(valuesOf(file, '.lc-calendar__entry-title', ENLARGED)).toEqual({ hyphens: 'auto' });
+    expect(valuesOf(file, '.lc-calendar__entry-title', ENLARGED)).toEqual({ hyphens: 'auto', 'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, inherit)' });
   });
 
   it('shows the letter of a weekday in columns narrower than its name', () => {
@@ -194,7 +195,7 @@ describe('the head of the notification center', () => {
   const file = 'notification-center/notification-center.component.scss';
 
   it('breaks a title wider than the panel at enlarged text and keeps the count beside it', () => {
-    expect(valuesOf(file, '.lc-nc__title', ENLARGED)).toEqual({ 'overflow-wrap': 'anywhere', ...HYPHENS });
+    expect(valuesOf(file, '.lc-nc__title', ENLARGED)).toEqual({ 'overflow-wrap': 'anywhere', ...SHARED_HYPHENS });
     expect(valuesOf(file, '.lc-nc__badge', ENLARGED)).toEqual({ flex: 'none' });
     // The panel clips, so title and count have to stay inside its padding.
     expect(valuesOf(file, '.lc-nc--framed')['overflow']).toBe('hidden');

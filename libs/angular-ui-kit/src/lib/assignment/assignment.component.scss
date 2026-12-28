@@ -463,7 +463,7 @@
   grid-column: 1 / -1;
   min-inline-size: 0;
   overflow-wrap: anywhere;
-  hyphens: auto;
+  @include mix.hyphenate(inherit);
 }
 
 .lc-assignment__slot-name {

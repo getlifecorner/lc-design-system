@@ -350,7 +350,7 @@ $event-tones: neutral primary success warning danger info;
   -webkit-line-clamp: $lines;
   white-space: normal;
   overflow-wrap: break-word;
-  hyphens: auto;
+  @include mix.hyphenate(inherit);
 }
 
 // The only event of a day has room for a second line, a longer one in the week for
@@ -919,11 +919,11 @@ button.lc-calendar__agenda-date {
     display: block;
     white-space: normal;
     overflow-wrap: break-word;
-    hyphens: auto;
+    @include mix.hyphenate(inherit);
   }
 
   .lc-calendar__entry-title {
-    hyphens: auto;
+    @include mix.hyphenate(inherit);
   }
 
   // Since 4.2: where an event of an hour has no room for its name, the day is the list of its

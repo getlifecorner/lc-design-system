@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 // lc-bar-list (4.0). One grid for all rows: the names share a column, so do the
 // numbers, and the bars start and end at the same lines.
 
@@ -109,7 +111,7 @@
   display: block;
   min-inline-size: 0;
   overflow-wrap: break-word;
-  hyphens: auto;
+  @include mix.hyphenate(inherit);
 
   // The name's width in bold, so a pressed row moves no bar.
   &[data-label]::after {
@@ -159,6 +161,13 @@
 @media (max-width: 1023.98px), (pointer: coarse) {
   .lc-bar-list__row {
     min-block-size: max(44px, var(--lc-bar-list-row-height, 44px));
+  }
+}
+
+// Since 4.2: an English name with a capital letter gets its hyphen in Chromium too.
+@include mix.enlarged-text {
+  .lc-bar-list__label {
+    @include mix.hyphenate-capital;
   }
 }
 

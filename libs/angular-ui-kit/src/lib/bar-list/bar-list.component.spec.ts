@@ -149,6 +149,12 @@ describe('BarListComponent', () => {
       expect(touch).toMatch(/__row \{\s*min-block-size: max\(44px, var\(--lc-bar-list-row-height, 44px\)\);/);
     });
 
+    it('hyphenates a name, an English one with a capital letter at enlarged text only', () => {
+      expect(css).toMatch(/__label \{[^}]*overflow-wrap: break-word;\s*hyphens: auto;\s*hyphenate-limit-chars: var\(--_lc-hyphenate-limit, inherit\);/);
+      expect(css.match(/::first-letter/g)).toHaveLength(1);
+      expect(css).toMatch(/@container style\(--_lc-text-enlarged: 1px\) \{\s*\.lc-bar-list__label:lang\(en\)::first-letter \{\s*color: inherit;/);
+    });
+
     it('keeps the bars and the pressed row in forced colours', () => {
       const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
       expect(forced).toMatch(/__bar \{\s*forced-color-adjust: none;\s*background-color: CanvasText;/);

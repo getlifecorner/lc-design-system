@@ -164,6 +164,8 @@ describe('rules for enlarged text only', () => {
       expect(readers).toEqual([
         // Since 4.2: a group wider than its place takes a second line.
         'avatar-group/avatar-group.component.scss',
+        // Since 4.2: an English name with a capital letter gets a hyphen (`hyphenation.spec.ts`).
+        'bar-list/bar-list.component.scss',
         // Since 4.1: the view switch takes rows, and a day keeps to its column.
         'calendar/calendar.component.scss',
         'card/card.component.scss',

@@ -20,7 +20,7 @@ describe('NotificationCenterComponent, a row at enlarged text', () => {
   it('a long word of the title breaks beside the ×, at a hyphen where the language has one', () => {
     expect(valuesOf(FILE, '.lc-nc__item-title')['overflow-wrap']).toBe('anywhere');
     const enlarged = valuesOf(FILE, '.lc-nc__item-title', /^@container style\(--_lc-text-enlarged: 1px\)$/);
-    expect(enlarged).toMatchObject({ hyphens: 'auto', 'hyphenate-limit-chars': '12 4 3' });
+    expect(enlarged).toMatchObject({ hyphens: 'auto', 'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, 12 4 3)' });
   });
 
   it('a long number breaks inside the column of the text', () => {

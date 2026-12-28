@@ -221,8 +221,7 @@ $_lg-inset: mix.capped(1.25rem);
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
   color: var(--lc-ink);
   // 4.0: the text of the density, a step below the title of the card around it.
   font-size: var(--lc-text);
@@ -673,7 +672,7 @@ $_lg-inset: mix.capped(1.25rem);
   font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink-2);
   overflow-wrap: anywhere;
-  hyphens: auto;
+  @include mix.hyphenate(inherit);
 }
 
 // ── Indent (3.44) ───────────────────────────────────────────────────────────
