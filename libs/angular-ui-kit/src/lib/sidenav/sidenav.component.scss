@@ -1468,6 +1468,13 @@
 @include docked.items-sm-rest;
 
 // ── Enlarged text (4.1) ────────────────────────────────────────────────────
+// The drawer is 280 px wide up to 125 % text, so its rows and its head take this layout from the
+// first step above 100 % on. A style query reads the switch at the parent: it counts for everything
+// inside the drawer, whose own width still follows the switch on `body`.
+.lc-sidenav--drawer {
+  --_lc-text-enlarged: clamp(0px, (1rem - 16.5px) * 1000 + 1px, 1px);
+}
+
 // From 125 % text on every name is whole. The drawer since 4.1: on touch no tooltip gives
 // the rest of a cut one. The docked rail since 4.2, with lc-sidenav-placeholder, which shares
 // its boxes: a rail with a width in px doesn't grow with the text and cut most of its names.

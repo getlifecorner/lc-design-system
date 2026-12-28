@@ -6,6 +6,7 @@ import { InteractivityChecker } from '@angular/cdk/a11y';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { NavigationItem } from '../models/navigation-item.interface';
+import { rulesOf } from '../../testing/css-rules';
 
 // JSDOM does not implement matchMedia. The mock keeps its `change` listeners so
 // a test can flip the viewport below the mobile breakpoint.
@@ -695,5 +696,16 @@ describe('SidenavComponent', () => {
       expect(rule).not.toMatch(/--color-neutral-/);
       expect(rule).not.toMatch(/color:\s*#fff\b/);
     });
+  });
+
+  // 4.2: the drawer is 280 px wide up to 125 % text, so at 105 to 120 % it cut names and its close button stood
+  // over the brand. Measured in the browser at 320 and 360 px; here the switch that brings the wrapping rows.
+  it('the drawer takes the layout of enlarged text from the first step above 100 % on, and only the drawer', () => {
+    const switches = rulesOf('sidenav/sidenav.component.scss').filter((rule) => '--_lc-text-enlarged' in rule.body);
+    expect(switches.map((rule) => [rule.at, rule.selectors])).toEqual([['', ['.lc-sidenav--drawer']]]);
+    const value = switches[0].body['--_lc-text-enlarged'];
+    const [, from] = value.match(/^clamp\(0px, \(1rem - ([\d.]+)px\) \* 1000 \+ 1px, 1px\)$/) ?? [];
+    const on = (root: number) => Math.min(1, Math.max(0, (root - Number(from)) * 1000 + 1));
+    expect([16, 16.8, 17.6, 19.2, 20, 32].map(on)).toEqual([0, 1, 1, 1, 1, 1]);
   });
 });
