@@ -5,3 +5,4 @@
 - [090 desktop bundle traps](project_090-desktop-bundle-traps.md) — life-os desktop.md widths, interim = existing kit answer, old-host removal, touch-row growth, item 11 (sidenav 900 px arithmetic, table head, bar chart value)
 - [092 bundle traps](project_092-bundle-traps.md) — corrected dispatcher premises, K4 root causes, work-package method, spec type-check numbers, story-shots flags
 - [093 bundle traps](project_093-bundle-traps.md) — 134-point spec by generator script, build/design/close rule, premises fixed by grep (gantt clamp done, demo header = lc-header), hyphenation sweep
+- [094 bundle traps](project_094-bundle-traps.md) — n27 selection seen in headed Chrome (Graphite highlight, 1.32:1), opt-in-input pattern for "needs a decision" rows, premises fixed by grep, AC-6 baseline path
