@@ -1,6 +1,6 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
 import { fn, expect, userEvent, within } from 'storybook/test';
-import { ButtonComponent } from './button.component';
+import { ButtonComponent, type ButtonTone } from './button.component';
 import { ButtonLinkComponent } from './button-link.component';
 import { IconComponent } from '../icon/icon.component';
 import { ProgressBarComponent } from '../progress-bar/progress-bar.component';
@@ -9,7 +9,7 @@ import { CheckboxComponent } from '../checkbox/checkbox.component';
 import { CheckboxGroupComponent } from '../checkbox/checkbox-group.component';
 import { CardComponent } from '../card/card.component';
 import { ListComponent } from '../list/list.component';
-import { NextStepCardComponent } from '../next-step-card/next-step-card.component';
+import { NextStepCardComponent, type NextStepCardTone } from '../next-step-card/next-step-card.component';
 import { SectionComponent } from '../section/section.component';
 import { TableComponent } from '../table/table.component';
 
@@ -1254,7 +1254,8 @@ const tintedRows = (t: {
   openOf: string;
   listName: string;
   items: unknown[];
-  tones: [string, string, string][];
+  /** Tone of the button and title, action, and the tone of the card where it is another one. */
+  tones: [ButtonTone, string, string, NextStepCardTone?][];
   card: string;
   cardInside: string;
   edit: string;
@@ -1280,7 +1281,7 @@ const tintedRows = (t: {
       <div class="tinted-rows__pair">
         ${t.tones
           .map(
-            ([tone, title, action]) => `<lc-next-step-card variant="soft" tone="${tone}" title="${title}">
+            ([tone, title, action, cardTone = tone]) => `<lc-next-step-card variant="soft" tone="${cardTone}" title="${title}">
           <a slot="actions" lcButton variant="secondary" tone="${tone}" href="#${tone}">${action}</a>
         </lc-next-step-card>`,
           )
@@ -1351,7 +1352,7 @@ export const OnTintedRows: Story = {
         ['primary', 'Invite the team', 'Invite'],
         ['success', 'The planting plan is agreed', 'Order the plants'],
         ['warning', 'The delivery is late', 'Move the date'],
-        ['danger', 'The invoice is overdue', 'Send a reminder'],
+        ['danger', 'The invoice is overdue', 'Send a reminder', 'warning'],
         ['info', 'Garden care starts in March', 'See the schedule'],
       ],
       card: 'Halmgrund green roof',
@@ -1384,10 +1385,10 @@ export const OnTintedRowsDe: Story = {
         { key: 'budget', label: 'Budget', align: 'end' },
       ],
       rows: [
-        { id: 'morgenbucht', name: 'Dachgarten Morgenbucht', budget: '84.000,00 €' },
-        { id: 'ostkai', name: 'Innenhof Ostkai', budget: '46.500,00 €' },
+        { id: 'morgenbucht', name: 'Dachgarten Morgenbucht', budget: '84.000,00 €' },
+        { id: 'ostkai', name: 'Innenhof Ostkai', budget: '46.500,00 €' },
       ],
-      total: { name: 'Summe', budget: '130.500,00 €' },
+      total: { name: 'Summe', budget: '130.500,00 €' },
       caption: 'Projekte mit ihrem Budget',
       tableLabels:
         'actionsLabel="Aktionen" selectAllAriaLabel="Alle Projekte auswählen" selectRowAriaLabel="Projekt auswählen"',
@@ -1403,7 +1404,7 @@ export const OnTintedRowsDe: Story = {
         ['primary', 'Das Team einladen', 'Einladen'],
         ['success', 'Der Pflanzplan ist abgestimmt', 'Pflanzen bestellen'],
         ['warning', 'Die Lieferung verspätet sich', 'Termin verschieben'],
-        ['danger', 'Die Rechnung ist überfällig', 'Zahlungserinnerung senden'],
+        ['danger', 'Die Rechnung ist überfällig', 'Zahlungserinnerung senden', 'warning'],
         ['info', 'Die Gartenpflege beginnt im März', 'Pflegeplan ansehen'],
       ],
       card: 'Gründach Halmgrund',

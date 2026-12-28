@@ -682,6 +682,8 @@ const FLOATING_STYLES = `
     ::ng-deep .story-float-band { height: 160px; margin: 0 0 16px; border-radius: var(--lc-radius-control); }
     ::ng-deep .story-float-table { width: 100%; border-collapse: collapse; }
     ::ng-deep .story-float-table td { padding: 12px 8px; border-bottom: 1px solid var(--lc-hairline); }
+    ::ng-deep .story-float-table td:first-child { overflow-wrap: anywhere; hyphens: auto; }
+    ::ng-deep .story-float-table td:last-child { white-space: nowrap; }
     ::ng-deep .story-float-stack { position: fixed; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       display: flex; flex-direction: column; gap: 8px; z-index: 10; }
     @media (min-width: 1024px) {
@@ -739,7 +741,7 @@ export const FloatingOverAScrollingPageDE: Story = {
 
 const SOLID_STYLES = `
   <style>
-    ::ng-deep .story-solid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    ::ng-deep .story-solid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
     ::ng-deep .story-solid-grid figure { margin: 0; min-width: 0; }
     ::ng-deep .story-solid-grid figcaption { margin: 0 0 4px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); }
     ::ng-deep .story-solid-panel { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--lc-radius-control); }
