@@ -52,7 +52,7 @@ describe('ListComponent, the end part of a row', () => {
       { id: 'badge', label: 'Dachbegrünung', badge: 'Offen' },
       { id: 'metadata', label: 'Dachbegrünung', metadata: '12. November' },
       { id: 'action', label: 'Dachbegrünung', action: 'Öffnen' },
-      // The action of a link row isn't drawn: a button can't stand in a link.
+      { id: 'link', label: 'Dachbegrünung', href: '#dach' },
       { id: 'link-action', label: 'Dachbegrünung', action: 'Öffnen', href: '#dach' },
       { id: 'link-badge', label: 'Dachbegrünung', badge: 'Offen', href: '#dach' },
     ];
@@ -64,8 +64,8 @@ describe('ListComponent, the end part of a row', () => {
       fixture.detectChanges();
       const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.lc-list__item')];
       const ends = rows.map((element) => element.querySelector(':scope > .lc-list__content + .lc-list__trailing'));
-      expect(ends.map((end) => end?.matches(':empty'))).toEqual([true, false, false, false, true, false]);
-      expect(ends.map((end) => end?.nextElementSibling?.classList.contains('lc-list__chevron') ?? false)).toEqual([false, false, false, false, true, true]);
+      expect(ends.map((end) => end?.matches(':empty'))).toEqual([true, false, false, false, true, false, false]);
+      expect(ends.map((end) => end?.nextElementSibling?.classList.contains('lc-list__chevron') ?? false)).toEqual([false, false, false, false, true, true, true]);
     });
   });
 });

@@ -87,7 +87,11 @@ export interface ListItem extends ItemRowState {
   badgeTone?: BadgeTone;
   /** Metadata text shown on the trailing side (e.g. date, size) */
   metadata?: string;
-  /** Optional action label */
+  /**
+   * Label of the row's action: a button at the end of the row, a control of its own
+   * (`actionClick`). Since 4.2 also beside `href`: the row is the link, the action
+   * stands above it and is no part of it.
+   */
   action?: string;
   /**
    * Accessible name of this row's action when the visible label repeats on
@@ -98,9 +102,10 @@ export interface ListItem extends ItemRowState {
   /**
    * Accessible name of the row's control (since 3.39): the `<a>` of an `href`
    * row, the `role="button"` row, or the split row's native button (a
-   * `clickable` row with an `action`). Include all the row's visible text in
-   * order (WCAG 2.5.3; axe `label-content-name-mismatch`), e.g. „Zu Lücken, 3
-   * offen“ for a row that shows „Lücken“ and „3 offen“. Ignored on rows that
+   * `clickable` row with an `action`; since 4.2 the `<a>` of an `href` row with
+   * one). Include all the row's visible text in order (WCAG 2.5.3; axe
+   * `label-content-name-mismatch`), e.g. „Zu Lücken, 3 offen“ for a row that
+   * shows „Lücken“ and „3 offen“. Ignored on rows that
    * are neither `href` nor `clickable` (a dev warning). Unset, the row's text
    * names it; a split row then reads its parts joined by „, “ (label, subtitle,
    * description, badge, metadata), without the action's name.
@@ -109,10 +114,10 @@ export interface ListItem extends ItemRowState {
   /**
    * URL of the row link (since 3.16). The row renders as an `<a>` over its full
    * area (as high as a control: 36 px with a mouse, 44 px on touch) with real link semantics (middle click, "open in
-   * new tab"). Not rendered with `href`: `action` (no control inside a link; a
-   * dev warning). Not emitted: `itemClick` (see `linkClick`). With `disabled`
-   * the row is the plain disabled row, no link. A custom `lcListItem` template
-   * must not hold controls in `href` rows.
+   * new tab"). Since 4.2 an `action` stands beside the link, not in it: two Tab
+   * stops, the link and then the action. Not emitted: `itemClick` (see
+   * `linkClick`). With `disabled` the row is the plain disabled row, no link. A
+   * custom `lcListItem` template must not hold controls in `href` rows.
    */
   href?: string;
   /** Item identifier */
@@ -182,7 +187,8 @@ export type ListItemPart = 'row' | 'action';
  * - Action buttons with click events
  * - Accessible with ARIA list role; `clickable` rows are keyboard-operable
  * - `ListItem.href` rows are real links over the full row (since 3.16);
- *   `linkClick` hands plain clicks to your router
+ *   `linkClick` hands plain clicks to your router; an `action` stands beside
+ *   the link (since 4.2)
  * - `focusItem(id, part)` (since 3.34): moves the focus to a row's button or
  *   link, or to its action, e.g. when the sheet that action opened closes
  *   (WCAG 2.4.3)
@@ -427,9 +433,6 @@ export class ListComponent {
       if (!isDevMode()) return;
       // `items` may be bound to undefined (tolerated since 3.2).
       for (const item of this.items() ?? []) {
-        if (this.isLinkRow(item) && item.action) {
-          console.warn(`[lc-list] item "${item.label}" has href and action: the action is not rendered inside a link`);
-        }
         // Since 3.39: a plain row has no control to name.
         if (this.ariaLabelOf(item) && !item.href && !this.clickable()) {
           console.warn(`lc-list: ariaLabel names only href or clickable rows; "${item.label}" is neither.`);
@@ -463,7 +466,7 @@ export class ListComponent {
         const target = row?.querySelector<HTMLElement>(
           part === 'action'
             ? '.lc-list__action-area button'
-            : 'a.lc-list__item, .lc-list__item[role=button]:not([aria-disabled=true]), .lc-list__item-button:not([aria-disabled=true])',
+            : 'a.lc-list__item, a.lc-list__item-button, .lc-list__item[role=button]:not([aria-disabled=true]), .lc-list__item-button:not([aria-disabled=true])',
         );
         target?.focus();
       },
@@ -500,7 +503,7 @@ export class ListComponent {
   }
 
   /**
-   * Name of a split row's button (since 3.39): `ariaLabel`, or the row's text
+   * Name of a split row's button (since 3.39) or link (since 4.2): `ariaLabel`, or the row's text
    * parts joined by „, “, so they don't run together and the action (its own
    * control) is not part of it.
    */
@@ -517,6 +520,11 @@ export class ListComponent {
   /** Whether a row renders as a link: `href` set and not disabled. */
   protected isLinkRow(item: ListItem): boolean {
     return !!item.href && !item.disabled;
+  }
+
+  /** Whether a row holds its control and its action side by side: a clickable row (since 3.37) or a link row (since 4.2). */
+  protected isSplitRow(item: ListItem): boolean {
+    return !!item.action && !this.itemTemplate() && (this.clickable() || this.isLinkRow(item));
   }
 
   /**
@@ -646,7 +654,7 @@ export class ListComponent {
 
   /** Whether a busy row reads `loadingLabel` from hidden text in its content (no `aria-label` names it). */
   protected busyInContent(item: ListItem): boolean {
-    return !!item.loading && !this.ariaLabelOf(item) && !(this.clickable() && item.action && !this.isLinkRow(item));
+    return !!item.loading && !this.ariaLabelOf(item) && !(item.action && (this.clickable() || this.isLinkRow(item)));
   }
 
   /** Whether the row starts with a picture: an avatar, or an icon in its area colour's tile. */

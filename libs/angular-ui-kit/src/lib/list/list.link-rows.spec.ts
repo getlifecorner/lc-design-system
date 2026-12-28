@@ -130,10 +130,12 @@ describe('ListComponent link rows (3.16)', () => {
     expect(items).toEqual([]);
   });
 
-  it('drops the action of an href row and warns in dev mode', () => {
+  // Stated reason (4.2): the action was left out with a warning; now it stands beside the link (list.link-action.spec).
+  it('keeps the action of an href row out of the link, without a warning', () => {
     const el = render([{ ...accounts[0], action: 'Entfernen' }]);
-    expect(el.querySelector('a button, a lc-button, .lc-list__action-area')).toBeNull();
-    expect(warn).toHaveBeenCalledWith('[lc-list] item "Girokonto" has href and action: the action is not rendered inside a link');
+    expect(el.querySelector('a button, a lc-button')).toBeNull();
+    expect(el.querySelector('.lc-list__action-area button')).not.toBeNull();
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('renders a disabled href row as the plain disabled row: no link, not focusable', () => {

@@ -385,10 +385,10 @@
   }
 }
 
-// A clickable row with an action (3.37):
+// A clickable row with an action (3.37), and a link row with one (4.2, an empty link instead of the button):
 // the row is no `role="button"`, so the action is not nested in a control
 // (axe `nested-interactive`, WCAG 4.1.2). Its native button, empty and named
-// by the row (`aria-labelledby`), is stretched over the row; the action area
+// by the row (`aria-label`), is stretched over the row; the action area
 // sits above it. Hover and pressed fills stay on the row, and the row draws
 // today's inset ring while its button has the keyboard focus.
 .lc-list__item--split {
@@ -410,6 +410,12 @@
   color: inherit;
   cursor: inherit;
   outline: none;
+}
+
+// A click on the content of a link row has to reach the link itself: it lies above positioned
+// and mirrored parts too (an avatar, the chevron in a page from right to left), below the action.
+.lc-list__item--link > .lc-list__item-button {
+  z-index: 1;
 }
 
 .lc-list__item--split .lc-list__action-area {

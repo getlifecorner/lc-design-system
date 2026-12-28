@@ -152,8 +152,8 @@ Use for one name per item with an optional line or action; rows with columns to 
 - Selected state: a tinted row and, since 3.33, \`aria-current="true"\` on the row element (pair it with a visible mark such as a badge)
 - Accessible with ARIA list role; \`clickable\` rows are keyboard-operable
 - Link rows (since 3.16): \`ListItem.href\` renders the row as a real \`<a href>\` (middle click, context menu, as high as a control: 36 px with a mouse, 44 px on touch);
-  \`linkClick\` reports plain clicks for router navigation. A disabled item stays a plain row, and an \`href\` row
-  renders no \`action\` (nothing interactive inside a link, also not in an \`lcListItem\` template)
+  \`linkClick\` reports plain clicks for router navigation. A disabled item stays a plain row. Since 4.2 an \`action\`
+  stands beside the link, not in it (see *Link Rows With Action*); an \`lcListItem\` template must hold no controls in \`href\` rows
 - Since 3.34: \`focusItem(id, part = 'row')\` moves the focus to a row's button or link (\`'row'\`) or its action
   (\`'action'\`) after the next render, e.g. when the sheet that action opened closes; it does nothing for an
   unknown id or a row without that part (see *Focus Item*)
@@ -735,6 +735,51 @@ export const LinkRowsSmall: Story = {
         <lc-list [items]="items" [size]="size" [showDividers]="showDividers" (linkClick)="linkClick($event)" />
       </div>`,
   }),
+};
+
+/** Since 4.2: a link row keeps its action, a button of its own above the link. */
+export const LinkRowsWithAction: Story = {
+  name: 'Link Rows With Action',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.2: each row opens its project and has an action of its own. The link covers the row and is named by it (label, subtitle, badge), the action stands above it: Tab reaches the link, then the action, and a click on the action emits `actionClick` without following the link. Where the text would keep less than 7rem beside badge and action, they stand below it.',
+      },
+    },
+  },
+  args: {
+    items: [
+      { id: 'morgenbucht', label: 'Morgenbucht roof garden', subtitle: 'Hotel Morgenbucht', icon: 'sun', iconAccent: 1, badge: 'In progress', badgeTone: 'info', href: '#morgenbucht', action: 'Share', actionAriaLabel: 'Share Morgenbucht roof garden' },
+      { id: 'ostkai', label: 'Ostkai courtyard', subtitle: 'Ostkai Offices', icon: 'building-library', iconAccent: 5, badge: 'Planning', href: '#ostkai', action: 'Share', actionAriaLabel: 'Share Ostkai courtyard' },
+      { id: 'talbrueck', label: 'Talbrück reading garden', subtitle: 'Talbrück City Library', icon: 'heart', iconAccent: 3, badge: 'Completed', badgeTone: 'success', href: '#talbrueck' },
+    ],
+    showDividers: true,
+    showChevron: true,
+    linkClick: fn(),
+    actionClick: fn(),
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="max-width: 560px;">
+        <lc-list [items]="items" [showDividers]="showDividers" [showChevron]="showChevron" (linkClick)="linkClick($event)" (actionClick)="actionClick($event)" />
+      </div>`,
+  }),
+};
+
+export const LinkRowsWithActionDe: Story = {
+  ...LinkRowsWithAction,
+  name: 'Link Rows With Action (DE)',
+  parameters: { ...LinkRowsWithAction.parameters, lang: 'de' },
+  args: {
+    ...LinkRowsWithAction.args,
+    items: [
+      { id: 'morgenbucht', label: 'Dachgarten Morgenbucht', subtitle: 'Hotel Morgenbucht', icon: 'sun', iconAccent: 1, badge: 'In Umsetzung', badgeTone: 'info', href: '#morgenbucht', action: 'Teilen', actionAriaLabel: 'Dachgarten Morgenbucht teilen' },
+      { id: 'ostkai', label: 'Innenhof Ostkai', subtitle: 'Kontorhaus Ostkai', icon: 'building-library', iconAccent: 5, badge: 'In Planung', href: '#ostkai', action: 'Teilen', actionAriaLabel: 'Innenhof Ostkai teilen' },
+      { id: 'talbrueck', label: 'Lesegarten Talbrück', subtitle: 'Stadtbücherei Talbrück', icon: 'heart', iconAccent: 3, badge: 'Abgeschlossen', badgeTone: 'success', href: '#talbrueck' },
+    ],
+  },
 };
 
 export const LinkRowsWithRouter: Story = {
