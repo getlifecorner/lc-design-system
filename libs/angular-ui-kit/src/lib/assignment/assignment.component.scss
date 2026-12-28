@@ -12,7 +12,8 @@
 :host {
   display: block;
   min-inline-size: 0;
-  // In a row of a grid as high as the parts beside it, like `lc-card`: the slots share the room.
+  // In a row of a grid as high as the parts beside it, like `lc-card`. What is left stays
+  // empty below the slots (4.2; before, they shared it).
   block-size: 100%;
   container: lc-assignment / inline-size;
   // A size container has no content width: a parent that shrinks to its content
@@ -26,9 +27,11 @@
   --_field: var(--lc-control-height);
   --_item: var(--lc-control-height-sm);
   --_pad: var(--lc-card-padding);
-  // The room of the select's × and chevron, and of the chevron alone.
-  --_icons: 4rem;
-  --_chevron: 2.5rem;
+  // The room of the select's × and chevron, and of the chevron alone. In px, as the two are
+  // here (4.2): enlarged text needs the width of the place for itself.
+  --_icons: 64px;
+  --_chevron: 40px;
+  --_clear-end: -2px;
   --_pool-top: var(--lc-assignment-pool-top, var(--_lc-app-shell-header, 0px));
   --_pool-max: var(--lc-assignment-pool-max-height, min(40dvh, 14rem));
 
@@ -55,7 +58,8 @@
 .lc-assignment--lg {
   --_field: var(--lc-control-height-lg);
   --_item: var(--lc-control-height);
-  --_icons: 4.75rem;
+  --_icons: 76px;
+  --_clear-end: 6px;
 }
 
 .lc-assignment__title {
@@ -116,9 +120,15 @@
   gap: 4px 12px;
   // The height of the button, which comes with the first item in use.
   min-block-size: var(--lc-control-height-sm);
+  // The button in a line of its own starts its text where the heading starts (4.2): each
+  // line starts earlier by the side of the button, and every other part goes back by it.
+  // The box of the button ends at the edge of the card at the latest.
+  --_side: min(var(--_pad), calc(var(--lc-control-height-sm) * 0.38 + 1px));
+  margin-inline-start: calc(-1 * var(--_side));
 
   > .lc-assignment__title {
     flex: 1 1 auto;
+    margin-inline-start: var(--_side);
   }
 }
 
@@ -154,8 +164,11 @@
 
 .lc-assignment__search-field {
   position: relative;
-  flex: 0 1 16rem;
+  // 16rem wide, and with its margin it takes no more of the line than these.
+  flex: 999 1 calc(16rem - var(--_side));
   min-inline-size: 0;
+  max-inline-size: 16rem;
+  margin-inline-start: var(--_side);
 }
 
 .lc-assignment__search-icon {
@@ -379,6 +392,7 @@
   flex: 1 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
 }
 
 .lc-assignment__title--slots {
@@ -426,6 +440,8 @@
   flex: 1 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  // Every slot keeps its own height; beside a longer group the rest stays empty (4.2).
+  align-content: start;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -620,6 +636,11 @@
   white-space: nowrap;
 }
 
+// Its box reaches to the edge of the card, which clips: the ring is inside (4.2).
+:host ::ng-deep .lc-assignment__toggle button:focus-visible {
+  outline-offset: -2px;
+}
+
 // ── The kit's select as the place ────────────────────────────────────────────
 
 :host ::ng-deep .lc-assignment__drop .lc-assignment__select {
@@ -646,6 +667,31 @@
 
   .lc-select::after {
     content: none;
+  }
+
+  // × and chevron in the px they have at 100 % text. The × moves off the chevron where it
+  // takes taps on 44 × 44 px.
+  .lc-select__icons {
+    inset-inline-end: 12px;
+    gap: 4px;
+  }
+
+  .lc-select .lc-select__clear {
+    width: 24px;
+    height: 24px;
+    margin: -2px;
+    margin-inline-end: var(--_clear-end);
+    padding: 2px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .lc-select__chevron {
+    width: 20px;
+    height: 20px;
   }
 }
 
@@ -709,6 +755,7 @@
   .lc-assignment__search-field {
     order: 1;
     flex-basis: 100%;
+    max-inline-size: none;
   }
 
   .lc-assignment__head:has(.lc-assignment__search-field) + .lc-assignment__hint {
@@ -778,6 +825,7 @@
   .lc-assignment__groups--split {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
 
     > .lc-assignment__group:nth-child(even) {
       border-inline-start: 1px solid var(--lc-hairline);
@@ -797,19 +845,16 @@
 
 @media (max-width: 1023.98px) {
   .lc-assignment {
-    --_icons: 4.75rem;
+    --_icons: 76px;
+    --_clear-end: 6px;
   }
 
-  // The sm field is 44 px high here, so its × takes the md rules of lc-select: taps on 44 × 44 px.
+  // The sm field is 44 px high here, so its × takes the md rule of lc-select: taps on 44 × 44 px.
   :host ::ng-deep .lc-assignment--sm .lc-select--sm {
-    .lc-select__clear {
-      margin-inline-end: max(-0.125rem, (44px - 1.5rem) / 2 - 0.25rem);
-
-      &::before {
-        content: '';
-        position: absolute;
-        inset: min(0px, (100% - 44px) / 2);
-      }
+    .lc-select__clear::before {
+      content: '';
+      position: absolute;
+      inset: min(0px, (100% - 44px) / 2);
     }
   }
 }

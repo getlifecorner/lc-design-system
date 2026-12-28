@@ -1,0 +1,86 @@
+import { rulesOf, valuesOf } from '../../testing/css-rules';
+
+/**
+ * Who gets the room in lc-assignment (since 4.2): at enlarged text the item and not the icons
+ * beside it, beside a longer group nobody, and at the start of a line the text of "Show all".
+ * jsdom has no layout, so the rules are read from the compiled CSS.
+ */
+const FILE = 'assignment/assignment.component.scss';
+const BELOW_1024 = /^@media \(max-width: 1023\.98px\)$/;
+const NARROW = /^@container lc-assignment \(width < 36rem\)$/;
+const SPLIT = /^@container lc-assignment \(width >= 60rem\)$/;
+const px = (value: string): number => {
+  expect(value).toMatch(/^-?\d+px$/);
+  return parseInt(value, 10);
+};
+
+describe('AssignmentComponent, × and chevron at enlarged text', () => {
+  const PLACE = ':host ::ng-deep .lc-assignment__drop .lc-assignment__select';
+  const part = (selector: string) => valuesOf(FILE, `${PLACE} ${selector}`);
+  const icons = part('.lc-select__icons');
+  const clear = part('.lc-select .lc-select__clear');
+  const chevron = part('.lc-select__chevron');
+
+  it('are as large as at 100 %: in px, or 87 px stay for the text on a phone of 360 px with 200 % text', () => {
+    expect(icons).toEqual({ 'inset-inline-end': '12px', gap: '4px' });
+    expect(clear).toEqual({ width: '24px', height: '24px', margin: '-2px', 'margin-inline-end': 'var(--_clear-end)', padding: '2px' });
+    expect(part('.lc-select .lc-select__clear svg')).toEqual({ width: '16px', height: '16px' });
+    expect(chevron).toEqual({ width: '20px', height: '20px' });
+  });
+
+  // From the end of the place: the line of the field, the inset, the chevron, the gap, the × with
+  // its margin and, where it takes taps on 44 × 44 px, the 10 px that its area reaches past it.
+  it.each([
+    ['from 1024 px', valuesOf(FILE, '.lc-assignment'), 0],
+    ['lg', valuesOf(FILE, '.lc-assignment--lg'), 10],
+    ['below 1024 px', valuesOf(FILE, '.lc-assignment', BELOW_1024), 10],
+  ])('the text ends before them: %s', (_name, values, area) => {
+    const taken = px(icons['inset-inline-end']) + px(chevron['width']) + px(icons['gap']) + px(values['--_clear-end']) + px(clear['width']) + area;
+    expect(px(values['--_icons'])).toBeGreaterThanOrEqual(taken);
+    expect(px(values['--_icons'])).toBeLessThanOrEqual(taken + 6);
+  });
+
+  it('an empty place keeps the room of the chevron alone', () => {
+    const taken = px(icons['inset-inline-end']) + px(chevron['width']);
+    expect(px(valuesOf(FILE, '.lc-assignment')['--_chevron'])).toBeGreaterThanOrEqual(taken);
+  });
+});
+
+describe('AssignmentComponent, two groups of different length', () => {
+  it('a slot keeps its own height: the rest of the shorter group stays empty', () => {
+    expect(valuesOf(FILE, '.lc-assignment__slots')['align-content']).toBe('start');
+    expect(rulesOf(FILE).filter((rule) => rule.selectors.includes('.lc-assignment__slots') && rule.at && rule.body['align-content'])).toEqual([]);
+  });
+
+  it('groups below each other leave no gap between them; beside each other they are as high as the longer one, so the line runs through', () => {
+    expect(valuesOf(FILE, '.lc-assignment__groups')['align-content']).toBe('start');
+    expect(valuesOf(FILE, '.lc-assignment__groups--split', SPLIT)['align-content']).toBe('stretch');
+  });
+});
+
+describe('AssignmentComponent, "Show all" in a line of its own', () => {
+  const head = valuesOf(FILE, '.lc-assignment__head');
+
+  it('starts its text where the heading starts: every line starts earlier by the side of the button, the other parts go back by it', () => {
+    expect(head['margin-inline-start']).toBe('calc(-1 * var(--_side))');
+    expect(valuesOf(FILE, '.lc-assignment__head > .lc-assignment__title')['margin-inline-start']).toBe('var(--_side)');
+    expect(valuesOf(FILE, '.lc-assignment__search-field')['margin-inline-start']).toBe('var(--_side)');
+    expect(valuesOf(FILE, '.lc-assignment__toggle')).toEqual({ flex: 'none', 'margin-inline-end': '-10px' });
+  });
+
+  // The side of a small button: its padding and its line. Its sheet says the same.
+  it('the side is the one of the button, and never more than the padding of the card', () => {
+    expect(head['--_side']).toBe('min(var(--_pad), calc(var(--lc-control-height-sm) * 0.38 + 1px))');
+    expect(valuesOf('button/button.component.scss', '.btn-sm')['padding']).toMatch(/calc\(var\(--lc-control-height-sm\) \* 0\.38\)$/);
+    expect(valuesOf('button/button.component.scss', '.btn')['border']).toMatch(/^1px /);
+  });
+
+  it('the search is as wide as before, and takes no more of its line', () => {
+    expect(valuesOf(FILE, '.lc-assignment__search-field')).toMatchObject({ flex: '999 1 calc(16rem - var(--_side))', 'max-inline-size': '16rem' });
+    expect(valuesOf(FILE, '.lc-assignment__search-field', NARROW)).toEqual({ order: '1', 'flex-basis': '100%', 'max-inline-size': 'none' });
+  });
+
+  it('its focus ring is inside, because the box ends at the edge of the card and the card clips', () => {
+    expect(valuesOf(FILE, ':host ::ng-deep .lc-assignment__toggle button:focus-visible')).toEqual({ 'outline-offset': '-2px' });
+  });
+});

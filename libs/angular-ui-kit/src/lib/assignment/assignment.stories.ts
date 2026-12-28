@@ -121,7 +121,7 @@ Use to pair a pool of items with one slot each, such as table columns to fields.
 
 **The pool shows what is still free.** An assigned item stands in its slot, so nothing is on the page twice. "Show all" brings the assigned ones back, with a check mark or the number of uses, to use one again; \`poolShows\` sets this from outside.
 
-**Groups:** slots with the same \`group\` stand below its name with "2 of 5 assigned". From 60rem of width two groups stand beside each other. When every slot of a group is required, its heading says so once.
+**Groups:** slots with the same \`group\` stand below its name with "2 of 5 assigned". From 60rem of width two groups stand beside each other, and every slot keeps its own height. When every slot of a group is required, its heading says so once.
 
 **While an item is picked or dragged** every slot that takes it shows "Place here", a disabled one a lock and "Not assignable". No box moves. Escape cancels.
 
@@ -186,6 +186,22 @@ export const Groups: Story = {
       { key: 'note', label: 'Note', group: 'Optional details', description: 'Shown under the title' },
     ],
     value: { task: 'title', project: 'project', person: 'responsible' },
+  },
+};
+
+/** Since 4.2 a slot keeps its own height beside a longer group; the rest of the shorter one stays empty. */
+export const GroupsOfDifferentLength: Story = {
+  name: 'Groups Of Different Length',
+  args: {
+    slots: [
+      { key: 'task', label: 'Title', required: true, group: 'Needed for the import', description: 'A short name for the task' },
+      ...['Responsible', 'Due on', 'Project', 'Customer', 'Status', 'Cost centre', 'Effort in hours', 'Travel time', 'Created by', 'Created on', 'Site', 'Note'].map((label) => ({
+        key: label,
+        label,
+        group: 'Optional details',
+      })),
+    ],
+    value: { task: 'title', Responsible: 'responsible', 'Due on': 'due', Project: 'project' },
   },
 };
 
@@ -333,6 +349,13 @@ export const TrailingAction: Story = {
 };
 
 /** Column names as in a spreadsheet: A … Z, AA … IV. */
+/** A long name of the pool leaves no room beside it: since 4.2 "Show all" starts where the name starts. */
+export const LongPoolLabelDe: Story = {
+  ...De,
+  name: 'Long Pool Label (DE)',
+  args: { ...De.args, items: ITEMS_DE.slice(0, 7), poolLabel: 'Spalten der Aufgabenliste vom November' },
+};
+
 const columnName = (n: number): string => (n > 25 ? String.fromCharCode(64 + Math.floor(n / 26)) : '') + String.fromCharCode(65 + (n % 26));
 const SAMPLES = ['Order the raised beds', 'Ben Ito', '20 Nov 2026', 'Morgenbucht roof garden', 'In progress', '4713 Construction', '3.0', 'Plan the irrigation'];
 
