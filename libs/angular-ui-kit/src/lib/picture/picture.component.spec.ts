@@ -241,7 +241,8 @@ describe('PictureComponent (3.39)', () => {
       expect(selectors(css)).toEqual(selectors(logo).slice(0, 4).map(asPicture));
       expect(selectors(css)).toHaveLength(4);
       expect(css).toMatch(/\.lc-picture__picture--dark \{\s*display: none;\s*\}/);
-      expect(css).toContain('@media (prefers-color-scheme: dark)');
+      // On screen only: a dark page prints in the light theme (since 4.2).
+      expect([...css.matchAll(/@media ([^{]+) \{/g)].map((media) => media[1])).toEqual(['screen', 'screen and (prefers-color-scheme: dark)']);
     });
   });
 

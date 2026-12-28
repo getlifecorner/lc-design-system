@@ -54,7 +54,8 @@ const LOCKUP_SIZE = { width: 485, height: 100 } as const;
  * - Light and dark sources that follow the APP theme exactly as the theme
  *   stylesheets do: dark under `:root.dark`, under a root without a theme
  *   class (dark-first default), and under `:root.system` when the OS is dark;
- *   light under `:root.light` and under `:root.system` when the OS is light.
+ *   light under `:root.light`, under `:root.system` when the OS is light, and
+ *   in print (since 4.2).
  *   Since 4.0 also by the ground: on a `.lc-band` and in the frame in the brand
  *   colour the dark source shows on a light page too, and on a bright band
  *   (`.lc-band--bright`) the light source on a dark page.
@@ -126,7 +127,7 @@ export class LogoComponent {
   readonly clickable = input(false);
 
   /**
-   * `auto` follows the page theme; `light` and `dark` force one.
+   * `auto` follows the page theme, which prints light (since 4.2); `light` and `dark` force one.
    * @default 'auto'
    */
   readonly theme = input<'auto' | 'light' | 'dark'>('auto');

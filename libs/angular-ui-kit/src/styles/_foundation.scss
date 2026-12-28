@@ -267,4 +267,15 @@ $surfaces: ':is(#{$frame}, .lc-band) .lc-surface, .lc-band :is(lc-card, lc-next-
       scroll-padding-block-end: calc(var(--_lc-action-bar-space, 112px) + 16px);
     }
   }
+
+  // Since 4.2 the page prints in the light theme, with its `.lc-theme-dark` parts: a browser
+  // leaves the grounds out, and light text would stand on white paper. An app that prints a
+  // dark sheet sets `color-scheme: dark` on `:root` in its own `@media print`.
+  @media print {
+    :root,
+    :root.system,
+    .lc-theme-dark {
+      --_lc-scheme: light;
+    }
+  }
 }

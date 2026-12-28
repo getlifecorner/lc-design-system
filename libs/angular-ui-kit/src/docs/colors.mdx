@@ -120,7 +120,7 @@ series of a chart. Components take them as `accent` `1` to `6`.
 </Themes>
 
 They reach 3:1 on the grounds, which is enough for an icon, a dot, a bar or a chart and **not for text**.
-A value that a chart writes on its colour is black or white, whichever has the stronger contrast (since 4.2).
+A value that a chart writes on its colour is black or white, whichever has the stronger contrast, at least 4.5:1 (since 4.2).
 An icon on a full area colour takes `--lc-on-area`. Keep one colour per area in the whole app, and always write
 the name beside it.
 
@@ -211,6 +211,12 @@ To follow the theme in your own styles, use a token. For the rare value that has
 
 `light-dark()` reads the `color-scheme`, which the kit sets for the page, the frame, a band and the two theme
 classes. A rule below `html.dark` misses a page that has no class or `system`.
+
+A page prints in the light theme, whichever theme the reader has chosen (since 4.2): a browser leaves the grounds out,
+and light text would stand on white paper. A part with `.lc-theme-dark` prints light as well, so give it a ground that
+follows the theme, such as `var(--lc-surface)`; a band and `.lc-frame` keep their colours. For a dark sheet, set
+`color-scheme: dark` on `:root` in an `@media print` of your own; the logo, a picture with a dark variant, the Google
+button and a diagram stay light there. In your own styles, put a rule below `html.dark` into `@media screen`.
 
 The colour of the browser's own bar is up to the app: `<meta name="theme-color">` takes a plain colour, not a
 variable. The dark page is `#0d2e3c`; the light page is white with 4 % of the brand colour.

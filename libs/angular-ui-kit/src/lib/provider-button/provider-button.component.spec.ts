@@ -12,7 +12,7 @@ import {
   ProviderButtonType,
 } from './provider-button.component';
 import { GOOGLE_G_LOGO_DATA_URI } from './google-logo';
-import { valuesOf } from '../../testing/css-rules';
+import { rulesOf, valuesOf } from '../../testing/css-rules';
 
 @Component({
   imports: [ProviderButtonComponent],
@@ -303,6 +303,15 @@ describe('ProviderButtonComponent (lc-provider-button)', () => {
       );
       expect(scss).toMatch(/:host-context\(\.dark\) \.lc-provider-button--google\.lc-provider-button--auto/);
       expect(scss).toMatch(/prefers-color-scheme: dark\)[\s\S]*:host-context\(:root\.system:not\(\.light\)\)/);
+    });
+
+    it('`auto` prints light, as the page does (since 4.2)', () => {
+      const dark = rulesOf('provider-button/provider-button.component.scss').filter((rule) => rule.body['--lc-provider-button-bg'] === '#131314');
+      expect(dark.map((rule) => [rule.at, rule.selectors.length])).toEqual([
+        ['', 1], // theme="dark"
+        ['@media screen', 2],
+        ['@media screen and (prefers-color-scheme: dark)', 1],
+      ]);
     });
 
     it('is 40 px (md) or as high as a large button (lg), and labels may wrap', () => {

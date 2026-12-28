@@ -326,14 +326,14 @@ export const LightPanelInDarkScope: Story = {
     docs: {
       description: {
         story:
-          'Since 3.43: theme scopes. The rail is `.lc-theme-dark` (in both page themes), the menu is `lc-menu class="lc-theme-light"`, so its panel takes the full light colour set (dark ink on a white panel, as on a light page), and its trigger is `.lc-theme-dark` again, so it matches the rail. Scopes nest; they set the text colour and `color-scheme` but paint no background. In SCSS, `@include light-theme-tokens` / `dark-theme-tokens` give the same on a selector of your own.',
+          'Since 3.43: theme scopes. The rail is `.lc-theme-dark` (in both page themes), the menu is `lc-menu class="lc-theme-light"`, so its panel takes the full light colour set (dark ink on a white panel, as on a light page), and its trigger is `.lc-theme-dark` again, so it matches the rail. Scopes nest; they set the text colour and `color-scheme` but paint no background, so the rail has `var(--lc-surface)`, which follows the scope (since 4.2 in print too). In SCSS, `@include light-theme-tokens` / `dark-theme-tokens` give the same on a selector of your own.',
       },
     },
   },
   render: (args) => ({
     props: args,
     template: `
-      <div lang="de" class="lc-theme-dark" style="width: 240px; height: 320px; padding: 16px; border-radius: var(--lc-radius-card); background: var(--lc-frame);">
+      <div lang="de" class="lc-theme-dark" style="width: 240px; height: 320px; padding: 16px; border-radius: var(--lc-radius-card); background: var(--lc-surface);">
         <lc-menu class="lc-theme-light" [items]="items" [open]="open" [position]="position" (itemClick)="itemClick($event)" (closed)="closed()">
           <lc-button trigger variant="outline" class="lc-theme-dark">Bereich${CHEVRON}</lc-button>
         </lc-menu>

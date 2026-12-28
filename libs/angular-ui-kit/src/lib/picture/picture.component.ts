@@ -66,8 +66,9 @@ function toIntrinsicPx(value: number | string): number | undefined {
  * - Light and dark: with `darkSrc`/`darkSrcset` or a source with
  *   `theme: 'dark'`, two `<picture>`s are rendered and the root theme shows
  *   one (the selectors of `lc-logo`): it follows `ThemeService`, `system` and
- *   the no-flash script in prerendered HTML with no JavaScript. With the
- *   default `loading="lazy"` only the visible one is fetched.
+ *   the no-flash script in prerendered HTML with no JavaScript. A dark page
+ *   prints the light one (since 4.2). With the default `loading="lazy"` only
+ *   the visible one is fetched.
  * - `alt` is required; `alt=""` marks the image decorative. Say what the
  *   image shows, not "screenshot of". There is no `<figure>`: wrap it in your
  *   own `<figure>` with a `<figcaption>` that doesn't repeat the `alt`.

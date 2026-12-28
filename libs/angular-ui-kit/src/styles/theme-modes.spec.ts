@@ -1,4 +1,4 @@
-import { rulesOf, valuesOf } from '../testing/css-rules';
+import { componentSheets, rulesOf, valuesOf } from '../testing/css-rules';
 
 /**
  * Which root class selects which theme, and the parts that keep a theme of their own.
@@ -27,7 +27,36 @@ describe('the theme of the page', () => {
 
   it('needs no media query and no second set of roles', () => {
     expect(rulesOf(SHEET).filter((rule) => rule.at.includes('prefers-color-scheme'))).toEqual([]);
-    expect(rulesOf(SHEET).filter((rule) => rule.selectors.some((selector) => /:root\.(?:light|dark|system)/.test(selector))).map((rule) => rule.selectors)).toEqual([[':root.light'], [':root.system']]);
+    const screen = rulesOf(SHEET).filter((rule) => !rule.at.includes('@media print'));
+    expect(screen.filter((rule) => rule.selectors.some((selector) => /:root\.(?:light|dark|system)/.test(selector))).map((rule) => rule.selectors)).toEqual([[':root.light'], [':root.system']]);
+  });
+});
+
+describe('print', () => {
+  /** A selector that asks for the theme of the page or of a part, so for one of these classes. */
+  const THEMED = /:root(?:\.|:not\()|\.dark\b|\.lc-theme-dark\b/;
+
+  it('takes the light theme, in every mode and in a dark part: a browser leaves the grounds out, and light text would stand on white', () => {
+    const rules = rulesOf(SHEET);
+    const print = rules.filter((rule) => rule.at.includes('@media print'));
+    expect(print.map(({ selectors, body }) => [selectors, body])).toEqual([[[':root', ':root.system', '.lc-theme-dark'], { '--_lc-scheme': 'light' }]]);
+    // As strong as the rules it undoes, so it has to come after them, in the same layer: an app's own rule still wins.
+    expect(print[0].at).toBe('@layer lc.foundation @media print');
+    expect(rules.indexOf(print[0])).toBe(rules.length - 1);
+  });
+
+  // The class of the page stays `dark` in print. A rule that asks for it instead of the colour scheme
+  // would leave one dark part on the light sheet: a white logo, a dark picture.
+  it('leaves no component behind: what asks for the dark class of the page does it on screen only', () => {
+    const asking = componentSheets.flatMap((file) =>
+      rulesOf(file)
+        .filter((rule) => rule.at.includes('prefers-color-scheme') || rule.selectors.some((selector) => THEMED.test(selector.replace(/:root:not\(\[data-lc-frame=["']?light["']?\]\)/g, ''))))
+        .map((rule) => ({ sheet: rule.sheet, at: rule.at, selector: rule.selectors[0] })),
+    );
+    expect([...new Set(asking.map(({ sheet }) => sheet))].sort()).toEqual(['logo', 'picture', 'provider-button', 'sidenav', 'sidenav-placeholder']);
+    // `theme="dark"` of the side navigation, which is not printed.
+    const printed = asking.filter(({ sheet, selector }) => !(sheet.startsWith('sidenav') && selector === ':host(.lc-theme-dark)'));
+    expect(printed.filter(({ at }) => !at.startsWith('@media screen'))).toEqual([]);
   });
 });
 

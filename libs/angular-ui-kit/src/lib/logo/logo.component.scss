@@ -44,7 +44,8 @@
 // foundation (_foundation.scss):
 // - dark: `:root.dark`, a root without a theme class (dark-first default), and
 //   `:root.system` while the OS is dark;
-// - light: `:root.light`, and `:root.system` while the OS is light.
+// - light: `:root.light`, `:root.system` while the OS is light, and in print
+//   every root (since 4.2), as the foundation prints in the light theme.
 // A bare `:root:not(.light)` would also match `:root.system` in a light OS and
 // show the dark logo on a light page. Then the parts with a ground of their own
 // (4.0): a part with a fixed theme, a band, and the frame in the brand colour,
@@ -75,12 +76,14 @@
   display: none;
 }
 
-:host-context(:root.dark),
-:host-context(:root:not(.light):not(.system)) {
-  @include on-dark;
+@media screen {
+  :host-context(:root.dark),
+  :host-context(:root:not(.light):not(.system)) {
+    @include on-dark;
+  }
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :host-context(:root.system:not(.light)) {
     @include on-dark;
   }
@@ -90,7 +93,12 @@
   @include on-light;
 }
 
-:host-context(:root .lc-theme-dark),
+@media screen {
+  :host-context(:root .lc-theme-dark) {
+    @include on-dark;
+  }
+}
+
 :host-context(:root .lc-band),
 :host-context(:root:not([data-lc-frame='light']) .lc-app-shell__header),
 :host-context(:root:not([data-lc-frame='light']) .lc-app-shell__nav),

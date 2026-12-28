@@ -100,7 +100,7 @@ export class ProviderButtonComponent {
   readonly label = input<string>('');
 
   /**
-   * Colours: `auto` follows the page theme, `light` and `dark` force one, `neutral` is the grey variant.
+   * Colours: `auto` follows the page theme and prints light, `light` and `dark` force one, `neutral` is the grey variant.
    * @default 'auto'
    */
   readonly theme = input<ProviderButtonTheme>('auto');

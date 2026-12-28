@@ -207,15 +207,17 @@
 
 // `auto` follows the app theme with the theme stylesheets' own selectors: dark
 // for `:root.dark` and for a root without a theme class (dark-first), and for
-// `:root.system` while the OS is dark (G-6); light otherwise. A `.dark`
-// ancestor also turns it dark. Ancestors are matched with `:host-context` —
-// under emulated encapsulation a plain `:root.dark &` can never match.
-:host-context(.dark) .lc-provider-button--google.lc-provider-button--auto,
-:host-context(:root:not(.light):not(.system)) .lc-provider-button--google.lc-provider-button--auto {
-  @include google-dark;
+// `:root.system` while the OS is dark; light otherwise, and in print (since
+// 4.2). A `.dark` ancestor also turns it dark. Ancestors are matched with
+// `:host-context`: under emulated encapsulation a plain `:root.dark &` can never match.
+@media screen {
+  :host-context(.dark) .lc-provider-button--google.lc-provider-button--auto,
+  :host-context(:root:not(.light):not(.system)) .lc-provider-button--google.lc-provider-button--auto {
+    @include google-dark;
+  }
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :host-context(:root.system:not(.light)) .lc-provider-button--google.lc-provider-button--auto {
     @include google-dark;
   }

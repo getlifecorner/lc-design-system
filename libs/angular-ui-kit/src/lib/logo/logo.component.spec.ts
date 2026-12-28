@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import { rulesOf } from '../../testing/css-rules';
 import { LC_LOGO_BASE_PATH, LogoComponent } from './logo.component';
 
 describe('LogoComponent', () => {
@@ -246,8 +247,18 @@ describe('LogoComponent', () => {
 
     it('follows the OS only for :root.system, inside prefers-color-scheme: dark', () => {
       expect(code).toMatch(
-        /@media \(prefers-color-scheme: dark\)\s*\{\s*:host-context\(:root\.system:not\(\.light\)\)/,
+        /@media screen and \(prefers-color-scheme: dark\)\s*\{\s*:host-context\(:root\.system:not\(\.light\)\)/,
       );
+    });
+
+    it('prints the light source on a dark page and in a dark part, and the dark one on a band (since 4.2)', () => {
+      const shown = (selector: string) => rulesOf('logo/logo.component.scss').filter((rule) => rule.selectors.includes(`${selector} .lc-logo--dark-src`)).map((rule) => [rule.at, rule.body['display']]);
+      for (const dark of [':host-context(:root.dark)', ':host-context(:root:not(.light):not(.system))', ':host-context(:root .lc-theme-dark)']) {
+        expect([dark, shown(dark)]).toEqual([dark, [['@media screen', 'block']]]);
+      }
+      expect(shown(':host-context(:root.system:not(.light))')).toEqual([['@media screen and (prefers-color-scheme: dark)', 'block']]);
+      // The ground of a band or the frame is printed dark, where the browser prints grounds.
+      expect(shown(':host-context(:root .lc-band)')).toEqual([['', 'block']]);
     });
 
     it('never shows the dark logo under :root.system in a light OS (no bare :not(.light))', () => {

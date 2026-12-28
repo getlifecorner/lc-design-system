@@ -53,24 +53,27 @@
 // with exactly the root classes of the foundation (_foundation.scss):
 // - dark: `:root.dark`, a root without a theme class (dark-first default), and
 //   `:root.system` while the OS is dark;
-// - light: `:root.light`, and `:root.system` while the OS is light.
+// - light: `:root.light`, `:root.system` while the OS is light, and in print
+//   every root (since 4.2).
 // A lazy img in the hidden picture is not fetched.
 .lc-picture__picture--dark {
   display: none;
 }
 
-:host-context(:root.dark),
-:host-context(:root:not(.light):not(.system)) {
-  .lc-picture__picture--light {
-    display: none;
-  }
+@media screen {
+  :host-context(:root.dark),
+  :host-context(:root:not(.light):not(.system)) {
+    .lc-picture__picture--light {
+      display: none;
+    }
 
-  .lc-picture__picture--dark {
-    display: block;
+    .lc-picture__picture--dark {
+      display: block;
+    }
   }
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :host-context(:root.system:not(.light)) {
     .lc-picture__picture--light {
       display: none;
