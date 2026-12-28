@@ -73,6 +73,8 @@ let nextHeroId = 0;
  * - Buttons in the body and in `[hero-footer]` break inside a word at 200 % text on a
  * phone (`--lc-button-overflow-wrap: anywhere`): give a row of actions `flex-wrap:
  * wrap`, or set `--lc-button-overflow-wrap: break-word` on it to opt out.
+ * - With enlarged text it needs a place with a width: in a box that shrinks to its
+ * content (`fit-content`) it is 224 px wide.
  * - CSS hooks: `--lc-hero-media-width` (23rem), `--lc-hero-edge-color` (the page's
  * sheet: set it to the next section's ground when that is another one),
  * `--lc-band-color` (your own colour for the band), `--lc-hero-title-font-size` (since
@@ -230,8 +232,9 @@ export class HeroComponent {
    * title, body (at most 48rem) and the rows in it stand in the middle, and
    * `[hero-media]` follows below the text at every width. A form in the body
    * keeps its width and stands in the middle, too; its labels stay at their
-   * fields. A paragraph with a `max-width` of its own needs
-   * `margin-inline: auto` from you.
+   * fields. A single field belongs in a `<form>` or `<fieldset>`: without one its
+   * label stands 106 px (at 360 px) to 330 px (at 1280 px) from the field's start.
+   * A paragraph with a `max-width` of its own needs `margin-inline: auto` from you.
    * @default 'start'
    */
   align = input<HeroAlign>('start');
@@ -241,6 +244,8 @@ export class HeroComponent {
    * `overlap` for exactly two, a laptop and then a phone, the phone over the laptop's
    * lower start corner. The laptop takes 90 % of the media's width, the phone 10rem, at
    * least 27 % and at most 36 %; `--lc-device-frame-width` on a frame sets its own.
+   * To make the pair smaller, set `--lc-hero-media-width`: two frames with small widths
+   * of their own (15rem and 6rem) stand apart, 253 px at 1280 px.
    * @default 'flow'
    */
   mediaLayout = input<HeroMediaLayout>('flow');

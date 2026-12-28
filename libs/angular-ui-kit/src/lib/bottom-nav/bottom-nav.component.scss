@@ -188,8 +188,8 @@
   }
 }
 
-// Current item: pill, heavier icon and emphasised ink (painted, bold in forced
-// colours) — more than colour (1.4.1).
+// Current item: pill, heavier icon and emphasised ink (painted; underlined in
+// forced colours, which drop the painted ink), more than colour (1.4.1).
 .lc-bottom-nav__item--current {
   color: var(--_current-fg);
 

@@ -149,14 +149,14 @@ Use it at the top of pages to introduce content, highlight key information, or s
       control: 'inline-radio',
       options: ['flow', 'overlap'],
       description:
-        'Since 4.1: how the elements in `[hero-media]` stand. `flow`: one below the other. `overlap`, for exactly two: a laptop and then a phone, the phone over the lower start corner of the laptop, which takes 90 % of the width of the media; the phone takes 10rem, at least 27 % and at most 36 %. `--lc-device-frame-width` on a frame sets its own',
+        'Since 4.1: how the elements in `[hero-media]` stand. `flow`: one below the other. `overlap`, for exactly two: a laptop and then a phone, the phone over the lower start corner of the laptop, which takes 90 % of the width of the media; the phone takes 10rem, at least 27 % and at most 36 %. `--lc-device-frame-width` on a frame sets its own. To make the pair smaller, set `--lc-hero-media-width`',
       table: { defaultValue: { summary: 'flow' } },
     },
     align: {
       control: 'inline-radio',
       options: ['start', 'center'],
       description:
-        'Since 4.1: where the text stands. `center`: label, title, body (at most 48rem) and the rows in it stand in the middle, and `[hero-media]` follows below the text at every width. A form in the body stands in the middle, its labels stay at their fields',
+        'Since 4.1: where the text stands. `center`: label, title, body (at most 48rem) and the rows in it stand in the middle, and `[hero-media]` follows below the text at every width. A form in the body stands in the middle, its labels stay at their fields; a single field belongs in a `<form>` or `<fieldset>` for that',
       table: { defaultValue: { summary: 'start' } },
     },
   },
@@ -753,7 +753,7 @@ export const MediaOverlapDe: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: `mediaLayout="overlap"` with two `lc-device-frame` in `[hero-media]`, the laptop first and then the phone (`size="sm"`). The laptop takes 90 % of the width of the media and stands at its end, the phone 10rem (at least 27 %, at most 36 %) at its start, 14 % of the width lower: it covers the laptop by its own width less a tenth of the media. All of it is a share of the media, so the pair looks the same at every width. `--lc-hero-media-width` makes it larger, here `clamp(23rem, 46vw, 40rem)`; `--lc-device-frame-width` on a frame sets its own width.',
+          'Since 4.1: `mediaLayout="overlap"` with two `lc-device-frame` in `[hero-media]`, the laptop first and then the phone (`size="sm"`). The laptop takes 90 % of the width of the media and stands at its end, the phone 10rem (at least 27 %, at most 36 %) at its start, 14 % of the width lower: it covers the laptop by its own width less a tenth of the media. All of it is a share of the media, so the pair looks the same at every width. `--lc-hero-media-width` makes it larger, here `clamp(23rem, 46vw, 40rem)`. To make the pair smaller, set `--lc-hero-media-width` too; `--lc-device-frame-width` on a frame sets its own width, and two small ones stand apart (15rem and 6rem: 253 px at 1280 px).',
       },
     },
   },
