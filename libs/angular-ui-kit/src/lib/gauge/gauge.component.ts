@@ -7,6 +7,7 @@ import {
 import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { chartNameStart, ChartValueFormatter, fillLabel, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
+import { placeGaugeValue } from './gauge-value';
 
 /** Tone of the value arc. */
 export type GaugeTone = Exclude<Tone, 'pending'>;
@@ -84,7 +85,9 @@ export class GaugeComponent {
   suffix = input<string>('%');
 
   /**
-   * Show the value in the center.
+   * Show the value in the center. One that would run into the ends of the scale or into the
+   * arc gets smaller, in steps, and with many figures stands higher in the arc (since 4.3);
+   * `formatValue` with a short form ("1.2 M") keeps a large number large.
    * @default true
    */
   showValue = input<boolean>(true);
@@ -117,6 +120,13 @@ export class GaugeComponent {
   readonly valueOfLabel = input('{value} of {max}');
 
   private readonly SIZE_MAP: Record<GaugeSize, number> = { sm: 100, md: 160, lg: 220 };
+
+  /** The value's font in px, and how much smaller each step for a wide value is. */
+  private readonly VALUE_FONT: Record<GaugeSize, { font: number; step: number }> = {
+    sm: { font: 20, step: 2 },
+    md: { font: 32, step: 4 },
+    lg: { font: 44, step: 4 },
+  };
 
   protected readonly svgSize = computed(() => this.SIZE_MAP[this.size()]);
   protected readonly svgHeight = computed(() => {
@@ -197,10 +207,29 @@ export class GaugeComponent {
     return `${chartNameStart(this.label() || this.chartLabel())}${summary}`;
   });
 
+  /** The value's font and baseline: a value that has no room beside the ends of the scale gives way (since 4.3). */
+  private readonly valuePlace = computed(() => {
+    const { font, step } = this.VALUE_FONT[this.size()];
+    // In `sm` the ends stand clear below the figures, so only the arc is in the way.
+    const besideEnds = this.showScale() && this.size() !== 'sm';
+    return placeGaugeValue(this.displayValue(), {
+      fontPx: font,
+      baseline: 8,
+      step,
+      least: 10,
+      middle: this.cx(),
+      inner: this.radius() - this.strokeW() / 2,
+      scaleBaseline: this.scaleY() - this.cy(),
+      ends: besideEnds ? [this.formatted(0), this.formatted(this.max())] : [],
+    });
+  });
+
+  protected readonly valueY = computed(() => this.cy() + this.valuePlace().baseline);
+
   // In units of the drawing: it grows with the text as a whole, so its texts stop at their size at 100 % (4.1).
   protected readonly valueFontSize = computed(() => {
-    const map: Record<GaugeSize, string> = { sm: 'min(1.25rem, 20px)', md: 'min(2rem, 32px)', lg: 'min(2.75rem, 44px)' };
-    return map[this.size()];
+    const px = this.valuePlace().fontPx;
+    return `min(${px / 16}rem, ${px}px)`;
   });
 
   protected readonly labelFontSize = computed(() => {

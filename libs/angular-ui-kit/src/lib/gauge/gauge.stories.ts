@@ -66,6 +66,45 @@ export const German: Story = {
   }),
 };
 
+const manyFigures = (size: string, max: string, labels: [string, string]) => `
+        <lc-gauge size="${size}" [value]="40000" [max]="1000000" suffix="&nbsp;€" label="${labels[0]}" [valueOfLabel]="valueOfLabel" />
+        <lc-gauge size="${size}" [value]="1000000" [max]="1000000" suffix="&nbsp;€" label="${labels[1]}" [valueOfLabel]="valueOfLabel" />
+        <lc-gauge size="${size}" [value]="950" [max]="1000" suffix="&nbsp;${max}" label="${labels[0]}" [valueOfLabel]="valueOfLabel" />`;
+
+/** Values of many figures: they give way to the ends of the scale. */
+export const ManyFigures: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A value that would run into the ends of the scale gets smaller, in steps, and one of many figures stands higher in the arc (since 4.3): 40000 € of 1000000 €, a full scale of seven figures, and 950 h of 1000 h. A value that has room keeps its size and its place. `formatValue` with a short form ("1.2 M €") keeps a large number large.',
+      },
+    },
+  },
+  render: () => ({
+    props: { valueOfLabel: '{value} of {max}' },
+    moduleMetadata: { imports: [GaugeComponent] },
+    template: `
+      <div style="display: flex; gap: 2rem; flex-wrap: wrap;">${manyFigures('md', 'h', ['Costs', 'Budget'])}${manyFigures('lg', 'h', ['Costs', 'Budget'])}
+      </div>`,
+  }),
+};
+
+export const ManyFiguresDe: Story = {
+  parameters: {
+    lang: 'de',
+    docs: { description: { story: 'The same in German (since 4.3), with a full gauge: „100 %“ has a space, so it is wider than "100%".' } },
+  },
+  render: () => ({
+    props: { valueOfLabel: '{value} von {max}' },
+    moduleMetadata: { imports: [GaugeComponent] },
+    template: `
+      <div style="display: flex; gap: 2rem; flex-wrap: wrap;">${manyFigures('md', 'Std.', ['Kosten', 'Budget'])}${manyFigures('lg', 'Std.', ['Kosten', 'Budget'])}
+        <lc-gauge [value]="100" label="Auslastung" [valueOfLabel]="valueOfLabel" />
+      </div>`,
+  }),
+};
+
 export const Dashboard: Story = {
   render: () => ({
     template: `
