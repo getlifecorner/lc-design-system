@@ -144,7 +144,7 @@ Use when the reader types a value, or when options come from a server (\`loadOpt
     showArrow: {
       control: 'boolean',
       description:
-        'Shows the arrow of `lc-select` at the end of the field (since 4.2), for a single choice from a given list that stands beside other selects. The arrow turns while the list is open and closes it; a click on the field opens it, also with `openOnFocus` off or when the field has the focus already. The list then shows every option until the user types. No effect with `multiple`.',
+        'Shows the arrow of `lc-select` at the end of the field (since 4.2), for a single choice from a given list that stands beside other selects. The arrow turns while the list is open and closes it; a click on the field opens it, also with `openOnFocus` off or when the field has the focus already. The list then shows every option until the user types, with the choice marked, and the arrow keys start at it. That click also selects the text of the choice, so typing replaces it. Text that is no choice goes when the focus leaves the field, and the text of the choice comes back. No effect with `multiple`.',
       table: { defaultValue: { summary: 'false' } },
     },
     required: {
@@ -794,7 +794,7 @@ export const WithArrow: Story = {
     docs: {
       description: {
         story:
-          'Since 4.2: `showArrow` for a single choice from a given list. A click on the field opens the list with every option, also when a choice stands in it; typing filters as before, and the arrow closes the list again. The keyboard keeps ArrowDown and Escape, so the arrow is no tab stop and has no name. Without it the field says „type here“, which is right for a search with `loadOptions`.',
+          'Since 4.2: `showArrow` for a single choice from a given list. A click on the field opens the list with every option and the choice marked, and selects its text, so typing replaces it and filters as before; the arrow closes the list again. Text that is no choice goes when the focus leaves the field. The keyboard keeps ArrowDown, which starts at the choice, and Escape, so the arrow is no tab stop and has no name. Without it the field says „type here“, which is right for a search with `loadOptions`.',
       },
     },
   },

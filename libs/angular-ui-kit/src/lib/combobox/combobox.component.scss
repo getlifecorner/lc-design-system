@@ -210,6 +210,11 @@
   cursor: pointer;
   transition: background-color 0.1s;
 
+  // With `showArrow`, as in lc-select; the keyboard's place shows on top of it.
+  &--selected {
+    @include parts.option-selected;
+  }
+
   &--highlighted {
     @include parts.option-active;
   }
@@ -249,6 +254,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.lc-combobox__check {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-inline-start: auto;
+  color: var(--lc-mark);
 }
 
 .lc-combobox__empty {

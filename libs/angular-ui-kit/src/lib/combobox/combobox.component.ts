@@ -308,7 +308,10 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * single choice from a given list that stands beside other selects. The arrow
    * turns while the list is open and closes it; a click on the field opens it,
    * also with `openOnFocus` off or when the field has the focus already. The
-   * list then shows every option until the user types. No effect with `multiple`.
+   * list then shows every option until the user types, with the choice marked, and
+   * the arrow keys start at it. That click also selects the text of the choice, so
+   * typing replaces it. Text that is no choice goes when the focus leaves the field,
+   * and the text of the choice comes back. No effect with `multiple`.
    * @default false
    */
   readonly showArrow = input(false, { transform: booleanAttribute });
@@ -406,6 +409,11 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     computation: ({ label }) => label,
   });
 
+  /** With `showArrow`: the field shows its choice, so its text is no query. */
+  private readonly showsChoice = computed(
+    () => this.arrow() && this.values().length > 0 && this.query() === this.selectedLabel(),
+  );
+
   /** Resolved visible options */
   protected visibleOptions = computed(() => {
     const q = this.query().toLowerCase();
@@ -417,8 +425,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     } else {
       opts = this.options();
       // With the arrow the label of the choice is no query: it would leave a list of one.
-      const untouched = this.arrow() && this.values().length > 0 && this.query() === this.selectedLabel();
-      if (!untouched && q.length >= this.minChars()) {
+      if (!this.showsChoice() && q.length >= this.minChars()) {
         opts = opts.filter(
           (o) =>
             o.label.toLowerCase().includes(q) ||
@@ -458,6 +465,11 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   protected flatOptions = computed(() => {
     return this.groupedOptions().flatMap((g) => g.items);
   });
+
+  /** With `showArrow`: the place of the choice in the list, which marks it as lc-select does; else -1. */
+  protected readonly chosenIndex = computed(() =>
+    this.arrow() ? this.flatOptions().findIndex((option) => option.value === this.values()[0]) : -1,
+  );
 
   /**
    * Whether to offer "Create": not for a label that an option has, nor for one
@@ -538,6 +550,13 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       });
     });
 
+    // With `showArrow` a list opens at the choice, as in lc-select.
+    afterRenderEffect(() => {
+      const panel = this.dropdownEl()?.nativeElement;
+      if (!panel || !untracked(this.showsChoice)) return;
+      panel.querySelector('.lc-combobox__option--selected')?.scrollIntoView?.({ block: 'nearest' });
+    });
+
     // A field that is disabled while its list is open closes it.
     effect(() => {
       if (this.disabled()) untracked(() => this.isOpen.set(false));
@@ -614,11 +633,15 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     return !!button && (event.currentTarget as Element).contains(button);
   }
 
+  /** Whether the list was closed when the pointer went down: the focus opens it before the click. */
+  private pressedClosed = false;
+
   /**
    * Since 3.30: a press on the frame beside the input and its buttons keeps
    * focus where it is (no blur, so the list stays open).
    */
   protected onFrameMousedown(event: MouseEvent): void {
+    this.pressedClosed = !this.isOpen();
     if (!this.hitsFrameControl(event)) event.preventDefault();
   }
 
@@ -635,7 +658,20 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       if (this.hitsFrameControl(event)) return;
       this.inputEl()?.nativeElement.focus();
     }
+    const opens = this.pressedClosed || !this.isOpen();
+    this.pressedClosed = false;
     if (!this.openOnFocus() || this.arrow()) this.openIfAny();
+    if (opens) this.selectChoiceText();
+  }
+
+  /**
+   * With `showArrow`: what the user types next replaces the text of the choice, as long as it
+   * stands there unchanged. After the click, because a press on selected text sets the caret then.
+   */
+  private selectChoiceText(): void {
+    setTimeout(() => {
+      if (this.showsChoice()) this.inputEl()?.nativeElement.select();
+    });
   }
 
   /** A click on the arrow of `showArrow` opens the list, and closes an open one (since 4.2). */
@@ -648,6 +684,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     }
     this.inputEl()?.nativeElement.focus();
     this.openIfAny();
+    this.selectChoiceText();
   }
 
   protected onInputChange(event: Event): void {
@@ -678,7 +715,19 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
 
   /** Marks the control touched when the focus leaves the field, not when it moves to a chip or the clear button. */
   protected onPartBlur(event: Event): void {
-    if (focusLeft(event, this.inputWrapper()?.nativeElement)) this.touch.emit();
+    if (!focusLeft(event, this.inputWrapper()?.nativeElement)) return;
+    this.touch.emit();
+    if (this.arrow()) setTimeout(() => this.settleText(), 200);
+  }
+
+  /**
+   * With `showArrow`: text that is no choice goes once the focus has left, at the moment the
+   * list closes. An emptied field stays empty, as without the arrow. When only the window
+   * changes, the focus is still here and what the user typed stays.
+   */
+  private settleText(): void {
+    const field = this.inputWrapper()?.nativeElement;
+    if (this.query() && !field?.contains(field.ownerDocument.activeElement)) this.reset();
   }
 
   protected onInputBlur(event: Event): void {
@@ -694,12 +743,13 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
+        if (!this.isOpen()) this.selectChoiceText();
         this.isOpen.set(true);
-        if (total > 0) this.highlightedIndex.update((i) => (i + 1) % total);
+        this.moveHighlight(1, total);
         break;
       case 'ArrowUp':
         event.preventDefault();
-        if (total > 0) this.highlightedIndex.update((i) => (i - 1 + total) % total);
+        this.moveHighlight(-1, total);
         break;
       case 'Enter':
         event.preventDefault();
@@ -739,6 +789,16 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
         }
         break;
     }
+  }
+
+  /**
+   * One option on, or back. With `showArrow` the first press goes to the choice, as in
+   * lc-select; once the user has typed, to the first match.
+   */
+  private moveHighlight(step: 1 | -1, total: number): void {
+    if (total === 0) return;
+    const chosen = this.query() && !this.showsChoice() ? -1 : this.chosenIndex();
+    this.highlightedIndex.update((i) => (i < 0 && chosen >= 0 ? chosen : (i + step + total) % total));
   }
 
   protected selectOption(option: ComboboxOption): void {

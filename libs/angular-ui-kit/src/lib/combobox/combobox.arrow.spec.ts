@@ -171,6 +171,139 @@ describe('lc-combobox showArrow', () => {
     expect(options()).toBe(1);
   });
 
+  describe('with a choice made', () => {
+    const list = () => [...document.querySelectorAll<HTMLElement>('.lc-combobox__option')];
+    const texts = (of: HTMLElement[]) => of.map((option) => option.textContent?.trim());
+    const chosen = () => texts(list().filter((option) => option.getAttribute('aria-selected') === 'true'));
+    const highlighted = () => list().find((option) => option.id === input().getAttribute('aria-activedescendant'))?.textContent?.trim();
+    const key = (name: string) => {
+      input().dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+      fixture.detectChanges();
+    };
+    // The browser sets the caret after the click, so the field selects its text in the next task.
+    const selection = () => {
+      jest.advanceTimersByTime(0);
+      return input().value.slice(input().selectionStart ?? 0, input().selectionEnd ?? 0);
+    };
+    const leave = () => {
+      input().blur();
+      jest.advanceTimersByTime(200);
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('marks it in the open list as lc-select does, and highlights nothing on a click', () => {
+      create();
+      press(input());
+      expect(chosen()).toEqual(['4712 Sales']);
+      expect(texts(list().filter((option) => option.classList.contains('lc-combobox__option--selected')))).toEqual(['4712 Sales']);
+      expect(list().map((option) => !!option.querySelector('svg.lc-combobox__check'))).toEqual([false, true, false]);
+      // Tab takes the highlighted option, so a click must not highlight one.
+      expect(highlighted()).toBeUndefined();
+      expect(valuesOf('combobox/combobox.component.scss', '.lc-combobox__option--selected')).toEqual(
+        valuesOf('select/select.component.scss', '.lc-select__option.lc-select__option--selected'),
+      );
+    });
+
+    it('opens at it', () => {
+      const scroll = jest.fn();
+      const before = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (this: Element, how) {
+        scroll(this.textContent?.trim(), how);
+      };
+      try {
+        create();
+        press(arrow() as Element);
+        expect(scroll.mock.calls).toEqual([['4712 Sales', { block: 'nearest' }]]);
+      } finally {
+        Element.prototype.scrollIntoView = before;
+      }
+    });
+
+    it.each(['ArrowDown', 'ArrowUp'])('the first %s starts at it', (name) => {
+      create();
+      press(input());
+      key(name);
+      expect(highlighted()).toBe('4712 Sales');
+      key(name);
+      expect(highlighted()).toBe(name === 'ArrowDown' ? '4713 Construction' : '4711 Administration');
+      // The mark stays with the choice.
+      expect(chosen()).toEqual(['4712 Sales']);
+    });
+
+    it('typing replaces its text after the press that opens the list, not after the next one', () => {
+      create();
+      press(input());
+      expect(selection()).toBe('4712 Sales');
+      input().setSelectionRange(4, 4);
+      press(input());
+      expect(selection()).toBe('');
+      key('Escape');
+      press(arrow() as Element);
+      expect(selection()).toBe('4712 Sales');
+      key('Escape');
+      input().setSelectionRange(0, 0);
+      key('ArrowDown');
+      expect(selection()).toBe('4712 Sales');
+      // What the user typed is not selected.
+      type('47');
+      key('Escape');
+      input().setSelectionRange(2, 2);
+      press(input());
+      expect(selection()).toBe('');
+      key('ArrowDown');
+      expect(highlighted()).toBe('4711 Administration');
+    });
+
+    it('its text comes back when the focus leaves without a choice', () => {
+      create();
+      press(input());
+      type('4712 SalesSa');
+      expect(options()).toBe(0);
+      leave();
+      expect(input().value).toBe('4712 Sales');
+      expect(expanded()).toBe('false');
+      // An emptied field stays as it is, and without a choice the typed text goes.
+      input().focus();
+      type('');
+      leave();
+      expect(input().value).toBe('');
+      fixture.componentInstance.value.set(null);
+      fixture.detectChanges();
+      input().focus();
+      type('Sa');
+      leave();
+      expect(input().value).toBe('');
+    });
+
+    it('what the user typed stays while only the window loses the focus', () => {
+      create();
+      press(input());
+      type('Con');
+      // The browser sends `blur`, but the field stays the active element of the page.
+      input().dispatchEvent(new FocusEvent('blur'));
+      jest.advanceTimersByTime(200);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(input());
+      expect(input().value).toBe('Con');
+    });
+
+    it('without the arrow all of this stays as it was', () => {
+      create({ showArrow: false });
+      press(input());
+      expect(chosen()).toEqual([]);
+      expect(document.querySelector('.lc-combobox__option--selected, .lc-combobox__check')).toBeNull();
+      expect(selection()).toBe('');
+      key('ArrowDown');
+      expect(chosen()).toEqual(['4712 Sales']);
+      type('4712 SalesSa');
+      leave();
+      expect(input().value).toBe('4712 SalesSa');
+    });
+  });
+
   it('shows no × while disabled, as lc-select, and a click opens nothing', () => {
     create({ disabled: true });
     expect(clear()).toBeNull();

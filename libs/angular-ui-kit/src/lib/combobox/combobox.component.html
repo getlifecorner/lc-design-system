@@ -124,11 +124,12 @@
           <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- listbox option: focus stays in the input, keyboard selection via aria-activedescendant -->
           <div
             class="lc-combobox__option"
+            [class.lc-combobox__option--selected]="idx === chosenIndex()"
             [class.lc-combobox__option--highlighted]="idx === highlightedIndex()"
             [class.lc-combobox__option--disabled]="option.disabled"
             role="option"
             [id]="optionId(idx)"
-            [attr.aria-selected]="idx === highlightedIndex()"
+            [attr.aria-selected]="idx === (arrow() ? chosenIndex() : highlightedIndex())"
             [attr.aria-disabled]="option.disabled"
             (click)="!option.disabled && selectOption(option)"
             (mouseenter)="highlightedIndex.set(idx)"
@@ -142,6 +143,16 @@
                 <span class="lc-combobox__option-desc">{{ option.description }}</span>
               }
             </div>
+            @if (idx === chosenIndex()) {
+              <!-- The tick of lc-select: forced colours take the ground away. -->
+              <svg class="lc-combobox__check" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            }
           </div>
         }
       }
@@ -153,7 +164,7 @@
           [class.lc-combobox__option--highlighted]="highlightedIndex() === flatOptions().length"
           role="option"
           [id]="createOptionId"
-          [attr.aria-selected]="highlightedIndex() === flatOptions().length"
+          [attr.aria-selected]="!arrow() && highlightedIndex() === flatOptions().length"
           (click)="onCreateNew()"
           (mouseenter)="highlightedIndex.set(flatOptions().length)"
         >
