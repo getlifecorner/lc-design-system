@@ -763,11 +763,16 @@ $_list-row-padding: (
 }
 
 // Below 1024 px a clickable row is at least a touch target high in every size,
-// also a row with an action.
+// also a row with an action. 4.2: and as high as the other rows of its density (48 px);
+// `size="sm"` has a height of its own.
 @media (max-width: 1023.98px) {
   .lc-list--clickable .lc-list__item {
     box-sizing: border-box;
     min-block-size: var(--lc-touch);
+  }
+
+  .lc-list--clickable:not(.lc-list--sm) .lc-list__item {
+    min-block-size: max(var(--lc-touch), var(--lc-row-height));
   }
 }
 

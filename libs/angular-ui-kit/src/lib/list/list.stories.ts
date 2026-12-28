@@ -1268,7 +1268,7 @@ export const EndsItsCard: Story = {
     docs: {
       description: {
         story:
-          "Since 4.2: with `flushEnd` a list that is the last part of a card reaches its lower edge too, so the ground of the last row (selected here) closes the corners of the card. In the first card the list stands directly in the body. In the second it stands in a component of its own; that element has to be the last one in the body and has no padding. The third card is higher than its content, because the text beside it is longer: the list still ends on the card's edge. `flushEnd` includes `flush`; in a popover it works the same way.",
+          "Since 4.2: with `flushEnd` a list that is the last part of a card reaches its lower edge too, so the ground of the last row (selected here) closes the corners of the card. In the first card the list stands directly in the body. In the second it stands in a component of its own; that element has to be the last one in the body and has no padding. The third card is higher than its content, because the text beside it is longer: the list still reaches the card's edge, and its rows stay at the top. `flushEnd` includes `flush`; in a popover it works the same way.",
       },
     },
   },
