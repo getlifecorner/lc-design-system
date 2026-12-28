@@ -195,4 +195,32 @@ describe('StatTrendComponent', () => {
       expect(el.querySelector('.lc-stat-trend__value')?.textContent).toBe('1,234');
     });
   });
+
+  // Since 4.2: the sparkline's generated name in the language of the page.
+  describe('generated name of the sparkline', () => {
+    const names = (inputs: Record<string, unknown>) => {
+      for (const [name, value] of Object.entries({ value: '48,2 Mio. €', ...inputs })) fixture.componentRef.setInput(name, value);
+      fixture.detectChanges();
+      const svg = (fixture.nativeElement as HTMLElement).querySelector('svg.lc-sparkline');
+      return [svg?.getAttribute('aria-label'), svg?.querySelector('title')?.textContent?.trim()];
+    };
+    const COSTS = [44.1, 44.8, 45.2, 45.0, 45.9, 46.4, 46.1, 47.0, 47.6, 48.2];
+    const GERMAN = {
+      sparklineSummaryLabel: 'Verlauf: {n} Punkte, min. {min}, max. {max}, zuletzt {last}',
+      sparklineFormatValue: (value: number) => value.toLocaleString('de-DE'),
+    };
+
+    it('says what it said before without the inputs', () => {
+      expect(names({ sparklineData: [2, 3, 3, 4, 3, 4] })).toEqual(Array(2).fill('Sparkline: 6 points, min 2, max 4, last 4'));
+      expect(names({ sparklineData: [0.1 + 0.2, NaN] })).toEqual(Array(2).fill('Sparkline: 2 points, min 0, max 0.3, last 0'));
+    });
+
+    it('takes the words and the form of the values from the inputs', () => {
+      expect(names({ sparklineData: COSTS, ...GERMAN })).toEqual(Array(2).fill('Verlauf: 10 Punkte, min. 44,1, max. 48,2, zuletzt 48,2'));
+    });
+
+    it('`sparklineAriaLabel` comes before both', () => {
+      expect(names({ sparklineData: COSTS, ...GERMAN, sparklineAriaLabel: 'Kosten, letzte 10 Monate' })).toEqual(Array(2).fill('Kosten, letzte 10 Monate'));
+    });
+  });
 });

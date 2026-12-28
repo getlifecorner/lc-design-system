@@ -37,8 +37,20 @@ const meta: Meta<StatTrendComponent> = {
     sparklineAriaLabel: {
       control: 'text',
       description:
-        'Accessible name and tooltip of the sparkline (since 3.64), for example `Last 6 months: min 2, max 4, last 4`. Empty: the generated English summary.',
+        'Accessible name and tooltip of the sparkline (since 3.64), for example `Last 6 months: min 2, max 4, last 4`. Empty: the generated summary, see `sparklineSummaryLabel`.',
       table: { defaultValue: { summary: "''" } },
+    },
+    sparklineSummaryLabel: {
+      control: 'text',
+      description:
+        'Since 4.2: generated name and tooltip of the sparkline. `{n}` is the number of points, `{min}`, `{max}` and `{last}` are values in the form of `sparklineFormatValue`. German „Verlauf: {n} Punkte, min. {min}, max. {max}, zuletzt {last}“. Not used with `sparklineAriaLabel`.',
+      table: { defaultValue: { summary: "'Sparkline: {n} points, min {min}, max {max}, last {last}'" } },
+    },
+    sparklineFormatValue: {
+      control: false,
+      description:
+        'Since 4.2: formats the values in the generated name of the sparkline, for example with a decimal comma. Default: float-safe `String(value)`.',
+      table: { defaultValue: { summary: 'formatChartValue' } },
     },
     iconPosition: {
       control: 'select',
@@ -334,6 +346,43 @@ export const Costs: Story = {
             [labels]="labels"
             [sparklineData]="sparklineData"
             [sparklineAriaLabel]="sparklineAriaLabel"
+          ></lc-stat-trend>
+        </lc-card>
+      </div>
+    `,
+    moduleMetadata: {
+      imports: [StatTrendComponent, CardComponent],
+    },
+  }),
+};
+
+/**
+ * Since 4.2: the generated summary of the sparkline in German. `sparklineSummaryLabel` holds
+ * the words and `sparklineFormatValue` the decimal comma, so a screen reader and the tooltip
+ * give „Verlauf: 10 Punkte, min. 44,1, max. 48,2, zuletzt 48,2“ and follow the data.
+ */
+export const SparklineSummaryDe: Story = {
+  name: 'Sparkline Summary (DE)',
+  args: {
+    ...Costs.args,
+    sparklineAriaLabel: '',
+    sparklineSummaryLabel: 'Verlauf: {n} Punkte, min. {min}, max. {max}, zuletzt {last}',
+    sparklineFormatValue: (value: number) => value.toLocaleString('de-DE'),
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de">
+        <lc-card variant="outlined" padding="md" borderRadius="md" style="display: inline-block;">
+          <lc-stat-trend
+            [label]="label"
+            [value]="value"
+            [change]="change"
+            [tone]="tone"
+            [labels]="labels"
+            [sparklineData]="sparklineData"
+            [sparklineSummaryLabel]="sparklineSummaryLabel"
+            [sparklineFormatValue]="sparklineFormatValue"
           ></lc-stat-trend>
         </lc-card>
       </div>

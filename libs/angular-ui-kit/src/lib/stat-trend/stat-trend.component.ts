@@ -8,6 +8,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { SparklineComponent, SparklineTone } from '@lifecorner/angular-ui-kit/sparkline';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
+import { ChartValueFormatter, fillLabel, formatChartValue, toFinite } from '@lifecorner/angular-ui-kit/internal/chart';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 export type StatTrendDirection = 'up' | 'down' | 'neutral';
@@ -156,10 +157,27 @@ export class StatTrendComponent {
 
   /**
    * Accessible name and tooltip of the sparkline (since 3.64), for example
-   * `Last 6 months: min 2, max 4, last 4`. Empty: the generated English summary.
+   * `Last 6 months: min 2, max 4, last 4`. Empty: the generated summary, see
+   * `sparklineSummaryLabel`.
    * @default ''
    */
   sparklineAriaLabel = input<string>('');
+
+  /**
+   * Generated name and tooltip of the sparkline (since 4.2). `{n}` is the number
+   * of points, `{min}`, `{max}` and `{last}` are values in the form of
+   * `sparklineFormatValue`. German „Verlauf: {n} Punkte, min. {min}, max. {max},
+   * zuletzt {last}“. Not used with `sparklineAriaLabel`.
+   * @default 'Sparkline: {n} points, min {min}, max {max}, last {last}'
+   */
+  sparklineSummaryLabel = input<string>('Sparkline: {n} points, min {min}, max {max}, last {last}');
+
+  /**
+   * Formats the values in the generated name of the sparkline (since 4.2), for
+   * example with a decimal comma. Default: float-safe `String(value)`.
+   * @default formatChartValue
+   */
+  sparklineFormatValue = input<ChartValueFormatter>(formatChartValue);
 
   /**
    * Optional icon name (Tabler icon).
@@ -237,4 +255,18 @@ export class StatTrendComponent {
   });
 
   protected readonly hasSparkline = computed(() => this.sparklineData().length >= 2);
+
+  /** Name and tooltip of the sparkline: the words are filled here, because the sparkline's own have English defaults. */
+  protected readonly sparklineName = computed(() => {
+    const explicit = this.sparklineAriaLabel();
+    if (explicit) return explicit;
+    const values = this.sparklineData().map((value) => toFinite(value));
+    const format = this.sparklineFormatValue();
+    return fillLabel(this.sparklineSummaryLabel(), {
+      n: values.length,
+      min: format(Math.min(...values)),
+      max: format(Math.max(...values)),
+      last: format(values[values.length - 1]),
+    });
+  });
 }
