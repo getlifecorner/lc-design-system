@@ -1139,7 +1139,7 @@ export const PaddingHooksDe: Story = {
   },
   render: () => ({
     template: `
-      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px;">
         <figure style="margin: 0; min-width: 0;">
           <figcaption style="margin: 0 0 4px; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Standard (12 px)</figcaption>
           <div style="height: 360px;"><lc-chat ${chatDe} [messages]="messages" [showHeader]="false"></lc-chat></div>
