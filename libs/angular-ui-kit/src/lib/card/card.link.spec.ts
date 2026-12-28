@@ -395,8 +395,9 @@ describe('lc-card link mode (3.24)', () => {
       );
     });
 
+    // Stated reason (4.2): the limit is shared; enlarged text sets the property to 6 3 3 (styles/hyphenation.spec.ts).
     it('hyphenates long title words in the page language (12 4 3)', () => {
-      expect(body('.card__title')).toMatch(/hyphens:\s*auto;\s*hyphenate-limit-chars:\s*12 4 3/);
+      expect(body('.card__title')).toMatch(/hyphens:\s*auto;\s*hyphenate-limit-chars:\s*var\(--_lc-hyphenate-limit, 12 4 3\)/);
     });
   });
 });

@@ -345,7 +345,7 @@ $text-link: 'a:where(:not(.btn))';
   .lc-alert__title,
   .lc-alert__content {
     overflow-wrap: break-word;
-    hyphens: auto;
+    @include mix.hyphenate(inherit);
   }
 
   // Only the message's own text: a projected element starts anew (since 4.1), so a file

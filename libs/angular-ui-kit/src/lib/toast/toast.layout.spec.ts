@@ -45,7 +45,8 @@ describe('ToastComponent layout', () => {
     const message = rule('.lc-toast__message');
     expect(message).toMatch(/overflow-wrap: break-word;/);
     expect(message).toMatch(/hyphens: auto;/);
-    expect(message).toMatch(/hyphenate-limit-chars: 12 4 3;/);
+    // Stated reason (4.2): the limit is shared; enlarged text sets the property to 6 3 3 (styles/hyphenation.spec.ts).
+    expect(message).toMatch(/hyphenate-limit-chars: var\(--_lc-hyphenate-limit, 12 4 3\);/);
   });
 
   it.each(['.lc-toast__message', '.lc-toast__action'])('4.2: %s reads the role of running text, not the base size', (selector) => {

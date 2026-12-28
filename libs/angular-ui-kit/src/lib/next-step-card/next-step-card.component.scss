@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 @use '../../styles/tones';
 
@@ -56,8 +57,7 @@
     line-height: var(--lc-line-height-normal);
     color: var(--lc-ink);
     // A long (German) word gets a hyphen in the page's `lang`; without one it still breaks.
-    hyphens: auto;
-    hyphenate-limit-chars: 12 4 3;
+    @include mix.hyphenate;
     overflow-wrap: anywhere;
 
     &:focus-visible {
@@ -167,7 +167,7 @@
     line-height: var(--lc-line-height-normal);
     color: var(--lc-ink-2);
     overflow-wrap: break-word;
-    hyphens: auto;
+    @include mix.hyphenate(inherit);
   }
 
   &__note:empty {
