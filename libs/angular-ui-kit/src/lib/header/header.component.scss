@@ -310,9 +310,10 @@ $hamburger-box: 36px;
   display: none;
 }
 
-// A has-nav header keeps its 3.10 first row: the full row height.
+// A has-nav header keeps its 3.10 first row: the full row height, since 4.2 less the
+// bottom border as in the spacer, so the header is 64 / 56 px high and not 1 px more.
 .lc-header--has-nav .lc-header__brand {
-  min-height: var(--lc-header-row-height, 64px);
+  min-height: calc(var(--lc-header-row-height, 64px) - var(--_lc-header-border-width, 1px));
 }
 
 .lc-header__logo {

@@ -179,6 +179,10 @@ describe('HeaderComponent — large text (AS-31)', () => {
       expect(scss).toMatch(/\.lc-header\.lc-header--transparent \{[^}]*--_lc-header-border-width: 0px;/s);
     });
 
+    it('counts that border into the row of a header with links too: 64 and 56 px, not 1 px more (4.2)', () => {
+      expect(rule('.lc-header--has-nav .lc-header__brand').trim()).toBe('min-height: calc(var(--lc-header-row-height, 64px) - var(--_lc-header-border-width, 1px));');
+    });
+
     it('keeps the end group at the end of its row and drops its box when empty', () => {
       expect(scss).toMatch(
         /\.lc-header__end \{[^}]*flex-wrap: wrap;[^}]*justify-content: flex-end;[^}]*margin-inline-start: auto;[^}]*max-width: 100%;\s*&:empty \{\s*display: none;/s,

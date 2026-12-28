@@ -825,7 +825,7 @@ export const OneRowAt1024De: Story = {
     docs: {
       description: {
         story:
-          'Since 3.56: `data-lc-density="roomy"`, `size="sm"`, logo `xs`, five anchors, "English" and "Frühzugang anfragen" (`lg`). A: no setting: the German row needs 931 of the 944 px that a 1024 px window leaves it (since 4.1 the sides are 40 px in `roomy`), so 13 px are free. B (German) and C (English): `--lc-header-nav-link-padding-inline: var(--lc-space-2)` (8 px instead of 12) on the header leaves 53 and 68 px free for a longer label. Each is one 57 px row, and every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook. View it at 1024 px.',
+          'Since 3.56: `data-lc-density="roomy"`, `size="sm"`, logo `xs`, five anchors, "English" and "Frühzugang anfragen" (`lg`). A: no setting: the German row needs 931 of the 944 px that a 1024 px window leaves it (since 4.1 the sides are 40 px in `roomy`), so 13 px are free. B (German) and C (English): `--lc-header-nav-link-padding-inline: var(--lc-space-2)` (8 px instead of 12) on the header leaves 53 and 68 px free for a longer label. Each is one 56 px row, and every link keeps at least 44 × 44 px. `--lc-header-nav-gap` (default 4 px) is the other hook. View it at 1024 px.',
       },
     },
   },
