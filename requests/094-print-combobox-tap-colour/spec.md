@@ -1,9 +1,9 @@
 # Spec 094: A light form for print, the plain combobox, the colour of a tap, and the whole backlog of 4.2
 
 - **Status:** ready
-- **Type:** extension of about 30 components, bug fixes, two foundation roles (tap, selection), print rules, docs and stories. No new component.
+- **Type:** extension of about 30 components, bug fixes, one foundation role (tap), a rule for selected text, print rules, docs and stories. No new component.
 - **Affected:** styles (`_foundation`, `_roles`, `_reset`) · print: hero, avatar, badge, button, icon-tile, progress-bar, gantt-chart, pipeline, calendar · list, assignment, card, avatar-group, description-list, timeline, table (docs), gauge, stacked-bar-chart · combobox, search-input, stepper, file-upload, select, datepicker, date-range-picker (list layers) · sidenav, sidenav-placeholder, header, bottom-nav, gallery, accordion, menu · stories of chat, description-list, list.
-- **Semver impact:** minor (4.3.0). New optional inputs (`lc-combobox` select-like behaviour, `lc-pipeline` fit to its place, `lc-sidenav-placeholder` `showCollapseToggle`), two new roles (tap, selection) and print rules. Every default renders as in 4.2.0 except the causes of the *AC-6 list*; no API break (all three "decision" rows have a compatible form: n5 third part, n7, n16).
+- **Semver impact:** minor (4.3.0). New optional inputs (`lc-combobox` select-like behaviour, `lc-pipeline` fit to its place, `lc-sidenav-placeholder` `showCollapseToggle`), one new role (`--lc-tap`; the selection uses existing roles, design §3.2) and print rules. Every default renders as in 4.2.0 except the causes of the *AC-6 list*; no API break (all three "decision" rows have a compatible form: n5 third part, n7, n16).
 
 Owner, 2026-12-28 (`log.md`): „alles umsetzen“. All 27 rows of `requests/BACKLOG.md` (deleted there) and FI-18 are one version. Each point ends **built** or **closed with a reason**; none goes back for its size. Classes: **build** = rule known, built as written · **design** = look, API or behaviour open: the designer decides in `design.md`; a *design* row may end closed only with a measured reason there · **docs** = text and stories only.
 
@@ -120,17 +120,18 @@ Four packages by folder; no file is edited by two of them except those named bel
 
 | Component | Where | Why |
 |---|---|---|
-| print only: band, frame, hero, avatar, badge, button, icon-tile, progress-bar, gantt-chart, pipeline, calendar | `@media print` and PDFs; every screen hash equal | AC-9 to AC-11, AC-24, AC-25 |
-| `lc-list` | rows whose end part wrapped: `link-rows-with-action(-de)` at 360; `headings-in-columns` last row of each group (all widths) | AC-17, AC-29 |
+| print only: band, frame, hero, avatar, badge, button, icon-tile, progress-bar, gantt-chart, pipeline, calendar; by the design also logo, summary-band, footer, pagination, chip (`emphasis`), gallery (active filter), list (initials in a member colour) | `@media print` and PDFs; every screen hash equal | AC-9 to AC-11, AC-24, AC-25 |
+| `lc-list` | rows with two end parts that wrapped: `link-rows-with-action-de` at 360 (first row 137 → 109 px, design §3.6), at 200 % text also `rich-items`, `contact-list`, `notification-list`, `focus-item`, `chevron-rows`, `german-labels`; `headings-in-columns` last row of each group (all widths) | AC-17, AC-29 |
 | `lc-gauge`, `lc-stacked-bar-chart` | only data that lapped or touched; no story expected | AC-18, AC-19 |
 | `lc-pipeline` | `progress-in-columns` at 360@32 (label below the node); nothing else | AC-20 |
-| `lc-assignment`, `lc-card` | phone headings (if aligned), tile row on touch at large text | AC-26, AC-27 |
-| `lc-avatar-group`, `lc-file-upload`, `lc-stepper` vertical, `lc-bottom-nav`, `lc-header` | 320@32 or 360@32 only | AC-28, AC-38, AC-39, AC-43, AC-44 |
+| `lc-assignment` | tile row on touch at large text only: equal tile boxes (`de` at 320 and 360@32). The phone headings stay (AC-26 closed, design §3.7) | AC-27 |
+| `lc-file-upload`, `lc-stepper` vertical, `lc-bottom-nav`, `lc-header` | 320@32 or 360@32 only | AC-38, AC-39, AC-43, AC-44 (`lc-avatar-group` unchanged: AC-28 closed, design §3.9) |
 | `lc-stepper` row form | 608 to 840 px, long words | AC-37 |
 | `lc-sidenav` | docked rail at 125 % text and more, English names | AC-41 |
 | `lc-combobox`, `lc-search-input`, assignment search | a cut placeholder shows „…“ (`combobox--in-a-narrow-column`) | AC-33, AC-34 |
 | `lc-menu` | a panel at the window edge shifts to 8 px | AC-50 |
 | stories | `description-list` (2), `timeline--entry-tones`, `row-actions-de`, `chat--padding-hooks-de`, `list--settings-menu` (names only) | AC-23, AC-31, AC-45 |
+| `lc-combobox`, behaviour | after leaving, every single-choice field with a value shows the label of its choice again, and `queryChange` emits it if the text differed; `startAtChoice` is not needed for it (design §3.4, *Fixed*) | AC-35 |
 | behaviour, no pixels | ArrowUp, one layer per click, gallery focus, accordion in Firefox and with a target, calendar hit area | AC-30, AC-36, AC-40, AC-42, AC-46, AC-47 |
 | roles, seen only when used | selection on dark parts, tap tint on touch | AC-14, AC-15 |
 
