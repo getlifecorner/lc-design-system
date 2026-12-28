@@ -2971,6 +2971,63 @@ export const TreeRowLinks: Story = {
   }),
 };
 
+/** Since 4.2: every name is a link, 4 px from the button that opens its row. */
+export const TreeLinkNamesDe: Story = {
+  name: 'Tree Link Names De',
+  args: { size: 'md', defaultExpanded: true },
+  argTypes: {
+    defaultExpanded: { control: 'boolean', description: 'Every group starts open', table: { defaultValue: { summary: 'true' } } },
+  },
+  parameters: {
+    controls: { include: ['size', 'defaultExpanded'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: names that are links (`lcTableCell`) in the tree column. The content of a row begins 4 px after the button that opens it, so the button (20 px) and the link have the distance that WCAG 2.5.8 asks for between two small targets. Every row has it, also one without a button, so the names of one level stand in line. On touch the button takes 44 px, and the link stays above it.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      size: args.size,
+      defaultExpanded: args.defaultExpanded,
+      columns: [
+        { key: 'name', label: 'Projekt und Aufgabe' },
+        { key: 'status', label: 'Status' },
+      ],
+      data: [
+        { id: 'morgenbucht', parentId: '', name: 'Dachgarten Morgenbucht', status: 'In Umsetzung' },
+        { id: 'beete', parentId: 'morgenbucht', name: 'Hochbeete bestellen', status: 'In Arbeit' },
+        { id: 'licht', parentId: 'morgenbucht', name: 'Beleuchtung auswählen', status: 'Offen' },
+        { id: 'leuchten', parentId: 'licht', name: 'Leuchten vor Ort auswählen', status: 'Offen' },
+        { id: 'ostkai', parentId: '', name: 'Innenhof Ostkai', status: 'In Planung' },
+        { id: 'wasser', parentId: 'ostkai', name: 'Bewässerung planen', status: 'In Prüfung' },
+        { id: 'talbrueck', parentId: '', name: 'Lesegarten Talbrück', status: 'Abgeschlossen' },
+      ],
+    },
+    template: `
+      <div lang="de">
+        <lc-table
+          [columns]="columns"
+          [data]="data"
+          idKey="id"
+          parentKey="parentId"
+          treeColumn="name"
+          [size]="size"
+          [defaultExpanded]="defaultExpanded"
+          caption="Projekte und ihre Aufgaben"
+          expandRowAriaLabel="Aufklappen:"
+          collapseRowAriaLabel="Einklappen:"
+        >
+          <ng-template lcTableCell="name" let-row>
+            <a [href]="'#' + row.id" style="display: inline-flex; align-items: center; min-height: var(--lc-control-height-sm); color: inherit; text-decoration: underline;">{{ row.name }}</a>
+          </ng-template>
+        </lc-table>
+      </div>
+    `,
+  }),
+};
+
 /** Since 4.0: long German values in a 360 px column; the phone list shows the names beside each value. */
 export const PhoneDe: Story = {
   name: 'Phone De (long values)',

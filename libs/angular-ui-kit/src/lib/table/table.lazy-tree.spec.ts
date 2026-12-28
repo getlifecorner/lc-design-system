@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { AXE_TAGS, audit, violations } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 import { TableComponent, type RowToggleEvent, type TableColumn } from './table.component';
 
 /**
@@ -9,6 +10,7 @@ import { TableComponent, type RowToggleEvent, type TableColumn } from './table.c
  * marks a tree row as expandable before its children are loaded. The table
  * only shows the chevron; the page adds the children after `rowToggle`.
  */
+const TABLE = 'table/table.component.scss';
 const columns: TableColumn[] = [
   { key: 'name', label: 'Budget' },
   { key: 'plan', label: 'Plan (€)', align: 'end' },
@@ -193,6 +195,37 @@ describe('TableComponent lazy tree rows (3.43)', () => {
       expect(body('.lc-table__chevron-btn--expanded::before')).toBe('inset: 0 -12px -12px -12px;');
       expect(body('.lc-table--sm .lc-table__chevron-btn::before')).toBe('inset: -8px 0 -8px -12px;');
       expect(body('.lc-table--sm .lc-table__chevron-btn--expanded::before')).toBe('inset: 0 -8px -12px -8px;');
+    });
+
+    it('44 × 44 on touch in every state, also an open row in sm from right to left (4.2)', () => {
+      const TOUCH = /pointer: coarse/;
+      // That state weighs (0,3,1) in the rules of 3.43, so it needs a rule of its own here.
+      for (const selector of ['.lc-table .lc-table__chevron-btn::before', '.lc-table--sm .lc-table__chevron-btn--expanded:dir(rtl)::before']) {
+        expect([selector, valuesOf(TABLE, selector, TOUCH)]).toEqual([selector, { inset: '-12px' }]);
+      }
+    });
+  });
+
+  describe('the distance of the chevron (4.2)', () => {
+    it('is 4 px, so a link that begins the cell stays out of the 24 px circle around the button', () => {
+      const button = valuesOf(TABLE, '.lc-table__chevron-btn');
+      const slot = valuesOf(TABLE, '.lc-table__tree-chevron');
+      expect([button['width'], button['height'], slot['margin-inline-end']]).toEqual(['20px', '20px', '4px']);
+      // WCAG 2.5.8. The button fills its slot of 20 px (`indentSize`): 10 px and the distance.
+      expect(parseFloat(button['width']) / 2 + parseFloat(slot['margin-inline-end'])).toBeGreaterThanOrEqual(12);
+      // On the slot, once per row: a gap of the cell would stand after every level too.
+      const cell = valuesOf(TABLE, '.lc-table__tree-cell');
+      expect([cell['gap'], cell['column-gap']]).toEqual([undefined, undefined]);
+    });
+
+    it('stands in every row, with a chevron or without, so the names keep one line', () => {
+      setUp({ data: [...budgets, ...planItems] });
+      const parts = (name: string) => [...(row(name).querySelector('.lc-table__tree-cell') as HTMLElement).children].map((part) => part.className);
+      const level = ['lc-table__tree-chevron', 'lc-table__tree-content'];
+      expect(chevron('Beratung')).toBeNull();
+      expect(parts('Beratung')).toEqual(level);
+      expect(parts('Lizenzen')).toEqual(level);
+      expect(parts('Office-Lizenzen')).toEqual(['lc-table__tree-indent', ...level]);
     });
   });
 });

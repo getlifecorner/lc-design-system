@@ -1145,10 +1145,22 @@
   content: none;
 }
 
+// Since 4.2: 4 px between the disclosure slot and the content, so a link that begins the cell
+// stays out of the 24 px circle around the button (WCAG 2.5.8). In px, like the slot and the
+// button. Not a gap of the cell: that would stand after every level too.
+.lc-table__tree-chevron {
+  margin-inline-end: 4px;
+}
+
 // 4.0: on touch the disclosure takes 44 px in both directions, so it reaches
 // 12 px over the start of the content. Links and buttons there stay above it.
 @media (max-width: 1023.98px), (pointer: coarse) {
   .lc-table .lc-table__chevron-btn::before {
+    inset: -12px;
+  }
+
+  // The insets of an open row in `sm` from right to left weigh more than the rule above.
+  .lc-table--sm .lc-table__chevron-btn--expanded:dir(rtl)::before {
     inset: -12px;
   }
 
