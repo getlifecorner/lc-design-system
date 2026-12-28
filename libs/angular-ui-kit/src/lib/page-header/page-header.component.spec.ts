@@ -276,6 +276,14 @@ describe('PageHeaderComponent', () => {
         expect(title).not.toMatch(/overflow-wrap:\s*break-word/);
       });
 
+      // 4.2: measured by its text, a title with a status and two actions took the line
+      // below the icon (768 px, German), and the icon stood alone.
+      it('starts the titles beside the icon, however much stands beside the title', () => {
+        const titles = rule('.lc-page-header__titles');
+        expect(titles).toMatch(/flex:\s*1 1 0;/);
+        expect(titles).toMatch(/min-width:\s*0/);
+      });
+
       it('clamps the actions to the row so they wrap at large text (AS-30)', () => {
         const actions = rule('.lc-page-header__actions');
         expect(actions).toMatch(/flex:\s*0 0 auto/);

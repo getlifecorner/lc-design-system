@@ -260,6 +260,28 @@ export const WithAreaIcon: Story = {
   }),
 };
 
+/** Since 4.2: a title row that doesn't fit wraps beside the icon, never below it. */
+export const IconWithStatusAndActions: Story = {
+  name: 'Icon, status and actions',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: the title starts beside the icon, however much stands in its row. Where the title, the status and the actions don\'t fit into one line (here up to about 800 px), the actions take the next one. Before, the whole block moved below the icon.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <lc-page-header lang="de" title="Dachgarten Morgenbucht" subtitle="Hotel Morgenbucht · geleitet von Ben Ito" icon="sun" [iconAccent]="3">
+        <lc-chip slot="title-aside" size="sm" tone="info">In Umsetzung</lc-chip>
+        <lc-button slot="actions" variant="outline">Assistent</lc-button>
+        <lc-button slot="actions" variant="primary">Neue Aufgabe</lc-button>
+      </lc-page-header>`,
+  }),
+};
+
 export const WithIcon: Story = {
   name: 'With leading icon tile',
   args: {
