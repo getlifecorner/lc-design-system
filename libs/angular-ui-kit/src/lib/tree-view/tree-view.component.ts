@@ -77,7 +77,8 @@ export interface TreeNode {
   children?: TreeNode[];
   /**
    * Explicit Tabler icon name. Overrides automatic file-type / folder
-   * icon resolution and the custom-type dot.
+   * icon resolution and the custom-type dot. In a file or folder row a glyph
+   * that can't be fetched becomes the plain file or folder glyph (since 4.2).
    */
   icon?: string;
   /**
@@ -114,6 +115,8 @@ interface FlatNode {
   expanded: boolean;
   /** Resolved icon, or `null` for custom-type nodes that render a type dot. */
   icon: string | null;
+  /** The plain glyph of a file or folder, for an icon that can't be fetched; `''` for a custom type. */
+  fallback: string;
   color?: string;
   badge?: string;
   status: TreeNodeStatus;
@@ -468,6 +471,7 @@ export class TreeViewComponent {
         hasChildren,
         expanded,
         icon: this.resolveIcon(node, type, expanded),
+        fallback: this.plainIcon(type, expanded),
         color: node.color,
         badge: node.badge,
         status: node.status ?? 'default',
@@ -499,12 +503,15 @@ export class TreeViewComponent {
     expanded: boolean,
   ): string | null {
     if (node.icon) return node.icon;
-    if (type === 'folder') return expanded ? FOLDER_OPEN_ICON : FOLDER_ICON;
-    if (type === 'file') {
-      return node.name ? resolveFileIcon(node.name) : FILE_FALLBACK_ICON;
-    }
+    if (type === 'file' && node.name) return resolveFileIcon(node.name);
     // Custom domain type without explicit icon: render a colored type dot.
-    return null;
+    return this.plainIcon(type, expanded) || null;
+  }
+
+  /** The glyph every folder or file has, whatever its name; `''` for a custom type. */
+  private plainIcon(type: TreeNodeType, expanded: boolean): string {
+    if (type === 'folder') return expanded ? FOLDER_OPEN_ICON : FOLDER_ICON;
+    return type === 'file' ? FILE_FALLBACK_ICON : '';
   }
 
   private findNode(

@@ -90,6 +90,12 @@ const unregisteredMessage = (name: string, constant: string, outcome: string) =>
 const iconSetFailedMessage = (reason: string) =>
   `[lc-icon] The kit's icon set could not be loaded (${reason}). Rendering a placeholder instead.`;
 
+const fallbackMessage = (name: string) =>
+  `[lc-icon] The fallback "${name}" is not one of the kit's glyphs and not registered; it is never fetched. Rendering a placeholder instead.`;
+
+/** The last sentence of a warning: what stands in the place of the icon. */
+const insteadOf = (fallback: string) => (fallback ? `Rendering "${fallback}" instead.` : 'Rendering a placeholder instead.');
+
 /**
  * Outcome of one asset fetch. A 404 is an outcome too, so the cache keeps it
  * and a later instance of the same missing name asks no second time.
@@ -108,7 +114,13 @@ type IconFetchResult =
  */
 const iconFetchCache = new Map<string, Observable<IconFetchResult>>();
 
-const isNotFound = (error: unknown) => error instanceof HttpErrorResponse && error.status === 404;
+/**
+ * A final answer: every 4xx but the three that ask to try again (408, 425, 429).
+ * Not the 404 alone: a host with a private bucket answers 403 for a file that
+ * isn't there (since 4.2).
+ */
+const isFinal = (error: unknown): error is HttpErrorResponse =>
+  error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
 
 function fetchIcon(http: HttpClient, doc: Document, path: string): Observable<IconFetchResult> {
   let cached = iconFetchCache.get(path);
@@ -117,11 +129,11 @@ function fetchIcon(http: HttpClient, doc: Document, path: string): Observable<Ic
       // Transient failures (connection reset, timeout, 5xx) — e.g. a burst of
       // icons overwhelming the dev server — are retried with a short backoff
       // before falling back, so a hiccup does not leave an otherwise-valid
-      // icon stuck on the placeholder. A genuine 404 (missing asset) is not
-      // retried.
+      // icon stuck on the placeholder. A final answer (404, 403: a missing
+      // asset) is not retried.
       retry({
         count: 2,
-        delay: (error, retryCount) => (isNotFound(error) ? throwError(() => error) : timer(200 * retryCount)),
+        delay: (error, retryCount) => (isFinal(error) ? throwError(() => error) : timer(200 * retryCount)),
       }),
       // Validate before anything touches the DOM: SPA deployments answer
       // missing asset paths with `index.html` and status 200 — that document
@@ -135,7 +147,7 @@ function fetchIcon(http: HttpClient, doc: Document, path: string): Observable<Ic
         const built = buildSvg(doc, body);
         return built.svg ? { kind: 'svg', svg: built.svg } : { kind: 'dropped', reason: built.reason };
       }),
-      catchError((error: unknown) => (isNotFound(error) ? of<IconFetchResult>({ kind: 'failed', status: '404' }) : throwError(() => error))),
+      catchError((error: unknown) => (isFinal(error) ? of<IconFetchResult>({ kind: 'failed', status: String(error.status) }) : throwError(() => error))),
       tap({ error: () => iconFetchCache.delete(path) }),
       shareReplay({ bufferSize: 1, refCount: false })
     );
@@ -207,6 +219,8 @@ const PLACEHOLDER: IconSource = { kind: 'placeholder' };
  *   `text`) with paint and geometry attributes. Scripts, event handlers,
  *   references (`href`, `url(…)`) and anything else drop the icon, which
  *   then shows the placeholder.
+ * - `fallback` (since 4.2) names a glyph of the kit, or one you registered, for
+ *   an icon that can't be fetched, instead of the placeholder.
  * - One request per asset path per page (shared cache, a 404 included); a
  *   name change cancels the instance's pending load so a slow old response
  *   never overwrites the newer icon; `size` / `color` / `decorative` /
@@ -240,6 +254,9 @@ const PLACEHOLDER: IconSource = { kind: 'placeholder' };
  *
  * <!-- Decorative icon (hidden from screen readers) -->
  * <lc-icon name="sparkles" [decorative]="true" />
+ *
+ * <!-- A glyph of the kit where the fetched one is missing (since 4.2) -->
+ * <lc-icon name="brand-github" fallback="link" />
  *
  * <!-- Strict: throw in dev when the name is unknown (catch typos in CI) -->
  * <lc-icon name="beaker" [strict]="true" />
@@ -277,6 +294,17 @@ export class IconComponent {
    * @default ''
    */
   readonly name = input<string>('');
+
+  /**
+   * Name of the glyph to show when `name` can't be fetched (since 4.2): the app
+   * serves no Tabler folder, the file is missing, or the answer is not an icon.
+   * Name a glyph of the kit's inline set or one you registered; it is never
+   * fetched itself. Size, colour, `variant` and accessible name stay those of
+   * the icon. In development a name the kit doesn't know still shows the `?`
+   * box, so a typo is seen. Without a fallback: the `?` box.
+   * @default ''
+   */
+  readonly fallback = input<string>('');
 
   /**
    * Icon variant (outline or solid)
@@ -428,10 +456,11 @@ export class IconComponent {
   });
 
   constructor() {
-    // Resolve the source when name or variant changes.
+    // Resolve the source when name, variant or fallback changes.
     effect((onCleanup) => {
       const rawName = this.name();
       const iconVariant = this.variant();
+      const fallback = this.fallback();
 
       if (!rawName) {
         this.source.set(NO_ICON);
@@ -465,13 +494,9 @@ export class IconComponent {
       // A registered glyph first (no request; renders synchronously, offline
       // and in prerendered HTML): by the name as written, then by its alias
       // target, nearest scope first (since 3.6).
-      const aliasTarget = ICON_ALIASES[rawName] ?? rawName;
-      const registered =
-        findRegisteredGlyph(this.scope, rawName, iconVariant) ??
-        (aliasTarget === rawName ? undefined : findRegisteredGlyph(this.scope, aliasTarget, iconVariant));
+      const registered = this.registeredGlyph(rawName, iconVariant);
       if (registered !== undefined) {
-        offerIconSvgs([registered]);
-        this.source.set({ kind: 'bundled', markup: registered });
+        this.showBundled(registered);
         return;
       }
 
@@ -488,6 +513,14 @@ export class IconComponent {
       const path = this.iconPath();
       this.source.set(NO_ICON);
       if (!path || !this.isBrowser) return;
+
+      // A name/variant change (or destroy) while a load is in flight: stop
+      // listening, so a slow old response cannot overwrite the newer icon. The
+      // fallback may start a load of its own after the answer, too late for
+      // `onCleanup` itself.
+      const cleanups: (() => void)[] = [];
+      onCleanup(() => cleanups.forEach((cleanup) => cleanup()));
+      const giveUp = () => this.showFallback(fallback, iconVariant, (cleanup) => cleanups.push(cleanup));
 
       const subscription = fetchIcon(this.http, this.doc, path).subscribe({
         next: (result) => {
@@ -506,25 +539,23 @@ export class IconComponent {
             case 'dropped':
               warnOnce(
                 rawName,
-                `[lc-icon] "${rawName}": ${path} was dropped: ${result.reason}. Fetched icons may contain only basic shapes with paint and geometry attributes. Rendering a placeholder instead.`
+                `[lc-icon] "${rawName}": ${path} was dropped: ${result.reason}. Fetched icons may contain only basic shapes with paint and geometry attributes. ${insteadOf(fallback)}`
               );
               break;
             case 'failed':
-              this.warnLoadFailure(rawName, path, result.status);
+              this.warnLoadFailure(rawName, path, result.status, fallback);
               break;
           }
-          this.source.set(PLACEHOLDER);
+          giveUp();
         },
         error: (error: unknown) => {
-          // Asset unreachable after the retries: render a visible placeholder
-          // so the gap is obvious rather than an empty space.
-          this.warnLoadFailure(rawName, path, error instanceof HttpErrorResponse && error.status ? String(error.status) : 'network error');
-          this.source.set(PLACEHOLDER);
+          // Asset unreachable after the retries: render the fallback or a visible
+          // placeholder, so the gap is obvious rather than an empty space.
+          this.warnLoadFailure(rawName, path, error instanceof HttpErrorResponse && error.status ? String(error.status) : 'network error', fallback);
+          giveUp();
         },
       });
-      // A name/variant change (or destroy) while the load is in flight: stop
-      // listening, so a slow old response cannot overwrite the newer icon.
-      onCleanup(() => subscription.unsubscribe());
+      cleanups.push(() => subscription.unsubscribe());
     });
 
     // Put the element into the container and decorate it with the CURRENT
@@ -556,6 +587,50 @@ export class IconComponent {
     });
   }
 
+  /** A registered glyph by the name as written, then by its alias target. */
+  private registeredGlyph(name: string, variant: IconVariant): string | undefined {
+    const target = ICON_ALIASES[name] ?? name;
+    return (
+      findRegisteredGlyph(this.scope, name, variant) ??
+      (target === name ? undefined : findRegisteredGlyph(this.scope, target, variant))
+    );
+  }
+
+  /**
+   * What stands in for an icon that can't be fetched (since 4.2): a registered
+   * glyph or one of the kit's set, never a second request. A solid icon takes
+   * the outline where the glyph has no filled form. Without a `fallback`, or
+   * with a name that is neither: the placeholder.
+   */
+  private showFallback(name: string, variant: IconVariant, onCleanup: (cleanup: () => void) => void): void {
+    if (!name) {
+      this.source.set(PLACEHOLDER);
+      return;
+    }
+    const forms: IconVariant[] = variant === 'solid' ? ['solid', 'outline'] : ['outline'];
+    const loads = unregisteredFallback(this.scope) === 'load';
+    let glyph: string | undefined;
+    let glyphForm: IconVariant = 'outline';
+    for (const form of forms) {
+      const registered = this.registeredGlyph(name, form);
+      if (registered !== undefined) {
+        this.showBundled(registered);
+        return;
+      }
+      if (glyph !== undefined) continue;
+      glyph = resolveInlineGlyph(name, form);
+      glyphForm = form;
+      // The kit's set has this form; where it never loads, a registered outline still counts.
+      if (glyph !== undefined && loads) break;
+    }
+    if (glyph !== undefined) {
+      this.resolveUnregistered(name, glyph, glyphForm, onCleanup, false);
+      return;
+    }
+    warnOnce(`fallback:${name}`, fallbackMessage(name));
+    this.source.set(PLACEHOLDER);
+  }
+
   /**
    * A 3.5.1 inline name that no scope registered (since 3.6). `'load'` renders
    * it from the kit's lazily loaded set: synchronously once the set is there,
@@ -567,11 +642,13 @@ export class IconComponent {
     glyph: string,
     variant: IconVariant,
     onCleanup: (cleanup: () => void) => void,
+    // A fallback is resolved after the answer, where nobody could catch an error: it warns.
+    strict = this.strict(),
   ): void {
     const constant = iconConstantName(glyph, variant);
     if (unregisteredFallback(this.scope) === 'placeholder') {
       warnOnce(`${variant}:${name}`, unregisteredMessage(name, constant, 'Rendering a placeholder instead.'));
-      if (isDevMode() && this.strict()) {
+      if (isDevMode() && strict) {
         throw new Error(`[lc-icon] "${name}" is not registered (strict mode). Add ${constant} to provideLcIcons().`);
       }
       this.source.set(PLACEHOLDER);
@@ -609,6 +686,10 @@ export class IconComponent {
       this.source.set(PLACEHOLDER);
       return;
     }
+    this.showBundled(markup);
+  }
+
+  private showBundled(markup: string): void {
     offerIconSvgs([markup]);
     this.source.set({ kind: 'bundled', markup });
   }
@@ -618,11 +699,11 @@ export class IconComponent {
    * before: unit tests and offline work have no assets). Production can't
    * tell it from a typo — the list isn't there — so it says so, once.
    */
-  private warnLoadFailure(name: string, path: string, status: string): void {
+  private warnLoadFailure(name: string, path: string, status: string, fallback: string): void {
     if (typeof ngDevMode === 'undefined' || ngDevMode) return;
     warnOnce(
       name,
-      `[lc-icon] "${name}": ${path} could not be loaded (${status}) — an unknown name or a missing asset. Rendering a placeholder instead.`
+      `[lc-icon] "${name}": ${path} could not be loaded (${status}) — an unknown name or a missing asset. ${insteadOf(fallback)}`
     );
   }
 }

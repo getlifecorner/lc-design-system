@@ -59,7 +59,7 @@
       <!-- icon tile: file type or folder icon, or a colour dot for custom node types -->
       <span class="lc-tree-view__icon" [style.--lc-tree-view-node-color]="node.color ?? null">
         @if (node.icon; as icon) {
-          <lc-icon [name]="icon" [size]="iconSize()" [decorative]="true" />
+          <lc-icon [name]="icon" [fallback]="node.fallback" [size]="iconSize()" [decorative]="true" />
         } @else {
           <span class="lc-tree-view__type-dot" [style.background-color]="node.color ?? null"></span>
         }

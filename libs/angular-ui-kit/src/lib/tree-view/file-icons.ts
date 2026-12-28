@@ -10,8 +10,8 @@
  *
  * The tree view draws folders, documents, images and settings itself. Every
  * other glyph is fetched from the Tabler folder the app serves, and an app
- * without one shows the "?" box there. `file-icons.spec.ts` checks each name
- * and lists those that are fetched.
+ * without one shows the plain file or folder there (since 4.2).
+ * `file-icons.spec.ts` checks each name and lists those that are fetched.
  */
 
 /** Icon used for collapsed folders. */

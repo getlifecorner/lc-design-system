@@ -8,7 +8,7 @@ import { FILE_FALLBACK_ICON, FOLDER_ICON, FOLDER_OPEN_ICON, resolveFileIcon } fr
  * The glyphs of the file types: each is one the kit has. `lc-tree-view` draws
  * the glyphs of the inline set itself (`kit-icons.spec.ts` checks that it
  * registers them); every other one is fetched from the Tabler folder the app
- * serves, and an app without that folder sees a 404 and the "?" box. So a file
+ * serves, and an app without that folder sees a 404 and the plain file. So a file
  * type whose glyph is fetched stands in {@link FETCHED}: it is a decision, not
  * an oversight.
  */

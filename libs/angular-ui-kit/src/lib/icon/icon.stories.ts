@@ -133,6 +133,11 @@ const meta: Meta<IconComponent> = {
   component: IconComponent,
   argTypes: {
     name: { description: 'Icon name from the Tabler set (e.g. "home", "user", "settings")', table: { defaultValue: { summary: "''" } } },
+    fallback: {
+      description:
+        "Since 4.2: name of the glyph to show when `name` can't be fetched. One of the kit's inline set or one you registered; it is never fetched itself. Without it: the `?` box (see *Fallback*)",
+      table: { defaultValue: { summary: "''" } },
+    },
     variant: {
       control: 'select',
       options: ['outline', 'solid'],
@@ -401,6 +406,28 @@ export const UnknownNameFallback: Story = {
         <span style="font-size: 13px; font-family: monospace;">table-cells (unknown)</span>
         <lc-icon name="table-cells" size="lg" [decorative]="true"></lc-icon>
       </div>`,
+  }),
+};
+
+/** Since 4.2: a glyph of the kit stands in for an icon that can't be fetched. */
+export const Fallback: Story = {
+  decorators: [applicationConfig({ providers: [{ provide: LC_ICON_BASE_PATH, useValue: '/no-icons-here' }] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "Since 4.2: `fallback` names a glyph of the kit, or one you registered, for an icon that can't be fetched: the app serves no Tabler folder, the file is missing, or the answer is not an icon. This story points `LC_ICON_BASE_PATH` at a folder that isn't there. The first two names show their fallback in the size and colour of the icon, the third has none and shows the `?` box. The fallback itself is never fetched. Use it where the name comes from data, such as the type of an attachment; the tree view does the same for its files and folders.",
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; color: var(--lc-ink); font-size: var(--lc-text-sm);">
+        <li style="display: flex; align-items: center; gap: 12px;"><lc-icon name="brand-typescript" fallback="file" [decorative]="true" /><code>brand-typescript</code> fallback "file"</li>
+        <li style="display: flex; align-items: center; gap: 12px;"><lc-icon name="brand-figma" fallback="photo" [decorative]="true" /><code>brand-figma</code> fallback "photo"</li>
+        <li style="display: flex; align-items: center; gap: 12px;"><lc-icon name="brand-docker" [decorative]="true" /><code>brand-docker</code> without a fallback</li>
+      </ul>`,
   }),
 };
 

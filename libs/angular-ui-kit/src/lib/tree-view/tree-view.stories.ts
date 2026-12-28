@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig } from '@storybook/angular';
+import { LC_ICON_BASE_PATH } from '@lifecorner/angular-ui-kit/icon';
 import { TreeViewComponent, type TreeNode } from './tree-view.component';
 
 /**
@@ -182,36 +184,60 @@ export const Minimal: Story = {
   }),
 };
 
+/** One file of each of many types. */
+const mixedFiles: TreeNode[] = [
+  {
+    name: 'mixed-files',
+    expanded: true,
+    children: [
+      { name: 'index.ts' },
+      { name: 'styles.css' },
+      { name: 'theme.scss' },
+      { name: 'data.json' },
+      { name: 'config.yaml' },
+      { name: 'script.py' },
+      { name: 'server.go' },
+      { name: 'notes.md' },
+      { name: 'report.pdf' },
+      { name: 'photo.jpg' },
+      { name: 'icon.svg' },
+      { name: 'archive.zip' },
+      { name: 'song.mp3' },
+      { name: 'clip.mp4' },
+      { name: 'unknown.xyz' },
+    ],
+  },
+];
+
 /** A variety of file types showing automatic icon resolution. */
 export const FileTypes: Story = {
   args: { showGuides: true, showToolbar: false, iconSize: 'sm' },
   render: (args) => ({
     props: {
       ...args,
-      nodes: [
-        {
-          name: 'mixed-files',
-          expanded: true,
-          children: [
-            { name: 'index.ts' },
-            { name: 'styles.css' },
-            { name: 'theme.scss' },
-            { name: 'data.json' },
-            { name: 'config.yaml' },
-            { name: 'script.py' },
-            { name: 'server.go' },
-            { name: 'notes.md' },
-            { name: 'report.pdf' },
-            { name: 'photo.jpg' },
-            { name: 'icon.svg' },
-            { name: 'archive.zip' },
-            { name: 'song.mp3' },
-            { name: 'clip.mp4' },
-            { name: 'unknown.xyz' },
-          ],
-        },
-      ] satisfies TreeNode[],
+      nodes: mixedFiles,
     },
+    template: `<div style="max-width: 420px;">
+      <lc-tree-view [nodes]="nodes" [showGuides]="showGuides" [showToolbar]="showToolbar" [iconSize]="iconSize" />
+    </div>`,
+  }),
+};
+
+/** Since 4.2: the files of *File Types* in an app that serves no Tabler folder. */
+export const WithoutTheIconFolder: Story = {
+  name: 'Without the Icon Folder',
+  decorators: [applicationConfig({ providers: [{ provide: LC_ICON_BASE_PATH, useValue: '/no-icons-here' }] })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Since 4.2: the glyphs of folders, documents, images and settings come with the tree view. The glyphs of developer files, archives, tables and media are fetched from the Tabler folder the app serves (`LC_ICON_BASE_PATH`), and where that folder is missing, as in this story, the row shows the plain file. The same holds for an `icon` you name yourself: a file or folder row falls back to the plain file or folder.",
+      },
+    },
+  },
+  args: { showGuides: true, showToolbar: false, iconSize: 'sm' },
+  render: (args) => ({
+    props: { ...args, nodes: mixedFiles },
     template: `<div style="max-width: 420px;">
       <lc-tree-view [nodes]="nodes" [showGuides]="showGuides" [showToolbar]="showToolbar" [iconSize]="iconSize" />
     </div>`,
