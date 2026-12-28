@@ -189,6 +189,7 @@ Use for rows with columns to compare, sort, filter or select; one name per item 
 - Since 4.1: \`size="sm"\` has the documented rows: 34 px with a mouse, 48 px roomy, 44 px to touch, the head as low as the rows (before, 42, 56 and 48 px)
 - Since 4.1: \`focusRow()\` reaches a row that isn't clickable too, and its ring shows after a click as well (see *Focus A Plain Row*)
 - Since 4.1: \`TableColumn.labelHidden\` hides the label of a column that holds only a button, a link or an icon. Screen readers still read it, and a sortable column shows an arrow (see *Hidden Column Heads (EN, DE)*)
+- Since 4.2: the caption of a table that scrolls sideways stays in view (see *Scroll Region De*)
         `,
       },
     },
@@ -3288,7 +3289,7 @@ export const ScrollRegionDe: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: where the first table is wider than its place, for example at 360 px, Tab stops at it, a screen reader says the `caption` as its name (or `regionLabel`), and the arrow keys scroll it to the last column. The ring stands around the whole table, above the sticky column. At 1280 px it fits and is no stop. The second table always fits: none either. Both stand in a plain CSS grid (`display: grid`): the wide table doesn\'t stretch it, so the page keeps its width.',
+          'Since 4.1: where the first table is wider than its place, for example at 360 px, Tab stops at it, a screen reader says the `caption` as its name (or `regionLabel`), and the arrow keys scroll it to the last column. The ring stands around the whole table, above the sticky column. At 1280 px it fits and is no stop. The second table always fits: none either. Both stand in a plain CSS grid (`display: grid`): the wide table doesn\'t stretch it, so the page keeps its width. Since 4.2 the caption of the wide table stays in view while it scrolls, and one longer than the visible part takes a second line.',
       },
     },
   },

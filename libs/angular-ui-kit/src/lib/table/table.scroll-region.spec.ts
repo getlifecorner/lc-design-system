@@ -78,6 +78,37 @@ describe('TableComponent scroll area (4.1)', () => {
     expect(wrapper.getAttribute('aria-label')).toBe('Kostenstellen, seitlich verschiebbar');
   });
 
+  describe('caption (4.2)', () => {
+    const view = (wrapper: HTMLElement) => wrapper.style.getPropertyValue('--_lc-table-view');
+
+    it('is told the visible width while the table scrolls, and only then', () => {
+      const wrapper = render({ caption: 'Cost centres 2026' });
+      expect(wrapper.hasAttribute('style')).toBe(false);
+      widths(wrapper, 328, 560);
+      expect(view(wrapper)).toBe('328px');
+      widths(wrapper, 412, 560);
+      expect(view(wrapper)).toBe('412px');
+      widths(wrapper, 640, 640);
+      expect(view(wrapper)).toBe('');
+      // Its focus stop is the area's: the caption takes none.
+      expect(wrapper.querySelector('caption')?.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('is as wide as the visible part and stays there, from both edges, on a screen only', () => {
+      // jsdom has no layout: 0 px from the edge at the start, at 150 px and at the end, in three
+      // engines and both directions, is measured in `scroll-region-de`. With the start edge alone
+      // WebKit left it 327 px out of view right to left.
+      const rules = rulesOf(TABLE).filter((rule) => rule.body['position'] === 'sticky' && rule.selectors.some((selector) => selector.includes('caption')));
+      expect(rules.map((rule) => [rule.at, rule.selectors, rule.body])).toEqual([
+        [
+          '@media screen',
+          [".lc-table-wrapper[role=region] .lc-table__caption:not(.lc-table__caption--hidden)"],
+          { position: 'sticky', 'inset-inline': '0', 'box-sizing': 'border-box', width: 'var(--_lc-table-view)' },
+        ],
+      ]);
+    });
+  });
+
   it('watches the wrapper and the table, which grows with its rows, until the table goes', () => {
     const wrapper = render();
     expect(observed).toEqual([wrapper, wrapper.querySelector('table')]);

@@ -278,6 +278,18 @@
   border: 0;
 }
 
+// Since 4.2: the caption of a table that scrolls sideways is as wide as the visible part and
+// stays there. Both edges, because WebKit puts it at the left edge of a table right to left.
+// Not on paper, where nothing scrolls.
+@media screen {
+  .lc-table-wrapper[role='region'] .lc-table__caption:not(.lc-table__caption--hidden) {
+    position: sticky;
+    inset-inline: 0;
+    box-sizing: border-box;
+    width: var(--_lc-table-view);
+  }
+}
+
 // Forced colours: the row ring in the system highlight colour.
 @media (forced-colors: active) {
   .lc-table tbody tr:focus-visible {

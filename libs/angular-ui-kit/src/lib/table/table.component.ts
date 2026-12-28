@@ -412,6 +412,7 @@ function isFromNestedControl(event: Event): boolean {
  *   `padding="none"`; write `0px`, not `0`
  * - Since 4.1: `TableColumn.labelHidden` hides the label of a column that holds
  *   only a button, a link or an icon; screen readers still read it
+ * - Since 4.2: the caption of a table that scrolls sideways stays in view
  * - Accessible with proper table semantics
  *
  * @example
@@ -549,7 +550,8 @@ export class TableComponent {
 
   /**
    * Title of the table, rendered as its `<caption>` (since 3.16), so it also
-   * names the table for screen readers. Empty renders no caption.
+   * names the table for screen readers. Empty renders no caption. While the
+   * table scrolls sideways, the caption stays in view (since 4.2).
    * @default ''
    */
   caption = input<string>('');
@@ -954,6 +956,9 @@ export class TableComponent {
   /** Since 4.1: the table is wider than its place. Then the wrapper is a tab stop with a name. */
   protected readonly scrolls = signal(false);
 
+  /** Since 4.2: the visible width in px of a table that scrolls; its caption is as wide and stays in view. */
+  protected readonly viewWidth = signal<number | null>(null);
+
   /** Since 4.0: the end of the shown rows, while there are more (`loadOnScroll`). */
   private readonly moreEnd = viewChild<ElementRef<HTMLElement>>('moreEnd');
 
@@ -993,9 +998,14 @@ export class TableComponent {
       const table = wrapper?.querySelector('table');
       if (!wrapper || !table || !this.responsive() || typeof ResizeObserver === 'undefined') {
         this.scrolls.set(false);
+        this.viewWidth.set(null);
         return;
       }
-      const observer = new ResizeObserver(() => this.scrolls.set(wrapper.scrollWidth > wrapper.clientWidth + 1));
+      const observer = new ResizeObserver(() => {
+        const wide = wrapper.scrollWidth > wrapper.clientWidth + 1;
+        this.scrolls.set(wide);
+        this.viewWidth.set(wide ? wrapper.clientWidth : null);
+      });
       observer.observe(wrapper);
       observer.observe(table);
       onCleanup(() => observer.disconnect());

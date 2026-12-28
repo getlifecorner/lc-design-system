@@ -3,6 +3,7 @@
   #wrapper
   [class]="wrapperClasses()"
   [style.scroll-padding-inline-start.px]="stickyScrollPadding()"
+  [style.--_lc-table-view.px]="viewWidth()"
   [attr.tabindex]="scrolls() ? 0 : null"
   [attr.role]="scrolls() ? 'region' : null"
   [attr.aria-label]="scrolls() ? regionLabel() || caption() || 'Table' : null"
