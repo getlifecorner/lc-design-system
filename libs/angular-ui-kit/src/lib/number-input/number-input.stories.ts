@@ -273,7 +273,7 @@ export const Sizes: Story = {
 
 /** The model as the page would send it: a quoted string or `null`. */
 const showModel = (value: unknown) => JSON.stringify(value ?? null);
-const MODEL_STYLE = 'font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); margin: 4px 0 0;';
+const MODEL_STYLE = 'font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); margin: 4px 0 0; overflow-wrap: anywhere;';
 
 /** Since 3.43: the typed decimal as a string. */
 export const StringMode: Story = {

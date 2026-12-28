@@ -183,6 +183,16 @@
   color: var(--lc-tone-danger);
 }
 
+// 4.2: a word longer than the room beside the counter breaks, enlarged text at a syllable.
+.lc-textarea-helper-text,
+.lc-textarea-error-message {
+  overflow-wrap: anywhere;
+
+  @include mix.enlarged-text {
+    @include mix.hyphenate;
+  }
+}
+
 .lc-textarea-char-count,
 .lc-textarea-character-count {
   direction: ltr; // "12 / 280" in every language

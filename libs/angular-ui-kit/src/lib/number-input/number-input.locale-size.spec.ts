@@ -287,6 +287,15 @@ describe('lc-number-input size and suffix styles (3.29, AC-16)', () => {
     });
   });
 
+  it('is never wider than its place: the value gives way, the steppers and the unit stay (4.2)', () => {
+    const sheet = 'number-input/number-input.component.scss';
+    expect(valuesOf(sheet, '.number-input')['max-inline-size']).toBe('100%');
+    expect(valuesOf(sheet, '.number-input__control')['max-inline-size']).toBe('100%');
+    expect(valuesOf(sheet, '.number-input__input')['min-width']).toBe('0');
+    expect(valuesOf(sheet, '.number-input__button')['flex-shrink']).toBe('0');
+    expect(valuesOf(sheet, '.number-input__suffix')['flex-shrink']).toBe('0');
+  });
+
   it('is as wide as its column only with `fullWidth` (4.2)', () => {
     const sheet = 'number-input/number-input.component.scss';
     const full = (part: string) => valuesOf(sheet, `:host(.lc-number-input--full-width) ${part}`);
@@ -295,7 +304,7 @@ describe('lc-number-input size and suffix styles (3.29, AC-16)', () => {
     expect(full('.number-input__control')).toEqual({ 'align-self': 'stretch' });
     // The value takes what the steppers leave; they keep their square. In a narrow window with
     // enlarged text it asks for less, or the field would widen its column.
-    expect(full('.number-input__input')).toEqual({ flex: '1 1 auto', width: 'min(4rem, 37vw)', 'min-width': '0' });
+    expect(full('.number-input__input')).toEqual({ flex: '1 1 auto', width: 'min(4rem, 37vw)' });
     expect(full('.number-input__button')).toEqual({});
     // The message line of lc-input.
     expect(full('.number-input__helper')).toEqual({ 'min-height': '1.25rem', 'line-height': 'inherit', color: 'var(--lc-ink-2)' });

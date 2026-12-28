@@ -159,7 +159,7 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by thirty-seven components, each in one block after the rules it changes', () => {
+    it('is read by thirty-nine components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.2: a group wider than its place takes a second line.
@@ -188,6 +188,8 @@ describe('rules for enlarged text only', () => {
         'header/header.component.scss',
         // Since 4.1: the media goes below the text while the hero has no room for both.
         'hero/hero.component.scss',
+        // Since 4.2: a long word in the message gets a hyphen (`labels.large-text.spec.ts`).
+        'input/input.component.scss',
         // Since 4.2: the description of a card shows every line.
         'kanban-board/kanban-board.component.scss',
         // Since 4.1: the initials stay inside their circle; since 4.2 a description shows every line.
@@ -223,6 +225,7 @@ describe('rules for enlarged text only', () => {
         'switch/switch.component.scss',
         // Since 4.2: the title of a phone row shows all of its lines.
         'table/table.component.scss',
+        'textarea/textarea.component.scss',
         'toast/toast.component.scss',
         'toggle-group/toggle-group.component.scss',
       ]);

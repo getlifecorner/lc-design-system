@@ -271,6 +271,16 @@
   margin: 0;
 }
 
+// 4.2: a word longer than the room beside the counter breaks, enlarged text at a syllable.
+.input-error,
+.input-helper {
+  overflow-wrap: anywhere;
+
+  @include mix.enlarged-text {
+    @include mix.hyphenate;
+  }
+}
+
 .char-count {
   direction: ltr; // "12 / 60" in every language
   font-size: var(--lc-font-size-xs);

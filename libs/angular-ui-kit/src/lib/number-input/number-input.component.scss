@@ -5,6 +5,8 @@
   display: inline-flex;
   flex-direction: column;
   gap: var(--lc-space-1);
+  // 4.2: never wider than its place. The value gives way there, not the steppers or the unit.
+  max-inline-size: 100%;
 
   // 4.0: the label of every other field, in its size and colour.
   &__label {
@@ -30,6 +32,7 @@
     // 3.29 (request 046, D-5): content-wide under a label wider than the
     // control, instead of stretching past the + button.
     align-self: flex-start;
+    max-inline-size: 100%;
     // 4.0: as high as lc-input, border included; the steppers and the value fill it.
     box-sizing: border-box;
     height: var(--_height);
@@ -97,6 +100,7 @@
   &__input {
     width: var(--lc-number-input-value-width, 4rem);
     text-align: center;
+    min-width: 0;
     border: none;
     outline: none;
     background: transparent;
@@ -230,7 +234,6 @@
   .number-input__input {
     flex: 1 1 auto;
     width: min(4rem, 37vw);
-    min-width: 0;
   }
 
   .number-input__helper,

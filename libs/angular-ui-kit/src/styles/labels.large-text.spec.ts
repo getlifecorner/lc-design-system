@@ -320,3 +320,17 @@ describe('the names in a sidenav', () => {
     expect(valuesOf(file, `${DRAWER}${LOGO}`, ENLARGED)).toEqual({ 'padding-inline-end': '68px' });
   });
 });
+
+describe('the message of a field beside its counter', () => {
+  it.each([
+    ['input/input.component.scss', '.input-error'],
+    ['input/input.component.scss', '.input-helper'],
+    ['textarea/textarea.component.scss', '.lc-textarea-helper-text'],
+    ['textarea/textarea.component.scss', '.lc-textarea-error-message'],
+  ])('%s %s breaks a word longer than its room, with a hyphen at enlarged text', (file, message) => {
+    expect(valuesOf(file, message)).toMatchObject({ 'overflow-wrap': 'anywhere' });
+    // At 100 % text the lines break where they did.
+    expect(valuesOf(file, message)['hyphens']).toBeUndefined();
+    expect(valuesOf(file, message, ENLARGED)).toEqual(SHARED_HYPHENS);
+  });
+});

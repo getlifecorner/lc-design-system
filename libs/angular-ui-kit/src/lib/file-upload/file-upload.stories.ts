@@ -878,7 +878,7 @@ export const OwnOpenButtonDe: Story = {
   imports: [FileUploadComponent, ButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div lang="de" style="max-width: 480px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start;">
+    <div lang="de" style="max-width: 480px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; overflow-wrap: anywhere;">
       <lc-button variant="primary" size="lg" (clicked)="upload.open()">Lieferscheine wählen</lc-button>
       <lc-file-upload #upload variant="picker" accept=".pdf" [multiple]="true" [maxFiles]="12" [maxSizeBytes]="5242880"
                       [rejectEmptyFiles]="true" [rejectionLabels]="labels"
