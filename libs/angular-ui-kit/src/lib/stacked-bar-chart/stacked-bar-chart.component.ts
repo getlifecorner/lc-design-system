@@ -23,6 +23,7 @@ import {
   FIGURES_PER_TICK_FONT,
   formatChartValue,
   LABEL_PER_TICK_FONT,
+  labelsApart,
   labelText,
   labelWidth,
   layoutColumns,
@@ -179,9 +180,10 @@ export class StackedBarChartComponent {
    */
   orientation = input<StackedBarOrientation>('vertical');
   /**
-   * Show the category labels. With enlarged text (since 4.1) a name that has no room ends in
-   * „…“, or only every second, third, … column keeps its name and its total, the
-   * `emphasized` one always.
+   * Show the category labels. With enlarged text (since 4.1), and at every text size where two
+   * names or two totals under and over the columns would touch (since 4.3), a name that has no
+   * room ends in „…“, or only every second, third, … column keeps its name and its total, the
+   * `emphasized` one always. `orientation="horizontal"` has room for many long names.
    * @default true
    */
   showLabels = input<boolean>(true);
@@ -376,9 +378,28 @@ export class StackedBarChartComponent {
   /** The column whose name and total are drawn in any case. */
   private readonly kept = computed(() => Math.max(0, this.emphasized() ?? 0));
 
-  /** Vertical with enlarged text (since 4.1): bands, names and steps by the rules of `lc-bar-chart`; else `null`. */
+  /**
+   * Vertical: whether two names, or two totals at about the same height, would touch with every text drawn
+   * (since 4.3). Read from the texts and the bands of the ticks alone, before anything gives way.
+   */
+  private readonly crowded = computed(() => {
+    const { names, totals, namePx, totalPx } = this.texts();
+    const { left, right } = this.tickBands();
+    const slot = (this.effectiveWidth() - left - right) / names.length;
+    if (!labelsApart(names.map((name) => labelWidth(labelText(name), namePx)), slot, 1, 0)) return true;
+    const { min, max } = this.scale();
+    const { t, b } = this.pads();
+    const ends = this.extents().map(({ pos }) => ((pos - min) / (max - min || 1)) * (this.height() - t - b));
+    const widths = totals.map((text) => labelWidth(text, totalPx));
+    const level = FIGURES_PER_TICK_FONT * this._tickFontPx() + 1;
+    return widths.some((width, i) =>
+      widths.some((other, k) => k > i && width > 0 && other > 0 && (k - i) * slot < (width + other) / 2 && Math.abs(ends[i] - ends[k]) < level)
+    );
+  });
+
+  /** Vertical with enlarged text (since 4.1), or where texts would touch (since 4.3): bands, names and steps by the rules of `lc-bar-chart`; else `null`. */
   private readonly columns = computed(() => {
-    if (!this.textGrowth() || !this.isVertical()) return null;
+    if (!this.isVertical() || !(this.textGrowth() || this.crowded())) return null;
     const { names, totals, namePx, totalPx } = this.texts();
     const width = this.effectiveWidth();
     return layoutColumns({
@@ -389,13 +410,11 @@ export class StackedBarChartComponent {
   /**
    * The side bands of the plot. Horizontal they also hold the names, up to 40 % of the width, and
    * at the end the totals (at every text size since 4.2); vertical with enlarged text (since 4.1)
-   * the halves of the first and the last name.
+   * or crowded ones (since 4.3) the halves of the first and the last name.
    */
   private readonly bands = computed(() => {
     const ticks = this.tickBands();
-    if (this.isVertical() && !this.textGrowth()) return ticks;
-    const columns = this.columns();
-    if (columns) return columns;
+    if (this.isVertical()) return this.columns() ?? ticks;
     const { names, namePx } = this.texts();
     const width = this.effectiveWidth();
     const left = Math.max(ticks.left, Math.min(tickBandStart(names, 0, namePx), width * MAX_LABEL_SHARE));
@@ -472,7 +491,7 @@ export class StackedBarChartComponent {
     });
   });
 
-  /** With enlarged text the tick label at the height of a total gives way where they meet (since 4.1). */
+  /** With enlarged or crowded texts the tick label at the height of a total gives way where they meet (since 4.1). */
   private meetsTotal(tick: number): boolean {
     if (!this.columns()) return false;
     const { totalPx } = this.texts();
@@ -499,7 +518,7 @@ export class StackedBarChartComponent {
     const off = (slot - thickness) / 2;
     const alongOf = (ci: number) => (isV ? p.x : p.y) + ci * slot + off;
 
-    // With enlarged text (since 4.1): what is drawn, and where a total keeps clear of the stacks beside it.
+    // With enlarged text (since 4.1) or crowded ones (since 4.3): what is drawn, and where a total keeps clear of the stacks beside it.
     const px = this._tickFontPx();
     const growth = this.textGrowth();
     const columns = this.columns();

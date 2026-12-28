@@ -54,8 +54,13 @@ describe('prerendered charts', () => {
     expect([page.errors, page.lost]).toEqual([[], []]);
   });
 
-  it.each(['lc-area-chart', 'lc-line-chart', 'lc-heatmap', 'lc-stacked-bar-chart'])('%s: every name is drawn', (chart) => {
+  it.each(['lc-area-chart', 'lc-line-chart', 'lc-heatmap'])('%s: every name is drawn', (chart) => {
     expect(texts(`${chart} svg text`)).toEqual(expect.arrayContaining(MONTHS));
+  });
+
+  // Since 4.3: at the 400 px that the server draws, the names of twelve months lay over each other.
+  it('lc-stacked-bar-chart: names that would touch are thinned out already on the server, the emphasized one stays', () => {
+    expect(texts('lc-stacked-bar-chart .lc-stacked-bar-chart__label')).toEqual(['Februar', 'April', 'Juni', 'August', 'Oktober', 'Dezember']);
   });
 
   it('no value of the heatmap is smaller, and the waterfall has the columns it was asked for', () => {

@@ -303,9 +303,13 @@ describe('the charts with enlarged text (4.1)', () => {
       expect(texts(NAME).length).toBeLessThan(12);
       expect(texts(TOTAL).length).toBeGreaterThan(1);
       for (const x of at(TOTAL, 'x')) expect(Math.min(...named.map((name) => Math.abs(name - x)))).toBeLessThan(slot / 2);
-      render(StackedBarChartComponent, { categories: YEAR, showValues: true }, 312, 10);
+      // At 100 % text every name has room in 900 px; in 312 px they lay over each other (4.3: thinned out there too).
+      render(StackedBarChartComponent, { categories: YEAR, showValues: true }, 900, 10);
       expect(texts(NAME)).toEqual(MONTHS);
       expect(texts(TOTAL)).toHaveLength(12);
+      render(StackedBarChartComponent, { categories: YEAR, showValues: true }, 312, 10);
+      expect(texts(NAME).length).toBeLessThan(12);
+      expect(findings(10)).toEqual([]);
     });
 
     it('the total of the highest column has room over the plot, and the names have it under the plot', () => {
@@ -350,8 +354,12 @@ describe('the charts with enlarged text (4.1)', () => {
       expect(texts(TICK)).toHaveLength(all('.lc-stacked-bar-chart__grid').length);
       expect(texts(TICK).filter((label) => !label)).toHaveLength(1);
       expect(findings(20)).toEqual([]);
+      // At 100 % text in 256 px the totals lay over each other (4.3: the same rule there); in 900 px nothing gives way.
       render(StackedBarChartComponent, { categories: wide, showValues: true }, 256, 10);
+      expect(findings(10)).toEqual([]);
+      render(StackedBarChartComponent, { categories: wide, showValues: true }, 900, 10);
       expect(texts(TICK).filter((label) => !label)).toEqual([]);
+      expect(texts(TOTAL)).toHaveLength(12);
     });
 
     it('horizontal: names and totals stay inside, and the ticks stand clear of the axis', () => {

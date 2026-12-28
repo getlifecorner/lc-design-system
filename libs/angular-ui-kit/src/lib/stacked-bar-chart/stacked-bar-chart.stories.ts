@@ -347,6 +347,67 @@ export const PlainDe: Story = {
   }),
 };
 
+/** Twelve columns with names of about 20 letters. */
+const longNames = (names: readonly string[]) => names.map((label, i) => ({ label, values: [420 + 35 * i, 260 + 90 * (i % 4), 140 + 20 * i] }));
+
+const LONG_NAMES = [
+  'Planning of courtyards', 'Green roofs, new build', 'Green roofs, repairs', 'Irrigation, new build', 'Irrigation, service', 'Lighting of courtyards',
+  'Garden care in spring', 'Garden care in summer', 'Garden care in autumn', 'Machine service', 'Greenhouse heating', 'Storage and transport',
+];
+
+const LONG_NAMES_DE = [
+  'Planung der Innenhöfe', 'Dachbegrünung, Neubau', 'Dachbegrünung, Pflege', 'Bewässerung, Neubau', 'Bewässerung, Wartung', 'Beleuchtung, Innenhof',
+  'Gartenpflege, Frühling', 'Gartenpflege, Sommer', 'Gartenpflege, Herbst', 'Maschinenwartung', 'Gewächshausheizung', 'Lager und Transport',
+];
+
+export const ManyLongNames: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Names or totals that would touch give way at every text size (since 4.3; before, only with enlarged text): a name ends in „…“, or only every second, third, … column keeps its name and its total. The columns, the parts and the accessible name stay complete. A chart whose texts have room is drawn as before. For many long names `orientation="horizontal"` is the better form: the second chart has the same data.',
+      },
+    },
+  },
+  args: {
+    categories: longNames(LONG_NAMES),
+    legends: [{ label: 'Wages' }, { label: 'Material' }, { label: 'Machines' }],
+    showValues: true,
+    chartLabel: 'Costs by service',
+  },
+  render: (args) => ({
+    // The formatter is a prop, not an arg: Storybook passes no functions through the args.
+    props: { ...args, formatValue: (value: number) => value.toLocaleString('en-US') },
+    moduleMetadata: { imports: [StackedBarChartComponent] },
+    template: `
+      <div style="display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr);">
+        <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showValues]="showValues" [formatValue]="formatValue" [chartLabel]="chartLabel" [height]="240" />
+        <lc-stacked-bar-chart orientation="horizontal" [categories]="categories" [legends]="legends" [showValues]="showValues" [formatValue]="formatValue" [chartLabel]="chartLabel" [height]="420" />
+      </div>`,
+  }),
+};
+
+export const ManyLongNamesDe: Story = {
+  ...ManyLongNames,
+  name: 'Many Long Names (DE)',
+  parameters: { lang: 'de', docs: { description: { story: 'The same in German (since 4.3).' } } },
+  args: {
+    ...ManyLongNames.args,
+    categories: longNames(LONG_NAMES_DE),
+    legends: [{ label: 'Löhne' }, { label: 'Material' }, { label: 'Maschinen' }],
+    chartLabel: 'Kosten je Leistung',
+  },
+  render: (args) => ({
+    props: { ...args, formatValue: (value: number) => value.toLocaleString('de-DE') },
+    moduleMetadata: { imports: [StackedBarChartComponent] },
+    template: `
+      <div lang="de" style="display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr);">
+        <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showValues]="showValues" [formatValue]="formatValue" [chartLabel]="chartLabel" [height]="240" />
+        <lc-stacked-bar-chart orientation="horizontal" [categories]="categories" [legends]="legends" [showValues]="showValues" [formatValue]="formatValue" [chartLabel]="chartLabel" [height]="420" />
+      </div>`,
+  }),
+};
+
 /** Since 4.0: a band whose legend carries the shares. */
 export const BandWithValuesDe: Story = {
   name: 'Band With Values (DE)',
