@@ -2008,7 +2008,7 @@ export const LongNavWithFooter: StoryObj<AppShellComponent & { footer: boolean }
       <lc-app-shell>
         <lc-header shell-header ${SAMPLE_MARK} [sticky]="false" title="Farnholm Workspace" titleTag="span" brandAriaLabel="Farnholm Workspace – home" [showUserMenu]="false" />
         <lc-sidenav shell-nav mode="docked" [open]="true" width="100%" [mobileBreakpoint]="0" ariaLabel="Main navigation" [items]="areas" activeRoute="/projects" />
-        <lc-app-page>
+        <lc-app-page paddingX="header" contentMaxWidth="none">
           <h1 style="margin: 0; color: var(--lc-ink);">Projects</h1>
           <p style="margin: 0; color: var(--lc-ink-2);">Three projects are running, two site visits are planned for this week.</p>
         </lc-app-page>
