@@ -16,6 +16,8 @@
 // focus and the current item's look. A row grows with its text, so the text
 // sizes of the rows are boxes too (4.1).
 
+@use '../../styles/mixins' as mix;
+
 // The public colour hooks (`--lc-sidenav-bg`, `-fg`, `-fg-active`, `-border`,
 // `-hover-bg`, `-section-fg`, `-active-bg`, `-active-fg`, `-active-icon`,
 // `-badge-ring`) are NOT declared by the kit (020). Their defaults are private
@@ -769,13 +771,13 @@
   .lc-sidenav__nav-label {
     white-space: normal;
     overflow-wrap: anywhere;
-    hyphens: auto;
+    @include mix.hyphenate(inherit);
   }
 
   // A heading wraps at every text size; here a word longer than its line breaks too.
   .lc-sidenav__section-title {
     overflow-wrap: anywhere;
-    hyphens: auto;
+    @include mix.hyphenate(inherit);
   }
 
   // From the third level on the names need the indent; the lines still show the levels.

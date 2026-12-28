@@ -784,7 +784,7 @@ $hamburger-box: 36px;
 // Menu header (email display)
 .lc-menu__header {
   padding: var(--lc-space-3) var(--lc-space-4);
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   color: var(--lc-ink-2);
   border-bottom: 1px solid var(--lc-divider);
   margin-bottom: var(--lc-space-1);
@@ -815,7 +815,7 @@ $hamburger-box: 36px;
 // Name and email wrap instead of ending in "…" (AS-2): names at spaces and
 // hyphens, emails anywhere — the menu is at most min(18rem, 100vw − 2rem).
 .lc-header__menu-user-name {
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink);
   overflow-wrap: break-word;

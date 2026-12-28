@@ -294,8 +294,7 @@
   line-height: 1.12;
   text-wrap: balance;
   // A long word at 320 px and 200 % text hyphenates in the hero's `lang`.
-  hyphens: auto;
-  hyphenate-limit-chars: 10 4 3;
+  @include mix.hyphenate(10 4 3);
   overflow-wrap: break-word;
 
   // Takes the focus only through `focusTitle()`.

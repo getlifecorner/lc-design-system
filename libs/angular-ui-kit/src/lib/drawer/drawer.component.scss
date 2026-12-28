@@ -89,8 +89,7 @@
     color: var(--lc-ink);
     letter-spacing: -0.01em;
     overflow-wrap: break-word;
-    hyphens: auto;
-    hyphenate-limit-chars: 12 4 3;
+    @include mix.hyphenate;
   }
 
   // A 44 px target in a 32 px slot of the header.

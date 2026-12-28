@@ -675,7 +675,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: break-word;
-  hyphens: auto;
+  @include mix.hyphenate(inherit);
   font-size: var(--lc-font-size-base);
   font-weight: var(--lc-font-weight-semibold);
   line-height: var(--lc-line-height-tight);
@@ -1531,7 +1531,7 @@
     .lc-sidenav__brand-subtitle {
       white-space: normal;
       overflow-wrap: anywhere;
-      hyphens: auto;
+      @include mix.hyphenate(inherit);
     }
 
     // Without a second line the brand name ends after two lines at 100 % text.

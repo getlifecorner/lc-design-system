@@ -50,6 +50,7 @@ describe('DrawerComponent close target and heading', () => {
     expect(heading).toMatch(/min-width: 0;/);
     expect(heading).toMatch(/overflow-wrap: break-word;/);
     expect(heading).toMatch(/hyphens: auto;/);
-    expect(heading).toMatch(/hyphenate-limit-chars: 12 4 3;/);
+    // Stated reason (4.2): the shared limit, 12 4 3 at normal text (styles/hyphenation.spec.ts).
+    expect(heading).toMatch(/hyphenate-limit-chars: var\(--_lc-hyphenate-limit, 12 4 3\);/);
   });
 });
