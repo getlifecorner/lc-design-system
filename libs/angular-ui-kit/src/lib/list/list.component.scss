@@ -745,6 +745,7 @@ $_list-row-padding: (
 // (`div.lc-list__group`, `break-inside: avoid` above), so a column starts
 // with its heading; the group's last row has no divider (at the weight of the
 // list's own last-row rule), and the columns are not clipped at the corners.
+// 4.3: the divider of 4.0 is a gradient, not a border; it goes too.
 .lc-list--vertical.lc-list--columns {
   overflow: visible;
 }
@@ -752,6 +753,7 @@ $_list-row-padding: (
 .lc-list--vertical.lc-list--columns#{$_flat} > .lc-list__group > .lc-list__item:last-child,
 .lc-list--vertical.lc-list--columns#{$_flat} > .lc-list__group > .lc-list__item-wrapper:last-child .lc-list__item {
   border-bottom: none;
+  background-image: none;
 }
 
 .lc-list--card.lc-list--columns > .lc-list__group {

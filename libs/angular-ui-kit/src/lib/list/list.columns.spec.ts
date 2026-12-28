@@ -100,4 +100,19 @@ describe('lc-list multiColumn groups (3.45)', () => {
       /\.lc-list--vertical\.lc-list--columns:where\(:not\(\.lc-list--card\)\) > \.lc-list__group > \.lc-list__item:last-child,\s*\.lc-list--vertical\.lc-list--columns:where\(:not\(\.lc-list--card\)\) > \.lc-list__group > \.lc-list__item-wrapper:last-child \.lc-list__item \{\s*border-bottom: none;/,
     );
   });
+
+  // 4.3: the divider is a gradient since 4.0, so the group's last row takes the gradient off as well.
+  it('stylesheet: the gradient divider ends at a group’s last row; the rule outweighs the divider’s own', () => {
+    const css = compile(join(__dirname, 'list.component.scss'), { loadPaths: [join(__dirname, '../../styles')] }).css;
+    const flat = ':where(:not(.lc-list--card))';
+    const body = (selector: string) => css.slice(css.indexOf('{', css.indexOf(selector)) + 1, css.indexOf('}', css.indexOf(selector)));
+    const last = `.lc-list--vertical.lc-list--columns${flat} > .lc-list__group > .lc-list__item:last-child`;
+    const divider = `.lc-list--vertical.lc-list--with-dividers${flat} .lc-list__item`;
+    expect(css).toContain(last);
+    expect(css).toContain(divider);
+    expect(body(last)).toMatch(/background-image: none;/);
+    expect(body(divider)).toMatch(/background-image: linear-gradient\(/);
+    const classes = (selector: string) => (selector.replace(flat, '').match(/\.[\w-]+|:last-child/g) ?? []).length;
+    expect(classes(last)).toBeGreaterThan(classes(divider));
+  });
 });
