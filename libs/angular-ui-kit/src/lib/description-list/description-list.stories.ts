@@ -222,7 +222,7 @@ export const FigureTiles: Story = {
   },
   render: () => ({
     template: `
-      <div style="display: grid; gap: var(--lc-gap); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); max-width: 46rem;">
+      <div style="display: grid; gap: var(--lc-gap); grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); max-width: 46rem;">
         <lc-card padding="sm" variant="outlined">
           <div style="font-size: var(--lc-text-sm); color: var(--lc-ink-2); font-weight: var(--lc-font-weight-semibold);">Open tasks</div>
           <div style="font-size: var(--lc-title); font-weight: var(--lc-font-weight-bold, 700); color: var(--lc-ink); font-variant-numeric: tabular-nums;">12</div>
@@ -327,7 +327,7 @@ export const LongTermsShortValues: Story = {
   render: (args) => ({
     props: args,
     template: `
-      <div lang="de" style="display: grid; gap: 16px;">
+      <div lang="de" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px;">
         <div style="max-width: 280px;">${rejectionCardTemplate}</div>
         <div style="max-width: 312px;">${rejectionCardTemplate}</div>
       </div>

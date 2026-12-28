@@ -767,6 +767,18 @@ lc-icon.lc-dl__external-icon {
   flex-basis: max-content;
 }
 
+// ── a long word in an action (4.3) ─────────────────
+// With enlarged text it breaks with a hyphen in a row that is narrower than the
+// word: „Benachrichtigungen“ stood 10 px out of a row of 230 px.
+@include mix.enlarged-text {
+  .lc-dl__item-action {
+    --lc-button-overflow-wrap: anywhere;
+
+    min-inline-size: 0;
+    @include mix.hyphenate(inherit);
+  }
+}
+
 // ── word breaks (3.37) ──────────────────────
 // A space between a link or a time and its suffix, for the text only: 0 px
 // wide, so the suffix keeps its 6 px margin as its only gap.

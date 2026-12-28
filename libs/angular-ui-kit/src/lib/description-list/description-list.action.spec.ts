@@ -230,6 +230,16 @@ describe('DescriptionListComponent — action and avatar (4.1)', () => {
       expect(valuesOf(FILE, '.lc-dl--stacked .lc-dl__item-action', /--_lc-text-enlarged/)['--lc-button-flush-align']).toBe('start');
     });
 
+    // 4.3: „Benachrichtigungen“ stood 10 px out of a row of 230 px at 320 px and 200 % text.
+    it('a word that is wider than the row breaks with a hyphen, with enlarged text only', () => {
+      expect(valuesOf(FILE, '.lc-dl__item-action', /--_lc-text-enlarged/)).toMatchObject({
+        '--lc-button-overflow-wrap': 'anywhere',
+        'min-inline-size': '0',
+        hyphens: 'auto',
+      });
+      expect(valuesOf(FILE, '.lc-dl__item-action')).not.toHaveProperty('hyphens');
+    });
+
     it('value and action stand side by side at the end of the row, also on a line of their own', () => {
       const row = '.lc-dl--rows > .lc-dl__row.lc-dl__row--with-action';
       expect(valuesOf(FILE, row)['justify-content']).toBe('flex-end');

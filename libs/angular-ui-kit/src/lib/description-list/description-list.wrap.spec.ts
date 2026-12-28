@@ -37,11 +37,12 @@ describe('DescriptionListComponent shared row width (3.26)', () => {
     // 3.39 appends `hyphens: auto` for long compounds in
     // its narrow-row rules at the file end (description-list.narrow-row.spec.ts);
     // before them only the term of the stacked layout hyphenates (4.1), which had
-    // no break inside a word and ran out of its box.
+    // no break inside a word and ran out of its box, and with enlarged text the
+    // action of a row (4.3), for the same reason. The value never does.
     const narrow = css.indexOf('\n.lc-dl--rows > .lc-dl__row {');
     expect(narrow).toBeGreaterThan(css.indexOf(TERM));
     const hyphenated = [...css.slice(0, narrow).matchAll(/([^{}]+)\{[^{}]*hyphens/g)].map(([, selector]) => selector.trim());
-    expect(hyphenated).toEqual(['.lc-dl--stacked > .lc-dl__row > .lc-dl__term']);
+    expect(hyphenated).toEqual(['.lc-dl--stacked > .lc-dl__row > .lc-dl__term', '.lc-dl__item-action']);
   });
 
   it('the value keeps its wrap of long unbroken strings', () => {
