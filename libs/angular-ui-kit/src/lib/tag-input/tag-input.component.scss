@@ -165,6 +165,11 @@
     color: var(--lc-ink-3);
   }
 
+  // 4.3: a placeholder that doesn't fit ends in an ellipsis; a value keeps its cut.
+  &:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+
   &:read-only {
     cursor: default;
   }

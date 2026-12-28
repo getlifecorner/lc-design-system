@@ -3,6 +3,11 @@ import { applicationConfig, moduleMetadata } from '@storybook/angular';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { provideLcIcons } from '@lifecorner/angular-ui-kit/icon';
+import { ComboboxComponent } from '@lifecorner/angular-ui-kit/combobox';
+import { DatepickerComponent } from '@lifecorner/angular-ui-kit/datepicker';
+import { InputComponent } from '@lifecorner/angular-ui-kit/input';
+import { NumberInputComponent } from '@lifecorner/angular-ui-kit/number-input';
+import { TagInputComponent } from '@lifecorner/angular-ui-kit/tag-input';
 import { SearchInputComponent } from './search-input.component';
 
 const PALETTE_COMMANDS = ['Open invoices', 'Open cost centres', 'New booking', 'Settings', 'Sign out'];
@@ -301,3 +306,43 @@ export const SignalForm: Story = {
   },
   render: () => ({ template: '<lc-story-search-signal-form />' }),
 };
+
+const longPlaceholder = (story: string, fields: string, value: string): Story => ({
+  parameters: { controls: { disable: true }, docs: { description: { story } } },
+  render: () => ({
+    moduleMetadata: { imports: [ComboboxComponent, DatepickerComponent, InputComponent, NumberInputComponent, TagInputComponent] },
+    props: {
+      projects: [
+        { value: 'morgenbucht', label: value },
+        { value: 'ostkai', label: 'Ostkai' },
+      ],
+    },
+    template: `<div style="display: grid; grid-template-columns: repeat(auto-fill, 128px); gap: 16px; align-items: start">${fields}</div>`,
+  }),
+});
+
+export const LongPlaceholder: Story = longPlaceholder(
+  'Since 4.3 a placeholder that is wider than its field ends in an ellipsis; before, it was cut in the middle of a letter. The rule is the same in every field of one line, here in columns of 128 px. A value that is too long keeps its cut (*Project of the task*), and in Chromium and Safari the focused field shows the placeholder without the ellipsis.',
+  `
+    <lc-search-input ariaLabel="Search projects" placeholder="Find a project, customer or place" />
+    <lc-combobox label="Project" placeholder="Find a project, customer or place" [options]="projects" />
+    <lc-combobox label="Project of the task" placeholder="Find a project" [options]="projects" value="morgenbucht" />
+    <lc-input label="Title" placeholder="What is to be done on the site?" />
+    <lc-tag-input label="Labels" placeholder="Add a label or two" />
+    <lc-datepicker label="Due on" placeholder="Day, month and year" />
+    <lc-number-input label="Effort" placeholder="Hours, about" />`,
+  'Morgenbucht roof garden',
+);
+
+export const LongPlaceholderDe: Story = longPlaceholder(
+  'The same in German, whose placeholders are longer.',
+  `
+    <lc-search-input ariaLabel="Projekte durchsuchen" placeholder="Projekt, Kunde oder Ort suchen" clearAriaLabel="Suche leeren" />
+    <lc-combobox label="Projekt" placeholder="Projekt, Kunde oder Ort suchen" [options]="projects" />
+    <lc-combobox label="Projekt der Aufgabe" placeholder="Projekt suchen" [options]="projects" value="morgenbucht" />
+    <lc-input label="Titel" placeholder="Was ist auf der Baustelle zu tun?" />
+    <lc-tag-input label="Schlagworte" placeholder="Schlagwort hinzufügen" />
+    <lc-datepicker label="Fällig am" placeholder="Tag, Monat und Jahr" />
+    <lc-number-input label="Aufwand" placeholder="Stunden, ungefähr" />`,
+  'Dachgarten Morgenbucht',
+);
