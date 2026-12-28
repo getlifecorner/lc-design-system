@@ -148,6 +148,23 @@ describe('the spacing of a field', () => {
     expect(valuesOf(file, `${item}::after`, /^@media \(max-width: 639\.98px\)$/)).toEqual({ content: 'none' });
   });
 
+  // 4.2: the frame grew with the text. With text at 200 % it left 4 px of a field of 128 px.
+  it('search-input: the spaces, the icon and the × are as wide at every text size', () => {
+    const file = 'search-input/search-input.component.scss';
+    /** The px of a length that stops growing at 100 % text, or the length itself. */
+    const fixed = (length: string) => {
+      const [, rem, max] = length.match(/^min\(([\d.]+)rem, ([\d.]+)px\)$/) ?? [];
+      return max && Number(rem) * 16 === Number(max) ? Number(max) : length;
+    };
+    const paddings = ['sm', 'md', 'lg'].map((size) => valuesOf(file, `.search-input--${size}`)['padding'].replace(/^0 /, ''));
+    expect(paddings.map(fixed)).toEqual([10, 12, 16]);
+    expect(fixed(valuesOf(file, '.search-input')['gap'])).toBe(8);
+    expect(valuesOf(file, '.search-input__icon')['--lc-icon-size']).toBe('16px');
+    const clear = valuesOf(file, '.search-input__clear');
+    expect([fixed(clear['width']), fixed(clear['height'])]).toEqual([20, 20]);
+    expect(fixed(valuesOf(file, '.search-input--lg .search-input__clear', /^@media \(max-width: 1023\.98px\)$/)['margin-inline-start'])).toBe(4);
+  });
+
   it('select: neither has a long choice, which ends in an ellipsis', () => {
     const file = 'select/select.component.scss';
     expect(valuesOf(file, '.lc-select__value')).toEqual({ display: 'grid', 'grid-template-columns': 'minmax(0, 1fr)' });
