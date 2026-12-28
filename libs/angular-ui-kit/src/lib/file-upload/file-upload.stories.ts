@@ -1052,7 +1052,7 @@ export const ZoneLook: Story = {
 const BESIDE_STYLES = `
   .settings { display: grid; gap: 24px; max-inline-size: 600px; }
   .setting { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
-  p { margin: 0; color: var(--lc-ink-2); font-size: var(--lc-text); overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 12 4 3; }
+  p { margin: 0; color: var(--lc-ink-2); font-size: var(--lc-text); overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 6 3 3; }
   strong { display: block; color: var(--lc-ink); font-weight: var(--lc-font-weight-medium); }`;
 
 export const BesideALongText: Story = {
