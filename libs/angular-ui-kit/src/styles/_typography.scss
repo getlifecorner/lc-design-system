@@ -3,6 +3,8 @@
  * components.
  */
 
+@use './mixins' as mix;
+
 // Enlarged text: a private switch, read through the mixin `enlarged-text`. 1px
 // from a 20 px root (125 %, Chrome's "Large"), else 0px, so a rule behind it can
 // never change a layout at 100 % text. Registered, so it computes to a length that
@@ -22,6 +24,14 @@ body {
   line-height: var(--lc-line-height-normal);
   font-weight: var(--lc-font-weight-normal);
   color: var(--lc-ink);
+}
+
+// The hyphenation limit of enlarged text, read by the mixin `hyphenate`: a word from 6
+// letters, at least 3 before and 3 after the hyphen. Fewer letters would stand alone.
+@include mix.enlarged-text {
+  body > * {
+    --_lc-hyphenate-limit: 6 3 3;
+  }
 }
 
 // Headings: the same sizes as the kit's page header, sections and cards.

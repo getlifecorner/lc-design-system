@@ -1,0 +1,34 @@
+import { join } from 'path';
+import { compileString } from 'sass';
+import { rulesOf } from '../testing/css-rules';
+
+/**
+ * 4.2: hyphens in the kit's own titles and labels have one limit. At normal text it is
+ * the component's (`12 4 3`), with enlarged text `6 3 3`: there a column holds few
+ * letters, and a word of ten without a hyphen left one or two of them on the last line.
+ */
+describe('the hyphenation limit of enlarged text (since 4.2)', () => {
+  const ENLARGED = '@container style(--_lc-text-enlarged: 1px)';
+
+  /** The CSS of a rule `.t` that includes the given mixin. */
+  const css = (include: string): string =>
+    compileString(`@use 'mixins' as mix; .t { @include mix.${include}; }`, { loadPaths: [join(__dirname)] }).css.replace(/\s+/g, ' ');
+
+  it('is set once, for everything on the page, and only with enlarged text', () => {
+    const rules = rulesOf('styles/_typography.scss').filter((rule) => '--_lc-hyphenate-limit' in rule.body);
+    expect(rules.map(({ at, selectors, body }) => ({ at, selectors, body }))).toEqual([
+      { at: ENLARGED, selectors: ['body > *'], body: { '--_lc-hyphenate-limit': '6 3 3' } },
+    ]);
+  });
+
+  it('a component reads it and keeps its own limit at normal text', () => {
+    expect(css('hyphenate')).toBe('.t { hyphens: auto; hyphenate-limit-chars: var(--_lc-hyphenate-limit, 12 4 3); }');
+    expect(css('hyphenate(10 4 3)')).toContain('var(--_lc-hyphenate-limit, 10 4 3)');
+    // `inherit`, not `auto`: the property inherits, and `auto` would take the limit of the text around it away.
+    expect(css('hyphenate(inherit, var(--lc-x, auto))')).toBe('.t { hyphens: var(--lc-x, auto); hyphenate-limit-chars: var(--_lc-hyphenate-limit, inherit); }');
+  });
+
+  it('the first word of an English label can get a hyphen in Chromium, without a new look', () => {
+    expect(css('hyphenate-capital')).toBe('.t:lang(en)::first-letter { color: inherit; }');
+  });
+});
