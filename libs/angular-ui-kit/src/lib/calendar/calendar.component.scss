@@ -134,6 +134,13 @@ $event-tones: neutral primary success warning danger info;
   text-wrap: balance;
 }
 
+// The date after the weekday goes to the next line as a whole. It breaks only where it is wider
+// than a line, at a space and as late as it can: before its year (4.2).
+.lc-calendar__title-date {
+  display: inline-block;
+  text-wrap: wrap;
+}
+
 .lc-calendar__nav {
   display: flex;
   flex: none;
@@ -757,6 +764,7 @@ button.lc-calendar__agenda-date {
   }
 
   .lc-calendar__day-cell {
+    position: relative;
     gap: 3px;
     align-items: center;
     min-block-size: 3.25rem;
@@ -776,11 +784,18 @@ button.lc-calendar__agenda-date {
   }
 
   // The list below belongs to the picked day, so this one is the filled circle here.
+  // It takes the taps on its whole cell, and none beside it (4.2): seven columns are less than
+  // 44 px wide on a phone, and an area of 44 px reached into the days around it.
   .lc-calendar__day-number {
+    position: static;
     inline-size: 2rem;
     block-size: 2rem;
     margin-block-end: 0;
     font-size: var(--lc-text);
+
+    &::before {
+      inset: 0;
+    }
 
     .lc-calendar__day-cell--today:not(.lc-calendar__day-cell--picked) & {
       background-color: transparent;
@@ -904,11 +919,6 @@ button.lc-calendar__agenda-date {
     .lc-calendar__day-number {
       inline-size: 100%;
       font-size: var(--lc-text-sm);
-
-      // Its 44 px would reach into the days beside it.
-      &::before {
-        inset-inline: 0;
-      }
     }
   }
 }

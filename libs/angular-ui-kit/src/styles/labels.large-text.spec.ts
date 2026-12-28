@@ -160,7 +160,8 @@ describe('a narrow calendar', () => {
   it('keeps the mark and the hit area of a day in its column', () => {
     expect(valuesOf(file, '.lc-calendar__day-cell', LETTERS)).toEqual({ 'padding-inline': '0' });
     expect(valuesOf(file, '.lc-calendar__day-number', LETTERS)).toEqual({ 'inline-size': '100%', 'font-size': 'var(--lc-text-sm)' });
-    expect(valuesOf(file, '.lc-calendar__day-number::before', LETTERS)).toEqual({ 'inset-inline': '0' });
+    // Since 4.2 at every text size (calendar.views.spec): the area is the cell of the day.
+    expect(valuesOf(file, '.lc-calendar__day-number::before', /^@container lc-calendar \(max-width: 40rem\)$/)).toEqual({ inset: '0' });
   });
 
   it('is unchanged at 100 % text', () => {

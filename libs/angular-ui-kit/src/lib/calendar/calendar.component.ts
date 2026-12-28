@@ -284,22 +284,23 @@ export class CalendarComponent {
 
   protected readonly views: readonly CalendarView[] = ['day', 'week', 'month'];
 
-  protected readonly headerTitle = computed(() => {
+  /** The title: `text`, and in the day view after its weekday the `date`, which stays on one line where it fits. */
+  protected readonly headerTitle = computed<{ text: string; date?: string }>(() => {
     const d = this.currentDate();
     const loc = this.lang();
     const v = this.view();
     if (v === 'month') {
-      return d.toLocaleDateString(loc, { month: 'long', year: 'numeric' });
+      return { text: d.toLocaleDateString(loc, { month: 'long', year: 'numeric' }) };
     }
     if (v === 'week') {
       const start = weekStart(d, this.firstDayOfWeek());
-      return range(loc, { day: 'numeric', month: 'short', year: 'numeric' }, start, addDays(start, 6));
+      return { text: range(loc, { day: 'numeric', month: 'short', year: 'numeric' }, start, addDays(start, 6)) };
     }
-    // On a phone the title breaks after the weekday, not inside the date.
-    return new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-      .formatToParts(d)
-      .map(({ type, value }, i, parts) => (type === 'literal' && parts[i - 1]?.type !== 'weekday' ? value.replace(/ /g, '\u00a0') : value))
-      .join('');
+    // On a phone the title breaks after the weekday: the date is a box of its own (4.2).
+    const parts = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(d);
+    const date = parts[0].type === 'weekday' ? 2 : 0;
+    const words = parts.map(({ value }) => value);
+    return { text: words.slice(0, date).join(''), date: words.slice(date).join('') };
   });
 
   /**

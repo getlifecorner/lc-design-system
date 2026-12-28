@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CalendarComponent, type CalendarEvent } from './calendar.component';
 import { resolve } from 'path';
 import { compile } from 'sass';
+import { valuesOf } from '../../testing/css-rules';
 
 /** What the three views show and where a click leads (since 4.0). */
 describe('CalendarComponent: views', () => {
@@ -69,11 +70,32 @@ describe('CalendarComponent: views', () => {
       expect(title()).toBe('February 2026');
     });
 
-    it('breaks the title of a day after the weekday only', () => {
+    // Stated reason (4.2): no-break spaces held the date together, so one wider than the line
+    // (320 px, 200 % text) broke inside its year. The date is a box of its own now, with plain spaces.
+    it('breaks the title of a day after the weekday, and a date wider than the line at a space', () => {
       show({ view: 'day' });
-      expect(one('.lc-calendar__title').textContent?.trim()).toBe('Tuesday, November\u00a017,\u00a02026');
+      expect(one('.lc-calendar__title').textContent?.trim()).toBe('Tuesday, November 17, 2026');
+      expect(one('.lc-calendar__title-date').textContent).toBe('November 17, 2026');
       show({ view: 'day', locale: 'de-DE' });
-      expect(one('.lc-calendar__title').textContent?.trim()).toBe('Dienstag, 17.\u00a0November\u00a02026');
+      expect(one('.lc-calendar__title').textContent?.trim()).toBe('Dienstag, 17. November 2026');
+      expect(one('.lc-calendar__title-date').textContent).toBe('17. November 2026');
+      expect(valuesOf('calendar/calendar.component.scss', '.lc-calendar__title-date')).toEqual({ display: 'inline-block', 'text-wrap': 'wrap' });
+      show({ view: 'month' });
+      expect(all('.lc-calendar__title-date')).toHaveLength(0);
+    });
+
+    it('keeps the date whole in a language that writes the weekday last', () => {
+      show({ view: 'day', locale: 'hu-HU' });
+      expect(one('.lc-calendar__title').textContent).toBe(one('.lc-calendar__title-date').textContent);
+      expect(plain(one('.lc-calendar__title').textContent)).toBe('2026. november 17., kedd');
+    });
+
+    // On a phone a column is less than 44 px wide: an area of 44 px around the number picked the day beside it.
+    it('a day of a narrow month takes the taps on its cell and none beside it', () => {
+      const narrow = (selector: string) => valuesOf('calendar/calendar.component.scss', selector, /^@container lc-calendar \(max-width: 40rem\)$/);
+      expect(narrow('.lc-calendar__day-cell')['position']).toBe('relative');
+      expect(narrow('.lc-calendar__day-number')['position']).toBe('static');
+      expect(narrow('.lc-calendar__day-number::before')).toEqual({ inset: '0' });
     });
 
     it('writes the weekday before the day in every language', () => {
