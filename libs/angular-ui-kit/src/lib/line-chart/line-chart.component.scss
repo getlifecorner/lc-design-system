@@ -60,6 +60,7 @@
   width: 1rem;
   height: 0.1875rem;
   @include anatomy.legend-mark-place(0.1875rem);
+  @include anatomy.legend-mark-print;
   border-radius: var(--lc-radius-full);
   flex-shrink: 0;
 }

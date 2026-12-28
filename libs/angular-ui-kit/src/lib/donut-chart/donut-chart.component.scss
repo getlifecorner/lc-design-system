@@ -65,6 +65,7 @@
   height: 0.5rem;
   border-radius: var(--lc-chart-legend-radius, 50%);
   flex-shrink: 0;
+  @include anatomy.legend-mark-print;
 
   // Forced colours paint every ground in the page's own, and the dot would vanish.
   @media (forced-colors: active) {

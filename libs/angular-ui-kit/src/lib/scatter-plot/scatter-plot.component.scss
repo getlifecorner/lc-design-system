@@ -133,6 +133,7 @@
   width: 10px;
   height: 10px;
   @include anatomy.legend-mark-place(10px);
+  @include anatomy.legend-mark-print;
   border-radius: 50%;
   flex-shrink: 0;
 

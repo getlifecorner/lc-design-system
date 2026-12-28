@@ -30,6 +30,8 @@ lc-status-dot {
   border-radius: var(--lc-radius-full);
   color: var(--_tone-mark);
   background-color: currentColor;
+  // The dot is a ground, and a browser prints without grounds unless the reader asks for them (4.2).
+  print-color-adjust: exact;
 
   // Sizes
   &--sm {

@@ -132,6 +132,8 @@
   position: relative;
   display: block;
   flex: none;
+  // Two of the glyphs are grounds, which a browser leaves out on paper: the state would be lost (4.2).
+  print-color-adjust: exact;
 
   &--covered {
     inline-size: 0.375rem;

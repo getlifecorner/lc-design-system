@@ -48,6 +48,7 @@
 .lc-radar-chart__legend-dot {
   width: 10px; height: 10px; border-radius: var(--lc-chart-legend-radius, var(--lc-radius-full)); flex-shrink: 0;
   @include anatomy.legend-mark-place(10px);
+  @include anatomy.legend-mark-print;
 
   @media (forced-colors: active) {
     forced-color-adjust: none;

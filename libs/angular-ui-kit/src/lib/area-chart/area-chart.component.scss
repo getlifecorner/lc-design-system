@@ -22,6 +22,7 @@
   width: 0.75rem;
   height: 0.75rem;
   @include anatomy.legend-mark-place(0.75rem);
+  @include anatomy.legend-mark-print;
   border-radius: var(--lc-chart-legend-radius, var(--lc-radius-mark));
   flex-shrink: 0;
 

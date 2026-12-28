@@ -54,6 +54,8 @@
   inset-inline: 0;
   inset-block-end: 0;
   border-radius: var(--lc-radius-mark);
+  // Bars and dots are grounds, and a browser prints without them unless the reader asks for them (4.2).
+  print-color-adjust: exact;
 
   &--success {
     height: 100%;
@@ -128,6 +130,7 @@
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: var(--lc-radius-full);
+  print-color-adjust: exact;
 
   &--success {
     background-color: var(--lc-signal-success);
