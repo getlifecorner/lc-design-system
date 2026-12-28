@@ -405,7 +405,7 @@ const listPairs = (lang: 'en' | 'de') => {
 };
 
 const listPairsTemplate = `
-  <div [attr.lang]="lang" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+  <div [attr.lang]="lang" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px;">
     @for (card of [
       { caption: captions[0], md: tight, variant: 'default' },
       { caption: captions[1], md: loose, variant: 'default' },
