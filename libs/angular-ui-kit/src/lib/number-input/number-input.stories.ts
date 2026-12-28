@@ -3,6 +3,7 @@ import { FormField, form, min, required } from '@angular/forms/signals';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { FormsModule } from '@angular/forms';
+import { InputComponent } from '@lifecorner/angular-ui-kit/input';
 import { NumberInputComponent } from './number-input.component';
 
 const meta: Meta<NumberInputComponent> = {
@@ -69,6 +70,12 @@ const meta: Meta<NumberInputComponent> = {
         'Since 3.47: draws the − and + buttons. `false`: only the value box (and the `suffix`) in the field, as high as with steppers (xs 24, sm 32, md 36, lg 44 px, the border included), for a typed amount where a step of 1 means nothing. ArrowUp/ArrowDown still step by `step`. Size the box with `--lc-number-input-value-width`',
       table: { defaultValue: { summary: 'true' } },
     },
+    fullWidth: {
+      control: 'boolean',
+      description:
+        'Since 4.2: the field takes the width of its column, so in a form it stands as wide as an `lc-input` above it: the value takes what the two steppers leave. Without it the field is as wide as its value box',
+      table: { defaultValue: { summary: 'false' } },
+    },
   },
 
   parameters: {
@@ -87,6 +94,7 @@ Use for an exact number the reader types, with steppers and locale; an approxima
 - Disabled state support
 - Signal Forms: \`[formField]="f.name"\` binds the value, the state and the errors; \`[formControl]\` and \`[(ngModel)]\` work too
 - Since 3.47: \`[showSteppers]="false"\` draws only the value box (a typed amount), same height
+- Since 4.2: \`fullWidth\` makes it as wide as its column, as \`lc-input\` in a form
 
 **CSS hook (since 3.43):** \`--lc-number-input-value-width\`, on the element or any ancestor, sets the width of the value box between the steppers. Default: the size's width (\`xs\` 3rem, \`sm\` 3.5rem, \`md\` 4rem, \`lg\` 4.5rem). Size it for the longest value, e.g. \`calc(7ch + 0.5rem)\` for „1250,00“ or \`calc(20ch + 0.5rem)\` for a 20-digit id (the digits are tabular, so 1ch is one digit).
 `,
@@ -351,6 +359,48 @@ export const AmountWithoutSteppers: Story = {
           helperText="Höchstens 2960,00 € (Restbetrag)" decrementAriaLabel="Wert verringern" incrementAriaLabel="Wert erhöhen"
           [(ngModel)]="amount" />
       </div>`,
+  }),
+};
+
+/** The same three fields in English and German. */
+const orderForm = (t: { material: string; name: string; amount: string; pallets: string; price: string; hint: string; missing: string; less: string; more: string; locale: string }) => `
+  <div style="display: grid; gap: var(--lc-space-4); max-width: 24rem;">
+    <lc-input label="${t.material}" value="${t.name}" helperText="${t.hint}" />
+    <lc-number-input fullWidth label="${t.amount}" [value]="24" [min]="0" [step]="6" helperText="${t.pallets}" decrementAriaLabel="${t.less}" incrementAriaLabel="${t.more}" />
+    <lc-number-input fullWidth label="${t.price}" locale="${t.locale}" suffix="€" suffixAriaLabel="Euro" [min]="0" [step]="0.5" error="${t.missing}" decrementAriaLabel="${t.less}" incrementAriaLabel="${t.more}" />
+  </div>`;
+
+/** Since 4.2: in a form in one column the field is as wide as the text field above it. */
+export const FullWidth: Story = {
+  name: 'Full Width (Form in One Column)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: with `fullWidth` the field is as wide as its column, so it stands under an `lc-input` with the same edges, and its label and message lines are those of `lc-input`. The two steppers keep their square and the value takes the rest. Without `fullWidth` the field is as wide as its value box.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [InputComponent] },
+    template: orderForm({
+      material: 'Material', name: 'Raised bed, larch', hint: 'As it stands in the quote', amount: 'Quantity', pallets: 'Delivered on pallets of six',
+      price: 'Price per piece', missing: 'Enter the price from the quote.', less: 'Decrease value', more: 'Increase value', locale: 'en-US',
+    }),
+  }),
+};
+
+/** The same form in German, in a narrow column. */
+export const FullWidthDe: Story = {
+  name: 'Full Width (DE)',
+  parameters: { lang: 'de', controls: { disable: true } },
+  render: () => ({
+    moduleMetadata: { imports: [InputComponent] },
+    template: orderForm({
+      material: 'Material', name: 'Hochbeet, Lärche', hint: 'Wie im Angebot bezeichnet', amount: 'Bestellmenge für den ersten Bauabschnitt', pallets: 'Lieferung auf Paletten zu sechs Stück',
+      price: 'Einzelpreis', missing: 'Bitte den Preis aus dem Angebot eintragen.', less: 'Wert verringern', more: 'Wert erhöhen', locale: 'de-DE',
+    }),
   }),
 };
 

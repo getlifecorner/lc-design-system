@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  booleanAttribute,
   input,
   linkedSignal,
   model,
@@ -191,6 +192,7 @@ function compareDecimal(a: Decimal, b: Decimal): number {
  *   after it (`suffix`, „7,5 %“), read once (`suffixAriaLabel`)
  * - Sizes `xs`, `sm`, `md` (default), `lg` (44 px touch targets)
  * - Since 3.47: `[showSteppers]="false"` hides the − and + buttons (a typed amount)
+ * - Since 4.2: `fullWidth` makes it as wide as its column, as `lc-input` in a form
  * - Disabled state support
  * - Works in every Angular form: `[formField]`, `[formControl]`, `[(ngModel)]`
  *   (since 4.0 as a `FormValueControl`); the value is a `number`, clamped to
@@ -221,6 +223,7 @@ function compareDecimal(a: Decimal, b: Decimal): number {
   styleUrls: ['./number-input.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
+  host: { '[class.lc-number-input--full-width]': 'fullWidth()' },
 })
 // `min` and `max` also take text; Angular's type wants plain number inputs.
 export class NumberInputComponent<M extends NumberInputValueType = 'number'>
@@ -421,6 +424,14 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
    * @default true
    */
   showSteppers = input<boolean>(true);
+
+  /**
+   * The field takes the width of its column (since 4.2), so in a form it stands as wide as
+   * an `lc-input` above it: the value takes what the two steppers leave. Without it the
+   * field is as wide as its value box.
+   * @default false
+   */
+  readonly fullWidth = input(false, { transform: booleanAttribute });
 
   /** Per-instance id wiring the label, hint and error to the field. */
   readonly inputId = `lc-number-input-${++NumberInputComponent.nextId}`;

@@ -212,6 +212,36 @@
   }
 }
 
+// Since 4.2: in a form the field is as wide as its column, with the label and message lines
+// of lc-input. The value takes what the steppers leave, and the width of the value box is
+// what it asks for beside a text.
+:host(.lc-number-input--full-width) {
+  display: block;
+
+  .number-input {
+    display: flex;
+  }
+
+  .number-input__control {
+    align-self: stretch;
+  }
+
+  .number-input__input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .number-input__helper,
+  .number-input__error {
+    min-height: 1.25rem;
+    line-height: inherit;
+  }
+
+  .number-input__helper {
+    color: var(--lc-ink-2);
+  }
+}
+
 // To touch (as the measures) the frame is as high as every other field (since 4.2). The
 // area of a stepper takes in the frame's line above and below it, so a tap keeps 44 px. The
 // frame no longer clips there, so the outer corners of the steppers follow it themselves.
