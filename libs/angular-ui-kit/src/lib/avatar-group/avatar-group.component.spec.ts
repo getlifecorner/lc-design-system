@@ -135,6 +135,20 @@ describe('AvatarGroupComponent', () => {
       expect(group.style.getPropertyValue('--lc-avatar-group-overlap')).toBe('4px');
     });
 
+    // The host needs both for the least width of the group at enlarged text (4.2).
+    it.each([
+      [5, '3'],
+      [2, '3'],
+      [1, '2'],
+    ])('tells the host how many circles there are, with the count, and the overlap: at most %d', (max, circles) => {
+      host.max = max;
+      host.overlap = '4px';
+      fixture.detectChanges();
+      const group = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('lc-avatar-group');
+      expect(group?.style.getPropertyValue('--_n')).toBe(circles);
+      expect(group?.style.getPropertyValue('--lc-avatar-group-overlap')).toBe('4px');
+    });
+
     it('stacks later avatars on top (DOM order)', () => {
       host.avatars = [{ name: 'A B' }, { name: 'C D' }];
       fixture.detectChanges();

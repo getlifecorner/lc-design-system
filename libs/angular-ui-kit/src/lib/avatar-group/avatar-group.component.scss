@@ -101,8 +101,40 @@ $_sizes: (
     max-inline-size: 100%;
     padding-inline-start: var(--lc-avatar-group-overlap, var(--_overlap));
 
+    // Two faces are its least width: a container that wraps would ask for one only.
+    min-inline-size: min(var(--_all), var(--_two));
+
     > .avatar-group__item:first-child {
       margin-inline-start: calc(-1 * var(--lc-avatar-group-overlap, var(--_overlap)));
     }
+  }
+
+  // Beside a long text the group gives way until the text has 7rem, as the end part of a row
+  // of `lc-list`, and never below two faces a line: it became a tower with one face a line.
+  // `--_n`: the faces and the count; the half pixel is for the rounding of their widths.
+  :host {
+    --_all: calc(var(--_n) * var(--_face) - (var(--_n) - 1) * var(--_over) - var(--_inside, 0px) + 0.5px);
+    --_two: calc(2 * var(--_face) - var(--_over) + 0.5px);
+
+    min-inline-size: min(100%, var(--_all), max(var(--_two), 100% - 7rem));
+  }
+
+  // A face with its border, and its overlap. A ring is outside of the face.
+  @each $size, $px, $overlap, $text in $_sizes {
+    $box: var(--lc-avatar-size, #{math.div($px, 16)}rem);
+
+    :host:has(> .avatar-group--#{$size}) {
+      --_face: calc(#{$box} + 4px);
+      --_over: var(--lc-avatar-group-overlap, calc(#{$box} * #{$overlap} / #{$px}));
+    }
+
+    :host:has(> .avatar-group--#{$size}.avatar-group--ring) {
+      --_face: #{$box};
+    }
+  }
+
+  // The count has its border inside its box, a face around it.
+  :host:has(> .avatar-group:not(.avatar-group--ring) > .avatar-group__overflow) {
+    --_inside: 4px;
   }
 }

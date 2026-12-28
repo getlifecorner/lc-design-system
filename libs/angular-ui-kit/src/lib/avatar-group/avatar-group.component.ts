@@ -58,11 +58,16 @@ export interface AvatarGroupItem {
   templateUrl: './avatar-group.component.html',
   styleUrls: ['./avatar-group.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // For the least width at enlarged text (4.2): how many circles there are, and how far they overlap.
+  host: {
+    '[style.--_n]': 'visibleAvatars().length + (overflowCount() > 0 ? 1 : 0)',
+    '[style.--lc-avatar-group-overlap]': 'overlap() || null',
+  },
 })
 export class AvatarGroupComponent {
   /**
    * List of avatars to show. At enlarged text (from 125 %) a group wider than its place
-   * takes a second line (since 4.2).
+   * takes a second line (since 4.2). Beside a longer text it keeps at least two faces a line.
    */
   avatars = input.required<AvatarGroupItem[]>();
 
