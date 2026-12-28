@@ -72,10 +72,11 @@ describe('EmptyStateComponent, align (4.1)', () => {
     it('the tile is beside the text from 30rem of the own width and above it below that, never both', () => {
       expect(valuesOf(FILE, '.empty-state--start > .empty-state__icon')).toEqual({ position: 'absolute', 'inset-block-start': '0', 'inset-inline-start': '0' });
       const tile = valuesOf(FILE, TILE);
+      // Stated reason (4.2): both read the private values of `iconVariant="plain"`; the fallbacks are the 48 px and the gap of 4.1.
       expect(tile).toEqual({
-        '--_es-room': 'calc(48px + var(--lc-gap))',
+        '--_es-room': 'calc(var(--_es-icon, 48px) + var(--_es-gap, var(--lc-gap)))',
         '--_es-above': 'clamp(0px, (30rem - 100%) * 9999, var(--_es-room))',
-        'min-block-size': '48px',
+        'min-block-size': 'var(--_es-icon, 48px)',
         'padding-block-start': 'var(--_es-above)',
         'padding-inline-start': 'calc(var(--_es-room) - var(--_es-above))',
       });

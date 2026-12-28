@@ -14,6 +14,13 @@ export type EmptyStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 export type EmptyStateIconTone = 'neutral' | 'primary';
 
 /**
+ * Look of `lc-empty-state`'s icon (since 4.2).
+ * - `tile`: the icon on a 48 px tile
+ * - `plain`: the glyph alone, 24 px or with `size="sm"` 20 px, 8 px from the text
+ */
+export type EmptyStateIconVariant = 'tile' | 'plain';
+
+/**
  * Text scale of `lc-empty-state` (since 3.15), beside `size` (the padding).
  * - `sm`: a message in the text size of the page (`--lc-text`: 14 px; since 4.2 15 px below 1024 px,
  *   on touch and in `roomy`)
@@ -36,6 +43,7 @@ export type EmptyStateAlign = 'center' | 'start';
  * - Heading and description text
  * - Action slot for projected CTA buttons
  * - Centred, or at the start edge of a card (`align="start"`, since 4.1)
+ * - The icon on a tile, or alone for a narrow card (`iconVariant="plain"`, since 4.2)
  *
  * A word wider than the component breaks inside it; from 125 % text size a long
  * heading hyphenates in the page's `lang` (since 3.60.1).
@@ -106,6 +114,14 @@ export class EmptyStateComponent {
   readonly iconTone = input<EmptyStateIconTone>('neutral');
 
   /**
+   * Look of `icon` (since 4.2): `'tile'` on a 48 px tile; `'plain'` the glyph alone, 24 px
+   * or with `size="sm"` 20 px, 8 px from the text, for a narrow card beside a figure. It
+   * grows with the text; `iconTone` colours it in both.
+   * @default 'tile'
+   */
+  readonly iconVariant = input<EmptyStateIconVariant>('tile');
+
+  /**
    * `'sm'`: a message in the text size of the page (14 px; 15 px below 1024 px, on touch
    * and in `roomy`). `'md'`, for a state page: 16/24 px message, 20 px
    * heading, 16 px below the icon and 24 px before the projected action.
@@ -127,6 +143,7 @@ export class EmptyStateComponent {
   protected readonly hostClasses = computed(() => {
     const classes = ['empty-state', `empty-state--${this.size()}`];
     if (this.iconTone() === 'primary') classes.push('empty-state--tone-primary');
+    if (this.iconVariant() === 'plain') classes.push('empty-state--icon-plain');
     if (this.messageSize() === 'md') classes.push('empty-state--message-md');
     if (this.align() === 'start') classes.push('empty-state--start');
     return classes.join(' ');

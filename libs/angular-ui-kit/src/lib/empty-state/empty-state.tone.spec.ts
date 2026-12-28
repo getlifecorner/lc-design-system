@@ -90,7 +90,8 @@ describe('EmptyStateComponent — iconTone and messageSize (020)', () => {
     it('AC-7: a 48 px tile from tokens only (since 4.0: a tile, not a circle)', () => {
       const circle = rule('.empty-state__icon--primary');
       expect(circle).not.toMatch(/rem/);
-      expect(rule('.empty-state__icon')).toContain('width: 48px');
+      // Stated reason (4.2): `iconVariant="plain"` sets the private value; without it the tile is 48 px.
+      expect(rule('.empty-state__icon')).toContain('width: var(--_es-icon, 48px)');
       for (const d of ['background-color: var(--lc-selected)', 'color: var(--lc-mark-hover)']) {
         expect(circle).toContain(d);
       }

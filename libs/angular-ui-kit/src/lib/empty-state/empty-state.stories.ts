@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular';
-import { EmptyStateComponent } from './empty-state.component';
+import { EmptyStateComponent, type EmptyStateIconVariant } from './empty-state.component';
 
 /** The open tasks beside the empty card, German and English. */
 const OPEN_TASKS = [
@@ -43,6 +43,13 @@ const meta: Meta<EmptyStateComponent> = {
         "How the icon is drawn. `'neutral'`: a 24 px icon in `--lc-ink-2` on a 48 px sunken tile. `'primary'`: the same tile in `--lc-selected`, the icon in `--lc-mark-hover` (at least 4.5:1 in both themes). Decorative in both",
       table: { defaultValue: { summary: "'neutral'" } },
     },
+    iconVariant: {
+      control: 'inline-radio',
+      options: ['tile', 'plain'],
+      description:
+        'Since 4.2: look of `icon`. `tile`: on a 48 px tile. `plain`: the glyph alone, 24 px or with `size="sm"` 20 px, 8 px from the text, for a narrow card beside a figure; it grows with the text. `iconTone` colours it in both',
+      table: { defaultValue: { summary: "'tile'" } },
+    },
     messageSize: {
       control: 'inline-radio',
       options: ['sm', 'md'],
@@ -73,6 +80,7 @@ Use for a list, table or area with no data yet; the status of a whole page with 
 - Heading and description text
 - Action slot for projected CTA buttons
 - Centred, or at the start edge of a card (\`align="start"\`, since 4.1)
+- The icon on a tile, or alone for a narrow card (\`iconVariant="plain"\`, since 4.2; see *Small in a Narrow Card (DE)*)
 `,
       },
     },
@@ -188,6 +196,47 @@ export const AlignStart: Story = {
       <div style="display: grid; gap: var(--lc-gap-lg);">
         ${cardBesideTasks({ lang: 'en', card: 'Deliveries', title: 'No delivery planned', message: 'Deliveries for this project appear here as soon as one is ordered.', action: 'Plan a delivery', tasks: 'Open tasks', items: 'tasksEn' })}
         ${cardBesideTasks({ lang: 'de', card: 'Lieferungen', title: 'Keine Lieferung geplant', message: 'Lieferungen zu diesem Projekt stehen hier, sobald eine bestellt ist.', action: 'Lieferung planen', tasks: 'Offene Aufgaben', items: 'tasksDe' })}
+      </div>`,
+  }),
+};
+
+const figureCard = (label: string, figure: string) => `
+  <lc-card>
+    <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">${label}</div>
+    <div style="font-size: var(--lc-font-size-xl); font-weight: var(--lc-font-weight-semibold); font-variant-numeric: tabular-nums; color: var(--lc-ink);">${figure}</div>
+  </lc-card>`;
+
+const narrowCards = (variant: EmptyStateIconVariant, label: string) => `
+  <section style="display: grid; gap: 8px;">
+    <h3 style="margin: 0; font-size: var(--lc-text); font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">${label}</h3>
+    <div style="display: grid; grid-template-columns: 160px 160px; gap: 8px; align-items: start;">
+      ${figureCard('Bodenfeuchte', '38 %')}
+      <lc-card><lc-empty-state [size]="size" [iconTone]="iconTone" iconVariant="${variant}" icon="chart-bar" message="Noch keine Messwerte" /></lc-card>
+      ${figureCard('Wartungen', '12')}
+      <lc-card><lc-empty-state align="start" [size]="size" [iconTone]="iconTone" iconVariant="${variant}" icon="calendar" [headingLevel]="4" title="Keine Termine" message="Neue Termine stehen hier." /></lc-card>
+    </div>
+  </section>`;
+
+/** Since 4.2: the icon alone (`iconVariant="plain"`) in a card of 160 px beside a figure. */
+export const SmallInANarrowCardDe: Story = {
+  name: 'Small in a Narrow Card (DE)',
+  args: { size: 'sm', iconTone: 'neutral' },
+  parameters: {
+    lang: 'de',
+    controls: { include: ['size', 'iconTone'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: `iconVariant="plain"` leaves the 48 px tile out. In a card of 160 px beside a figure the tile is larger than the two lines of text below it. The glyph alone is 20 px with `size="sm"` (24 px with `md` and `lg`) and stands 8 px from the text; at 200 % text it is twice as large, like the text. Centred and with `align="start"`. In a table, a list or on a page the tile stays the right choice.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px;">
+        ${narrowCards('tile', 'Mit Kachel (tile)')}
+        ${narrowCards('plain', 'Nur das Symbol (plain)')}
       </div>`,
   }),
 };

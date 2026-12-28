@@ -62,14 +62,15 @@
 
   // ── The icon tile (since 4.0) ───────────────────────────────
   // A 48 px quiet tile: the sunken ground with the icon in ink-2. Pixels, not
-  // rem, so the ratio stays at every text size.
+  // rem, so the ratio stays at every text size. `iconVariant="plain"` (since 4.2)
+  // sets the two private values that are read here and in `--start`.
   &__icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
+    width: var(--_es-icon, 48px);
+    height: var(--_es-icon, 48px);
     border-radius: var(--lc-radius-control);
     background-color: var(--lc-sunken);
     color: var(--lc-ink-2);
@@ -156,10 +157,10 @@
     }
 
     &:has(> .empty-state__icon) {
-      --_es-room: calc(48px + var(--lc-gap));
+      --_es-room: calc(var(--_es-icon, 48px) + var(--_es-gap, var(--lc-gap)));
       --_es-above: clamp(0px, (30rem - 100%) * 9999, var(--_es-room));
 
-      min-block-size: 48px;
+      min-block-size: var(--_es-icon, 48px);
       padding-block-start: var(--_es-above);
       padding-inline-start: calc(var(--_es-room) - var(--_es-above));
     }
@@ -167,6 +168,31 @@
     // One text alone stands on the tile's middle.
     > .empty-state__icon + :is(.empty-state__heading, .empty-state__message):last-child {
       margin-block: auto;
+    }
+  }
+
+  // ── iconVariant="plain" (since 4.2) ────────────────────────────
+  // The glyph alone, 8 px from the text; rem, so it grows with the text beside it.
+  &--icon-plain {
+    --_es-icon: 1.5rem;
+    --_es-gap: var(--lc-space-2);
+
+    &.empty-state--sm {
+      --_es-icon: 1.25rem;
+    }
+
+    .empty-state__icon {
+      border-radius: 0;
+      background: none;
+    }
+
+    .empty-state__icon > lc-icon {
+      --lc-icon-size: var(--_es-icon);
+    }
+
+    // The 1.25rem gap of the centred column down to 8 px; the state page has 16 px.
+    &:not(.empty-state--message-md) > .empty-state__icon {
+      margin-block-end: calc(var(--_es-gap) - 1.25rem);
     }
   }
 }
