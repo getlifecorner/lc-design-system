@@ -375,9 +375,12 @@ describe('BarChartComponent labelLayout, valueText and the item formatter', () =
       expect(css).not.toMatch(/--lc-bar-chart-(bar-size|row-gap)\s*:/);
     });
 
-    it('row text is text-primary at 14/21, the value semibold with tabular figures; long words hyphenate', () => {
+    // 4.2: names and values are what the chart says, so they have the size of the text (14 px in the
+    // compact density, 15 px on a touch screen and below 768 px); before it was --lc-font-size-sm.
+    it("row text is text-primary in the size of the text, the value semibold with tabular figures; long words hyphenate", () => {
       const head = body('.lc-bar-chart__row-head');
-      expect(head).toMatch(/font-size: var\(--lc-font-size-sm\);/);
+      expect(head).toMatch(/font-size: var\(--lc-text\);/);
+      for (const part of ['label', 'value']) expect(body(`.lc-bar-chart__row-${part}`)).not.toMatch(/font-size/);
       expect(head).toMatch(/line-height: var\(--lc-line-height-normal\);/);
       expect(head).toMatch(/flex-wrap: wrap;/);
       const label = body('.lc-bar-chart__row-label');
