@@ -27,7 +27,7 @@ import {
 } from '@lifecorner/angular-ui-kit/icons';
 import { NgStyle } from '@angular/common';
 import { isSafeImageUrl } from '@lifecorner/angular-ui-kit/internal/url';
-import { nameWithText, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { nameWithText, needsScrollStop, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { OverlayStackService, TopLayerService } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { ZoomControl } from '@lifecorner/angular-ui-kit/internal/zoom';
 
@@ -244,6 +244,7 @@ export class GalleryComponent implements OnDestroy {
   private readonly lightbox = viewChild<ElementRef<HTMLElement>>('lightbox');
   private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
   private readonly lightboxContent = viewChild<ElementRef<HTMLElement>>('lightboxContent');
+  private readonly lightboxCaption = viewChild<ElementRef<HTMLElement>>('lightboxCaption');
   /** Element that opened the lightbox — focus returns there on close. */
   private triggerElement: HTMLElement | null = null;
 
@@ -322,6 +323,9 @@ export class GalleryComponent implements OnDestroy {
   /** A zoomed-in image scrolls, so its box is a named tab stop (WCAG 2.1.1). */
   protected lightboxScrolls = computed(() => this.lightboxZoom() > 100);
 
+  /** Whether a long caption at large text scrolls: then it is a named tab stop too. */
+  protected captionScrolls = signal(false);
+
   /** The region's name: the image's `alt`, then the lightbox's own name. */
   protected lightboxRegionName = computed(() => this.lightboxItem()?.alt || this.lightboxAriaLabel());
 
@@ -351,6 +355,19 @@ export class GalleryComponent implements OnDestroy {
           if (!lightbox.isConnected) this.closeLightbox(false);
         });
         observer.observe(lightbox);
+        onCleanup(() => observer.disconnect());
+      },
+    });
+    afterRenderEffect({
+      read: (onCleanup) => {
+        this.lightboxItem();
+        const caption = this.lightboxCaption()?.nativeElement;
+        if (!caption) return;
+        const measure = () => this.captionScrolls.set(needsScrollStop(caption));
+        measure();
+        if (typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(caption);
         onCleanup(() => observer.disconnect());
       },
     });
@@ -406,18 +423,23 @@ export class GalleryComponent implements OnDestroy {
 
   protected goToPrev(): void {
     const idx = this.lightboxIndex();
-    if (idx !== null && idx > 0) {
-      this.lightboxIndex.set(idx - 1);
-      this.zoomControl.reset();
-    }
+    if (idx !== null && idx > 0) this.showInLightbox(idx - 1);
   }
 
   protected goToNext(): void {
     const idx = this.lightboxIndex();
-    if (idx !== null && idx < this.filteredItems().length - 1) {
-      this.lightboxIndex.set(idx + 1);
-      this.zoomControl.reset();
+    if (idx !== null && idx < this.filteredItems().length - 1) this.showInLightbox(idx + 1);
+  }
+
+  private showInLightbox(index: number): void {
+    const caption = this.lightboxCaption()?.nativeElement;
+    if (caption) {
+      // The next image may have no caption that scrolls, and the focus would leave the lightbox.
+      if (document.activeElement === caption) this.lightbox()?.nativeElement.focus();
+      caption.scrollTop = 0;
     }
+    this.lightboxIndex.set(index);
+    this.zoomControl.reset();
   }
 
   protected downloadCurrent(): void {

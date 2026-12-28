@@ -121,24 +121,32 @@
     }
 
     <!-- Image -->
-    <div
-      #lightboxContent
-      class="gallery__lightbox-content"
-      [attr.tabindex]="lightboxScrolls() ? 0 : null"
-      [attr.role]="lightboxScrolls() ? 'region' : null"
-      [attr.aria-label]="lightboxScrolls() ? lightboxRegionName() : null"
-    >
-      <img
-        class="gallery__lightbox-image"
-        [src]="item.src"
-        [alt]="item.alt || ''"
-        [style.--gallery-zoom]="zoomControl.factor()"
-      />
+    <div class="gallery__lightbox-stage">
+      <div
+        #lightboxContent
+        class="gallery__lightbox-content"
+        [attr.tabindex]="lightboxScrolls() ? 0 : null"
+        [attr.role]="lightboxScrolls() ? 'region' : null"
+        [attr.aria-label]="lightboxScrolls() ? lightboxRegionName() : null"
+      >
+        <img
+          class="gallery__lightbox-image"
+          [src]="item.src"
+          [alt]="item.alt || ''"
+          [style.--gallery-zoom]="zoomControl.factor()"
+        />
+      </div>
     </div>
 
     <!-- Caption -->
     @if (item.caption) {
-      <div class="gallery__lightbox-caption">{{ item.caption }}</div>
+      <div
+        #lightboxCaption
+        class="gallery__lightbox-caption"
+        [attr.tabindex]="captionScrolls() ? 0 : null"
+        [attr.role]="captionScrolls() ? 'group' : null"
+        [attr.aria-label]="captionScrolls() ? lightboxRegionName() : null"
+      >{{ item.caption }}</div>
     }
   </div>
 }

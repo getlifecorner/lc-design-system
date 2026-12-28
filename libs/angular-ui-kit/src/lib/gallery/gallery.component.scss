@@ -175,13 +175,17 @@
     left: 0;
     right: 0;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 1rem;
+    gap: 4px;
+    padding: mix.capped(0.75rem) mix.capped(1rem);
     z-index: 2;
   }
 
   &__lightbox-counter {
+    flex: none;
+    white-space: nowrap;
     color: color-mix(in srgb, var(--lc-on-dark) 75%, transparent);
     font-size: var(--lc-font-size-sm);
     font-family: var(--lc-font-sans);
@@ -190,8 +194,11 @@
 
   &__lightbox-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-inline-start: auto;
   }
 
   &__lightbox-zoom {
@@ -202,12 +209,14 @@
     user-select: none;
   }
 
+  // At large text a button ends at 44 px, a full touch target, and the row wraps: in full size
+  // download and close stood outside the window of a phone (WCAG 1.4.4).
   &__lightbox-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: min(2.25rem, 44px);
+    height: min(2.25rem, 44px);
     border: none;
     border-radius: var(--lc-radius-badge);
     background: transparent;
@@ -235,8 +244,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 3rem;
-    height: 3rem;
+    width: mix.capped(3rem);
+    height: mix.capped(3rem);
     border: none;
     border-radius: 50%;
     background: var(--lc-scrim);
@@ -259,12 +268,17 @@
     }
 
     &--prev {
-      inset-inline-start: 1rem;
+      inset-inline-start: mix.capped(1rem);
     }
 
     &--next {
-      inset-inline-end: 1rem;
+      inset-inline-end: mix.capped(1rem);
     }
+  }
+
+  // Only large text needs this box, see below.
+  &__lightbox-stage {
+    display: contents;
   }
 
   // Since 3.64 the zoom changes the image's layout size, not a `transform`, so
@@ -303,11 +317,62 @@
     left: 0;
     right: 0;
     text-align: center;
-    padding: 1rem;
+    padding: mix.capped(1rem);
     color: color-mix(in srgb, var(--lc-on-dark) 90%, transparent);
     font-size: var(--lc-text);
     font-family: var(--lc-font-sans);
+    overflow-wrap: anywhere;
+    @include mix.hyphenate;
+
     z-index: 2;
+
+    // A tab stop while it scrolls. The ring stays inside: the box touches the edges of the window.
+    @include mix.focus-ring($color: var(--lc-on-dark), $offset: -4px);
+  }
+
+  // Large text: toolbar, picture and caption take a row each, so no text lies over the picture.
+  // The stage measures the row (`cqh`), and an upright picture fits into it as well. A caption
+  // takes at most 40 % of the height; a longer one scrolls.
+  @include mix.enlarged-text {
+    &__lightbox {
+      display: grid;
+      grid-template: 'bar' auto 'picture' minmax(0, 1fr) 'text' auto / minmax(0, 1fr);
+      align-items: normal;
+      justify-content: normal;
+    }
+
+    &__lightbox-toolbar {
+      position: relative;
+      grid-area: bar;
+    }
+
+    &__lightbox-nav {
+      grid-area: picture;
+    }
+
+    &__lightbox-stage {
+      display: grid;
+      grid-area: picture;
+      place-items: center;
+      container-type: size;
+      pointer-events: none;
+    }
+
+    &__lightbox-content {
+      max-height: min(80vh, 100%);
+      pointer-events: auto;
+    }
+
+    &__lightbox-image {
+      max-height: min(80vh, 100cqh);
+    }
+
+    &__lightbox-caption {
+      position: relative;
+      grid-area: text;
+      max-height: 40vh;
+      overflow-y: auto;
+    }
   }
 }
 
@@ -319,7 +384,8 @@
 // Forced colours: the ring is Highlight.
 @media (forced-colors: active) {
   .gallery__filter-btn:focus-visible,
-  .gallery__lightbox-content:focus-visible {
+  .gallery__lightbox-content:focus-visible,
+  .gallery__lightbox-caption:focus-visible {
     outline-color: Highlight;
   }
 }

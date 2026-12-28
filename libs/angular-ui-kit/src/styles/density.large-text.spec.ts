@@ -187,6 +187,8 @@ describe('rules for enlarged text only', () => {
         // Since 4.1: a long name in the legend wraps at any letter.
         'donut-chart/donut-chart.component.scss',
         'empty-state/empty-state.component.scss',
+        // Since 4.2: toolbar, picture and caption of the lightbox take a row each.
+        'gallery/gallery.component.scss',
         // Since 4.2: an English name gets a hyphen although it starts with a capital.
         'gantt-chart/gantt-chart.component.scss',
         'header/header.component.scss',
