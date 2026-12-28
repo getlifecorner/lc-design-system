@@ -510,6 +510,8 @@ describe('the charts with enlarged text (4.1)', () => {
       expect(values('legend')).toMatchObject({ 'flex-wrap': 'wrap', 'max-inline-size': '100%' });
       expect(values('legend-item')).toMatchObject({ 'flex-wrap': 'wrap', gap: `0 ${gap}`, 'min-inline-size': '0', 'padding-inline-start': `calc(${mark} + ${gap})` });
       expect(values('legend-dot')).toMatchObject({ 'margin-inline-start': `calc(-1 * (${mark} + ${gap}))` });
+      // Since 4.2 the mark stands beside the first line of a name that takes two.
+      expect(values('legend-dot')).toMatchObject({ 'align-self': 'flex-start', 'margin-block-start': `calc((1lh - ${mark}) / 2)` });
       expect(values('legend-dot')['inline-size'] ?? values('legend-dot')['width']).toBe(mark);
       expect(values(name)).toMatchObject({ flex: '1 1 0', 'max-inline-size': '100%', 'overflow-wrap': 'break-word' });
       expect(values(name, ENLARGED)).toEqual({ flex: '0 1 auto', 'min-inline-size': '0', 'overflow-wrap': 'anywhere' });

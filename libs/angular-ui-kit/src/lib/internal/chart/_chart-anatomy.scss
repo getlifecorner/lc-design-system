@@ -59,8 +59,11 @@
     padding-inline-start: calc(#{$dot} + #{$gap});
   }
 
-  // In front of the lines: the start of the entry is the start of its text.
+  // In front of the lines: the start of the entry is the start of its text. The mark stands
+  // beside the first line, also where the name takes two (4.2).
   &-dot {
+    align-self: flex-start;
+    margin-block-start: calc((1lh - #{$dot}) / 2);
     margin-inline-start: calc(-1 * (#{$dot} + #{$gap}));
   }
 
