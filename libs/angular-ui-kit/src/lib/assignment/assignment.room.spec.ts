@@ -142,3 +142,39 @@ describe('AssignmentComponent, the action of a slot', () => {
     expect(narrow('.lc-assignment__action:empty')).toEqual({ display: 'none' });
   });
 });
+
+// At 360 px with 200 % text the heading and the hint take 230 to 350 px of a pool of 360 px.
+describe('AssignmentComponent, the pool at enlarged text below 36rem', () => {
+  const ENLARGED = /style\(--_lc-text-enlarged: 1px\)\s+@container lc-assignment \(width < 36rem\)$/;
+  const MOUSE = /style\(--_lc-text-enlarged: 1px\).*@media not \(pointer: coarse\)$/;
+  const TOUCH = /style\(--_lc-text-enlarged: 1px\).*@media \(pointer: coarse\)$/;
+  const pool = '.lc-assignment .lc-assignment__pool';
+  const list = '.lc-assignment__items';
+
+  it('lies in the page like the slots, as high as its parts', () => {
+    expect(valuesOf(FILE, pool, ENLARGED)).toEqual({ position: 'static', 'max-block-size': 'none' });
+  });
+
+  it('limits its list only, which scrolls inside for the mouse; a row for a finger is as high as its tiles', () => {
+    expect(valuesOf(FILE, list, ENLARGED)).toEqual({ flex: 'none' });
+    expect(valuesOf(FILE, list, MOUSE)).toEqual({ 'max-block-size': 'max(var(--_pool-max), 12rem)' });
+  });
+
+  // Half the line left 87 px for a name at 360 px.
+  it('gives a tile the whole line, and 85 % of it for a finger, so the start of the next one shows', () => {
+    expect(valuesOf(FILE, '.lc-assignment__entry', ENLARGED)).toEqual({ 'max-inline-size': '100%' });
+    expect(valuesOf(FILE, '.lc-assignment__entry', TOUCH)).toEqual({ 'max-inline-size': '85%' });
+    expect(valuesOf(FILE, '.lc-assignment__entry', NARROW)).toEqual({ 'max-inline-size': 'calc(50% - 4px)' });
+  });
+
+  it('covers nothing, so a control that takes the focus keeps no room for it', () => {
+    expect(valuesOf(FILE, '.lc-assignment', ENLARGED)).toEqual({ '--_lc-assignment-pool': '0px' });
+  });
+
+  // Both have two classes, so the later one counts.
+  it('comes after the rule that makes it sticky', () => {
+    const at = (selector: string, value: string) => rulesOf(FILE).findIndex((rule) => rule.selectors.includes(selector) && rule.body['position'] === value);
+    expect(at('.lc-assignment--sticky .lc-assignment__pool', 'sticky')).toBeGreaterThan(-1);
+    expect(at(pool, 'static')).toBeGreaterThan(at('.lc-assignment--sticky .lc-assignment__pool', 'sticky'));
+  });
+});

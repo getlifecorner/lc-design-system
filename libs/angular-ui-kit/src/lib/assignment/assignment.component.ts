@@ -196,7 +196,8 @@ let nextId = 0;
  *
  * Layout: the pool stays in view (`stickyPool`) with at most 14rem or 40 % of the
  * window's height. The label stands beside its place from 36rem of width, above
- * it in less. CSS only, so it holds in prerendered HTML.
+ * it in less. There the pool scrolls with the page at enlarged text (from 125 %,
+ * since 4.2), and only its list is limited. CSS only, so it holds in prerendered HTML.
  *
  * Accessibility: the pool is a named group with one Tab stop (arrow keys, Home
  * and End move), each slot a select named by the slot, described by the sample,
@@ -302,7 +303,8 @@ export class AssignmentComponent {
   readonly searchFrom = input(10, { transform: numberAttribute });
 
   /**
-   * Keeps the pool in view while the slots scroll.
+   * Keeps the pool in view while the slots scroll. In less than 36rem of width it
+   * scrolls with them at enlarged text (from 125 %), where it would cover them.
    * @default true
    */
   readonly stickyPool = input(true, { transform: booleanAttribute });

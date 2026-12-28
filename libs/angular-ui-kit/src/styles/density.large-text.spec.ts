@@ -159,11 +159,13 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by forty-one components, each in one block after the rules it changes', () => {
+    it('is read by forty-three components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.2: the parts of a projected header wrap.
         'accordion/accordion.component.scss',
+        // Since 4.2: on a phone the pool lies in the page and shows its items.
+        'assignment/assignment.component.scss',
         // Since 4.2: a group wider than its place takes a second line.
         'avatar-group/avatar-group.component.scss',
         // Since 4.2: an English name with a capital letter gets a hyphen (`hyphenation.spec.ts`).

@@ -932,6 +932,43 @@
   }
 }
 
+// ── Enlarged text ────────────────────────────────────────────────────────────
+
+// The heading and the hint alone fill a pool of 14rem here, so it showed one tile or none, and
+// for a finger the tiles lay over the slots (4.2). It lies in the page like the slots, and what
+// it limits is its list. A row for a finger has the height of its tiles.
+@include mix.enlarged-text {
+  @container lc-assignment (width < 36rem) {
+    .lc-assignment {
+      // Nothing covers a control that takes the focus.
+      --_lc-assignment-pool: 0px;
+
+      .lc-assignment__pool {
+        position: static;
+        max-block-size: none;
+      }
+    }
+
+    .lc-assignment__items {
+      flex: none;
+
+      @media not (pointer: coarse) {
+        max-block-size: max(var(--_pool-max), 12rem);
+      }
+    }
+
+    // Half the line left 87 px for a name at 360 px, so its words broke. For a finger the
+    // start of the next tile still shows.
+    .lc-assignment__entry {
+      max-inline-size: 100%;
+
+      @media (pointer: coarse) {
+        max-inline-size: 85%;
+      }
+    }
+  }
+}
+
 @media (forced-colors: active) {
   // The text beside it says the same.
   .lc-assignment__ring {
