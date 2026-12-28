@@ -1,13 +1,14 @@
-/* The share of the budget beside where it went; on a phone one below the other. */
+/* The share of the budget beside where it went, as long as both have room: on a phone and
+   with enlarged text one below the other. */
 .money {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--lc-gap);
   align-items: center;
 
   > * { min-width: 0; }
-  lc-gauge { justify-self: center; }
-
-  @media (min-width: 768px) { grid-template-columns: 13rem minmax(0, 1fr); }
+  lc-gauge { display: grid; flex: 1 1 13rem; justify-items: center; }
+  lc-waterfall-chart { flex: 999 1 18rem; }
 }
 
 /* Three short steps stand side by side from 640 px of the card. */
