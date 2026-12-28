@@ -174,4 +174,45 @@ describe('BarChartComponent with enlarged text', () => {
     expect(at('.lc-bar-chart__axis', 'y2')).toEqual([170]);
     expect(texts('.lc-bar-chart__value')).toHaveLength(3);
   });
+
+  // Since 4.2.
+  it('horizontal: every bar has a line of text, so the chart is higher where `height` gives less', () => {
+    const height = () => Number(all('svg')[0].getAttribute('height'));
+    const YEAR_TOTAL = `Bar chart: ${YEAR.map(({ label, value }) => `${label} ${value}`).join(', ')}`;
+    for (const [px, high] of [
+      [10, 200],
+      [20, 415],
+    ]) {
+      render(296, px, { data: YEAR, orientation: 'horizontal' });
+      expect(height()).toBe(high);
+      expect(all('svg')[0].getAttribute('viewBox')).toBe(`0 0 296 ${high}`);
+      // Every name has its row; a long one is cut at 40 % of the chart.
+      expect(texts('.lc-bar-chart__label').map((name) => name.slice(0, 3))).toEqual(MONTHS.map((name) => name.slice(0, 3)));
+      expect(texts('.lc-bar-chart__value')).toEqual(COSTS.map(String));
+      expect(all('svg')[0].getAttribute('aria-label')).toBe(YEAR_TOTAL);
+    }
+    // A line of the values, whose text is 1.3 times as large as the tick labels.
+    const rows = at('.lc-bar-chart__value', 'y');
+    rows.slice(1).forEach((y, i) => expect(y - rows[i]).toBeGreaterThanOrEqual(1.2 * 1.3 * 20 - 0.01));
+    // Names alone need less, a chart that is high enough stays, and so does a vertical one.
+    render(296, 20, { data: YEAR, orientation: 'horizontal', showValues: false });
+    expect(height()).toBe(357);
+    render(296, 20, { data: YEAR, orientation: 'horizontal', height: 500 });
+    expect(height()).toBe(500);
+    render(296, 20, { data: YEAR });
+    expect(height()).toBe(200);
+  });
+
+  it('horizontal: the tick labels stay as far below the axis as at 100 % text', () => {
+    // Their figures are 0.727 of their size high.
+    const clear = (px: number) => {
+      render(600, px, { data: DEPARTMENTS, orientation: 'horizontal' });
+      return at('.lc-bar-chart__grid-label', 'y')[0] - 0.727 * px - at('.lc-bar-chart__axis', 'y2')[0];
+    };
+    expect(clear(10)).toBeCloseTo(4.7, 1);
+    expect(at('.lc-bar-chart__grid-label', 'y')[0]).toBe(182);
+    for (const px of [12, 15, 20]) expect(clear(px)).toBeGreaterThanOrEqual(4.7);
+    // Their descenders still end inside the chart.
+    expect(at('.lc-bar-chart__grid-label', 'y')[0] + 0.25 * 20).toBeLessThan(200);
+  });
 });

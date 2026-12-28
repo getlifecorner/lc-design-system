@@ -84,7 +84,7 @@
 } @else {
   <svg
     width="100%"
-    [attr.height]="height()"
+    [attr.height]="drawnHeight()"
     [attr.viewBox]="viewBox()"
     role="img"
     [attr.aria-label]="effectiveAriaLabel()"
@@ -122,7 +122,7 @@
           />
           <text
             [attr.x]="line.pos"
-            [attr.y]="plotBottom() + 12"
+            [attr.y]="tickLabelY()"
             text-anchor="middle"
             class="lc-bar-chart__grid-label"
           >

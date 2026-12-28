@@ -104,6 +104,12 @@ const SERIES_COLOR = 'var(--lc-area-1)';
  */
 const VALUE_DROP = 0.95;
 
+/** The size of a value (0.8125rem) per px of the tick labels; `VALUE_PER_TICK_FONT` is the one for its width. */
+const VALUE_SIZE_PER_TICK_FONT = 1.3;
+
+/** The least height of a horizontal bar's row with enlarged text, in lines: the height of a line in the kit's font. */
+const ROW_LINE = 1.2;
+
 /**
  * Bar chart component for comparing categorical data.
  *
@@ -173,6 +179,8 @@ export class BarChartComponent {
   /**
    * Chart height in pixels. A horizontal `'wrap'` chart takes the height of
    * its rows; a vertical `'wrap'` chart adds its label row below this height.
+   * With enlarged text a horizontal chart is higher where a bar would have less
+   * than one line of text (since 4.2).
    * @default 200
    */
   height = input<number>(200);
@@ -320,7 +328,7 @@ export class BarChartComponent {
   );
 
   protected readonly viewBox = computed(
-    () => `0 0 ${this.effectiveWidth()} ${this.height()}`
+    () => `0 0 ${this.effectiveWidth()} ${this.drawnHeight()}`
   );
 
   protected readonly isVertical = computed(() => this.orientation() === 'vertical');
@@ -340,6 +348,17 @@ export class BarChartComponent {
 
   /** What enlarged text adds to the tick label's 10 px (since 4.1): 0 at 100 %, 10 at 200 %. */
   private readonly textGrowth = computed(() => Math.max(0, this._tickFontPx() - CHART_TICK_FONT_PX));
+
+  /**
+   * The height of the drawing: `height`, and with enlarged text at least one line of text per
+   * horizontal bar (since 4.2), so every name and every value has its row.
+   */
+  protected readonly drawnHeight = computed(() => {
+    const height = this.height();
+    if (this.isVertical() || !this.textGrowth()) return height;
+    const px = this._tickFontPx() * (this.showValues() ? VALUE_SIZE_PER_TICK_FONT : LABEL_PER_TICK_FONT);
+    return Math.max(height, Math.ceil(this.PADDING_TOP + this.PADDING_BOTTOM + (this.data()?.length ?? 0) * ROW_LINE * px));
+  });
 
   /** Vertical with the labels in the SVG: the side bands, and which names and values are drawn (since 4.1). */
   private readonly columns = computed(() => {
@@ -458,7 +477,7 @@ export class BarChartComponent {
 
   private readonly plot = computed(() => {
     const w = this.effectiveWidth();
-    const h = this.height();
+    const h = this.drawnHeight();
     const { left, right } = this.bands();
     const vertical = this.isVertical();
     const top =
@@ -750,8 +769,8 @@ export class BarChartComponent {
     };
   });
 
-  /** Bottom edge of the plot — where horizontal-orientation tick labels sit. */
-  protected readonly plotBottom = computed(() => this.plot().y + this.plot().h);
+  /** Baseline of the tick labels under a horizontal chart. Enlarged, it moves down, clear of the axis (since 4.2). */
+  protected readonly tickLabelY = computed(() => this.plot().y + this.plot().h + 12 + CHART_NAME_DROP * this.textGrowth());
 
   /**
    * Bounds of the horizontal `'wrap'` rows: zero is always inside, and the
