@@ -63,6 +63,8 @@
   overflow: hidden;
   border-radius: var(--lc-radius-full);
   background-color: var(--lc-track);
+  // 4.2: the edge of the whole scale, as in lc-progress-bar. The parts cover it.
+  box-shadow: inset 0 0 0 1px var(--lc-field-line);
 
   .lc-target-bar--sm > & {
     block-size: 6px;
@@ -99,8 +101,13 @@
 
 @include marks.tones('.lc-target-bar__tone');
 
+// Opaque, so the edge of the track doesn't show through.
 .lc-target-bar__tint {
-  fill-opacity: 0.3;
+  fill: color-mix(in srgb, currentColor 30%, var(--lc-track));
+
+  @media (forced-colors: active) {
+    fill: color-mix(in srgb, currentColor 30%, Canvas);
+  }
 }
 
 // 2 px on, 2 px off, as high as the largest track (the track clips it).

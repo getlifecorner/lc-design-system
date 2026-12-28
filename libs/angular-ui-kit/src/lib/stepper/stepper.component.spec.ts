@@ -348,6 +348,13 @@ describe('StepperComponent narrow form', () => {
     expect(valuesOf(sheet, '.lc-stepper__label')).toMatchObject({ 'min-width': '0', 'overflow-wrap': 'break-word' });
   });
 
+  // 4.2: the track alone stands at 1.2:1 on a card, and each segment is a button.
+  it('a segment to come has the edge of the progress bar; forced colours have a border there', () => {
+    const sheet = 'stepper/stepper.component.scss';
+    expect(valuesOf(sheet, '.lc-stepper--horizontal .lc-stepper__step--pending::after', /width < 36rem/)['box-shadow']).toBe('inset 0 0 0 1px var(--lc-field-line)');
+    expect(valuesOf(sheet, '.lc-stepper--horizontal .lc-stepper__step::after', /forced-colors/)['box-shadow']).toBe('none');
+  });
+
   it('the summary is hidden from assistive tech and shows the progress text', () => {
     const fixture = TestBed.createComponent(StepperComponent);
     fixture.componentRef.setInput('steps', [{ label: 'Cart' }, { label: 'Shipping' }, { label: 'Pay' }]);

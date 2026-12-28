@@ -119,6 +119,13 @@ describe('TargetBarComponent (3.65)', () => {
     expect(host.querySelector('.lc-target-bar__value')?.classList).toContain('lc-target-bar__tone--success');
   });
 
+  // 4.2: the track alone stands at 1.2:1 on a card. The tint is opaque, so the edge ends at the forecast.
+  it('the whole scale has the edge of the progress bar, and the parts cover it', () => {
+    expect(css).toMatch(/\.lc-target-bar__track \{[^}]*box-shadow: inset 0 0 0 1px var\(--lc-field-line\);/);
+    expect(css).toMatch(/\n\.lc-target-bar__tint \{\s*fill: color-mix\(in srgb, currentColor 30%, var\(--lc-track\)\);/);
+    expect(css).not.toContain('fill-opacity');
+  });
+
   it('sizes and inline are classes', () => {
     const { host } = render({ size: 'lg', inline: true });
     expect(host.classList).toContain('lc-target-bar--inline');
@@ -128,6 +135,7 @@ describe('TargetBarComponent (3.65)', () => {
 
   it('forced colours: a line around the track, Highlight parts, CanvasText marks; no motion', () => {
     expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.lc-target-bar__track \{\s*outline: 1px solid CanvasText;/);
+    expect(css).toMatch(/\.lc-target-bar__tint \{\s*fill: color-mix\(in srgb, currentColor 30%, Canvas\);/);
     expect(css).toMatch(/\.lc-target-bar__tone--warning \{\s*color: Highlight;\s*fill: Highlight;/);
     expect(css).toMatch(/\.lc-target-bar__tick \{\s*fill: CanvasText;/);
     expect(css).not.toMatch(/transition|animation/);

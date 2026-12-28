@@ -31,6 +31,7 @@
   }
 
   // 4.0: a 4 px track, the filled part in the brand colour, the rest in the track tone.
+  // 4.2: the rest has the edge of lc-progress-bar, on both sides and at its end.
   &__input {
     -webkit-appearance: none;
     appearance: none;
@@ -38,17 +39,17 @@
     height: 4px;
     margin: 0;
     border-radius: var(--lc-radius-full);
-    background: linear-gradient(
-      var(--_towards, to right),
-      var(--lc-mark) var(--fill-percent, 0%),
-      var(--lc-track) var(--fill-percent, 0%)
-    );
+    background:
+      linear-gradient(var(--_towards, to right), var(--lc-mark) var(--fill-percent, 0%), transparent var(--fill-percent, 0%)),
+      linear-gradient(var(--lc-field-line), var(--lc-field-line)) var(--_end, right) / 1px 100% no-repeat,
+      linear-gradient(var(--lc-field-line) 1px, var(--lc-track) 1px calc(100% - 1px), var(--lc-field-line) calc(100% - 1px));
     outline: none;
     cursor: pointer;
     transition: background 0.15s ease;
 
     &:dir(rtl) {
       --_towards: to left;
+      --_end: left;
     }
 
     // Thumb (4.0): 20 px, a surface disc with a 2 px brand ring.
@@ -83,6 +84,7 @@
       height: 4px;
       border-radius: var(--lc-radius-full);
       background: var(--lc-track);
+      box-shadow: inset 0 0 0 1px var(--lc-field-line);
     }
 
     &::-moz-range-progress {
@@ -184,8 +186,8 @@
     border-block: calc((44px - 4px) / 2) solid transparent;
     margin-block: calc((4px - 44px) / 2);
     background-clip: padding-box;
-    // The outer radius is half the 44 px box; its inner radius, after the 20 px borders, is the track's end.
-    border-radius: var(--lc-radius-full);
+    // 2 px along the track and, after the 20 px borders, 2 px across it: both ends are round.
+    border-radius: 2px / 22px;
   }
 }
 

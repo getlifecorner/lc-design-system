@@ -31,6 +31,7 @@ const CORNERS: readonly Exception[] = [
   { sheet: 'badge', value: /^math\.div\(\$height, 2\)$/, reason: 'half of one line, so a wrapped badge is a rounded box and not a pill' },
   { sheet: 'log-viewer', value: /^calc\(0\.5lh/, reason: 'half of one line, so a jump button of two lines is a rounded box and not a pill' },
   { sheet: 'device-frame', value: /_lc-device-frame-bezel/, reason: "concentric with the device's bezel" },
+  { sheet: 'slider', value: /^2px \/ 22px$/, reason: 'round ends of the 4 px track inside the 44 px of touch' },
 ];
 
 const TEXT_SIZES: readonly Exception[] = [

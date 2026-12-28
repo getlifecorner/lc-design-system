@@ -291,6 +291,11 @@
     background-color: var(--lc-mark);
   }
 
+  // 4.2: the edge of a step to come, as in lc-progress-bar: each segment is a button.
+  .lc-stepper--horizontal .lc-stepper__step--pending::after {
+    box-shadow: inset 0 0 0 1px var(--lc-field-line);
+  }
+
   // Done is filled, the current step has the system's highlight, the others are empty.
   @media (forced-colors: active) {
     .lc-stepper--horizontal .lc-stepper__step::after {
@@ -298,6 +303,7 @@
       box-sizing: border-box;
       border: 1px solid CanvasText;
       background-color: Canvas;
+      box-shadow: none;
     }
 
     .lc-stepper--horizontal .lc-stepper__step--complete::after {

@@ -199,6 +199,22 @@ describe('SliderComponent', () => {
     });
   });
 
+  // 4.2: the track alone stands at 1.2:1 on a card. The edge is 4:1, on both sides and at the end of the scale.
+  it('the empty part has the edge of the progress bar, also in Firefox and from right to left', () => {
+    const file = 'slider/slider.component.scss';
+    const input = valuesOf(file, '.slider__input');
+    expect(input['background']).toContain('transparent var(--fill-percent, 0%)');
+    expect(input['background']).toContain('linear-gradient(var(--lc-field-line), var(--lc-field-line)) var(--_end, right)/1px 100% no-repeat');
+    expect(input['background']).toContain('linear-gradient(var(--lc-field-line) 1px, var(--lc-track) 1px calc(100% - 1px), var(--lc-field-line) calc(100% - 1px))');
+    expect(valuesOf(file, '.slider__input:dir(rtl)')).toEqual({ '--_towards': 'to left', '--_end': 'left' });
+    expect(valuesOf(file, '.slider__input::-moz-range-track')['box-shadow']).toBe('inset 0 0 0 1px var(--lc-field-line)');
+  });
+
+  // Until 4.1 both ends ran to a point over 22 px in Chromium and Safari.
+  it('the ends of the track stay round where the input takes taps on 44 px', () => {
+    expect(valuesOf('slider/slider.component.scss', '.slider__input', /max-width: 1023\.98px/)['border-radius']).toBe('2px/22px');
+  });
+
   // 4.1: the shorthand `background` there reset the clip, and the track filled the 44 px over label and message.
   it('keeps the track 4 px high in forced colours too, where the input takes taps on 44 px', () => {
     const file = 'slider/slider.component.scss';
