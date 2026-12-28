@@ -181,6 +181,74 @@ describe('GalleryComponent: the lightbox in the top layer (4.2)', () => {
     });
   });
 
+  describe('closed by code while a picture is open', () => {
+    /** jsdom has no ResizeObserver: the observers that run, and the call the browser makes. */
+    const observers = new Map<object, { notify: () => void; targets: Set<Element> }>();
+    const original = globalThis.ResizeObserver;
+    const resized = async () => {
+      for (const { notify, targets } of [...observers.values()]) if (targets.size) notify();
+      await settle();
+    };
+
+    beforeEach(() => {
+      observers.clear();
+      globalThis.ResizeObserver = class {
+        private readonly targets = new Set<Element>();
+        constructor(callback: ResizeObserverCallback) {
+          observers.set(this, { targets: this.targets, notify: () => callback([], this as unknown as ResizeObserver) });
+        }
+        observe(el: Element) {
+          this.targets.add(el);
+        }
+        unobserve(el: Element) {
+          this.targets.delete(el);
+        }
+        disconnect() {
+          this.targets.clear();
+        }
+      } as unknown as typeof ResizeObserver;
+      layer = fakeTopLayer();
+      start();
+    });
+
+    afterEach(() => {
+      globalThis.ResizeObserver = original;
+    });
+
+    it.each(['modal', 'drawer'] as const)('a %s that opens again shows no picture, and the page has its lock as before', async (kind) => {
+      const inside = kind === 'modal' ? '.lc-modal' : 'lc-drawer';
+      host[kind].set(true);
+      await settle();
+      const below = names();
+      await openPicture(inside, 1);
+      host[kind].set(false);
+      await settle();
+      // The drawer keeps its content until it has slid out.
+      while (q('.gallery__lightbox')) await new Promise((done) => setTimeout(done, 50));
+      await resized();
+      expect(names()).toEqual([]);
+      expect(document.body.style.overflow).toBe('');
+      host[kind].set(true);
+      await settle();
+      expect(q('.gallery__lightbox')).toBeNull();
+      expect(names()).toEqual(below);
+      expect(document.body.style.overflow).toBe('hidden');
+      // The next picture is above the dialog again, and Escape closes one layer at a time.
+      await openPicture(inside);
+      expect(names()).toEqual([...(below ?? []), 'gallery__lightbox']);
+      await press('Escape');
+      expect(host[kind]()).toBe(true);
+    });
+
+    it('a picture whose size changes stays', async () => {
+      await openPicture('.on-page');
+      await resized();
+      expect(names()).toEqual(['gallery__lightbox']);
+      await press('Escape');
+      expect(names()).toEqual([]);
+    });
+  });
+
   it('without the popover API it has the attributes of 4.1', async () => {
     start();
     await openPicture('.on-page');

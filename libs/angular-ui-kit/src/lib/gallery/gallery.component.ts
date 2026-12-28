@@ -342,7 +342,16 @@ export class GalleryComponent implements OnDestroy {
     afterRenderEffect({
       write: (onCleanup) => {
         const lightbox = this.lightbox()?.nativeElement;
-        if (lightbox) onCleanup(this.topLayer.raise(lightbox));
+        if (!lightbox) return;
+        onCleanup(this.topLayer.raise(lightbox));
+        // A dialog that code closes takes its projected gallery out of the document and keeps it
+        // alive: the picture ends there, or the dialog would open with it the next time.
+        if (typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(() => {
+          if (!lightbox.isConnected) this.closeLightbox(false);
+        });
+        observer.observe(lightbox);
+        onCleanup(() => observer.disconnect());
       },
     });
   }
