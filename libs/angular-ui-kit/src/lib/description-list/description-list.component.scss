@@ -417,6 +417,7 @@ $_share: 1000000;
 // row takes the press on its whole area already.
 @media (pointer: coarse) {
   .lc-dl__row:not(.lc-dl__row--link) .lc-dl__link {
+    position: relative; // over a badge or a suffix on the next line, which would take its lower part
     padding-block: max(0px, calc((44px - 1.1em) / 2));
   }
 

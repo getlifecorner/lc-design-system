@@ -9,10 +9,10 @@ describe('DescriptionListComponent, value links to touch (4.2)', () => {
   const FILE = 'description-list/description-list.component.scss';
   const touch = rulesOf(FILE).filter((rule) => /pointer: coarse/.test(rule.at));
 
-  it('the inline box of the link grows, so neither its text nor its line moves', () => {
+  it('the inline box of the link grows, so neither its text nor its line moves, and lies over a badge on the next line', () => {
     const link = touch.find((rule) => rule.selectors.some((selector) => selector.endsWith('.lc-dl__link')));
     expect(link?.selectors).toEqual(['.lc-dl__row:not(.lc-dl__row--link) .lc-dl__link']);
-    expect(link?.body).toEqual({ 'padding-block': 'max(0px, (44px - 1.1em) / 2)' });
+    expect(link?.body).toEqual({ position: 'relative', 'padding-block': 'max(0px, (44px - 1.1em) / 2)' });
   });
 
   it('its row in `rows` is at least as high; `stacked` has the room already', () => {
