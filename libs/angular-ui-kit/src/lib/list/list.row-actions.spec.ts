@@ -69,6 +69,20 @@ describe('ListComponent 3.3: row actions and affordance', () => {
     expect(second.getAttribute('aria-label')).toBeNull();
   });
 
+  // 4.2: a short action ("›") was 32 px wide on a phone; the layer itself is pinned in button.hit-area.spec.
+  it('gives every row action the touch area of 44 px, in a plain, a clickable and a link row', () => {
+    const everyActionHasIt = (): void => {
+      fixture.detectChanges();
+      expect(actionButtons().length).toBe(2);
+      for (const b of actionButtons()) expect(b.classList).toContain('btn-hit-touch');
+    };
+    everyActionHasIt();
+    fixture.componentRef.setInput('clickable', true);
+    everyActionHasIt();
+    fixture.componentRef.setInput('items', items.map((item) => ({ ...item, href: '#devices' })));
+    everyActionHasIt();
+  });
+
   it('marks the list as clickable only when rows act', () => {
     fixture.detectChanges();
     expect(el.querySelector('.lc-list')?.classList).not.toContain('lc-list--clickable');

@@ -71,6 +71,7 @@
             [size]="actionSize()"
             [ariaLabel]="item.actionAriaLabel ?? ''"
             class="lc-list__action"
+            hitArea="touch"
             [loading]="!!item.loading"
             (clicked)="onActionClick(item)"
           >
