@@ -332,6 +332,13 @@ describe('lc-command-palette(3.45)', () => {
       expect(document.querySelector('.lc-command-palette__empty')?.textContent).toBe('No results for “xyz”');
     });
 
+    it('writes a query with a dollar sign as it is typed (4.2)', () => {
+      type("$& $$ $` $'");
+      host.groups.set([]);
+      fixture.detectChanges();
+      expect(document.querySelector('.lc-command-palette__empty')?.textContent).toBe("No results for “$& $$ $` $'”");
+    });
+
     it('keeps the cursor on its option when results arrive above or below it', () => {
       key('ArrowDown');
       expect(activeLabel()).toBe('Cost centres');

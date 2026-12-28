@@ -368,7 +368,7 @@ export class CommandPaletteComponent implements OnDestroy {
   protected readonly emptyText = computed(() => {
     if (this.views().length) return '';
     const q = this.query().trim();
-    return q ? this.l().noResults.replace('{query}', q) : this.l().empty;
+    return q ? this.l().noResults.replace('{query}', () => q) : this.l().empty;
   });
 
   /** What the status would say now. */

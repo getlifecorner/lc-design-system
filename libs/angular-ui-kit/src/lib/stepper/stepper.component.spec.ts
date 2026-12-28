@@ -60,6 +60,17 @@ describe('StepperComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  // `$&`, `$$`, `` $` `` and `$'` mean something in the text a `replace` puts in (4.2).
+  it('writes a label with a dollar sign as it is in the name of the step', () => {
+    const label = "Offer $& $$ $` $' 2026";
+    fixture.componentRef.setInput('steps', [{ label }, { label: 'Send' }]);
+    fixture.componentRef.setInput('stepAriaLabel', 'Step {n} of {m}: {label}');
+    fixture.detectChanges();
+    expect(component.getStepAriaLabel(0)).toBe(`Step 1 of 2: ${label}`);
+    fixture.componentRef.setInput('stepAriaLabel', '{label} ({n}/{m})');
+    expect(component.getStepAriaLabel(0)).toBe(`${label} (1/2), ${label}`);
+  });
+
   it('should have 4 total steps', () => {
     expect(component.totalSteps()).toBe(4);
   });

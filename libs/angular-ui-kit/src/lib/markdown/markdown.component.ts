@@ -602,7 +602,7 @@ export class MarkdownComponent implements OnDestroy {
     this.httpSub?.unsubscribe();
     this.httpSub = this.http.get(url, { responseType: 'text' }).subscribe({
       next: (text) => this.resolvedMarkdown.set(text),
-      error: () => this.resolvedMarkdown.set(`*${this.loadErrorLabel().replace('{url}', url)}*`),
+      error: () => this.resolvedMarkdown.set(`*${this.loadErrorLabel().replace('{url}', () => url)}*`),
     });
   }
 

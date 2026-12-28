@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MarkdownComponent } from './markdown.component';
 
 describe('MarkdownComponent', () => {
@@ -9,7 +10,7 @@ describe('MarkdownComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MarkdownComponent],
-      providers: [provideHttpClient(withXhr())],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MarkdownComponent);
@@ -18,6 +19,17 @@ describe('MarkdownComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  // `$&`, `$$`, `` $` `` and `$'` mean something in the text a `replace` puts in (4.2).
+  it('writes an address with a dollar sign as it is into the error line', () => {
+    const url = "/files/offer-$&-$$-$'.md";
+    fixture.componentRef.setInput('src', url);
+    fixture.componentRef.setInput('loadErrorLabel', 'Could not load {url}.');
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne(url).flush('', { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent?.trim()).toBe(`Could not load ${url}.`);
   });
 
   it('should render headings', () => {

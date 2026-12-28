@@ -144,7 +144,7 @@ export class StepperComponent {
     const name = template
       .replace('{n}', String(index + 1))
       .replace('{m}', String(this.totalSteps()))
-      .replace('{label}', step.label);
+      .replace('{label}', () => step.label);
     const label = template.trimEnd().endsWith('{label}') ? '' : step.label;
     return [name, label, step.description ?? '', step.optional ? this.optionalLabel() : '']
       .filter(Boolean)

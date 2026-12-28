@@ -346,5 +346,22 @@ describe('lc-file-upload file states (3.61)', () => {
       pick(file('bericht.csv'));
       expect(rows()[0].querySelector('.file-upload__file-remove')?.getAttribute('aria-label')).toBe('bericht.csv entfernen');
     });
+
+    // `$&`, `$$`, `` $` `` and `$'` mean something in the text a `replace` puts in (4.2).
+    it('writes a name with a dollar sign as it is, in both buttons, the live message and the rejection', () => {
+      const name = "Offer $& $$ $` $' 2026.pdf";
+      host.removeLabel.set('Remove {name} here');
+      host.retryLabel.set('Send {name} again');
+      host.showRejections.set(true);
+      fixture.detectChanges();
+      pick(file(name), file(name.replace('.pdf', () => '.exe')));
+      const picked = host.selected[0].file;
+      setStates([{ file: picked, state: 'uploading' }]);
+      setStates([{ file: picked, state: 'failed', message: 'No connection' }]);
+      expect(rows()[0].querySelector('.file-upload__file-remove')?.getAttribute('aria-label')).toBe(`Remove ${name} here`);
+      expect(rows()[0].querySelector('.file-upload__file-retry')?.getAttribute('aria-label')).toBe(`Send ${name} again`);
+      expect(status()?.textContent).toContain(`${name}: Failed: No connection`);
+      expect(el().querySelector('.file-upload__rejections')?.textContent).toContain("Offer $& $$ $` $' 2026.exe");
+    });
   });
 });

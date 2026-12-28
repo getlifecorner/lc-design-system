@@ -115,7 +115,7 @@ export const DEFAULT_FILE_UPLOAD_REJECTION_LABELS: FileUploadRejectionLabels = {
 };
 
 /** `{name}` in a label is the file name; without it the name is appended (since 3.61). */
-const withName = (label: string, name: string) => (label.includes('{name}') ? label.replace(/\{name\}/g, name) : `${label} ${name}`);
+const withName = (label: string, name: string) => (label.includes('{name}') ? label.replace(/\{name\}/g, () => name) : `${label} ${name}`);
 
 /** RFC 9110 `token` (lower-cased): one MIME type or subtype, without parameters. */
 const MIME_PART = "[!#$%&'*+.^_`|~0-9a-z-]+";
