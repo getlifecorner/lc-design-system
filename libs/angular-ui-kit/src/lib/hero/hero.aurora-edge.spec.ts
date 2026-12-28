@@ -131,10 +131,11 @@ describe('lc-hero 3.55: aurora, grid, curved edge, no host title', () => {
       expect(body).toMatch(/background-size: 56px 56px;/);
       expect(body).toMatch(/mask-image: radial-gradient\(90% 100% at 85% 0%, #000 0%, transparent 100%\);/);
       expect(rule('.hero--aurora.hero--grid:not(.hero--light)')).toMatch(/isolation: isolate;/);
-      // The only `::before` of the stylesheet; the two others hide it: in forced colours, and
-      // on a phone behind the second colour of a slim title (4.1, `hero.title-media.spec.ts`).
+      // The only `::before` of the stylesheet; the three others hide it: in forced colours, on a
+      // phone behind the second colour of a slim title (4.1, `hero.title-media.spec.ts`), and on
+      // paper, where the band is white (4.3, `styles/print.spec.ts`).
       expect(css.match(/::before \{\s*content:/g)).toHaveLength(1);
-      expect(css.match(/::before/g)).toHaveLength(3);
+      expect(css.match(/::before/g)).toHaveLength(4);
     });
   });
 
