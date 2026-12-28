@@ -794,13 +794,19 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   }
 
   /**
-   * One option on, or back. With `showArrow` the first press goes to the choice, as in
-   * lc-select; once the user has typed, to the first match.
+   * One option on, or back. With nothing highlighted, on goes to the first and back to the
+   * last. With `showArrow` the first press goes to the choice, as in lc-select; once the user
+   * has typed, to the first match.
    */
   private moveHighlight(step: 1 | -1, total: number): void {
     if (total === 0) return;
     const chosen = this.query() && !this.showsChoice() ? -1 : this.chosenIndex();
-    this.highlightedIndex.update((i) => (i < 0 && chosen >= 0 ? chosen : (i + step + total) % total));
+    this.highlightedIndex.update((i) => {
+      if (i < 0 && chosen >= 0) return chosen;
+      // From before the first row, one on is the first; from behind the last, one back is the last.
+      const from = i < 0 && step < 0 ? total : i;
+      return (from + step + total) % total;
+    });
   }
 
   protected selectOption(option: ComboboxOption): void {
