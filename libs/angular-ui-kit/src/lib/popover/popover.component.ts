@@ -17,7 +17,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { OverlayStackService } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { OverlayStackService, RaisedPanel, TopLayerService } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { provideSurface } from '@lifecorner/angular-ui-kit/internal/surface';
 
 export type PopoverPosition = 'top' | 'bottom' | 'left' | 'right';
@@ -69,6 +69,7 @@ const LONG_PRESS_SLOP = 10;
  *   as an array; `openDelay` / `closeDelay` for hover and focus
  * - Since 3.45: public `open()`, `close()` and `toggle()`; `openChange` emits
  *   once per real change
+ * - Since 4.2 a panel that a scrolling parent would cut opens above it.
  * - Optional arrow indicator
  * - Click-outside and Escape to close (top-most overlay only)
  * - Content projection for trigger and body
@@ -222,6 +223,8 @@ export class PopoverComponent implements OnDestroy {
   /** Escape closed a hover / focus panel: it stays closed until pointer and focus have left. */
   private dismissed = false;
   private readonly unlisten: (() => void)[] = [];
+  /** Since 4.2: the panel in the browser's top layer, where a scrolling parent would cut it. */
+  private readonly raised = new RaisedPanel(inject(TopLayerService), 'popover__panel--raised', () => this.follow());
   private unlistenResize: (() => void) | null = null;
 
   constructor() {
@@ -235,6 +238,7 @@ export class PopoverComponent implements OnDestroy {
           this.watchLayout();
         } else {
           this.overlayStack.remove(this.overlayId);
+          this.raised.lower();
           this.placed.set(null);
           this.unlistenResize?.();
           this.unlistenResize = null;
@@ -308,6 +312,7 @@ export class PopoverComponent implements OnDestroy {
     this.unlistenResize?.();
     this.layoutObserver?.disconnect();
     if (this.placeFrame !== null) cancelAnimationFrame(this.placeFrame);
+    this.raised.lower();
     this.overlayStack.remove(this.overlayId);
   }
 
@@ -529,22 +534,16 @@ export class PopoverComponent implements OnDestroy {
     const align = this.align();
     const rtl = getComputedStyle(host).direction === 'rtl';
     const horizontal = side === 'top' || side === 'bottom';
-    let start: number;
-    let length: number;
-    let limit: number;
-    let centre: number;
-    if (horizontal) {
-      length = width;
-      limit = vw;
-      centre = t.left + t.width / 2;
-      if (align === 'center') start = centre - width / 2;
-      else start = (align === 'start') !== rtl ? t.left : t.right - width;
-    } else {
-      length = height;
-      limit = vh;
-      centre = t.top + t.height / 2;
-      start = align === 'center' ? centre - height / 2 : align === 'start' ? t.top : t.bottom - height;
-    }
+    const length = horizontal ? width : height;
+    const limit = horizontal ? vw : vh;
+    const centre = horizontal ? t.left + t.width / 2 : t.top + t.height / 2;
+    const startAt = (box: DOMRect): number => {
+      const from = horizontal ? box.left : box.top;
+      const to = horizontal ? box.right : box.bottom;
+      if (align === 'center') return (from + to - length) / 2;
+      return (align === 'start') !== (horizontal && rtl) ? from : to - length;
+    };
+    const start = startAt(t);
     let shift = 0;
     if (start < VIEWPORT_MARGIN) shift = VIEWPORT_MARGIN - start;
     else if (start + length > limit - VIEWPORT_MARGIN) shift = limit - VIEWPORT_MARGIN - (start + length);
@@ -556,6 +555,25 @@ export class PopoverComponent implements OnDestroy {
     // The arrow is placed in the padding box: 1 px (the border) less.
     if (Math.abs(arrow - length / 2) > 0.5) panel.style.setProperty('--_lc-popover-arrow', `${Math.round(arrow - 1)}px`);
     else panel.style.removeProperty('--_lc-popover-arrow');
+
+    // Since 4.2: where a scrolling parent would cut the panel, it goes to the top layer, at
+    // the same place. One that has no room in the window stays: its parent scrolls to it.
+    if (!this.raised.isUp && !(fits[side] && length + 2 * VIEWPORT_MARGIN <= limit)) return;
+    const box = (anchor.parentElement ?? anchor).getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(document.documentElement).fontSize) / 2 || GAP; // 0.5rem
+    const along = startAt(box) + shift;
+    const x = side === 'left' ? box.left - gap - width : side === 'right' ? box.right + gap : along;
+    const y = side === 'top' ? box.top - gap - height : side === 'bottom' ? box.bottom + gap : along;
+    this.raised.raise(panel, { left: x, top: y, right: x + width, bottom: y + height });
+    this.raised.place({ x, y: side === 'top' ? y + height : y, above: side === 'top' });
+  }
+
+  /** Since 4.2: a raised panel follows its trigger, and closes when that has scrolled out of view. */
+  private follow(): void {
+    const trigger = this.elementRef.nativeElement.querySelector('.popover__trigger');
+    if (!trigger || !this.raised.hasLost(trigger)) return this.place();
+    this.restoreFocus({ preventScroll: true });
+    this.close();
   }
 
   /** Lays the panel out as if it were new; one that has focus stays (it would lose it). */
@@ -596,11 +614,11 @@ export class PopoverComponent implements OnDestroy {
    * Closing removes the panel from the DOM; if focus is inside it (Escape after
    * tabbing in) it would silently drop to `<body>`, so send it back to the trigger.
    */
-  private restoreFocus(): void {
+  private restoreFocus(options?: FocusOptions): void {
     if (typeof document === 'undefined') return;
     const panel = this.elementRef.nativeElement.querySelector<HTMLElement>('.popover__panel');
     if (panel?.contains(document.activeElement)) {
-      this.triggerElement()?.focus();
+      this.triggerElement()?.focus(options);
     }
   }
 }

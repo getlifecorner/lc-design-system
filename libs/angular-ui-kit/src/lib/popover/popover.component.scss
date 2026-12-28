@@ -219,3 +219,24 @@
     animation: none;
   }
 }
+
+// ── In the top layer (since 4.2) ──
+// A panel that a scrolling parent would cut, raised where it is in the DOM. The component
+// sets its place in the window: the left edge, the upper edge or, above the trigger, the
+// lower one (so it grows away from it), and the width it has in place. The browser's own
+// style for `popover` is taken back. The class twice: it wins over the sides above.
+.popover__panel--raised.popover__panel--raised[popover] {
+  position: fixed;
+  inset: auto;
+  top: var(--_y);
+  bottom: calc(100% - var(--_y-end));
+  left: var(--_x);
+  width: var(--_w);
+  margin: 0;
+  transform: none;
+  overflow: visible;
+  color: var(--lc-ink);
+  // With reduced motion the foundation gives every change 0.01 ms, and the panel would
+  // stand at its old place for one frame.
+  transition-property: none;
+}

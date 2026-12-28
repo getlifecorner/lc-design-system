@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { AfterViewInit, ChangeDetectionStrategy, Component, viewChildren } from '@angular/core';
 import { PopoverComponent } from './popover.component';
 import { ButtonComponent } from '@lifecorner/angular-ui-kit/button';
+import { CardComponent } from '@lifecorner/angular-ui-kit/card';
+import { ListComponent, ListItemTemplateDirective } from '@lifecorner/angular-ui-kit/list';
 const NOTE_STYLE = 'margin: 0; font-size: 14px; line-height: 20px; color: var(--lc-ink);';
 
 /** Since 3.45: `align` and the viewport shift at the 360 px edges, opened at load. */
@@ -309,5 +311,49 @@ export const LongPressDescription: Story = {
   render: () => ({
     moduleMetadata: { imports: [PopoverLongPressDescriptionDemoComponent] },
     template: `<lc-popover-long-press-description-demo />`,
+  }),
+};
+
+/** Since 4.2: a panel that a scrolling list would cut opens above it. */
+export const InAScrollingList: Story = {
+  name: 'In a Scrolling List',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: every row has its own popover, and the list scrolls in 200px of its card. The list would cut the panel of a lower row, so that panel opens above it, at the same place, and follows its button while the list scrolls. When the button has scrolled out of view, the panel closes and the focus goes back to it. A panel that has room in the list opens as before. Nothing has to be set.',
+      },
+    },
+  },
+  render: () => ({
+    moduleMetadata: { imports: [CardComponent, ListComponent, ListItemTemplateDirective] },
+    props: {
+      projects: [
+        { id: 'morgenbucht', label: 'Morgenbucht roof garden', note: 'Crane from 9:00, access through the yard.' },
+        { id: 'ostkai', label: 'Ostkai courtyard', note: 'The plant list goes to the customer first.' },
+        { id: 'talbrueck', label: 'Talbrück reading garden', note: 'Handed over. The benches follow in spring.' },
+        { id: 'halmgrund', label: 'Halmgrund green roof', note: 'Waits for the substrate. New date: 11 Dec.' },
+        { id: 'rotkessel', label: 'Rotkessel terrace', note: 'The proposal is valid until 15 January.' },
+      ],
+    },
+    template: `
+      <div style="max-width: 420px; padding-bottom: 80px;">
+        <lc-card title="Projects">
+          <div style="height: 200px; overflow-y: auto;">
+            <lc-list [items]="projects" [flushEnd]="true" [showDividers]="true">
+              <ng-template lcListItem let-item>
+                <span style="display: flex; align-items: center; justify-content: space-between; gap: var(--lc-gap-sm); width: 100%;">
+                  <span>{{ item.label }}</span>
+                  <lc-popover align="end">
+                    <lc-button popover-trigger variant="outline" size="sm" [ariaLabel]="'Note on ' + item.label">Note</lc-button>
+                    <p popover-content style="width: 14rem; max-width: 100%; ${NOTE_STYLE}">{{ item.note }}</p>
+                  </lc-popover>
+                </span>
+              </ng-template>
+            </lc-list>
+          </div>
+        </lc-card>
+      </div>`,
   }),
 };

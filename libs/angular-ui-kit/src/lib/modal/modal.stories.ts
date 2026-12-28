@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { userEvent } from 'storybook/test';
+import { userEvent, waitFor } from 'storybook/test';
 import { ModalComponent } from './modal.component';
 import { ButtonComponent } from '../button/button.component';
 import { ChatComponent, type ChatMessage } from '../chat/chat.component';
@@ -585,6 +585,86 @@ export const PanelsInADialogDe: Story = {
       </lc-modal>
       <lc-toast-outlet closeAriaLabel="Benachrichtigung schließen" />`,
   }),
+};
+
+/** Since 4.2: a panel that the scrolling body would cut opens above it. */
+export const PanelsAtTheLastRowDe: Story = {
+  name: 'Panels at the Last Row DE',
+  decorators: [moduleMetadata({ imports: [DescriptionListComponent, PopoverComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: „Zufahrt“ (`lc-popover`) and „Vorlage“ (`lc-menu`) stand in the last row of a body that scrolls. The body would cut their panels at its lower edge, so they open above it, at the same place, and follow their button when the body scrolls. When the button has scrolled out of view, the panel closes. Escape closes the panel before the dialog. Nothing has to be set. The story opens „Zufahrt“ at load.',
+      },
+      story: { inline: false, height: '467px' },
+    },
+  },
+  render: () => ({
+    props: {
+      open: false,
+      menuOpen: false,
+      trigger: null,
+      delivery: [
+        { label: 'Substrat', value: '40 Säcke' },
+        { label: 'Hochbeete', value: '6 Stück' },
+        { label: 'Leuchten', value: '12 Stück' },
+        { label: 'Kies', value: '1,5 t' },
+        { label: 'Vlies', value: '80 m²' },
+        { label: 'Stauden', value: '240 Stück' },
+        { label: 'Gräser', value: '96 Stück' },
+        { label: 'Regentonnen', value: '3 Stück' },
+        { label: 'Schläuche', value: '4 × 25 m' },
+        { label: 'Bänke', value: '5 Stück' },
+        { label: 'Rankgitter', value: '8 Stück' },
+        { label: 'Kantensteine', value: '36 m' },
+        { label: 'Rindenmulch', value: '2 m³' },
+        { label: 'Werkzeugkisten', value: '2 Stück' },
+        { label: 'Wassertank', value: '1 Stück' },
+        { label: 'Schubkarren', value: '3 Stück' },
+      ],
+      templates: [
+        { id: 'substrate', label: 'Substrat' },
+        { id: 'beds', label: 'Hochbeete' },
+        { id: 'lights', label: 'Leuchten' },
+      ],
+    },
+    template: `
+      <div lang="de">
+        <lc-button variant="primary" (click)="trigger = $any($event.currentTarget); open = true">Lieferung prüfen</lc-button>
+      </div>
+      <lc-modal lang="de" [open]="open" (openChange)="open = $event" [returnFocusTo]="trigger" ariaLabelledBy="check-title" closeAriaLabel="Schließen">
+        <div slot="header"><h2 id="check-title">Lieferung prüfen</h2></div>
+        <div slot="body" style="display: grid; gap: var(--lc-gap);">
+          <lc-description-list [items]="delivery"></lc-description-list>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--lc-gap-sm);">
+            <lc-popover>
+              <lc-button popover-trigger variant="outline">Zufahrt</lc-button>
+              <p popover-content style="width: 14rem; max-width: 100%; margin: 0; font-size: var(--lc-text-sm); line-height: 1.45; color: var(--lc-ink);">Der Kran steht von 9:00 bis 10:30 vor dem Tor.</p>
+            </lc-popover>
+            <lc-menu position="bottom-left" [items]="templates" [open]="menuOpen" (itemClick)="menuOpen = false" (closed)="menuOpen = false">
+              <lc-button trigger variant="outline" (clicked)="menuOpen = !menuOpen">Vorlage<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
+            </lc-menu>
+          </div>
+        </div>
+        <div slot="footer" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
+          <lc-button variant="primary" (click)="open = false">Fertig</lc-button>
+        </div>
+      </lc-modal>`,
+  }),
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const button = (text: string): HTMLButtonElement => {
+      const found = Array.from(canvasElement.querySelectorAll('button')).find((b) => b.textContent?.trim() === text);
+      if (!found) throw new Error(`No button "${text}"`);
+      return found;
+    };
+    await userEvent.click(button('Lieferung prüfen'));
+    const access = await waitFor(() => button('Zufahrt'));
+    access.scrollIntoView({ block: 'end' });
+    await userEvent.click(access);
+  },
 };
 
 /** Since 4.1: a small form and a short question without the lines. */

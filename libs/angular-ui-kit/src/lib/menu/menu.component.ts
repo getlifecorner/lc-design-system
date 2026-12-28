@@ -31,7 +31,7 @@ import { ViewportRuler } from '@angular/cdk/scrolling';
 import { BadgeComponent, type BadgeTone } from '@lifecorner/angular-ui-kit/badge';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHECK } from '@lifecorner/angular-ui-kit/icons';
-import { OverlayStackService } from '@lifecorner/angular-ui-kit/internal/overlay';
+import { OverlayStackService, RaisedPanel, TopLayerService } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
@@ -367,6 +367,8 @@ const ROOM_KEEP = 240;
  *   the trigger or anchor; `popupControls` draws control rows in a popup (Tab
  *   walks parts and controls); `MenuItem.partLabel` and `partAriaLabel` name
  *   the later `role="menu"` parts
+ * - Since 4.2 a panel at the projected trigger that a scrolling parent would cut
+ *   opens above it
  *
  * @example
  * ```html
@@ -424,7 +426,9 @@ export class MenuComponent implements OnDestroy {
    * px of room beside the anchor (the two 8 px viewport margins); with less,
    * the panel is pushed to a gap of about 0 and may cover a centred anchor.
    * Since 4.0: a panel below or above the projected trigger moves sideways
-   * where it would leave the window, so that it stays 8 px inside it.
+   * where it would leave the window, so that it stays 8 px inside it. Since 4.2:
+   * a panel that a scrolling parent would cut opens above it, and on the other
+   * side of the trigger where only that one has room in the window.
    * @default 'bottom-right'
    */
   readonly position = input<MenuPosition>('bottom-right');
@@ -750,6 +754,12 @@ export class MenuComponent implements OnDestroy {
   private readonly renderer = inject(Renderer2);
   private readonly injector = inject(Injector);
   private readonly overlayStack = inject(OverlayStackService);
+  /** Since 4.2: the panel in the browser's top layer, where a scrolling parent would cut it. */
+  private readonly raised = new RaisedPanel(inject(TopLayerService), 'lc-menu__dropdown--raised', () => this.follow());
+  /** Since 4.2: where a raised panel stood in place: its left edge from the trigger's, unshifted, and its gap, px. */
+  private inPlace = { left: 0, gap: ROOM_GAP };
+  /** Since 4.2: the trigger has scrolled out of view, so the focus goes back to it without scrolling. */
+  private focusOptions: FocusOptions | undefined;
 
   /** Since 3.48: the element focused when the menu opened (the last focus-return target). */
   private openedFrom: HTMLElement | null = null;
@@ -819,6 +829,8 @@ export class MenuComponent implements OnDestroy {
           this.overlayStack.remove(this.menuId);
           this.listen(false);
           this.restoreFocus();
+          this.focusOptions = undefined;
+          this.raised.lower();
           this.openedAnchor = null;
           this.openedReturnTo = null;
           this.activeIndex.set(-1);
@@ -885,31 +897,44 @@ export class MenuComponent implements OnDestroy {
       });
     });
 
-    // Since 4.0: a panel at the projected trigger stays inside the window.
+    // Since 4.0: a panel at the projected trigger stays inside the window; since
+    // 4.2 it also leaves a parent that would cut it, before it takes the focus.
     afterRenderEffect(() => {
-      const open = this.popupOpen() && !this.activeAnchor() && !isSidePosition(this.effectivePosition());
+      const open = this.popupOpen() && !this.activeAnchor();
+      const beside = isSidePosition(this.effectivePosition());
       this.items();
       this.loading();
       untracked(() => {
-        if (open) this.keepInWindow();
+        this.raised.release();
+        if (!open) return;
+        if (!beside) this.keepInWindow();
+        this.leaveParent();
       });
+    });
+
+    // Since 4.2: a room panel knows its size and its side one render later.
+    afterRenderEffect(() => {
+      if (this.room()) untracked(() => this.leaveParent());
     });
 
     // Since 3.49: and on window resize while it is open (CDK's throttled resize).
     effect((onCleanup) => {
       if (!this.popupOpen()) return;
       const room = this.roomMode();
-      const atTrigger = !this.activeAnchor() && !isSidePosition(this.position());
+      const atTrigger = !this.activeAnchor();
+      const beside = isSidePosition(this.position());
       if (!room && !atTrigger) return;
       const subscription = this.viewportRuler.change().subscribe(() => {
         if (room) this.measureRoom(false);
-        if (atTrigger) this.keepInWindow();
+        if (atTrigger && !beside) this.keepInWindow();
+        this.leaveParent();
       });
       onCleanup(() => subscription.unsubscribe());
     });
   }
 
   ngOnDestroy(): void {
+    this.raised.lower();
     this.overlayStack.remove(this.menuId);
     this.listen(false);
   }
@@ -1343,6 +1368,53 @@ export class MenuComponent implements OnDestroy {
   }
 
   /**
+   * Since 4.2: raises a panel at the projected trigger that a scrolling parent
+   * would cut to the browser's top layer, at the same place, and places a raised
+   * one from the trigger. It opens on the other side of the trigger where only that
+   * one has room; `maxHeight="room"` and a side position keep theirs. A panel that
+   * has no room in the window stays in place: its parent can scroll to it.
+   */
+  private leaveParent(): void {
+    const panel = this.panelElement()?.nativeElement;
+    const menu = this.elementRef.nativeElement.querySelector<HTMLElement>('.lc-menu');
+    if (!panel?.offsetWidth || !menu || !this.popupOpen() || this.activeAnchor() || (this.roomMode() && !this.room())) return;
+    const beside = this.sidePosition();
+    const trigger = menu.getBoundingClientRect();
+    const { clientWidth, clientHeight } = panel.ownerDocument.documentElement;
+    const { offsetWidth: width, offsetHeight: height } = panel;
+    const wanted = this.effectivePosition().startsWith('top');
+    if (!this.raised.isUp) {
+      const shift = parseFloat(panel.style.getPropertyValue('--_lc-menu-shift')) || 0;
+      const gap = wanted ? -panel.offsetTop - height : panel.offsetTop - menu.offsetHeight;
+      this.inPlace = { left: panel.offsetLeft - shift, gap };
+    }
+    const { left, gap } = this.inPlace;
+    const start = trigger.left + left;
+    const x = beside ? start : Math.max(ROOM_MARGIN, Math.min(start, clientWidth - ROOM_MARGIN - width));
+    const hasRoom = (up: boolean): boolean =>
+      (up ? trigger.top : clientHeight - trigger.bottom) - gap - ROOM_MARGIN >= height;
+    const flips = !beside && !this.roomMode() && !hasRoom(wanted) && hasRoom(!wanted);
+    const above = flips ? !wanted : wanted;
+    const inside = beside
+      ? trigger.top + height <= clientHeight && x >= 0 && x + width <= clientWidth
+      : this.roomMode() || hasRoom(above);
+    if (!this.raised.isUp && !inside) return;
+    const edge = (up: boolean): number => (beside ? trigger.top : up ? trigger.top - gap : trigger.bottom + gap);
+    // The parent cuts it where it stands in place, whichever side it takes above the parent.
+    const top = wanted ? edge(true) - height : edge(false);
+    this.raised.raise(panel, { left: x, top, right: x + width, bottom: top + height });
+    this.raised.place({ x, y: edge(above), above });
+  }
+
+  /** Since 4.2: a raised panel follows its trigger, and closes when that has scrolled out of view. */
+  private follow(): void {
+    const menu = this.elementRef.nativeElement.querySelector('.lc-menu');
+    if (!menu || !this.raised.hasLost(menu)) return this.leaveParent();
+    this.focusOptions = { preventScroll: true };
+    this.close();
+  }
+
+  /**
    * Since 3.49: the room below and above the origin, px: an element anchor or
    * the projected trigger's `.lc-menu` box less the 8 px gap and the 8 px
    * viewport margin; a point less the margin only. Below an overlay origin
@@ -1438,12 +1510,12 @@ export class MenuComponent implements OnDestroy {
   private returnFocus(): void {
     const target = this.returnFocusTarget();
     if (target) {
-      target.focus();
+      target.focus(this.focusOptions);
       if (target.ownerDocument.activeElement === target) return;
     }
     const trigger = this.triggerElement();
     if (trigger) {
-      trigger.focus();
+      trigger.focus(this.focusOptions);
       return;
     }
     const anchor = this.anchorElement() ?? this.openedAnchor;

@@ -6,6 +6,8 @@
  */
 export * from './overlay-stack.service';
 export * from './top-layer.service';
+export * from './clipping-parent';
+export * from './raised-panel';
 export * from './overlay-insets.service';
 export * from './focus-return';
 export * from './field-list-positions';
