@@ -215,7 +215,7 @@
   cursor: pointer;
   transition: background-color 0.1s;
 
-  // With `showArrow`, as in lc-select; the keyboard's place shows on top of it.
+  // With `startAtChoice`, as in lc-select; the keyboard's place shows on top of it.
   &--selected {
     @include parts.option-selected;
   }

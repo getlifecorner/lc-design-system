@@ -129,7 +129,7 @@
             [class.lc-combobox__option--disabled]="option.disabled"
             role="option"
             [id]="optionId(idx)"
-            [attr.aria-selected]="idx === (arrow() ? chosenIndex() : highlightedIndex())"
+            [attr.aria-selected]="idx === (startsAtChoice() ? chosenIndex() : highlightedIndex())"
             [attr.aria-disabled]="option.disabled"
             (click)="!option.disabled && selectOption(option)"
             (mouseenter)="highlightedIndex.set(idx)"
@@ -164,7 +164,7 @@
           [class.lc-combobox__option--highlighted]="highlightedIndex() === flatOptions().length"
           role="option"
           [id]="createOptionId"
-          [attr.aria-selected]="!arrow() && highlightedIndex() === flatOptions().length"
+          [attr.aria-selected]="!startsAtChoice() && highlightedIndex() === flatOptions().length"
           (click)="onCreateNew()"
           (mouseenter)="highlightedIndex.set(flatOptions().length)"
         >

@@ -144,7 +144,13 @@ Use when the reader types a value, or when options come from a server (\`loadOpt
     showArrow: {
       control: 'boolean',
       description:
-        'Shows the arrow of `lc-select` at the end of the field (since 4.2), for a single choice from a given list that stands beside other selects. The arrow turns while the list is open and closes it; a click on the field opens it, also with `openOnFocus` off or when the field has the focus already. The list then shows every option until the user types, with the choice marked, and the arrow keys start at it. That click also selects the text of the choice, so typing replaces it. Text that is no choice goes when the focus leaves the field, and the text of the choice comes back. No effect with `multiple`.',
+        'Shows the arrow of `lc-select` at the end of the field (since 4.2), for a single choice from a given list that stands beside other selects. The arrow turns while the list is open and closes it; a click on the field opens it, also with `openOnFocus` off or when the field has the focus already. It includes `startAtChoice`: the list opens at the choice, and typing replaces its text. No effect with `multiple`.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    startAtChoice: {
+      control: 'boolean',
+      description:
+        'Opens the list at the choice, as `lc-select` does (since 4.3): the list shows every option until the user types, with the choice marked, the arrow keys start at it, and typing replaces its text instead of adding to it. For a single choice from a given list. Text that is no choice goes when the focus leaves the field. `showArrow` includes it. No effect with `multiple`.',
       table: { defaultValue: { summary: 'false' } },
     },
     required: {
@@ -357,7 +363,7 @@ export const StartsWithAChoice: Story = {
     docs: {
       description: {
         story:
-          'Since 3.29: `[(value)]="month"` binds the `value` of the chosen option, so the field starts with „Juli 2026“ for `\'2026-07\'`, also when the options arrive later. The page sets it again (Auf September setzen) or back to `null` (Zurücksetzen) without an event; every choice or clear by the user writes the new value back (the line below follows it), next to the unchanged `valueChange` with the option object.',
+          'Since 3.29: `[(value)]="month"` binds the `value` of the chosen option, so the field starts with „Juli 2026“ for `\'2026-07\'`, also when the options arrive later. The page sets it again (Auf September setzen) or back to `null` (Zurücksetzen) without an event; every choice or clear by the user writes the new value back (the line below follows it), next to the unchanged `valueChange` with the option object. Since 4.3 the field sets `startAtChoice`: its list opens with every month and the chosen one marked, and typing replaces the text.',
       },
     },
   },
@@ -371,6 +377,7 @@ export const StartsWithAChoice: Story = {
           placeholder="Monat suchen …"
           emptyMessage="Keine Treffer"
           clearAriaLabel="Auswahl löschen"
+          [startAtChoice]="true"
           [(value)]="month"
         />
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
@@ -798,6 +805,41 @@ export const WithArrow: Story = {
       },
     },
   },
+};
+
+/** Since 4.3: the same field with and without `startAtChoice`, German names. */
+export const StartAtChoiceDe: Story = {
+  name: 'Start at Choice (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.3: `startAtChoice` for a single choice from a given list, without the arrow. Click into the left field: the list shows all eight options with „4713 Bauleitung“ marked, and its text is selected, so typing „Ein“ leaves „4715 Einkauf“ alone. In the right field, without the input, the list holds the one option its text matches, and what you type is added to the text. Leave either field with other or no text in it: „4713 Bauleitung“ comes back, because the value is still set. Only the × clears it.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      costCentres: [
+        { value: '4711', label: '4711 Verwaltung' },
+        { value: '4712', label: '4712 Vertrieb' },
+        { value: '4713', label: '4713 Bauleitung' },
+        { value: '4714', label: '4714 Gartenpflege' },
+        { value: '4715', label: '4715 Einkauf' },
+        { value: '4716', label: '4716 Fuhrpark' },
+        { value: '4717', label: '4717 Bewässerung' },
+        { value: '4718', label: '4718 Beleuchtung' },
+      ],
+    },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 50% - 8px)), 1fr)); gap: 16px; max-width: 560px;">
+        <lc-combobox label="Kostenstelle" helperText="Mit startAtChoice" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen"
+                     [startAtChoice]="true" [options]="costCentres" value="4713" />
+        <lc-combobox label="Kostenstelle" helperText="Ohne startAtChoice" placeholder="Kostenstelle suchen …" emptyMessage="Keine Treffer" clearAriaLabel="Auswahl löschen"
+                     [options]="costCentres" value="4713" />
+      </div>`,
+  }),
 };
 
 /** Since 4.2: select and combobox side by side, German names. */

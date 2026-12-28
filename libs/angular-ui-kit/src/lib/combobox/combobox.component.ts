@@ -7,6 +7,7 @@ import {
   signal,
   computed,
   afterRenderEffect,
+  DestroyRef,
   effect,
   ElementRef,
   viewChild,
@@ -307,21 +308,30 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * Shows the arrow of `lc-select` at the end of the field (since 4.2), for a
    * single choice from a given list that stands beside other selects. The arrow
    * turns while the list is open and closes it; a click on the field opens it,
-   * also with `openOnFocus` off or when the field has the focus already. The
-   * list then shows every option until the user types, with the choice marked, and
-   * the arrow keys start at it. That click also selects the text of the choice, so
-   * typing replaces it. When the focus leaves the field, the text of the choice comes
-   * back, also in an emptied field; the × is what clears the value. No effect with
-   * `multiple`.
+   * also with `openOnFocus` off or when the field has the focus already. It
+   * includes `startAtChoice`: the list opens at the choice, and typing replaces
+   * its text. No effect with `multiple`.
    * @default false
    */
   readonly showArrow = input(false, { transform: booleanAttribute });
+
+  /**
+   * Opens the list at the choice, as `lc-select` does (since 4.3): the list shows
+   * every option until the user types, with the choice marked, the arrow keys start
+   * at it, and typing replaces its text instead of adding to it. For a single choice
+   * from a given list. Text that is no choice goes when the focus leaves the field.
+   * `showArrow` includes it. No effect with `multiple`.
+   * @default false
+   */
+  readonly startAtChoice = input(false, { transform: booleanAttribute });
 
   /**
    * The `value` of the chosen option, two-way (since 4.0): `[(value)]="month"`,
    * the option's `value` string. With `multiple` an array of them,
    * `null` without a choice. Shows the label from `options`; a value they don't
    * hold yet shows an empty field (no chip) and is filled in when they do.
+   * Since 4.3 the label of a single choice comes back when the focus leaves the field
+   * with other or no text in it; the × is what clears the value.
    * Emits `valueChange` on every choice, removal and clear of the user; a value
    * written by the page or a form does not emit. The option object comes with
    * `optionSelect`.
@@ -340,7 +350,10 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   /** In a form, and with `controlled`, a value that is set back shows again (since 4.2). */
   private readonly written = followWritten(this.value, 'value', this.controlled);
 
-  /** Query change event */
+  /**
+   * The text the user types; since 4.3 also the label of the choice when it comes back
+   * as the focus leaves the field.
+   */
   readonly queryChange = output<string>();
 
   /** The option object the user chose, after `valueChange`. */
@@ -381,6 +394,9 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   /** `showArrow`, for a single choice only. */
   protected readonly arrow = computed(() => this.showArrow() && !this.multiple());
 
+  /** `startAtChoice`, which `showArrow` includes, for a single choice only. */
+  protected readonly startsAtChoice = computed(() => (this.startAtChoice() || this.showArrow()) && !this.multiple());
+
   /** The chosen values as a list, also those `options` don't hold (yet). */
   private readonly values = computed<readonly string[]>(() => {
     const value: ComboboxValue = this.value();
@@ -410,9 +426,9 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     computation: ({ label }) => label,
   });
 
-  /** With `showArrow`: the field shows its choice, so its text is no query. */
+  /** With `startAtChoice`: the field shows its choice, so its text is no query. */
   private readonly showsChoice = computed(
-    () => this.arrow() && this.values().length > 0 && this.query() === this.selectedLabel(),
+    () => this.startsAtChoice() && this.values().length > 0 && this.query() === this.selectedLabel(),
   );
 
   /** Resolved visible options */
@@ -425,7 +441,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       opts = this.asyncOptions();
     } else {
       opts = this.options();
-      // With the arrow the label of the choice is no query: it would leave a list of one.
+      // With `startAtChoice` the label of the choice is no query: it would leave a list of one.
       if (!this.showsChoice() && q.length >= this.minChars()) {
         opts = opts.filter(
           (o) =>
@@ -467,9 +483,9 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     return this.groupedOptions().flatMap((g) => g.items);
   });
 
-  /** With `showArrow`: the place of the choice in the list, which marks it as lc-select does; else -1. */
+  /** With `startAtChoice`: the place of the choice in the list, which marks it as lc-select does; else -1. */
   protected readonly chosenIndex = computed(() =>
-    this.arrow() ? this.flatOptions().findIndex((option) => option.value === this.values()[0]) : -1,
+    this.startsAtChoice() ? this.flatOptions().findIndex((option) => option.value === this.values()[0]) : -1,
   );
 
   /**
@@ -517,6 +533,8 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
 
   constructor() {
     fieldListLayer(this.isOpen);
+    // The field may leave the page with the focus in it, e.g. in a dialog that closes.
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.settling));
     // Async loading pipe. `debounce` (not `debounceTime`) reads the signal per
     // emission, so `debounceMs` is honoured after inputs are populated.
     this.querySubject
@@ -552,7 +570,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       });
     });
 
-    // With `showArrow` a list opens at the choice, as in lc-select.
+    // With `startAtChoice` a list opens at the choice, as in lc-select.
     afterRenderEffect(() => {
       const panel = this.dropdownEl()?.nativeElement;
       if (!panel || !untracked(this.showsChoice)) return;
@@ -607,7 +625,9 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * @param options Passed to the native `focus()`.
    */
   focus(options?: FocusOptions): void {
+    const wasOpen = this.isOpen();
     this.inputEl()?.nativeElement.focus(options);
+    if (!wasOpen && this.isOpen()) this.selectChoiceText();
   }
 
   /**
@@ -635,7 +655,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     return !!button && (event.currentTarget as Element).contains(button);
   }
 
-  /** Whether the list was closed when the pointer went down: the focus opens it before the click. */
+  /** Whether the list was closed before a click: the focus opens it on the press, or as the label is clicked. */
   private pressedClosed = false;
 
   /**
@@ -651,7 +671,8 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * A click on the frame beside the input and its buttons focuses the input.
    * With `openOnFocus` off (since 3.32), a click or tap on the input or the
    * frame also opens the list, which focus alone no longer does. With
-   * `showArrow` (since 4.2) every click opens it; the arrow answers itself.
+   * `startAtChoice` every click opens it, also when the field has the focus; the arrow of
+   * `showArrow` answers itself.
    */
   protected onFrameClick(event: MouseEvent): void {
     if (this.disabled() || (event.target as Element).closest('.lc-combobox__arrow')) return;
@@ -662,12 +683,12 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     }
     const opens = this.pressedClosed || !this.isOpen();
     this.pressedClosed = false;
-    if (!this.openOnFocus() || this.arrow()) this.openIfAny();
+    if (!this.openOnFocus() || this.startsAtChoice()) this.openIfAny();
     if (opens) this.selectChoiceText();
   }
 
   /**
-   * With `showArrow`: what the user types next replaces the text of the choice, as long as it
+   * With `startAtChoice`: what the user types next replaces the text of the choice, as long as it
    * stands there unchanged. After the click, because a press on selected text sets the caret then.
    */
   private selectChoiceText(): void {
@@ -705,7 +726,9 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   }
 
   protected onInputFocus(): void {
-    if (this.openOnFocus()) this.openIfAny();
+    if (!this.openOnFocus()) return;
+    if (!this.isOpen()) this.pressedClosed = true;
+    this.openIfAny();
   }
 
   /** Opens the list when there is something to show: a long enough query, or options (a loader's come with the query). */
@@ -719,18 +742,27 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   protected onPartBlur(event: Event): void {
     if (!focusLeft(event, this.inputWrapper()?.nativeElement)) return;
     this.touch.emit();
-    if (this.arrow()) setTimeout(() => this.settleText(), 200);
+    if (this.multiple()) return;
+    clearTimeout(this.settling);
+    this.settling = setTimeout(() => this.settleText(), 200);
   }
 
+  private settling?: ReturnType<typeof setTimeout>;
+
   /**
-   * With `showArrow`: the text goes back to the choice once the focus has left, at the moment
-   * the list closes. An emptied field gets it back too, because the value is still set and a
-   * form would save a choice nobody sees; the × is what clears it. When only the window
-   * changes, the focus is still here and what the user typed stays.
+   * The text goes back to the choice once the focus has left, at the moment the list closes, also
+   * in an emptied field: the value is still set, and a form would save a choice nobody sees. The ×
+   * is what clears it. Text without a choice (or with one no option is known for) stays, except
+   * with `startAtChoice`. When only the window changes, the focus is still here and nothing goes.
    */
   private settleText(): void {
     const field = this.inputWrapper()?.nativeElement;
-    if (!field?.contains(field.ownerDocument.activeElement)) this.reset();
+    if (field?.contains(field.ownerDocument.activeElement)) return;
+    const choice = this.selectedSingle();
+    const label = this.selectedLabel();
+    if (this.query() === label || (!choice && !this.startsAtChoice())) return;
+    this.query.set(label);
+    if (choice) this.queryChange.emit(label);
   }
 
   protected onInputBlur(event: Event): void {
@@ -796,7 +828,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
 
   /**
    * One option on, or back. With nothing highlighted, on goes to the first and back to the
-   * last. With `showArrow` the first press goes to the choice, as in lc-select; once the user
+   * last. With `startAtChoice` the first press goes to the choice, as in lc-select; once the user
    * has typed, to the first match.
    */
   private moveHighlight(step: 1 | -1, total: number): void {
