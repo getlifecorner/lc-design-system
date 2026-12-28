@@ -911,8 +911,12 @@ export const Controlled: Story = {
   },
 };
 
-/** What a pointer meets beside the panels: the page, or the backdrop of an open list. */
-const clickBeside = () => userEvent.click(document.elementFromPoint(8, window.innerHeight - 8) ?? document.body);
+/** Clicks what a pointer meets beside the panels of an open list: its backdrop, there from the next frame on. */
+const clickBeside = async () => {
+  const beside = () => document.elementFromPoint(8, window.innerHeight - 8) ?? document.body;
+  await waitFor(() => expect(beside()).toHaveClass('cdk-overlay-backdrop'));
+  await userEvent.click(beside());
+};
 
 export const InAPopover: Story = {
   decorators: [moduleMetadata({ imports: [ButtonComponent, ComboboxComponent, DateRangePickerComponent, PopoverComponent] })],
