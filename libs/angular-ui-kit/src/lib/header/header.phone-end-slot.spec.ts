@@ -64,6 +64,15 @@ class Host {
   readonly nav = NAV;
 }
 
+@Component({
+  imports: [HeaderComponent],
+  template: `
+    <lc-header id="both" title="Farnholm" userMenuTrigger="avatar" [showThemeButton]="true" userName="Mara Voss" />
+    <lc-header id="alone" title="Farnholm" userMenuTrigger="avatar" userName="Mara Voss" />
+  `,
+})
+class AvatarHost {}
+
 describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
   describe('stylesheet (AC-7, AC-8, AC-10, D-4, D-5)', () => {
     it('reads the row gap once and uses it in the five places that compensate it', () => {
@@ -128,6 +137,28 @@ describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
         'Hilfe',
         'Suchen',
       ]);
+      fixture.destroy();
+    });
+  });
+
+  describe('the avatar beside another button (4.2)', () => {
+    const AVATAR = '.lc-header__end > :not(:first-child) .lc-header__profile-trigger--avatar::before';
+
+    it('starts its 44 px layer at its own box, so the button before it keeps all of its own', () => {
+      // 36 px boxes, 4 px apart, each with a layer 4 px wider on both sides: two layers over 4 px.
+      expect(decls(css, `\n${AVATAR}`)).toBe('inset-inline: 0 max(-1 * var(--_lc-header-padding-inline), min(0px, 100% - 44px));');
+      // The centred layer of `touch-area` has the weight of one class; this one wins wherever it stands.
+      expect(css).toMatch(/\.lc-header__profile-trigger::before \{\s*content: "";\s*position: absolute;\s*inset: min\(0px, \(100% - 44px\) \/ 2\);/);
+    });
+
+    it('leaves an avatar that stands alone as it was', () => {
+      TestBed.configureTestingModule({ imports: [AvatarHost], providers: [provideRouter([]), provideHttpClient(withXhr())] });
+      const fixture = TestBed.createComponent(AvatarHost);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const hit = [...el.querySelectorAll(AVATAR.replace('::before', ''))].map((n) => n.closest('lc-header')?.id);
+      expect(el.querySelectorAll('.lc-header__profile-trigger--avatar')).toHaveLength(2);
+      expect(hit).toEqual(['both']);
       fixture.destroy();
     });
   });

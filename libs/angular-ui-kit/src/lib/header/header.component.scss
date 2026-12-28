@@ -735,6 +735,12 @@ $hamburger-box: 36px;
   }
 }
 
+// Since 4.2: the avatar's 44 px layer starts at its own box and reaches into the header's side
+// padding. Centred, it lay 4 px over the layer of the button before it.
+.lc-header__end > :not(:first-child) .lc-header__profile-trigger--avatar::before {
+  inset-inline: 0 max(-1 * var(--_lc-header-padding-inline), min(0px, 100% - 44px));
+}
+
 // 3.55 (request 076, D-17): the look-alike user-menu trigger before lc-menu
 // has loaded (or when it can't): lc-menu's host, `.lc-menu` and
 // `.lc-menu__trigger` boxes rebuilt, so the button sits in the same place.

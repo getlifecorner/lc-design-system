@@ -401,6 +401,21 @@ export const WithThemeToggle: Story = {
   args: { title: 'Farnholm', userName: 'Clara Bennett', userEmail: 'clara.bennett@example.com', showThemeButton: true },
 };
 
+/** Since 4.2: the theme button and the avatar keep 44 × 44 px each on touch. */
+export const ThemeButtonAndAvatar: Story = {
+  name: 'Theme Button and Avatar',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'On touch and below 1024 px the theme button and the avatar beside it have a target of 44 × 44 px each (since 4.2). The boxes are 36 px with 4 px between them, so the avatar\'s target starts at its own box and reaches into the side padding of the header instead of over the button. View it at 320 and 360 px.',
+      },
+    },
+  },
+  args: { title: 'Farnholm', userName: 'Marlene Lindqvist', userEmail: 'marlene.lindqvist@example.com', userMenuTrigger: 'avatar', showThemeButton: true },
+};
+
 export const FullFeatured: Story = {
   name: 'All Options Enabled',
   args: { title: 'Farnholm', subtitle: 'Project Dashboard', userName: 'Clara Bennett', userEmail: 'clara.bennett@example.com', showHamburger: true, showThemeButton: true, showProfileMenuItem: true, contextName: 'Halmgrund Housing', contextLabel: 'Tenant' },
