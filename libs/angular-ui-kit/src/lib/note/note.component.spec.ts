@@ -205,6 +205,11 @@ describe('NoteComponent (3.55)', () => {
       expect(scss).not.toMatch(/animation|transition|@keyframes/);
     });
 
+    // Since 4.2: the size of running text (14 px, 15 px below 1024 px, on touch and in `roomy`).
+    it('the title is as large as the running text around it, at every width', () => {
+      expect(rule('.lc-note__title')).toContain('font-size: var(--lc-text);');
+    });
+
     it('on a band it returns to the page\'s roles: the lc-surface marker, which the foundation gives them back', () => {
       const { boundNote, set } = render();
       expect(boundNote.querySelector('.lc-note')?.classList.contains('lc-surface')).toBe(true);
