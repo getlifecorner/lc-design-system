@@ -1,4 +1,5 @@
-import { join } from 'path';
+import { readFileSync, readdirSync } from 'fs';
+import { join, resolve } from 'path';
 import { compileString } from 'sass';
 import { rulesOf } from '../testing/css-rules';
 
@@ -30,5 +31,22 @@ describe('the hyphenation limit of enlarged text (since 4.2)', () => {
 
   it('the first word of an English label can get a hyphen in Chromium, without a new look', () => {
     expect(css('hyphenate-capital')).toBe('.t:lang(en)::first-letter { color: inherit; }');
+  });
+
+  /** The columns of the bottom bar are so narrow that they need syllables of two letters ("Auf-ga-ben"). */
+  const OWN = ['lib/bottom-nav/bottom-nav.component.scss'];
+
+  it('every sheet hyphenates with the mixin, none with a limit of its own', () => {
+    const src = resolve(__dirname, '..');
+    const sheets = (readdirSync(src, { recursive: true }) as string[]).filter((file) => file.endsWith('.scss') && !file.endsWith('styles/_mixins.scss')).sort();
+    const own = sheets.flatMap((file) =>
+      readFileSync(join(src, file), 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ''))
+        .split('\n')
+        .flatMap((line, i) => (/hyphenate-limit-chars\s*:|(?<!-)hyphens\s*:\s*(auto|var\()/.test(line.replace(/\/\/.*$/, '')) ? [`${file}:${i + 1}`] : [])),
+    );
+    expect(sheets.length).toBeGreaterThan(80);
+    expect(own.filter((place) => !OWN.includes(place.split(':')[0]))).toEqual([]);
+    expect(own.map((place) => place.split(':')[0])).toEqual(OWN);
   });
 });
