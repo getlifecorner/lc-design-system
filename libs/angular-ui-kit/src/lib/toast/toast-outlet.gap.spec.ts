@@ -44,6 +44,9 @@ describe('ToastOutletComponent — stack gap', () => {
   // 4.0: a toast also fills its stack, so the edges of several toasts line up.
   const GAP_RULE = '\n.lc-toast-outlet__region > lc-toast {\n  width: 100%;\n  margin-top: var(--lc-space-2);\n}\n';
 
+  /** Since 4.2: without a toast the stack has no height, so nothing on the page moves when a shell measures its bars. */
+  const EMPTY_STACK = '.lc-toast-outlet__stack:not(:has(> .lc-toast-outlet__region > lc-toast))';
+
   describe('CSS (compiled)', () => {
     it('AC-1, AC-2: every outlet toast keeps exactly var(--lc-space-2) above it, no literal', () => {
       expect(rule('.lc-toast-outlet__region > lc-toast').trim()).toBe('width: 100%;\n  margin-top: var(--lc-space-2);');
@@ -54,13 +57,20 @@ describe('ToastOutletComponent — stack gap', () => {
       expect(rule('.lc-toast-outlet__stack')).toMatch(
         /\spadding: var\(--lc-space-4\);\s*padding-top: calc\(var\(--lc-space-4\) - var\(--lc-space-2\)\);/,
       );
-      expect(declarations(/^padding/)).toEqual(['.lc-toast-outlet__stack → padding', '.lc-toast-outlet__stack → padding-top']);
+      expect(declarations(/^padding/)).toEqual([
+        '.lc-toast-outlet__stack → padding',
+        '.lc-toast-outlet__stack → padding-top',
+        `${EMPTY_STACK} → padding-block`,
+      ]);
     });
 
     it('AC-3: no gap, :empty, :has() or other margin, so an empty region and the last toast add nothing', () => {
       expect(outletRules().length).toBeGreaterThan(5);
       expect(declarations(/^(gap|row-gap|column-gap)$/)).toEqual([]);
-      expect(outletRules().filter(([selector]) => /:empty|:has\(|:last-child|:first-child/.test(selector))).toEqual([]);
+      // Stated reason (4.2): one rule asks whether the stack is empty; no rule moves a toast.
+      expect(outletRules().filter(([selector]) => /:empty|:has\(|:last-child|:first-child/.test(selector))).toEqual([
+        [EMPTY_STACK, expect.stringMatching(/^\s*padding-block: 0;\s*$/)],
+      ]);
       expect(declarations(/^margin/)).toEqual(['.lc-toast-outlet__region > lc-toast → margin-top']);
     });
 

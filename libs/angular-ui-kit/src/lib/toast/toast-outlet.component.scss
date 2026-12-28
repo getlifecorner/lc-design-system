@@ -64,6 +64,12 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 
+  // Since 4.2 an empty stack has no height: it moved with the bars a shell measures, and the
+  // browser counted its 24 px as a layout shift of the page. Both live regions stay.
+  &:not(:has(> .lc-toast-outlet__region > lc-toast)) {
+    padding-block: 0;
+  }
+
   &--top-left,
   &--top-center,
   &--top-right {
