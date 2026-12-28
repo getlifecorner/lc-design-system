@@ -226,18 +226,18 @@ export const LongLabelsDe: Story = {
 // ── Since 4.3: a line that finds its direction itself ─────────
 
 /** Two cards side by side, four columns, one card over the whole width: only the place differs. */
-const autoInColumns = (titles: readonly [string, string, string], lang = '') => `
-      <div${lang} style="display: grid; gap: 24px;">
+const autoInColumns = `
+      <div [attr.lang]="lang" style="display: grid; gap: 24px;">
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
-          <lc-card title="${titles[0]}"><lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" /></lc-card>
-          <lc-card title="${titles[1]}"><lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" /></lc-card>
+          <lc-card [title]="titles[0]"><lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" /></lc-card>
+          <lc-card [title]="titles[1]"><lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" /></lc-card>
         </div>
         <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;">
           @for (column of [1, 2, 3, 4]; track column) {
             <lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" />
           }
         </div>
-        <lc-card title="${titles[2]}"><lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" /></lc-card>
+        <lc-card [title]="titles[2]"><lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" /></lc-card>
       </div>`;
 
 export const AutoInColumns: Story = {
@@ -252,7 +252,7 @@ export const AutoInColumns: Story = {
     },
   },
   args: { steps: [...steps.slice(0, 4), { label: 'Care', status: 'pending' as const }], statusLabels: {} },
-  render: (args) => ({ props: args, template: autoInColumns(['Roof garden', 'Courtyard', 'Company garden']) }),
+  render: (args) => ({ props: { ...args, titles: ['Roof garden', 'Courtyard', 'Company garden'], lang: null }, template: autoInColumns }),
 };
 
 export const AutoInColumnsDe: Story = {
@@ -267,7 +267,7 @@ export const AutoInColumnsDe: Story = {
     },
   },
   args: { steps: LONG_LABELS_DE, statusLabels: STATUS_LABELS_DE },
-  render: (args) => ({ props: args, template: autoInColumns(['Dachgarten', 'Innenhof', 'Firmengarten'], ' lang="de"') }),
+  render: (args) => ({ props: { ...args, titles: ['Dachgarten', 'Innenhof', 'Firmengarten'], lang: 'de' }, template: autoInColumns }),
 };
 
 export const MonthsDeCompact: Story = {

@@ -3426,13 +3426,10 @@ export const ScrollRegionDe: Story = {
 };
 
 // A caption that is wider than the columns, in a box as wide as its content.
-const captionInABox = (lang: string, caption: string, columns: TableColumn[], data: Record<string, unknown>[]) => ({
-  props: { lang, caption, columns, data },
-  template: `
+const captionInABox = `
     <div [attr.lang]="lang" style="display: inline-block; max-inline-size: 100%">
       <lc-table style="min-inline-size: 16rem" [caption]="caption" [columns]="columns" [data]="data" />
-    </div>`,
-});
+    </div>`;
 
 /** A box as wide as its content: the least width on the table keeps the word of the caption whole. */
 export const CaptionInANarrowBox: Story = {
@@ -3446,38 +3443,42 @@ export const CaptionInANarrowBox: Story = {
       },
     },
   },
-  render: () =>
-    captionInABox(
-      'en',
-      'Subcontractors',
-      [
+  render: () => ({
+    props: {
+      lang: 'en',
+      caption: 'Subcontractors',
+      columns: [
         { key: 'bed', label: 'Bed' },
         { key: 'crew', label: 'Crew', align: 'end' },
-      ],
-      [
+      ] satisfies TableColumn[],
+      data: [
         { id: '1', bed: 'A', crew: 4 },
         { id: '2', bed: 'B', crew: 2 },
         { id: '3', bed: 'C', crew: 3 },
       ],
-    ),
+    },
+    template: captionInABox,
+  }),
 };
 
 /** The same in German. */
 export const CaptionInANarrowBoxDe: Story = {
   ...CaptionInANarrowBox,
   name: 'Caption In A Narrow Box De',
-  render: () =>
-    captionInABox(
-      'de',
-      'Bewässerungsabschnitte',
-      [
+  render: () => ({
+    props: {
+      lang: 'de',
+      caption: 'Bewässerungsabschnitte',
+      columns: [
         { key: 'bed', label: 'Beet' },
         { key: 'days', label: 'Tage', align: 'end' },
-      ],
-      [
+      ] satisfies TableColumn[],
+      data: [
         { id: '1', bed: 'A', days: 4 },
         { id: '2', bed: 'B', days: 2 },
         { id: '3', bed: 'C', days: 3 },
       ],
-    ),
+    },
+    template: captionInABox,
+  }),
 };

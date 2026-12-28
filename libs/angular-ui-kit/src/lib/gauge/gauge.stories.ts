@@ -66,10 +66,12 @@ export const German: Story = {
   }),
 };
 
-const manyFigures = (size: string, max: string, labels: [string, string]) => `
-        <lc-gauge size="${size}" [value]="40000" [max]="1000000" suffix="&nbsp;€" label="${labels[0]}" [valueOfLabel]="valueOfLabel" />
-        <lc-gauge size="${size}" [value]="1000000" [max]="1000000" suffix="&nbsp;€" label="${labels[1]}" [valueOfLabel]="valueOfLabel" />
-        <lc-gauge size="${size}" [value]="950" [max]="1000" suffix="&nbsp;${max}" label="${labels[0]}" [valueOfLabel]="valueOfLabel" />`;
+const manyFigures = `
+        @for (size of sizes; track size) {
+          <lc-gauge [size]="size" [value]="40000" [max]="1000000" suffix="&nbsp;€" [label]="labels[0]" [valueOfLabel]="valueOfLabel" />
+          <lc-gauge [size]="size" [value]="1000000" [max]="1000000" suffix="&nbsp;€" [label]="labels[1]" [valueOfLabel]="valueOfLabel" />
+          <lc-gauge [size]="size" [value]="950" [max]="1000" [suffix]="hours" [label]="labels[0]" [valueOfLabel]="valueOfLabel" />
+        }`;
 
 /** Values of many figures: they give way to the ends of the scale. */
 export const ManyFigures: Story = {
@@ -82,10 +84,10 @@ export const ManyFigures: Story = {
     },
   },
   render: () => ({
-    props: { valueOfLabel: '{value} of {max}' },
+    props: { sizes: ['md', 'lg'], labels: ['Costs', 'Budget'], hours: '\u00a0h', valueOfLabel: '{value} of {max}' },
     moduleMetadata: { imports: [GaugeComponent] },
     template: `
-      <div style="display: flex; gap: 2rem; flex-wrap: wrap;">${manyFigures('md', 'h', ['Costs', 'Budget'])}${manyFigures('lg', 'h', ['Costs', 'Budget'])}
+      <div style="display: flex; gap: 2rem; flex-wrap: wrap;">${manyFigures}
       </div>`,
   }),
 };
@@ -96,10 +98,10 @@ export const ManyFiguresDe: Story = {
     docs: { description: { story: 'The same in German (since 4.3), with a full gauge: „100 %“ has a space, so it is wider than "100%".' } },
   },
   render: () => ({
-    props: { valueOfLabel: '{value} von {max}' },
+    props: { sizes: ['md', 'lg'], labels: ['Kosten', 'Budget'], hours: '\u00a0Std.', valueOfLabel: '{value} von {max}' },
     moduleMetadata: { imports: [GaugeComponent] },
     template: `
-      <div style="display: flex; gap: 2rem; flex-wrap: wrap;">${manyFigures('md', 'Std.', ['Kosten', 'Budget'])}${manyFigures('lg', 'Std.', ['Kosten', 'Budget'])}
+      <div style="display: flex; gap: 2rem; flex-wrap: wrap;">${manyFigures}
         <lc-gauge [value]="100" label="Auslastung" [valueOfLabel]="valueOfLabel" />
       </div>`,
   }),
