@@ -229,6 +229,13 @@ describe('CheckboxComponent', () => {
       expect(errorElement.nativeElement.textContent.trim()).toBe('This field is required');
     });
 
+    // Until 4.1 it was only the description: a page that refuses the choice said so in silence (WCAG 4.1.3).
+    it('announces the error, as every other field does', () => {
+      fixture.componentRef.setInput('error', 'The delivery is missing.');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[role="alert"]').textContent.trim()).toBe('The delivery is missing.');
+    });
+
     it('should not display error message when no error', () => {
       fixture.componentRef.setInput('error', undefined);
       fixture.detectChanges();
