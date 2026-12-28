@@ -281,7 +281,8 @@ export class PopoverComponent implements OnDestroy {
   /**
    * Click outside closes the popover — only while it is the top-most overlay,
    * so a click inside a layer above it (a modal opened from the popover) is
-   * left alone.
+   * left alone. The list of a field in the popover (select, date picker) stands in
+   * an overlay of its own beside it: a click in it isn't outside either (since 4.2).
    */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
@@ -289,6 +290,10 @@ export class PopoverComponent implements OnDestroy {
     if (!this.isOpen() || !(this.interactive() || this.kinds().has('longpress'))) return;
     const el = this.elementRef.nativeElement;
     if (el.contains(event.target as Node)) return;
+    // The path, not the target: a chosen option has left the document by now.
+    const inList = (node: EventTarget) =>
+      node instanceof Element && node.classList.contains('cdk-overlay-pane') && !node.contains(el);
+    if (event.composedPath().some(inList)) return;
     if (!this.overlayStack.claim(this.overlayId, event)) return;
     this.close();
   }
