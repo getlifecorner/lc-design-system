@@ -8,6 +8,8 @@ import { componentSheets, rulesOf, valuesOf, type CssRule } from '../testing/css
  * 44 px buttons. Read from the compiled SCSS, jsdom has no layout.
  */
 const TOUCH = 'var(--lc-touch)';
+const CLOSE = `min(${TOUCH}, 44px)`;
+const CLOSE_GROUND = 'min(2rem, 32px)';
 const root = (value: string): number => (value.endsWith('rem') ? parseFloat(value) * 16 : parseFloat(value));
 
 /** An inset that makes the area at least 44 px, whatever the size of the control … */
@@ -179,10 +181,11 @@ describe('dense toolbars', () => {
     expect(valuesOf(file, '.lc-nc__filter')['min-height']).toBe('calc(var(--lc-control-height-sm) - 6px)');
     expect(valuesOf(file, '.lc-nc__filter::before')['inset-block']).toBe('-3px');
     expect(valuesOf(file, '.lc-nc__filters')).toMatchObject({ padding: '3px', 'flex-wrap': 'wrap' });
-    expect(valuesOf(file, '.lc-nc__item-dismiss')).toMatchObject({ 'inline-size': TOUCH, 'block-size': TOUCH });
+    expect(valuesOf(file, '.lc-nc__item-dismiss')).toMatchObject({ 'inline-size': CLOSE, 'block-size': CLOSE });
   });
 
   // 4.0: one × for a dialog, a drawer, a toast, a next step and a notification: the part `close`.
+  // 4.2: it stays 44 px and 32 px with enlarged text too (`parts.spec.ts` has the reason).
   it.each([
     ['modal/modal.component.scss', '.lc-modal__close'],
     ['drawer/drawer.component.scss', '.lc-drawer__close'],
@@ -191,13 +194,13 @@ describe('dense toolbars', () => {
     ['notification-center/notification-center.component.scss', '.lc-nc__item-dismiss'],
   ])('the × of %s is a 44 px target with a 32 px ground', (file, selector) => {
     expect(valuesOf(file, selector)).toMatchObject({
-      'inline-size': TOUCH,
-      'block-size': TOUCH,
-      padding: `calc((${TOUCH} - 2rem) / 2)`,
+      'inline-size': CLOSE,
+      'block-size': CLOSE,
+      padding: `calc((${CLOSE} - ${CLOSE_GROUND}) / 2)`,
       'background-clip': 'content-box',
       color: 'var(--lc-ink-3)',
     });
-    expect(valuesOf(file, `${selector}:focus-visible`)['outline-offset']).toBe(`calc((2rem - ${TOUCH}) / 2)`);
+    expect(valuesOf(file, `${selector}:focus-visible`)['outline-offset']).toBe(`calc(-1 * (${CLOSE} - ${CLOSE_GROUND}) / 2)`);
   });
 
   // A row that scrolls cuts off what stands out of it, so it is as high as the areas.
