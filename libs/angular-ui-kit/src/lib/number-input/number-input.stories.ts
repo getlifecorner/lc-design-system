@@ -336,7 +336,7 @@ export const AmountWithoutSteppers: Story = {
     docs: {
       description: {
         story:
-          'Since 3.47: an amount the user types, up to the remaining amount, in a bottom sheet at 360 px. `[showSteppers]="false"`: no − and + (a step of 1 means nothing for euros), the field is the value box and the unit, 48 px high inside its border (`size="lg"`, touch size below 1024 px). `locale="de-DE"`, `suffix="€"` (read „Euro“), `valueType="string"` (`"2960.00"` stays exact), `min` 0, `max` 2960 (blur clamps), `step` 0.01 (decimal keyboard; ArrowUp/ArrowDown still step by it). The wrapper sets `--lc-number-input-value-width: calc(7ch + 0.5rem)`, so „2960,00“ fits. The field shows no digit grouping (since 3.29): „2960,00“, not „2.960,00“.',
+          'Since 3.47: an amount the user types, up to the remaining amount, in a bottom sheet at 360 px. `[showSteppers]="false"`: no − and + (a step of 1 means nothing for euros), the field is the value box and the unit, 48 px high with its border (`size="lg"`, touch size below 1024 px). `locale="de-DE"`, `suffix="€"` (read „Euro“), `valueType="string"` (`"2960.00"` stays exact), `min` 0, `max` 2960 (blur clamps), `step` 0.01 (decimal keyboard; ArrowUp/ArrowDown still step by it). The wrapper sets `--lc-number-input-value-width: calc(7ch + 0.5rem)`, so „2960,00“ fits. The field shows no digit grouping (since 3.29): „2960,00“, not „2.960,00“.',
       },
     },
   },

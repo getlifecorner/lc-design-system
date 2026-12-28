@@ -41,6 +41,7 @@
     flex-direction: column;
     align-items: flex-start;
     flex: 0 0 auto;
+    max-inline-size: 100%;
   }
 
   // ── Individual step (a <button>) ──────────────────────────────────────
@@ -74,6 +75,11 @@
       outline: 2px solid var(--lc-focus);
       outline-offset: 2px;
     }
+  }
+
+  // A step is at most as wide as the column: a word wider than that breaks (below).
+  &--vertical &__step {
+    max-inline-size: 100%;
   }
 
   // Hover on a step you can open: its title is underlined, the circle keeps its state.
@@ -122,10 +128,11 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    overflow-wrap: break-word;
   }
 
   &__title {
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     font-weight: var(--lc-font-weight-medium);
     color: var(--lc-ink);
   }
@@ -188,7 +195,7 @@
   &__summary {
     display: none;
     margin: 0 0 0.75rem;
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     line-height: var(--lc-line-height-normal);
     color: var(--lc-ink-2);
   }
@@ -243,11 +250,6 @@
 
 .lc-stepper--horizontal .lc-stepper__indicator {
   flex: none;
-}
-
-.lc-stepper--horizontal .lc-stepper__label {
-  min-width: 0;
-  overflow-wrap: break-word;
 }
 
 @container lc-stepper (width < 36rem) {

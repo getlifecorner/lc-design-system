@@ -212,10 +212,33 @@
   }
 }
 
-// To touch (as the measures) the frame is 2 px higher, so the steppers in it keep 44 px.
+// To touch (as the measures) the frame is as high as every other field (since 4.2). The
+// area of a stepper takes in the frame's line above and below it, so a tap keeps 44 px. The
+// frame no longer clips there, so the outer corners of the steppers follow it themselves.
 @media (max-width: 1023.98px), (pointer: coarse) {
   .number-input__control {
-    height: calc(var(--_height) + 2px);
+    overflow: visible;
+  }
+
+  .number-input__button {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: -1px;
+      inset-inline: 0;
+    }
+
+    &--decrement {
+      border-start-start-radius: calc(var(--lc-radius-control) - 1px);
+      border-end-start-radius: calc(var(--lc-radius-control) - 1px);
+    }
+
+    &--increment {
+      border-start-end-radius: calc(var(--lc-radius-control) - 1px);
+      border-end-end-radius: calc(var(--lc-radius-control) - 1px);
+    }
   }
 }
 

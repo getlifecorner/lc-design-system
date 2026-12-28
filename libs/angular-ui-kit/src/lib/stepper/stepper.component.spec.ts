@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { StepperComponent, StepperStep } from './stepper.component';
+import { valuesOf } from '../../testing/css-rules';
 
 @Component({
   standalone: true,
@@ -332,6 +333,19 @@ describe('StepperComponent narrow form', () => {
   it('hides the labels of the steps visually only (the buttons keep their names)', () => {
     expect(css).not.toMatch(/hyphens: auto/);
     expect(css).not.toMatch(/overflow-wrap: anywhere/);
+  });
+
+  // 4.2: 14 px in the compact density, 15 px below 1024 px, on touch and in the roomy one.
+  it('the titles and the summary read the text size of the measures', () => {
+    for (const part of ['title', 'summary']) expect(valuesOf('stepper/stepper.component.scss', `.lc-stepper__${part}`)['font-size']).toBe('var(--lc-text)');
+  });
+
+  // Until 4.1 a word wider than the column ran out of the page with 200 % text.
+  it('a vertical step is at most as wide as the column, and a longer word breaks', () => {
+    const sheet = 'stepper/stepper.component.scss';
+    expect(valuesOf(sheet, '.lc-stepper--vertical .lc-stepper__item')['max-inline-size']).toBe('100%');
+    expect(valuesOf(sheet, '.lc-stepper--vertical .lc-stepper__step')).toEqual({ 'max-inline-size': '100%' });
+    expect(valuesOf(sheet, '.lc-stepper__label')).toMatchObject({ 'min-width': '0', 'overflow-wrap': 'break-word' });
   });
 
   it('the summary is hidden from assistive tech and shows the progress text', () => {

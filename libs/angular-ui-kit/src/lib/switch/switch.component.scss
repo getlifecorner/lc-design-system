@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/tones';
 
 .lc-switch-wrapper {
@@ -36,7 +37,8 @@
 }
 
 .lc-switch-label {
-  font-size: var(--lc-font-size-sm);
+  // The text of the measures, as the labels of lc-checkbox and lc-radio (since 4.2).
+  font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-medium);
   color: var(--lc-ink);
   cursor: pointer;
@@ -268,6 +270,22 @@
     position: absolute;
     inset-block: min(0px, calc((100% - 44px) / 2));
     inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
+// Enlarged text: a word wider than the row gets a hyphen in the page's `lang`, or breaks, as
+// in lc-checkbox and lc-radio, instead of running out of the page. `break-word`, not
+// `anywhere`: in a table or a grid the label still asks for the width of its longest word.
+// The text centres itself in a block, because the text of a flex box never gets narrower
+// than its longest word.
+@include mix.enlarged-text {
+  .lc-switch-wrapper > .lc-switch-label {
+    display: block;
+    align-content: center;
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
   }
 }
 

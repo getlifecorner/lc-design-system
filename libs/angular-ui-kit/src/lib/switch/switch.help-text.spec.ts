@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { SwitchComponent } from './switch.component';
+import { valuesOf } from '../../testing/css-rules';
 
 /**
  * 3.16: `helperText` below the label, linked by
@@ -147,6 +148,30 @@ describe('SwitchComponent styles (3.16)', () => {
 
   it('reads the hook at the use site and never declares it (ancestors can set it)', () => {
     expect(css).not.toMatch(/--lc-switch-min-height\s*:/);
+  });
+
+  // 4.2: 14 px in the compact density, 15 px below 1024 px, on touch and in the roomy one.
+  it('sets the label in the text size of the measures, as lc-checkbox and lc-radio', () => {
+    const size = (file: string, selector: string) => valuesOf(file, selector)['font-size'];
+    expect(size('switch/switch.component.scss', '.lc-switch-label')).toBe('var(--lc-text)');
+    expect(size('checkbox/checkbox.component.scss', '.checkbox-md')).toBe('var(--lc-text)');
+    expect(size('radio/radio.component.scss', '.radio-md')).toBe('var(--lc-text)');
+  });
+
+  // Until 4.1 a word wider than the row ran out of the page with 200 % text.
+  it('breaks a word that is wider than the row at enlarged text, and only there', () => {
+    const file = 'switch/switch.component.scss';
+    const label = '.lc-switch-wrapper > .lc-switch-label';
+    // A block, because the text of a flex box is never narrower than its longest word.
+    expect(valuesOf(file, label, /^@container style\(--_lc-text-enlarged: 1px\)$/)).toEqual({
+      display: 'block',
+      'align-content': 'center',
+      'min-inline-size': '0',
+      'overflow-wrap': 'break-word',
+      hyphens: 'auto',
+      'hyphenate-limit-chars': '12 4 3',
+    });
+    expect(valuesOf(file, label)).toEqual({ display: 'flex', 'align-items': 'center', 'min-height': 'var(--lc-switch-min-height, var(--lc-row-height))' });
   });
 
   // 4.0: the small text of the profile, 13 px in the compact and 14 px in the roomy one.

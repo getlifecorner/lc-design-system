@@ -6,6 +6,7 @@ import { resolve } from 'path';
 import { compile } from 'sass';
 import { NumberInputComponent, type NumberInputSize } from './number-input.component';
 import { computedName } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 
 /**
  * 3.29: `lc-number-input` `locale`,
@@ -260,8 +261,30 @@ describe('lc-number-input size and suffix styles (3.29, AC-16)', () => {
     expect(rule('.number-input__input')).toContain('padding: 0 0.25rem;');
   });
 
-  it('to touch the frame is 2 px higher, so a stepper keeps 44 px', () => {
-    expect(css).toMatch(/@media \(max-width: 1023\.98px\), \(pointer: coarse\) \{\s*\.number-input__control \{\s*height: calc\(var\(--_height\) \+ 2px\);/);
+  // 4.2: until 4.1 the frame was 46 px high to touch, 2 px more than the fields beside it.
+  it('to touch the frame is as high as every other field, and a stepper keeps 44 px', () => {
+    const sheet = 'number-input/number-input.component.scss';
+    const touch = /pointer: coarse/;
+    expect(css).not.toContain('calc(var(--_height) + 2px)');
+    expect(valuesOf(sheet, '.number-input__control', touch)).toEqual({ overflow: 'visible' });
+    // The line of the frame, 1 px above and below, belongs to the tap.
+    expect(valuesOf(sheet, '.number-input__button', touch)).toEqual({ position: 'relative' });
+    expect(valuesOf(sheet, '.number-input__button::before', touch)).toEqual({
+      content: '""',
+      position: 'absolute',
+      'inset-block': '-1px',
+      'inset-inline': '0',
+    });
+    // Nothing clips the ground of a stepper there any more: it has the inner corner of the frame.
+    const inner = 'calc(var(--lc-radius-control) - 1px)';
+    expect(valuesOf(sheet, '.number-input__button--decrement', touch)).toEqual({
+      'border-start-start-radius': inner,
+      'border-end-start-radius': inner,
+    });
+    expect(valuesOf(sheet, '.number-input__button--increment', touch)).toEqual({
+      'border-start-end-radius': inner,
+      'border-end-end-radius': inner,
+    });
   });
 
   it('puts the value at the end next to a unit in the secondary text colour', () => {
