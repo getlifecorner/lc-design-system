@@ -331,15 +331,20 @@ $_lg-inset: mix.capped(1.25rem);
 }
 
 // Pointer and hover only on rows that act (3.3): a plain list is not
-// an affordance.
+// an affordance. A `secondary` button in a row with a ground stands on the
+// plain surface, `--_lc-plate`, instead of its own tint (4.2).
 .lc-list--clickable .lc-list__item {
   cursor: pointer;
 
   &:hover:not(.lc-list__item--disabled, .lc-list__item--busy) {
+    --_lc-plate: var(--lc-surface);
+
     background-color: var(--lc-hover);
   }
 
   &:active:not(.lc-list__item--disabled, .lc-list__item--busy) {
+    --_lc-plate: var(--lc-surface);
+
     background-color: var(--lc-selected);
   }
 }
@@ -355,10 +360,14 @@ $_lg-inset: mix.capped(1.25rem);
   cursor: pointer;
 
   &:hover:not(.lc-list__item--busy) {
+    --_lc-plate: var(--lc-surface);
+
     background-color: var(--lc-hover);
   }
 
   &:active:not(.lc-list__item--busy) {
+    --_lc-plate: var(--lc-surface);
+
     background-color: var(--lc-selected);
   }
 }
@@ -464,6 +473,8 @@ $_lg-inset: mix.capped(1.25rem);
 
 // ── Selected state ──────────────────────────────
 .lc-list__item--selected {
+  --_lc-plate: var(--lc-surface);
+
   background-color: var(--lc-selected);
 
   // Forced colours drop the ground: a bar at the start, as in lc-table.
