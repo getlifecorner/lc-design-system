@@ -47,6 +47,7 @@ text stay as they are. Don't use `--lc-ink-off` and the opacity together: that d
   <Swatch token="hover" on="ink">The entry under the pointer</Swatch>
   <Swatch token="selected" on="on-selected">The current or selected entry, with `--lc-on-selected`</Swatch>
   <Swatch token="track">The empty part of a bar</Swatch>
+  <Swatch token="tap" on="ink">The tint that a phone lays over a link, a button or a row while it is tapped (since 4.3)</Swatch>
 </Themes>
 
 <Themes>
@@ -212,14 +213,73 @@ To follow the theme in your own styles, use a token. For the rare value that has
 `light-dark()` reads the `color-scheme`, which the kit sets for the page, the frame, a band and the two theme
 classes. A rule below `html.dark` misses a page that has no class or `system`.
 
-A page prints in the light theme, whichever theme the reader has chosen (since 4.2): a browser leaves the grounds out,
-and light text would stand on white paper. A part with `.lc-theme-dark` prints light as well, so give it a ground that
-follows the theme, such as `var(--lc-surface)`; a band and `.lc-frame` keep their colours. For a dark sheet, set
-`color-scheme: dark` on `:root` in an `@media print` of your own; the logo, a picture with a dark variant, the Google
-button and a diagram stay light there. In your own styles, put a rule below `html.dark` into `@media screen`.
-
 The colour of the browser's own bar is up to the app: `<meta name="theme-color">` takes a plain colour, not a
 variable. The dark page is `#0d2e3c`; the light page is white with 4 % of the brand colour.
+
+## On paper
+
+A browser leaves the grounds out when it prints, and light text would stand on white paper. So a page prints in the
+light theme, whichever theme the reader has chosen (since 4.2), and a band and the frame turn light too (since 4.3). The
+sheet looks the same with and without the background graphics of the print dialog.
+
+| Part | On paper |
+|---|---|
+| The page and a part with `.lc-theme-dark` | The light theme |
+| `.lc-band` and `.lc-frame`, so also `lc-hero`, `lc-summary-band` and a dark `lc-footer` | A white ground with a line around it, and the text of the light page |
+| A light `lc-hero` and other soft grounds | As on the light page; a browser leaves the tint out unless the reader asks for it |
+| `lc-logo` with a light and a dark file | The file for light grounds, also on a band. `theme="dark"` keeps the dark one |
+| A filled `lc-button`, `lc-badge`, the current page of `lc-pagination`, `lc-chip` with `variant="emphasis"` and the active filter of `lc-gallery` | An outline, with the text in the colour of its tone |
+| Initials and the person of `lc-avatar`, initials in `lc-list` | Dark in a ring; for a member the ring has the member's colour |
+| The status of `lc-avatar`, the dot of `lc-badge`, `lc-progress-bar`, `lc-icon-tile`, the bars of `lc-gantt-chart`, the steps of `lc-pipeline`, the entries of `lc-calendar`, the marks of a chart and of `lc-month-grid` | Printed with their colours: without them the meaning is lost |
+| `lc-header`, `lc-sidenav`, `lc-bottom-nav` and `lc-action-bar` | Not printed |
+
+The colours of an app stay out on paper where the kit takes the ground away: `--lc-badge-bg`, `--lc-badge-fg`,
+`--lc-avatar-bg`, `--lc-avatar-fg` and the `--lc-footer-bg` of a dark footer are not read there.
+
+Give a part of your own with `.lc-theme-dark` a ground that follows the theme, such as `var(--lc-surface)`, and put a
+rule below `html.dark` into `@media screen`. A small shape that says something by its colour alone gets
+`print-color-adjust: exact`.
+
+**To keep a dark band on paper**, for example on a poster, print it in the dark theme:
+
+```css
+@media print {
+  .lc-band {
+    print-color-adjust: exact; /* also without the background graphics */
+    color-scheme: dark;
+    --lc-surface: #0d2e3c; /* the ground of the band */
+  }
+}
+```
+
+It needs a lot of ink, and the reader can't switch it off any more. The logo stays the one for light grounds, so pick the
+file yourself there. For a whole dark sheet, set `color-scheme: dark` on `:root` in the same way; the logo, a picture with
+a dark variant, the Google button and a diagram stay light on it.
+
+## Selected text and a tap
+
+**Selected text** has the reader's own colour on a light page and on a bright band. That colour is a light one, so on
+a dark ground the light text was hard to read on it. There the kit sets a pair of its own (since 4.3): the
+ground is `--lc-mark` and the text `--lc-on-tone`, at least 4.5:1 for every brand colour. It applies on the dark page, in
+`.lc-theme-dark`, on `.lc-band` and in a dark frame. In forced colours the reader's own pair stays. Select a few words here:
+
+<div className="lc-band" style={{ margin: '16px 0 32px', padding: 24, borderRadius: 'var(--lc-radius-card)', fontFamily: 'var(--lc-font-sans)' }}>
+  <div style={{ fontSize: 18, fontWeight: 700 }}>Ostkai courtyard</div>
+  <div style={{ marginTop: 4, fontSize: 14, color: 'var(--lc-ink-2)' }}>The planting starts on Monday, and the paving is done</div>
+</div>
+
+A `::selection` of your own wins over it; set `background-color` and `color` together.
+
+**A tap** on a phone tints what is tapped until the finger is lifted. The tint is `--lc-tap`, 10 % of `--lc-mark`, in
+place of the browser's light blue or grey, and it follows the theme, a band and the frame (since 4.3). A rule for
+`-webkit-tap-highlight-color` on the `:root` of your app is no longer needed. A part that shows the tap in its own
+way switches the tint off:
+
+```css
+.my-tile {
+  -webkit-tap-highlight-color: transparent;
+}
+```
 
 ## How the contrast is checked
 
