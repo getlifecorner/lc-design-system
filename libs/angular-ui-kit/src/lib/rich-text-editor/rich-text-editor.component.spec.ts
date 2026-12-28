@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { resolve } from 'path';
 import { compile } from 'sass';
+import { valuesOf } from '../../testing/css-rules';
 import { RichTextEditorComponent } from './rich-text-editor.component';
 
 /** Writes a value the way a form does: the `value` model, then the view. */
@@ -377,6 +378,12 @@ describe('RichTextEditorComponent', () => {
       hostFixture.detectChanges();
       expect(richArea().getAttribute('contenteditable')).toBe('true');
     });
+  });
+
+  // 4.2: the browser breaks a long word only in a text that can be edited. In the preview and
+  // in a read-only field it stood past its list item.
+  it.each(['rich', 'split-preview'])('should break a word that is longer than its line (%s)', (area) => {
+    expect(valuesOf('rich-text-editor/rich-text-editor.component.scss', `.lc-rich-text-editor__${area}`)['overflow-wrap']).toBe('anywhere');
   });
 
   describe('Readonly', () => {

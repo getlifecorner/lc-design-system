@@ -169,10 +169,11 @@
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
-    // The hit area covers the padding of the bar; a touch screen gets 44 px.
+    // The hit area covers the padding of the bar; a touch screen gets 44 px. They stay 44 px
+    // with a larger text, so the modes don't take the room of what is written.
     @media (pointer: coarse) {
-      min-width: var(--lc-touch);
-      min-height: var(--lc-touch);
+      min-width: min(var(--lc-touch), 44px);
+      min-height: min(var(--lc-touch), 44px);
     }
 
     &:hover:not(:disabled):not(.active) {
@@ -202,6 +203,13 @@
   // -- Content area --
   &__content {
     overflow-y: auto;
+  }
+
+  // A word that is longer than its line breaks, as in lc-markdown. The browser does that
+  // only where the text can be edited, not in the preview and not in a read-only field.
+  &__rich,
+  &__split-preview {
+    overflow-wrap: anywhere;
   }
 
   &__rich {

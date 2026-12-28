@@ -112,6 +112,12 @@ describe('the modes of the editor', () => {
     expect(valuesOf(file, '.lc-rich-text-editor__mode-btn')['flex']).toBe('1 0 auto');
   });
 
+  // 4.2: 88 px each at 200 % text, so three rows of them were higher than the text field below.
+  it('are 44 px high to touch at every text size', () => {
+    const target = 'min(var(--lc-touch), 44px)';
+    expect(valuesOf(file, '.lc-rich-text-editor__mode-btn', /^@media \(pointer: coarse\)$/)).toEqual({ 'min-width': target, 'min-height': target });
+  });
+
   it('stay on one line at 100 % text', () => {
     expect(valuesOf(file, '.lc-rich-text-editor__modes')['flex-wrap']).toBeUndefined();
     expect(valuesOf(file, '.lc-rich-text-editor__mode-btn')['white-space']).toBe('nowrap');
