@@ -348,7 +348,6 @@ export const TrailingAction: Story = {
   }),
 };
 
-/** Column names as in a spreadsheet: A … Z, AA … IV. */
 /** A long name of the pool leaves no room beside it: since 4.2 "Show all" starts where the name starts. */
 export const LongPoolLabelDe: Story = {
   ...De,
@@ -356,6 +355,7 @@ export const LongPoolLabelDe: Story = {
   args: { ...De.args, items: ITEMS_DE.slice(0, 7), poolLabel: 'Spalten der Aufgabenliste vom November' },
 };
 
+/** Column names as in a spreadsheet: A … Z, AA … IV. */
 const columnName = (n: number): string => (n > 25 ? String.fromCharCode(64 + Math.floor(n / 26)) : '') + String.fromCharCode(65 + (n % 26));
 const SAMPLES = ['Order the raised beds', 'Ben Ito', '20 Nov 2026', 'Morgenbucht roof garden', 'In progress', '4713 Construction', '3.0', 'Plan the irrigation'];
 
