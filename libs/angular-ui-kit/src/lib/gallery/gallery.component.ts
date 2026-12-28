@@ -438,6 +438,11 @@ export class GalleryComponent implements OnDestroy {
       if (document.activeElement === caption) this.lightbox()?.nativeElement.focus();
       caption.scrollTop = 0;
     }
+    // At the first and the last picture the button that led there goes, and the focus with it.
+    const nav = document.activeElement?.classList;
+    if ((index === 0 && nav?.contains('gallery__lightbox-nav--prev')) || (index === this.filteredItems().length - 1 && nav?.contains('gallery__lightbox-nav--next'))) {
+      this.lightbox()?.nativeElement.focus();
+    }
     this.lightboxIndex.set(index);
     this.zoomControl.reset();
   }

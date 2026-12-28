@@ -446,6 +446,53 @@ describe('GalleryComponent', () => {
     });
   });
 
+  // ── Previous and Next at the ends ────────────────────────────────────
+
+  describe('the focus at the first and the last picture (since 4.3)', () => {
+    const nav = (name: 'prev' | 'next') => fixture.nativeElement.querySelector(`.gallery__lightbox-nav--${name}`) as HTMLButtonElement | null;
+    const view = () => fixture.nativeElement.querySelector('.gallery__lightbox') as HTMLElement;
+    const open = (index: number) => {
+      fixture.detectChanges();
+      fixture.nativeElement.querySelectorAll('.gallery__item')[index].click();
+      fixture.detectChanges();
+    };
+    const press = (name: 'prev' | 'next') => {
+      nav(name)?.focus();
+      nav(name)?.click();
+      fixture.detectChanges();
+    };
+
+    it('goes to the view when Next leads to the last picture and disappears', () => {
+      open(0);
+      const last = fixture.nativeElement.querySelectorAll('.gallery__item').length - 1;
+      for (let i = 1; i < last; i++) {
+        press('next');
+        expect(document.activeElement).toBe(nav('next'));
+      }
+      press('next');
+      expect(nav('next')).toBeNull();
+      expect(document.activeElement).toBe(view());
+      expect(view().getAttribute('aria-label')).toBe('Image lightbox');
+    });
+
+    it('goes to the view when Previous leads to the first picture and disappears', () => {
+      open(1);
+      press('prev');
+      expect(nav('prev')).toBeNull();
+      expect(document.activeElement).toBe(view());
+    });
+
+    it('stays where it is when an arrow key leads there from another button', () => {
+      open(1);
+      const close = fixture.nativeElement.querySelector('[aria-label="Close"]') as HTMLElement;
+      close.focus();
+      close.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      fixture.detectChanges();
+      expect(nav('prev')).toBeNull();
+      expect(document.activeElement).toBe(close);
+    });
+  });
+
   // ── Keyboard: thumbnails + Escape stacking ───────────────────────────
 
   describe('keyboard', () => {

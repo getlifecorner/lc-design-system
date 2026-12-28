@@ -176,7 +176,7 @@ export const KeyboardFocus: Story = {
     docs: {
       description: {
         story:
-          'Since 3.27: the second category filter is focused as Tab would focus it (in the story view). Filter buttons show the kit ring: 2 px `--lc-focus`, 2 px outside, `Highlight` in forced colours. A mouse click shows none (`:focus-visible`).',
+          'Since 3.27: the second category filter is focused as Tab would focus it (in the story view). Filter buttons show the kit ring: 2 px `--lc-focus`, 2 px outside, `Highlight` in forced colours. A mouse click shows none (`:focus-visible`). Since 4.3, Previous and Next pass the focus on to the full-size view when they disappear at the first or last picture, so the next Tab goes on inside it.',
       },
     },
   },
