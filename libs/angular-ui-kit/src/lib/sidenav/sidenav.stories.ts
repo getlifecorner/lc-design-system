@@ -2359,12 +2359,13 @@ const ACCOUNT_BUTTON = `
   </button>`;
 
 const ACCOUNT_STYLES = `
-  .story-account { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px var(--lc-sidenav-item-padding-inline); border: 0; border-radius: var(--lc-radius-control); background: none; color: inherit; font: inherit; font-size: var(--lc-font-size-sm); text-align: start; cursor: pointer; }
+  .story-account { container-type: inline-size; display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px var(--lc-sidenav-item-padding-inline); border: 0; border-radius: var(--lc-radius-control); background: none; color: inherit; font: inherit; font-size: var(--lc-font-size-sm); text-align: start; cursor: pointer; }
   .story-account:hover { background: var(--lc-hover); }
   .story-account:focus-visible, .story-help:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 2px; }
   .story-account__avatar { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--lc-member-1); color: var(--lc-on-member); font-size: 11px; font-weight: 600; }
   .story-account__avatar::before { content: attr(data-initials); }
   .story-account__name { min-inline-size: 0; overflow-wrap: anywhere; color: var(--lc-ink); }
+  @container (inline-size < 100px) { .story-account__name { display: none; } }
   .story-help { display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-control); background: none; color: inherit; cursor: pointer; }
 `;
 
