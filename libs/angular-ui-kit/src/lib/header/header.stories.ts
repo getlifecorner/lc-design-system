@@ -894,6 +894,33 @@ export const LinksAtTheEndDe: LinksAtTheEndStory = {
   render: (args) => ({ props: { ...args, page: onePagerPages[0] }, template: linksAtTheEnd('lang="de"') }),
 };
 
+/** Since 4.2: without an end group the text of the last link ends on the edge of the header. */
+export const LinksAtTheEndAlone: Story = {
+  name: 'Links at the End Alone',
+  parameters: {
+    layout: 'fullscreen',
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '`linksAlign="end"` with nothing after the links: from 1024 px the text of the last link ends on the edge of the header (since 4.2), as the brand starts on it. The padding of the link reaches into the side padding, and its focus ring stays inside the window. Second row: the same under `dir="rtl"`.',
+      },
+    },
+  },
+  render: () => ({
+    props: { page: onePagerPages[1] },
+    template: `
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        @for (dir of ['ltr', 'rtl']; track dir) {
+          <div [attr.dir]="dir">
+            <lc-header ${SAMPLE_LOGO} size="sm" logo="Farnholm" logoSize="xs" [sticky]="false" [showUserMenu]="false" brandHref="#start"
+                       [brandAriaLabel]="page.home" [navAriaLabel]="page.navLabel + ' ' + dir" [navItems]="page.nav" linksAlign="end" />
+          </div>
+        }
+      </div>`,
+  }),
+};
+
 /** Since 4.1: the same under `dir="rtl"`. */
 export const LinksAtTheEndRtl: LinksAtTheEndStory = {
   name: 'Links at the End RTL',

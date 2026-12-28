@@ -590,7 +590,8 @@ export class HeaderComponent {
   /**
    * Where `navItems` stand from 1024 px (since 4.1): after the brand, or with `end` at
    * the end of the bar before the end group. The tab order stays; below 1024 px the
-   * links have a row of their own as before.
+   * links have a row of their own as before. With no end group the text of the last link
+   * ends on the edge of the header (since 4.2).
    * @default 'start'
    */
   readonly linksAlign = input<HeaderLinksAlign>('start');

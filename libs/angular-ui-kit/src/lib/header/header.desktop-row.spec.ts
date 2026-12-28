@@ -106,6 +106,34 @@ describe('lc-header, the row from 1024 px (4.1)', () => {
     });
   });
 
+  describe('the last link without an end group (4.2)', () => {
+    const LAST = '.lc-header--links-end .lc-header__nav--inline:has(+ .lc-header__spacer + .lc-header__end:empty)';
+
+    it('ends on the edge of the header, as far as the focus ring stays inside', () => {
+      const { desktop, rest } = split();
+      expect(decls(desktop, LAST)).toBe(
+        'margin-inline-end: calc(-1 * min(var(--lc-header-nav-link-padding-inline, var(--lc-space-3)), max(0px, var(--_lc-header-padding-inline) - 4px)));',
+      );
+      expect(rest).not.toContain(':empty)');
+    });
+
+    it('and only there: not beside a middle or an end group', () => {
+      const bars = ['', '<button slot="middle" type="button">Search</button>', '<a slot="end" href="/de/">Deutsch</a>'].map((slots) => {
+        @Component({ imports: [HeaderComponent], template: `<lc-header title="Farnholm" titleTag="span" brandHref="/" [showUserMenu]="false" [navItems]="items" linksAlign="end">${slots}</lc-header>` })
+        class SlotsComponent {
+          readonly items = [{ label: 'Projects', href: '#projects' }];
+        }
+        TestBed.resetTestingModule().configureTestingModule({ providers: [provideHttpClient(withXhr())] });
+        const fixture = TestBed.createComponent(SlotsComponent);
+        fixture.detectChanges();
+        // The parts of LAST one by one: the selector engine of the tests finds nothing for the whole.
+        const after = (fixture.nativeElement as HTMLElement).querySelector('.lc-header--links-end > .lc-header__nav--inline')?.nextElementSibling;
+        return !!after?.matches('.lc-header__spacer') && !!after.nextElementSibling?.matches('.lc-header__end:empty');
+      });
+      expect(bars).toEqual([true, false, false]);
+    });
+  });
+
   it('the spacer of a header with links gives its second gap back, in both arrangements', () => {
     const { desktop, rest } = split();
     expect(decls(desktop, '.lc-header--has-nav .lc-header__spacer')).toBe(

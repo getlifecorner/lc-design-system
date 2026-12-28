@@ -217,6 +217,12 @@
     .lc-header__spacer {
       flex: 0 0 0;
     }
+
+    // Since 4.2: with nothing after the links the text of the last one ends on the header's
+    // edge. Its padding reaches into the side padding, as far as its focus ring stays inside.
+    .lc-header__nav--inline:has(+ .lc-header__spacer + .lc-header__end:empty) {
+      margin-inline-end: calc(-1 * min(var(--lc-header-nav-link-padding-inline, var(--lc-space-3)), max(0px, var(--_lc-header-padding-inline) - 4px)));
+    }
   }
 }
 
