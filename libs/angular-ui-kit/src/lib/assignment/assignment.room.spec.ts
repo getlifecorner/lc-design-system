@@ -178,3 +178,10 @@ describe('AssignmentComponent, the pool at enlarged text below 36rem', () => {
     expect(at(pool, 'static')).toBeGreaterThan(at('.lc-assignment--sticky .lc-assignment__pool', 'sticky'));
   });
 });
+
+describe('AssignmentComponent, the search of the pool in a narrow place (4.3)', () => {
+  it('a placeholder that is too long ends in "…"; a typed text keeps the way of a text field', () => {
+    expect(valuesOf(FILE, '.lc-assignment__search:placeholder-shown')).toEqual({ 'text-overflow': 'ellipsis' });
+    expect(valuesOf(FILE, '.lc-assignment__search')).not.toHaveProperty('text-overflow');
+  });
+});
