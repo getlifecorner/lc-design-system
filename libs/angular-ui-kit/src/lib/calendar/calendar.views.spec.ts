@@ -484,3 +484,18 @@ describe('CalendarComponent: views', () => {
     expect(css).toMatch(/\n\.lc-calendar \{[^}]*overflow: clip;/);
   });
 });
+
+/** Without background graphics a sheet showed names only: the tone, the area and today are grounds. */
+describe('CalendarComponent: on paper (4.3)', () => {
+  it.each([
+    ['the event of a month', '.lc-calendar__event-dot'],
+    ['the event of an hour', '.lc-calendar__time-event'],
+    ['the dot in the list of a narrow calendar', '.lc-calendar__entry::before'],
+    ['the dot in the month of a narrow calendar', '.lc-calendar__mark'],
+    ['the number of today and of the picked day', '.lc-calendar__day-number'],
+    ['the date of today in the week', '.lc-calendar__date--today'],
+    ['the line of the time now', '.lc-calendar__now'],
+  ])('%s keeps its ground without background graphics', (_, selector) => {
+    expect(valuesOf('calendar/calendar.component.scss', selector, /^@media print$/)).toEqual({ 'print-color-adjust': 'exact' });
+  });
+});

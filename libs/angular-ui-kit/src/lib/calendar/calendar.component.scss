@@ -867,6 +867,22 @@ button.lc-calendar__agenda-date {
   }
 }
 
+// ── Print ────────────────────────────────────────────────────────────────
+
+// Since 4.3. A browser prints without grounds unless the reader asks for them. The tint and the
+// dot say what an event is, the filled number which day it is: they are printed.
+@media print {
+  .lc-calendar__event-dot,
+  .lc-calendar__time-event,
+  .lc-calendar__entry::before,
+  .lc-calendar__mark,
+  .lc-calendar__day-number,
+  .lc-calendar__date--today,
+  .lc-calendar__now {
+    print-color-adjust: exact;
+  }
+}
+
 // ── Forced colours ───────────────────────────────────────────────────────
 
 @media (forced-colors: active) {
