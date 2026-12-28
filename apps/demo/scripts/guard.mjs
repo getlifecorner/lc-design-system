@@ -9,7 +9,9 @@
  *   and the pages carry the components the spec requires of them;
  * - every row's docs story (`<id>--docs`) is in Storybook's index.json;
  * - the sources import the kit only by its package name, and the styles use no
- *   `::ng-deep`, `!important` or kit inner class (`.lc-…`).
+ *   `::ng-deep`, `!important` or kit inner class (`.lc-…`);
+ * - a chart is named with `chartLabel`, which keeps its data in the accessible
+ *   name; `ariaLabel` would replace them (since 4.2).
  * After `npx nx run demo:build` (always, or alone with `--html`): every
  * prerendered page has one `<h1>`, one `<main>`, a title and its key markup.
  *
@@ -182,6 +184,12 @@ if (htmlOnly) {
     const styles = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     if (/::ng-deep|!important/.test(styles)) fail(`${name}: ::ng-deep or !important in the demo's styles`);
     if (/(^|[\s,>+~(])\.lc-[\w-]/m.test(styles)) fail(`${name}: a selector on a kit inner class (.lc-…)`);
+  }
+  // --- A chart keeps its data in its accessible name ---
+  for (const file of sources.filter((f) => /\.(html|ts)$/.test(f))) {
+    for (const [tag] of read(file).matchAll(/<lc-(?:[\w-]+-chart|sparkline|heatmap)\b(?:"[^"]*"|[^>"])*>/g)) {
+      if (/\bariaLabel\b/.test(tag)) fail(`${relative(ROOT, file)}: ${tag.match(/^<([\w-]+)/)[1]} has ariaLabel, which replaces its data in the accessible name; use chartLabel`);
+    }
   }
   const tsconfig = read(join(ROOT, 'apps/demo/tsconfig.json'));
   if (/"paths"|"extends"/.test(tsconfig)) fail('apps/demo/tsconfig.json: no "paths" or "extends" (the kit resolves to its build)');
