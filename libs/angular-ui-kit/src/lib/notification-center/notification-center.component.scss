@@ -249,6 +249,7 @@
   line-height: 1.4;
   color: var(--lc-ink);
   text-align: start;
+  overflow-wrap: anywhere;
   cursor: pointer;
 
   @include mix.touch-area;
@@ -288,6 +289,8 @@
   font-size: var(--lc-text-sm);
   line-height: var(--lc-line-height-normal);
   color: var(--lc-ink-2);
+  // A long number or address breaks inside the column (4.2).
+  overflow-wrap: anywhere;
 }
 
 // The last line: time, category and the row's own action, a dot before each. A part
@@ -362,7 +365,8 @@
 .lc-nc__item-dismiss {
   @include parts.close;
 
-  margin-block: calc((24px - var(--lc-touch)) / 2);
+  // The middle of the × is the middle of the title's first line, at every text size (4.2).
+  margin-block: calc((max(24px, 1.4 * var(--lc-text)) - 44px) / 2);
 }
 
 // Empty: a quiet tile, the words, centred.
@@ -406,7 +410,8 @@
 // Enlarged text: the title takes the lines it needs instead of running out of the panel,
 // which clips it together with the count.
 @include mix.enlarged-text {
-  .lc-nc__title {
+  .lc-nc__title,
+  .lc-nc__item-title {
     overflow-wrap: anywhere;
     hyphens: auto;
     hyphenate-limit-chars: 12 4 3;
