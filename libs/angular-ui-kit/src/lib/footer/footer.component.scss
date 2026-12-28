@@ -196,6 +196,15 @@
     background: var(--lc-footer-bg, var(--lc-sunken));
   }
 
+  // On paper (since 4.3) the band is white with dark text, so a dark ground of the app
+  // (`--lc-footer-bg`) stays out too.
+  @media print {
+    &--primary,
+    &--dark {
+      background: var(--lc-band-1);
+    }
+  }
+
   // `contentWidth` (4.0): the links and the copyright on the column of `lc-container`.
   &--content-lg {
     @include mix.page-column(1024px);

@@ -268,6 +268,22 @@
   }
 }
 
+// On paper (since 4.3) the box is white, and its borders show it and its figures. They have
+// the corners, so the line around the host goes (`styles/_foundation.scss`).
+@media print {
+  :host {
+    outline: 0;
+  }
+
+  .lc-summary-band__box {
+    border-color: var(--lc-field-line);
+  }
+
+  .lc-summary-band__figure {
+    border-color: var(--lc-hairline);
+  }
+}
+
 // Enlarged text on a phone (since 4.2): the number takes a fifth of the band's room, so nine
 // characters stay on one line ("123.456 €"), and never less than its 36 px at 100 % text.
 @include mix.enlarged-text {

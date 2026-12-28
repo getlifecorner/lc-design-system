@@ -66,6 +66,10 @@ $bright: 'clamp(0, c - 0.07, 0.07) * clamp(0, min((h - 115) / 15, (255 - h) / 15
   // The keyboard focus ring
   --lc-focus: var(--lc-mark);
 
+  // The tint a phone lays over a link, a button or a row while it is tapped. At 12 % the
+  // secondary text of a selected row falls below 4.5:1.
+  --lc-tap: color-mix(in oklab, var(--lc-mark) 10%, transparent);
+
   // Fills with white text that don't carry the brand colour
   --lc-fill-neutral: light-dark(#4a5b64, #4e6470);
   --lc-fill-neutral-hover: light-dark(#3d4d55, #435865);
@@ -331,6 +335,8 @@ $bright: 'clamp(0, c - 0.07, 0.07) * clamp(0, min((h - 115) / 15, (255 - h) / 15
   --lc-mark: var(--lc-frame-ink);
   --lc-mark-hover: var(--lc-frame-ink);
   --lc-focus: var(--lc-frame-ink);
+  // Again, because a `var()` in a role is replaced where the role is declared.
+  --lc-tap: color-mix(in oklab, var(--lc-mark) 10%, transparent);
   --lc-sheet: var(--lc-frame);
   --lc-surface: var(--lc-frame);
   --lc-field: transparent;
@@ -353,4 +359,21 @@ $bright: 'clamp(0, c - 0.07, 0.07) * clamp(0, min((h - 115) / 15, (255 - h) / 15
   @each $n in $areas {
     --lc-area-#{$n}: var(--lc-frame-area-#{$n});
   }
+}
+
+/// A band and the frame on paper: the roles of the light page and a white ground, so the
+/// sheet is the same with and without the background graphics of the print dialog.
+@mixin on-paper {
+  color: var(--lc-ink);
+
+  @include roles;
+  @include frame-light;
+
+  // White, not transparent: the parts that paint a band themselves read these too.
+  --lc-frame: var(--lc-surface);
+  --lc-band-1: var(--lc-surface);
+  --lc-band-2: var(--lc-surface);
+  --lc-band-glow: var(--lc-surface);
+  --lc-band-tile: transparent;
+  --_lc-tone-ground: var(--lc-surface);
 }

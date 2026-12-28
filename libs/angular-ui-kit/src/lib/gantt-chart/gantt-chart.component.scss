@@ -294,6 +294,16 @@
   }
 }
 
+// The bars and the line of today are grounds, which a browser leaves out on paper: they are
+// printed (since 4.3).
+@media print {
+  .lc-gantt__bar,
+  .lc-gantt__bar-progress,
+  .lc-gantt__today {
+    print-color-adjust: exact;
+  }
+}
+
 // Since 3.64: below 1024 px a bar takes taps on 44 × 44 px through an unpainted,
 // centred layer; rows share 4 px. The layer ends 2 px below the last row, which must
 // not make the timeline scroll.

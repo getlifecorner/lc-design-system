@@ -167,6 +167,28 @@ $_sizes: (
   }
 }
 
+// ── Paper (since 4.3) ────────────────────────────────────────────────────
+// A browser leaves the disc out, so initials and the person glyph are dark in a ring; a
+// member keeps the colour in it. The dot names a status by its colour and shape: it stays.
+@media print {
+  .lc-avatar:not(:has(> .lc-avatar__image)) {
+    box-sizing: border-box;
+    border: 1px solid var(--_ring, var(--lc-field-line));
+    background: none;
+    color: var(--lc-ink);
+  }
+
+  @for $index from 1 through 6 {
+    .lc-avatar--member-#{$index} {
+      --_ring: var(--lc-member-#{$index});
+    }
+  }
+
+  .lc-avatar__status {
+    print-color-adjust: exact;
+  }
+}
+
 // ── Person fallback (3.15) ────────────────────────────────────────────────
 // No name and no image with `fallback="person"`: the kit's user glyph at 60 %
 // of the box on a neutral disc. After the

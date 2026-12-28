@@ -138,6 +138,50 @@ describe('contrast of the roles', () => {
   });
 });
 
+/**
+ * Since 4.3: the pair of `::selection` where the roles are dark (`_foundation.scss`). The browser's own
+ * colour is a light one there, with the light text of the part still on it.
+ */
+describe('contrast of selected text on a dark part', () => {
+  const SELECTION = valuesOf('styles/_foundation.scss', ':is(:root.system:not(.light)) *::selection', /forced-colors: none.*prefers-color-scheme: dark/);
+  const selected = (scope: Foundation, grounds: string[]): Pair[] =>
+    grounds.flatMap((ground): Pair[] => {
+      const under = `var(--lc-${ground})`;
+      return [
+        [`text on the selection on ${ground}`, scope.contrast(SELECTION['color'], SELECTION['background-color'], under)],
+        // Told from the ground by its lightness, not by its hue alone.
+        [`the selection against ${ground}`, scope.contrast(SELECTION['background-color'], under)],
+      ];
+    });
+
+  it.each(Object.entries(BRANDS))('%s: the text reaches 4.5:1, and so does the selection against its ground', (_name, brand) => {
+    expect(Object.keys(SELECTION).sort()).toEqual(['background-color', 'color']);
+    const GROUNDS = ['sheet', 'surface', 'field', 'sunken', 'code', 'code-raised'];
+    // A light card in a dark part takes the same pair in its light values.
+    for (const theme of THEMES) expectAll(4.5, selected(new Foundation({ theme, brand }), GROUNDS));
+    expectAll(4.5, selected(new Foundation({ theme: 'light', brand, inFrame: true }), ['frame']));
+    expectAll(4.5, selected(new Foundation({ theme: 'light', brand, inBand: true }), ['band-1', 'band-2']));
+  });
+});
+
+/** Since 4.3: `--lc-tap`, the tint that a phone lays over a part while it is tapped. */
+describe('contrast of text under the tint of a tap', () => {
+  const tapped = (scope: Foundation, names: string[], grounds: string[], under?: string): Pair[] => {
+    const role = (name: string): string => `var(--lc-${name})`;
+    // The tint lies over the text too, but there it only takes the ink towards the mark; the ground decides.
+    return grounds.flatMap((ground) => names.map((name): Pair => [`${name} on a tapped ${ground}`, scope.contrast(role(name), role('tap'), under ? role(under) : role(ground))]));
+  };
+
+  it.each(cases)('%s: ink and ink-2 keep 4.5:1', (_name, profile) => {
+    expectAll(4.5, tapped(new Foundation(profile), ['ink', 'ink-2'], ['sheet', 'surface', 'field', 'sunken', 'selected', 'hover']));
+    expectAll(4.5, tapped(new Foundation({ ...profile, inFrame: true }), ['ink', 'ink-2'], ['sheet']));
+  });
+
+  it.each(Object.entries(BRANDS))('%s: also on a band and a bright band', (_name, brand) => {
+    for (const inBand of [true, 'bright'] as const) expectAll(4.5, tapped(new Foundation({ theme: 'light', brand, inBand }), ['ink', 'ink-2'], ['band-1', 'band-2']));
+  });
+});
+
 describe('contrast of code and terminal output', () => {
   const profiles = THEMES.flatMap((theme) => Object.entries(BRANDS).map(([name, brand]) => [theme, name, brand] as const));
 

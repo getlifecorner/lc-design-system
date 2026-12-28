@@ -198,9 +198,17 @@ $_badge-wrap-heights: (
   margin-block: -0.2em;
 }
 
-// Print styles
+// On paper a badge is an outline: since 4.3 without its ground and always in the text
+// colour of its tone, as a browser leaves the ground out and white text would stand on
+// white. The dot is a ground too, and it stays.
 @media print {
   .lc-badge {
     border: 1px solid currentColor;
+    background-color: transparent;
+    color: var(--_tone);
+  }
+
+  .lc-badge__dot {
+    print-color-adjust: exact;
   }
 }

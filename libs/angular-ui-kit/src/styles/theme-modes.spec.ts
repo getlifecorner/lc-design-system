@@ -25,9 +25,12 @@ describe('the theme of the page', () => {
     expect(values(':root.system')).toEqual({ '--_lc-scheme': 'light dark' });
   });
 
+  // Since 4.3 one rule asks the system: selected text, whose colour only a dark page replaces.
   it('needs no media query and no second set of roles', () => {
-    expect(rulesOf(SHEET).filter((rule) => rule.at.includes('prefers-color-scheme'))).toEqual([]);
-    const screen = rulesOf(SHEET).filter((rule) => !rule.at.includes('@media print'));
+    const queried = rulesOf(SHEET).filter((rule) => rule.at.includes('prefers-color-scheme'));
+    expect(queried.flatMap((rule) => rule.selectors)).toEqual([':is(:root.system:not(.light))::selection', ':is(:root.system:not(.light)) *::selection']);
+    expect(queried.flatMap((rule) => Object.keys(rule.body)).filter((name) => name.startsWith('--'))).toEqual([]);
+    const screen = rulesOf(SHEET).filter((rule) => !rule.at.includes('@media print') && !queried.includes(rule));
     expect(screen.filter((rule) => rule.selectors.some((selector) => /:root\.(?:light|dark|system)/.test(selector))).map((rule) => rule.selectors)).toEqual([[':root.light'], [':root.system']]);
   });
 });
@@ -39,10 +42,11 @@ describe('print', () => {
   it('takes the light theme, in every mode and in a dark part: a browser leaves the grounds out, and light text would stand on white', () => {
     const rules = rulesOf(SHEET);
     const print = rules.filter((rule) => rule.at.includes('@media print'));
-    expect(print.map(({ selectors, body }) => [selectors, body])).toEqual([[[':root', ':root.system', '.lc-theme-dark'], { '--_lc-scheme': 'light' }]]);
-    // As strong as the rules it undoes, so it has to come after them, in the same layer: an app's own rule still wins.
-    expect(print[0].at).toBe('@layer lc.foundation @media print');
-    expect(rules.indexOf(print[0])).toBe(rules.length - 1);
+    expect([print[0].selectors, print[0].body]).toEqual([[':root', ':root.system', '.lc-theme-dark'], { '--_lc-scheme': 'light' }]);
+    // As strong as the rules they undo, so they have to come after them, in the same layer: an app's own rule still
+    // wins. Since 4.3 the band and the frame follow (`print.spec.ts`).
+    expect([...new Set(print.map(({ at }) => at))]).toEqual(['@layer lc.foundation @media print']);
+    expect(rules.slice(-print.length)).toEqual(print);
   });
 
   // The class of the page stays `dark` in print. A rule that asks for it instead of the colour scheme
@@ -57,6 +61,59 @@ describe('print', () => {
     // `theme="dark"` of the side navigation, which is not printed.
     const printed = asking.filter(({ sheet, selector }) => !(sheet.startsWith('sidenav') && selector === ':host(.lc-theme-dark)'));
     expect(printed.filter(({ at }) => !at.startsWith('@media screen'))).toEqual([]);
+  });
+});
+
+/**
+ * Since 4.3: the browser paints selected text with the reader's own colour, a light one, and keeps the text colour
+ * of the part: 1.3:1 in a dark field. The kit gives a pair only where its roles are dark.
+ */
+describe('selected text', () => {
+  const rules = rulesOf(SHEET).filter((rule) => rule.selectors.some((selector) => selector.includes('::selection')));
+  const DARK = [':root:not(.light, .system)', '.lc-theme-dark', '.lc-band:not(.lc-band--bright)', ':root:not([data-lc-frame=light]) :is(.lc-app-shell__nav, .lc-app-shell__header, .lc-frame)'];
+
+  it('has a pair of the kit on the dark parts, and the reader’s own colour on a light page and a bright band', () => {
+    const parts = [DARK.join(', '), ':root.system:not(.light)'];
+    expect(rules.map((rule) => rule.selectors.join(', '))).toEqual(parts.map((list) => `:is(${list})::selection, :is(${list}) *::selection`));
+  });
+
+  it('follows the reader in forced colours, and an app’s own rule wins over the layer', () => {
+    expect(rules.map((rule) => rule.at)).toEqual(['@layer lc.foundation @media (forced-colors: none)', '@layer lc.foundation @media (forced-colors: none) and (prefers-color-scheme: dark)']);
+  });
+
+  // Chrome and WebKit mix a full colour with the ground themselves; one below 100 % they paint as it is.
+  it('is a role on a role that every part declares: an unset one would make the selection transparent', () => {
+    for (const { body } of rules) {
+      expect(body).toEqual({ 'background-color': 'color-mix(in srgb, var(--lc-mark) 99%, transparent)', color: 'var(--lc-on-tone)' });
+      expect(pageRoles).toEqual(expect.arrayContaining(['--lc-mark', '--lc-on-tone']));
+    }
+  });
+});
+
+/** Since 4.3: the tint of a tap on a phone. */
+describe('the tint of a tap', () => {
+  const PROPERTY = '-webkit-tap-highlight-color';
+
+  it('is a role of the page, of the frame and of a band', () => {
+    const tint = 'color-mix(in oklab, var(--lc-mark) 10%, transparent)';
+    for (const part of [':root', '.lc-theme-light', '.lc-theme-dark', '.lc-frame', '.lc-app-shell__nav', '.lc-app-shell__header', '.lc-band']) expect([part, values(part)['--lc-tap']]).toEqual([part, tint]);
+  });
+
+  // The property is inherited as a finished colour: a part that only declares the role keeps the page's tint.
+  it('is set again on every part that declares the roles again', () => {
+    const declaring = rulesOf(SHEET).filter((rule) => rule.body['--lc-tap'] && rule.at === '@layer lc.foundation');
+    const setting = rulesOf(SHEET).filter((rule) => rule.body[PROPERTY]);
+    expect(setting).toHaveLength(1);
+    expect(setting[0].body).toEqual({ [PROPERTY]: 'var(--lc-tap)' });
+    expect([...setting[0].selectors].sort()).toEqual([...new Set(declaring.flatMap((rule) => rule.selectors))].sort());
+  });
+
+  it('is left out where a part shows the tap itself', () => {
+    const own = componentSheets.flatMap((file) => rulesOf(file).filter((rule) => rule.body[PROPERTY]).map((rule) => [rule.sheet, rule.selectors.join(', '), rule.body[PROPERTY]]));
+    expect(own).toEqual([
+      ['bottom-nav', '.lc-bottom-nav__item', 'transparent'],
+      ['provider-button', '.lc-provider-button', 'transparent'],
+    ]);
   });
 });
 

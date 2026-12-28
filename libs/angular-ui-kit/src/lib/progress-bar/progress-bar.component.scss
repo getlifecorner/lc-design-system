@@ -98,3 +98,11 @@
     color: CanvasText;
   }
 }
+
+// The value is a ground, which a browser leaves out on paper: it is printed (since 4.3).
+@media print {
+  .progress-bar__track,
+  .progress-bar__fill {
+    print-color-adjust: exact;
+  }
+}

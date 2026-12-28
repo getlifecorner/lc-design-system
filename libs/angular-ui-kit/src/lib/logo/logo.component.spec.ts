@@ -251,14 +251,14 @@ describe('LogoComponent', () => {
       );
     });
 
-    it('prints the light source on a dark page and in a dark part, and the dark one on a band (since 4.2)', () => {
+    it('prints the light source on a dark page and in a dark part (since 4.2), on a band and in the frame (since 4.3)', () => {
+      // The ground of a band and of the frame is white on paper (`styles/print.spec.ts`).
+      const ON_PAPER_LIGHT = [':host-context(:root .lc-band)', ...['header', 'nav'].map((part) => `:host-context(:root:not([data-lc-frame=light]) .lc-app-shell__${part})`), ':host-context(:root:not([data-lc-frame=light]) .lc-frame)'];
       const shown = (selector: string) => rulesOf('logo/logo.component.scss').filter((rule) => rule.selectors.includes(`${selector} .lc-logo--dark-src`)).map((rule) => [rule.at, rule.body['display']]);
-      for (const dark of [':host-context(:root.dark)', ':host-context(:root:not(.light):not(.system))', ':host-context(:root .lc-theme-dark)']) {
+      for (const dark of [':host-context(:root.dark)', ':host-context(:root:not(.light):not(.system))', ':host-context(:root .lc-theme-dark)', ...ON_PAPER_LIGHT]) {
         expect([dark, shown(dark)]).toEqual([dark, [['@media screen', 'block']]]);
       }
       expect(shown(':host-context(:root.system:not(.light))')).toEqual([['@media screen and (prefers-color-scheme: dark)', 'block']]);
-      // The ground of a band or the frame is printed dark, where the browser prints grounds.
-      expect(shown(':host-context(:root .lc-band)')).toEqual([['', 'block']]);
     });
 
     it('never shows the dark logo under :root.system in a light OS (no bare :not(.light))', () => {

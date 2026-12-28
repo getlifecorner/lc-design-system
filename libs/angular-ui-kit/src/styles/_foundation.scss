@@ -105,6 +105,20 @@ $frame: '.lc-app-shell__nav, .lc-app-shell__header, .lc-frame';
 // opens in the header, a card on a band. `.lc-surface` marks an own part like that.
 $surfaces: ':is(#{$frame}, .lc-band) .lc-surface, .lc-band :is(lc-card, lc-next-step-card)';
 
+// The parts that are dark on every page.
+$dark-parts: ".lc-theme-dark, .lc-band:not(.lc-band--bright), :root:not([data-lc-frame='light']) :is(#{$frame})";
+
+/// Selected text in these parts. The browser paints the reader's own colour, a light one, and
+/// keeps the light text on it (1.3:1 in Chrome). 99 % and not a full colour: Chrome and WebKit
+/// mix a full one with the ground themselves, a translucent one is painted as it is.
+@mixin selection($parts) {
+  :is(#{$parts})::selection,
+  :is(#{$parts}) *::selection {
+    background-color: color-mix(in srgb, var(--lc-mark) 99%, transparent);
+    color: var(--lc-on-tone);
+  }
+}
+
 @layer lc.foundation {
   // `--_lc-scheme` remembers the page's theme below a part that is always dark.
   :root {
@@ -241,6 +255,26 @@ $surfaces: ':is(#{$frame}, .lc-band) .lc-surface, .lc-band :is(lc-card, lc-next-
     @include roles.roles;
   }
 
+  // The tint of a tap on a phone, in place of the browser's light blue. The property is
+  // inherited as a finished colour, so every part with roles of its own sets it again.
+  :root,
+  .lc-theme-light,
+  .lc-theme-dark,
+  .lc-band,
+  #{$frame},
+  #{$surfaces} {
+    -webkit-tap-highlight-color: var(--lc-tap);
+  }
+
+  // A light page and a bright band keep the colour that the reader chose in the system.
+  @media (forced-colors: none) {
+    @include selection(':root:not(.light, .system), #{$dark-parts}');
+
+    @media (prefers-color-scheme: dark) {
+      @include selection(':root.system:not(.light)');
+    }
+  }
+
   // The header stays at the top from 1024 px: a focused control or an anchor
   // that is scrolled into view stops below it (WCAG 2.4.11).
   @media (min-width: 1024px) {
@@ -276,6 +310,26 @@ $surfaces: ':is(#{$frame}, .lc-band) .lc-surface, .lc-band :is(lc-card, lc-next-
     :root.system,
     .lc-theme-dark {
       --_lc-scheme: light;
+    }
+
+    // Since 4.3 a band and the frame print light too: a white ground with a line around it
+    // (4.2:1 on paper). An outline, so no box changes its size; not the header and the
+    // navigation of `lc-app-shell`, which are not printed.
+    .lc-band,
+    .lc-band--bright,
+    #{$frame} {
+      @include roles.on-paper;
+    }
+
+    .lc-band,
+    :root:not([data-lc-frame='light']) :is(#{$frame}) {
+      color-scheme: light;
+    }
+
+    .lc-band,
+    .lc-frame {
+      outline: 1px solid var(--lc-field-line);
+      outline-offset: -1px;
     }
   }
 }

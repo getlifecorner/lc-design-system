@@ -103,6 +103,16 @@
       color: var(--lc-on-fill);
     }
 
+    // On paper (since 4.3) an outline: a browser leaves the fill out.
+    @media print {
+      &,
+      &:hover:not(:disabled) {
+        background: transparent;
+        color: var(--lc-mark);
+        border-color: currentColor;
+      }
+    }
+
     @media (forced-colors: active) {
       &,
       &:hover:not(:disabled) {

@@ -349,3 +349,13 @@ $_chip-wrap-heights: (
     }
   }
 }
+
+// On paper (since 4.3) the filled chip is an outline: a browser leaves the fill out, and
+// white text would stand on white.
+@media print {
+  .lc-chip--emphasis {
+    --_tone-soft: transparent;
+    --_tone: var(--lc-mark);
+    --_tone-line: currentColor;
+  }
+}

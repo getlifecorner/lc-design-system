@@ -205,6 +205,20 @@ a.btn {
   }
 }
 
+// On paper (since 4.3) a filled button is an outline in the text colour of its tone: a
+// browser leaves the fill out, and white text would stand on white. After the tones,
+// whose weight is the same.
+@media print {
+  .btn-primary {
+    --_fill: transparent;
+    --_fill-hover: transparent;
+    --_fill-active: transparent;
+    --_on-fill: var(--_ink, var(--lc-mark));
+
+    border-color: currentColor;
+  }
+}
+
 // In a band `secondary` with a tone stands on that tone's soft ground, as `lc-badge` does:
 // a tint of the tone over the band's own colour is too close to the label.
 .lc-band .btn-secondary:is(.btn-tone-success, .btn-tone-warning, .btn-tone-danger, .btn-tone-info):not(.lc-band :is(.lc-surface, lc-card, lc-next-step-card) *) {

@@ -1,5 +1,4 @@
-import { resolve } from 'path';
-import { compile } from 'sass';
+import { rulesOf } from './css-rules';
 
 /**
  * The 4.0 foundation for contrast specs: compiles `_foundation.scss`, applies a
@@ -26,17 +25,13 @@ export interface FoundationProfile {
 /** Linear-light sRGB, not clipped, plus alpha. */
 type Color = { rgb: [number, number, number]; alpha: number };
 
-const css = compile(resolve(__dirname, '../styles/_foundation.scss')).css;
+/** The rules of the screen: on paper a band and the frame take the light values (`styles/print.spec.ts`). */
+const screen = rulesOf('styles/_foundation.scss').filter((rule) => !rule.at.includes('@media print'));
 
 /** The custom properties of every rule whose selector list contains `selector`. */
 function block(selector: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selectors = m[1].replace(/\/\*[\s\S]*?\*\//g, '').split(',').map((s) => s.trim());
-    if (!selectors.includes(selector)) continue;
-    for (const d of m[2].matchAll(/(--[\w-]+):\s*([^;]+);/g)) out[d[1]] = d[2].trim().replace(/\s+/g, ' ');
-  }
-  return out;
+  const custom = screen.filter((rule) => rule.selectors.includes(selector)).flatMap((rule) => Object.entries(rule.body).filter(([name]) => name.startsWith('--')));
+  return Object.fromEntries(custom);
 }
 
 const root = block(':root');

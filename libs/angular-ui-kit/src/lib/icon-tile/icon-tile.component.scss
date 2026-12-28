@@ -31,3 +31,10 @@
     background-color: var(--lc-area-#{$n});
   }
 }
+
+// The ground names the area, so it is printed too (since 4.3).
+@media print {
+  :host {
+    print-color-adjust: exact;
+  }
+}

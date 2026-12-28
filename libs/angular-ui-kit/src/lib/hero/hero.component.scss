@@ -514,3 +514,24 @@
     outline-color: Highlight;
   }
 }
+
+// On paper (since 4.3) the band is white with a line around it (`styles/_foundation.scss`).
+// The line is on `.hero`, which has the corners. A light hero prints as it is.
+@media print {
+  :host(.lc-band) {
+    outline: 0;
+
+    .hero {
+      --_highlight: var(--lc-mark);
+
+      background: var(--lc-band-1);
+      outline: 1px solid var(--lc-field-line);
+      outline-offset: -1px;
+    }
+
+    .hero--grid::before,
+    .hero--edge-curve::after {
+      display: none;
+    }
+  }
+}
