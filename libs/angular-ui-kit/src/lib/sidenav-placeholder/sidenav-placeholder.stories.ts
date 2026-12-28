@@ -691,7 +691,7 @@ export const CollapseToggle: Story = {
     template: `
       <div style="display: grid; gap: 24px;">
         ${pair('auto', '560px')}
-        ${pair('auto', '560px').replaceAll('[collapsed]="collapsed"', '[collapsed]="folded"')}
+        ${pair('auto', '560px').split('[collapsed]="collapsed"').join('[collapsed]="folded"')}
       </div>`,
   }),
 };
