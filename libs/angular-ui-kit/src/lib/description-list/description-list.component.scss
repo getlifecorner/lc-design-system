@@ -274,8 +274,7 @@ $_share: 1000000;
 // A long word in a stacked term breaks as in `rows` instead of running out of its box.
 .lc-dl--stacked > .lc-dl__row > .lc-dl__term {
   overflow-wrap: break-word;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
 }
 
 // Enlarged text: the action stands under the value, so it starts where the value starts.
@@ -789,8 +788,7 @@ lc-icon.lc-dl__external-icon {
 }
 
 .lc-dl--rows > .lc-dl__row > .lc-dl__term {
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
 }
 
 .lc-dl--rows > .lc-dl__row > .lc-dl__value {

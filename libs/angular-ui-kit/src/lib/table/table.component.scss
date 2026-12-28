@@ -1590,7 +1590,7 @@
       }
 
       :where(#{&} tbody tr :is(td, th).lc-table__cell--phone-detail) {
-        font-size: var(--lc-font-size-sm);
+        font-size: var(--lc-text);
       }
 
       :where(#{&} tbody tr :is(td, th).lc-table__cell--phone-meta) {
@@ -1603,9 +1603,9 @@
         white-space: normal;
       }
 
-      // Since 4.2: the sum in the size of the details above it, which don't shrink with `size="sm"`.
-      :where(#{&}.lc-table--sm tfoot tr :is(td, th)) {
-        font-size: var(--lc-font-size-sm);
+      // Since 4.2: the sum in the size of the details above it, which don't shrink with `size="sm"`; `lg` keeps its own.
+      :where(#{&}:not(.lc-table--lg) tfoot tr :is(td, th)) {
+        font-size: var(--lc-text);
       }
     }
 

@@ -224,7 +224,7 @@
   font-weight: var(--lc-font-weight-semibold);
   color: var(--lc-ink);
   overflow-wrap: anywhere;
-  hyphens: auto;
+  @include mix.hyphenate(inherit);
 
   // 3.60: focused by `focusItem()` after a keyboard
   // action (`tabindex="-1"`); the card title's ring (an outline: no layout

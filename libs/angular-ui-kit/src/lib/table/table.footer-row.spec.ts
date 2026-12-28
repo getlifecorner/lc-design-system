@@ -195,12 +195,13 @@ describe('TableComponent — footerRow and TableAction.ariaLabel (3.36)', () => 
       expect(height('.lc-table--lg > tfoot > tr > :is(th, td)')).toBe('calc(var(--lc-row-height) + 1.125rem)');
     });
 
-    it('in the phone list the sum of a small table has the size of the details above it (4.2)', () => {
+    // Stated reason (4.2): the details have the text size of the page, and the sum of `md` follows them as that of `sm`.
+    it('in the phone list the sum has the size of the details above it (4.2)', () => {
       const phone = rulesOf('table/table.component.scss').filter((rule) => rule.at.includes('width < 560px') && rule.body['font-size']);
       const detail = phone.find((rule) => rule.selectors.some((selector) => selector.includes('tbody') && selector.includes('phone-detail')));
-      const sum = phone.find((rule) => rule.selectors.some((selector) => selector.includes('lc-table--sm') && selector.includes('tfoot')));
-      expect(detail?.body['font-size']).toBe('var(--lc-font-size-sm)');
-      expect(sum?.body).toEqual({ 'font-size': 'var(--lc-font-size-sm)' });
+      const sum = phone.find((rule) => rule.selectors.some((selector) => selector.includes(':not(.lc-table--lg)') && selector.includes('tfoot')));
+      expect(detail?.body['font-size']).toBe('var(--lc-text)');
+      expect(sum?.body).toEqual({ 'font-size': 'var(--lc-text)' });
       // No weight, so the class of a cell still sets its own size.
       expect(sum?.selectors.every((selector) => selector.startsWith(':where('))).toBe(true);
     });

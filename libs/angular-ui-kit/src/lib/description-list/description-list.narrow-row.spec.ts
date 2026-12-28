@@ -38,8 +38,9 @@ describe('DescriptionListComponent narrow rows (3.39)', () => {
     expect(css).toContain('.lc-dl--rows .lc-dl__term, .lc-dl--rows .lc-dl__value {\n  flex: 1000000 1 0%;\n  max-width: max-content;\n}');
   });
 
+  // Stated reason (4.2): the limit is shared; enlarged text sets the property to 6 3 3 (styles/hyphenation.spec.ts).
   it('terms hyphenate compounds of 12+ letters, 4 before and 3 after the break', () => {
-    expect(rules[2].body).toBe('hyphens: auto; hyphenate-limit-chars: 12 4 3;');
+    expect(rules[2].body).toBe('hyphens: auto; hyphenate-limit-chars: var(--_lc-hyphenate-limit, 12 4 3);');
   });
 
   it('a value on its own line sits at the right edge', () => {
