@@ -101,3 +101,18 @@ Fifteen wishes from the move of a consuming app to 4.x, each checked against the
 15. **`lc-description-list`, look: plain rows break a few pixels too early on a phone.** A row with an action, a person or a chevron lets the invisible leader give up its 16 px (4.1); a plain row keeps 32 px between term and value although no leader is drawn. At 360 px, with the text at 15 px, three kinds of rows with German texts wrapped only because 2 to 6 px were missing. *Wanted:* the same for plain rows without `leaders`: at least 16 px between term and value. *Accepted when:* a plain row wraps only when term, value and 16 px do not fit, and rows with drawn leaders look as before.
 
 Rows of the gap list (`file:` above): 1 = row 20, 2 = row 18, 3 = found with row 16, 4 = row 19, 5 = row 21, 6 = row 13, 7 = row 14, 8 = row 17, 9 = row 12, 10 = row 22, 11 = row 23, 12 = row 24, 13 = row 25, 14 = row 26, 15 = row 27.
+
+### Item 4 (20261228-040918-91993, arrived 2026-12-28 04:09, folded in 2026-12-28 06:06)
+
+The IDs FI-16 and FI-17 are the numbers 1 and 2 of this list.
+
+from: finance-intelligence
+dir: /Users/eric/Documents/Projekte/usm/finance-intelligence/.claude/worktrees/kit-4
+date: 2026-12-28 04:09
+file: /private/tmp/claude-501/s/686858873115/scratchpad/notes/kit-inbox-3.md
+
+Two more wishes from the move of a consuming app to 4.x, checked against the installed 4.1.0 (styles and measurements at 360 and 1280 px). They were found after the fifteen wishes that are in request 093. Neither blocks the consumer.
+
+1. **`lc-accordion`, the content of a section that has just been opened cannot take the focus.** `content-visibility` takes part in the transition of `::details-content` (`allow-discrete`), so the content counts as hidden for one or two frames after `open` is set. A form that opens the section with the first wrong field and calls `focus()` on that field in the same step loses the focus: it stays on the submit button, and a screen reader does not say what is wrong. With `prefers-reduced-motion` it works. *Wanted:* the content can take the focus as soon as the section is open, or the component has an event for the moment from which it can. *Accepted when:* with motion, `open` set and then `focus()` on a field inside after the next render puts the focus on that field in Chromium, Firefox and WebKit. Our interim: a small helper that tries again with the next frames.
+2. **`lc-list`, a row that is a link is lower than a plain row.** `.lc-list__item--link` has `min-height: var(--lc-control-height)`: 36 px instead of the 42 px of `--lc-row-height` at compact density, and 44 px instead of 48 px below 1024 px. With one line per row, a list of links is lower than a list or table of plain rows beside it. *Wanted:* `--lc-row-height` for both; the touch target stays at least 44 px. *Accepted when:* a one-line list of links and a one-line list of plain rows have the same row height at 360 and 1280 px in both densities. No interim on our side.
+
