@@ -8,6 +8,9 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+
+  // Since 4.2 a long text beside the field leaves it its least width.
+  @include mix.least-width;
 }
 
 .lc-textarea-label {

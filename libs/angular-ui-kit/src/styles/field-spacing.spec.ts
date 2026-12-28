@@ -38,6 +38,9 @@ const LEAST_WIDTH: readonly [sheet: string, box: string, line: string][] = [
   ['search-input', ':host', ':host::after'],
   ['tag-input', ':host', ':host::after'],
   ['color-picker', '.color-picker', '.color-picker:has(> .color-picker__field)::after'],
+  ['password-input', '.lc-password-input', '.lc-password-input::after'],
+  ['textarea', '.lc-textarea-wrapper', '.lc-textarea-wrapper::after'],
+  ['file-upload', ':host', ':host(:not(.lc-file-upload--picker))::after'],
 ];
 
 /** A length of the sheets in px: rem, or a step of the spacing scale, which no density changes. */

@@ -5,6 +5,12 @@
   width: 100%;
 }
 
+// Since 4.2 a long text beside the field leaves it its least width. Not in the form without
+// a box of its own (`display: contents`): there the line would lie in the page.
+:host(:not(.lc-file-upload--picker)) {
+  @include mix.least-width;
+}
+
 // 4.0: the drop place is the one dashed outline; the icon sits in a tile, the hint is one
 // line, the restrictions a small line below. Files are rows on the sheet, separated by a
 // divider: a tile by type, the name and size, a thin progress bar, a quiet remove button.
