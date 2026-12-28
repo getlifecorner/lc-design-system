@@ -9,9 +9,11 @@ import {
   input,
   model,
   output,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { CheckboxComponent, CheckboxSize } from './checkbox.component';
 import { CHECKBOX_GROUP, CheckboxGroupContext } from './checkbox-group.token';
 
@@ -51,7 +53,7 @@ export type CheckboxGroupOrientation = 'vertical' | 'horizontal';
   hostDirectives: [FieldValidatorsDirective],
   providers: [{ provide: CHECKBOX_GROUP, useExisting: forwardRef(() => CheckboxGroupComponent) }],
 })
-export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueControl<string[]> {
+export class CheckboxGroupComponent implements OnChanges, CheckboxGroupContext, FormValueControl<string[]> {
   /**
    * The group's question, rendered as the `<legend>` (its accessible name).
    * @default ''
@@ -142,6 +144,14 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
   readonly value = model<string[]>([]);
 
   /**
+   * The field shows `value` alone (since 4.2): when the page keeps or writes back the
+   * old value after `valueChange`, the old choice shows again. Off, the user's choice
+   * stays until `value` changes. In a form the field always follows the form.
+   * @default false
+   */
+  readonly controlled = input<boolean>(false);
+
+  /**
    * The errors of the bound form field (since 4.0). Angular's forms set it
    * (`[formField]`, `[formControl]`, `[(ngModel)]`), so don't bind it yourself
    * there: the first message shows below the checkboxes once the user has been in
@@ -181,6 +191,9 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
+  /** In a form, and with `controlled`, a value that is set back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value', this.controlled);
+
   /** The one message of the group: the own `error`, else the one of the form. */
   protected readonly shownError = computed(() => this.error() || this.formError().message);
 
@@ -218,11 +231,16 @@ export class CheckboxGroupComponent implements CheckboxGroupContext, FormValueCo
     if (checked && !known.has(value)) rest.push(value);
     const next = [...new Set([...own.filter(isOn), ...rest])];
     this.value.set(next);
+    this.written.chosen();
   }
 
   /** Called by a checkbox that loses the focus: the group is left only when the focus goes elsewhere. */
   optionBlurred(event: Event): void {
     if (focusLeft(event, this.host.nativeElement)) this.touch.emit();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
   }
 
   /**

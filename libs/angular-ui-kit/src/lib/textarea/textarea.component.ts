@@ -11,10 +11,12 @@ import {
   model,
   output,
   viewChild,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /** Counter for generated ids: they follow creation order, so prerendered HTML is the same in every build. */
 let nextUniqueId = 0;
@@ -59,7 +61,7 @@ let nextUniqueId = 0;
   hostDirectives: [FieldValidatorsDirective],
 })
 // `name` may be unset here (no attribute); Angular's type wants a string.
-export class TextareaComponent implements Omit<FormValueControl<string>, 'name'> {
+export class TextareaComponent implements OnChanges, Omit<FormValueControl<string>, 'name'> {
   private readonly textareaElement = viewChild<ElementRef<HTMLTextAreaElement>>('textarea');
 
   private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
@@ -278,6 +280,9 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
   /** The error the bound form reports, once the user has been in the field (since 4.0). */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** Error state: the own `error` or `invalid`, or an error of the bound form. */
   protected readonly hasError = computed(() => !!this.error() || this.formError().shown);
 
@@ -401,6 +406,7 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
 
     // model.set() emits `valueChange` exactly once per actual change
     this.value.set(value);
+    this.written.chosen();
   }
 
   /**
@@ -408,6 +414,10 @@ export class TextareaComponent implements Omit<FormValueControl<string>, 'name'>
    */
   onBlur(): void {
     this.touch.emit();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
   }
 
   /**

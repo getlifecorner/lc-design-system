@@ -15,6 +15,8 @@ import {
   DOCUMENT,
   Injector,
   afterNextRender,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { NG_VALIDATORS, type ValidationErrors } from '@angular/forms';
 import { FORM_FIELD, transformedValue, type FormValueControl } from '@angular/forms/signals';
@@ -23,7 +25,7 @@ import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/ico
 import { ICON_CALENDAR } from '@lifecorner/angular-ui-kit/icons';
 import { injectLang, openPanelLang, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { isSameDay, isoDateOf, parseIsoDate, startOfDay } from '@lifecorner/angular-ui-kit/internal/date';
-import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { DatepickerValidator } from './datepicker-validator';
 
 export type DateValue = Date | string | null;
@@ -203,7 +205,7 @@ interface MonthCell {
   ],
 })
 export class DatepickerComponent<V extends DatepickerValueType = 'date', M extends DatepickerMode = 'date'>
-  implements FormValueControl<DatepickerValue<V, M> | null>
+  implements OnChanges, FormValueControl<DatepickerValue<V, M> | null>
 {
   private static nextId = 0;
 
@@ -542,6 +544,9 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   /** The error the bound form reports, once the user has been in the field. */
   private readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** `error` or `invalid`, or an error of the form: the error border and `aria-invalid`. */
   protected readonly hasError = computed(() => !!this.error() || this.formError().shown);
 
@@ -814,6 +819,10 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
   }
 
   // Public methods
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
   /**
    * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
    * call it to lead to the first field with an error.
@@ -1282,6 +1291,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
     const entry: DatepickerEntry = { date: this.selectedDate(), time: this.selectedTime(), badDate, badTime, ...change };
     this.entering = entry;
     this.entry.set(entry);
+    this.written.chosen();
     this.entering = null;
     this.revalidate();
   }

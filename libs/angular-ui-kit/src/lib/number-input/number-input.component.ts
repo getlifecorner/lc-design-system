@@ -9,11 +9,13 @@ import {
   output,
   computed,
   viewChild,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_MINUS, ICON_PLUS } from '@lifecorner/angular-ui-kit/icons';
-import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /** Number of decimals a number is written with (`0.001` → 3, `1e-7` → 7, `5` → 0). */
 function decimalsOf(n: number): number {
@@ -227,7 +229,7 @@ function compareDecimal(a: Decimal, b: Decimal): number {
 })
 // `min` and `max` also take text; Angular's type wants plain number inputs.
 export class NumberInputComponent<M extends NumberInputValueType = 'number'>
-  implements Omit<FormValueControl<NumberInputValue<M> | null>, 'min' | 'max'>
+  implements OnChanges, Omit<FormValueControl<NumberInputValue<M> | null>, 'min' | 'max'>
 {
   private static nextId = 0;
 
@@ -334,6 +336,9 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
 
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
 
   /** The message below the field: the own `error`, else the one of the form. */
   protected readonly shownError = computed(() => this.error() || this.formError().message);
@@ -530,6 +535,10 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
     return compareDecimal(val, b) === sign;
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
   /**
    * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
    * call it to lead to the first field with an error.
@@ -683,6 +692,7 @@ export class NumberInputComponent<M extends NumberInputValueType = 'number'>
     if (val === this.current()) return;
     // The mode decides the type: `current()` and `read()` return a number or a string by `valueType`.
     this.value.set(val as NumberInputValue<M> | null);
+    this.written.chosen();
   }
 
   // -- String mode (since 3.43) -----------------------------------------------------

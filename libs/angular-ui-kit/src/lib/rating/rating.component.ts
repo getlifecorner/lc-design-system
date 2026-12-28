@@ -8,12 +8,14 @@ import {
   computed,
   signal,
   viewChildren,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_STAR, ICON_STAR_SOLID } from '@lifecorner/angular-ui-kit/icons';
 import { injectLang, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
-import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export type RatingSize = 'sm' | 'md' | 'lg';
 
@@ -47,7 +49,7 @@ export type RatingSize = 'sm' | 'md' | 'lg';
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
 })
-export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
+export class RatingComponent implements OnChanges, Omit<FormValueControl<number>, 'max'> {
   private static nextId = 0;
 
   /**
@@ -198,6 +200,9 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
   /** The `error`, else what the bound form reports once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** What describes the field: the error message, or the helper text it replaces. */
   protected readonly describedBy = computed(() => {
     if (this.formError().message) return this.errorId;
@@ -337,6 +342,10 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
     this.focus();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
   /**
    * Moves the focus to the chosen star, else the first (since 4.0): Angular's forms
    * call it to lead to the first field with an error.
@@ -352,6 +361,8 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
   }
 
   private select(val: number): void {
-    if (val !== this.current()) this.value.set(val);
+    if (val === this.current()) return;
+    this.value.set(val);
+    this.written.chosen();
   }
 }

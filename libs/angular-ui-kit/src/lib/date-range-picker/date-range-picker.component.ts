@@ -14,6 +14,8 @@ import {
   signal,
   untracked,
   viewChild,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { A11yModule } from '@angular/cdk/a11y';
@@ -22,7 +24,7 @@ import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/ico
 import { ICON_CALENDAR, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_X } from '@lifecorner/angular-ui-kit/icons';
 import { injectLang, openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { isSameDay, startOfDay } from '@lifecorner/angular-ui-kit/internal/date';
-import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface DateRange {
   start: Date | null;
@@ -70,7 +72,7 @@ const REFERENCE_WEEK = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 +
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
 })
-export class DateRangePickerComponent implements FormValueControl<DateRange> {
+export class DateRangePickerComponent implements OnChanges, FormValueControl<DateRange> {
   private static nextId = 0;
 
   /** Per-instance ids for label ↔ trigger ↔ panel ARIA wiring */
@@ -236,6 +238,9 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
   /** The `error`, else what the bound form reports once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** What describes the field: the error message, or the helper text it replaces. */
   protected readonly describedBy = computed(() => {
     if (this.formError().message) return this.errorId;
@@ -340,6 +345,16 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
     });
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
+  /** Takes over what the user entered and reports a change once; the form may answer with another value. */
+  private take(value: DateRange): void {
+    this.value.set(value);
+    this.written.chosen();
+  }
+
   /**
    * Moves the focus to the field (since 4.0), as in `lc-input`: Angular's forms
    * call it to lead to the first field with an error.
@@ -408,7 +423,7 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
       this.draftStart.set(date);
       return;
     }
-    this.value.set(date < start ? { start: date, end: start } : { start, end: date });
+    this.take(date < start ? { start: date, end: start } : { start, end: date });
     this.draftStart.set(null);
     this.close();
   }
@@ -451,7 +466,7 @@ export class DateRangePickerComponent implements FormValueControl<DateRange> {
     if (this.disabled()) return;
     const button = event.currentTarget;
     this.draftStart.set(null);
-    this.value.set({ ...NO_RANGE });
+    this.take({ ...NO_RANGE });
     // Never take the focus from an element a `valueChange` handler focused.
     const active = document.activeElement;
     if (active === button || !active || active === document.body) {

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { CheckboxComponent } from './checkbox.component';
 import { CheckboxGroupComponent } from './checkbox-group.component';
@@ -75,6 +76,12 @@ Use for a choice in a form that is applied on submit (consent, terms). A setting
       control: 'text',
       description: 'The value this checkbox adds to its `lc-checkbox-group`’s value while checked; no effect without a group',
       table: { defaultValue: { summary: "''" } },
+    },
+    controlled: {
+      control: 'boolean',
+      description:
+        'The checkbox shows `checked` (and `indeterminate`) alone (since 4.2): when the page keeps or writes back the old value after `checkedChange`, the old choice shows again. In a form it always follows the form. No effect inside an `lc-checkbox-group`, where the group decides. Shown in *Controlled*',
+      table: { defaultValue: { summary: 'false' } },
     },
   },
 };
@@ -285,4 +292,51 @@ export const SignalForm: Story = {
     },
   },
   render: () => ({ template: '<lc-story-checkbox-signal-form />' }),
+};
+
+/** The page refuses the release as long as the delivery is missing. */
+@Component({
+  selector: 'lc-story-checkbox-controlled',
+  imports: [CheckboxComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-checkbox label="Release the order" [controlled]="true" [checked]="released()" [error]="error()" (checkedChange)="release()" />
+    <p style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Order: {{ released() ? 'released' : 'on hold' }}</p>
+  `,
+})
+class CheckboxControlledStoryComponent {
+  readonly released = signal(false);
+  readonly error = signal('');
+
+  /** The answer of the page: it says why, and `released` stays as it is. */
+  release(): void {
+    this.error.set('The delivery is missing. The order is released once it has arrived.');
+  }
+}
+
+export const Controlled: Story = {
+  decorators: [moduleMetadata({ imports: [CheckboxControlledStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: a page that can refuse a choice sets `[controlled]="true"`. The delivery is missing, so the page answers `checkedChange` with an `error` and keeps its value, and the box is empty again. Every click emits one `checkedChange`.',
+      },
+      source: {
+        code: `<lc-checkbox label="Release the order" [controlled]="true"
+             [checked]="released()" [error]="error()" (checkedChange)="release()" />
+
+// release(): the delivery is missing, so set the error and keep the value.`,
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-checkbox-controlled />' }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = canvas.getByRole('checkbox', { name: 'Release the order' });
+    await userEvent.click(box);
+    await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('The delivery is missing.'));
+    await expect(box).not.toBeChecked();
+  },
 };

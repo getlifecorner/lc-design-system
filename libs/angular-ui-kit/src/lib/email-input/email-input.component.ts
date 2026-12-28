@@ -8,11 +8,13 @@ import {
   ChangeDetectionStrategy,
   effect,
   viewChild,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
 import { InputAutocapitalize, InputComponent, InputEnterKeyHint } from '@lifecorner/angular-ui-kit/input';
-import { FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_MAIL } from '@lifecorner/angular-ui-kit/icons';
 
@@ -49,7 +51,7 @@ import { ICON_MAIL } from '@lifecorner/angular-ui-kit/icons';
   hostDirectives: [FieldValidatorsDirective],
 })
 // `name` may be unset here (no attribute); Angular's type wants a string.
-export class EmailInputComponent implements Omit<FormValueControl<string>, 'name'> {
+export class EmailInputComponent implements OnChanges, Omit<FormValueControl<string>, 'name'> {
   /**
    * The address, two-way bindable since 4.0 (`[(value)]`). Emits `valueChange`
    * for every change the user makes; a value written by a bound form does not
@@ -253,6 +255,9 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /**
    * The rules of Angular's `Validators.email` (since 4.0, the same expression):
    * local part up to 64 characters, whole address up to 254, no leading, trailing
@@ -302,6 +307,10 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
 
   // ===== Public API methods =====
 
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
   /**
    * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
    * call it to lead to the first field with an error.
@@ -333,6 +342,7 @@ export class EmailInputComponent implements Omit<FormValueControl<string>, 'name
    */
   protected onValueChange(newValue: string): void {
     this.value.set(newValue);
+    this.written.chosen();
   }
 
   /**

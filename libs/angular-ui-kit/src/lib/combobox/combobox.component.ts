@@ -16,6 +16,8 @@ import {
   linkedSignal,
   model,
   untracked,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -27,7 +29,7 @@ import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
 import { ChipComponent } from '@lifecorner/angular-ui-kit/chip';
 import { openPanelLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { FIELD_LIST_POSITIONS } from '@lifecorner/angular-ui-kit/internal/overlay';
-import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface ComboboxOption {
   value: string;
@@ -83,7 +85,7 @@ export type ComboboxSize = 'xs' | 'sm' | 'md' | 'lg';
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
 })
-export class ComboboxComponent<T extends string | string[] = string> implements FormValueControl<T | null> {
+export class ComboboxComponent<T extends string | string[] = string> implements OnChanges, FormValueControl<T | null> {
   private static nextId = 0;
 
   /** Per-instance ids so label/listbox/options can be linked via ARIA */
@@ -323,6 +325,17 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    */
   readonly value = model<T | null>(null);
 
+  /**
+   * The field shows `value` alone (since 4.2): when the page keeps or writes back the
+   * old value after `valueChange`, the old choice shows again. Off, the user's choice
+   * stays until `value` changes. In a form the field always follows the form.
+   * @default false
+   */
+  readonly controlled = input<boolean>(false);
+
+  /** In a form, and with `controlled`, a value that is set back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value', this.controlled);
+
   /** Query change event */
   readonly queryChange = output<string>();
 
@@ -544,11 +557,16 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   /** Writes the user's choice; the only place that emits `valueChange`. */
   private commit(values: readonly string[]): void {
     this.value.set((this.multiple() ? values : (values[0] ?? null)) as T | null);
+    this.written.chosen();
   }
 
   /** Called by Angular's forms on a reset (since 4.0): typed text that is no choice goes too. */
   reset(): void {
     this.query.set(this.selectedLabel());
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
   }
 
   /**

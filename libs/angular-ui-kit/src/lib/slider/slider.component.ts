@@ -7,9 +7,11 @@ import {
   output,
   computed,
   viewChild,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /**
  * Slider component for selecting a numeric value within a range.
@@ -38,7 +40,7 @@ import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDi
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
 })
-export class SliderComponent implements Omit<FormValueControl<number>, 'min' | 'max'> {
+export class SliderComponent implements OnChanges, Omit<FormValueControl<number>, 'min' | 'max'> {
   private static nextId = 0;
 
   /**
@@ -159,6 +161,9 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
   /** The `error`, else what the bound form reports once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** What describes the field: the error message, or the helper text it replaces. */
   protected readonly describedBy = computed(() => {
     if (this.formError().message) return this.errorId;
@@ -204,10 +209,15 @@ export class SliderComponent implements Omit<FormValueControl<number>, 'min' | '
   onInput(event: Event): void {
     const target = event.target as HTMLInputElement;
     this.value.set(Number(target.value));
+    this.written.chosen();
   }
 
   onBlur(): void {
     this.touch.emit();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
   }
 
   /**

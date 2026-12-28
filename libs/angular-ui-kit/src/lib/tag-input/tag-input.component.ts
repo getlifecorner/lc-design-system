@@ -9,9 +9,11 @@ import {
   output,
   ElementRef,
   viewChild,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /**
  * A field for a list of short texts: Enter or a comma adds a tag, Backspace in
@@ -40,7 +42,7 @@ import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDi
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
 })
-export class TagInputComponent implements FormValueControl<string[]> {
+export class TagInputComponent implements OnChanges, FormValueControl<string[]> {
   private static nextId = 0;
 
   /**
@@ -200,6 +202,9 @@ export class TagInputComponent implements FormValueControl<string[]> {
   /** The `error`, else what the bound form reports once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** What describes the field: the error message, or the helper text it replaces. */
   protected readonly describedBy = computed(() => {
     if (this.formError().message) return this.errorId;
@@ -246,6 +251,16 @@ export class TagInputComponent implements FormValueControl<string[]> {
     return this.tags().length ? '' : this.placeholder();
   });
 
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
+  /** Takes over what the user entered and reports a change once; the form may answer with another value. */
+  private take(value: string[]): void {
+    this.value.set(value);
+    this.written.chosen();
+  }
+
   /**
    * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
    * call it to lead to the first field with an error.
@@ -264,7 +279,7 @@ export class TagInputComponent implements FormValueControl<string[]> {
     if (!tag || !this.canAdd()) return;
     if (!this.allowDuplicates() && this.tags().includes(tag)) return;
 
-    this.value.set([...this.tags(), tag]);
+    this.take([...this.tags(), tag]);
     this.inputValue.set('');
     this.activeIndex.set(-1);
     this.tagAdd.emit(tag);
@@ -272,7 +287,7 @@ export class TagInputComponent implements FormValueControl<string[]> {
 
   protected removeTag(index: number): void {
     const removed = this.tags()[index];
-    this.value.set(this.tags().filter((_, i) => i !== index));
+    this.take(this.tags().filter((_, i) => i !== index));
     this.tagRemove.emit(removed);
   }
 

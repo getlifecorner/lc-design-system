@@ -7,10 +7,12 @@ import {
   viewChild,
   ElementRef,
   ChangeDetectionStrategy,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent } from '@lifecorner/angular-ui-kit/icon';
-import { FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 /** Values of `lc-input` `type` (the native `type` attribute). Passwords and numbers have their own components. */
 export type InputType = 'text' | 'email' | 'tel' | 'url';
@@ -62,7 +64,7 @@ let nextUniqueId = 0;
   },
 })
 // `name` may be unset here (no attribute); Angular's type wants a string.
-export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
+export class InputComponent implements OnChanges, Omit<FormValueControl<string>, 'name'> {
   // Input Properties
   /**
    * Input label (displayed above input)
@@ -332,6 +334,9 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
   /** The error the bound form reports, once the user has been in the field (since 4.0). */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** The message below the field: the own `error`, else the one of the form. */
   protected readonly shownError = computed(() => this.error() || this.formError().message);
 
@@ -367,6 +372,16 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    */
   protected get hasError(): boolean {
     return !!this.error() || this.formError().shown;
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
+  /** Takes over what the user entered and reports a change once; the form may answer with another value. */
+  private take(value: string): void {
+    this.value.set(value);
+    this.written.chosen();
   }
 
   /**
@@ -408,7 +423,7 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
    * Clear the input value
    */
   public clear(): void {
-    this.value.set('');
+    this.take('');
   }
 
   /**
@@ -418,7 +433,7 @@ export class InputComponent implements Omit<FormValueControl<string>, 'name'> {
     const target = event.target as HTMLInputElement;
     const newValue = target.value;
     // model.set() emits `valueChange` exactly once per actual change
-    this.value.set(newValue);
+    this.take(newValue);
   }
 
   /**

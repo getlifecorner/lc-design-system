@@ -3,7 +3,7 @@ import { FormControl as NgFormControl, ReactiveFormsModule, Validators } from '@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { moduleMetadata } from '@storybook/angular';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { CheckboxComponent } from './checkbox.component';
 import { CheckboxGroupComponent } from './checkbox-group.component';
 
@@ -121,6 +121,12 @@ A \`size\` bound on a checkbox wins over the group's.
       description:
         'The `value`s of the checked checkboxes, in the order of the checkboxes (two-way bindable via [(value)], or a form control on the group)',
       table: { defaultValue: { summary: '[]' } },
+    },
+    controlled: {
+      control: 'boolean',
+      description:
+        'The group shows `value` alone (since 4.2): when the page keeps or writes back the old value after `valueChange`, the old choice shows again. In a form it always follows the form. Shown in *Controlled*',
+      table: { defaultValue: { summary: 'false' } },
     },
   },
   args: {
@@ -337,4 +343,70 @@ export const SignalForm: Story = {
     },
   },
   render: () => ({ template: '<lc-story-checkbox-group-signal-form />' }),
+};
+
+/** One cost centre has no budget left: the page refuses it and says so. */
+const COST_CENTRES = [
+  { value: '4711', label: '4711 Garden care' },
+  { value: '4713', label: '4713 Construction' },
+  { value: '4718', label: '4718 Lighting' },
+];
+
+@Component({
+  selector: 'lc-story-checkbox-group-controlled',
+  imports: [CheckboxComponent, CheckboxGroupComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-checkbox-group legend="Cost centres of the invoice" [controlled]="true" [value]="costCentres()" [error]="error()" (valueChange)="choose($event)">
+      @for (option of options; track option.value) {
+        <lc-checkbox [value]="option.value" [label]="option.label" />
+      }
+    </lc-checkbox-group>
+    <p style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Booked on: {{ costCentres().join(', ') || 'none' }}</p>
+  `,
+})
+class CheckboxGroupControlledStoryComponent {
+  readonly options = COST_CENTRES;
+  readonly costCentres = signal(['4713']);
+  readonly error = signal('');
+
+  choose(next: string[]): void {
+    const refused = next.includes('4718');
+    this.error.set(refused ? '4718 Lighting has no budget left for 2026. The invoice stays as it is.' : '');
+    if (!refused) this.costCentres.set(next);
+  }
+}
+
+export const Controlled: Story = {
+  decorators: [moduleMetadata({ imports: [CheckboxGroupControlledStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: a page that can refuse a choice sets `[controlled]="true"`. *4718 Lighting* has no budget left, so the page answers `valueChange` with an `error` and keeps its value, and the box is empty again. Every tap emits one `valueChange`.',
+      },
+      source: {
+        code: `<lc-checkbox-group legend="Cost centres of the invoice" [controlled]="true"
+                   [value]="costCentres()" [error]="error()" (valueChange)="choose($event)">
+  <lc-checkbox value="4711" label="4711 Garden care" />
+  <lc-checkbox value="4713" label="4713 Construction" />
+  <lc-checkbox value="4718" label="4718 Lighting" />
+</lc-checkbox-group>
+
+// choose(next): set the error and keep costCentres, or take the new value.`,
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-checkbox-group-controlled />' }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = (name: string) => canvas.getByRole('checkbox', { name });
+    await userEvent.click(box('4711 Garden care'));
+    await waitFor(() => expect(box('4711 Garden care')).toBeChecked());
+    await userEvent.click(box('4718 Lighting'));
+    await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('4718 Lighting has no budget left for 2026.'));
+    await expect(box('4718 Lighting')).not.toBeChecked();
+    await expect(box('4711 Garden care')).toBeChecked();
+  },
 };

@@ -7,9 +7,12 @@ import {
   model,
   booleanAttribute,
   viewChildren,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { followWritten } from '@lifecorner/angular-ui-kit/internal/forms';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 /** Tone of an option's dot. */
@@ -58,7 +61,7 @@ export interface ToggleOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.lc-toggle-group--full-width]': 'fullWidth()' },
 })
-export class ToggleGroupComponent {
+export class ToggleGroupComponent implements OnChanges {
   /** Available toggle options */
   options = input.required<readonly ToggleOption[]>();
 
@@ -69,6 +72,14 @@ export class ToggleGroupComponent {
    * @default ''
    */
   value = model<string>('');
+
+  /**
+   * The group shows `value` alone (since 4.2): when the page keeps or writes back the old
+   * value after `valueChange`, the old option shows again. Off, the user's choice stays
+   * until `value` changes. Set it in a form too.
+   * @default false
+   */
+  readonly controlled = input<boolean>(false);
 
   /**
    * Height of the group: `sm` 32 px, `md` 36 px or `lg` 44 px with a mouse (compact density). The text grows with it: 13, 14 and 16 px.
@@ -109,12 +120,20 @@ export class ToggleGroupComponent {
     return (selected ?? options.find((o) => !o.disabled))?.value ?? null;
   });
 
+  /** With `controlled` a value that the page sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value', this.controlled);
+
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('toggleBtn');
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
 
   /** Select an option */
   select(option: ToggleOption): void {
     if (option.disabled) return;
     this.value.set(option.value);
+    this.written.chosen();
   }
 
   /** Check if an option is active */

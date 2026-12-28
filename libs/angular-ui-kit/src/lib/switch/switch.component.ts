@@ -8,9 +8,11 @@ import {
   model,
   output,
   viewChild,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
-import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
 
 let nextUniqueId = 0;
@@ -61,7 +63,7 @@ export type SwitchLabelWeight = 'medium' | 'semibold';
     '[class.lc-switch--label-semibold]': "labelWeight() === 'semibold'",
   },
 })
-export class SwitchComponent implements FormCheckboxControl {
+export class SwitchComponent implements OnChanges, FormCheckboxControl {
   /**
    * Tone of the track while the switch is on.
    * @default 'primary'
@@ -81,6 +83,14 @@ export class SwitchComponent implements FormCheckboxControl {
    * @default false
    */
   readonly checked = model<boolean>(false);
+
+  /**
+   * The switch shows `checked` alone (since 4.2): when the page keeps or writes back the
+   * old value after `checkedChange`, the old state shows again. Off, the user's choice
+   * stays until `checked` changes. In a form the switch always follows the form.
+   * @default false
+   */
+  readonly controlled = input<boolean>(false);
 
   /**
    * Error message below the switch (since 4.1). It marks the switch invalid and is
@@ -199,6 +209,9 @@ export class SwitchComponent implements FormCheckboxControl {
 
   /** The `error`, else what the bound form reports once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
+
+  /** In a form, and with `controlled`, a value that is set back shows again (since 4.2). */
+  private readonly written = followWritten(this.checked, 'checked', this.controlled);
   protected readonly errorId = `${this.switchId}-error`;
 
   /** `aria-describedby` of the switch: the help id, then `ariaDescribedBy`, then the error (null when all are empty). */
@@ -245,6 +258,7 @@ export class SwitchComponent implements FormCheckboxControl {
     }
 
     this.checked.set(!this.checked());
+    this.written.chosen();
     this.touch.emit();
   }
 
@@ -257,6 +271,10 @@ export class SwitchComponent implements FormCheckboxControl {
 
   onBlur(): void {
     this.touch.emit();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
   }
 
   /**

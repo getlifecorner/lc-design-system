@@ -1,4 +1,7 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { ToggleGroupComponent } from './toggle-group.component';
 
@@ -23,6 +26,12 @@ const meta: Meta<ToggleGroupComponent> = {
       table: { defaultValue: { summary: 'false' } },
     },
     ariaLabel: { control: 'text', description: 'Accessible name of the radiogroup', table: { defaultValue: { summary: 'undefined' } } },
+    controlled: {
+      control: 'boolean',
+      description:
+        'The group shows `value` alone (since 4.2): when the page keeps or writes back the old value after `valueChange`, the old choice shows again. Set it in a form too. Shown in *Controlled*',
+      table: { defaultValue: { summary: 'false' } },
+    },
   },
 
   parameters: {
@@ -279,4 +288,63 @@ export const TouchTarget: Story = {
         <lc-toggle-group [options]="short" value="w" size="sm" ariaLabel="Zeitraum (sm)" />
       </div>`,
   }),
+};
+
+/** One cost centre has no budget left: the page refuses it and says so. */
+const COST_CENTRES = [
+  { value: '4711', label: '4711 Garden care' },
+  { value: '4713', label: '4713 Construction' },
+  { value: '4718', label: '4718 Lighting' },
+];
+
+@Component({
+  selector: 'lc-story-toggle-group-controlled',
+  imports: [ToggleGroupComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <p id="toggle-group-controlled-label" style="margin: 0 0 8px; font-weight: var(--lc-font-weight-medium)">Cost centre of the delivery</p>
+    <lc-toggle-group ariaLabelledBy="toggle-group-controlled-label" [fullWidth]="true" [options]="options" [controlled]="true" [value]="costCentre()" (valueChange)="choose($event)" />
+    <p role="status" style="margin: 8px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-tone-danger)">{{ error() }}</p>
+    <p style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Booked on: {{ costCentre() }}</p>
+  `,
+})
+class ToggleGroupControlledStoryComponent {
+  readonly options = COST_CENTRES;
+  readonly costCentre = signal('4713');
+  readonly error = signal('');
+
+  choose(next: string): void {
+    const refused = next === '4718';
+    const kept = COST_CENTRES.find((option) => option.value === this.costCentre())?.label;
+    this.error.set(refused ? `4718 Lighting has no budget left for 2026. It stays with ${kept}.` : '');
+    if (!refused) this.costCentre.set(next);
+  }
+}
+
+export const Controlled: Story = {
+  decorators: [moduleMetadata({ imports: [ToggleGroupControlledStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: a page that can refuse a choice sets `[controlled]="true"`. *4718 Lighting* has no budget left, so the page keeps its value after `valueChange` and the old option is marked again. The group has no `error` of its own: the page gives the reason in a line with `role="status"` below it.',
+      },
+      source: {
+        code: `<lc-toggle-group ariaLabel="Cost centre of the delivery" [options]="options" [controlled]="true"
+                 [value]="costCentre()" (valueChange)="choose($event)" />
+<p role="status">{{ error() }}</p>
+
+// choose(next): set the error and keep costCentre, or take the new value.`,
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-toggle-group-controlled />' }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('radio', { name: '4718 Lighting' }));
+    await waitFor(() => expect(canvas.getByRole('status')).toHaveTextContent('It stays with 4713 Construction.'));
+    await expect(canvas.getByRole('radio', { name: '4713 Construction' })).toBeChecked();
+    await expect(canvas.getByRole('radio', { name: '4718 Lighting' })).not.toBeChecked();
+  },
 };

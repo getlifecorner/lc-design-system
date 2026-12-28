@@ -1,5 +1,7 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
-import { fn, expect, userEvent, within } from 'storybook/test';
+import { moduleMetadata } from '@storybook/angular';
+import { fn, expect, userEvent, waitFor, within } from 'storybook/test';
 import { CardComponent } from '@lifecorner/angular-ui-kit/card';
 import { DividerComponent } from '@lifecorner/angular-ui-kit/divider';
 import { SwitchComponent } from './switch.component';
@@ -71,6 +73,12 @@ const meta: Meta<SwitchComponent> = {
       description:
         'Ids of elements outside the switch that describe it (space-separated), e.g. the reason a switch is locked, below a list. `aria-describedby` lists the help id first, then these. Empty adds nothing (since 3.61).',
       table: { defaultValue: { summary: "''" } },
+    },
+    controlled: {
+      control: 'boolean',
+      description:
+        'The switch shows `checked` alone (since 4.2): when the page keeps or writes back the old value after `checkedChange`, the old choice shows again. In a form it always follows the form. Shown in *Controlled*',
+      table: { defaultValue: { summary: 'false' } },
     },
   },
   parameters: {
@@ -375,4 +383,51 @@ export const DescribedByReasonDe: Story = {
         <p id="quellen-grund" style="margin: 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">Mindestens eine Quelle muss eingeschaltet bleiben.</p>
       </div>`,
   }),
+};
+
+/** The page refuses the release as long as the delivery is missing. */
+@Component({
+  selector: 'lc-story-switch-controlled',
+  imports: [SwitchComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-switch label="Release the order" [controlled]="true" [checked]="released()" [error]="error()" (checkedChange)="release()" />
+    <p style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Order: {{ released() ? 'released' : 'on hold' }}</p>
+  `,
+})
+class SwitchControlledStoryComponent {
+  readonly released = signal(false);
+  readonly error = signal('');
+
+  /** The answer of the page: it says why, and `released` stays as it is. */
+  release(): void {
+    this.error.set('The delivery is missing. The order is released once it has arrived.');
+  }
+}
+
+export const Controlled: Story = {
+  decorators: [moduleMetadata({ imports: [SwitchControlledStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: a page that can refuse a choice sets `[controlled]="true"`. The delivery is missing, so the page answers `checkedChange` with an `error` and keeps its value, and the switch goes back. Every tap emits one `checkedChange`.',
+      },
+      source: {
+        code: `<lc-switch label="Release the order" [controlled]="true"
+           [checked]="released()" [error]="error()" (checkedChange)="release()" />
+
+// release(): the delivery is missing, so set the error and keep the value.`,
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-switch-controlled />' }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const control = canvas.getByRole('switch', { name: 'Release the order' });
+    await userEvent.click(control);
+    await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('The delivery is missing.'));
+    await expect(control).not.toBeChecked();
+  },
 };

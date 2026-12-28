@@ -14,13 +14,15 @@ import {
   viewChild,
   inject,
   DOCUMENT,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { closestLang } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { FIELD_LIST_POSITIONS } from '@lifecorner/angular-ui-kit/internal/overlay';
-import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 export interface SelectOption {
   value: string | number;
@@ -81,7 +83,7 @@ interface VisibleSelectGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
 })
-export class SelectComponent implements FormValueControl<SelectValue> {
+export class SelectComponent implements OnChanges, FormValueControl<SelectValue> {
   private static nextId = 0;
 
   /** Per-instance id base; the listbox and its options derive their ids from it. */
@@ -284,6 +286,14 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    * @default null
    */
   readonly value = model<SelectValue>(null);
+
+  /**
+   * The field shows `value` alone (since 4.2): when the page keeps or writes back the
+   * old value after `valueChange`, the old choice shows again. Off, the user's choice
+   * stays until `value` changes. In a form the field always follows the form.
+   * @default false
+   */
+  readonly controlled = input<boolean>(false);
   readonly isOpen = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
 
@@ -405,6 +415,9 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   /** The error the bound form reports, once the user has been in the field (since 4.0). */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
+  /** In a form, and with `controlled`, a value that is set back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value', this.controlled);
+
   /** Error state: the own `error` or `invalid`, or an error of the bound form. */
   protected readonly hasError = computed(() => !!this.error() || this.formError().shown);
 
@@ -465,6 +478,16 @@ export class SelectComponent implements FormValueControl<SelectValue> {
   protected onLabelClick(): void {
     if (this.disabled()) return;
     this.selectTrigger()?.nativeElement.focus();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
+  /** Takes over what the user entered and reports a change once; the form may answer with another value. */
+  private take(value: SelectValue): void {
+    this.value.set(value);
+    this.written.chosen();
   }
 
   /**
@@ -552,9 +575,9 @@ export class SelectComponent implements FormValueControl<SelectValue> {
           ? currentArray.filter((v) => v !== option.value) // Deselect
           : [...currentArray, option.value] // Select
       ) as SelectValue;
-      this.value.set(newValue);
+      this.take(newValue);
     } else {
-      this.value.set(option.value);
+      this.take(option.value);
       this.close(true);
     }
   }
@@ -592,9 +615,9 @@ export class SelectComponent implements FormValueControl<SelectValue> {
    */
   clear(): void {
     if (this.multiple()) {
-      this.value.set([]);
+      this.take([]);
     } else {
-      this.value.set(null);
+      this.take(null);
     }
   }
 

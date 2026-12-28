@@ -10,12 +10,14 @@ import {
   signal,
   untracked,
   viewChild,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHECK, ICON_EYE, ICON_EYE_SLASH } from '@lifecorner/angular-ui-kit/icons';
 import type { InputAutocapitalize, InputEnterKeyHint } from '@lifecorner/angular-ui-kit/input';
-import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 let nextUniqueId = 0;
 
@@ -102,7 +104,7 @@ export type PasswordStrengthMode = 'composition' | 'length';
   hostDirectives: [FieldValidatorsDirective],
 })
 // `name` may be unset here (no attribute); Angular's type wants a string.
-export class PasswordInputComponent implements Omit<FormValueControl<string>, 'name'> {
+export class PasswordInputComponent implements OnChanges, Omit<FormValueControl<string>, 'name'> {
   /**
    * The password, two-way bindable since 4.0 (`[(value)]`). Emits `valueChange`
    * for every change the user makes; a value written by a bound form does not
@@ -203,6 +205,9 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
 
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
+
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
 
   /** The message below the field: the own `error`, else the one of the form. */
   protected readonly shownError = computed(() => this.error() || this.formError().message);
@@ -438,6 +443,10 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
     });
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
   /**
    * Moves the focus into the field (since 4.0), as in `lc-input`: Angular's forms
    * call it to lead to the first field with an error.
@@ -460,6 +469,7 @@ export class PasswordInputComponent implements Omit<FormValueControl<string>, 'n
   onInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.value.set(input.value);
+    this.written.chosen();
     this.reportStrength(input.value);
   }
 

@@ -13,6 +13,8 @@ import {
   signal,
   untracked,
   viewChild,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -35,7 +37,7 @@ import {
   ICON_STRIKETHROUGH,
   ICON_UNDERLINE,
 } from '@lifecorner/angular-ui-kit/icons';
-import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { isSafeImageUrl, isSafeLinkUrl } from '@lifecorner/angular-ui-kit/internal/url';
 import { nameWithText } from '@lifecorner/angular-ui-kit/internal/a11y';
 
@@ -210,7 +212,7 @@ const DEFAULT_INSERT_TEXTS: Partial<Record<ToolbarAction, string>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
 })
-export class RichTextEditorComponent implements FormValueControl<string> {
+export class RichTextEditorComponent implements OnChanges, FormValueControl<string> {
   private static nextId = 0;
 
   /**
@@ -439,6 +441,9 @@ export class RichTextEditorComponent implements FormValueControl<string> {
   /** The `error`, else what the bound form reports once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** What describes the editing surface: the error message, or the helper text it replaces. */
   protected readonly describedBy = computed(() => {
     if (this.formError().message) return this.errorId;
@@ -493,6 +498,16 @@ export class RichTextEditorComponent implements FormValueControl<string> {
         this.shown = { area, markdown };
       });
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
+  /** Takes over what the user entered and reports a change once; the form may answer with another value. */
+  private take(value: string): void {
+    this.value.set(value);
+    this.written.chosen();
   }
 
   /**
@@ -684,7 +699,7 @@ export class RichTextEditorComponent implements FormValueControl<string> {
     }
 
     const newText = text.substring(0, start) + insertion + text.substring(end);
-    this.value.set(newText);
+    this.take(newText);
 
     setTimeout(() => {
       textarea.focus();
@@ -694,7 +709,7 @@ export class RichTextEditorComponent implements FormValueControl<string> {
 
   // -- Content input handlers --
   protected onMarkdownInput(event: Event): void {
-    this.value.set((event.target as HTMLTextAreaElement).value);
+    this.take((event.target as HTMLTextAreaElement).value);
   }
 
   protected onRichInput(): void {
@@ -712,7 +727,7 @@ export class RichTextEditorComponent implements FormValueControl<string> {
     if (!el) return;
     const md = this.htmlToMarkdown(el.innerHTML);
     this.shown = { area: el, markdown: md };
-    this.value.set(md);
+    this.take(md);
   }
 
   /**

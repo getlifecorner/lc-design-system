@@ -1,22 +1,18 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
   forwardRef,
   inject,
-  Injector,
   input,
   model,
   OnChanges,
   output,
   SimpleChanges,
 } from '@angular/core';
-import { SIGNAL, signalSetFn } from '@angular/core/primitives/signals';
-import { NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { RADIO_GROUP, RadioGroupContext } from './radio-group.token';
 
 let nextUniqueId = 0;
@@ -172,13 +168,9 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
   readonly errorId = `${this.groupId}-error`;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
 
-  /** The form directive on the group, if any. */
-  private readonly form = inject(NgControl, { self: true, optional: true });
-
-  /** The `value` a binding or a form wrote last; `undefined` while none has. */
-  private written: string | undefined;
+  /** In a form, and with `controlled`, a value that is set back shows again (since 4.1). */
+  private readonly written = followWritten(this.value, 'value', this.controlled);
 
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
@@ -203,24 +195,13 @@ export class RadioGroupComponent implements RadioGroupContext, FormValueControl<
   });
 
   ngOnChanges(changes: SimpleChanges): void {
-    // Signal inputs trigger ngOnChanges too. A binding whose value did not change writes nothing.
-    if (changes['value']) this.written = this.value();
+    this.written.noted(changes);
   }
 
   select(value: string): void {
     if (this.groupDisabled()) return;
     this.value.set(value);
-    if (this.controlled() || this.form) afterNextRender(() => this.followWritten(value), { injector: this.injector });
-  }
-
-  /**
-   * Once the page or the form had its say about the tapped value: another value written
-   * last means that the tap was not taken, so that one is marked again. No `valueChange`,
-   * as for every value the page writes (`model.set()` would emit one).
-   */
-  private followWritten(tapped: string): void {
-    if (this.written === undefined || this.written === tapped || this.value() !== tapped) return;
-    signalSetFn(this.value[SIGNAL], this.written);
+    this.written.chosen();
   }
 
   /** Called by a radio that loses the focus: the group is left only when the focus goes elsewhere. */

@@ -14,7 +14,7 @@ import {
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
-import { FieldErrors, FieldValidatorsDirective, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { CHECKBOX_GROUP } from './checkbox-group.token';
 
 export type CheckboxSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -185,8 +185,26 @@ export class CheckboxComponent implements OnChanges {
    */
   readonly indeterminate = model<boolean>(false);
 
+  /**
+   * The checkbox shows `checked` and `indeterminate` alone (since 4.2): when the page keeps
+   * or writes back the old value after `checkedChange`, the old state shows again. Off, the
+   * user's choice stays until `checked` changes. In a form the checkbox always follows the
+   * form. It has no effect inside an `lc-checkbox-group`, where the group decides.
+   * @default false
+   */
+  readonly controlled = input<boolean>(false);
+
   /** The `lc-checkbox-group` around this checkbox, if any. */
   private readonly group = inject(CHECKBOX_GROUP, { optional: true });
+
+  /** Whether the checkbox shows what the page holds; inside a group the group decides. */
+  private readonly followsPage = computed(() => this.controlled() && !this.group);
+
+  /** In a form, and with `controlled`, a value that is set back shows again (since 4.2). */
+  private readonly written = followWritten(this.checked, 'checked', this.followsPage);
+
+  /** `indeterminate` is no value of a form: it follows the page alone. */
+  private readonly writtenPartly = followWritten(this.indeterminate, 'indeterminate', this.followsPage);
 
   /** Whether `size` was ever bound (then it wins over the group's size). */
   private readonly sizeBound = signal(false);
@@ -284,6 +302,8 @@ export class CheckboxComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+    this.writtenPartly.noted({ indeterminate: changes['indeterminate'] });
     // Signal inputs trigger ngOnChanges too: a bound `size` wins over the group's.
     if (changes['size']) {
       this.sizeBound.set(true);
@@ -321,9 +341,11 @@ export class CheckboxComponent implements OnChanges {
 
     // Clear indeterminate state when user interacts
     this.indeterminate.set(false);
+    this.writtenPartly.chosen();
 
     // model.set() emits `checkedChange` exactly once per actual change
     this.checked.set(newValue);
+    this.written.chosen();
     this.group?.toggle(this.value(), newValue);
   }
 

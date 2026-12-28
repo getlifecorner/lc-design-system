@@ -9,11 +9,13 @@ import {
   inject,
   viewChild,
   viewChildren,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrorComponent, FieldErrors, FieldHelpComponent, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_CHECK } from '@lifecorner/angular-ui-kit/icons';
 import { readableInk } from '@lifecorner/angular-ui-kit/internal/chart';
@@ -63,7 +65,7 @@ const DEFAULT_SWATCH_NAMES: readonly string[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
 })
-export class ColorPickerComponent implements FormValueControl<string> {
+export class ColorPickerComponent implements OnChanges, FormValueControl<string> {
   private static nextId = 0;
 
   /**
@@ -178,6 +180,9 @@ export class ColorPickerComponent implements FormValueControl<string> {
   /** The `error`, else what the bound form reports once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched, this.error);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** What describes the field: the error message, or the helper text it replaces. */
   protected readonly describedBy = computed(() => {
     if (this.formError().message) return this.errorId;
@@ -230,7 +235,7 @@ export class ColorPickerComponent implements FormValueControl<string> {
 
   protected selectSwatch(color: string): void {
     if (this.disabled()) return;
-    this.value.set(color);
+    this.take(color);
   }
 
   /** Arrow keys / Home / End move selection (and focus) through the palette like a radiogroup. */
@@ -263,19 +268,19 @@ export class ColorPickerComponent implements FormValueControl<string> {
 
   protected onNativeInput(event: Event): void {
     const target = event.target as HTMLInputElement;
-    this.value.set(target.value);
+    this.take(target.value);
   }
 
   protected onHexInput(event: Event): void {
     const hex = (event.target as HTMLInputElement).value.trim().replace(/^#/, '');
-    if (/^[0-9a-f]{6}$/i.test(hex)) this.value.set(`#${hex}`);
+    if (/^[0-9a-f]{6}$/i.test(hex)) this.take(`#${hex}`);
   }
 
   /** Leaving the field: `#abc` is `#aabbcc`, and an unfinished value goes back to the colour in use. */
   protected onHexBlur(event: FocusEvent): void {
     const target = event.target as HTMLInputElement;
     const short = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(target.value.trim());
-    if (short) this.value.set(`#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`);
+    if (short) this.take(`#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`);
     target.value = this.current();
     this.onBlur(event);
   }
@@ -283,6 +288,16 @@ export class ColorPickerComponent implements FormValueControl<string> {
   /** Marks the control touched once the focus leaves the picker (not when it moves between its parts). */
   protected onBlur(event: FocusEvent): void {
     if (focusLeft(event, this.host.nativeElement)) this.touch.emit();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
+  }
+
+  /** Takes over what the user entered and reports a change once; the form may answer with another value. */
+  private take(value: string): void {
+    this.value.set(value);
+    this.written.chosen();
   }
 
   /**

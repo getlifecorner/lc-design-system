@@ -2,6 +2,7 @@ import { FormField, form, required } from '@angular/forms/signals';
 import { ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, input, signal, viewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComboboxComponent, ComboboxOption } from './combobox.component';
 import { ModalComponent } from '../modal/modal.component';
 import { ButtonComponent } from '../button/button.component';
@@ -157,6 +158,12 @@ Use when the reader types a value, or when options come from a server (\`loadOpt
       description:
         'Since 3.53: whether `required` adds a `*` after the `label` (hidden from screen readers; `aria-required` already says it), as in lc-select and lc-input. No effect without `label`.',
       table: { defaultValue: { summary: 'true' } },
+    },
+    controlled: {
+      control: 'boolean',
+      description:
+        'The field shows `value` alone (since 4.2): when the page keeps or writes back the old value after `valueChange`, the old choice shows again. In a form it always follows the form. Shown in *Controlled*',
+      table: { defaultValue: { summary: 'false' } },
     },
   },
 };
@@ -831,4 +838,62 @@ export const ArrowBesideASelectDe: Story = {
         }
       </div>`,
   }),
+};
+
+/** One cost centre has no budget left: the page refuses it and says so. */
+const COST_CENTRES = [
+  { value: '4711', label: '4711 Garden care' },
+  { value: '4713', label: '4713 Construction' },
+  { value: '4718', label: '4718 Lighting' },
+];
+
+@Component({
+  selector: 'lc-story-combobox-controlled',
+  imports: [ComboboxComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div style="max-width: 420px">
+      <lc-combobox label="Cost centre of the delivery" [clearable]="false" [showArrow]="true" [options]="options" [controlled]="true" [value]="costCentre()" [error]="error()" (valueChange)="choose($event)" />
+      <p style="margin: 16px 0 0; font-size: var(--lc-font-size-sm); color: var(--lc-ink-2)">Booked on: {{ costCentre() }}</p>
+    </div>
+  `,
+})
+class ComboboxControlledStoryComponent {
+  readonly options = COST_CENTRES;
+  readonly costCentre = signal('4713');
+  readonly error = signal('');
+
+  choose(next: string | null): void {
+    const refused = next === '4718';
+    const kept = COST_CENTRES.find((option) => option.value === this.costCentre())?.label;
+    this.error.set(refused ? `4718 Lighting has no budget left for 2026. It stays with ${kept}.` : '');
+    if (!refused && typeof next === 'string') this.costCentre.set(next);
+  }
+}
+
+export const Controlled: Story = {
+  decorators: [moduleMetadata({ imports: [ComboboxControlledStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: a page that can refuse a choice sets `[controlled]="true"`. *4718 Lighting* has no budget left, so the page answers `valueChange` with an `error` and keeps its value, and the field shows the old cost centre again. Every choice emits one `valueChange`.',
+      },
+      source: {
+        code: `<lc-combobox label="Cost centre of the delivery" [clearable]="false" [showArrow]="true" [options]="options" [controlled]="true"
+             [value]="costCentre()" [error]="error()" (valueChange)="choose($event)" />
+
+// choose(next): set the error and keep costCentre, or take the new value.`,
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-combobox-controlled />' }),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('combobox', { name: /Cost centre of the delivery/ });
+    await userEvent.click(input);
+    await userEvent.click(await within(document.body).findByRole('option', { name: '4718 Lighting' }));
+    await waitFor(() => expect(within(canvasElement).getByText(/It stays with 4713 Construction/)).toBeVisible());
+    await expect(input).toHaveValue('4713 Construction');
+  },
 };

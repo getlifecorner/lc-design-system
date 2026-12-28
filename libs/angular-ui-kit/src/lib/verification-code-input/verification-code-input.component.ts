@@ -10,9 +10,11 @@ import {
   output,
   viewChild,
   viewChildren,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
-import { FieldErrors, FieldValidatorsDirective, focusLeft, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
+import { FieldErrors, FieldValidatorsDirective, focusLeft, followWritten, shownFieldError } from '@lifecorner/angular-ui-kit/internal/forms';
 
 let nextUniqueId = 0;
 
@@ -54,7 +56,7 @@ export type VerificationCodeInputGap = 'default' | 'compact';
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [FieldValidatorsDirective],
 })
-export class VerificationCodeInputComponent implements FormValueControl<string> {
+export class VerificationCodeInputComponent implements OnChanges, FormValueControl<string> {
   /**
    * The entered digits, two-way bindable since 4.0 (`[(value)]`): `''` until
    * the first digit, shorter than `length` until the last. Emits `valueChange`
@@ -151,6 +153,9 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
   /** The error the bound form reports, once the user has been in the field. */
   protected readonly formError = shownFieldError(this.errors, this.invalid, this.touched);
 
+  /** In a form the field shows the value of the form: a value it sets back shows again (since 4.2). */
+  private readonly written = followWritten(this.value, 'value');
+
   /** The message below the field: the own `error`, else the one of the form. */
   protected readonly shownError = computed(() => this.error() || this.formError().message);
 
@@ -234,6 +239,10 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
         this.focusInput(0);
       }
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.written.noted(changes);
   }
 
   /**
@@ -365,6 +374,7 @@ export class VerificationCodeInputComponent implements FormValueControl<string> 
   private setDigits(digits: string[]): void {
     this.digits.set(digits);
     this.value.set(digits.join(''));
+    this.written.chosen();
   }
 
   /**
