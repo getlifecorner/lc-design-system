@@ -33,6 +33,12 @@
   }
 }
 
+// The icon stands at the start, and so does the text beside it (since 4.2), also in a
+// centred parent. A rule of an app on the alert wins.
+:where(.lc-alert--with-icon) {
+  text-align: start;
+}
+
 .lc-alert__container {
   display: flex;
   align-items: flex-start;

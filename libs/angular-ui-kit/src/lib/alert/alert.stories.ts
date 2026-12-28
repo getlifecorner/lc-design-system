@@ -111,7 +111,7 @@ Use it to inform users about important state changes, errors, warnings, or confi
     title: { control: 'text', description: 'Optional bold title', table: { defaultValue: { summary: 'undefined' } } },
     message: { control: 'text', description: 'Alert message (alternative to ng-content)', table: { defaultValue: { summary: 'undefined' } } },
     dismissible: { control: 'boolean', description: 'Shows a close button', table: { defaultValue: { summary: 'false' } } },
-    showIcon: { control: 'boolean', description: 'Show/hide the status icon', table: { defaultValue: { summary: 'true' } } },
+    showIcon: { control: 'boolean', description: 'Whether the icon of the tone stands before the text. With the icon, title and text begin beside it, also in a centred parent (since 4.2)', table: { defaultValue: { summary: 'true' } } },
     iconAriaLabel: {
       control: 'text',
       description:
@@ -807,4 +807,26 @@ export const RequestError: Story = {
     dismissible: true,
     closeAriaLabel: 'Dismiss message',
   },
+};
+
+/** Since 4.2: with its icon an alert starts its text beside the icon, also in a centred column. */
+export const InACentredParentDe: Story = {
+  name: 'In a Centred Parent De',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: in a column with `text-align: center` title and text of an alert with an icon begin beside the icon. An alert without one follows the column.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div lang="de" style="display: grid; gap: var(--lc-gap); max-width: 40rem; margin-inline: auto; text-align: center; color: var(--lc-ink);">
+        <h2 style="margin: 0; font-size: var(--lc-title);">Anfrage gesendet</h2>
+        <lc-alert tone="success" title="Vielen Dank, Aylin Demir" message="Wir melden uns bis Freitag mit einem Termin für die Dachbegrünung am Innenhof Ostkai." />
+        <lc-alert tone="neutral" [showIcon]="false" message="Eine Kopie der Anfrage ist in deinem Postfach." />
+      </div>`,
+  }),
 };

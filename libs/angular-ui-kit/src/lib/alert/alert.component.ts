@@ -203,7 +203,8 @@ export class AlertComponent {
   icon = input<string>();
 
   /**
-   * Whether to show icon
+   * Whether the icon of the tone stands before the text. With the icon, title and
+   * text begin beside it, also in a centred parent (since 4.2).
    * @default true
    */
   showIcon = input<boolean>(true);
