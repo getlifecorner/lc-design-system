@@ -217,6 +217,12 @@ describe('TimelineComponent transcript extensions', () => {
     expect(badges[0].nativeElement.classList).toContain('lc-badge--danger');
   });
 
+  // 4.3: „Fehlgeschlagen“ made the page 2 px wider than 320 px at 200 % text.
+  it('a badge that is wider than its entry wraps, with a hyphen in a long word', () => {
+    expect(fixture.debugElement.query(By.css('.timeline__header .lc-badge')).nativeElement.classList).toContain('lc-badge--wrap');
+    expect(valuesOf('timeline/timeline.component.scss', '.timeline__header > lc-badge')).toMatchObject({ 'min-inline-size': '0', hyphens: 'auto' });
+  });
+
   it('renders the live meta template per item (static meta and live ticker)', () => {
     const metas = fixture.debugElement.queryAll(By.css('.timeline__meta'));
     const texts = metas.map((m) => m.nativeElement.textContent.trim());

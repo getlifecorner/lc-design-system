@@ -223,6 +223,12 @@
   gap: 0.5rem;
 }
 
+// 4.3: a badge that is wider than the entry takes a second line, with a hyphen in a long word.
+.timeline__header > lc-badge {
+  min-inline-size: 0;
+  @include mix.hyphenate(inherit);
+}
+
 .timeline__title {
   margin: 0;
   font-family: inherit;
