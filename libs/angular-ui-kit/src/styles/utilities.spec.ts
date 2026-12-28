@@ -38,6 +38,29 @@ describe('Accessibility utilities', () => {
     });
   });
 
+  describe('prefers-reduced-motion', () => {
+    const start = css.indexOf('@media (prefers-reduced-motion: reduce) {');
+    const block = css.slice(start, css.indexOf('\n}', start));
+
+    it('covers every element and its two pseudo elements', () => {
+      expect(start).toBeGreaterThan(-1);
+      expect(block).toMatch(/\*,\s*\*::before,\s*\*::after \{/);
+      expect(block).toMatch(/transition-duration:\s*0\.01ms !important;/);
+    });
+
+    // `transition-property` starts as `all`, and 0.01 ms is a transition: without this line it
+    // moves the registered switch `--_lc-text-enlarged` on every element, and Firefox keeps
+    // every block of enlarged text off when the text size changes on the open page (4.2).
+    it('an element that names no property moves none', () => {
+      expect(block).toMatch(/transition-property:\s*none;/);
+    });
+
+    it('a rule that names its properties keeps them, and with them its `transitionend`', () => {
+      expect(block).not.toMatch(/transition-property:[^;]*!important/);
+      expect(block).not.toMatch(/transition-duration:\s*0s/);
+    });
+  });
+
   it('.sr-only hides content visually without removing it from the accessibility tree', () => {
     const srOnly = rule('.sr-only');
     expect(srOnly).toMatch(/position:\s*absolute/);

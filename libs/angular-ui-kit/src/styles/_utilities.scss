@@ -121,6 +121,12 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+
+    // An element that names no property has `all`, so the 0.01 ms above would move every
+    // property of every element, the switch of enlarged text (`_typography.scss`) with them:
+    // Firefox then keeps the layout of 100 % when the text size changes on the open page.
+    // Not `!important`: a rule that names its properties keeps them and its `transitionend`.
+    transition-property: none;
   }
 }
 
