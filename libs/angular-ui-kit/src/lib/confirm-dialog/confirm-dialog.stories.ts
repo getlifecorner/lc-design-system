@@ -24,6 +24,9 @@ confirm, cancel, Escape and ×, also in WebKit, where a tap does not focus a but
 
 \`initialFocus\` (and \`ConfirmOptions.initialFocus\`) starts the focus on \`cancel\` or \`confirm\`
 instead of the × (see *Initial Focus on Cancel (DE)*).
+
+Since 4.2: \`[showDividers]="false"\` (and \`ConfirmOptions.showDividers\`) leaves out the lines of a short
+question (see *Without Dividers*).
         `,
       },
       story: { inline: false, height: '120px' },
@@ -70,6 +73,12 @@ instead of the × (see *Initial Focus on Cancel (DE)*).
       description:
         'Since 3.53: where the focus starts at open. `first` = the first focusable element (the ×, as before), `cancel` = the cancel button, `confirm` = the confirm button (`first` while it is disabled, as with `requireText`). `ConfirmService.confirm()` takes the same option.',
       table: { defaultValue: { summary: "'first'" } },
+    },
+    showDividers: {
+      control: 'boolean',
+      description:
+        'Since 4.2: draws the lines under the title and above the buttons (passed to `lc-modal`). `false` leaves them out, and title and buttons stand closer to the text. Keep them where a long preview scrolls. `ConfirmService.confirm()` takes the same option.',
+      table: { defaultValue: { summary: 'true' } },
     },
   },
 };
@@ -273,3 +282,63 @@ export const InitialFocusCancelDe: Story = {
   },
 };
 
+/** Since 4.2: a short question without the lines, open on load. */
+export const WithoutDividers: Story = {
+  name: 'Without Dividers',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: `[showDividers]="false"` leaves out the lines under the title and above the buttons, and both stand closer to the text, so a short question reads as one piece.',
+      },
+      story: { inline: false, height: '360px' },
+    },
+  },
+  render: () => ({
+    props: { open: true, trigger: null },
+    template: `
+      <lc-button variant="outline" (click)="trigger = $any($event.currentTarget); open = true">Archive project</lc-button>
+      <lc-confirm-dialog
+        [open]="open"
+        [showDividers]="false"
+        title="Archive the project?"
+        message="Morgenbucht roof garden moves to the archive. You can bring it back at any time."
+        confirmLabel="Archive"
+        [returnFocusTo]="trigger"
+        (confirmed)="open = false"
+        (cancelled)="open = false"
+      />`,
+  }),
+};
+
+/** The same in German. */
+export const WithoutDividersDe: Story = {
+  name: 'Without Dividers DE',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: { story: '*Without Dividers* in German, for a project that is deleted for good.' },
+      story: { inline: false, height: '360px' },
+    },
+  },
+  render: () => ({
+    props: { open: true, trigger: null },
+    template: `
+      <lc-button lang="de" tone="danger" (click)="trigger = $any($event.currentTarget); open = true">Projekt löschen</lc-button>
+      <lc-confirm-dialog
+        lang="de"
+        [open]="open"
+        [showDividers]="false"
+        tone="danger"
+        title="Projekt endgültig löschen?"
+        message="Dachgarten Morgenbucht und alle Dokumente darin werden gelöscht. Das lässt sich nicht rückgängig machen."
+        confirmLabel="Endgültig löschen"
+        cancelLabel="Abbrechen"
+        closeAriaLabel="Schließen"
+        [returnFocusTo]="trigger"
+        (confirmed)="open = false"
+        (cancelled)="open = false"
+      />`,
+  }),
+};

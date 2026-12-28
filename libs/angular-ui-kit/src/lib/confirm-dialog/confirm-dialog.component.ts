@@ -158,6 +158,14 @@ export class ConfirmDialogComponent {
    */
   readonly initialFocus = input<ConfirmDialogInitialFocus>('first');
 
+  /**
+   * Draws the lines under the title and above the buttons (passed to `lc-modal`,
+   * since 4.2). Without them a short question reads as one piece. Keep them where
+   * a long preview scrolls.
+   * @default true
+   */
+  readonly showDividers = input<boolean>(true);
+
   /** The two footer buttons (`initialFocus`). */
   private readonly cancelButton = viewChild('cancelButton', { read: ElementRef });
   private readonly confirmButton = viewChild('confirmButton', { read: ElementRef });

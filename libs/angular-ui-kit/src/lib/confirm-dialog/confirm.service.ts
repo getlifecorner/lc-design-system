@@ -39,6 +39,8 @@ export interface ConfirmOptions {
    * `cancel` or `confirm`; see `lc-confirm-dialog` `initialFocus`.
    */
   initialFocus?: ConfirmDialogInitialFocus;
+  /** `false` leaves out the lines of the dialog (since 4.2); see `lc-confirm-dialog` `showDividers`. */
+  showDividers?: boolean;
 }
 
 /**
@@ -87,6 +89,7 @@ export class ConfirmService {
       if (opts.placement) componentRef.setInput('placement', opts.placement);
       if (opts.returnFocusTo) componentRef.setInput('returnFocusTo', opts.returnFocusTo);
       if (opts.initialFocus) componentRef.setInput('initialFocus', opts.initialFocus);
+      if (opts.showDividers !== undefined) componentRef.setInput('showDividers', opts.showDividers);
 
       const cleanup = () => {
         this.appRef.detachView(componentRef.hostView);
