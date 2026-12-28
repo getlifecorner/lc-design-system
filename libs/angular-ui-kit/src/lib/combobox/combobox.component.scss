@@ -17,6 +17,8 @@
   line-height: var(--lc-line-height-normal);
   color: var(--lc-ink-2);
   margin-bottom: 0.125rem;
+  overflow-wrap: break-word; // 4.2: as in `lc-select`, a long word doesn't widen the field
+  @include mix.hyphenate;
 }
 
 // 3.53: the required mark, as `.lc-select__required`.

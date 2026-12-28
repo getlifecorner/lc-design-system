@@ -626,21 +626,28 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * A click on the frame beside the input and its buttons focuses the input.
    * With `openOnFocus` off (since 3.32), a click or tap on the input or the
    * frame also opens the list, which focus alone no longer does. With
-   * `showArrow` (since 4.2) every click opens it, and one on the arrow closes it again.
+   * `showArrow` (since 4.2) every click opens it; the arrow answers itself.
    */
   protected onFrameClick(event: MouseEvent): void {
-    if (this.disabled()) return;
-    if (this.isOpen() && (event.target as Element).closest('.lc-combobox__arrow')) {
-      this.isOpen.set(false);
-      this.highlightedIndex.set(-1);
-      return;
-    }
+    if (this.disabled() || (event.target as Element).closest('.lc-combobox__arrow')) return;
     const onInput = event.target === this.inputEl()?.nativeElement;
     if (!onInput) {
       if (this.hitsFrameControl(event)) return;
       this.inputEl()?.nativeElement.focus();
     }
     if (!this.openOnFocus() || this.arrow()) this.openIfAny();
+  }
+
+  /** A click on the arrow of `showArrow` opens the list, and closes an open one (since 4.2). */
+  protected onArrowClick(): void {
+    if (this.disabled()) return;
+    if (this.isOpen()) {
+      this.isOpen.set(false);
+      this.highlightedIndex.set(-1);
+      return;
+    }
+    this.inputEl()?.nativeElement.focus();
+    this.openIfAny();
   }
 
   protected onInputChange(event: Event): void {

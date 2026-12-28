@@ -118,6 +118,22 @@ describe('lc-combobox showArrow', () => {
     expect(expanded()).toBe('true');
   });
 
+  it('the arrow listens itself, so a tap on it stays off the × beside it in Safari', () => {
+    // Safari hands a tap to the nearest element with a listener. A click that doesn't bubble shows
+    // that the arrow has one of its own; with the frame's alone the tap cleared the value.
+    create();
+    const click = () => {
+      (arrow() as Element).dispatchEvent(new MouseEvent('click', { bubbles: false }));
+      fixture.detectChanges();
+    };
+    click();
+    expect(expanded()).toBe('true');
+    expect(document.activeElement).toBe(input());
+    click();
+    expect(expanded()).toBe('false');
+    expect(input().value).not.toBe('');
+  });
+
   it('a click on the text opens the list again after Escape, and does not close it', () => {
     create();
     press(input());
@@ -174,6 +190,14 @@ describe('lc-combobox showArrow', () => {
       expect(one('.lc-combobox--arrow .lc-combobox__input-wrapper', 'padding-inline-end')).toBe('min(0.75rem, 12px)');
       expect(one('.lc-combobox--arrow .lc-combobox__input', 'min-width')).toBe('0');
       expect(one('.lc-combobox--arrow .lc-combobox__input', 'text-overflow')).toBe('ellipsis');
+    });
+
+    it('a long word in the label breaks as in lc-select, so it does not widen the field', () => {
+      const select = valuesOf('select/select.component.scss', '.lc-select__label');
+      expect(select['hyphens']).toBe('auto');
+      for (const property of ['overflow-wrap', 'hyphens', 'hyphenate-limit-chars']) {
+        expect(one('.lc-combobox__label', property)).toBe(select[property]);
+      }
     });
 
     it('the arrow is 20 px and takes a press over the height of the field', () => {

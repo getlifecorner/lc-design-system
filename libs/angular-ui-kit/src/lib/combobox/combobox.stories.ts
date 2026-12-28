@@ -831,7 +831,7 @@ export const ArrowBesideASelectDe: Story = {
       ],
     },
     template: `
-      <div lang="de" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 560px;">
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 50% - 8px)), 1fr)); gap: 16px; max-width: 560px;">
         @for (row of rows; track $index) {
           <lc-select label="Verantwortlich" placeholder="Auswählen" clearAriaLabel="Auswahl löschen" [options]="people" [size]="row.size" [value]="row.value" />
           <lc-combobox label="Verantwortlich" placeholder="Auswählen" clearAriaLabel="Auswahl löschen" emptyMessage="Keine Treffer" [showArrow]="true" [options]="people" [size]="row.size" [value]="row.value" />
