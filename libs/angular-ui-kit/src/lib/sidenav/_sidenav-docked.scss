@@ -626,6 +626,72 @@
   }
 }
 
+// The `[sidenav-rail-top]` slot (3.50) above the icons of the collapsed rail; in the
+// placeholder the room for it (`railTopHeight`, 4.2). What it holds is at most 44 px wide.
+@mixin rail-top {
+  .lc-sidenav__rail-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lc-space-2);
+    flex-shrink: 0;
+    padding: var(--lc-sidenav-top, var(--lc-space-2)) var(--lc-space-1-5) 0;
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+// The slot at the bottom edge (3.65), on the collapsed rail `[sidenav-rail-bottom]`; in the
+// placeholder the room for it (`bottomHeight`, 4.2).
+@mixin bottom {
+  .lc-sidenav__bottom,
+  .lc-sidenav__rail-bottom {
+    flex: none;
+    box-sizing: border-box;
+    margin-block-start: auto;
+    // 4.0: the same inset as the items, so the account row lines up with them.
+    padding: 8px var(--lc-sidenav-nav-padding-inline);
+    border-block-start: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border, var(--lc-hairline)));
+    color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // The collapse row already takes the free space above it, and its line is the only
+  // one between the items and the bottom content (4.0: no doubled border).
+  .lc-sidenav__collapse-row ~ .lc-sidenav__bottom,
+  .lc-sidenav__collapse-row ~ .lc-sidenav__rail-bottom {
+    margin-block-start: 0;
+    border-block-start: 0;
+  }
+
+  // With content the items scroll above it, and a focused item stops 8 px before the edge.
+  .lc-sidenav:has(> .lc-sidenav__bottom:not(:empty)) > .lc-sidenav__nav,
+  .lc-sidenav:has(> .lc-sidenav__rail-bottom:not(:empty)) > .lc-sidenav__nav {
+    min-block-size: 0;
+    overflow: hidden auto;
+    scroll-padding-block-end: 8px;
+  }
+
+  // The collapsed rail: centred, at most 44 px wide; a companion replaces the slot.
+  .lc-sidenav--collapsed.lc-sidenav--docked > .lc-sidenav__bottom:not(:empty),
+  .lc-sidenav__rail-bottom:not(:empty) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lc-space-2);
+    padding-inline: var(--lc-space-1-5);
+  }
+
+  .lc-sidenav--collapsed.lc-sidenav--docked:has(> .lc-sidenav__rail-bottom:not(:empty)) > .lc-sidenav__bottom {
+    display: none;
+  }
+}
+
 // `itemSize="sm"` (3.65): 36 px rows with closer headings on the docked rail,
 // only with a mouse or trackpad and from 1024 px window width; touch screens,
 // smaller windows and the drawer keep 44 px. Included last in both files.
@@ -720,8 +786,7 @@
   }
 }
 
-// What a row keeps free at its end for the action and the arrow (4.0, `groupLinks` 4.1);
-// the buttons stand there in lc-sidenav. `--_row-end` is the item's own end padding.
+// `--_row-end` is a row's own end padding: its arrow and its buttons stand on that line.
 @mixin row-end {
   .lc-sidenav__nav-item-row {
     --_row-end: var(--lc-sidenav-item-padding-inline);
@@ -734,7 +799,11 @@
   .lc-sidenav--transparent .lc-sidenav__nav-item-row {
     --_row-end: var(--lc-space-4);
   }
+}
 
+// What a row keeps free at its end for the action and the arrow (4.0, `groupLinks` 4.1);
+// the buttons stand there in lc-sidenav. After `row-end`.
+@mixin row-end-room {
   .lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item-row:has(> .lc-sidenav__action-btn) {
     > .lc-sidenav__nav-item {
       padding-inline-end: calc(var(--_row-end) + 26px);

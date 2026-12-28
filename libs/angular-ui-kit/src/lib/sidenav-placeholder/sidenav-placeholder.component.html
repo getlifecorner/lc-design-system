@@ -16,7 +16,21 @@
     <div class="lc-sidenav__top"><span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__top" [style.height]="topHeight()"></span></div>
   }
 
-  @if (items().length > 0) {
+  @if (collapsed() && railTopHeight()) {
+    <!-- Since 4.2: the room of what stands in `[sidenav-rail-top]`. -->
+    <div class="lc-sidenav__rail-top"><span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__top lc-sidenav-placeholder__top--rail" [style.height]="railTopHeight()"></span></div>
+  }
+
+  @if (railEntries(); as entries) {
+    <!-- Since 4.2: the collapsed rail draws `railItems` instead of `items`, one icon each. -->
+    <div class="lc-sidenav__nav lc-sidenav__nav--docked">
+      @for (item of entries; track item.id; let i = $index) {
+        <div class="lc-sidenav__nav-item-row">
+          <ng-container [ngTemplateOutlet]="box" [ngTemplateOutletContext]="{ $implicit: item, index: i, optionalIcon: false, reserve: false }" />
+        </div>
+      }
+    </div>
+  } @else if (items().length > 0) {
     <div class="lc-sidenav__nav lc-sidenav__nav--docked">
       @for (item of sortedItems(); track item.id; let i = $index) {
         @if (item.isSection) {
@@ -57,6 +71,11 @@
   }
 
   <div class="lc-sidenav__content lc-sidenav__content--docked"></div>
+
+  @if (bottomHeight()) {
+    <!-- Since 4.2: the room of what stands at the bottom edge; the rows scroll above it. -->
+    <div class="lc-sidenav__bottom"><span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__top" [class.lc-sidenav-placeholder__top--rail]="collapsed()" [style.height]="bottomHeight()"></span></div>
+  }
 </div>
 
 <!-- A row and, under an open group, the group's rows: one recursive template
@@ -115,8 +134,11 @@
         [class.lc-sidenav-placeholder__badge--count]="!item.badge.tone || item.badge.tone === 'neutral' || item.badge.tone === 'warning'"
         [attr.data-text]="item.badge.value"></span>
     }
-    @if (isGroup(item) && !isLinked(item)) {
-      <span class="lc-sidenav__nav-chevron lc-sidenav-placeholder__more"></span>
+    @if (isGroup(item)) {
+      <!-- Since 4.2 a shape, as at a foldable heading; that of a linked group stands where its button does. -->
+      <span
+        class="lc-sidenav__nav-chevron lc-sidenav-placeholder__shape lc-sidenav-placeholder__chevron"
+        [class.lc-sidenav-placeholder__chevron--linked]="isLinked(item)"></span>
     }
   </div>
 </ng-template>

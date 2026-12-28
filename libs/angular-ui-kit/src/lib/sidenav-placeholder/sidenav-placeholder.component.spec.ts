@@ -114,14 +114,18 @@ const deep: NavigationItem[] = [
                 [width]="width()" [variant]="variant()" [theme]="theme()" [position]="position()" [itemSize]="itemSize()"
                 [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()"
                 [expandedGroups]="expandedGroups()" [collapsedSections]="collapsedSections()"
-                [groupLinks]="groupLinks()" [reserveIcon]="reserveIcon()">
+                [groupLinks]="groupLinks()" [reserveIcon]="reserveIcon()" [railItems]="railItems()">
       @if (topHeight()) {<input sidenav-top [style.height]="topHeight()" />}
+      @if (railTopHeight()) {<button sidenav-rail-top type="button" [style.height]="railTopHeight()">A</button>}
+      @if (bottomHeight() && !(companion() && collapsed())) {<button sidenav-bottom type="button" [style.height]="bottomHeight()">A</button>}
+      @if (bottomHeight() && companion()) {<button sidenav-rail-bottom type="button" [style.height]="bottomHeight()">A</button>}
     </lc-sidenav>
     <lc-sidenav-placeholder class="placeholder" [open]="isOpen()" [collapsed]="collapsed()"
                 [width]="width()" [variant]="variant()" [theme]="theme()" [position]="position()" [itemSize]="itemSize()"
                 [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()"
                 [expandedGroups]="expandedGroups()" [collapsedSections]="collapsedSections()"
-                [groupLinks]="groupLinks()" [reserveIcon]="reserveIcon()" [topHeight]="topHeight()" />
+                [groupLinks]="groupLinks()" [reserveIcon]="reserveIcon()" [topHeight]="topHeight()"
+                [railItems]="railItems()" [railTopHeight]="railTopHeight()" [bottomHeight]="bottomHeight()" />
   `,
 })
 class PairComponent {
@@ -141,6 +145,11 @@ class PairComponent {
   readonly groupLinks = input(false);
   readonly reserveIcon = input(false);
   readonly topHeight = input('');
+  readonly railItems = input<NavigationItem[] | null>(null);
+  readonly railTopHeight = input('');
+  readonly bottomHeight = input('');
+  /** The app fills `[sidenav-rail-bottom]` too: on the rail it stands in for `[sidenav-bottom]`. */
+  readonly companion = input(false);
 }
 
 describe('SidenavPlaceholderComponent (AS-18)', () => {
@@ -164,13 +173,14 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
 
   /**
    * What decides the boxes: the classes of every element that carries one of the shared box classes, in document order.
-   * Without what draws no box: a folded section's hidden list, and the `[sidenav-top]` box while it is empty.
+   * Without what draws no box: a folded section's hidden list, and the box of a slot while it is empty. The two slots
+   * at the bottom edge have the same rules, so they count as one.
    */
   function boxes(host: HTMLElement): string[] {
-    const shared = /^lc-sidenav(__(logo(--size-\w+)?|top|nav|nav--docked|section|section-header|section-title|section-title--foldable|section-toggle|section-items|nav-item-row|nav-item|nav-item--parent|nav-icon|nav-label|nav-children|nav-loading|content|content--docked)|--\w+)?$/;
+    const shared = /^lc-sidenav(__(logo(--size-\w+)?|top|rail-top|bottom|nav|nav--docked|section|section-header|section-title|section-title--foldable|section-toggle|section-items|nav-item-row|nav-item|nav-item--parent|nav-icon|nav-label|nav-children|nav-loading|content|content--docked)|--\w+)?$/;
     return [host, ...Array.from(host.querySelectorAll('*'))]
-      .filter((el) => !el.closest('[hidden]') && !(el.classList.contains('lc-sidenav__top') && el.children.length === 0))
-      .map((el) => Array.from(el.classList).filter((c) => shared.test(c) || c.startsWith('lc-sidenav-container')).sort().join(' '))
+      .filter((el) => !el.closest('[hidden]') && !(el.matches('.lc-sidenav__top, .lc-sidenav__rail-top, .lc-sidenav__bottom, .lc-sidenav__rail-bottom') && el.children.length === 0))
+      .map((el) => Array.from(el.classList).map((c) => (c === 'lc-sidenav__rail-bottom' ? 'lc-sidenav__bottom' : c)).filter((c) => shared.test(c) || c.startsWith('lc-sidenav-container')).sort().join(' '))
       .filter(Boolean);
   }
   const count = (host: HTMLElement, selector: string) => host.querySelectorAll(selector).length;
@@ -241,6 +251,27 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       ['content in the top slot', { topHeight: '40px', expandedGroups: open }],
       ['everything at once', { topHeight: '2.5rem', expandedGroups: open, collapsedSections: ['team'], groupLinks: true, reserveIcon: true, itemSize: 'sm', activeRoute: '/mail', showLogo: true }],
     ])('4.1: %s', (_label, inputs) => {
+      set({ items: deep, ...inputs });
+      expect(boxes(placeholder())).toEqual(boxes(real()));
+    });
+
+    // The rail's entries: a group and a section among them are one icon each, an action has no button.
+    const rail: NavigationItem[] = [
+      { id: 'home', icon: 'home', label: 'Overview', route: '/', displayOrder: 2 },
+      { ...deep[1], displayOrder: 1 },
+      { ...deep[3], displayOrder: 3 },
+      { id: 'bills', icon: '', label: 'Invoices', route: '/invoices', displayOrder: 4, badge: { value: 12 }, hint: 'new' },
+    ];
+    it.each([
+      ['the rail with entries and slots of its own', { collapsed: true, railItems: rail, railTopHeight: '44px', bottomHeight: '44px' }],
+      ['the same bindings, expanded', { railItems: rail, railTopHeight: '44px', bottomHeight: '44px' }],
+      ['a rail without an entry', { collapsed: true, railItems: [] }],
+      ['the rail draws `items`, with a slot at its top', { collapsed: true, railTopHeight: '96px' }],
+      ['content of its own at the bottom of the rail', { collapsed: true, companion: true, bottomHeight: '96px' }],
+      ['the same bindings, expanded, with open groups', { companion: true, bottomHeight: '96px', expandedGroups: open, topHeight: '40px' }],
+      ['the bottom edge of the 36 px rows', { itemSize: 'sm', bottomHeight: '2.75rem' }],
+      ['the bottom edge of the transparent column', { variant: 'transparent', width: '100%', bottomHeight: '44px' }],
+    ])('4.2: %s', (_label, inputs) => {
       set({ items: deep, ...inputs });
       expect(boxes(placeholder())).toEqual(boxes(real()));
     });
@@ -329,6 +360,50 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       expect(placeholder().querySelector('.lc-sidenav__top')).toBeNull();
     });
 
+    it('4.2: the room of the rail\'s top and of the bottom edge: a shape of that height each, 44 px wide on the rail', () => {
+      const slot = (name: string) => placeholder().querySelector(`.lc-sidenav__${name}`);
+      const shape = (name: string) => {
+        const only = slot(name)?.firstElementChild as HTMLElement | null;
+        return only && [slot(name)?.childNodes.length, only.style.height, only.classList.contains('lc-sidenav-placeholder__shape'), only.classList.contains('lc-sidenav-placeholder__top--rail')];
+      };
+      set({ items: deep, collapsed: true });
+      expect([slot('rail-top'), slot('bottom')]).toEqual([null, null]);
+      set({ railTopHeight: '44px', bottomHeight: '2.75rem' });
+      expect([shape('rail-top'), shape('bottom')]).toEqual([[1, '44px', true, true], [1, '2.75rem', true, true]]);
+      expect(slot('rail-top')?.nextElementSibling).toBe(slot('nav'));
+      expect(slot('bottom')?.previousElementSibling).toBe(slot('content'));
+      set({ collapsed: false });
+      expect([slot('rail-top'), shape('bottom')]).toEqual([null, [1, '2.75rem', true, false]]);
+      set({ bottomHeight: '' });
+      expect(slot('bottom')).toBeNull();
+    });
+
+    it('4.2: `railItems` only on the collapsed rail: one icon per entry, nothing of its children', () => {
+      set({ items: deep, railItems: nested });
+      const rows = () => count(placeholder(), '.lc-sidenav__nav-item');
+      const expanded = rows();
+      set({ railItems: null });
+      expect(rows()).toBe(expanded);
+      set({ railItems: nested, expandedGroups: ['money'], collapsed: true });
+      expect([rows(), count(placeholder(), '.lc-sidenav-placeholder__icon'), count(placeholder(), '.lc-sidenav__section, .lc-sidenav__nav-children, .lc-sidenav__nav-chevron')]).toEqual([3, 3, 0]);
+      set({ railItems: [] });
+      expect([rows(), count(placeholder(), '.lc-sidenav__nav')]).toEqual([0, 1]);
+    });
+
+    it('4.2: the arrow of a group: a shape at the end of its row, for a linked one where its button stands', () => {
+      set({ items: deep, groupLinks: true });
+      const arrows = () =>
+        Array.from(placeholder().querySelectorAll('.lc-sidenav__nav-chevron')).map((el) => {
+          const item = el.parentElement as HTMLElement;
+          expect(item.lastElementChild).toBe(el);
+          expect(el.classList).toContain('lc-sidenav-placeholder__shape');
+          return `${item.querySelector('[data-text]')?.getAttribute('data-text')}${el.classList.contains('lc-sidenav-placeholder__chevron--linked') ? ' (linked)' : ''}`;
+        });
+      expect(arrows()).toEqual(['Projects (linked)', 'Customers', 'Papers (linked)', 'Keys']);
+      set({ groupLinks: false });
+      expect(arrows()).toEqual(['Projects', 'Customers', 'Papers', 'Keys']);
+    });
+
     it('without a new input: the elements of 4.0.0', () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({ imports: [SidenavPlaceholderComponent] });
@@ -347,8 +422,9 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       const icon = 'span.lc-sidenav__nav-icon.lc-sidenav-placeholder__shape.lc-sidenav-placeholder__icon';
       const label = `span.lc-sidenav__nav-label(${shape('label')})`;
       const item = `div.lc-sidenav__nav-item(${icon} ${label})`;
-      // 4.1 adds the class of a group (`--parent`), which gives it the sidenav's box.
-      const group = `div.lc-sidenav__nav-item.lc-sidenav__nav-item--parent(${icon} ${label})`;
+      // 4.1 adds the class of a group (`--parent`), which gives it the sidenav's box; 4.2 the shape of its arrow.
+      const arrow = 'span.lc-sidenav__nav-chevron.lc-sidenav-placeholder__shape.lc-sidenav-placeholder__chevron';
+      const group = `div.lc-sidenav__nav-item.lc-sidenav__nav-item--parent(${icon} ${label} ${arrow})`;
       const row = (inner: string) => `div.lc-sidenav__nav-item-row(${inner})`;
       expect(Array.from((solo.nativeElement as HTMLElement).querySelectorAll('.lc-sidenav > *')).map(describe)).toEqual([
         `div.lc-sidenav__nav.lc-sidenav__nav--docked(${row(item)} ${row(group)} ` +
@@ -375,11 +451,14 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
         children: [{ id: 'reminders', icon: '', label: 'Reminders', route: '/billing/reminders', displayOrder: 1, hint: 'from 14 days' }],
       },
     ];
-    /** What a row or a heading holds beside its icon, in document order: the kind of the part, and its text. */
+    /**
+     * What a row or a heading holds beside its icon, in document order: the kind of the part, and its text. Without the
+     * placeholder's shape for the arrow of a linked group: it lies over the row's end and takes no room.
+     */
     function parts(host: HTMLElement): string[] {
       const kinds: [string, string][] = [
         ['heading', '.lc-sidenav__section-title'], ['name', '.lc-sidenav__nav-item .lc-sidenav__nav-label'], ['hint', '.lc-sidenav__nav-hint'],
-        ['badge', '.lc-sidenav__nav-badge'], ['arrow', '.lc-sidenav__nav-item > .lc-sidenav__nav-chevron'],
+        ['badge', '.lc-sidenav__nav-badge'], ['arrow', '.lc-sidenav__nav-item > .lc-sidenav__nav-chevron:not(.lc-sidenav-placeholder__chevron--linked)'],
         ['unfold', '.lc-sidenav__disclosure'], ['action', '.lc-sidenav__action-btn'],
       ];
       const shown = Array.from(host.querySelectorAll<HTMLElement>(kinds.map(([, selector]) => selector).join())).filter((el) => !el.closest('[hidden]'));
@@ -463,9 +542,12 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       expect(enlarged[0]).not.toMatch(/__text|__badge|data-text/);
 
       const sidenav = rules(css('../sidenav/sidenav.component.scss'));
-      for (const part of ['.lc-sidenav__nav-chevron', '.lc-sidenav__action-btn']) {
-        expect([part, value(own, `${part}.lc-sidenav-placeholder__more`, 'width')]).toEqual([part, value(sidenav, part, 'width')]);
+      // The arrow is a shape at every text size (4.2), so its size stands on the shape.
+      for (const [part, room] of [['.lc-sidenav__nav-chevron', '.lc-sidenav-placeholder__chevron'], ['.lc-sidenav__action-btn', '.lc-sidenav__action-btn.lc-sidenav-placeholder__more']]) {
+        expect([part, value(own, room, 'width')]).toEqual([part, value(sidenav, part, 'width')]);
       }
+      expect(value(own, '.lc-sidenav-placeholder__chevron', 'height')).toBe(value(sidenav, '.lc-sidenav__nav-chevron', 'height'));
+      expect(own.find((r) => r.selector === '.lc-sidenav-placeholder__chevron--linked')?.declarations).toEqual(['position: absolute', 'inset-inline-end: var(--_row-end)']);
       const badge = rules(css('../badge/badge.component.scss'));
       for (const property of ['padding', 'min-width', 'height', 'font-size']) {
         expect([property, value(own, '.lc-sidenav-placeholder__badge::before', property)]).toEqual([property, value(badge, '.lc-badge--sm', property)]);

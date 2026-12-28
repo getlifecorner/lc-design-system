@@ -57,6 +57,9 @@
 
 @include docked.foldable-title;
 @include docked.top;
+@include docked.row-end;
+@include docked.rail-top;
+@include docked.bottom;
 @include docked.items-sm-boxes;
 
 // ── Skeleton shapes ────────────────────────────────────────────────────────
@@ -98,18 +101,29 @@
   border-radius: var(--lc-radius-full);
 }
 
-// The chevron of a foldable section's heading, at the end of its line.
+// The chevron of a foldable section's heading and, since 4.2, of a group, at the end of its line.
 .lc-sidenav-placeholder__chevron {
   flex-shrink: 0;
   width: 16px;
   height: 16px;
   margin-inline-start: auto;
   border-radius: var(--lc-radius-badge);
+
+  // The arrow of a linked group is a button over the row's end, beside the item's own room:
+  // out of the flow it takes nothing from the name.
+  &--linked {
+    position: absolute;
+    inset-inline-end: var(--_row-end);
+  }
 }
 
-// What stands in `[sidenav-top]` of lc-sidenav, `topHeight` high.
+// What stands in a slot of lc-sidenav, as high as the input says; on the rail 44 px wide.
 .lc-sidenav-placeholder__top {
   border-radius: var(--lc-radius-control);
+
+  &--rail {
+    inline-size: var(--lc-touch);
+  }
 }
 
 // The logo: 28 px high, inside the logo block; 32 × 32 on the rail.
@@ -137,7 +151,7 @@
     @include docked.large-text-rows;
   }
 
-  @include docked.row-end;
+  @include docked.row-end-room;
 
   .lc-sidenav-placeholder__text {
     position: relative;
@@ -168,15 +182,11 @@
     }
   }
 
-  // Beside the name: the hint, the badge and the arrow; beside a heading: the action. That of
-  // a row stands over it and only counts in `row-end`.
+  // Beside the name: the hint and the badge; beside a heading: the action. What stands over a
+  // row, its action and the button of a linked group, only counts in `row-end-room`.
   .lc-sidenav:not(.lc-sidenav--collapsed) :not(.lc-sidenav__nav-item-row) > .lc-sidenav-placeholder__more {
     display: block;
     flex-shrink: 0;
-  }
-
-  .lc-sidenav__nav-chevron.lc-sidenav-placeholder__more {
-    width: 16px;
   }
 
   .lc-sidenav__action-btn.lc-sidenav-placeholder__more {

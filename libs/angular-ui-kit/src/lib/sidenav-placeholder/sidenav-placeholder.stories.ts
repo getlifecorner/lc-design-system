@@ -130,16 +130,33 @@ type Args = SidenavPlaceholderComponent & { items: NavigationItem[] };
 /** The sidenav's bindings that the placeholder takes too. */
 const BINDINGS = `[items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [open]="open"
           [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize"
-          [expandedGroups]="expandedGroups" [collapsedSections]="collapsedSections" [groupLinks]="groupLinks" [reserveIcon]="reserveIcon"`;
+          [expandedGroups]="expandedGroups" [collapsedSections]="collapsedSections" [groupLinks]="groupLinks" [reserveIcon]="reserveIcon" [railItems]="railItems"`;
 
-const PLACEHOLDER = `<lc-sidenav-placeholder ${BINDINGS} [topHeight]="topHeight" />`;
+const PLACEHOLDER = `<lc-sidenav-placeholder ${BINDINGS} [topHeight]="topHeight" [railTopHeight]="railTopHeight" [bottomHeight]="bottomHeight" />`;
 
-/** The sidenav it stands in for; with a `topHeight` a search trigger of that height stands in `[sidenav-top]`. */
+/**
+ * The sidenav it stands in for. What stands in its slots has the height the placeholder gets: with a `topHeight` a
+ * search trigger in `[sidenav-top]`, with a `railTopHeight` the same as an icon button in `[sidenav-rail-top]`, with a
+ * `bottomHeight` an account button in `[sidenav-bottom]` (a rail shows its avatar only).
+ */
 const SIDENAV = `<lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK} mode="docked" [mobileBreakpoint]="0" ${BINDINGS}>
           @if (topHeight) {
             <button sidenav-top type="button" [style.height]="topHeight"
                     style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 12px; border: 1px solid var(--lc-field-line); border-radius: var(--lc-radius-control); background: var(--lc-field); color: var(--lc-ink-2); font: inherit; cursor: pointer;">
               <lc-icon name="search" size="sm" [decorative]="true" />Search
+            </button>
+          }
+          @if (railTopHeight) {
+            <button sidenav-rail-top type="button" aria-label="Search" [style.height]="railTopHeight"
+                    style="display: grid; place-items: center; width: 44px; padding: 0; border: 1px solid var(--lc-field-line); border-radius: var(--lc-radius-control); background: var(--lc-field); color: var(--lc-ink-2); cursor: pointer;">
+              <lc-icon name="search" size="sm" [decorative]="true" />
+            </button>
+          }
+          @if (bottomHeight) {
+            <button sidenav-bottom type="button" aria-label="Ravi Menon" [style.height]="bottomHeight"
+                    style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 0 8px; overflow: hidden; border: 0; border-radius: var(--lc-radius-control); background: none; color: var(--lc-ink); font: inherit; cursor: pointer;">
+              <span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lc-member-6); color: var(--lc-on-member); font-size: 11px; font-weight: 600;">RM</span>
+              @if (!collapsed) {Ravi Menon}
             </button>
           }
         </lc-sidenav>`;
@@ -186,6 +203,9 @@ const meta: Meta<Args> = {
     collapsedSections: [],
     groupLinks: false,
     reserveIcon: false,
+    railItems: null,
+    railTopHeight: '',
+    bottomHeight: '',
   },
   argTypes: {
     items: {
@@ -278,6 +298,24 @@ const meta: Meta<Args> = {
         'Since 4.1: items of a section without an `icon` keep the icon column, as on `lc-sidenav`. Inside a group the column is kept when another item of the group has an icon. Not on the collapsed rail',
       table: { defaultValue: { summary: 'false' } },
     },
+    railItems: {
+      control: 'object',
+      description:
+        'Since 4.2: what the collapsed rail draws instead of `items`, as on `lc-sidenav`: one icon per entry. Not used while expanded. `null`: the rail draws `items`',
+      table: { defaultValue: { summary: 'null' } },
+    },
+    railTopHeight: {
+      control: 'text',
+      description:
+        "Since 4.2: height of what stands in `[sidenav-rail-top]` of `lc-sidenav`, e.g. `'44px'`: draws a shape of that height, 44 px wide, above the icons of the collapsed rail. Empty: no room. Not shown while expanded",
+      table: { defaultValue: { summary: "''" } },
+    },
+    bottomHeight: {
+      control: 'text',
+      description:
+        "Since 4.2: height of what stands at the bottom edge of `lc-sidenav`, e.g. `'44px'` for an account button: `[sidenav-bottom]`, on the collapsed rail `[sidenav-rail-bottom]` where the app fills it. Empty: no room",
+      table: { defaultValue: { summary: "''" } },
+    },
   },
   parameters: {
     docs: {
@@ -317,8 +355,7 @@ hidden below 1024 px, so on a phone the trigger never fires and the sidenav's Ja
   \`lcSidenavLabel\`, a \`childrenLoadingLabel\` of two lines, and \`brandName\` (its logo block has the height of a logo).
 - \`topHeight\` is the height of everything in \`[sidenav-top]\`: \`40px\` for a search field of that height, for two of
   them also the 8 px between (\`88px\`). A length in \`rem\` grows with the text.
-- It leaves no room for \`railItems\`, \`[sidenav-rail-top]\` and \`[sidenav-bottom]\`. The bottom slot moves no row; a
-  collapsed rail with entries of its own does change when it loads.
+- Since 4.2: give \`railItems\` the same value; \`railTopHeight\` and \`bottomHeight\` are the heights of those slots.
 - Accessibility: \`aria-hidden="true"\` and \`inert\` — no landmark, no tab stop, nothing announced, so focus is
   never inside it when it is swapped. The landmark, \`aria-current\` and the tab order arrive with \`lc-sidenav\`.
   Static: no shimmer, nothing for reduced motion to stop.
@@ -576,6 +613,56 @@ export const TopSlot: Story = {
         <div style="--lc-sidenav-top: 12px;">${pair('auto', '360px')}</div>
       </div>`,
   }),
+};
+
+/** The entries of a rail of its own (4.2). */
+const railEntries: NavigationItem[] = [
+  { id: 'overview', icon: 'home', label: 'Overview', route: '/overview', displayOrder: 1 },
+  { id: 'projects', icon: 'folder', label: 'Projects', route: '/projects', displayOrder: 2 },
+  { id: 'calendar', icon: 'calendar', label: 'Calendar', route: '/calendar', displayOrder: 3 },
+  { id: 'invoices', icon: 'wallet', label: 'Invoices', route: '/invoices', displayOrder: 4 },
+];
+
+/** Since 4.2: `railItems`, the room of `[sidenav-rail-top]` and of the slot at the bottom edge. */
+export const RailWithItsOwnItems: Story = {
+  name: 'Rail with its own items',
+  args: { items: linked, railItems: railEntries, activeRoute: '/overview', collapsed: true, railTopHeight: '44px', bottomHeight: '44px' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.2: the collapsed rail with entries of its own. `railItems` has the value it has on `lc-sidenav`, so the placeholder draws the same four icons and not those of `items`; `railTopHeight="44px"` keeps the room of the icon button in `[sidenav-rail-top]` (52 px with the 8 px above it), `bottomHeight="44px"` that of the account button at the bottom edge. Without the first two the icons moved when the navigation came. Expanded, both draw `items`, and the slot at the top of the rail goes.',
+      },
+    },
+  },
+  render: (args) => ({ props: args, template: pair() }),
+};
+
+const area = (id: string, icon: string, label: string, displayOrder: number): NavigationItem => ({ id, icon, label, route: `/${id}`, displayOrder });
+
+/** The sample company's 14 areas: more than the rail of the story is high. */
+const areas: NavigationItem[] = [
+  { id: 'planung', icon: '', label: 'Planung', route: '', displayOrder: 1, isSection: true, children: [area('projekte', 'folder', 'Projekte', 1), area('aufgaben', 'check-circle', 'Aufgaben', 2), area('kalender', 'calendar', 'Kalender', 3)] },
+  { id: 'verwaltung', icon: '', label: 'Verwaltung', route: '', displayOrder: 2, isSection: true, children: [area('rechnungen', 'wallet', 'Rechnungen', 1), area('kostenstellen', 'chart-bar', 'Kostenstellen', 2), area('vertraege', 'document-text', 'Verträge', 3)] },
+  { id: 'personal', icon: '', label: 'Personal', route: '', displayOrder: 3, isSection: true, children: [area('team', 'users', 'Team', 1), area('stundenzettel', 'clock', 'Stundenzettel', 2), area('abwesenheiten', 'sun', 'Abwesenheiten', 3)] },
+  { id: 'einkauf', icon: '', label: 'Einkauf', route: '', displayOrder: 4, isSection: true, children: [area('bestellungen', 'clipboard', 'Bestellungen', 1), area('lieferanten', 'building-library', 'Lieferanten', 2), area('lagerbestand', 'archive-box', 'Lagerbestand', 3)] },
+  { id: 'system', icon: '', label: 'System', route: '', displayOrder: 5, isSection: true, children: [area('benachrichtigungen', 'bell', 'Benachrichtigungen', 1), area('einstellungen', 'settings', 'Einstellungen', 2)] },
+];
+
+/** Since 4.2: the room of `[sidenav-bottom]`; the rows scroll above it. */
+export const BottomSlot: Story = {
+  name: 'Bottom slot',
+  args: { items: areas, activeRoute: '/projekte', bottomHeight: '44px', width: '280px' },
+  parameters: {
+    lang: 'de',
+    docs: {
+      description: {
+        story:
+          'Since 4.2: `bottomHeight="44px"` for an account button of 44 px in `[sidenav-bottom]`. The slot stands at the bottom edge with a line above it, 61 px high in all, and the 14 areas scroll above it, in the placeholder as in `lc-sidenav`: without its room the last rows would lose their place when the navigation comes.',
+      },
+    },
+  },
+  render: (args) => ({ props: args, template: pair() }),
 };
 
 /** Since 4.1: the placeholder becomes the sidenav after 1.5 s, and nothing moves. */

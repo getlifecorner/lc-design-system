@@ -16,6 +16,7 @@ import {
   navigationLinks,
   navigationPath,
   sortNavigationItems,
+  sortRailNavigationItems,
 } from '@lifecorner/angular-ui-kit/internal/navigation';
 
 /** Label bar widths, cycled per row. */
@@ -29,6 +30,8 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
  * (CLS 0). Give it the sidenav's bindings, with `expandedGroups` and
  * `collapsedSections` where the app sets them. Content in `[sidenav-top]` needs its
  * height in `topHeight` (since 4.1), e.g. `topHeight="40px"` for a search field.
+ * Since 4.2 `railItems` takes the entries of the collapsed rail, and `railTopHeight` and
+ * `bottomHeight` the heights of the slots above its icons and at the bottom edge.
  *
  * Since 4.2 that holds at enlarged text too: from 125 % text on `lc-sidenav` shows every
  * name whole, on as many lines as it needs, and the placeholder keeps their room. Set the
@@ -168,6 +171,29 @@ export class SidenavPlaceholderComponent {
   readonly topHeight = input('');
 
   /**
+   * What the collapsed rail draws instead of `items`, as on `lc-sidenav` (since 4.2):
+   * one icon per entry. Not used while expanded. `null`: the rail draws `items`.
+   * @default null
+   */
+  readonly railItems = input<NavigationItem[] | null>(null);
+
+  /**
+   * Height of what stands in `[sidenav-rail-top]` of `lc-sidenav`, e.g. `'44px'` (since
+   * 4.2): draws a shape of that height, 44 px wide, above the icons of the collapsed
+   * rail. Empty: no room. Not shown while expanded.
+   * @default ''
+   */
+  readonly railTopHeight = input('');
+
+  /**
+   * Height of what stands at the bottom edge of `lc-sidenav`, e.g. `'44px'` for an
+   * account button (since 4.2): `[sidenav-bottom]`, on the collapsed rail
+   * `[sidenav-rail-bottom]` where the app fills it. Empty: no room.
+   * @default ''
+   */
+  readonly bottomHeight = input('');
+
+  /**
    * Ids of the open groups, at any depth, as on `lc-sidenav` (since 4.1); the
    * groups around the current item are open anyway. One-way here.
    * @default []
@@ -198,6 +224,12 @@ export class SidenavPlaceholderComponent {
 
   /** The items in display order. @internal */
   protected readonly sortedItems = computed(() => sortNavigationItems(this.items()));
+
+  /** The entries of the collapsed rail, plain icons in display order, or `null` where it draws `items`. @internal */
+  protected readonly railEntries = computed(() => {
+    const rail = this.collapsed() ? this.railItems() : null;
+    return rail && sortRailNavigationItems(rail).map((item) => ({ ...item, children: undefined, hasChildren: false }));
+  });
 
   /** The current item, by `lc-sidenav`'s rules. @internal */
   private readonly current = computed(() => {

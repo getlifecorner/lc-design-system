@@ -1036,6 +1036,7 @@
 // the whole row, also under its action: the button stands on the row's end, the
 // label and the count end before it.
 @include docked.row-end;
+@include docked.row-end-room;
 
 .lc-sidenav:not(.lc-sidenav--collapsed) .lc-sidenav__nav-item-row:has(> .lc-sidenav__action-btn) {
   position: relative;
@@ -1147,21 +1148,10 @@
 // wrapper renders only there), between the brand and the items: centred on
 // the 66 px rail, its children at most 44 px wide (x 11 … 55). Written on one
 // line, so `:empty` draws no box without content.
-.lc-sidenav__rail-top {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--lc-space-2);
-  flex-shrink: 0;
-  padding: var(--lc-sidenav-top, var(--lc-space-2)) var(--lc-space-1-5) 0;
+@include docked.rail-top;
 
-  &:empty {
-    display: none;
-  }
-
-  > ::ng-deep * {
-    max-inline-size: var(--lc-touch);
-  }
+.lc-sidenav__rail-top > ::ng-deep * {
+  max-inline-size: var(--lc-touch);
 }
 
 // Row 74: `brandToggle`: the brand as a button keeps the link's box, hover
@@ -1460,55 +1450,13 @@
 // `[sidenav-bottom]` at the rail's bottom edge, `[sidenav-rail-bottom]` instead
 // of it on the collapsed rail. Written on one line, so `:empty` draws no box
 // without content. The line above has the colour of the collapse row's.
-.lc-sidenav__bottom,
-.lc-sidenav__rail-bottom {
-  flex: none;
-  box-sizing: border-box;
-  margin-block-start: auto;
-  // 4.0: the same inset as the items, so the account row lines up with them.
-  padding: 8px var(--lc-sidenav-nav-padding-inline);
-  border-block-start: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border, var(--lc-hairline)));
-  color: var(--lc-sidenav-fg, var(--_lc-sidenav-t-fg));
+@include docked.bottom;
 
-  &:empty {
-    display: none;
-  }
-}
-
-// The collapse row already takes the free space above it, and its line is the only
-// one between the items and the bottom content (4.0: no doubled border).
-.lc-sidenav__collapse-row ~ .lc-sidenav__bottom,
-.lc-sidenav__collapse-row ~ .lc-sidenav__rail-bottom {
-  margin-block-start: 0;
-  border-block-start: 0;
-}
-
-// With content the items scroll above it, and a focused item stops 8 px before the edge.
-.lc-sidenav:has(> .lc-sidenav__bottom:not(:empty)) > .lc-sidenav__nav,
-.lc-sidenav:has(> .lc-sidenav__rail-bottom:not(:empty)) > .lc-sidenav__nav {
-  min-block-size: 0;
-  overflow: hidden auto;
-  scroll-padding-block-end: 8px;
-}
-
-// The collapsed rail: centred, at most 44 px wide; a companion replaces the slot.
-.lc-sidenav--collapsed.lc-sidenav--docked > .lc-sidenav__bottom:not(:empty),
-.lc-sidenav__rail-bottom:not(:empty) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--lc-space-2);
-  padding-inline: var(--lc-space-1-5);
-
-  // No overflow here: a popup of the companion (an account menu) opens over the
-  // rail and must not be clipped by its box.
-  > ::ng-deep * {
-    max-inline-size: var(--lc-touch);
-  }
-}
-
-.lc-sidenav--collapsed.lc-sidenav--docked:has(> .lc-sidenav__rail-bottom:not(:empty)) > .lc-sidenav__bottom {
-  display: none;
+// No overflow here: a popup of the companion (an account menu) opens over the
+// rail and must not be clipped by its box.
+.lc-sidenav--collapsed.lc-sidenav--docked > .lc-sidenav__bottom:not(:empty) > ::ng-deep *,
+.lc-sidenav__rail-bottom:not(:empty) > ::ng-deep * {
+  max-inline-size: var(--lc-touch);
 }
 
 .lc-sidenav--drawer > .lc-sidenav__bottom {
