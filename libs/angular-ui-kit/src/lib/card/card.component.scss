@@ -635,6 +635,23 @@
   flex-shrink: 0;
 }
 
+// ── A list or a total that ends the card (since 4.2, `flushEnd`) ──
+// The element of the page around it closes the card: it takes the rest of the body, its
+// padding and the lower corners, as a part directly in the body does by itself. The list
+// may stand at any depth in it. The nearest card only: a list that ends a card in this
+// card is left out.
+.card__body:last-child > ::ng-deep :last-child:has(.lc-ends-card):not(:has(:is(.card, .popover__panel, .lc-drawer__panel, .lc-modal) .lc-ends-card)) {
+  flex-grow: 1;
+  inline-size: auto;
+  max-inline-size: none;
+  margin-block: -4px calc(-1 * var(--_lc-surface-in, 0px)); // 4 px for the ring of its first part
+  margin-inline: calc(-1 * var(--_lc-surface-in, 0px));
+  padding: 4px var(--_lc-surface-in, 0px) 0;
+  overflow: clip;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
 // ── Large text on a phone (3.60.1, WCAG 1.4.4) ────────────────
 @media (max-width: 480.98px) {
   // D-10 (for the card's own title): at large text a word wider

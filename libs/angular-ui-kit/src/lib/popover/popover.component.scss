@@ -178,6 +178,24 @@
   width: calc(0.5rem + 1px);
 }
 
+// A list or a total that ends the panel (since 4.2, `flushEnd`): the element around it
+// closes the panel, as in the card.
+.popover__panel > ::ng-deep :last-child:has(.lc-ends-card):not(:has(:is(.card, .popover__panel, .lc-drawer__panel, .lc-modal) .lc-ends-card)) {
+  box-sizing: content-box; // a width of its own stays the width of its content
+  margin-block: -4px calc(-1 * var(--_lc-surface-in, 0px)); // 4 px for the ring of its first part
+  margin-inline: calc(-1 * var(--_lc-surface-in, 0px));
+  padding: 4px var(--_lc-surface-in, 0px) 0;
+  overflow: clip;
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
+// A component without a `display` of its own is inline and would take no margins above and
+// below. Of zero weight: a `display` the page sets stays.
+:where(.popover__panel) > ::ng-deep :where(:last-child:has(.lc-ends-card)) {
+  display: block;
+}
+
 // A long-press trigger keeps iOS's callout (copy, look up) out of the way.
 .popover--longpress .popover__trigger {
   -webkit-touch-callout: none;
