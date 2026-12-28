@@ -401,13 +401,18 @@ const EXPECT_IN_HTML = [
       && (wf.match(/<title[^>]*>/g) ?? []).length === 2;
   }],
   // 4.0: the same causes in 328 px: a row per step, the full names, the bars in percent, final before JS
-  ['waterfall rows where the columns have no room: full names, values, places in percent (4.0)', (html) => {
+  // The width of the chart shows one of the two forms, before JS: 328 px is less than its columns need.
+  ['waterfall rows where the columns have no room: full names, values, places in percent (4.0), chosen in CSS (093 AC-106)', (html) => {
     const wf = html.match(/<div(?=[^>]*\sid="compat-waterfall-400")[^>]*>([^]*?)<\/lc-waterfall-chart>/)?.[1] ?? '';
-    return /<div(?=[^>]*\sclass="lc-waterfall-chart__rows")(?=[^>]*\srole="img")(?=[^>]*\saria-label="Waterfall chart: Periodisierung \+6000)[^>]*>/.test(wf)
-      && (wf.match(/\sclass="lc-waterfall-chart__name"/g) ?? []).length === 9
-      && /<span[^>]*\sclass="lc-waterfall-chart__name"[^>]*>Nicht eingetreten<\/span>/.test(wf)
-      && /<rect(?=[^>]*\sx="0%")(?=[^>]*\swidth="100%")(?=[^>]*\sclass="lc-waterfall-chart__bar")[^>]*>/.test(wf)
-      && !/lc-waterfall-chart__label/.test(wf);
+    const [columns = '', rows = ''] = wf.split(/<div(?=[^>]*\sclass="lc-waterfall-chart__form lc-waterfall-chart__form--rows")(?=[^>]*\saria-hidden="true")[^>]*>/);
+    return Number(wf.match(/--_columns-from: ?([\d.]+)rem/)?.[1]) * 16 > 328
+      && /<svg(?=[^>]*\srole="img")(?=[^>]*\saria-label="Waterfall chart: Periodisierung \+6000)[^>]*>/.test(columns)
+      && /<div[^>]*\sclass="lc-waterfall-chart__if-rows"[^>]*>/.test(rows)
+      && (rows.match(/\sclass="lc-waterfall-chart__name"/g) ?? []).length === 9
+      && /<span[^>]*\sclass="lc-waterfall-chart__name"[^>]*>Nicht eingetreten<\/span>/.test(rows)
+      && /<rect(?=[^>]*\sx="0%")(?=[^>]*\swidth="100%")(?=[^>]*\sclass="lc-waterfall-chart__bar")[^>]*>/.test(rows)
+      && !/lc-waterfall-chart__label/.test(rows)
+      && ['columns', 'rows'].every((form) => new RegExp(String.raw`\.lc-waterfall-chart__if-${form}(?:\[_ngcontent-[^\]]*\])?\s*\{\s*margin-block-end:\s*clamp\([^{}]*var\(--_columns-from\)`).test(html));
   }],
   ['number input without steppers: the value box only, no button', (html) => {
     const ni = html.match(/<lc-number-input(?=[^>]*\sid="compat-number-347")[^>]*>([^]*?)<\/lc-number-input>/)?.[1] ?? '';
