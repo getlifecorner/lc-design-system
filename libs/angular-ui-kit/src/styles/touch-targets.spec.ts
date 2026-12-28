@@ -134,6 +134,10 @@ describe('controls whose neighbours leave no room for 44 px', () => {
     expect(valuesOf(file, `${segment}::before`, TOUCHED)).toEqual({ 'inset-block': 'min(-3px, (100% - 44px) / 2)' });
     expect(valuesOf(file, segment, TOUCHED)['min-inline-size']).toBe('44px');
     expect(valuesOf(file, group, TOUCHED)).toEqual({ 'row-gap': '6px' });
+    // With a mouse the rows stand 2 px apart: the areas lie under the segments, or they would
+    // take the lowest pixel of the row above (4.2).
+    expect(valuesOf(file, group)['isolation']).toBe('isolate');
+    expect(valuesOf(file, `${segment}::before`)['z-index']).toBe('-1');
   });
 
   // 28 px, 4 px apart: 44 px wide areas would lie over the edge of the next tool. They

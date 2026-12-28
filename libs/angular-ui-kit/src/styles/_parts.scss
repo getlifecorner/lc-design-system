@@ -402,6 +402,8 @@ $close-ground: min(2rem, 32px);
   padding: 3px;
   border-radius: var(--lc-radius-control);
   background-color: var(--lc-selected);
+  // Holds the hit areas, which lie under the segments (below).
+  isolation: isolate;
 
   // Where a group takes rows, they stand as far apart as the hit areas of their segments
   // reach over them: a tap never selects the row below (4.1).
@@ -432,9 +434,12 @@ $close-ground: min(2rem, 32px);
   // The hit area covers the padding of the group, so a segment is as tall as the
   // control; on a coarse pointer it reaches 44 px without a change of the look. In px, not
   // `--lc-touch`: that one grows with the text, and at 200 % the areas lay over each other.
+  // Since 4.2 it lies under the segments: with a mouse the rows stand 2 px apart, and over them
+  // it would take the lowest pixel of the row above.
   &::before {
     content: '';
     position: absolute;
+    z-index: -1;
     inset-block: -3px;
     inset-inline: 0;
   }

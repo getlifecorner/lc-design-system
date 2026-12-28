@@ -74,17 +74,8 @@
 .lc-toggle-group {
   @include parts.segments;
 
-  // Holds the hit areas, which lie under the options (below).
-  isolation: isolate;
-
   &__btn {
     @include parts.segment;
-
-    // Since 4.2: with a mouse the rows stand 2 px apart and an area reaches 3 px over its
-    // option. Under the options it never takes the lowest pixel of the row above.
-    &::before {
-      z-index: -1;
-    }
 
     &:hover:not(:disabled):not(.lc-toggle-group__btn--active) {
       @include parts.segment-hover;
@@ -98,7 +89,7 @@
       opacity: var(--lc-disabled-opacity);
       cursor: not-allowed;
 
-      // The opacity lifts its area over the row above again.
+      // The opacity makes a layer of its own, where the area lies over the row above again.
       &::before {
         content: none;
       }
@@ -176,5 +167,20 @@
 
     inline-size: auto;
     margin-inline-end: 0;
+  }
+
+  // Each asks for its label, so the rows break before the words do. A word longer than the
+  // group breaks in its option instead of standing outside.
+  :host(.lc-toggle-group--full-width) .lc-toggle-group .lc-toggle-group__btn {
+    flex: 1 0 auto;
+    min-inline-size: 0;
+
+    @media (pointer: coarse) {
+      min-inline-size: 44px;
+    }
+
+    .lc-toggle-group__label {
+      min-inline-size: 0;
+    }
   }
 }

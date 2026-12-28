@@ -84,7 +84,7 @@ describe('lc-toggle-group touch target (4.0)', () => {
   });
 
   it('CSS: a transparent extension covers the group padding and reaches the touch height on a coarse pointer', () => {
-    expect(rule('.lc-toggle-group__btn::before')).toBe('content: ""; position: absolute; inset-block: -3px; inset-inline: 0;');
+    expect(rule('.lc-toggle-group__btn::before')).toBe('content: ""; position: absolute; z-index: -1; inset-block: -3px; inset-inline: 0;');
     expect(rule('.lc-toggle-group')).toContain('padding: 3px;');
     expect(coarse('.lc-toggle-group__btn::before')).toEqual({ 'inset-block': 'min(-3px, (100% - 44px) / 2)' });
   });
@@ -96,6 +96,19 @@ describe('lc-toggle-group touch target (4.0)', () => {
     expect(valuesOf(file, '.lc-toggle-group__btn::before')['z-index']).toBe('-1');
     // Its opacity makes a layer of its own, where the area would lie over the row above again.
     expect(valuesOf(file, '.lc-toggle-group__btn--disabled::before')).toEqual({ content: 'none' });
+  });
+
+  it('CSS: with enlarged text no option of a wide group is wider than the group (4.2)', () => {
+    const file = 'toggle-group/toggle-group.component.scss';
+    const option = ':host(.lc-toggle-group--full-width) .lc-toggle-group .lc-toggle-group__btn';
+    const enlarged = /^@container style\(--_lc-text-enlarged: 1px\)$/;
+    // A basis of 0 or 44 px with this least width would squeeze all options into one row.
+    expect(valuesOf(file, option, enlarged)).toEqual({ flex: '1 0 auto', 'min-inline-size': '0' });
+    expect(valuesOf(file, option, /--_lc-text-enlarged.*pointer: coarse/)).toEqual({ 'min-inline-size': '44px' });
+    expect(valuesOf(file, `${option} .lc-toggle-group__label`, enlarged)).toEqual({ 'min-inline-size': '0' });
+    expect(valuesOf(file, '.lc-toggle-group__btn', enlarged)).toMatchObject({ 'max-inline-size': '100%', 'overflow-wrap': 'break-word', hyphens: 'auto' });
+    // At normal text the option still keeps its label whole, as before.
+    expect(valuesOf(file, ':host(.lc-toggle-group--full-width) .lc-toggle-group__btn')).toMatchObject({ flex: '1 1 0', 'min-inline-size': 'fit-content' });
   });
 
   it('CSS: every size takes its height from the density, less the 2 × 3 px of the group (4.0)', () => {
