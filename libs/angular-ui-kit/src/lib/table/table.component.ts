@@ -572,6 +572,11 @@ export class TableComponent {
    * Title of the table, rendered as its `<caption>` (since 3.16), so it also
    * names the table for screen readers. Empty renders no caption. While the
    * table scrolls sideways, the caption stays in view (since 4.2).
+   *
+   * The caption never widens the table. In a box that is only as wide as its content
+   * (`inline-block`, `width: fit-content`, a column of `auto`) a long word over a few
+   * short columns therefore breaks. Give the table a least width there:
+   * `<lc-table style="min-inline-size: 16rem">`.
    * @default ''
    */
   caption = input<string>('');
