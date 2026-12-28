@@ -79,6 +79,32 @@
   }
 }
 
+/// The ink of a value written on a colour (4.2): black or white, whichever is stronger on what
+/// is painted, so at least 4.58:1 on any colour in both themes. The element names the colour in
+/// `--_fill`; `$opacity` is the one the colour is painted with.
+///
+/// The mix lays a translucent colour over the surface, as the browser paints it (its weights
+/// give exactly alpha to 1 - alpha). The outer colour reads the luminance `y` of that: at 0.1791
+/// black and white are equally strong, below it white wins, and the factor makes a hard edge.
+/// A browser that can't compute this keeps the `fill` attribute. Forced colours don't change
+/// SVG paint, so there the text is `CanvasText` with a halo in `Canvas`.
+@mixin ink-on-fill($opacity: 1) {
+  $alpha: 'alpha * #{$opacity}';
+  $painted: color-mix(in srgb, color(from var(--_fill) srgb r g b / min(1, #{$alpha} / (1 - #{$alpha}) / 999)) 99.9%, var(--lc-surface));
+  $white: '(0.1791 - y) * 1000000000';
+
+  @supports (fill: color(from red xyz-d65 clamp(0, #{$white}, 1) y z / min(1, alpha))) {
+    fill: color(from #{$painted} xyz-d65 clamp(0, #{$white}, 0.9505) clamp(0, #{$white}, 1) clamp(0, #{$white}, 1.089) / 1);
+  }
+
+  @media (forced-colors: active) {
+    fill: CanvasText;
+    stroke: Canvas;
+    stroke-width: 3px;
+    paint-order: stroke;
+  }
+}
+
 /// A horizontal grid line on the value axis.
 @mixin grid-line {
   stroke: var(--lc-divider);

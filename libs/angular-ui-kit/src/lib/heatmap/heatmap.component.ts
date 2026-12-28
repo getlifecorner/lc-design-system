@@ -50,7 +50,7 @@ const sizeText = (rows: number, columns: number): string =>
  * - Configurable cell size, gap, and corner radius
  * - Custom min/max color range
  * - Optional row and column labels
- * - Optional value display within cells, ink chosen per cell for contrast
+ * - Optional value display within cells, in black or white, whichever is stronger on the cell
  * - Responsive SVG rendering
  *
  * @example
@@ -128,8 +128,9 @@ export class HeatmapComponent {
   colorMax = input<string>('var(--lc-mark)');
 
   /**
-   * Show values inside cells. With enlarged text they grow as far as the widest one has room
-   * in its cell, all to the same size (since 4.1).
+   * Show values inside cells, in black or white, whichever is stronger on the cell: at least
+   * 4.5:1 with any two colours (since 4.2). With enlarged text they grow as far as the widest
+   * one has room in its cell, all to the same size (since 4.1).
    * @default false
    */
   showValues = input<boolean>(false);
@@ -316,9 +317,8 @@ export class HeatmapComponent {
           value: val,
           valueText: fmt(val),
           fill: `color-mix(in srgb, ${hi} ${cleanNumber(t * 100)}%, ${lo})`,
-          // Strong cells sit near colorMax (a mid/light brand shade depending on
-          // theme) and read best in the surface colour; weak cells sit near
-          // colorMin (close to the surface) and take primary text.
+          // The sheet picks black or white from the painted colour (4.2). This is the ink of a
+          // browser that can't: the surface colour on strong cells, the text colour on weak ones.
           ink: t > 0.5 ? 'var(--lc-surface)' : 'var(--lc-ink)',
         });
       }

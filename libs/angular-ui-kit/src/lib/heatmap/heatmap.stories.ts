@@ -71,10 +71,10 @@ export const LargeCells: Story = {
   },
 };
 
-/** Colours from the low to the high end, with the values in the cells; the value ink flips to the surface colour on strong cells. */
+/** Colours from the low to the high end, with the values in the cells in black or white, whichever is stronger on the cell. */
 export const CustomColors: Story = {
   parameters: {
-    docs: { description: { story: '`colorMin` and `colorMax` are blended per cell (`color-mix`), and the scale shows the same ramp; value ink flips to the surface colour on strong cells.' } },
+    docs: { description: { story: '`colorMin` and `colorMax` are blended per cell (`color-mix`), and the scale shows the same ramp. A value is black or white, whichever is stronger on its cell, so it reaches at least 4.5:1 with any two colours (since 4.2).' } },
   },
   args: {
     data: [[8, 3, 5], [2, 9, 1], [4, 6, 7]],

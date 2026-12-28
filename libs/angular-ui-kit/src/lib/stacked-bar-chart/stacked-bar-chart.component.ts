@@ -186,6 +186,7 @@ export class StackedBarChartComponent {
   showLabels = input<boolean>(true);
   /**
    * Show the value inside each segment (when it fits) and the total at the end of each stack.
+   * The value is black or white, whichever is stronger on its segment: at least 4.5:1 (since 4.2).
    * @default false
    */
   showValues = input<boolean>(false);
@@ -536,8 +537,9 @@ export class StackedBarChartComponent {
         const rect = isV
           ? { x: along, y: start, w: thickness, h: len }
           : { x: start, y: along, w: len, h: thickness };
-        // The value sits on the fill in an ink that reads on it: picked from a literal
-        // colour, `--lc-on-area` on an area colour, else no value inside (4.0).
+        // A value stands on a literal colour or an area colour, else there is none inside (4.0).
+        // The sheet picks black or white from the painted colour (4.2); this ink is for a
+        // browser that can't.
         const valueInk = readableInk(color) ?? (AREA_TOKEN.test(color) ? 'var(--lc-on-area)' : null);
         const valueText = fmt(val);
         return {

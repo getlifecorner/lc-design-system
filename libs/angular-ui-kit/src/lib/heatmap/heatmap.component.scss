@@ -1,3 +1,5 @@
+@use '../internal/chart/chart-anatomy' as anatomy;
+
 // Since 3.65 a heatmap wider than its container shrinks to fit; the template sets
 // `--_text-scale` below 90 % of its width, so its text stays readable.
 // Since 4.0 the cells fill the width of the container; with a `cellSize` the grid is as
@@ -28,8 +30,10 @@
   &:hover { stroke: var(--lc-field-line); stroke-width: 1; }
 }
 
-// Ink comes from the template per cell (surface on strong cells, primary text on weak ones).
+// Black or white, whichever is stronger on the cell (4.2).
 .lc-heatmap__cell-value {
+  @include anatomy.ink-on-fill;
+
   // `--_value-size`: with enlarged text the size that the widest value has room for (4.1).
   font-size: var(--_value-size, calc(var(--lc-font-size-2xs) * var(--_text-scale, 1)));
   font-weight: var(--lc-font-weight-semibold);

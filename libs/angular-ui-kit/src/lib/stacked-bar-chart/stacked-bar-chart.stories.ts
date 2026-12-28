@@ -113,7 +113,7 @@ export const TwoSeries: Story = {
 
 export const WithValues: Story = {
   parameters: {
-    docs: { description: { story: '`showValues` prints each segment value (when it fits) and the stack total.' } },
+    docs: { description: { story: '`showValues` prints each segment value (when it fits) and the stack total. A value is black or white, whichever is stronger on its segment: at least 4.5:1 on every area colour in both themes (since 4.2).' } },
   },
   args: {
     categories: [

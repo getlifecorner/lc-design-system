@@ -17,7 +17,7 @@
         class="lc-heatmap__cell"
       />
       @if (showValues()) {
-        <text [attr.x]="cell.x + cell.w / 2" [attr.y]="cell.y + cell.h / 2" [attr.fill]="cell.ink" text-anchor="middle" dominant-baseline="central" class="lc-heatmap__cell-value">{{ cell.valueText }}</text>
+        <text [attr.x]="cell.x + cell.w / 2" [attr.y]="cell.y + cell.h / 2" [attr.fill]="cell.ink" [style.--_fill]="cell.fill" text-anchor="middle" dominant-baseline="central" class="lc-heatmap__cell-value">{{ cell.valueText }}</text>
       }
     }
   </svg>

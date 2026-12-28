@@ -146,3 +146,40 @@ describe('contrast of code and terminal output', () => {
     expectAll(4.5, [...pairs(scope, ['ink', 'ink-2', 'tone-success'], ['code-added']), ...pairs(scope, ['ink', 'ink-2', 'tone-danger'], ['code-removed'])]);
   });
 });
+
+// `lc-heatmap` and `lc-stacked-bar-chart` write a value on the colour of its cell or part, in
+// black or white (`ink-on-fill` in `internal/chart/_chart-anatomy.scss`).
+describe('contrast of a value written on a colour', () => {
+  const RULES = [
+    ['heatmap/heatmap.component.scss', '.lc-heatmap__cell-value'],
+    ['stacked-bar-chart/stacked-bar-chart.component.scss', '.lc-stacked-bar-chart__segment-value'],
+    ['stacked-bar-chart/stacked-bar-chart.component.scss', '.lc-stacked-bar-chart__segment:hover + .lc-stacked-bar-chart__segment-value'],
+  ];
+  /** The luminance below which a sheet takes white. */
+  const edges = RULES.map(([file, selector]) => Number(/\((0\.\d+) - y\)/.exec(valuesOf(file, selector, /^@supports/)['fill'] ?? '')?.[1]));
+
+  const value = (scope: Foundation, name: string, fill: string, under?: string): Pair[] => {
+    const black = scope.contrast('#000000', fill, under);
+    const white = scope.contrast('#ffffff', fill, under);
+    return edges.map((edge): Pair => [`a value on ${name}`, black * 0.05 - 0.05 < edge ? white : black]);
+  };
+
+  it.each(cases)('%s: 4.5:1 on every area colour and on every step of a heatmap', (_name, profile) => {
+    const grounds: [name: string, scope: Foundation, under: string][] = [
+      ['a card', new Foundation(profile), 'surface'],
+      ['the frame', new Foundation({ ...profile, inFrame: true }), 'frame'],
+      ['a band', new Foundation({ ...profile, inBand: true }), 'band-2'],
+      ['a bright band', new Foundation({ ...profile, inBand: 'bright' }), 'band-2'],
+    ];
+    for (const [place, scope, ground] of grounds) {
+      const under = `var(--lc-${ground})`;
+      // A hovered part of a bar is painted with an opacity of 0.8.
+      expectAll(4.5, ['area-0', ...AREAS].flatMap((area) => [
+        ...value(scope, `${area} in ${place}`, `var(--lc-${area})`),
+        ...value(scope, `${area} hovered in ${place}`, `color-mix(in srgb, var(--lc-${area}) 80%, ${under})`),
+      ]));
+      const steps = Array.from({ length: 21 }, (_, i) => i * 5);
+      expectAll(4.5, steps.flatMap((step) => value(scope, `${step} % in ${place}`, `color-mix(in srgb, var(--lc-mark) ${step}%, var(--lc-selected))`, under)));
+    }
+  });
+});

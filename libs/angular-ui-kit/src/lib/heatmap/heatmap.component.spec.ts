@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { valuesOf } from '../../testing/css-rules';
 import { HeatmapComponent } from './heatmap.component';
 
 describe('HeatmapComponent', () => {
@@ -64,6 +65,18 @@ describe('HeatmapComponent', () => {
       fixture.detectChanges();
       expect(values()[0].getAttribute('fill')).toBe('var(--lc-ink)');
       expect(values()[1].getAttribute('fill')).toBe('var(--lc-surface)');
+    });
+
+    // 4.2: the attribute above is left to a browser without relative colours. The contrast of
+    // the rule is rated in `role-contrast.spec.ts`.
+    it('gives every value the colour of its cell, from which the sheet picks black or white', () => {
+      fixture.componentRef.setInput('data', [[0, 4, 10]]);
+      fixture.componentRef.setInput('showValues', true);
+      fixture.detectChanges();
+      expect(values().map((v) => v.style.getPropertyValue('--_fill'))).toEqual(cells().map((c) => c.getAttribute('fill')));
+      const sheet = (at: RegExp) => valuesOf('heatmap/heatmap.component.scss', '.lc-heatmap__cell-value', at);
+      expect(sheet(/^@supports/)['fill']).toMatch(/^color\(from color-mix\(in srgb, color\(from var\(--_fill\).*var\(--lc-surface\)\) xyz-d65 /);
+      expect(sheet(/forced-colors/)).toMatchObject({ fill: 'CanvasText', stroke: 'Canvas', 'paint-order': 'stroke' });
     });
 
     it('formats cell values through formatValue', () => {

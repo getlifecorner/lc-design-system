@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { valuesOf } from '../../testing/css-rules';
 import { StackedBarChartComponent } from './stacked-bar-chart.component';
 
 describe('StackedBarChartComponent', () => {
@@ -87,6 +88,29 @@ describe('StackedBarChartComponent', () => {
       fixture.detectChanges();
       expect(texts('.lc-stacked-bar-chart__segment-value')).toEqual(['60', '40']);
       expect(texts('.lc-stacked-bar-chart__total')).toEqual(['100']);
+    });
+
+    // 4.2: the contrast of the rule is rated in `role-contrast.spec.ts`.
+    it('gives every value the colour of its part, from which the sheet picks black or white', () => {
+      fixture.componentRef.setInput('categories', [{ label: 'A', values: [60, 40] }]);
+      fixture.componentRef.setInput('legends', [{ label: 'One' }, { label: 'Two', color: '#6a4fd0' }]);
+      fixture.componentRef.setInput('showValues', true);
+      fixture.componentRef.setInput('height', 240);
+      fixture.detectChanges();
+      const values = [...fixture.nativeElement.querySelectorAll('.lc-stacked-bar-chart__segment-value')] as SVGTextElement[];
+      expect(values.map((v) => v.style.getPropertyValue('--_fill'))).toEqual(segs().map((s) => s.getAttribute('fill')));
+
+      const file = 'stacked-bar-chart/stacked-bar-chart.component.scss';
+      const segment = '.lc-stacked-bar-chart__segment';
+      const value = `${segment}-value`;
+      const hovered = `${segment}:hover + ${value}`;
+      expect(valuesOf(file, value, /^@supports/)['fill']).toMatch(/^color\(from color-mix\(in srgb, color\(from var\(--_fill\).*var\(--lc-surface\)\) xyz-d65 /);
+      // The value stands beside the part it follows, and is rated on the colour the part fades to.
+      expect(values.every((v) => v.previousElementSibling?.matches(segment))).toBe(true);
+      expect(valuesOf(file, hovered, /^@supports/)['fill']).toContain(`alpha * ${valuesOf(file, `${segment}:hover`)['opacity']} / (1 - `);
+      for (const selector of [value, hovered]) {
+        expect(valuesOf(file, selector, /forced-colors/)).toMatchObject({ fill: 'CanvasText', stroke: 'Canvas', 'paint-order': 'stroke' });
+      }
     });
 
     it('renders no value labels by default', () => {

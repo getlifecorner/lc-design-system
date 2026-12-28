@@ -40,13 +40,20 @@
   fill: var(--lc-ink-2);
 }
 
-// The ink of a value is set on the element (the fill's ink, see the component):
-// readable on its fill, never in a chip and never with an outline.
+// Black or white, whichever is stronger on the part (4.2): readable on its fill, never in a
+// chip and never with an outline.
 .lc-stacked-bar-chart__segment-value {
+  @include anatomy.ink-on-fill;
+
   font-size: var(--lc-font-size-3xs);
   font-weight: var(--lc-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+
+// A hovered part is paler, and its value follows what is painted then.
+.lc-stacked-bar-chart__segment:hover + .lc-stacked-bar-chart__segment-value {
+  @include anatomy.ink-on-fill($opacity: 0.8);
 }
 
 .lc-stacked-bar-chart__total {
