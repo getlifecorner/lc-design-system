@@ -22,6 +22,7 @@ const TASKS = [48, 62, 55, 71, 68, 59, 43, 51, 76, 82, 69, 94];
     <lc-donut-chart [segments]="teams" />
     <lc-stacked-bar-chart [categories]="year" [emphasized]="11" />
     <lc-waterfall-chart [data]="balance" layout="columns" />
+    <lc-waterfall-chart class="costs" [data]="costs" />
   `,
 })
 class PageComponent {
@@ -31,6 +32,7 @@ class PageComponent {
   readonly teams = [{ label: 'Planung', value: 12 }, { label: 'Gartenpflege', value: 30 }];
   readonly year = MONTHS.map((label, i) => ({ label, values: [TASKS[i], 20] }));
   readonly balance = [{ label: 'Umsatz', value: 420, type: 'total' as const }, { label: 'Material', value: -160 }, { label: 'Lohn', value: -140 }];
+  readonly costs = [{ label: 'Angebotssumme', value: 48200, type: 'total' as const }, { label: 'Materialkosten', value: -21400 }, { label: 'Subunternehmer', value: -9800 }];
 }
 
 /** The server knows neither the width of a chart nor the size of the text: it draws for 100 % text, and the browser draws again once it has measured both. */
@@ -59,7 +61,14 @@ describe('prerendered charts', () => {
   it('no value of the heatmap is smaller, and the waterfall has the columns it was asked for', () => {
     expect(page.html).not.toContain('--_value-size');
     expect(texts('lc-waterfall-chart svg text')).toEqual(expect.arrayContaining(['Umsatz', 'Material', 'Lohn']));
-    expect(sent.querySelector('.lc-waterfall-chart__rows')).toBeNull();
+    expect(sent.querySelector('lc-waterfall-chart:not(.costs) .lc-waterfall-chart__rows')).toBeNull();
+  });
+
+  it('a waterfall whose width decides sends both forms and the width, so the page keeps its height', () => {
+    const chart = sent.querySelector('.costs') as HTMLElement;
+    expect(chart.querySelector<HTMLElement>('.lc-waterfall-chart__unmeasured')?.style.getPropertyValue('--_columns-from')).toMatch(/^[\d.]+rem$/);
+    expect(chart.querySelectorAll('[role=img]')).toHaveLength(1);
+    expect(chart.querySelector('[aria-hidden=true] > * > .lc-waterfall-chart__rows')?.textContent).toContain('Materialkosten');
   });
 
   it.each([['lc-gauge', '160'], ['lc-donut-chart', '140']])('%s: the drawing has its width before a script runs', (chart, width) => {

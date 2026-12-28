@@ -19,6 +19,8 @@ const CAUSES: WaterfallItem[] = [
 function render(inputs: Record<string, unknown>) {
   const fixture = TestBed.createComponent(WaterfallChartComponent);
   for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+  // Since 4.2 a chart that has not measured itself carries both forms, so `width` stands for what it measured.
+  (fixture.componentInstance as unknown as { _containerWidth: { set(n: number): void } })._containerWidth.set(Number(inputs['width'] ?? 600));
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement;
   const texts = (part: string) => [...host.querySelectorAll(`.lc-waterfall-chart__${part}`)].map((e) => e.textContent?.trim());
@@ -55,8 +57,11 @@ describe('lc-waterfall-chart as rows (4.0)', () => {
     expect(render({ data, width: 220, showValues: false }).rows).toBeNull();
   });
 
-  it('`layout` decides when it is set', () => {
-    expect(render({ data: CAUSES, width: 328, layout: 'columns' }).rows).toBeNull();
+  // Until 4.1 asking for columns kept them at 328 px, with five pairs of amounts over each other.
+  it('`layout` decides when it is set, columns as long as no two amounts touch', () => {
+    expect(render({ data: CAUSES, width: 328, layout: 'columns' }).rows).not.toBeNull();
+    expect(render({ data: CAUSES, width: 328, layout: 'columns', showValues: false }).rows).toBeNull();
+    expect(render({ data: CAUSES, width: 564, layout: 'columns' }).rows).toBeNull();
     const { rows, amounts } = render({ data: CAUSES, width: 1100, layout: 'rows', showValues: false });
     expect(rows).not.toBeNull();
     expect(amounts).toEqual([]);

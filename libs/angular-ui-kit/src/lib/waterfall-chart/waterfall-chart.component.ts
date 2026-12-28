@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,7 +16,6 @@ import {
   CHART_TICK_GAP,
   chartNameStart,
   ChartValueFormatter,
-  estimateTextWidth,
   fillLabel,
   formatChartValue,
   labelWidth,
@@ -28,6 +28,7 @@ import {
   VALUE_RISE,
   valueOnTick,
 } from '@lifecorner/angular-ui-kit/internal/chart';
+import { columnsFrom, LEAST_COLUMNS_PX, MOST_COLUMNS_PX, valuesTouch, WaterfallColumn } from './waterfall-columns';
 import {
   WATERFALL_LABEL_FONT_PX,
   estimateLabelWidth,
@@ -72,9 +73,6 @@ export type WaterfallLayout = 'auto' | 'columns' | 'rows';
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 500;
 
-/** The least room in px between two values that still read apart. */
-const VALUE_GAP = 4;
-
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** A category label drawn on two lines or cut (since 3.47); `null` in `labelLayout` = drawn as before. */
@@ -110,6 +108,7 @@ interface WaterfallLabelView {
 @Component({
   selector: 'lc-waterfall-chart',
   standalone: true,
+  imports: [NgTemplateOutlet],
   templateUrl: './waterfall-chart.component.html',
   styleUrls: ['./waterfall-chart.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -210,12 +209,12 @@ export class WaterfallChartComponent {
    */
   width = input<number | undefined>(undefined);
   /**
-   * How the steps are drawn (since 4.0). `'columns'`: columns from left to
-   * right. `'rows'`: a row per step, the full name and the value above a bar, in
-   * text that follows the page. `'auto'`: columns, and rows where a name would be
-   * cut or two values would touch, for example on a phone. With enlarged text
-   * (since 4.1) `'columns'` changes to rows in the same cases, because columns
-   * would have to leave out amounts that the reader adds up.
+   * How the steps are drawn (since 4.0). `'auto'`: columns, and rows where a name
+   * would be cut or two amounts would touch, for example on a phone. `'columns'`:
+   * columns from left to right; where two amounts would touch, on a phone or with
+   * enlarged text, the chart shows rows all the same, because amounts over each
+   * other can't be read. `'rows'`: a row per step, the full name and the value
+   * above a bar, in text that follows the page.
    * @default 'auto'
    */
   readonly layout = input<WaterfallLayout>('auto');
@@ -316,7 +315,11 @@ export class WaterfallChartComponent {
   private readonly textGrowth = computed(() => Math.max(0, this._tickFontPx() - CHART_TICK_FONT_PX));
 
   /** The room over the plot: with enlarged text the value of the highest column needs more (since 4.1). */
-  private readonly padTop = computed(() => this.PT + (this.showValues() ? VALUE_RISE * this.textGrowth() : 0));
+  private topAt(growth: number): number {
+    return this.PT + (this.showValues() ? VALUE_RISE * growth : 0);
+  }
+
+  private readonly padTop = computed(() => this.topAt(this.textGrowth()));
 
   /** The formatted value ticks (none without data or with `showGrid` off). */
   private readonly tickLabels = computed(() => {
@@ -326,7 +329,11 @@ export class WaterfallChartComponent {
   });
 
   /** The left band (since 3.63): the widest value tick plus its 6 px gap, at least 50. */
-  private readonly bandLeft = computed(() => tickBandStart(this.tickLabels(), this.PL, this._tickFontPx()));
+  private leftAt(tickPx: number): number {
+    return tickBandStart(this.tickLabels(), this.PL, tickPx);
+  }
+
+  private readonly bandLeft = computed(() => this.leftAt(this._tickFontPx()));
 
   /**
    * Per bar: the wrapped or cut label (since 3.47), or `null` when it is drawn
@@ -343,31 +350,36 @@ export class WaterfallChartComponent {
   });
 
   /** Rows instead of columns: asked for, or because the columns have no room for the text. */
-  protected readonly inRows = computed(() => {
+  private readonly inRows = computed(() => {
     const layout = this.layout();
     if (layout === 'rows') return true;
-    // Columns that were asked for give way to enlarged text only (since 4.1).
-    if (layout === 'columns' && !this.textGrowth()) return false;
-    return this.labelLayout().some((label) => !!label?.title) || this.valuesTouch();
+    // Where columns were asked for, a cut name alone gives way to enlarged text only.
+    const cut = (layout === 'auto' || this.textGrowth() > 0) && this.labelLayout().some((label) => !!label?.title);
+    return cut || (this.showValues() && valuesTouch(this.computedBars().bars, this._tickFontPx() * VALUE_PER_TICK_FONT));
   });
 
-  /** Whether a value of the columns would run into the next one or stand on a neighbour's column. */
-  private readonly valuesTouch = computed(() => {
-    if (!this.showValues()) return false;
-    const { bars } = this.computedBars();
-    const px = this._tickFontPx() * VALUE_PER_TICK_FONT;
-    const boxes = bars.map((bar) => {
-      const half = estimateTextWidth(bar.valueText, px) / 2;
-      return { left: bar.labelX - half, right: bar.labelX + half, top: bar.valueY - px, bottom: bar.valueY };
-    });
-    return boxes.some((box, i) => {
-      const next = boxes[i + 1];
-      if (next && box.right + VALUE_GAP > next.left && box.bottom > next.top && box.top < next.bottom) return true;
-      return [bars[i - 1], bars[i + 1]].some(
-        (bar) => !!bar && box.right > bar.x && box.left < bar.x + bar.width && box.bottom > bar.y && box.top < bar.y + bar.height,
-      );
+  /** The width in px from which on the columns hold, for text at 100 %: estimated, because the server measures nothing. */
+  private readonly columnsHoldFrom = computed(() => {
+    const labels = this.layout() === 'auto' && this.wrapLabels() ? this.entries().map((e) => e.label) : [];
+    const left = this.leftAt(CHART_TICK_FONT_PX);
+    return columnsFrom((width) => {
+      if (this.showValues() && valuesTouch(this.columnsAt(width, CHART_TICK_FONT_PX), CHART_TICK_FONT_PX * VALUE_PER_TICK_FONT)) return false;
+      return layoutWaterfallLabels(labels, width, (text) => estimateLabelWidth(text), left).every((label) => !label.cut);
     });
   });
+
+  /**
+   * What is drawn. Until the chart has measured itself, on the server and in the first render, that
+   * is `'both'` forms where the width decides between them (since 4.2), and CSS shows one of them.
+   */
+  protected readonly form = computed<'columns' | 'rows' | 'both'>(() => {
+    if (this._containerWidth() || this.layout() === 'rows') return this.inRows() ? 'rows' : 'columns';
+    const from = this.columnsHoldFrom();
+    return from <= LEAST_COLUMNS_PX ? 'columns' : from > MOST_COLUMNS_PX ? 'rows' : 'both';
+  });
+
+  /** The same width in `rem`, so it follows the text size of the visitor. */
+  protected readonly columnsFromRem = computed(() => `${this.columnsHoldFrom() / 16}rem`);
 
   /** The steps as rows: the place of each bar in percent of the row, final in the server HTML. */
   protected readonly rows = computed(() => {
@@ -448,9 +460,31 @@ export class WaterfallChartComponent {
 
   private readonly plotH = computed(() => this.height() - this.padTop() - this.PB);
 
-  private toY(value: number): number {
+  private toY(value: number, top = this.padTop()): number {
     const { min, max } = this.scale();
-    return this.padTop() + this.plotH() - ((value - min) / (max - min || 1)) * this.plotH();
+    const plotH = this.height() - top - this.PB;
+    return top + plotH - ((value - min) / (max - min || 1)) * plotH;
+  }
+
+  /** The columns of a chart `width` px wide whose tick labels are `tickPx` large. */
+  private columnsAt(width: number, tickPx: number): WaterfallColumn[] {
+    const entries = this.entries();
+    const top = this.topAt(Math.max(0, tickPx - CHART_TICK_FONT_PX));
+    const left = this.leftAt(tickPx);
+    const slot = (width - left - this.PR) / entries.length;
+    const barW = slot * (1 - this.barGap());
+    return entries.map((e, i) => {
+      const y = this.toY(Math.max(e.start, e.end), top);
+      return {
+        x: left + i * slot + (slot - barW) / 2,
+        y,
+        width: barW,
+        height: Math.max(this.toY(Math.min(e.start, e.end), top) - y, 1),
+        labelX: left + i * slot + slot / 2,
+        valueY: y - 6,
+        valueText: this.valueLabel(e),
+      };
+    });
   }
 
   protected readonly computedBars = computed(() => {
@@ -467,25 +501,15 @@ export class WaterfallChartComponent {
     const barW = totalBarW * (1 - gap);
     const barOff = (totalBarW - barW) / 2;
 
-    const bars = entries.map((e, i) => {
-      const top = this.toY(Math.max(e.start, e.end));
-      const bottom = this.toY(Math.min(e.start, e.end));
-      return {
-        x: left + i * totalBarW + barOff,
-        y: top,
-        width: barW,
-        height: Math.max(bottom - top, 1),
-        color: this.barColor(e),
-        label: e.label,
-        // The item's own amount — not `end - start`, which drifts (0.1 + 0.2).
-        value: e.delta,
-        valueText: this.valueLabel(e),
-        labelX: left + i * totalBarW + totalBarW / 2,
-        labelY: h - this.PB + 16 + CHART_NAME_DROP * this.textGrowth(),
-        valueY: top - 6,
-        endVal: e.end,
-      };
-    });
+    const bars = this.columnsAt(w, this._tickFontPx()).map((column, i) => ({
+      ...column,
+      color: this.barColor(entries[i]),
+      label: entries[i].label,
+      // The item's own amount — not `end - start`, which drifts (0.1 + 0.2).
+      value: entries[i].delta,
+      labelY: h - this.PB + 16 + CHART_NAME_DROP * this.textGrowth(),
+      endVal: entries[i].end,
+    }));
 
     const connectors: { x1: number; x2: number; y: number }[] = [];
     if (this.showConnectors()) {

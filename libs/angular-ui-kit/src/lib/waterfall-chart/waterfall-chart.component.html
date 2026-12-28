@@ -1,6 +1,16 @@
-@if (inRows()) {
-<!-- A row per step (4.0): HTML, so the names wrap and follow the page. -->
-<div class="lc-waterfall-chart__rows" role="img" [attr.aria-label]="effectiveAriaLabel()">
+@if (form() === 'both') {
+<!-- Nothing is measured yet, on the server and in the first render (since 4.2): both forms are in the HTML, and the width of the chart shows one, before a script runs. -->
+<div class="lc-waterfall-chart__unmeasured" [style.--_columns-from]="columnsFromRem()">
+  <div class="lc-waterfall-chart__form"><div class="lc-waterfall-chart__if-columns"><ng-container [ngTemplateOutlet]="columnsForm" /></div></div>
+  <div class="lc-waterfall-chart__form lc-waterfall-chart__form--rows" aria-hidden="true"><div class="lc-waterfall-chart__if-rows"><ng-container [ngTemplateOutlet]="rowsForm" /></div></div>
+</div>
+} @else {
+<ng-container [ngTemplateOutlet]="form() === 'rows' ? rowsForm : columnsForm" />
+}
+
+<ng-template #rowsForm>
+<!-- A row per step (4.0): HTML, so the names wrap and follow the page. While both forms are there, the columns carry the name. -->
+<div class="lc-waterfall-chart__rows" [attr.role]="form() === 'rows' ? 'img' : null" [attr.aria-label]="form() === 'rows' ? effectiveAriaLabel() : null">
   @for (step of rows().steps; track $index) {
     <div class="lc-waterfall-chart__row" [class.lc-waterfall-chart__row--total]="step.total">
       <span class="lc-waterfall-chart__name">{{ step.label }}</span>
@@ -17,7 +27,9 @@
     </div>
   }
 </div>
-} @else {
+</ng-template>
+
+<ng-template #columnsForm>
 <svg width="100%" [attr.height]="svgHeight()" [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="effectiveAriaLabel()" class="lc-waterfall-chart">
   <title>{{ effectiveAriaLabel() }}</title>
 
@@ -46,4 +58,4 @@
     }
   }
 </svg>
-}
+</ng-template>

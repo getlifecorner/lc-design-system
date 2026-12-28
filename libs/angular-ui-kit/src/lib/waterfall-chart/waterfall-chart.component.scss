@@ -57,6 +57,15 @@
 
 .lc-waterfall-chart__zero { stroke: var(--lc-ink-3); stroke-width: 1; }
 
+// Since 4.2: until the chart has measured itself both forms are in the HTML, and its own width shows
+// one of them. A percentage in a block margin counts the inline size: the form that has no room gets
+// a negative margin which takes its whole height. A container query would do the same, but it takes
+// the chart its natural width, and a card that shrinks to its content would close around nothing.
+.lc-waterfall-chart__form { overflow: hidden; }
+.lc-waterfall-chart__form--rows { contain: inline-size; }
+.lc-waterfall-chart__if-columns { margin-block-end: clamp(-99999px, (100% - var(--_columns-from) + 0.1px) * 99999, 0px); }
+.lc-waterfall-chart__if-rows { margin-block-end: clamp(-99999px, (var(--_columns-from) - 0.1px - 100%) * 99999, 0px); }
+
 // Forced colours: author fills stay, so the bars take system colours.
 @media (forced-colors: active) {
   .lc-waterfall-chart__track { forced-color-adjust: none; }

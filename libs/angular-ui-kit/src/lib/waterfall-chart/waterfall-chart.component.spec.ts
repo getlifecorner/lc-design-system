@@ -23,7 +23,8 @@ describe('WaterfallChartComponent', () => {
       { label: 'End', value: 110, type: 'total' },
     ]);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.lc-waterfall-chart__bar').length).toBe(4);
+    // Since 4.2 a chart that has not measured itself carries its rows too, so the columns are counted.
+    expect(fixture.nativeElement.querySelectorAll('svg.lc-waterfall-chart .lc-waterfall-chart__bar').length).toBe(4);
   });
 
   it('should render connectors', () => {
