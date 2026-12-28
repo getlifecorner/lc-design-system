@@ -130,7 +130,7 @@ type Args = SidenavPlaceholderComponent & { items: NavigationItem[] };
 /** The sidenav's bindings that the placeholder takes too. */
 const BINDINGS = `[items]="items" [activeRoute]="activeRoute" [collapsed]="collapsed" [open]="open"
           [width]="width" [variant]="variant" [theme]="theme" [position]="position" [showLogo]="showLogo" [logoSize]="logoSize" [itemSize]="itemSize"
-          [expandedGroups]="expandedGroups" [collapsedSections]="collapsedSections" [groupLinks]="groupLinks" [reserveIcon]="reserveIcon" [railItems]="railItems"`;
+          [expandedGroups]="expandedGroups" [collapsedSections]="collapsedSections" [groupLinks]="groupLinks" [reserveIcon]="reserveIcon" [railItems]="railItems" [showCollapseToggle]="showCollapseToggle"`;
 
 const PLACEHOLDER = `<lc-sidenav-placeholder ${BINDINGS} [topHeight]="topHeight" [railTopHeight]="railTopHeight" [bottomHeight]="bottomHeight" />`;
 
@@ -206,6 +206,7 @@ const meta: Meta<Args> = {
     railItems: null,
     railTopHeight: '',
     bottomHeight: '',
+    showCollapseToggle: false,
   },
   argTypes: {
     items: {
@@ -316,6 +317,12 @@ const meta: Meta<Args> = {
         "Since 4.2: height of what stands at the bottom edge of `lc-sidenav`, e.g. `'44px'` for an account button: `[sidenav-bottom]`, on the collapsed rail `[sidenav-rail-bottom]` where the app fills it. Empty: no room",
       table: { defaultValue: { summary: "''" } },
     },
+    showCollapseToggle: {
+      control: 'boolean',
+      description:
+        'Since 4.3: keeps the row of the collapse button at the bottom of the rail, as `showCollapseToggle` on `lc-sidenav`. Give both the same value',
+      table: { defaultValue: { summary: 'false' } },
+    },
   },
   parameters: {
     docs: {
@@ -356,6 +363,7 @@ hidden below 1024 px, so on a phone the trigger never fires and the sidenav's Ja
 - \`topHeight\` is the height of everything in \`[sidenav-top]\`: \`40px\` for a search field of that height, for two of
   them also the 8 px between (\`88px\`). A length in \`rem\` grows with the text.
 - Since 4.2: give \`railItems\` the same value; \`railTopHeight\` and \`bottomHeight\` are the heights of those slots.
+- Since 4.3: \`showCollapseToggle\`, the same value as on \`lc-sidenav\`, keeps the row of the collapse button.
 - Accessibility: \`aria-hidden="true"\` and \`inert\` — no landmark, no tab stop, nothing announced, so focus is
   never inside it when it is swapped. The landmark, \`aria-current\` and the tab order arrive with \`lc-sidenav\`.
   Static: no shimmer, nothing for reduced motion to stop.
@@ -666,6 +674,28 @@ export const BottomSlot: Story = {
 };
 
 /** Since 4.1: the placeholder becomes the sidenav after 1.5 s, and nothing moves. */
+/** Expanded and as the 66 px rail, each beside the sidenav it stands in for. */
+export const CollapseToggle: Story = {
+  name: 'Collapse toggle',
+  args: { items: tree, activeRoute: '/overview', expandedGroups: ['projects'], showCollapseToggle: true, bottomHeight: '44px', width: '260px' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`showCollapseToggle` (since 4.3), the same value as on `lc-sidenav`: the placeholder keeps the row of the collapse button, 61 px high above what stands at the bottom edge, with a shape for its icon. Without it the rows can move when the sidenav comes. Above expanded, below as the 66 px rail; each time the placeholder is on the left.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, folded: true },
+    template: `
+      <div style="display: grid; gap: 24px;">
+        ${pair('auto', '560px')}
+        ${pair('auto', '560px').replaceAll('[collapsed]="collapsed"', '[collapsed]="folded"')}
+      </div>`,
+  }),
+};
+
 export const Swap: Story = {
   name: 'Swap',
   args: {

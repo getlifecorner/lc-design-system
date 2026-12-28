@@ -681,24 +681,10 @@
   line-height: var(--lc-line-height-tight);
 }
 
-// The collapse button (`showCollapseToggle`): last in the rail, on the icon
-// column of the items (4.0: its 44 px box puts the icon's centre where an item's
-// icon sits: nav inset + item inset + 10 px); 50 px on the transparent rail.
-.lc-sidenav__collapse-row {
-  display: flex;
-  flex-shrink: 0;
-  margin-top: auto;
-  border-top: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border));
-  padding: var(--lc-space-2) calc(var(--lc-sidenav-nav-padding-inline) + var(--lc-sidenav-item-padding-inline) - 12px);
-}
+// The collapse button (`showCollapseToggle`): its boxes are shared with the placeholder.
+@include docked.collapse-row;
 
 .lc-sidenav__collapse-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: var(--lc-touch);
-  height: var(--lc-touch);
   padding: 0;
   border: none;
   border-radius: var(--lc-radius-control);
@@ -725,10 +711,6 @@
   .lc-sidenav__brand {
     padding-block: var(--lc-space-1-5);
     padding-inline: var(--lc-space-2-5) var(--lc-space-2);
-  }
-
-  .lc-sidenav__collapse-row {
-    padding: var(--lc-space-2) var(--lc-space-7);
   }
 }
 
@@ -763,11 +745,6 @@
       z-index: 1002;
       pointer-events: none;
     }
-  }
-
-  .lc-sidenav__collapse-row {
-    padding: var(--lc-space-2) 0;
-    justify-content: center;
   }
 }
 

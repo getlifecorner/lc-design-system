@@ -707,6 +707,37 @@
   }
 }
 
+// The collapse button (`showCollapseToggle`): last in the rail, on the icon
+// column of the items (4.0: its 44 px box puts the icon's centre where an item's
+// icon sits: nav inset + item inset + 10 px); 50 px on the transparent rail.
+@mixin collapse-row {
+  .lc-sidenav__collapse-row {
+    display: flex;
+    flex-shrink: 0;
+    margin-top: auto;
+    border-top: 1px solid var(--lc-sidenav-border, var(--_lc-sidenav-t-border));
+    padding: var(--lc-space-2) calc(var(--lc-sidenav-nav-padding-inline) + var(--lc-sidenav-item-padding-inline) - 12px);
+  }
+
+  .lc-sidenav__collapse-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--lc-touch);
+    height: var(--lc-touch);
+  }
+
+  .lc-sidenav--transparent .lc-sidenav__collapse-row {
+    padding: var(--lc-space-2) var(--lc-space-7);
+  }
+
+  .lc-sidenav--collapsed .lc-sidenav__collapse-row {
+    padding: var(--lc-space-2) 0;
+    justify-content: center;
+  }
+}
+
 // `itemSize="sm"` (3.65): 36 px rows with closer headings on the docked rail,
 // only with a mouse or trackpad and from 1024 px window width; touch screens,
 // smaller windows and the drawer keep 44 px. Included last in both files.
@@ -766,20 +797,8 @@
           display: none;
         }
       }
-    }
-  }
-}
 
-// What only lc-sidenav draws: the row action's hit area (44 × 44: the 28 px
-// button and an 8 px ring), the collapse button (44 × 44 on the icon column)
-// and an app's rail item.
-@mixin items-sm-rest {
-  @include items-sm-query {
-    .lc-sidenav--docked.lc-sidenav--items-sm {
-      .lc-sidenav__nav-item-row .lc-sidenav__action-btn::before {
-        inset-block: -4px;
-      }
-
+      // The collapse button, on the icon column as at 44 px.
       .lc-sidenav__collapse-toggle {
         width: 36px;
         height: 36px;
@@ -791,6 +810,18 @@
 
       &.lc-sidenav--transparent:not(.lc-sidenav--collapsed) .lc-sidenav__collapse-row {
         padding-inline: var(--lc-space-8);
+      }
+    }
+  }
+}
+
+// What only lc-sidenav draws: the row action's hit area (44 × 44: the 28 px
+// button and an 8 px ring) and an app's rail item.
+@mixin items-sm-rest {
+  @include items-sm-query {
+    .lc-sidenav--docked.lc-sidenav--items-sm {
+      .lc-sidenav__nav-item-row .lc-sidenav__action-btn::before {
+        inset-block: -4px;
       }
     }
 
@@ -857,6 +888,7 @@
     white-space: normal;
     overflow-wrap: anywhere;
     @include mix.hyphenate(inherit);
+    @include mix.hyphenate-capital;
   }
 
   // A heading wraps at every text size; here a word longer than its line breaks too.

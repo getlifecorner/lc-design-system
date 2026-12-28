@@ -72,6 +72,13 @@
 
   <div class="lc-sidenav__content lc-sidenav__content--docked"></div>
 
+  @if (showCollapseToggle()) {
+    <!-- Since 4.3: the row of the collapse button, with a shape for its icon. -->
+    <div class="lc-sidenav__collapse-row">
+      <span class="lc-sidenav__collapse-toggle"><span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__toggle"></span></span>
+    </div>
+  }
+
   @if (bottomHeight()) {
     <!-- Since 4.2: the room of what stands at the bottom edge; the rows scroll above it. -->
     <div class="lc-sidenav__bottom"><span class="lc-sidenav-placeholder__shape lc-sidenav-placeholder__top" [class.lc-sidenav-placeholder__top--rail]="collapsed()" [style.height]="bottomHeight()"></span></div>

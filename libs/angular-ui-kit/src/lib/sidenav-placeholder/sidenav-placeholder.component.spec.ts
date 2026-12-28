@@ -114,7 +114,8 @@ const deep: NavigationItem[] = [
                 [width]="width()" [variant]="variant()" [theme]="theme()" [position]="position()" [itemSize]="itemSize()"
                 [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()"
                 [expandedGroups]="expandedGroups()" [collapsedSections]="collapsedSections()"
-                [groupLinks]="groupLinks()" [reserveIcon]="reserveIcon()" [railItems]="railItems()">
+                [groupLinks]="groupLinks()" [reserveIcon]="reserveIcon()" [railItems]="railItems()"
+                [showCollapseToggle]="showCollapseToggle()">
       @if (topHeight()) {<input sidenav-top [style.height]="topHeight()" />}
       @if (railTopHeight()) {<button sidenav-rail-top type="button" [style.height]="railTopHeight()">A</button>}
       @if (bottomHeight() && !(companion() && collapsed())) {<button sidenav-bottom type="button" [style.height]="bottomHeight()">A</button>}
@@ -125,7 +126,8 @@ const deep: NavigationItem[] = [
                 [showLogo]="showLogo()" [logoSize]="logoSize()" [items]="items()" [activeRoute]="activeRoute()"
                 [expandedGroups]="expandedGroups()" [collapsedSections]="collapsedSections()"
                 [groupLinks]="groupLinks()" [reserveIcon]="reserveIcon()" [topHeight]="topHeight()"
-                [railItems]="railItems()" [railTopHeight]="railTopHeight()" [bottomHeight]="bottomHeight()" />
+                [railItems]="railItems()" [railTopHeight]="railTopHeight()" [bottomHeight]="bottomHeight()"
+                [showCollapseToggle]="showCollapseToggle()" />
   `,
 })
 class PairComponent {
@@ -148,6 +150,7 @@ class PairComponent {
   readonly railItems = input<NavigationItem[] | null>(null);
   readonly railTopHeight = input('');
   readonly bottomHeight = input('');
+  readonly showCollapseToggle = input(false);
   /** The app fills `[sidenav-rail-bottom]` too: on the rail it stands in for `[sidenav-bottom]`. */
   readonly companion = input(false);
 }
@@ -177,7 +180,7 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
    * at the bottom edge have the same rules, so they count as one.
    */
   function boxes(host: HTMLElement): string[] {
-    const shared = /^lc-sidenav(__(logo(--size-\w+)?|top|rail-top|bottom|nav|nav--docked|section|section-header|section-title|section-title--foldable|section-toggle|section-items|nav-item-row|nav-item|nav-item--parent|nav-icon|nav-label|nav-children|nav-loading|content|content--docked)|--\w+)?$/;
+    const shared = /^lc-sidenav(__(logo(--size-\w+)?|top|rail-top|bottom|nav|nav--docked|section|section-header|section-title|section-title--foldable|section-toggle|section-items|nav-item-row|nav-item|nav-item--parent|nav-icon|nav-label|nav-children|nav-loading|content|content--docked|collapse-row|collapse-toggle)|--\w+)?$/;
     return [host, ...Array.from(host.querySelectorAll('*'))]
       .filter((el) => !el.closest('[hidden]') && !(el.matches('.lc-sidenav__top, .lc-sidenav__rail-top, .lc-sidenav__bottom, .lc-sidenav__rail-bottom') && el.children.length === 0))
       .map((el) => Array.from(el.classList).map((c) => (c === 'lc-sidenav__rail-bottom' ? 'lc-sidenav__bottom' : c)).filter((c) => shared.test(c) || c.startsWith('lc-sidenav-container')).sort().join(' '))
@@ -273,6 +276,20 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       ['the bottom edge of the transparent column', { variant: 'transparent', width: '100%', bottomHeight: '44px' }],
     ])('4.2: %s', (_label, inputs) => {
       set({ items: deep, ...inputs });
+      expect(boxes(placeholder())).toEqual(boxes(real()));
+    });
+
+    it.each([
+      ['the row of the collapse button', {}],
+      ['on the collapsed rail', { collapsed: true }],
+      ['with content at the bottom edge', { bottomHeight: '44px', topHeight: '40px', expandedGroups: open }],
+      ['on the collapsed rail, with content of its own at the bottom edge', { collapsed: true, companion: true, bottomHeight: '96px' }],
+      ['of the 36 px rows', { itemSize: 'sm' }],
+      ['of the transparent column', { variant: 'transparent', width: '100%' }],
+      ['without items', { items: [] }],
+    ])('4.3: %s', (_label, inputs) => {
+      set({ items: deep, showCollapseToggle: true, ...inputs });
+      expect(count(placeholder(), '.lc-sidenav__collapse-row > .lc-sidenav__collapse-toggle')).toBe(1);
       expect(boxes(placeholder())).toEqual(boxes(real()));
     });
 
@@ -376,6 +393,20 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       expect([slot('rail-top'), shape('bottom')]).toEqual([null, [1, '2.75rem', true, false]]);
       set({ bottomHeight: '' });
       expect(slot('bottom')).toBeNull();
+    });
+
+    it('4.3: the row of the collapse button: only with showCollapseToggle, one shape, before the bottom edge, no button', () => {
+      const row = () => placeholder().querySelector('.lc-sidenav__collapse-row');
+      set({ items: deep, bottomHeight: '44px' });
+      expect(row()).toBeNull();
+      set({ showCollapseToggle: true });
+      expect(row()?.previousElementSibling?.classList).toContain('lc-sidenav__content');
+      expect(row()?.nextElementSibling?.classList).toContain('lc-sidenav__bottom');
+      expect(row()?.querySelectorAll('.lc-sidenav-placeholder__shape')).toHaveLength(1);
+      expect(placeholder().querySelectorAll('button, [tabindex]')).toHaveLength(0);
+      expect([placeholder().hasAttribute('inert'), placeholder().getAttribute('aria-hidden')]).toEqual([true, 'true']);
+      set({ showCollapseToggle: false });
+      expect(row()).toBeNull();
     });
 
     it('4.2: `railItems` only on the collapsed rail: one icon per entry, nothing of its children', () => {

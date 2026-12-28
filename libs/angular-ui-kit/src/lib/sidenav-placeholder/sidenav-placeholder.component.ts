@@ -32,6 +32,7 @@ const LABEL_WIDTHS = ['64%', '48%', '72%', '56%'] as const;
  * height in `topHeight` (since 4.1), e.g. `topHeight="40px"` for a search field.
  * Since 4.2 `railItems` takes the entries of the collapsed rail, and `railTopHeight` and
  * `bottomHeight` the heights of the slots above its icons and at the bottom edge.
+ * Since 4.3 `showCollapseToggle` keeps the row of the collapse button.
  *
  * Since 4.2 that holds at enlarged text too: from 125 % text on `lc-sidenav` shows every
  * name whole, on as many lines as it needs, and the placeholder keeps their room. Set the
@@ -192,6 +193,14 @@ export class SidenavPlaceholderComponent {
    * @default ''
    */
   readonly bottomHeight = input('');
+
+  /**
+   * Keeps the row of the collapse button at the bottom of the rail, as
+   * `showCollapseToggle` on `lc-sidenav` (since 4.3): a shape stands for its icon.
+   * Give both the same value, else the entries above it can move when the sidenav loads.
+   * @default false
+   */
+  readonly showCollapseToggle = input(false);
 
   /**
    * Ids of the open groups, at any depth, as on `lc-sidenav` (since 4.1); the

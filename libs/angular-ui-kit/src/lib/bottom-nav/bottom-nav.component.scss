@@ -294,8 +294,12 @@
     --_pad: 16px;
   }
 
+  // Since 4.3 a little closer, as large type is set: a first syllable with its hyphen („Über-“, "Over-")
+  // fits the fifth of a floating bar on a phone of 320 px, where 2 px were missing at 200 % text.
   .lc-bottom-nav__label {
     max-width: calc(100% - var(--_gutter));
+    letter-spacing: -0.02em;
+    @include mix.hyphenate-capital;
   }
 }
 

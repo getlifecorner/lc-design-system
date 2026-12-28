@@ -50,3 +50,23 @@ describe('the hyphenation limit of enlarged text (since 4.2)', () => {
     expect(own.map((place) => place.split(':')[0])).toEqual(OWN);
   });
 });
+
+/**
+ * 4.3: the navigations. In Chromium an English word with a capital first letter gets a hyphen only when that letter is a
+ * box of its own; a name in the side navigation and a label of the bottom bar are such words.
+ */
+describe('the names in the navigations (since 4.3)', () => {
+  const ENLARGED = '@container style(--_lc-text-enlarged: 1px)';
+  const letters = (sheet: string) =>
+    rulesOf(sheet)
+      .filter((rule) => rule.selectors.some((selector) => selector.includes('::first-letter')))
+      .map(({ at, selectors, body }) => ({ at, selectors, body }));
+
+  it.each([
+    ['sidenav/sidenav.component.scss', '.lc-sidenav .lc-sidenav__nav-label:lang(en)::first-letter'],
+    ['sidenav-placeholder/sidenav-placeholder.component.scss', '.lc-sidenav .lc-sidenav__nav-label:lang(en)::first-letter'],
+    ['bottom-nav/bottom-nav.component.scss', '.lc-bottom-nav__label:lang(en)::first-letter'],
+  ])('%s: a first letter of its own with enlarged text only, in the look of the word', (sheet, selector) => {
+    expect(letters(sheet)).toEqual([{ at: ENLARGED, selectors: [selector], body: { color: 'inherit' } }]);
+  });
+});

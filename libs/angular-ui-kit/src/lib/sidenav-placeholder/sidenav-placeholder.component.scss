@@ -60,6 +60,7 @@
 @include docked.row-end;
 @include docked.rail-top;
 @include docked.bottom;
+@include docked.collapse-row;
 @include docked.items-sm-boxes;
 
 // ── Skeleton shapes ────────────────────────────────────────────────────────
@@ -124,6 +125,13 @@
   &--rail {
     inline-size: var(--lc-touch);
   }
+}
+
+// The icon of the collapse button, 20 px in the middle of its box.
+.lc-sidenav-placeholder__toggle {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--lc-radius-badge);
 }
 
 // The logo: 28 px high, inside the logo block; 32 × 32 on the rail.
