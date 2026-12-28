@@ -40,9 +40,9 @@ export class OverviewPage {
   protected readonly figures = computed((): SummaryBandFigure[] => {
     const o = this.o();
     return [
-      { label: o.spentShare.replace('{share}', this.lang.percent((costsTotalMinor / budgetTotalMinor) * 100)), value: this.lang.money(costsTotalMinor, false) },
+      { label: o.spentShare.replace('{share}', this.lang.percent((costsTotalMinor / budgetTotalMinor) * 100)), value: this.lang.money(costsTotalMinor, false), valueAriaLabel: this.lang.spokenMoney(costsTotalMinor) },
       { label: o.openTasks, value: String(openTasks.length) },
-      { label: o.overdue, value: this.lang.money(overdueInvoice.amountMinor, false) },
+      { label: o.overdue, value: this.lang.money(overdueInvoice.amountMinor, false), valueAriaLabel: this.lang.spokenMoney(overdueInvoice.amountMinor) },
       { label: o.openTickets, value: String(openTickets.length) },
     ];
   });

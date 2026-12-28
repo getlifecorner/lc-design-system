@@ -1,4 +1,5 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
+import { formatMoney } from '@lifecorner/angular-ui-kit/money';
 import type { Lang, Text } from '../data/sample';
 import { de } from './de';
 import { en, type Dict } from './en';
@@ -61,6 +62,11 @@ export class LangService {
   money(minor: number, cents = true): string {
     const digits = cents ? 2 : 0;
     return new Intl.NumberFormat(this.locale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(minor / 100);
+  }
+
+  /** The amount in words, for the inputs that take a spoken text ("18,420 euros"). */
+  spokenMoney(minor: number): string | undefined {
+    return formatMoney(minor, 'EUR', { locale: this.locale(), precision: 'whole' })?.spoken;
   }
 
   private format(options: Intl.DateTimeFormatOptions, value: Date): string {
