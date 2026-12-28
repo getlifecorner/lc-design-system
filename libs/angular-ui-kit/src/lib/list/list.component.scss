@@ -10,6 +10,10 @@
 // Of a `lg` row. With enlarged text it stays 20 px, so the text keeps the width (4.2).
 $_lg-inset: mix.capped(1.25rem);
 
+// The dividers and the open end of the last row belong to the flat lists. A card keeps the line
+// on all four sides (4.2). `:where()` adds no weight.
+$_flat: ':where(:not(.lc-list--card))';
+
 // ── On a card, a drawer, a dialog or a popover (4.0) ────────────────────────
 // The texts start on the edge of the heading and the text around them: the rows
 // keep 8 px at both sides, and the list reaches as far to the outside. So only the
@@ -92,14 +96,14 @@ $_lg-inset: mix.capped(1.25rem);
     }
 
     // Last row — plain row or clickable row inside its listitem wrapper.
-    > .lc-list__item:last-child,
-    > .lc-list__item-wrapper:last-child .lc-list__item {
+    &#{$_flat} > .lc-list__item:last-child,
+    &#{$_flat} > .lc-list__item-wrapper:last-child .lc-list__item {
       border-bottom: none;
     }
 
     // 4.0: the dividers are inset by the row's padding, a line under each row.
     // In a card they end where the texts end.
-    &.lc-list--with-dividers {
+    &.lc-list--with-dividers#{$_flat} {
       .lc-list__item {
         background-image: linear-gradient(var(--lc-divider), var(--lc-divider));
         background-repeat: no-repeat;
@@ -138,12 +142,12 @@ $_lg-inset: mix.capped(1.25rem);
       border-inline-end: 1px solid transparent;
     }
 
-    > .lc-list__item:last-child,
-    > .lc-list__item-wrapper:last-child .lc-list__item {
+    &#{$_flat} > .lc-list__item:last-child,
+    &#{$_flat} > .lc-list__item-wrapper:last-child .lc-list__item {
       border-inline-end: none;
     }
 
-    &.lc-list--with-dividers {
+    &.lc-list--with-dividers#{$_flat} {
       .lc-list__item {
         border-inline-end-color: var(--lc-divider);
       }
@@ -579,9 +583,18 @@ $_lg-inset: mix.capped(1.25rem);
     }
   }
 
-  // Card variant removes dividers (gap handles spacing)
-  &.lc-list--with-dividers .lc-list__item {
-    border-bottom-color: transparent;
+  // The selected card (4.2): the ground of a selected row and the line of a selected `lc-card`,
+  // also hovered and pressed.
+  .lc-list__item--selected,
+  .lc-list__item--link.lc-list__item--selected:hover,
+  &.lc-list--clickable .lc-list__item--selected:hover:not(.lc-list__item--disabled, .lc-list__item--busy) {
+    background: var(--lc-selected);
+    border-color: var(--lc-mark);
+
+    // Forced colours drop the ground: the bar of a selected row, instead of the card's line.
+    @media (forced-colors: active) {
+      border-inline-start: 3px solid Highlight;
+    }
   }
 }
 
@@ -736,8 +749,8 @@ $_list-row-padding: (
   overflow: visible;
 }
 
-.lc-list--vertical.lc-list--columns > .lc-list__group > .lc-list__item:last-child,
-.lc-list--vertical.lc-list--columns > .lc-list__group > .lc-list__item-wrapper:last-child .lc-list__item {
+.lc-list--vertical.lc-list--columns#{$_flat} > .lc-list__group > .lc-list__item:last-child,
+.lc-list--vertical.lc-list--columns#{$_flat} > .lc-list__group > .lc-list__item-wrapper:last-child .lc-list__item {
   border-bottom: none;
 }
 

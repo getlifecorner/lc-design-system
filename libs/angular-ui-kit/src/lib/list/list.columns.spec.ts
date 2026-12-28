@@ -97,7 +97,7 @@ describe('lc-list multiColumn groups (3.45)', () => {
     expect(css).toMatch(/\.lc-list--vertical\.lc-list--columns > \* \{\s*break-inside: avoid;/);
     expect(css).toMatch(/\.lc-list--vertical\.lc-list--columns \{\s*overflow: visible;\s*\}/);
     expect(css).toMatch(
-      /\.lc-list--vertical\.lc-list--columns > \.lc-list__group > \.lc-list__item:last-child,\s*\.lc-list--vertical\.lc-list--columns > \.lc-list__group > \.lc-list__item-wrapper:last-child \.lc-list__item \{\s*border-bottom: none;/,
+      /\.lc-list--vertical\.lc-list--columns:where\(:not\(\.lc-list--card\)\) > \.lc-list__group > \.lc-list__item:last-child,\s*\.lc-list--vertical\.lc-list--columns:where\(:not\(\.lc-list--card\)\) > \.lc-list__group > \.lc-list__item-wrapper:last-child \.lc-list__item \{\s*border-bottom: none;/,
     );
   });
 });

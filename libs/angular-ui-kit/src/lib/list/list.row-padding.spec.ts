@@ -70,10 +70,12 @@ describe('ListComponent --lc-list-row-padding-inline', () => {
     });
 
     it('the divider ends where the texts end, on both writing directions', () => {
-      expect(rule('.lc-list--vertical.lc-list--with-dividers .lc-list__item')).toContain(
+      // `:where()` keeps it off the cards of `variant="card"` (4.2).
+      const flat = '.lc-list--vertical.lc-list--with-dividers:where(:not(.lc-list--card)) .lc-list__item';
+      expect(rule(flat)).toContain(
         'background-position: right var(--_lc-list-divider-end, 0px) bottom 0;',
       );
-      expect(rule('.lc-list--vertical.lc-list--with-dividers .lc-list__item:dir(rtl)')).toContain(
+      expect(rule(`${flat}:dir(rtl)`)).toContain(
         'background-position: left var(--_lc-list-divider-end, 0px) bottom 0;',
       );
     });
