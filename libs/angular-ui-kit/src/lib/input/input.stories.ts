@@ -491,7 +491,7 @@ export const BesideALongText: Story = {
     docs: {
       description: {
         story:
-          'Since 4.2 `lc-input`, `lc-datepicker` and `lc-filter-bar` keep at least `min(8rem, 37vw)` beside a text without a width: 128 px, and 133 px on a phone of 360 px with text at 200 %. `lc-combobox`, `lc-tag-input`, `lc-search-input` and `lc-color-picker` do so since 4.1, and `lc-select` keeps the start of its choice in sight. Before, such a text left 35 px to an input and 73 px to a date field, and the filter bar had no width at all, with its search standing 200 px outside it. Now the text wraps, and the filters get as narrow as their bar. A width the app sets still wins, and in columns of plain `1fr` no field is wider than its column. The first eight rows are a grid `auto 1fr`, the next two a flex row, the last two a table.',
+          'Since 4.2 `lc-input`, `lc-datepicker` and `lc-filter-bar` keep at least `min(8rem, 37vw)` beside a text without a width: 128 px, and 133 px on a phone of 360 px with text at 200 %. `lc-combobox`, `lc-tag-input`, `lc-search-input` and `lc-color-picker` do so since 4.1, and `lc-select` keeps the start of its choice in sight. Before, such a text left 35 px to an input and 73 px to a date field, and the filter bar had no width at all, with its search standing 200 px outside it. Now the text wraps, and the filters get as narrow as their bar. A width the app sets still wins, and in columns of plain `1fr` no field is wider than its column. A date beside a text needs 160 px to be read whole, so the page sets `min-inline-size: 160px` on the first date field. The first eight rows are a grid `auto 1fr`, the next two a flex row, the last two a table.',
       },
     },
   },
@@ -527,6 +527,7 @@ export const BesideALongText: Story = {
     },
     styles: [
       `.settings { display: grid; gap: 24px; max-inline-size: 600px; }
+       .date { min-inline-size: 160px; }
        .setting { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
        .setting--row { display: flex; }
        p { margin: 0; color: var(--lc-ink-2); font-size: var(--lc-text); }
@@ -543,7 +544,7 @@ export const BesideALongText: Story = {
         </div>
         <div class="setting">
           <p><strong>Start of garden care</strong>Visits are planned from this day on. A visit with an earlier date keeps it, so nothing moves in the calendar.</p>
-          <lc-datepicker ariaLabel="Start of garden care" valueType="string" locale="en-GB" [value]="start" />
+          <lc-datepicker class="date" ariaLabel="Start of garden care" valueType="string" locale="en-GB" [value]="start" />
         </div>
         <div class="setting">
           <p><strong>Language</strong>Applies to menus, messages and reports in this workspace, and to new members until they choose one themselves.</p>
