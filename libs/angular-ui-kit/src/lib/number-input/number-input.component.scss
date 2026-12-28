@@ -213,8 +213,9 @@
 }
 
 // Since 4.2: in a form the field is as wide as its column, with the label and message lines
-// of lc-input. The value takes what the steppers leave, and the width of the value box is
-// what it asks for beside a text.
+// of lc-input. The value takes what the steppers leave, whatever the hook for its width says.
+// Its own width is only what it asks for beside a text, in a narrow window less, so the
+// field never widens its column.
 :host(.lc-number-input--full-width) {
   display: block;
 
@@ -228,6 +229,7 @@
 
   .number-input__input {
     flex: 1 1 auto;
+    width: min(4rem, 37vw);
     min-width: 0;
   }
 

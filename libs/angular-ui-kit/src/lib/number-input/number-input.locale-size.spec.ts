@@ -293,8 +293,9 @@ describe('lc-number-input size and suffix styles (3.29, AC-16)', () => {
     expect(valuesOf(sheet, ':host(.lc-number-input--full-width)')).toEqual({ display: 'block' });
     expect(full('.number-input')).toEqual({ display: 'flex' });
     expect(full('.number-input__control')).toEqual({ 'align-self': 'stretch' });
-    // The value takes what the steppers leave; they keep their square.
-    expect(full('.number-input__input')).toEqual({ flex: '1 1 auto', 'min-width': '0' });
+    // The value takes what the steppers leave; they keep their square. In a narrow window with
+    // enlarged text it asks for less, or the field would widen its column.
+    expect(full('.number-input__input')).toEqual({ flex: '1 1 auto', width: 'min(4rem, 37vw)', 'min-width': '0' });
     expect(full('.number-input__button')).toEqual({});
     // The message line of lc-input.
     expect(full('.number-input__helper')).toEqual({ 'min-height': '1.25rem', 'line-height': 'inherit', color: 'var(--lc-ink-2)' });
