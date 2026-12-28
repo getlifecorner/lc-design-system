@@ -217,7 +217,7 @@ describe('lc-select — label (3.52, request 073)', () => {
 
     it('the label: the shared field label of 4.0 (small text, weight 500, second ink), 2 px above the 4 px wrapper gap, hyphenates', () => {
       expect(rule('.lc-select__label')).toBe(
-        'font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-medium); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2); margin-bottom: 0.125rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3;',
+        'font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-medium); line-height: var(--lc-line-height-normal); color: var(--lc-ink-2); margin-bottom: 0.125rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: var(--_lc-hyphenate-limit, 12 4 3);',
       );
       expect(rule('.lc-select-wrapper')).toContain('gap: var(--lc-space-1);');
     });

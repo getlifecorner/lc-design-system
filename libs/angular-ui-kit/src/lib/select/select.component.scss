@@ -426,8 +426,7 @@ $_clear-margin: calc((44px - #{$_clear}) / 2 - #{mix.capped(0.25rem)});
   padding: 0.375rem 0.75rem;
   @include parts.group-label;
   overflow-wrap: break-word;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
   cursor: default;
   user-select: none;
   display: -webkit-box;
@@ -492,8 +491,7 @@ $_clear-margin: calc((44px - #{$_clear}) / 2 - #{mix.capped(0.25rem)});
   color: var(--lc-ink-2);
   margin-bottom: 0.125rem;
   overflow-wrap: break-word;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 3;
+  @include mix.hyphenate;
 }
 
 .lc-select__required {

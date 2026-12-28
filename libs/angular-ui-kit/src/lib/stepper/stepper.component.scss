@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as mix;
 @use '../../styles/parts';
 
 .lc-stepper {
@@ -134,8 +135,7 @@
   // 4.2: the column of a vertical stepper is narrow with large text, so a long word
   // gets a hyphen. Beside each other the labels stand in one line and keep their words.
   &--vertical &__label {
-    hyphens: auto;
-    hyphenate-limit-chars: 12 4 3;
+    @include mix.hyphenate;
   }
 
   &__title {
@@ -218,8 +218,7 @@
     margin-block-start: 0.125rem;
     font-size: var(--lc-text-sm);
     overflow-wrap: break-word;
-    hyphens: auto;
-    hyphenate-limit-chars: 12 4 3;
+    @include mix.hyphenate;
   }
 
   // ── Content area ──────────────────────────────────────────────────────

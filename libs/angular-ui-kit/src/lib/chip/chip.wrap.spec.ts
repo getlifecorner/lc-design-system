@@ -132,7 +132,7 @@ describe('lc-chip wrap (3.40)', () => {
       expect(wrap).toMatch(/line-height:\s*var\(--lc-line-height-tight\)/);
       expect(wrap).toMatch(/overflow-wrap:\s*anywhere/);
       expect(wrap).toMatch(/hyphens:\s*auto/);
-      expect(wrap).toMatch(/hyphenate-limit-chars:\s*12 4 3/);
+      expect(wrap).toMatch(/hyphenate-limit-chars:\s*var\(--_lc-hyphenate-limit, 12 4 3\)/);
       expect(wrap).toMatch(/align-items:\s*flex-start/);
       // After the clickable rule, so a <button> chip centres its lines too.
       expect(css.indexOf('\n.lc-chip--wrap {')).toBeGreaterThan(css.indexOf('\n.lc-chip--clickable {'));

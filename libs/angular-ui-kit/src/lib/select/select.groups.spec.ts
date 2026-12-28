@@ -301,7 +301,7 @@ describe('lc-select option groups (3.42, request 062)', () => {
     it('the header has the combobox header look and wraps hyphenated, at most 2 lines (3.45)', () => {
       // 3.45 (request 065, backlog 062-n1, AC-35): + the 2-line clamp at the end. 4.0: the shared group label, no capitals.
       expect(rule('.lc-select__group-label')).toBe(
-        'padding: 0.375rem 0.75rem; color: var(--lc-ink-2); font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); line-height: var(--lc-line-height-normal); overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 3; cursor: default; user-select: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;',
+        'padding: 0.375rem 0.75rem; color: var(--lc-ink-2); font-size: var(--lc-text-sm); font-weight: var(--lc-font-weight-semibold); line-height: var(--lc-line-height-normal); overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: var(--_lc-hyphenate-limit, 12 4 3); cursor: default; user-select: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;',
       );
     });
 

@@ -169,7 +169,7 @@ describe('SwitchComponent styles (3.16)', () => {
       'min-inline-size': '0',
       'overflow-wrap': 'break-word',
       hyphens: 'auto',
-      'hyphenate-limit-chars': '12 4 3',
+      'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, 12 4 3)',
     });
     expect(valuesOf(file, label)).toEqual({ display: 'flex', 'align-items': 'center', 'min-height': 'var(--lc-switch-min-height, var(--lc-row-height))' });
   });

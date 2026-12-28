@@ -218,8 +218,7 @@
     text-align: center;
     line-height: var(--lc-line-height-tight);
     overflow-wrap: anywhere;
-    hyphens: auto;
-    hyphenate-limit-chars: 12 4 3;
+    @include mix.hyphenate;
     align-items: flex-start;
   }
 }
@@ -329,8 +328,7 @@ $_chip-wrap-heights: (
     text-align: center;
     line-height: var(--lc-line-height-tight);
     overflow-wrap: break-word;
-    hyphens: auto;
-    hyphenate-limit-chars: 12 4 3;
+    @include mix.hyphenate;
 
     .lc-chip__content,
     .lc-chip__action,

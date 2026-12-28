@@ -24,8 +24,7 @@
     flex: 1 1 0;
     min-inline-size: fit-content;
     overflow-wrap: break-word;
-    hyphens: auto;
-    hyphenate-limit-chars: 12 4 3;
+    @include mix.hyphenate;
     white-space: normal;
   }
 

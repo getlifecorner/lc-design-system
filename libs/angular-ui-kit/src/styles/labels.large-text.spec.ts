@@ -24,7 +24,7 @@ describe('the options of a toggle group', () => {
   it('as wide as its box take rows and wrap a label wider than a row, at every text size', () => {
     expect(valuesOf(file, `${FULL} ${GROUP}`)).toMatchObject({ display: 'flex', 'flex-wrap': 'wrap' });
     // Never narrower than its words, but for a label that needs more than the whole row.
-    expect(valuesOf(file, `${FULL} ${OPTION}`)).toEqual({ flex: '1 1 0', 'min-inline-size': 'fit-content', ...wraps, ...HYPHENS });
+    expect(valuesOf(file, `${FULL} ${OPTION}`)).toEqual({ flex: '1 1 0', 'min-inline-size': 'fit-content', ...wraps });
   });
 
   it('as wide as its box ask a row or a grid for all options side by side, but never for more than the box has', () => {
@@ -107,7 +107,7 @@ describe('the modes of the editor', () => {
     expect(valuesOf(file, '.lc-rich-text-editor__mode-btn', ENLARGED)).toEqual({
       'max-inline-size': '100%',
       'overflow-wrap': 'anywhere',
-      ...HYPHENS,
+      ...SHARED_HYPHENS,
       'white-space': 'normal',
     });
     // The rows break first: no mode shrinks below its label while another row is free.
@@ -189,7 +189,7 @@ describe.each(['checkbox', 'radio'])('the texts of a %s', (name) => {
   const file = `${name}/${name}.component.scss`;
 
   it('break a word that is wider than the field at enlarged text', () => {
-    const words = { 'overflow-wrap': 'break-word', ...HYPHENS };
+    const words = { 'overflow-wrap': 'break-word', ...SHARED_HYPHENS };
     expect(valuesOf(file, `.${name}-label-text`, ENLARGED)).toEqual({ 'min-inline-size': '0', ...words });
     expect(valuesOf(file, `.${name}-help-text`, ENLARGED)).toEqual(words);
     expect(valuesOf(file, `.${name}-error-message`, ENLARGED)).toEqual(words);

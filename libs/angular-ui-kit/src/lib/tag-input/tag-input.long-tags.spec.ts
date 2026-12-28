@@ -30,7 +30,7 @@ describe('lc-tag-input — long tags (3.33, F-32)', () => {
     expect(body).toMatch(/white-space: normal;/);
     expect(body).toMatch(/overflow-wrap: break-word;/);
     expect(body).toMatch(/hyphens: auto;/);
-    expect(body).toMatch(/hyphenate-limit-chars: 12 4 3;/);
+    expect(body).toMatch(/hyphenate-limit-chars: var\(--_lc-hyphenate-limit, 12 4 3\);/);
     expect(body).not.toMatch(/text-overflow|nowrap/);
   });
 

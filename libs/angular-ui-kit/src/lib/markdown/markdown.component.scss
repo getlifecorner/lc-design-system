@@ -17,7 +17,7 @@
   // `lang` on <html> or on lc-markdown — and URLs or IDs that cannot be
   // hyphenated break anywhere. Code and tables opt out below. Hooks:
   // --lc-markdown-hyphens, --lc-markdown-overflow-wrap.
-  hyphens: var(--lc-markdown-hyphens, auto);
+  @include mix.hyphenate(inherit, var(--lc-markdown-hyphens, auto));
   overflow-wrap: var(--lc-markdown-overflow-wrap, anywhere);
 
   @include prose.elements;
