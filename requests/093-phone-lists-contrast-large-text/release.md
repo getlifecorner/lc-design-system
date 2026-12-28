@@ -1,7 +1,13 @@
 # Release 093: @lifecorner/angular-ui-kit 4.2.0
 
 - **Version:** 4.2.0 (minor, previous 4.1.0; no API break, no new dependency, peer range `^22.0.0`)
-- **Release commit:** the commit that carries this file, on `main` (fast-forward of `feat/4.2-phone-lists-contrast-large-text`, 203 commits on `v4.1.0`); the tag `v4.2.0` stands on it. Code is identical to `e986331f`.
+- **Release commit:** `46236f2f` (`release: 4.2.0`, on `main`), then `91f17e51` (the fix below) and a docs commit with this file. The tag `v4.2.0` stands on the head of `main` that CI was green on; the code is that of `91f17e51`.
+
+## The red run
+
+| Run | Result | Cause | Fix |
+|---|---|---|---|
+| CI 52298361124 on `46236f2f` | red: *Consumer app on Angular 22*, step *Check the secondary entries and the bundle split* (`tools/compat/check-entries.mjs`, `076 AC-24`, 32 of 33); build-and-test, Demo app and Angular 22.0 green | `b11fd514` (WP2) put `late-focus-trap.ts` (`@angular/cdk/a11y`) into the `internal/a11y` barrel, so the static closure of the header FESM (and 41 other entries) reached the CDK; no CDK module in an initial chunk (AC-23 held), so the fault was the contract of 076, not a size. Not covered by the developer's gates: the check runs only in CI | `91f17e51`: own internal entry `internal/focus-trap`, read only by drawer, modal, sidenav; `check-entries.mjs` now compares the CDK of every entry with 4.1.0 (34 of 34), `entries.spec` keeps the CDK out of `internal/a11y`. No tag was pushed for the red run; 4.2.0 is not spent |
 
 ## Gates
 
@@ -9,12 +15,12 @@
 |---|---|
 | Unit tests (`--ci`) | on `e986331f` (`build.md`): 657 suites, 11,600 tests passed, 8 skipped, 0 failed; two crashed workers (SIGSEGV) pass alone. Release: `neutral-content.spec` 39 of 39 with the final changelog |
 | Lint · typecheck | 0 errors, 165 warnings (as before) · green |
-| Production build | 12.8 s; `dist/libs/angular-ui-kit/package.json` says 4.2.0 |
+| Production build | 12.8 s on `46236f2f`, 12.1 s on `91f17e51`; `dist/libs/angular-ui-kit/package.json` says 4.2.0 |
 | Tool tests | 140 of 140 (again on the release files) |
 | Storybook build | green, 1,771 stories (4.1.0: 1,709; none gone); axe 0 violations in 7,084 views |
-| Consumer check Angular 22.0 · 22 | green on core 22.0.8 and 22.3.4 (install, AOT, prerender, expected HTML); CI runs the matrix again on `main` |
+| Consumer check Angular 22.0 · 22 | green on core 22.0.8 and 22.3.4 (install, AOT, prerender, expected HTML) on `e986331f` and again `--only=22` and `--only=22.0` on `91f17e51`; `check-entries.mjs` 34 of 34, `check-trusted-types.mjs` 194 of 194 on `91f17e51` (`build.md`, *After the release commit*) |
 | Demo | `demo:build` 16 pages, `demo:guard` green; 128 browser views: overflow 0, errors 0, axe 0 |
-| Package contents (`npm pack --dry-run`) | 435 files (= 4.1.0), 2.24 MB packed, 10.53 MB unpacked (4.1.0: 10.21 MB); no spec or story file; `icon-names.json`, styles and assets in |
+| Package contents (`npm pack --dry-run`) | on `91f17e51`: 438 files (4.1.0: 435; +3 = the entry `internal/focus-trap`: FESM, map, types, and its `exports` line), 2.24 MB packed, 10.53 MB unpacked (4.1.0: 10.21 MB); no spec or story file; `icon-names.json`, styles and assets in; the header's static closure (11 files) holds no `@angular/cdk` |
 
 ## Open items
 

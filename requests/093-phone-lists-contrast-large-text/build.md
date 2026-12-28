@@ -77,3 +77,22 @@ This round: none. The packages: section *Deviations* of each `build-wp*.md`; all
 - **R-1b-4** waits for the reviewer's measurement (`r3c.mjs` on `tmp/093/storybook-final`); `review-wp1b.md` still says *changes requested*. R-4-7 needs no further review (`log.md`, 12:09). No other must-fix or should-fix is open.
 - **For the backlog (release-manager):** the nits and known limits named in the last rounds of `review-wp1.md` to `review-wp6.md`, and the *Open points* of `build-wp*.md`.
 - Not measured: printing in Safari (only its print media), and the colour of selected text of a dark page in a normal Chrome window (`review-wp4.md`: not the kit).
+
+## After the release commit
+
+CI of `46236f2f` was red in one check that no gate above covers: `check-entries.mjs`, 076 AC-24.
+
+- **Cause:** `b11fd514` put `late-focus-trap.ts` into `internal/a11y`. It reads `@angular/cdk/a11y`, so 41 entries that read a helper there, `lc-header` among them, brought it along.
+- **Fix, `91f17e51`** (branch `feat/4.2-final`, one commit on `46236f2f`): the trap has its own entry `internal/focus-trap`, read only by drawer, modal and sidenav. Entries of 4.1.0 that read more of the CDK than there: 42 → 0. Nothing rendered changes, no changelog entry.
+- **Guards:** `check-entries.mjs` compares the CDK of all 133 entries with 4.1.0; `entries.spec` keeps the CDK out of `internal/a11y`, so Jest shows the fault before CI (tried with the fault: red).
+
+| Gate on `91f17e51` | Result |
+|---|---|
+| lint · typecheck · library build | 0 errors, 165 warnings · green · green |
+| Jest: drawer, modal, sidenav, `internal/a11y`, `internal/focus-trap`, `entries`, hydration | 48 suites, 676 tests passed (the full suite is the one on `e986331f`) |
+| `check-entries.mjs` | 34 of 34; header-only app: no CDK in an initial chunk |
+| `check-trusted-types.mjs` (also not run before) | 194 of 194 |
+| Consumer check, `--only=22` and `--only=22.0` | green · green |
+| `test:tools` · `demo:build` · `guard.mjs --html` · manifest · `demo:guard` | 140 of 140 · 16 pages · green · green · green (Storybook of `e986331f`) |
+
+With these, every step of `ci.yml` has run locally.
