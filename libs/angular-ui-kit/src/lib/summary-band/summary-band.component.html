@@ -44,7 +44,11 @@
         @for (figure of figures(); track $index) {
           <div class="lc-summary-band__figure">
             <dt>{{ figure.label }}</dt>
-            <dd>{{ figure.value }}</dd>
+            @if (figure.valueAriaLabel) {
+              <dd><bdi aria-hidden="true">{{ figure.value }}</bdi><span class="lc-summary-band__spoken">{{ figure.valueAriaLabel }}</span></dd>
+            } @else {
+              <dd><bdi>{{ figure.value }}</bdi></dd>
+            }
           </div>
         }
       </dl>
@@ -53,11 +57,12 @@
   </div>
 </div>
 
+<!-- A value is isolated: in a page from right to left "12.360 €" keeps its order. -->
 <ng-template #words>
   @if (label()) {
     <span class="lc-summary-band__label">{{ label() }}</span>&ngsp;
   }
-  <span class="lc-summary-band__value" [class.lc-summary-band__value--lg]="valueSize() === 'lg'" [attr.aria-hidden]="valueAriaLabel() ? 'true' : null">{{ value() }}</span>
+  <span class="lc-summary-band__value" [class.lc-summary-band__value--lg]="valueSize() === 'lg'" [attr.aria-hidden]="valueAriaLabel() ? 'true' : null"><bdi>{{ value() }}</bdi></span>
   @if (valueAriaLabel()) {
     &ngsp;<span class="lc-summary-band__spoken">{{ valueAriaLabel() }}</span>
   }

@@ -20,7 +20,7 @@ The most important number or sentence of a page on one area in the brand colour,
 **Key Features:**
 - One value (\`value\`) with a line above (\`label\`), a text below (\`note\`) and an optional bar (\`progress\`)
 - \`valueAriaLabel\` (since 4.1): the value in words for screen readers, "1,236 euros" for \`€1,236\`
-- Up to four \`figures\` as a description list
+- Up to four \`figures\` as a description list; a figure takes its value in words, too (\`valueAriaLabel\`, since 4.2)
 - \`layout="split"\` puts the figures beside the value; below 640 px of its own width the band is always one column
 - Slots: \`[slot=status]\` (since 4.1) for a status beside the value, an \`lc-badge\` or an \`lc-status-dot\` with its text; \`[slot=action]\` for one or two buttons; the default slot (a hint, below the figures)
 - The same in both themes, computed from the project's brand colour; text keeps 4.5:1 for every brand colour the foundation spec rates
@@ -38,7 +38,7 @@ Use it once per page, right below the title. Buttons on it are \`variant="outlin
     note: { control: 'text', description: 'Text below the value and the bar; it wraps over as many lines as it needs', table: { defaultValue: { summary: 'undefined' } } },
     progress: { control: { type: 'range', min: 0, max: 100 }, description: 'A share from 0 to 100 as a bar. Say the same in `note`', table: { defaultValue: { summary: 'undefined' } } },
     progressAriaLabel: { control: 'text', description: 'Accessible name of the bar; without it the bar is hidden from assistive technology', table: { defaultValue: { summary: 'undefined' } } },
-    figures: { control: 'object', description: 'Up to four figures (`{ label, value }`) as a description list', table: { defaultValue: { summary: '[]' } } },
+    figures: { control: 'object', description: 'Up to four figures (`{ label, value }`) as a description list. Since 4.2 a figure takes `valueAriaLabel`, the spoken text of its value (`€3,420` is read as "3,420 euros"); the shown value is then hidden from assistive technology', table: { defaultValue: { summary: '[]' } } },
     layout: { control: 'inline-radio', options: ['stacked', 'split'], description: '`stacked`: the figures below in one row; `split`: beside the value (from 640 px of its own width)', table: { defaultValue: { summary: "'stacked'" } } },
     headingLevel: { control: 'select', options: [undefined, 1, 2, 3, 4, 5, 6], description: 'Makes label and value one heading of this level; 1 when the band is the page\'s title', table: { defaultValue: { summary: 'undefined' } } },
   },
@@ -208,6 +208,57 @@ export const SpokenValue: Story = {
   }),
 };
 
+/** Since 4.2: figures that are amounts are read in words, too. */
+export const SpokenFigures: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: `valueAriaLabel` of a figure says its value in words. The list is read as "Budget 34,200 euros, Spent 21,840 euros"; the shown amounts are hidden from assistive technology. `formatMoney()` returns both texts.',
+      },
+    },
+  },
+  render: () => {
+    const money = (amountMinor: number) => formatMoney(amountMinor, 'EUR', { locale: 'en-US', precision: 'whole' });
+    const [left, budget, spent] = [1236000, 3420000, 2184000].map(money);
+    return {
+      props: {
+        left,
+        figures: [
+          { label: 'Budget', value: budget?.text, valueAriaLabel: budget?.spoken },
+          { label: 'Spent', value: spent?.text, valueAriaLabel: spent?.spoken },
+        ],
+      },
+      template: `
+        <lc-summary-band label="Left in November" [value]="left.text" [valueAriaLabel]="left.spoken" valueSize="lg" [headingLevel]="2"
+          note="64% of the monthly budget is spent" layout="split" [figures]="figures" />`,
+    };
+  },
+};
+
+/** Since 4.2: an amount keeps its order in a page from right to left. */
+export const BudgetRtl: Story = {
+  name: 'Budget (RTL)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: in a page from right to left the value and the figures keep the order of their language, "12.360 €", and stand at the start edge. Until then the sign turned to the other side of the number. Label and note are sentences in the language of the page.',
+      },
+    },
+  },
+  render: () => ({
+    props: { figures: [{ label: 'الميزانية', value: '34.200 €' }, { label: 'المصروفات', value: '21.840 €' }] },
+    template: `
+      <div dir="rtl" lang="ar">
+        <lc-summary-band label="المتبقي في نوفمبر" value="12.360 €" valueSize="lg" [progress]="64" [headingLevel]="2"
+          note="تم إنفاق 64٪ من الميزانية الشهرية" layout="split" [figures]="figures" />
+      </div>`,
+  }),
+};
+
 /** Raises the root text in the canvas only (`#storybook-root`), so the docs page keeps 100 %. */
 const TEXT_SIZE_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
 
@@ -232,7 +283,7 @@ export const LongNoteDe: StoryObj<SummaryBandComponent & { textSize: '200%' | '1
     docs: {
       description: {
         story:
-          'A `note` of two sentences on a band of 328 px: it wraps over as many lines as it needs, three here and five at 200 % text. Since 4.1 the figures stand one below the other where a name of 6.5rem no longer fits beside another, on a phone from about 150 % text.',
+          'A `note` of two sentences on a band of 328 px: it wraps over as many lines as it needs, three here and five at 200 % text. Since 4.1 the figures stand one below the other where a name of 6.5rem no longer fits beside another, on a phone from about 150 % text. Since 4.2 the number keeps to one line there: at 200 % it is 51 px high on a window of 360 px instead of 72 px, still the largest text of the band.',
       },
     },
   },

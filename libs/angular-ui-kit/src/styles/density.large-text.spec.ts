@@ -215,6 +215,8 @@ describe('rules for enlarged text only', () => {
         'stat-trend/stat-trend.component.scss',
         // Since 4.2: as in the dependency viewer.
         'state-strip/state-strip.component.scss',
+        // Since 4.2: the large number keeps to one line of the band.
+        'summary-band/summary-band.component.scss',
         // Since 4.2: a word wider than the row gets a hyphen, as in checkbox and radio.
         'switch/switch.component.scss',
         // Since 4.2: the title of a phone row shows all of its lines.

@@ -77,11 +77,12 @@ describe('SummaryBandComponent', () => {
       expect(valuesOf('summary-band/summary-band.component.scss', '.lc-summary-band__spoken')).toMatchObject({ position: 'absolute', width: '1px', height: '1px', 'user-select': 'none' });
     });
 
-    it('without it the markup is the one of 4.0, but for the empty box of the status', () => {
+    // Since 4.2 the value is isolated (`<bdi>`), so an amount keeps its order in a page from right to left.
+    it('without it the markup is the one of 4.0, but for the empty box of the status and the isolated value', () => {
       const el = render({ label: 'Left in November', value: '€1,236', valueSize: 'lg', note: '64% of the budget is spent', headingLevel: 2 });
       expect(markup(el.querySelector('.lc-summary-band__text'))).toBe(
         '<h2 class="lc-summary-band__heading"><span class="lc-summary-band__label">Left in November</span> ' +
-          '<span class="lc-summary-band__value lc-summary-band__value--lg">€1,236</span></h2>' +
+          '<span class="lc-summary-band__value lc-summary-band__value--lg"><bdi>€1,236</bdi></span></h2>' +
           '<div class="lc-summary-band__status lc-summary-band__status--lg"></div>' +
           '<p class="lc-summary-band__note">64% of the budget is spent</p>',
       );
@@ -145,6 +146,27 @@ describe('SummaryBandComponent', () => {
     expect(Array.from(list?.querySelectorAll('dd') ?? []).map((n) => n.textContent)).toEqual(['12', '3']);
   });
 
+  describe('the figures in words (4.2)', () => {
+    const spent = formatMoney(2184000, 'EUR', { locale: 'en-US', precision: 'whole' }) ?? { text: '', spoken: '' };
+    const values = (figures: unknown[]): string[] => Array.from(render({ figures }).querySelectorAll('dd')).map((dd) => markup(dd));
+
+    it('are read instead of the shown value, which stays on the page', () => {
+      const [dd] = Array.from(render({ figures: [{ label: 'Spent', value: spent.text, valueAriaLabel: spent.spoken }] }).querySelectorAll('dd'));
+      expect(dd.querySelector('bdi[aria-hidden="true"]')?.textContent).toBe('€21,840');
+      expect(dd.querySelector('.lc-summary-band__spoken')?.textContent).toBe('21,840 euros');
+      expect(dd.children).toHaveLength(2);
+    });
+
+    it('hide nothing without the text, or with an empty one', () => {
+      expect(values([{ label: 'Open', value: '12' }, { label: 'Due', value: '3', valueAriaLabel: '' }])).toEqual(['<bdi>12</bdi>', '<bdi>3</bdi>']);
+    });
+  });
+
+  it('isolates the value, so an amount keeps its order in a page from right to left', () => {
+    const el = render({ value: '12.360 €', figures: [{ label: 'الميزانية', value: '34.200 €' }] });
+    expect(Array.from(el.querySelectorAll('bdi')).map((bdi) => bdi.textContent)).toEqual(['12.360 €', '34.200 €']);
+  });
+
   it('puts the action beside the value and everything else below the figures', () => {
     const fixture = TestBed.createComponent(SlotsHostComponent);
     fixture.detectChanges();
@@ -168,6 +190,16 @@ describe('SummaryBandComponent', () => {
       expect(valuesOf('summary-band/summary-band.component.scss', '.lc-summary-band__figures')['grid-template-columns']).toBe(
         'repeat(auto-fit, minmax(max(min(100%, 6.5rem), 50% - 6px), 1fr))',
       );
+    });
+
+    // At 200 % text on a phone nine characters broke: "123.456" over "€".
+    it('bounds the large number by the room of the band with enlarged text, and only there', () => {
+      const file = 'summary-band/summary-band.component.scss';
+      const fit = 'min(var(--lc-summary-band-value-font-size, 2.25rem), max(36px, (100cqi - 2.4 * var(--lc-card-padding)) / 5))';
+      const enlarged = /style\(--_lc-text-enlarged: 1px\).*max-width: 639\.98px/;
+      expect(valuesOf(file, '.lc-summary-band__value--lg', enlarged)['font-size']).toBe(fit);
+      expect(valuesOf(file, '.lc-summary-band__status--lg', enlarged)['--_value']).toBe(fit);
+      expect(valuesOf(file, '.lc-summary-band__value--lg')['font-size']).not.toContain('cqi');
     });
 
     it('reads its ground from the roles and keeps an edge in forced colours', () => {

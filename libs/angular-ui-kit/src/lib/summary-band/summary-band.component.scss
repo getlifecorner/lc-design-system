@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 // lc-summary-band: its colours come from the scope `.lc-band` (styles/_foundation.scss),
 // dark in both themes and computed from the brand colour.
 
@@ -263,5 +265,21 @@
 @media (forced-colors: active) {
   .lc-summary-band__box::before {
     display: none;
+  }
+}
+
+// Enlarged text on a phone (since 4.2): the number takes a fifth of the band's room, so nine
+// characters stay on one line ("123.456 €"), and never less than its 36 px at 100 % text.
+@include mix.enlarged-text {
+  @container lc-summary-band (max-width: 639.98px) {
+    $fit: min(var(--lc-summary-band-value-font-size, 2.25rem), max(36px, (100cqi - 2.4 * var(--lc-card-padding)) / 5));
+
+    .lc-summary-band__value--lg {
+      font-size: $fit;
+    }
+
+    .lc-summary-band__status--lg {
+      --_value: #{$fit};
+    }
   }
 }

@@ -8,6 +8,11 @@ export interface SummaryBandFigure {
   label: string;
   /** The value as it is shown, already formatted for the language. */
   value: string;
+  /**
+   * Spoken text of the value (since 4.2): `€3,420` is read as "3,420 euros". The shown
+   * value is then hidden from assistive technology. `formatMoney()` returns both texts.
+   */
+  valueAriaLabel?: string;
 }
 
 /**
