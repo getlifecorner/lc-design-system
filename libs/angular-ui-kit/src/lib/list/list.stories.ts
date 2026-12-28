@@ -1275,14 +1275,15 @@ export const EndsItsCard: Story = {
   render: () => ({
     props: {
       projects: [
-        { id: 'p1', label: 'Morgenbucht roof garden', metadata: '72%', href: '#morgenbucht' },
-        { id: 'p2', label: 'Ostkai courtyard', metadata: '25%', href: '#ostkai', selected: true },
+        { id: 'p1', label: 'Morgenbucht roof garden', subtitle: 'Until 18 December', metadata: '72%', href: '#morgenbucht' },
+        { id: 'p2', label: 'Ostkai courtyard', subtitle: 'Until 31 March', metadata: '25%', href: '#ostkai', selected: true },
       ],
     },
     template: `
       <div style="display: grid; gap: 16px; max-width: 760px;">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
           <lc-card variant="outlined" title="Projects">
+            <p style="margin: 0 0 8px;">Both projects are on schedule.</p>
             <lc-list [items]="projects" [flushEnd]="true" [showDividers]="true" [showChevron]="true" />
           </lc-card>
           <lc-card variant="outlined" title="Open tasks">
