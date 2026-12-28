@@ -5,7 +5,8 @@
     @if (interactive()) {
       <button class="dep-viewer__btn" (click)="zoomControl.in()" [attr.title]="zoomInAriaLabel()" [attr.aria-label]="zoomInAriaLabel()">+</button>
       <span class="dep-viewer__zoom">{{ zoomControl.text() }}</span>
-      <button class="dep-viewer__btn" (click)="zoomControl.out()" [attr.title]="zoomOutAriaLabel()" [attr.aria-label]="zoomOutAriaLabel()">−</button>
+      <!-- `aria-disabled`, so a reader who steps down with the keyboard keeps the focus on the button. -->
+      <button class="dep-viewer__btn" (click)="zoomOut()" [attr.title]="zoomOutAriaLabel()" [attr.aria-label]="zoomOutAriaLabel()" [attr.aria-disabled]="atLeastZoom() ? 'true' : null">−</button>
       <button class="dep-viewer__btn dep-viewer__btn--reset" (click)="resetView()" [attr.title]="resetZoomAriaLabel()" [attr.aria-label]="resetZoomAriaLabel()">⟲</button>
     }
     <span class="dep-viewer__direction-label">{{ direction() === 'horizontal' ? '→' : '↓' }}</span>

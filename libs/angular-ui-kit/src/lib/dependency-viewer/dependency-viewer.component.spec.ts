@@ -1262,6 +1262,67 @@ describe('DependencyViewerComponent', () => {
     expectAllInside(800, 400);
   });
 
+  // Since 4.2.
+  describe('the least zoom', () => {
+    const minus = () => el.querySelectorAll('.dep-viewer__btn')[1] as HTMLButtonElement;
+    const plus = () => el.querySelectorAll('.dep-viewer__btn')[0] as HTMLButtonElement;
+    const press = (button: HTMLButtonElement) => {
+      button.click();
+      fixture.detectChanges();
+      return viewerOf().zoom();
+    };
+    const wheel = (deltaY: number) => {
+      el.querySelector('.dep-viewer__canvas')?.dispatchEvent(new WheelEvent('wheel', { deltaY, cancelable: true, bubbles: true }));
+      fixture.detectChanges();
+      return viewerOf().zoom();
+    };
+    /** A graph that the frame shows at less than 25 %. */
+    const small = () => {
+      host.root.set(wideTree(120));
+      fixture.detectChanges();
+      enableAutoFit(500, 200);
+      const fitted = viewerOf().zoom();
+      expect(fitted).toBeLessThan(25); // precondition
+      return fitted;
+    };
+
+    it('"minus" never enlarges a graph that is fitted below 25 %', () => {
+      const fitted = small();
+      expect(press(minus())).toBe(fitted);
+      expect(wheel(120)).toBe(fitted);
+      expect(minus().getAttribute('aria-disabled')).toBe('true');
+      // `aria-disabled`, not `disabled`: the button keeps the focus of the keyboard.
+      expect(minus().disabled).toBe(false);
+    });
+
+    it('"plus" steps up from the fitted zoom, and "minus" comes back to it', () => {
+      const fitted = small();
+      expect(press(plus())).toBeCloseTo(fitted + 25, 5);
+      expect(minus().hasAttribute('aria-disabled')).toBe(false);
+      expect(el.querySelector('.dep-viewer__zoom')?.textContent).toBe(`${Math.round(fitted + 25)}%`);
+      expect(press(minus())).toBeCloseTo(fitted, 5);
+      expect(press(minus())).toBeCloseTo(fitted, 5);
+      expect(minus().getAttribute('aria-disabled')).toBe('true');
+      expect(el.querySelector('.dep-viewer__zoom')?.textContent).toBe(`${Math.round(fitted)}%`);
+    });
+
+    it('stays 25 % without a fit, and where the frame shows the graph larger', () => {
+      expect([press(minus()), press(minus())]).toEqual([75, 50]);
+      expect(minus().hasAttribute('aria-disabled')).toBe(false);
+      expect([press(minus()), press(minus())]).toEqual([25, 25]);
+      expect(minus().getAttribute('aria-disabled')).toBe('true');
+      expect(wheel(-120)).toBe(35);
+      expect([wheel(120), wheel(120)]).toEqual([25, 25]);
+
+      host.root.set(wideTree(4));
+      fixture.detectChanges();
+      enableAutoFit(800, 400);
+      expect(viewerOf().zoom()).toBeGreaterThan(25);
+      for (let i = 0; i < 5; i++) press(minus());
+      expect(viewerOf().zoom()).toBe(25);
+    });
+  });
+
   it('should let auto-fit win over anchor compensation', () => {
     // Both move the pan on relayout. If the anchor effect still ran, it would drag
     // the camera off the fit and push nodes out of frame.

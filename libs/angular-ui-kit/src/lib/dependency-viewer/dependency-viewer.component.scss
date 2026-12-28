@@ -64,6 +64,14 @@
     &--reset {
       margin-inline-start: 4px;
     }
+
+    // "Minus" at the least zoom (since 4.2).
+    &[aria-disabled='true'] {
+      background: transparent;
+      color: var(--lc-ink-2);
+      opacity: var(--lc-disabled-opacity);
+      cursor: not-allowed;
+    }
   }
 
   &__zoom {

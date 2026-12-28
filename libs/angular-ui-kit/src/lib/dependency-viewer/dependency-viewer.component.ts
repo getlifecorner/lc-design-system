@@ -213,6 +213,8 @@ const FIT_PADDING = 24;
 const MAX_FIT_SCALE = 1;
 /** Floor for the fit scale, so a huge graph in a tiny box stays a graph, not a smear. */
 const MIN_FIT_SCALE = 0.05;
+/** The least zoom of the button and the wheel in percent, unless the graph is fitted below it. */
+const MIN_ZOOM = 25;
 
 // ── Label measurement ────────────────────────────────────────────────────────
 
@@ -1694,6 +1696,11 @@ export class DependencyViewerComponent {
 
   protected readonly zoomControl = new ZoomControl({ max: 300 });
   protected readonly zoom = this.zoomControl.level;
+  /** The zoom in percent that the last fit chose. */
+  private readonly fittedZoom = signal(100);
+  /** The least zoom (since 4.2): 25 %, or the fitted one where the frame needs less, so "minus" never enlarges. */
+  private readonly leastZoom = computed(() => Math.min(MIN_ZOOM, this.effectiveFitMode() === 'none' ? MIN_ZOOM : this.fittedZoom()));
+  protected readonly atLeastZoom = computed(() => this.zoom() <= this.leastZoom());
   protected panX = signal(40);
   protected panY = signal(40);
   protected selectedNodeId = signal<string | null>(null);
@@ -2109,6 +2116,7 @@ export class DependencyViewerComponent {
     const scroll = mode === 'fit-width' && natural < floor;
 
     this.zoom.set(scale * 100);
+    this.fittedZoom.set(scale * 100);
     // Invert screen = pan + scale * layout for the box's top-left corner, so the
     // box lands centred in the canvas (or at its start when it scrolls).
     this.panX.set(scroll ? -box.x * scale : (viewW - box.width * scale) / 2 - box.x * scale);
@@ -2264,7 +2272,13 @@ export class DependencyViewerComponent {
     // scrolls sideways; the vertical wheel zooms as before.
     if (this.scrolling() && (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY))) return;
     event.preventDefault();
-    this.zoomControl.by(event.deltaY < 0 ? 10 : -10);
+    if (event.deltaY < 0) this.zoomControl.by(10);
+    else this.zoomOut(10);
+  }
+
+  /** Takes `change` percent off the zoom, down to `leastZoom`; `zoomControl.out()` would raise a level below its own limit. */
+  protected zoomOut(change = 25): void {
+    this.zoom.update((level) => Math.min(level, Math.max(level - change, this.leastZoom())));
   }
 
   // `type` is the category (Class/Table/Feature/…), `tone` what the node says
