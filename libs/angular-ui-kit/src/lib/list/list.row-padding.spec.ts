@@ -40,10 +40,10 @@ describe('ListComponent --lc-list-row-padding-inline', () => {
     // 4.0: a row is a row height high (min-height), with a space-2 (sm: space-1) block padding.
     ['.lc-list__item', 'padding: var(--lc-space-2) var(--lc-list-row-padding-inline, var(--_lc-list-in, var(--lc-card-padding)))'],
     ['.lc-list--sm .lc-list__item', 'padding: var(--lc-space-1) var(--lc-list-row-padding-inline, var(--_lc-list-in, var(--lc-card-padding-sm)))'],
-    ['.lc-list--lg .lc-list__item', 'padding: var(--lc-card-padding) var(--lc-list-row-padding-inline, var(--_lc-list-in, var(--lc-space-5)))'],
+    ['.lc-list--lg .lc-list__item', 'padding: var(--lc-card-padding) var(--lc-list-row-padding-inline, var(--_lc-list-in, min(1.25rem, 20px)))'],
     ['.lc-list--card .lc-list__item', 'padding: 0.75rem var(--lc-list-row-padding-inline, 1rem)'],
     ['.lc-list--sm .lc-list__heading-item', 'padding-inline: var(--lc-list-row-padding-inline, var(--_lc-list-in, var(--lc-card-padding-sm)))'],
-    ['.lc-list--lg .lc-list__heading-item', 'padding-inline: var(--lc-list-row-padding-inline, var(--_lc-list-in, var(--lc-space-5)))'],
+    ['.lc-list--lg .lc-list__heading-item', 'padding-inline: var(--lc-list-row-padding-inline, var(--_lc-list-in, min(1.25rem, 20px)))'],
     ['.lc-list--card .lc-list__heading-item', 'padding-inline: var(--lc-list-row-padding-inline, 1rem)'],
   ])('%s reads the hook and falls back to its size', (selector, expected) => {
     expect(rule(selector)).toContain(expected);

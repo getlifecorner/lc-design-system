@@ -7,6 +7,9 @@
   @return var(--lc-list-row-padding-inline, var(--_lc-list-in, #{$size}));
 }
 
+// Of a `lg` row. With enlarged text it stays 20 px, so the text keeps the width (4.2).
+$_lg-inset: mix.capped(1.25rem);
+
 // ── On a card, a drawer, a dialog or a popover (4.0) ────────────────────────
 // The texts start on the edge of the heading and the text around them: the rows
 // keep 8 px at both sides, and the list reaches as far to the outside. So only the
@@ -503,12 +506,12 @@
 }
 
 .lc-list--lg {
-  --_lc-list-pad: #{row-padding(var(--lc-space-5))};
+  --_lc-list-pad: #{row-padding($_lg-inset)};
   --_lc-list-lead: 48px;
   --_lc-list-lead-gap: var(--lc-gap);
 
   .lc-list__item {
-    padding: var(--lc-card-padding) row-padding(var(--lc-space-5));
+    padding: var(--lc-card-padding) row-padding($_lg-inset);
     --_lc-list-gap: var(--lc-gap);
   }
 
@@ -632,7 +635,7 @@
 }
 
 .lc-list--lg .lc-list__heading-item {
-  padding-inline: row-padding(var(--lc-space-5));
+  padding-inline: row-padding($_lg-inset);
 }
 
 .lc-list--card .lc-list__heading-item {
@@ -670,7 +673,7 @@
 $_list-row-padding: (
   '.lc-list': row-padding(var(--lc-card-padding)),
   '.lc-list--sm': row-padding(var(--lc-card-padding-sm)),
-  '.lc-list--lg': row-padding(var(--lc-space-5)),
+  '.lc-list--lg': row-padding($_lg-inset),
   '.lc-list--card': var(--lc-list-row-padding-inline, 1rem),
 );
 
