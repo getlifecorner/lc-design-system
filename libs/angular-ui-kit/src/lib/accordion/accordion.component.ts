@@ -116,6 +116,7 @@ export class AccordionComponent implements OnInit {
    * `<details open>`, also in prerendered HTML. Since 4.2 a field in the body
    * can take the focus right after the next render (`afterNextRender`); the
    * section is then open at once, so the browser can scroll to the field.
+   * Since 4.3 the whole field stands in view, also in a dialog in Firefox.
    * @default false
    */
   readonly expanded = model<boolean>(false);
@@ -291,9 +292,22 @@ export class AccordionComponent implements OnInit {
 
   /** The browser opened or closed it: page search, a link into the body, the group's `name`. */
   protected onToggle(event: Event): void {
-    const open = (event.target as HTMLDetailsElement).open;
-    if (open === this.renderedOpen) return;
-    this.renderedOpen = open;
-    this.expanded.set(open);
+    const details = event.target as HTMLDetailsElement;
+    if (details.open) this.showFocusedField(details);
+    if (details.open === this.renderedOpen) return;
+    this.renderedOpen = details.open;
+    this.expanded.set(details.open);
+  }
+
+  /**
+   * A field in the body that took the focus as the section opened stands in view as a whole (since 4.3).
+   * After a key press Firefox scrolls back until only the line of the caret shows, which can be after this
+   * event, so the next frame asks for the field. In view already, nothing scrolls.
+   */
+  private showFocusedField(details: HTMLDetailsElement): void {
+    requestAnimationFrame(() =>
+      // `?.()`: jsdom has no `scrollIntoView`.
+      details.querySelector(':scope > .lc-accordion__column :focus')?.scrollIntoView?.({ block: 'nearest' }),
+    );
   }
 }

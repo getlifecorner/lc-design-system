@@ -102,6 +102,8 @@ class WrongFieldInOverlayStoryComponent extends FirstWrongFieldStoryComponent {
   protected readonly access = [
     { term: 'Way up', value: 'Service lift' },
     { term: 'Door', value: 'Fifth floor' },
+    { term: 'Parking', value: 'Courtyard' },
+    { term: 'Water', value: 'Tap beside the door' },
   ];
   protected readonly tools = [
     { term: 'Soil', value: 'Probe' },
