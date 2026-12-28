@@ -55,7 +55,7 @@ const meta: Meta<SidenavComponent> = {
       table: { defaultValue: { summary: 'left' } },
     },
     open: { description: 'Whether the sidenav is currently visible', table: { defaultValue: { summary: 'false' } } },
-    collapsed: { description: 'Collapse to the 66 px icon rail', table: { defaultValue: { summary: 'false' } } },
+    collapsed: { description: 'Collapse to the 66 px icon rail. Give every item of the first level an icon: the rail shows nothing else of it', table: { defaultValue: { summary: 'false' } } },
     activeRoute: {
       description:
         'The current route. Set: the first link whose `route` equals it is the current item (`aria-current="page"` and the current look), whatever the router matches. Empty: the link whose route equals the router URL\'s path, otherwise the longest route the path starts with (`/` only on `/`). Routes are compared as written, so give them as absolute paths (`\'/projects\'`)',
@@ -2771,7 +2771,7 @@ export const RailGroupLinks: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1: `groupLinks` on the collapsed rail. Left with `railItems` and `railGroupMenu`: the page of a group is the first entry of its menu, with a line below it, instead of the menu\'s head; „Halmgrund green roof“, a group inside, starts its section the same way. „Money“ has no page and keeps its head. The current page marks the entry in the menu and the icon on the rail (`aria-current="page"`). The story opens „Projects“; the arrow keys go through the entries, Escape closes the menu and returns to the rail. Right without `railItems`: the icon of a group is the link to its page, and the rail stays collapsed.',
+          'Since 4.1: `groupLinks` on the collapsed rail. Left with `railItems` and `railGroupMenu`: the page of a group is the first entry of its menu, with a line below it, instead of the menu\'s head; „Halmgrund green roof“, a group inside, starts its section the same way. „Money“ has no page and keeps its head. The current page is marked in the menu and on the rail. The story opens „Projects“; the arrow keys go through the entries, Escape closes the menu and returns to the rail. Right without `railItems`: the icon of a group is the link to its page, and the rail stays collapsed.',
       },
     },
   },

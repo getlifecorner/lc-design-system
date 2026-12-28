@@ -322,7 +322,9 @@ export class SidenavComponent implements OnDestroy {
   private readonly routerUrl = signal(this.router.url);
 
   /**
-   * Whether the sidenav is collapsed to icon-only rail (two-way bindable)
+   * Whether the sidenav is collapsed to icon-only rail (two-way bindable). Give every item
+   * of the first level an icon: the rail shows nothing else of it, so an item without one
+   * is an empty tile there.
    * @default false
    */
   readonly collapsed = model(false);
