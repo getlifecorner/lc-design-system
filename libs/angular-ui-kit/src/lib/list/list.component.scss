@@ -861,3 +861,18 @@ $_list-row-padding: (
     -webkit-line-clamp: none;
   }
 }
+
+// Print (4.3): without background graphics white initials on a member colour were not there.
+// Ink and a line in the colour, the same sheet with and without graphics.
+@media print {
+  @for $index from 1 through 6 {
+    .lc-list__avatar--member-#{$index} {
+      background: none;
+      box-shadow: inset 0 0 0 1px var(--lc-member-#{$index});
+    }
+  }
+
+  .lc-list__avatar--member .lc-list__avatar-initials {
+    color: var(--lc-ink);
+  }
+}
