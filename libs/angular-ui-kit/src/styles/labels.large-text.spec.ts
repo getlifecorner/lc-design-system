@@ -11,6 +11,8 @@ const ENLARGED = /^@container style\(--_lc-text-enlarged: 1px\)$/;
 const HYPHENS = { hyphens: 'auto', 'hyphenate-limit-chars': '12 4 3' };
 /** The shared form since 4.2 (`hyphenation.spec.ts`); at normal text the same limit. */
 const SHARED_HYPHENS = { hyphens: 'auto', 'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, 12 4 3)' };
+/** The same for a rule that sets no limit of its own at 100 % text. */
+const PAGE_HYPHENS = { hyphens: 'auto', 'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, inherit)' };
 
 describe('the options of a toggle group', () => {
   const file = 'toggle-group/toggle-group.component.scss';
@@ -238,11 +240,11 @@ describe('the names in a sidenav', () => {
   });
 
   it('break a word of a heading that is longer than its line', () => {
-    expect(rule('.lc-sidenav__section-title')).toEqual({ 'overflow-wrap': 'anywhere', hyphens: 'auto' });
+    expect(rule('.lc-sidenav__section-title')).toEqual({ 'overflow-wrap': 'anywhere', ...PAGE_HYPHENS });
   });
 
   it('take as many lines as they need, the brand and its second line too', () => {
-    const wraps = { 'white-space': 'normal', 'overflow-wrap': 'anywhere', hyphens: 'auto' };
+    const wraps = { 'white-space': 'normal', 'overflow-wrap': 'anywhere', ...PAGE_HYPHENS };
     for (const name of ['nav-label', 'brand-name--one-line', 'brand-subtitle']) {
       expect([name, rule(`.lc-sidenav__${name}`)]).toEqual([name, wraps]);
       expect([name, valuesOf(file, `.lc-sidenav__${name}`)['white-space']]).toEqual([name, 'nowrap']);

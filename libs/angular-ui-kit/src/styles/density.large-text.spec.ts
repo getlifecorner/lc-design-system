@@ -309,7 +309,7 @@ describe('rules for enlarged text only', () => {
     expect(valuesOf(file, '.empty-state--message-md .empty-state__message')['max-width']).toBe('32rem');
     // Not the message: a false hyphen makes an e-mail address wrong.
     const enlarged = rulesOf(file).filter((rule) => ENLARGED.test(rule.at));
-    expect(enlarged.map((rule) => [rule.selectors, rule.body])).toEqual([[['.empty-state__heading'], { hyphens: 'auto', 'hyphenate-limit-chars': '12 4 3' }]]);
+    expect(enlarged.map((rule) => [rule.selectors, rule.body])).toEqual([[['.empty-state__heading'], { hyphens: 'auto', 'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, 12 4 3)' }]]);
     expect(rulesOf(file).filter((rule) => rule.at === '' && JSON.stringify(rule.body).includes('hyphen'))).toEqual([]);
   });
 });
