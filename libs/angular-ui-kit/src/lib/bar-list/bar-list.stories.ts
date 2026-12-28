@@ -37,7 +37,7 @@ Up to about eight rows. For axes, negative values or a target use \`lc-bar-chart
   },
   argTypes: {
     items: { control: 'object', description: 'The rows: `{ id?, label, description?, value, valueText?, accent?, color?, href?, route?, queryParams? }`', table: { defaultValue: { summary: '(required)' } } },
-    layout: { control: 'select', options: ['rows', 'stacked'], description: 'Name, bar and number on one line, or the bar over the full width below the name', table: { defaultValue: { summary: "'rows'" } } },
+    layout: { control: 'select', options: ['rows', 'stacked'], description: 'Name, bar and number on one line, or the bar over the full width below the name. The number never wraps, so with enlarged text a fixed `--lc-bar-list-label-width` can leave no room for the bar in `rows`: use `stacked` in a narrow list, or give that width in %', table: { defaultValue: { summary: "'rows'" } } },
     showBars: { control: 'boolean', description: 'Draws the bar of each row; off for names and numbers only', table: { defaultValue: { summary: 'true' } } },
     selectable: { control: 'boolean', description: 'Makes every row a toggle button; links are ignored then', table: { defaultValue: { summary: 'false' } } },
     selected: { control: 'object', description: 'The ids of the pressed rows (`item.id`, else `item.label`); two-way', table: { defaultValue: { summary: '[]' } } },
@@ -149,7 +149,11 @@ export const LinksDe: Story = {
   }),
 };
 
-/** Narrow cards and long names: the bar takes the full width under the name. */
+/**
+ * Narrow cards and long names: the bar takes the full width under the name. It keeps that width with
+ * enlarged text too, where a fixed `--lc-bar-list-label-width` beside a number that never wraps leaves no
+ * room for the bar in `rows`; in a narrow list use this layout, or give that width in %.
+ */
 export const Stacked: Story = {
   args: {
     items: [

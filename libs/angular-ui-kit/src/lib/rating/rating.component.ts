@@ -52,7 +52,9 @@ export class RatingComponent implements Omit<FormValueControl<number>, 'max'> {
 
   /**
    * Maximum number of stars. Below 1024 px a star is 44 px wide; more stars than
-   * fit at 44 px share the row, at least 24 px each (since 3.64).
+   * fit at 44 px share the row, at least 24 px each (since 3.64). The stars have a least width
+   * (at 200 % text five stars of an input 220 px, ten 240 px, ten read-only ones 256 px), so a row
+   * with ten stars beside a text must be allowed to wrap on a page of 320 px.
    * @default 5
    */
   max = input<number, number | undefined>(5, { transform: (value) => value ?? 5 });

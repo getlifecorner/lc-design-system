@@ -118,7 +118,9 @@ export class BarListComponent {
   /**
    * `rows`: name, bar and number on one line, a grid shared by all rows. `stacked`:
    * the name and the number on one line, the bar over the full width below. Use
-   * `stacked` for narrow cards and long names.
+   * `stacked` for narrow cards and long names. The number never wraps, so with enlarged
+   * text a fixed `--lc-bar-list-label-width` can leave no room for the bar in `rows`: use
+   * `stacked` in a narrow list, or give that width in %.
    * @default 'rows'
    */
   readonly layout = input<BarListLayout>('rows');
