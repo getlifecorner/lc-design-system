@@ -756,7 +756,7 @@ const EXPECT_IN_HTML = [
     return /<div[^>]*\sclass="[^"]*\bhero--align-center\b/.test(hero)
       && /<div[^>]*\sclass="hero__media"[^>]*>(?:<!--[^>]*-->|\s)*<div(?=[^>]*\shero-media)/.test(hero)
       && new RegExp(String.raw`\.hero--align-center${scope}\s*\{\s*text-align:\s*center;?\s*\}`).test(html)
-      && new RegExp(String.raw`\.hero--align-center${scope}\s+\.hero__body${scope}\s*\{\s*margin-inline:\s*auto;?\s*\}`).test(html)
+      && new RegExp(String.raw`\.hero--align-center${scope}\s+\.hero__body${scope}\s*\{\s*margin-inline:\s*auto;\s*text-wrap:\s*balance;?\s*\}`).test(html)
       && new RegExp(String.raw`:where\(\.hero${scope}:not\(\.hero--align-center${scope}\)\)\s*\.hero__inner`).test(html);
   }],
   // Nothing follows the highlight here: the server marks that empty text with a comment (`<!--ngetn-->`).
@@ -776,12 +776,15 @@ const EXPECT_IN_HTML = [
       && /\.lc-header--links-end \.lc-header__spacer\s*\{\s*flex:\s*0 0 0/.test(html)
       && /\.lc-header--no-desktop-logo \.lc-header__logo\s*,[^{}]*:has\(\s*>\s*\.lc-header__logo:only-child\)\s*\{\s*display:\s*none/.test(html);
   }],
-  ['bottom nav: the words beside each label are in the HTML, so the bar has its height before JS (092 AC-109)', (html) => {
+  ['bottom nav: the width each label needs is in the HTML, so the bar has its height before JS (093 AC-103)', (html) => {
     const nav = html.match(/<nav(?=[^>]*\saria-label="Hauptnavigation unten")[^>]*>([^]*?)<\/nav>/)?.[1] ?? '';
-    const labels = [...nav.matchAll(/<span(?=[^>]*\sclass="lc-bottom-nav__label")[^>]*>([^<]*)</g)];
-    const beside = labels.map(([tag]) => tag.match(/\sdata-beside="([^"]*)"/)?.[1]);
-    const words = labels.map((label) => label[1].trim());
-    return words.length > 1 && beside.every((text, i) => text === [words[i - 1], words[i + 1]].filter(Boolean).join('\n'));
+    const labels = [...nav.matchAll(/<span(?=[^>]*\sclass="lc-bottom-nav__label")[^>]*>([^<]*)</g)].map((label) => label[1].trim());
+    const entries = [...nav.matchAll(/<li(?=[^>]*\sclass="lc-bottom-nav__entry")[^>]*>/g)].map(([tag]) => tag);
+    const em = (tag, name) => Number(tag.match(new RegExp(String.raw`[\s";]${name}: ?([\d.]+)`))?.[1]);
+    const sum = em(nav.match(/<ul[^>]*>/)?.[0] ?? '', '--_labels');
+    return labels.length > 1 && entries.length === labels.length
+      && entries.every((tag, i) => tag.includes(` data-label="${labels[i]}"`) && em(tag, '--_label') >= 4)
+      && Math.abs(sum - entries.reduce((total, tag) => total + em(tag, '--_label'), 0)) < 0.02;
   }],
   ['table rowHeaderKey: the cells of the column are row headers, the others are not (092 AC-35)', (html) => {
     const table = html.match(/<lc-table(?=[^>]*\sid="compat-table-410")[^>]*>([^]*?)<\/lc-table>/)?.[1] ?? '';
