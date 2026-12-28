@@ -78,4 +78,18 @@ describe('rating in a narrow column (since 4.1)', () => {
     expect(valuesOf(FILE, `.rating--many${INTERACTIVE} .rating__stars`, BELOW_1024)).toEqual({ 'grid-auto-columns': 'minmax(24px, 44px)' });
     expect(valuesOf(FILE, `.rating--many${INTERACTIVE} .rating__star`, BELOW_1024)).toEqual({ 'inline-size': 'auto' });
   });
+
+  it('stands the first star on the edge of its label, value and help text (since 4.2)', () => {
+    // The box of 44 px hangs out by half of what the glyph leaves of it: 10, 12 and 6 px.
+    expect(['.rating', '.rating--sm', '.rating--lg'].map((size) => valuesOf(FILE, size)['--_glyph'])).toEqual(['24px', '20px', '32px']);
+    const outdented = rulesOf(FILE).filter((rule) => rule.body['margin-inline-start']?.includes('--_glyph'));
+    expect(outdented.map((rule) => [rule.at, rule.selectors, rule.body])).toEqual([
+      [
+        '@media (max-width: 1023.98px)',
+        // Only what can be rated, under a label, and with up to five stars.
+        [`.rating${INTERACTIVE}:not(.rating--many) > .rating__label + .rating__field > .rating__stars`],
+        { 'margin-inline-start': 'calc((var(--_glyph) - 44px) / 2)' },
+      ],
+    ]);
+  });
 });

@@ -13,6 +13,9 @@
 }
 
 .rating {
+  // The box of the star's glyph, in px at every text size (`lc-icon`).
+  --_glyph: 24px;
+
   &__field,
   &__stars {
     min-inline-size: 0;
@@ -105,7 +108,7 @@
   }
 
   &__value {
-    font-size: var(--lc-font-size-sm);
+    font-size: var(--lc-text);
     font-variant-numeric: tabular-nums;
     white-space: normal;
     color: var(--lc-ink-2);
@@ -117,12 +120,16 @@
 
   // Sizes
   &--sm {
+    --_glyph: 20px;
+
     .rating__star {
       padding: 0.0625rem;
     }
   }
 
   &--lg {
+    --_glyph: 32px;
+
     .rating__star {
       padding: 0.1875rem;
     }
@@ -189,6 +196,14 @@
       min-inline-size: 24px;
       min-block-size: 44px;
     }
+  }
+
+  // Since 4.2: under or beside a label the first star stands on the edge of the label, the
+  // value and the help text, and its box hangs out to the start. Not without a label, where
+  // the box would lie on what stands before it, and not with more than five stars, whose
+  // boxes have no fixed width.
+  .rating:not(.rating--readonly):not(.rating--disabled):not(.rating--many) > .rating__label + .rating__field > .rating__stars {
+    margin-inline-start: calc((var(--_glyph) - 44px) / 2);
   }
 
   .rating--many:not(.rating--readonly):not(.rating--disabled) {
