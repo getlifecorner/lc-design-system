@@ -206,10 +206,11 @@ const figureCard = (label: string, figure: string) => `
     <div style="font-size: var(--lc-font-size-xl); font-weight: var(--lc-font-weight-semibold); font-variant-numeric: tabular-nums; color: var(--lc-ink);">${figure}</div>
   </lc-card>`;
 
+// Two cards of 160 px side by side, in a window of 320 px one below the other. They grow with the text.
 const narrowCards = (variant: EmptyStateIconVariant, label: string) => `
-  <section style="display: grid; gap: 8px;">
+  <section style="display: grid; gap: 8px; inline-size: min(20.5rem, 100%);">
     <h3 style="margin: 0; font-size: var(--lc-text); font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">${label}</h3>
-    <div style="display: grid; grid-template-columns: 160px 160px; gap: 8px; align-items: start;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, min(100%, 10rem)); gap: 8px; align-items: start;">
       ${figureCard('Bodenfeuchte', '38 %')}
       <lc-card><lc-empty-state [size]="size" [iconTone]="iconTone" iconVariant="${variant}" icon="chart-bar" message="Noch keine Messwerte" /></lc-card>
       ${figureCard('Wartungen', '12')}
