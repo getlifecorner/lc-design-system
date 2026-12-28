@@ -234,8 +234,9 @@ describe('lc-sidenav — rail tip in the top layer (3.53, request 074)', () => {
       expect(css.indexOf('[data-lc-tip]')).toBeGreaterThan(css.indexOf('::ng-deep .lc-sidenav__rail-item[data-tooltip]:hover::after'));
     });
 
-    it('072-n2: the focus-trap anchors lose their -1 px margin in RTL only', () => {
-      expect(body(':host > ::ng-deep .cdk-focus-trap-anchor:dir(rtl)')).toBe('margin: 0;');
+    it('072-n2: the focus-trap anchors lose their -1 px margin at the sides in RTL only', () => {
+      // 4.2: above and below they keep it. An anchor is 1 px high; without it the rail stood 1 px out of its column.
+      expect(body(':host > ::ng-deep .cdk-focus-trap-anchor:dir(rtl)')).toBe('margin-inline: 0;');
       expect(css.match(/cdk-focus-trap-anchor/g)).toHaveLength(1);
     });
   });

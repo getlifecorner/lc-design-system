@@ -1379,8 +1379,10 @@
 
 // 3.53 (072-n2): in RTL the CDK focus-trap anchors' `margin: -1px`
 // (`.cdk-visually-hidden`) put them 1 px past the page edge (+1 scroll width).
+// Only the sides (since 4.2): the anchors stand above and below the rail, and their
+// margin there takes back the 1 px each is high.
 :host > ::ng-deep .cdk-focus-trap-anchor:dir(rtl) {
-  margin: 0;
+  margin-inline: 0;
 }
 
 @media (forced-colors: active) {
