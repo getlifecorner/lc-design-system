@@ -192,10 +192,12 @@ describe('ListComponent link row styles (3.16)', () => {
     return css.slice(at, css.indexOf('}', at));
   };
 
-  it('gives link rows the 44 px minimum, inherited colour and no underline', () => {
+  it('gives link rows the height of a plain row, inherited colour and no underline', () => {
     const link = rule('.lc-list__item--link');
-    // 4.0: a control's height, 36 px in a compact project and 44 px on touch (foundation.spec.ts).
-    expect(link).toContain('min-height: var(--lc-control-height)');
+    // 4.2: 42 px in a compact project, 56 px in a roomy one and 48 px on touch, as every row (foundation.spec.ts).
+    // Before, a link row had a control's height (36, 44 and 44 px), so a list of links was lower than the list beside it.
+    expect(css).not.toMatch(/\.lc-list__item--link[^{}]*\{[^}]*(?:min-height|min-block-size)/);
+    expect(rule('.lc-list__item')).toContain('min-height: var(--lc-row-height)');
     expect(link).toContain('color: inherit');
     expect(link).toContain('text-decoration: none');
     // A busy row does nothing, so it doesn't answer the pointer.

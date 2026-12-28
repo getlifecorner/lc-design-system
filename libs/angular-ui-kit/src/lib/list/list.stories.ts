@@ -172,7 +172,7 @@ Use for one name per item with an optional line or action; rows with columns to 
 - Long unbroken texts wrap (since 3.3); pointer and hover only on \`clickable\` rows (since 3.3)
 - Selected state: a tinted row and, since 3.33, \`aria-current="true"\` on the row element (pair it with a visible mark such as a badge)
 - Accessible with ARIA list role; \`clickable\` rows are keyboard-operable
-- Link rows (since 3.16): \`ListItem.href\` renders the row as a real \`<a href>\` (middle click, context menu, as high as a control: 36 px with a mouse, 44 px on touch);
+- Link rows (since 3.16): \`ListItem.href\` renders the row as a real \`<a href>\` (middle click, context menu; since 4.2 as high as a plain row: 42 px with a mouse, 48 px on touch);
   \`linkClick\` reports plain clicks for router navigation. A disabled item stays a plain row. Since 4.2 an \`action\`
   stands beside the link, not in it (see *Link Rows With Action*); an \`lcListItem\` template must hold no controls in \`href\` rows
 - Since 3.34: \`focusItem(id, part = 'row')\` moves the focus to a row's button or link (\`'row'\`) or its action
@@ -728,7 +728,7 @@ export const LinkRowsSmall: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'A sources line on an overview page: `sm` link rows with subtitles and a badge, each as high as a small control (32 px with a mouse, 44 px on touch).',
+        story: 'A sources line on an overview page: `sm` link rows with subtitles and a badge, each at least as high as a control (36 px with a mouse, 44 px on touch).',
       },
     },
   },

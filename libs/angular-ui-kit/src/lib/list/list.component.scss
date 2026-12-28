@@ -360,12 +360,10 @@ $_lg-inset: mix.capped(1.25rem);
   }
 }
 
-// Link rows (3.16): an <a> that is the row, at least as high as a control
-// (4.0: 36 px in a compact project, 44 px on touch and in a roomy one), with
-// the clickable row's hover and pressed fills. The inset focus ring is the
+// Link rows (3.16): an <a> that is the row, as high as a plain one (4.2; a control's height
+// before), with the clickable row's hover and pressed fills. The inset focus ring is the
 // row rule above.
 .lc-list__item--link {
-  min-height: var(--lc-control-height);
   color: inherit;
   text-decoration: none;
   cursor: pointer;

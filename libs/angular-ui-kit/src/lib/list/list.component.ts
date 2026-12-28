@@ -113,8 +113,8 @@ export interface ListItem extends ItemRowState {
   ariaLabel?: string;
   /**
    * URL of the row link (since 3.16). The row renders as an `<a>` over its full
-   * area (as high as a control: 36 px with a mouse, 44 px on touch) with real link semantics (middle click, "open in
-   * new tab"). Since 4.2 an `action` stands beside the link, not in it: two Tab
+   * area (since 4.2 as high as a plain row: 42 px with a mouse, 48 px on touch) with real link semantics (middle
+   * click, "open in new tab"). Since 4.2 an `action` stands beside the link, not in it: two Tab
    * stops, the link and then the action. Not emitted: `itemClick` (see
    * `linkClick`). With `disabled` the row is the plain disabled row, no link. A
    * custom `lcListItem` template must not hold controls in `href` rows.
