@@ -43,9 +43,18 @@ Not taken: `build-wp6.md` says "`modal` belongs to no part" under *Backlog* with
 
 ## Release through the pipeline
 
-1. Release commit on the branch, `git switch main && git merge --ff-only <branch>`, `git push origin main`, wait for CI.
-2. The annotated tag `v4.2.0` on the release commit, pushed alone: starts `publish-npm.yml`.
-3. Public once the npm stage is approved with 2FA (`npm stage approve <id>`). The runs and the stage ID are in the reply of the release manager (written after the push, so not in this commit).
+Written after the tag (2026-12-28), so not in the commit the tag stands on.
+
+| Step | Run | Result |
+|---|---|---|
+| CI on `46236f2f` (release commit) | 52298361124 | red, see *The red run*; no tag |
+| Deploy Docs on `46236f2f` | 52298361039 | green |
+| CI on `dd64ea03` (`91f17e51` + docs) | 52300986314 | green, about 8 min: Demo app, Angular 22.0, Angular 22 (entries check 34 of 34), build-and-test |
+| Deploy Docs on `dd64ea03` | 52300986306 | green; `index.json` lists `form-combobox--with-arrow`, `data-display-list--ends-its-card`, `form-switch--semibold-labels`; `/demo/` 200; `/mcp` answers `tools/list` |
+| Tag `v4.2.0` (annotated, `v4.2.0 – lists that read well on a phone, …`) | pushed alone | on `dd64ea03` (`git fetch --tags` confirms); job *tag* of the run skipped, as on a tag run |
+| Publish to npm | 52302805221 | green, 6 min 23 s (tests, build, `npm stage publish` with provenance) |
+
+**npm stage ID: `6a7e39d6-93a1-4841-b593-a770d6024513`** (from the run log; `npm stage list` needs a login on this machine). Public once the owner approves it with 2FA: `npm stage approve 6a7e39d6-93a1-4841-b593-a770d6024513`. Then `npm view @lifecorner/angular-ui-kit@4.2.0 version dist.attestations --json` shows the provenance.
 
 ## For the requester
 
