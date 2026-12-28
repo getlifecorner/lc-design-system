@@ -27,7 +27,8 @@
  *
  * --forced-colors also emulates `forced-colors: active` (Windows high
  * contrast), for the forced-colors rules of a component (request 021). The
- * file names stay the same, so give such a run its own --out directory.
+ * file names stay the same, so give such a run its own --out directory. --axe
+ * leaves out the contrast rule in this mode (axe-options.mjs says why).
  *
  * --touch emulates a touch screen (request 090): `(pointer: coarse)` and
  * `(hover: none)` match at every width, and the page gets touch events. Without
@@ -46,7 +47,8 @@
  * summary line { axe: { shots, violations } } follows, and any violation
  * makes the exit code 1 (request 014).
  * Refuses a Storybook build that is older than the library source (rebuild it).
- * CHROME_PATH overrides the browser.
+ * CHROME_PATH overrides the browser. STORYBOOK_DIR names another static Storybook,
+ * for example a frozen one; its age is not checked.
  *
  * Demo app (since 3.64, after `npx nx run demo:build`):
  *   node tools/agents/story-shots.mjs --demo [--routes=/,/overview,/projects/<slug>,/no-such-page]
@@ -71,11 +73,12 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
+import { axeOptions } from './axe-options.mjs';
 import { storyState } from './story-state.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
-const STORYBOOK = join(ROOT, 'dist/storybook/angular-ui-kit');
+const STORYBOOK = process.env.STORYBOOK_DIR ? resolve(process.env.STORYBOOK_DIR) : join(ROOT, 'dist/storybook/angular-ui-kit');
 const DEMO_DIR = join(ROOT, 'dist/demo/browser');
 
 const args = Object.fromEntries(
@@ -105,9 +108,9 @@ let stories = [];
 
 if (!DEMO) {
   if (!existsSync(join(STORYBOOK, 'index.json'))) {
-    fail('no Storybook build in dist/storybook/angular-ui-kit - run `npx nx build-storybook angular-ui-kit` first');
+    fail(`no Storybook build in ${process.env.STORYBOOK_DIR ?? 'dist/storybook/angular-ui-kit'} - run \`npx nx build-storybook angular-ui-kit\` first`);
   }
-  const sourceChanged = Math.max(
+  const sourceChanged = process.env.STORYBOOK_DIR ? 0 : Math.max(
     newestMtime(join(ROOT, 'libs/angular-ui-kit/src')),
     newestMtime(join(ROOT, 'libs/angular-ui-kit/.storybook')),
   );
@@ -319,7 +322,8 @@ async function waitForStory(story) {
 /** axe-core on the whole page: violations with their targets, incomplete rules with their node count. */
 async function runAxe() {
   await evaluate(axeSource);
-  return evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(axeTags)} } }).then((r) => ({
+  const options = axeOptions(axeTags, { forcedColors: Boolean(args['forced-colors']) });
+  return evaluate(`axe.run(document, ${JSON.stringify(options)}).then((r) => ({
     version: axe.version,
     violations: r.violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target.join(' ')) })),
     incomplete: r.incomplete.map((i) => i.id + ':' + i.nodes.length),
