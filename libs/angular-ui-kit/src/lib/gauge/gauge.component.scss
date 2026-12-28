@@ -14,6 +14,11 @@
   direction: ltr;
 }
 
+// The edge of the empty part (4.2): 1 px of it shows around the track, which is 2 px slimmer.
+.lc-gauge__edge {
+  stroke: var(--lc-field-line);
+}
+
 .lc-gauge__track {
   stroke: var(--lc-track);
 }
@@ -40,4 +45,19 @@
   font-size: min(var(--lc-font-size-3xs), 10px);
   fill: var(--lc-ink-2);
   font-variant-numeric: tabular-nums;
+}
+
+// Forced colours don't change the strokes of an SVG: the empty part is the page with an edge, the value the highlight.
+@media (forced-colors: active) {
+  .lc-gauge__edge {
+    stroke: GrayText;
+  }
+
+  .lc-gauge__track {
+    stroke: Canvas;
+  }
+
+  .lc-gauge__value-arc {
+    stroke: Highlight;
+  }
 }

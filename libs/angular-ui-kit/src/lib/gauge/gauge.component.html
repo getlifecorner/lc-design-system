@@ -7,9 +7,12 @@
 >
   <title>{{ effectiveAriaLabel() }}</title>
 
+  @if (restD()) {
+    <path [attr.d]="restD()" [attr.stroke-width]="strokeW()" fill="none" stroke-linecap="round" class="lc-gauge__edge" />
+  }
   <path
     [attr.d]="trackD()"
-    [attr.stroke-width]="strokeW()"
+    [attr.stroke-width]="strokeW() - 2"
     fill="none"
     stroke-linecap="round"
     class="lc-gauge__track"
@@ -39,8 +42,8 @@
   }
 
   @if (showScale()) {
-    <text [attr.x]="cx() - radius()" [attr.y]="cy() + 14" text-anchor="middle" class="lc-gauge__scale">{{ formatted(0) }}</text>
-    <text [attr.x]="cx() + radius()" [attr.y]="cy() + 14" text-anchor="middle" class="lc-gauge__scale">{{ formatted(max()) }}</text>
+    <text x="0" [attr.y]="scaleY()" text-anchor="start" class="lc-gauge__scale">{{ formatted(0) }}</text>
+    <text [attr.x]="svgSize()" [attr.y]="scaleY()" text-anchor="end" class="lc-gauge__scale">{{ formatted(max()) }}</text>
   }
 
   @if (label()) {

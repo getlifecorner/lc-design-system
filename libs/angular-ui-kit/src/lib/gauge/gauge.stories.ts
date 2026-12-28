@@ -21,7 +21,7 @@ Gauge component for displaying a value on a semicircular scale.
 Use for a reading on a scale from zero to a maximum, such as a load, with its ends shown; a share of work done is \`lc-progress-ring\`.
 
 **Key Features:**
-- Semicircle arc with value and track segments
+- Semicircle arc with value and track segments; the empty part has a line around it (since 4.2), so the end of the scale shows on every ground
 - A tone for the value arc: primary, neutral, success, warning, danger or info
 - Size presets (sm, md, lg): the arc is 100, 160 or 220 px across
 - Configurable max value and suffix

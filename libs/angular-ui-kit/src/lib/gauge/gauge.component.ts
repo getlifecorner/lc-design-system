@@ -156,17 +156,28 @@ export class GaugeComponent {
     return `M${cxv - r},${cyv} A${r},${r} 0 0 1 ${cxv + r},${cyv}`;
   });
 
+  /** Where the value ends on the arc. */
+  private readonly valueEnd = computed(() => {
+    const r = this.radius();
+    const angle = Math.PI * this.fraction();
+    return `${this.cx() - r * Math.cos(angle)},${this.cy() - r * Math.sin(angle)}`;
+  });
+
   protected readonly valueD = computed(() => {
     const r = this.radius();
-    const cxv = this.cx();
-    const cyv = this.cy();
-    const f = this.fraction();
-    if (f <= 0) return '';
-    const angle = Math.PI * f;
-    const x = cxv - r * Math.cos(angle);
-    const y = cyv - r * Math.sin(angle);
-    return `M${cxv - r},${cyv} A${r},${r} 0 0 1 ${x},${y}`;
+    if (this.fraction() <= 0) return '';
+    return `M${this.cx() - r},${this.cy()} A${r},${r} 0 0 1 ${this.valueEnd()}`;
   });
+
+  /** The empty part, from the end of the value to the end of the scale (since 4.2): it has the edge of a field, so none shows beside the value. */
+  protected readonly restD = computed(() => {
+    const r = this.radius();
+    if (this.fraction() >= 1) return '';
+    return `M${this.valueEnd()} A${r},${r} 0 0 1 ${this.cx() + r},${this.cy()}`;
+  });
+
+  /** The baseline of the scale's ends (since 4.2): in `sm` clear of the figures of a wide value in the middle. */
+  protected readonly scaleY = computed(() => this.cy() + (this.size() === 'sm' ? 15.5 : 14));
 
   private readonly lang = injectLang();
 
