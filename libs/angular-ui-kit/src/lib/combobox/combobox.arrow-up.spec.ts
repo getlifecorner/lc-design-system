@@ -5,7 +5,7 @@ import { ComboboxComponent, type ComboboxOption } from './combobox.component';
 const PROJECTS = ['Harbour office', 'Library', 'School annex', 'Town hall', 'Warehouse'];
 
 describe('lc-combobox: ArrowUp with nothing highlighted', () => {
-  let fixture: ComponentFixture<ComboboxComponent>;
+  let fixture: ComponentFixture<ComboboxComponent<string | string[]>>;
   const input = () => (fixture.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement;
   const rows = () => [...document.querySelectorAll<HTMLElement>('.lc-combobox__option')];
   const text = (row: Element | null) => row?.textContent?.trim() ?? null;
@@ -22,7 +22,7 @@ describe('lc-combobox: ArrowUp with nothing highlighted', () => {
   };
 
   const open = (count: number, inputs: Record<string, unknown> = {}) => {
-    fixture = TestBed.createComponent(ComboboxComponent);
+    fixture = TestBed.createComponent<ComboboxComponent<string | string[]>>(ComboboxComponent);
     const options: ComboboxOption[] = PROJECTS.slice(0, count).map((label, i) => ({ value: `p${i + 1}`, label }));
     fixture.componentRef.setInput('options', options);
     for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);

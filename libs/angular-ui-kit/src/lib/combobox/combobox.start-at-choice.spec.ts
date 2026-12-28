@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { NEVER, of } from 'rxjs';
+import { NEVER, of, type Observable } from 'rxjs';
 import { ComboboxComponent, type ComboboxOption } from './combobox.component';
 
 /**
@@ -42,7 +42,7 @@ class Host {
   readonly showArrow = signal(false);
   readonly multiple = signal(false);
   readonly openOnFocus = signal(true);
-  readonly loadOptions = signal<((query: string) => ReturnType<typeof of<ComboboxOption[]>>) | undefined>(undefined);
+  readonly loadOptions = signal<((query: string) => Observable<ComboboxOption[]>) | undefined>(undefined);
   readonly value = signal<string | string[] | null>('4713');
   readonly values: unknown[] = [];
   readonly queries: string[] = [];
