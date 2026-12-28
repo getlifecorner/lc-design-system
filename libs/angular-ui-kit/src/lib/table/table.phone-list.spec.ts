@@ -89,11 +89,14 @@ describe('lc-table by its own width (4.0)', () => {
   it('breaks a word longer than its line, in the rows, the sum row, an empty list and the caption (4.2)', () => {
     const rules = rulesOf('table/table.component.scss').filter(({ body }) => body['overflow-wrap'] === 'anywhere');
     const texts = ['cell--phone-title', 'cell--phone-detail', 'cell--phone-meta', 'empty'].map((part) => `.lc-table__${part}`).join(', ');
+    // The caption's rule holds in every layout, so also in the list (it had one of its own there).
     expect(rules.map(({ at, selectors }) => [at, selectors])).toEqual([
-      ['@container lc-table (width < 560px)', [`.lc-table--phone-list > :is(tbody, tfoot) > tr > :is(${texts})`, '.lc-table--phone-list > .lc-table__caption']],
+      ['', ['.lc-table__caption']],
+      ['@container lc-table (width < 560px)', [`.lc-table--phone-list > :is(tbody, tfoot) > tr > :is(${texts})`]],
     ]);
-    // A hyphen at a place the browser guesses is no help in a list of names.
-    expect(css).not.toContain('hyphens: auto');
+    // A hyphen at a place the browser guesses is no help in a list of names: only the caption has one.
+    const hyphenated = rulesOf('table/table.component.scss').filter(({ body }) => 'hyphens' in body);
+    expect(hyphenated.flatMap(({ selectors }) => selectors)).toEqual(['.lc-table__caption']);
   });
 
   it('cuts a title after two lines, and at enlarged text it shows all of them (4.2)', () => {

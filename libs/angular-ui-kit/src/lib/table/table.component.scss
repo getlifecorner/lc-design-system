@@ -264,6 +264,11 @@
   font-weight: var(--lc-font-weight-semibold);
   line-height: var(--lc-line-height-normal);
   color: var(--lc-ink);
+  // Since 4.2. What stands out of a caption that stays in view moves along with it, so no
+  // scrolling shows it (WCAG 1.4.4). Always, and not `break-word`: that keeps the longest
+  // word in the table's least width, and a table too wide for its caption alone would
+  // turn its scrolling on and off without end.
+  overflow-wrap: anywhere;
 }
 
 // `showCaption=false`: for screen readers only (the clip pattern).
@@ -1546,8 +1551,7 @@
 
     // Since 4.2: a word longer than its line breaks. The title cut it, the label of a sum row lost
     // its start, and anywhere else the list scrolled sideways for it (WCAG 1.4.4).
-    > :is(tbody, tfoot) > tr > :is(.lc-table__cell--phone-title, .lc-table__cell--phone-detail, .lc-table__cell--phone-meta, .lc-table__empty),
-    > .lc-table__caption {
+    > :is(tbody, tfoot) > tr > :is(.lc-table__cell--phone-title, .lc-table__cell--phone-detail, .lc-table__cell--phone-meta, .lc-table__empty) {
       overflow-wrap: anywhere;
     }
 
@@ -1697,8 +1701,12 @@
 
 // Since 4.2: at enlarged text (from a 20 px root) the title of a phone row shows all of its lines
 // (WCAG 1.4.4). A block, because a `-webkit-box` without a clamp puts each element of the title on
-// a line of its own.
+// a line of its own. A long word of the caption breaks with a hyphen.
 @include mix.enlarged-text {
+  .lc-table__caption {
+    @include mix.hyphenate;
+  }
+
   @container lc-table (width < 560px) {
     .lc-table--phone-list tbody tr :is(td, th).lc-table__cell--phone-title {
       display: block;

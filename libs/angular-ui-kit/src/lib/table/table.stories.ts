@@ -3205,7 +3205,7 @@ export const FooterRowSizesDe: Story = {
     docs: {
       description: {
         story:
-          'Since 4.2: the `footerRow` follows `size`, 4 px higher than a row: 38 px for `sm`, 46 px for `md` and 60 px for `lg` with a mouse; 52, 60 and 74 px roomy; 48, 52 and 66 px to touch. Before, it had 46 px in every size, so it was lower than the rows of `lg`. In the phone list it is as high as its lines, and the sum has the size of the details above it (14 px, also with `size="sm"`).',
+          'Since 4.2: the `footerRow` follows `size`, 4 px higher than a row: 38 px for `sm`, 46 px for `md` and 60 px for `lg` with a mouse; 52, 60 and 74 px roomy; 48, 52 and 66 px to touch. Before, it had 46 px in every size, so it was lower than the rows of `lg`. In the phone list it is as high as its lines, and the sum has the size of the details above it (15 px, also with `size="sm"`).',
       },
     },
   },

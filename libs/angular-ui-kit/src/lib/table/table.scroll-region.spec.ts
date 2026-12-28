@@ -107,6 +107,21 @@ describe('TableComponent scroll area (4.1)', () => {
         ],
       ]);
     });
+
+    it('breaks a word wider than the visible part, whether the table scrolls or not, with a hyphen at enlarged text', () => {
+      // The caption stays in view, so a part that stood out of it could not be scrolled to. Measured
+      // with "Rechnungseingangsprüfung" at 320 px and 200 % text (254 px visible): 24 of 24 letters
+      // come into view, 13 without the rule.
+      const caption = rulesOf(TABLE).filter((rule) => rule.selectors.includes('.lc-table__caption'));
+      const always = caption.filter((rule) => rule.at === '').map((rule) => rule.body['overflow-wrap']);
+      // Not `break-word`: the word would stay in the table's least width, and a table that is too wide
+      // for its caption alone would become an area and stop being one without end.
+      expect(always).toEqual(['anywhere']);
+      const enlarged = caption.filter((rule) => rule.at.includes('--_lc-text-enlarged'));
+      expect(enlarged.map((rule) => rule.body)).toEqual([{ hyphens: 'auto', 'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, 12 4 3)' }]);
+      // No rule for a table that scrolls takes the break back.
+      expect(rulesOf(TABLE).filter((rule) => rule.selectors.some((selector) => selector.includes('caption')) && 'overflow-wrap' in rule.body)).toHaveLength(1);
+    });
   });
 
   it('watches the wrapper and the table, which grows with its rows, until the table goes', () => {
