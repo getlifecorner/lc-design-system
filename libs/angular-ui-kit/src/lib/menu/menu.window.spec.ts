@@ -1,5 +1,7 @@
+import { CdkConnectedOverlay } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MenuComponent } from './menu.component';
 import type { MenuItem, MenuPosition } from './menu.component';
 
@@ -68,5 +70,30 @@ describe('lc-menu at its trigger stays inside the window', () => {
   it('leaves a panel beside its trigger alone', () => {
     layout(300, 40, 220);
     expect(shift('right-start')).toBe('');
+  });
+});
+
+/**
+ * With `[anchor]` the panel stands in an overlay of the CDK, which keeps the 8 px.
+ * Measured at 320 px, the anchor moved across the window in LTR and RTL: with the
+ * margin a panel stays at least 16 px from the right edge, without it 0 to 1 px.
+ */
+describe('lc-menu at an anchor stays inside the window', () => {
+  it.each(['ltr', 'rtl'])('the overlay has a viewport margin of 8 px and is pushed inside it (%s)', (dir) => {
+    @Component({
+      imports: [MenuComponent],
+      template: `<button #anchor type="button">More</button><lc-menu [items]="[{ id: 'copy', label: 'Copy' }]" [open]="true" [anchor]="anchor" />`,
+      changeDetection: ChangeDetectionStrategy.OnPush,
+    })
+    class AnchorHost {}
+    document.documentElement.dir = dir;
+    const fixture = TestBed.createComponent(AnchorHost);
+    fixture.detectChanges();
+    const overlay = fixture.debugElement.query(By.directive(MenuComponent)).queryAllNodes(By.directive(CdkConnectedOverlay))[0].injector.get(CdkConnectedOverlay);
+    expect(overlay.viewportMargin).toBe(8);
+    expect(overlay.push).toBe(true);
+    expect(document.querySelector('.cdk-overlay-container .lc-menu__dropdown')).not.toBeNull();
+    fixture.destroy();
+    document.documentElement.removeAttribute('dir');
   });
 });
