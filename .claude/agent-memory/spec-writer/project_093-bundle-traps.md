@@ -13,4 +13,8 @@ Read 2026-12-28 against 4.1.0 (`6ba1a102`); re-check with grep before relying on
 - **Packages without shared files:** by component folder (WP1 lists/tables/records, WP2 frame/nav, WP3 charts/viewers, WP4 fields, WP5 overlays/cards/actions, WP6 foundation/demo/docs/tools plus sweep-only folders); shared `styles/*.spec.ts` edited only inside the `describe` of the own component; design rows name the package that builds them.
 - **Rule for the owner's "Alles erledigen":** closed points are listed in *Resolution* with a reason; the one row the owner keeps is C-5 (`CLAUDE.md` row for the type check).
 
+Item 3 (FI-1…FI-15 finance app, added while the spec ran; AC-115…137, rows in work are never renumbered: append a new group and extend the generator, the old rows must diff clean):
+- Premises read: print rule 0,1,0 vs painting rule 0,3,0 in `app-shell.component.scss` (l. 359 / 178); `action` with `href` is off on purpose since 3.37; tree toggle 20 px in a 20 px slot with no gap; compact `--lc-text` is 14 px = `--lc-font-size-sm`, so moving text readers to `--lc-text` changes nothing at 1280 mouse, but `--lc-text-sm` (13) would; chart legends disagree at 1280 already (14 px in four, 13 px in three). A text-role wish reaching many folders is split by package (one row each) plus a census + spec row for WP6.
+- Placing new folders: timeline → WP1, tabs → WP2, scatter-plot → WP3.
+
 Related: [[project-092-bundle-traps]]
