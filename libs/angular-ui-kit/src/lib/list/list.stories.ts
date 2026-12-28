@@ -24,6 +24,21 @@ class ProjectTasksComponent {
   ];
 }
 
+/** The same tasks as the last part of a card. */
+@Component({
+  selector: 'lc-story-open-tasks',
+  standalone: true,
+  imports: [ListComponent],
+  template: `<lc-list [items]="tasks" [flushEnd]="true" [clickable]="true" [showDividers]="true" [showChevron]="true" />`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class OpenTasksComponent {
+  readonly tasks: ListItem[] = [
+    { id: 't1', label: 'Order the raised beds', subtitle: 'In progress · Ben Ito', metadata: '60%' },
+    { id: 't2', label: 'Choose the lighting', subtitle: 'To do · Ben Ito', metadata: '0%', selected: true },
+  ];
+}
+
 /**
  * Lists display structured item collections with rich content support.
  * Each item can have an avatar or icon, label with subtitle and description,
@@ -62,6 +77,12 @@ const meta: Meta<ListComponent> = {
       control: 'boolean',
       description:
         'Since 4.1: the rows run to the side edges of the card, drawer, modal or popover around the list, and their texts stay in line with its heading. Works at any depth, also in a component of your own. Without effect outside such a surface, with `framed` and with `variant="card"`',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    flushEnd: {
+      control: 'boolean',
+      description:
+        "Since 4.2: the list is the last part of its card or popover: as `flush`, and the last row also reaches the lower edge and closes the corners. Works at any depth; the element of your own around the list has to be the last one in the card's body and has no padding. In a card with a footer, a drawer or a modal it is `flush` only (see *Ends Its Card*)",
       table: { defaultValue: { summary: 'false' } },
     },
     clickable: {
@@ -1234,6 +1255,49 @@ export const FlushInACard: Story = {
         <lc-card variant="outlined" padding="none">
           <lc-list [items]="projects" [flush]="true" [showDividers]="true" [showChevron]="true" />
         </lc-card>
+      </div>`,
+  }),
+};
+
+/** Since 4.2: `flushEnd` for the list that ends its card: the last row closes the lower corners. */
+export const EndsItsCard: Story = {
+  name: 'Ends Its Card',
+  decorators: [moduleMetadata({ imports: [CardComponent, OpenTasksComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "Since 4.2: with `flushEnd` a list that is the last part of a card reaches its lower edge too, so the ground of the last row (selected here) closes the corners of the card. In the first card the list stands directly in the body. In the second it stands in a component of its own; that element has to be the last one in the body and has no padding. The third card is higher than its content, because the text beside it is longer: the list still ends on the card's edge. `flushEnd` includes `flush`; in a popover it works the same way.",
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      projects: [
+        { id: 'p1', label: 'Morgenbucht roof garden', metadata: '72%', href: '#morgenbucht' },
+        { id: 'p2', label: 'Ostkai courtyard', metadata: '25%', href: '#ostkai', selected: true },
+      ],
+    },
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 760px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start;">
+          <lc-card variant="outlined" title="Projects">
+            <lc-list [items]="projects" [flushEnd]="true" [showDividers]="true" [showChevron]="true" />
+          </lc-card>
+          <lc-card variant="outlined" title="Open tasks">
+            <p style="margin: 0 0 8px;">Two of four tasks are done.</p>
+            <lc-story-open-tasks />
+          </lc-card>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+          <lc-card variant="outlined" title="Open tasks">
+            <lc-story-open-tasks />
+          </lc-card>
+          <lc-card variant="outlined" title="Next visit">
+            <p style="margin: 0;">On Thursday we measure the roof at Ostkai with the structural engineer, check the outlets for the rainwater and agree with the caretaker where the material can stand. The samples of the paving come along, so the owners can choose the colour in daylight. Please bring the plan of the upper floor and the keys of the stairwell.</p>
+          </lc-card>
+        </div>
       </div>`,
   }),
 };

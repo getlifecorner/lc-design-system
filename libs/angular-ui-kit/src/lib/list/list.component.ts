@@ -213,7 +213,8 @@ export type ListItemPart = 'row' | 'action';
  *   only the ground of a hovered or selected row stands out by 8 px. A `framed`
  *   list, the variant `card` and a list in a body without padding keep theirs
  * - `flush` (since 4.1): the rows run to the side edges of that card, drawer, modal
- *   or popover, and their texts stay in line with its heading
+ *   or popover, and their texts stay in line with its heading; with `flushEnd`
+ *   (since 4.2) the last row also closes the lower corners of the card
  * - `--lc-list-row-padding-inline` (since 4.0; default sm 12 / md 17 / lg 20 px):
  *   the room at both sides of every row. A list that sets it stays where it is,
  *   also in a card
@@ -238,8 +239,9 @@ export type ListItemPart = 'row' | 'action';
   viewProviders: [ɵprovideKitIcons([ICON_CHEVRON_RIGHT])],
   // Flat rows on a card, a drawer, a dialog or a popover: they line up with the text there (the sheet's first rules).
   host: {
-    '[class.lc-list-host--bare]': 'onCard() && !flush()',
-    '[class.lc-list-host--flush]': 'onCard() && flush()',
+    '[class.lc-list-host--bare]': 'onCard() && !(flush() || flushEnd())',
+    '[class.lc-list-host--flush]': 'onCard() && (flush() || flushEnd())',
+    '[class.lc-ends-card]': 'onCard() && flushEnd()',
   },
 })
 export class ListComponent {
@@ -296,6 +298,16 @@ export class ListComponent {
    * @default false
    */
   flush = input<boolean>(false);
+
+  /**
+   * The list is the last part of its card or popover (since 4.2): as `flush`, and
+   * the last row also reaches the lower edge and closes the corners. Works at any
+   * depth; the element of your own around the list has to be the last one in the
+   * card's body and has no padding. In a card with a footer, a drawer or a modal
+   * it is `flush` only.
+   * @default false
+   */
+  flushEnd = input<boolean>(false);
 
   /** Flat rows on such a surface, without a frame of their own. */
   protected readonly onCard = computed(() => this.inSurface && !this.framed() && this.variant() !== 'card');

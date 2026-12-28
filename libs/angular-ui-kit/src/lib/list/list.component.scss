@@ -49,6 +49,18 @@ $_lg-inset: mix.capped(1.25rem);
   border-radius: 0;
 }
 
+// `flushEnd` (4.2), directly in the body: the list takes the rest of the card and its lower
+// corners, so the ground of the last row closes the card. In a component of the page the
+// element around it does so (`card.component.scss`, `popover.component.scss`).
+.card__body:last-child > :host(.lc-ends-card:last-child),
+.popover__panel > :host(.lc-ends-card:last-child) {
+  flex-grow: 1;
+  overflow: clip;
+  margin-block-end: calc(-1 * var(--_lc-surface-in, 0px));
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+
 // List Component Styles
 .lc-list {
   display: flex;
