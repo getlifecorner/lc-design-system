@@ -17,13 +17,14 @@ describe('DrawerComponent close target and heading', () => {
   };
 
   // Stated reason (4.0): the × is the shared part `close`; its ground on hover and its ring are the 32 px slot, not the 44 px target.
+  // Stated reason (4.2): both keep their px with enlarged text (`styles/parts.spec.ts` computes them).
   it('AC-5: the close button is 44 × 44 in its old 32 px slot and never shrinks', () => {
     const close = body('.lc-drawer__close');
-    expect(close).toMatch(/\sinline-size: var\(--lc-touch\);/);
-    expect(close).toMatch(/\sblock-size: var\(--lc-touch\);/);
-    expect(close).toMatch(/margin: calc\(\(2rem - var\(--lc-touch\)\) \/ 2\);/);
+    expect(close).toMatch(/\sinline-size: min\(var\(--lc-touch\), 44px\);/);
+    expect(close).toMatch(/\sblock-size: min\(var\(--lc-touch\), 44px\);/);
+    expect(close).toMatch(/margin: calc\(\(min\(2rem, 32px\) - min\(var\(--lc-touch\), 44px\)\) \/ 2\);/);
     expect(close).toMatch(/flex: none;/);
-    expect(close).toMatch(/padding: calc\(\(var\(--lc-touch\) - 2rem\) \/ 2\);/);
+    expect(close).toMatch(/padding: calc\(\(min\(var\(--lc-touch\), 44px\) - min\(2rem, 32px\)\) \/ 2\);/);
     expect(close).toMatch(/background-clip: content-box;/);
   });
 
@@ -37,7 +38,7 @@ describe('DrawerComponent close target and heading', () => {
   it('AC-6: the focus ring goes round the slot, clear of what stands beside it', () => {
     const ring = body('.lc-drawer__close:focus-visible');
     expect(ring).toMatch(/outline: 2px solid var\(--lc-focus\);/);
-    expect(ring).toMatch(/outline-offset: calc\(\(2rem - var\(--lc-touch\)\) \/ 2\);/);
+    expect(ring).toMatch(/outline-offset: calc\(-1 \* \(min\(var\(--lc-touch\), 44px\) - min\(2rem, 32px\)\) \/ 2\);/);
   });
 
   it('AC-5: the heading keeps 12 px to the button and wraps a long word with a hyphen', () => {

@@ -25,10 +25,11 @@ describe('ToastComponent tap targets', () => {
   it('AC-6: the close button is a 44 × 44 box whose margin keeps the 20 px icon slot', () => {
     const close = rule('.lc-toast__close');
     // Stated reason (4.0): the × is the shared part `close`, whose 32 px ground is the box without its padding.
-    expect(close).toMatch(/\sinline-size: var\(--lc-touch\);/);
-    expect(close).toMatch(/\sblock-size: var\(--lc-touch\);/);
+    // Stated reason (4.2): it stays 44 px with enlarged text (`styles/parts.spec.ts` computes it).
+    expect(close).toMatch(/\sinline-size: min\(var\(--lc-touch\), 44px\);/);
+    expect(close).toMatch(/\sblock-size: min\(var\(--lc-touch\), 44px\);/);
     expect(close).toMatch(/background-clip: content-box;/);
-    expect(close).toMatch(/margin: calc\(\(20px - var\(--lc-touch\)\) \/ 2\);/);
+    expect(close).toMatch(/margin: calc\(\(20px - min\(var\(--lc-touch\), 44px\)\) \/ 2\);/);
   });
 
   it('AC-6: the action is at least 44 × 44, centred on its old one-line box', () => {
@@ -50,7 +51,8 @@ describe('ToastComponent tap targets', () => {
     // Stated reason (4.0): the ring of the × is the kit's focus colour, on its 32 px ground.
     const close = rule('.lc-toast__close:focus-visible');
     expect(close).toMatch(/outline: 2px solid var\(--lc-focus\);/);
-    expect(close).toMatch(/outline-offset: calc\(\(2rem - var\(--lc-touch\)\) \/ 2\);/);
+    // Stated reason (4.2): 44 px and 32 px at most, with enlarged text too.
+    expect(close).toMatch(/outline-offset: calc\(-1 \* \(min\(var\(--lc-touch\), 44px\) - min\(2rem, 32px\)\) \/ 2\);/);
   });
 
   it('AC-6: a long word breaks inside the message', () => {

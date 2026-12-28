@@ -374,8 +374,9 @@ describe('NextStepCardComponent', () => {
 
     it('draws the dismiss × as a 44 px quiet button with a focus ring (4.0)', () => {
       const dismiss = /\.lc-next-step-card__dismiss\s*{([^}]*)}/.exec(css)?.[1] ?? '';
-      expect(dismiss).toMatch(/inline-size:\s*var\(--lc-touch\)/);
-      expect(dismiss).toMatch(/block-size:\s*var\(--lc-touch\)/);
+      // Stated reason (4.2): it stays 44 px with enlarged text (`styles/parts.spec.ts` computes it).
+      expect(dismiss).toMatch(/inline-size:\s*min\(var\(--lc-touch\), 44px\)/);
+      expect(dismiss).toMatch(/block-size:\s*min\(var\(--lc-touch\), 44px\)/);
       expect(css).toMatch(/\.lc-next-step-card__dismiss:focus-visible\s*{\s*outline:\s*2px solid var\(--lc-focus\)/);
     });
 

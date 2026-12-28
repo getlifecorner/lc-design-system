@@ -103,18 +103,25 @@
 
 // Closes or dismisses: 44 px to touch, a 32 px ground on hover, the focus ring on
 // that ground, a 20 px glyph (`<lc-icon name="x-mark" size="sm">`). In its row it
-// takes only `$slot`: 2rem ends the ground on the edge of the content, 20px the glyph.
-@mixin close($slot: 2rem) {
+// takes only `$slot`: the ground, which then ends on the edge of the content, or 20px
+// for the glyph alone. With enlarged text they keep their px, as the glyph does: in rem
+// the target would lie over the text beside it and reach past the card.
+$close-target: min(var(--lc-touch), 44px);
+$close-ground: min(2rem, 32px);
+
+@mixin close($slot: $close-ground) {
+  $around: calc(($close-target - $close-ground) / 2);
+
   flex: none;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  inline-size: var(--lc-touch);
-  block-size: var(--lc-touch);
-  margin: calc((#{$slot} - var(--lc-touch)) / 2);
-  padding: calc((var(--lc-touch) - 2rem) / 2);
+  inline-size: $close-target;
+  block-size: $close-target;
+  margin: calc(($slot - $close-target) / 2);
+  padding: $around;
   border: none;
-  border-radius: calc((var(--lc-touch) - 2rem) / 2 + 0.5rem);
+  border-radius: calc($around + min(0.5rem, 8px));
   background: none;
   background-clip: content-box;
   color: var(--lc-ink-3);
@@ -128,7 +135,7 @@
 
   &:focus-visible {
     outline: 2px solid var(--lc-focus);
-    outline-offset: calc((2rem - var(--lc-touch)) / 2);
+    outline-offset: calc(-1 * $around);
   }
 }
 

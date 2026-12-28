@@ -577,9 +577,10 @@ describe('ModalComponent', () => {
       it('makes the close button a 44 px target', () => {
         const start = css.indexOf('.lc-modal__close {');
         const close = css.slice(start, css.indexOf('}', start));
-        // Stated reason (4.0): the × is the shared part `close`.
-        expect(close).toMatch(/inline-size:\s*var\(--lc-touch\)/);
-        expect(close).toMatch(/block-size:\s*var\(--lc-touch\)/);
+        // Stated reason (4.0): the × is the shared part `close`; (4.2) it stays 44 px with
+        // enlarged text (`styles/parts.spec.ts` computes it).
+        expect(close).toMatch(/inline-size:\s*min\(var\(--lc-touch\), 44px\)/);
+        expect(close).toMatch(/block-size:\s*min\(var\(--lc-touch\), 44px\)/);
       });
 
       it('draws the sheet full width at the bottom, clear of the safe area, at most 90dvh', () => {
