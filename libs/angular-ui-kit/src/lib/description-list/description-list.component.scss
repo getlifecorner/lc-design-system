@@ -739,6 +739,14 @@ lc-icon.lc-dl__external-icon {
   flex-basis: min(100%, calc(8em + 2 * var(--lc-space-1)));
 }
 
+// `valueNowrap` (since 4.2): the whole value is the basis, as with value lines
+// above. Beside it the term wraps down to its `6em`; below that the value moves to
+// its own line. No `white-space: nowrap`: a value wider than the row must still
+// break. The class stands twice to win over the bases of icon, link and action.
+.lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--nowrap.lc-dl__value--nowrap {
+  flex-basis: max-content;
+}
+
 // ── word breaks (3.37) ──────────────────────
 // A space between a link or a time and its suffix, for the text only: 0 px
 // wide, so the suffix keeps its 6 px margin as its only gap.

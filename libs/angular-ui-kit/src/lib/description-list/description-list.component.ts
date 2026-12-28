@@ -242,6 +242,7 @@ let nextUniqueId = 0;
  *   touch), an avatar before the term (`avatar`), a chevron on rows that lead
  *   somewhere (`showChevron`), lines in the `stacked` layout too (`separator`), and
  *   a `total` whose ground runs to the side edges of the card (`flush`).
+ * - Since 4.2: values that stay on one line (`valueNowrap`).
  *
  * @example
  * ```html
@@ -350,6 +351,16 @@ export class DescriptionListComponent {
    * @default false
    */
   readonly flush = input<boolean>(false);
+
+  /**
+   * Keeps every value on one line in the `rows` layout, for amounts, dates and short
+   * figures: in a narrow row the term wraps, not the value (since 4.2). Where both do
+   * not fit beside each other, the value takes a line of its own. Only a value that is
+   * wider than the whole row still breaks, so nothing is cut. In `stacked` a value has
+   * the whole width already.
+   * @default false
+   */
+  readonly valueNowrap = input<boolean>(false);
 
   /** Emitted when a row is clicked (or activated via keyboard when `clickable`), not for its `action`. */
   readonly itemClick = output<DescriptionListItem>();
@@ -476,10 +487,11 @@ export class DescriptionListComponent {
     // an icon widens the value's `rows` basis; without one the string is as
     // before. Since 3.49: so does an external link's icon. Since 3.53: a status
     // dot widens it like an icon; value lines take their widest line as the
-    // basis (`lc-dl__value--lines`).
+    // basis (`lc-dl__value--lines`). Since 4.2: `valueNowrap` does that for every value.
     const base = `lc-dl__value lc-dl__value--${item.total ? 'strong' : (item.emphasis ?? 'default')}${this.hasLines(item) ? ' lc-dl__value--lines' : ''}`;
     const icon = item.icon || this.toneOf(item) ? `${base} lc-dl__value--icon` : base;
-    return this.isExternal(item) ? `${icon} lc-dl__value--external` : icon;
+    const link = this.isExternal(item) ? `${icon} lc-dl__value--external` : icon;
+    return this.valueNowrap() && this.layout() === 'rows' ? `${link} lc-dl__value--nowrap` : link;
   }
 
   /** Since 3.49: an `external` item with an `href` (without one, `external` is ignored). */

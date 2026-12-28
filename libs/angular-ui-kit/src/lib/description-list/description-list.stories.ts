@@ -73,6 +73,7 @@ Use for the fields of one record as term and value; a collection of items is \`l
   *Row Actions*); an \`avatar\` before the term (see *Row Avatars*); \`separator\` in the \`stacked\` layout too (see
   *Stacked Dividers*); \`showChevron\` on rows that lead somewhere (see *Chevron Rows*); \`flush\` for the ground of a
   \`total\` in a component of your own (see *Total In Your Own Component*)
+- Since 4.2: \`valueNowrap\` keeps every value on one line in \`rows\`; the term wraps instead (see *Value Nowrap (DE)*)
 `,
       },
     },
@@ -140,6 +141,12 @@ Use for the fields of one record as term and value; a collection of items is \`l
       control: 'boolean',
       description:
         'Since 4.1: the ground of a `total` runs to the side edges of the card, drawer, modal or popover around the list; its texts stay in line with the other rows. Directly in such a body it does so by itself; set it for a list in a component of your own. Without effect outside such a surface and without a `total`.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    valueNowrap: {
+      control: 'boolean',
+      description:
+        'Since 4.2: keeps every value on one line in the `rows` layout, for amounts, dates and short figures: in a narrow row the term wraps, not the value. Where both do not fit beside each other, the value takes a line of its own; only a value wider than the whole row still breaks. In `stacked` a value has the whole width already.',
       table: { defaultValue: { summary: 'false' } },
     },
     showChevron: {
@@ -1410,6 +1417,44 @@ export const ClickableTotal: Story = {
           <h3 style="margin: 0 0 12px; font-size: 16px; color: var(--lc-ink);">rows, on the page</h3>
           <lc-description-list [items]="items" layout="rows" [clickable]="true" [showChevron]="showChevron" (itemClick)="itemClick($event)" />
         </section>
+      </div>`,
+  }),
+};
+
+/** Since 4.2: an amount and its change on one line in half a card. */
+export const ValueNowrapDe: Story = {
+  name: 'Value Nowrap (DE)',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  args: {
+    items: [
+      { term: 'Pflegeverträge und Winterdienst', value: '14.800,00 € · +12,4 %' },
+      { term: 'Pflanzen, Erde und Substrat', value: '38.400,00 € · −3,1 %' },
+      { term: 'Fuhrpark und Geräte', value: '9.250,00 € · +0,8 %' },
+      { term: 'Verglichen mit dem Zeitraum', value: '01.10.2026 – 31.10.2026' },
+      { term: 'Bericht', value: 'kostenvergleich-oktober-2026.pdf' },
+    ],
+    valueNowrap: true,
+  },
+  parameters: {
+    lang: 'de',
+    controls: { include: ['items', 'valueNowrap'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: the same list twice. On the left the row is shared, so an amount can break before its change. On the right `valueNowrap` keeps every value on one line and the term wraps. Where the two do not fit beside each other, the value stands on its own line at the end of the row. A value that is wider than the whole row still breaks, so nothing is cut at 320 px or with text at 200 %.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; align-items: start; max-width: 640px;">
+        <lc-card variant="outlined" title="Geteilte Zeile">
+          <lc-description-list [items]="items" />
+        </lc-card>
+        <lc-card variant="outlined" title="Wert in einer Zeile">
+          <lc-description-list [items]="items" [valueNowrap]="valueNowrap" />
+        </lc-card>
       </div>`,
   }),
 };
