@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, signal } from '@angular/core';
-import { FormField, form, required, submit } from '@angular/forms/signals';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, Injector, afterNextRender, inject, input, signal } from '@angular/core';
+import { type FieldTree, FormField, form, required, submit } from '@angular/forms/signals';
 import { AccordionComponent } from './accordion.component';
 import { AccordionHeaderDirective } from './accordion-header.directive';
 import { AccordionContentDirective } from './accordion-content.directive';
@@ -9,8 +10,15 @@ import { BadgeComponent } from '../badge/badge.component';
 import { CardComponent } from '../card/card.component';
 import { DescriptionListComponent } from '../description-list/description-list.component';
 import { ButtonComponent } from '../button/button.component';
+import { DrawerComponent } from '../drawer/drawer.component';
 import { InputComponent } from '../input/input.component';
+import { ModalComponent } from '../modal/modal.component';
 import { NoteComponent } from '../note/note.component';
+
+interface VisitForm {
+  project: string;
+  key: string;
+}
 
 /** A form in two sections; sending it opens the section with the first wrong field (since 4.2). */
 @Component({
@@ -35,7 +43,7 @@ class FirstWrongFieldStoryComponent {
   protected readonly visitOpen = signal(true);
   protected readonly accessOpen = signal(false);
   protected readonly sent = signal('');
-  protected readonly f = form(signal({ project: 'Morgenbucht roof garden', key: '' }), (p) => {
+  protected readonly f: FieldTree<VisitForm> = form(signal<VisitForm>({ project: 'Morgenbucht roof garden', key: '' }), (p) => {
     required(p.project, { message: 'Enter a project.' });
     required(p.key, { message: 'Enter who has the key.' });
   });
@@ -53,6 +61,49 @@ class FirstWrongFieldStoryComponent {
     });
   }
 }
+
+/** The same form in a dialog or a drawer, whose body scrolls on a phone. */
+@Component({
+  selector: 'lc-story-wrong-field-in-overlay',
+  imports: [AccordionComponent, ButtonComponent, DescriptionListComponent, DrawerComponent, FormField, InputComponent, ModalComponent, NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <lc-button (clicked)="open.set(true)">Plan the visit</lc-button>
+    @if (place() === 'dialog') {
+      <lc-modal title="Site visit" size="sm" [open]="open()" (closed)="open.set(false)"><ng-container [ngTemplateOutlet]="visit" /></lc-modal>
+    } @else {
+      <lc-drawer title="Site visit" [open]="open()" (closed)="open.set(false)"><ng-container [ngTemplateOutlet]="visit" /></lc-drawer>
+    }
+    <ng-template #visit>
+      <form novalidate style="display: grid; gap: 16px" (submit)="send($event)">
+        <lc-accordion title="Site visit" [(expanded)]="visitOpen">
+          <lc-input label="Project" [formField]="f.project" />
+          <lc-description-list [items]="facts" />
+        </lc-accordion>
+        <lc-accordion title="Access to the roof" [(expanded)]="accessOpen">
+          <lc-input label="Who has the key?" [formField]="f.key" />
+        </lc-accordion>
+        <div><lc-button type="submit">Save visit</lc-button></div>
+        <p role="status" style="margin: 0">{{ sent() }}</p>
+      </form>
+    </ng-template>
+  `,
+})
+class WrongFieldInOverlayStoryComponent extends FirstWrongFieldStoryComponent {
+  readonly place = input<'dialog' | 'drawer'>('dialog');
+  protected readonly open = signal(false);
+  protected readonly facts = [
+    { term: 'Customer', value: 'Hotel Morgenbucht' },
+    { term: 'Team', value: 'Aylin Demir, Ben Ito' },
+    { term: 'Service', value: 'Green roofs' },
+    { term: 'Tools', value: 'Tape measure, soil probe' },
+  ];
+}
+
+/** Opens the dialog or the drawer, in the story view only. */
+const planVisit: Story['play'] = async ({ canvasElement, viewMode }) => {
+  if (viewMode === 'story') canvasElement.querySelector<HTMLButtonElement>('lc-button button')?.click();
+};
 
 /**
  * Accordions expand and collapse sections of content, helping users focus on
@@ -620,4 +671,36 @@ afterNextRender(() => field().focusBoundControl(), { injector: this.injector });
     },
   },
   render: () => ({ template: '<lc-story-first-wrong-field />' }),
+};
+
+/** Since 4.3: the field stands in view in the scrolling body of a dialog too. */
+export const FirstWrongFieldInADialog: Story = {
+  name: 'First Wrong Field In A Dialog',
+  decorators: [moduleMetadata({ imports: [WrongFieldInOverlayStoryComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.3: press Enter in "Project". The section with the wrong field opens, the field takes the focus and stands completely inside the scrolling body of the dialog, in every browser (before, Firefox left its last 11 to 15 px below the edge).',
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-wrong-field-in-overlay />' }),
+  play: planVisit,
+};
+
+/** Since 4.3: and in a drawer. */
+export const FirstWrongFieldInADrawer: Story = {
+  ...FirstWrongFieldInADialog,
+  name: 'First Wrong Field In A Drawer',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: 'Since 4.3: the same form in a drawer. Enter in "Project" opens the second section, and its field stands completely in the drawer\'s scrolling body.',
+      },
+    },
+  },
+  render: () => ({ template: '<lc-story-wrong-field-in-overlay place="drawer" />' }),
 };

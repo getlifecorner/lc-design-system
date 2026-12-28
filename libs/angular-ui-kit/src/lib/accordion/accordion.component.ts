@@ -7,6 +7,7 @@ import {
   model,
   computed,
   inject,
+  linkedSignal,
   signal,
   contentChild,
   effect,
@@ -206,6 +207,9 @@ export class AccordionComponent implements OnInit {
   /** What the last render wrote into `open`. */
   private renderedOpen = false;
 
+  /** Opened by its header (since 4.3), not by a link or by the app: it keeps its motion around a link's target. */
+  private readonly openedByHeader = linkedSignal({ source: this.expanded, computation: () => false });
+
   /** Latches to `true` the first time the panel is opened (for lazy bodies). */
   private readonly hasBeenOpened = signal(false);
 
@@ -266,6 +270,7 @@ export class AccordionComponent implements OnInit {
     ];
     if (frame !== 'separate') classes.push('lc-accordion--grouped');
     if (this.expanded()) classes.push('lc-accordion--expanded');
+    if (this.openedByHeader()) classes.push('lc-accordion--by-header');
     if (this.disabled()) classes.push('lc-accordion--disabled');
     if (!this.animated() || this.group()?.animated() === false) classes.push('lc-accordion--instant');
     return classes.join(' ');
@@ -279,7 +284,9 @@ export class AccordionComponent implements OnInit {
   /** Angular opens and closes it, so the model changes with the click (also from Enter and Space). */
   protected onHeaderClick(event: Event): void {
     event.preventDefault();
-    if (!this.disabled()) this.expanded.update((open) => !open);
+    if (this.disabled()) return;
+    this.expanded.update((open) => !open);
+    this.openedByHeader.set(this.expanded());
   }
 
   /** The browser opened or closed it: page search, a link into the body, the group's `name`. */

@@ -291,8 +291,9 @@
 
   // A field that takes the focus, or the target of a link, ends the movement of its section
   // (since 4.2): the browser scrolls to it once, and a page that still grows stops too early.
+  // The address keeps its target, so a section that its header opens moves all the same (since 4.3).
   .lc-accordion[open]:has(> .lc-accordion__column:focus-within)::details-content,
-  .lc-accordion[open]:has(> .lc-accordion__column :target)::details-content {
+  .lc-accordion[open]:not(.lc-accordion--by-header):has(> .lc-accordion__column :target)::details-content {
     transition-property: none;
   }
 

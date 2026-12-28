@@ -111,7 +111,8 @@ describe('lc-accordion, the focus in a section that has just been opened (4.2)',
 describe('lc-accordion, a place the browser scrolls to while the section opens (4.2)', () => {
   const section = '.lc-accordion[open]:has(> .lc-accordion__column';
   const field = `${section}:focus-within)::details-content`;
-  const target = `${section} :target)::details-content`;
+  // Since 4.3 not in a section that its header opened: the address keeps its target.
+  const target = '.lc-accordion[open]:not(.lc-accordion--by-header):has(> .lc-accordion__column :target)::details-content';
 
   it.each([['the field with the focus', field], ['the target of a link', target]])('%s ends the movement: the page has its height at once', (_, selector) => {
     expect(valuesOf(SHEET, selector, MOTION)).toEqual({ 'transition-property': 'none' });
@@ -162,5 +163,44 @@ describe('lc-accordion with a line that never wraps (4.1)', () => {
   it('still breaks a long word in the title and the body, never a short one', () => {
     expect(valuesOf(SHEET, '.lc-accordion__body')['overflow-wrap']).toBe('break-word');
     expect(valuesOf(SHEET, '.lc-accordion__title')['overflow-wrap']).toBe('break-word');
+  });
+});
+
+describe('lc-accordion, opened by its header while the address names a target in it (4.3)', () => {
+  const openedBy = (act: (fixture: ComponentFixture<HostComponent>, details: HTMLDetailsElement) => void): string[] => {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    const details = fixture.nativeElement.querySelector('.alone > details') as HTMLDetailsElement;
+    act(fixture, details);
+    fixture.detectChanges();
+    expect(details.open).toBe(true);
+    return [...details.classList].filter((name) => name === 'lc-accordion--by-header');
+  };
+  const click = (details: HTMLDetailsElement) => details.querySelector<HTMLElement>('summary')?.click();
+  const byBrowser = (details: HTMLDetailsElement, open: boolean) => {
+    details.open = open;
+    details.dispatchEvent(new Event('toggle'));
+  };
+
+  it('is marked, so the rule for a target leaves its movement alone', () => {
+    expect(openedBy((_, details) => click(details))).toEqual(['lc-accordion--by-header']);
+  });
+
+  it('is not marked when the browser opens it for a link, nor when the app does', () => {
+    expect(openedBy((_, details) => byBrowser(details, true))).toEqual([]);
+    expect(openedBy((fixture) => fixture.componentInstance.open.set(true))).toEqual([]);
+  });
+
+  it('loses the mark on closing, so a link into it opens it at once again', () => {
+    expect(
+      openedBy((fixture, details) => {
+        click(details);
+        fixture.detectChanges();
+        click(details);
+        fixture.detectChanges();
+        expect(details.classList).not.toContain('lc-accordion--by-header');
+        byBrowser(details, true);
+      }),
+    ).toEqual([]);
   });
 });
