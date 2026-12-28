@@ -30,7 +30,7 @@ pending. Nothing is focusable. Every step's state is read after its label (\`sta
     },
   },
   argTypes: {
-    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'], description: 'Layout direction.', table: { defaultValue: { summary: 'horizontal' } } },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical', 'auto'], description: 'Layout direction. A horizontal line needs the room of its nodes and gaps: five `md` steps 172 px, five `sm` steps 116 px. In a narrower place it widens the page: put the cards below each other, or use `vertical`, or `auto` (since 4.3): horizontal, and upright where the line\'s own nodes don\'t fit', table: { defaultValue: { summary: 'horizontal' } } },
     size: { control: 'inline-radio', options: ['sm', 'md'], description: 'Scale of the nodes: `md`, or `sm` for a compact line with smaller nodes and thinner connectors', table: { defaultValue: { summary: 'md' } } },
     clickable: { control: 'boolean', description: 'Whether nodes are clickable (emits `stepClick`). Ignored with `activeStep`.', table: { defaultValue: { summary: 'false' } } },
     activeStep: {
@@ -176,7 +176,7 @@ export const ProgressInColumns: Story = {
     docs: {
       description: {
         story:
-          'Two progress lines in cards that share a row (`grid-template-columns: 1fr 1fr`), and one in a place that gives it no width. In a column the line gets as narrow as the column and stands upright below 16rem, so it never widens the page, at 200 % text either. Where nothing sets its width (a centred box, a flex row, `width: fit-content`) it asks for 16rem, since 4.2.',
+          'Two progress lines in cards that share a row (`grid-template-columns: 1fr 1fr`), and one in a place that gives it no width. In a column the line gets as narrow as the column and stands upright below 16rem, so it never widens the page, at 200 % text either. Below 7rem (a column of 104 px at 200 % text on a phone) the label stands below its node and has the whole column, since 4.3. Where nothing sets its width (a centred box, a flex row, `width: fit-content`) it asks for 16rem, since 4.2.',
       },
     },
   },
@@ -221,6 +221,53 @@ export const LongLabelsDe: Story = {
     props: args,
     template: `<div lang="de" style="max-width: 760px;"><lc-pipeline [steps]="steps" [statusLabels]="statusLabels" [size]="size" [orientation]="orientation" /></div>`,
   }),
+};
+
+// ── Since 4.3: a line that finds its direction itself ─────────
+
+/** Two cards side by side, four columns, one card over the whole width: only the place differs. */
+const autoInColumns = (titles: readonly [string, string, string], lang = '') => `
+      <div${lang} style="display: grid; gap: 24px;">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+          <lc-card title="${titles[0]}"><lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" /></lc-card>
+          <lc-card title="${titles[1]}"><lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" /></lc-card>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;">
+          @for (column of [1, 2, 3, 4]; track column) {
+            <lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" />
+          }
+        </div>
+        <lc-card title="${titles[2]}"><lc-pipeline orientation="auto" [steps]="steps" [statusLabels]="statusLabels" /></lc-card>
+      </div>`;
+
+export const AutoInColumns: Story = {
+  name: 'Auto in columns',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.3: `orientation="auto"` with five steps in two cards side by side, in four columns and in one card over the whole width. Five `md` nodes with their gaps need 172 px. Where they fit, the line is horizontal, as without `auto`. On a phone of 360 px each of the two cards has 122 px for it: there it stands upright. A column of 70 px has no room beside a node, so the label stands below it. The page never gets wider, and it works before a script runs.',
+      },
+    },
+  },
+  args: { steps: [...steps.slice(0, 4), { label: 'Care', status: 'pending' as const }], statusLabels: {} },
+  render: (args) => ({ props: args, template: autoInColumns(['Roof garden', 'Courtyard', 'Company garden']) }),
+};
+
+export const AutoInColumnsDe: Story = {
+  name: 'Auto in columns DE',
+  decorators: [moduleMetadata({ imports: [CardComponent] })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Since 4.3: the same three places with the long German labels of *Long Labels DE*. In an upright line a label has the room beside its node, below 7rem the whole column: „Bestandsaufnahme“ breaks at a syllable.',
+      },
+    },
+  },
+  args: { steps: LONG_LABELS_DE, statusLabels: STATUS_LABELS_DE },
+  render: (args) => ({ props: args, template: autoInColumns(['Dachgarten', 'Innenhof', 'Firmengarten'], ' lang="de"') }),
 };
 
 export const MonthsDeCompact: Story = {

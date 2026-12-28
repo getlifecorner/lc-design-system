@@ -37,7 +37,8 @@ export interface PipelineStep {
   id?: string;
 }
 
-export type PipelineOrientation = 'horizontal' | 'vertical';
+/** `auto` (since 4.3): horizontal, and upright where the line's own nodes don't fit. */
+export type PipelineOrientation = 'horizontal' | 'vertical' | 'auto';
 export type PipelineSize = 'sm' | 'md';
 
 /** Words read after a step's label by assistive technology, per status (since 3.63). */
@@ -84,7 +85,11 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
  * Below a host width of 16rem (200 % text on a phone) a horizontal line stacks
  * vertically: with `activeStep` at every text size, since 4.2 without it too from
  * a text of 125 %. Such a line asks for 16rem where its place gives it no width (a
- * flex row, `width: fit-content`), and gets narrower in a column (since 4.2).
+ * flex row, `width: fit-content`), and gets narrower in a column (since 4.2). Below
+ * 7rem the label of such a stacked line stands below its node, not beside it (since 4.3).
+ *
+ * For a place that may be narrower than the nodes themselves (cards in columns), set
+ * `orientation="auto"` (since 4.3): the line turns upright only where it doesn't fit.
  *
  * @example
  * ```html
@@ -106,17 +111,28 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
   styleUrls: ['./pipeline.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // The frame inside is a size container (the line stacks below 16rem): in progress mode since 3.63, with
-  // enlarged text for every horizontal line since 4.2.
+  // enlarged text for every horizontal line since 4.2, with `auto` at every size (4.3).
   host: {
     '[class.lc-pipeline-host--progress]': 'progress()',
-    '[class.lc-pipeline-host--horizontal]': "orientation() === 'horizontal'",
+    '[class.lc-pipeline-host--horizontal]': "orientation() !== 'vertical'",
+    '[class.lc-pipeline-host--auto]': 'fits()',
   },
 })
 export class PipelineComponent {
   /** Ordered pipeline nodes. */
   readonly steps = input.required<readonly PipelineStep[]>();
 
-  /** Layout direction. @default 'horizontal' */
+  /**
+   * Layout direction. A horizontal line needs the room of its nodes and gaps: five
+   * `md` steps 172 px, five `sm` steps 116 px. In a narrower place, such as two cards
+   * side by side on a phone, it widens the page: put the cards below each other, or
+   * use `vertical`, or `auto` (since 4.3): horizontal, and upright where the line's
+   * own nodes don't fit. With `auto` a line in a place that gives it no width asks
+   * for 16rem. With `activeStep` a horizontal line stands upright below 16rem anyway,
+   * and `auto` does the same. Compare the stories *Long Labels DE*, *Progress in
+   * columns* and *Auto in columns*.
+   * @default 'horizontal'
+   */
   readonly orientation = input<PipelineOrientation>('horizontal');
 
   /**
@@ -159,10 +175,14 @@ export class PipelineComponent {
   /** Progress mode (since 3.63): `activeStep` is a number. */
   protected readonly progress = computed(() => typeof this.activeStep() === 'number');
 
+  /** The line compares its place with its own nodes (since 4.3): `auto` without `activeStep`. */
+  protected readonly fits = computed(() => this.orientation() === 'auto' && !this.progress());
+
   protected readonly hostClass = computed(
     () =>
-      `lc-pipeline lc-pipeline--${this.orientation()} lc-pipeline--size-${this.size()}` +
-      (this.progress() ? ' lc-pipeline--progress' : ''),
+      `lc-pipeline lc-pipeline--${this.orientation() === 'vertical' ? 'vertical' : 'horizontal'} lc-pipeline--size-${this.size()}` +
+      (this.progress() ? ' lc-pipeline--progress' : '') +
+      (this.fits() ? ' lc-pipeline--auto' : ''),
   );
 
   /** The words over the English defaults (since 3.63). */

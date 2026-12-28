@@ -8,13 +8,79 @@
 // is also its least one, which would widen a card in a column. So the frame inside is the
 // container, and the host is a grid: its least width is 0, and it asks for 16rem (4.2). It has no
 // greatest width, so a width an app sets on the host stays as it is.
-@mixin measured {
+@mixin measured($name: lc-pipeline) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 
   > .lc-pipeline-frame {
-    container: lc-pipeline / inline-size;
+    container: #{$name} / inline-size;
     contain-intrinsic-inline-size: min(16rem, 80vw);
+  }
+}
+
+// A horizontal line that stands upright: the parts of its steps, the label beside the node.
+@mixin upright($step: 0 0 auto) {
+  .lc-pipeline__step {
+    flex: $step;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--lc-space-3);
+    padding-bottom: var(--lc-space-4);
+  }
+
+  .lc-pipeline__hit {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--lc-space-3);
+  }
+
+  .lc-pipeline__connector {
+    inset-inline-start: calc(var(--lc-pipeline-node-size) / 2);
+    top: var(--lc-pipeline-node-size);
+    width: var(--lc-pipeline-line-weight);
+    height: calc(100% - var(--lc-pipeline-node-size));
+    transform: translateX(-50%);
+
+    &:dir(rtl) {
+      transform: translateX(50%);
+    }
+  }
+
+  .lc-pipeline__text {
+    margin-top: 0;
+    padding-inline-end: 0;
+    padding-top: calc((var(--lc-pipeline-node-size) - 1.25rem) / 2);
+  }
+}
+
+// An upright line with less than 72 px beside its nodes (4.3): a word broke there letter by letter.
+// The label stands below its node over the whole width, and a short line leads to the next node.
+@mixin label-below {
+  .lc-pipeline__step {
+    inline-size: 100%;
+    flex-direction: column;
+    gap: var(--lc-space-1);
+    padding-bottom: var(--lc-space-5);
+  }
+
+  .lc-pipeline__step--last {
+    padding-bottom: 0;
+  }
+
+  .lc-pipeline__hit {
+    flex-direction: column;
+    gap: var(--lc-space-1);
+  }
+
+  .lc-pipeline__connector {
+    top: auto;
+    bottom: var(--lc-space-1);
+    height: calc(var(--lc-space-5) - 2 * var(--lc-space-1));
+  }
+
+  .lc-pipeline__text {
+    inline-size: 100%;
+    padding-top: 0;
   }
 }
 
@@ -304,6 +370,13 @@
   border: 0;
 }
 
+// ── A line that finds its direction itself (4.3) ──────────────────────────
+// `orientation="auto"` has a container name of its own, so the 16rem below don't reach it. With
+// enlarged text they do, as every horizontal line: the rule there stands later.
+:host(.lc-pipeline-host--auto) {
+  @include measured(lc-pipeline-auto);
+}
+
 // ── Progress line (3.63, request 087 AC-20…AC-24, life-os ST-11) ──────────
 // `activeStep`: the current label is semibold, every other label medium, so
 // the current step shows by weight (and aria-current), not by colour alone.
@@ -336,37 +409,35 @@
   .lc-pipeline--horizontal {
     flex-direction: column;
     gap: 0;
+    @include upright;
+  }
+}
 
-    .lc-pipeline__step {
-      flex: 0 0 auto;
-      flex-direction: row;
-      align-items: flex-start;
-      gap: var(--lc-space-3);
-      padding-bottom: var(--lc-space-4);
-    }
+// `auto` (4.3): the line compares its place with the room its own nodes and gaps need, and stands
+// upright where it is wider. A style query reaches the steps, not the list that sets the property,
+// so every step takes a line of its own instead of the list turning.
+.lc-pipeline--auto {
+  flex-wrap: wrap;
+  row-gap: 0;
+  --_lc-pipeline-over: clamp(0px, (var(--_n) * var(--lc-pipeline-node-size) + (var(--_n) - 1) * var(--lc-pipeline-gap) - 100cqi) * 1000, 1px);
+}
 
-    .lc-pipeline__hit {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: var(--lc-space-3);
-    }
+@container style(--_lc-pipeline-over: 1px) {
+  .lc-pipeline--auto {
+    @include upright(0 0 100%);
+  }
+}
 
-    .lc-pipeline__connector {
-      inset-inline-start: calc(var(--lc-pipeline-node-size) / 2);
-      top: var(--lc-pipeline-node-size);
-      width: var(--lc-pipeline-line-weight);
-      height: calc(100% - var(--lc-pipeline-node-size));
-      transform: translateX(-50%);
+@container lc-pipeline (width < 7rem) {
+  .lc-pipeline--horizontal {
+    @include label-below;
+  }
+}
 
-      &:dir(rtl) {
-        transform: translateX(50%);
-      }
-    }
-
-    .lc-pipeline__text {
-      margin-top: 0;
-      padding-inline-end: 0;
-      padding-top: calc((var(--lc-pipeline-node-size) - 1.25rem) / 2);
+@container style(--_lc-pipeline-over: 1px) {
+  @container lc-pipeline-auto (width < 7rem) {
+    .lc-pipeline--auto {
+      @include label-below;
     }
   }
 }

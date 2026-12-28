@@ -1,6 +1,6 @@
 <!-- The frame is the size container, the host around it a grid: see the sheet. Without a rule it is a plain block. -->
 <div class="lc-pipeline-frame">
-  <ol [class]="hostClass()">
+  <ol [class]="hostClass()" [style.--_n]="fits() ? steps().length : null">
     @for (step of steps(); track $index; let i = $index, last = $last) {
       @let status = statusAt(i, step);
       <li

@@ -122,12 +122,15 @@ describe('pipeline: a horizontal line in a narrow place (4.2)', () => {
   const NARROW = /^@container lc-pipeline \(width < 16rem\)$/;
   const PROGRESS = ':host(.lc-pipeline-host--progress)';
   const HORIZONTAL = ':host(.lc-pipeline-host--horizontal)';
+  const AUTO = ':host(.lc-pipeline-host--auto)';
 
-  it('with enlarged text every horizontal line measures its place, at normal text only the progress line', () => {
+  // 4.3: `auto` measures its place too, under a name of its own and before the two others, so the 16rem reach it with enlarged text only.
+  it('with enlarged text every horizontal line measures its place, at normal text only the progress line and `auto`', () => {
     const containers = rulesOf(SHEET).filter((rule) => rule.body['container']);
-    expect(containers.map((rule) => [rule.at, rule.selectors])).toEqual([
-      ['', [`${PROGRESS} > .lc-pipeline-frame`]],
-      [expect.stringMatching(ENLARGED), [`${HORIZONTAL} > .lc-pipeline-frame`]],
+    expect(containers.map((rule) => [rule.at, rule.selectors, rule.body['container']])).toEqual([
+      ['', [`${AUTO} > .lc-pipeline-frame`], 'lc-pipeline-auto/inline-size'],
+      ['', [`${PROGRESS} > .lc-pipeline-frame`], 'lc-pipeline/inline-size'],
+      [expect.stringMatching(ENLARGED), [`${HORIZONTAL} > .lc-pipeline-frame`], 'lc-pipeline/inline-size'],
     ]);
   });
 
@@ -173,6 +176,84 @@ describe('pipeline: a horizontal line in a narrow place (4.2)', () => {
     fixture.componentRef.setInput('orientation', orientation);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).classList.contains('lc-pipeline-host--horizontal')).toBe(horizontal);
+  });
+});
+
+/** 4.3: in a column of 104 px at 200 % text a label had 24 px beside its node, one or two letters a line. */
+describe('pipeline: an upright line in a column narrower than 7rem (4.3)', () => {
+  const at = (selector: string, place = /^@container lc-pipeline \(width < 7rem\)$/) => valuesOf(SHEET, `.lc-pipeline--horizontal .lc-pipeline__${selector}`, place);
+
+  it('puts the label below its node, over the whole column', () => {
+    expect(at('step')).toEqual({ 'inline-size': '100%', 'flex-direction': 'column', gap: 'var(--lc-space-1)', 'padding-bottom': 'var(--lc-space-5)' });
+    expect(at('hit')).toEqual({ 'flex-direction': 'column', gap: 'var(--lc-space-1)' });
+    expect(at('text')).toEqual({ 'inline-size': '100%', 'padding-top': '0' });
+    expect(at('step--last')).toEqual({ 'padding-bottom': '0' });
+  });
+
+  it('leads to the next node with a short line that never runs through a label', () => {
+    expect(at('connector')).toEqual({ top: 'auto', bottom: 'var(--lc-space-1)', height: 'calc(var(--lc-space-5) - 2 * var(--lc-space-1))' });
+  });
+
+  it('stands after the 16rem it narrows down', () => {
+    expect(css.indexOf('@container lc-pipeline (width < 7rem)')).toBeGreaterThan(css.indexOf('@container lc-pipeline (width < 16rem)'));
+  });
+});
+
+/** 4.3: five steps in two cards side by side on a phone widened the page by 84 px. */
+describe('pipeline: orientation="auto" (4.3)', () => {
+  const OVER = /^@container style\(--_lc-pipeline-over: 1px\)$/;
+  const render = (inputs: Record<string, unknown>): { host: HTMLElement; list: HTMLElement } => {
+    const fixture = TestBed.createComponent(PipelineComponent);
+    fixture.componentRef.setInput('steps', ['Planung', 'Pflanzung', 'Abnahme'].map((label): PipelineStep => ({ label, status: 'pending' })));
+    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    return { host, list: host.querySelector('ol') as HTMLElement };
+  };
+
+  it('is a horizontal line that knows how many nodes it has', () => {
+    const { host, list } = render({ orientation: 'auto' });
+    expect([...host.classList].sort()).toEqual(['lc-pipeline-host--auto', 'lc-pipeline-host--horizontal']);
+    expect([...list.classList].sort()).toEqual(['lc-pipeline', 'lc-pipeline--auto', 'lc-pipeline--horizontal', 'lc-pipeline--size-md']);
+    expect(list.style.getPropertyValue('--_n')).toBe('3');
+  });
+
+  it.each(['horizontal', 'vertical'] as const)('%s has neither the class nor the number', (orientation) => {
+    const { host, list } = render({ orientation });
+    expect(host.classList).not.toContain('lc-pipeline-host--auto');
+    expect([...list.classList].sort()).toEqual(['lc-pipeline', `lc-pipeline--${orientation}`, 'lc-pipeline--size-md'].sort());
+    expect(list.hasAttribute('style')).toBe(false);
+  });
+
+  it('with `activeStep` it is the progress line, as `horizontal`', () => {
+    const [auto, horizontal] = (['auto', 'horizontal'] as const).map((orientation) => {
+      const { host } = render({ orientation, activeStep: 1 });
+      return [host.className, host.innerHTML];
+    });
+    expect(auto).toEqual(horizontal);
+  });
+
+  it('compares the room of the nodes and gaps with the place, in the sheet', () => {
+    expect(valuesOf(SHEET, '.lc-pipeline--auto')).toMatchObject({
+      'flex-wrap': 'wrap',
+      '--_lc-pipeline-over': 'clamp(0px, (var(--_n) * var(--lc-pipeline-node-size) + (var(--_n) - 1) * var(--lc-pipeline-gap) - 100cqi) * 1000, 1px)',
+    });
+  });
+
+  it('stands upright where they don\'t fit, as below 16rem, every step in a line of its own', () => {
+    const narrow = (part: string) => valuesOf(SHEET, `.lc-pipeline--horizontal .lc-pipeline__${part}`, /^@container lc-pipeline \(width < 16rem\)$/);
+    const over = (part: string) => valuesOf(SHEET, `.lc-pipeline--auto .lc-pipeline__${part}`, OVER);
+    expect(over('step')).toEqual({ ...narrow('step'), flex: '0 0 100%' });
+    for (const part of ['hit', 'connector', 'text']) expect(over(part)).toEqual(narrow(part));
+  });
+
+  it('below 7rem its label stands below the node too', () => {
+    const below = /^@container style\(--_lc-pipeline-over: 1px\) @container lc-pipeline-auto \(width < 7rem\)$/;
+    for (const part of ['step', 'hit', 'connector', 'text']) {
+      expect(valuesOf(SHEET, `.lc-pipeline--auto .lc-pipeline__${part}`, below)).toEqual(
+        valuesOf(SHEET, `.lc-pipeline--horizontal .lc-pipeline__${part}`, /^@container lc-pipeline \(width < 7rem\)$/),
+      );
+    }
   });
 });
 
