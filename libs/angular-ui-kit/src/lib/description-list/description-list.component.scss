@@ -278,9 +278,18 @@ $_share: 1000000;
 }
 
 // Enlarged text: the action stands under the value, so it starts where the value starts.
+// A word wider than the row breaks with a hyphen (4.3): „Benachrichtigungen“ stood 10 px out
+// of a row of 230 px.
 @include mix.enlarged-text {
   .lc-dl--stacked .lc-dl__item-action {
     --lc-button-flush-align: start;
+  }
+
+  .lc-dl__item-action {
+    --lc-button-overflow-wrap: anywhere;
+
+    min-inline-size: 0;
+    @include mix.hyphenate(inherit);
   }
 }
 
@@ -765,18 +774,6 @@ lc-icon.lc-dl__external-icon {
 // break. The class stands twice to win over the bases of icon, link and action.
 .lc-dl--rows > .lc-dl__row > .lc-dl__value.lc-dl__value--nowrap.lc-dl__value--nowrap {
   flex-basis: max-content;
-}
-
-// ── a long word in an action (4.3) ─────────────────
-// With enlarged text it breaks with a hyphen in a row that is narrower than the
-// word: „Benachrichtigungen“ stood 10 px out of a row of 230 px.
-@include mix.enlarged-text {
-  .lc-dl__item-action {
-    --lc-button-overflow-wrap: anywhere;
-
-    min-inline-size: 0;
-    @include mix.hyphenate(inherit);
-  }
 }
 
 // ── word breaks (3.37) ──────────────────────
