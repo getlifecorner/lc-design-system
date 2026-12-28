@@ -106,8 +106,8 @@ export interface DescriptionListItem {
    * The sum item (since 3.36): the look of the `footerRow` of `lc-table`, a 2 px
    * line above and the selected ground, term and value semibold with tabular
    * figures; its `emphasis` is ignored. In a card its ground runs to the side
-   * edges (see `flush`). `totalAriaLabel` is read before its term. Usually the
-   * last item.
+   * edges (see `flush`), and at the end of the card to the lower edge (see
+   * `flushEnd`). `totalAriaLabel` is read before its term. Usually the last item.
    * @default false
    */
   total?: boolean;
@@ -242,7 +242,8 @@ let nextUniqueId = 0;
  *   touch), an avatar before the term (`avatar`), a chevron on rows that lead
  *   somewhere (`showChevron`), lines in the `stacked` layout too (`separator`), and
  *   a `total` whose ground runs to the side edges of the card (`flush`).
- * - Since 4.2: values that stay on one line (`valueNowrap`).
+ * - Since 4.2: values that stay on one line (`valueNowrap`), and a `total` that
+ *   closes the corners of its card from a component of your own (`flushEnd`).
  *
  * @example
  * ```html
@@ -267,7 +268,9 @@ let nextUniqueId = 0;
   // How far the ground of a total runs on a card (the sheet's rules of the total item).
   host: {
     '[class.lc-dl-host--sum]': 'endsWithTotal()',
-    '[class.lc-dl-host--flush]': 'flush()',
+    '[class.lc-dl-host--flush]': 'flush() || flushEnd()',
+    // The card and the popover look for this class: the element around the list then closes their corners.
+    '[class.lc-ends-card]': 'endsWithTotal() && flushEnd()',
   },
 })
 export class DescriptionListComponent {
@@ -351,6 +354,17 @@ export class DescriptionListComponent {
    * @default false
    */
   readonly flush = input<boolean>(false);
+
+  /**
+   * The list is the last part of its card or popover (since 4.2): as `flush`, and the
+   * ground of the `total` also reaches the lower edge and closes the corners. Works at
+   * any depth; the element of your own around the list has to be the last one in the
+   * card's body and has no padding. In a card with a footer, a drawer or a modal it is
+   * `flush` only. Directly in the body of a card the total does so by itself. Without
+   * effect without a `total`.
+   * @default false
+   */
+  readonly flushEnd = input<boolean>(false);
 
   /**
    * Keeps every value on one line in the `rows` layout, for amounts, dates and short

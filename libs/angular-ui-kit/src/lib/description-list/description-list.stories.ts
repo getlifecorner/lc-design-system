@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { DescriptionListComponent, type DescriptionListItem } from './description-list.component';
 import { CardComponent } from '../card/card.component';
+import { ButtonComponent } from '../button/button.component';
+import { PopoverComponent } from '../popover/popover.component';
 import { TableComponent } from '../table/table.component';
 import { AccordionComponent } from '../accordion/accordion.component';
 
@@ -11,11 +13,12 @@ import { AccordionComponent } from '../accordion/accordion.component';
   selector: 'lc-story-project-budgets',
   standalone: true,
   imports: [DescriptionListComponent],
-  template: `<lc-description-list [items]="budgets" [flush]="flush()" />`,
+  template: `<lc-description-list [items]="budgets" [flush]="flush()" [flushEnd]="flushEnd()" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class ProjectBudgetsComponent {
   readonly flush = input(false);
+  readonly flushEnd = input(false);
   readonly budgets: DescriptionListItem[] = [
     { term: 'Morgenbucht roof garden', value: '€84,000.00' },
     { term: 'Ostkai courtyard', value: '€46,500.00' },
@@ -73,7 +76,8 @@ Use for the fields of one record as term and value; a collection of items is \`l
   *Row Actions*); an \`avatar\` before the term (see *Row Avatars*); \`separator\` in the \`stacked\` layout too (see
   *Stacked Dividers*); \`showChevron\` on rows that lead somewhere (see *Chevron Rows*); \`flush\` for the ground of a
   \`total\` in a component of your own (see *Total In Your Own Component*)
-- Since 4.2: \`valueNowrap\` keeps every value on one line in \`rows\`; the term wraps instead (see *Value Nowrap (DE)*)
+- Since 4.2: \`valueNowrap\` keeps every value on one line in \`rows\`; the term wraps instead (see *Value Nowrap (DE)*);
+  \`flushEnd\` for a \`total\` that ends its card from a component of your own (see *Total Ends Its Card*)
 `,
       },
     },
@@ -141,6 +145,12 @@ Use for the fields of one record as term and value; a collection of items is \`l
       control: 'boolean',
       description:
         'Since 4.1: the ground of a `total` runs to the side edges of the card, drawer, modal or popover around the list; its texts stay in line with the other rows. Directly in such a body it does so by itself; set it for a list in a component of your own. Without effect outside such a surface and without a `total`.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    flushEnd: {
+      control: 'boolean',
+      description:
+        "Since 4.2: the list is the last part of its card or popover: as `flush`, and the ground of the `total` also reaches the lower edge and closes the corners. Works at any depth; the element of your own around the list has to be the last one in the card's body and has no padding. In a card with a footer, a drawer or a modal it is `flush` only. Directly in the body of a card the total does so by itself. Without effect without a `total`.",
       table: { defaultValue: { summary: 'false' } },
     },
     valueNowrap: {
@@ -1377,6 +1387,65 @@ export const TotalInYourOwnComponent: Story = {
         </lc-card>
       </div>`,
   }),
+};
+
+/** Since 4.2: a total that ends its card or its popover, also in a component of your own (`flushEnd`). */
+export const TotalEndsItsCard: Story = {
+  name: 'Total Ends Its Card',
+  decorators: [moduleMetadata({ imports: [ButtonComponent, CardComponent, PopoverComponent, ProjectBudgetsComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: with `flushEnd` a list in a component of your own ends its card as a list directly in the body does: the ground of the `total` runs to the side edges and to the lower edge and closes the corners. The element around the list is the last one in the body and has no padding. A card that is higher than its content (beside the invoices) keeps its own corners, and the total stays below the last row. In a popover it is the same. With a footer below, `flushEnd` does only what `flush` does.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      budgets: [
+        { term: 'Morgenbucht roof garden', value: '€84,000.00' },
+        { term: 'Ostkai courtyard', value: '€46,500.00' },
+        { term: 'Budget total', value: '€130,500.00', total: true },
+      ],
+      invoices: [
+        { term: 'INV-2026-0398', value: '€8,120.00' },
+        { term: 'INV-2026-0401', value: '€12,480.00' },
+        { term: 'INV-2026-0407', value: '€25,200.00' },
+        { term: 'INV-2026-0410', value: '€29,400.00' },
+        { term: 'INV-2026-0412', value: '€4,860.00' },
+        { term: 'INV-2026-0415', value: '€16,300.00' },
+        { term: 'INV-2026-0419', value: '€9,750.00' },
+        { term: 'Invoiced so far', value: '€106,110.00', total: true },
+      ],
+    },
+    template: `
+      <div style="display: grid; gap: 16px; max-width: 900px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start;">
+          <lc-card variant="outlined" title="In the body of the card">
+            <lc-description-list [items]="budgets" />
+          </lc-card>
+          <div style="min-block-size: 14rem;">
+            <lc-popover position="bottom" align="start">
+              <lc-button popover-trigger variant="outline">Budgets of two projects</lc-button>
+              <div popover-content><div style="inline-size: 17rem;"><lc-description-list [items]="budgets" [flushEnd]="true" /></div></div>
+            </lc-popover>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+          <lc-card variant="outlined" title="In a component of your own">
+            <lc-story-project-budgets [flushEnd]="true" />
+          </lc-card>
+          <lc-card variant="outlined" title="Invoices">
+            <lc-description-list [items]="invoices" />
+          </lc-card>
+        </div>
+      </div>`,
+  }),
+  play: ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLElement>('[popover-trigger] button')?.click();
+  },
 };
 
 /** Since 4.1: a total whose row leads somewhere, as the others. */
