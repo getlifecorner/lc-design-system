@@ -85,7 +85,7 @@ class FirstWrongFieldStoryComponent {
           <lc-input label="Who has the key?" [formField]="f.key" />
         </lc-accordion>
         <lc-accordion title="Tools for the visit"><lc-description-list [items]="tools" /></lc-accordion>
-        <lc-note tone="info">The customer gets the time by e-mail.</lc-note>
+        <lc-note title="Confirmation" tone="info">The customer gets the time by e-mail.</lc-note>
         <div><lc-button type="submit">Save visit</lc-button></div>
         <p role="status" style="margin: 0">{{ sent() }}</p>
       </form>
