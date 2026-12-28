@@ -49,6 +49,12 @@ describe('lc-avatar: a box and text size of your own (4.1)', () => {
     expect(valuesOf(AVATAR, ':host')).toEqual({ 'line-height': 'calc(var(--lc-avatar-size) * 0)' });
   });
 
+  it('a picture stands in the middle of its line, so the line is as high as with initials (4.2)', () => {
+    // At its lower edge the picture stood on the text beside it: 37 instead of 32 px in a facts list, 46 instead of 40 px alone.
+    expect(valuesOf(AVATAR, '.lc-avatar:has(> .lc-avatar__image)')).toEqual({ 'vertical-align': 'middle' });
+    expect(valuesOf(AVATAR, '.lc-avatar')['vertical-align']).toBeUndefined();
+  });
+
   it('the kit never declares the hooks, so a value on any ancestor reaches the avatars', () => {
     for (const sheet of [AVATAR, GROUP]) {
       const declared = rulesOf(sheet).flatMap((rule) => Object.keys(rule.body));

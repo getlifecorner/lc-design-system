@@ -42,6 +42,11 @@ $_sizes: (
   flex-shrink: 0;
   user-select: none;
 
+  // A picture has no line of text: at its lower edge it would stand on the text beside it and
+  // make the line higher than the avatar (4.2).
+  &:has(> .lc-avatar__image) {
+    vertical-align: middle;
+  }
 
   &__image {
     width: 100%;
