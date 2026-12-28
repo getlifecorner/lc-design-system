@@ -27,8 +27,8 @@ const sixDestinations: BottomNavItem[] = [
  * 'fullscreen'` (since 3.63): in the padded canvas a fixed 360 px frame ran past a
  * 320–375 px viewport and cut the bar.
  */
-const phoneFrame = (bar: string, padding = '0', lang = 'en') => `
-  <div lang="${lang}" style="width: min(360px, 100%); height: 260px; display: flex; flex-direction: column; justify-content: flex-end;
+const phoneFrame = (bar: string, padding = '0', lang = 'en', width = 360) => `
+  <div lang="${lang}" style="width: min(${width}px, 100%); height: 260px; display: flex; flex-direction: column; justify-content: flex-end;
               box-sizing: border-box; padding: ${padding}; background: var(--lc-sheet); border: 1px solid var(--lc-hairline); border-radius: 12px; overflow: hidden;">
     ${bar}
   </div>`;
@@ -111,7 +111,8 @@ Use for the main destinations of an app on phones, in the thumb zone; the links 
 
 **Key Features:**
 - Links, not tabs: \`<nav aria-label><ul><li><a routerLink>\` with \`aria-current="page"\` on the current destination
-- Items at least 64 × 64 px: a 24 px icon over a 12 px label that is always visible and wraps at large text sizes
+- Items at least 64 px high and 44 px wide: a 24 px icon over a 12 px label (11 px in narrow columns) that is always visible
+- A column grows with its label (since 4.2): five labels stand on one line as long as they fit the bar together; otherwise the columns are equal and a long label wraps
 - The current item: a 56 × 32 px pill in \`--lc-selected\`, a heavier icon and an emphasised label (painted; underlined in forced colours) in \`--lc-on-selected\`
 - Current by the first path segment (\`/projects/members\` keeps Projects current); \`/\` only matches itself
 - Overflow: from \`maxItems + 1\` destinations, the first \`maxItems − 1\` and a "More" entry (\`moreRoute\` or the \`moreClick\` output)
@@ -154,7 +155,7 @@ export const Floating: Story = {
   }),
 };
 
-/** Five destinations with German labels; "Dokumente" still fits on one line at 360 px. */
+/** Five destinations with German labels, each on one line at 360 px. */
 export const FiveDestinations: Story = {
   args: { items: fiveDestinations, activeRoute: '/tasks/board', variant: 'floating', ariaLabel: 'Hauptnavigation' },
   parameters: {
@@ -162,7 +163,7 @@ export const FiveDestinations: Story = {
     docs: {
       description: {
         story:
-          'Five destinations with German labels; "Dokumente" still fits on one line at 360 px. Label budget: on a 360 px phone five columns are 64 px wide with 11 px labels (in columns under 67 px), so „Dokumente“ (61.3 px, 9 characters) fits beside any label. A longer word may reach up to 4 px past its column on each side where the labels beside it are short („Rechnungen“, 66.7 px, between „Projekte“ and „Mehr“; since 4.1), and keeps at least 4 px to them. Otherwise it wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. A current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Bauprojekt\\u00ADübersicht\'`). Known limits, re-measured in 3.63: five English items at 360 px keep 2.5 px between „Customers“ and „Documents“ (5.5 at 375); English at 320 px without `lang` breaks „Customer|s“ mid-word (gap 2.5 px, no overlap); raw German compounds without a soft hyphen keep 5.9 / 19.2 / 24.2 px at 320 / 360 / 375 px and never re-wrap when selected. In forced colours the current label is underlined, not bold, so selecting an item never re-wraps the bar there either.',
+          'Five destinations with German labels, each on one line at 360 px. Label budget: a column is at least 44 px wide and grows with its label (since 4.2), so five labels stand on one line as long as they fit the bar together (see *Five Labels*). Otherwise the columns are equal and a long label wraps (hyphenated by the page `lang`): every item grows from 74 to 86 px. The labels are 11 px where equal columns are under 67 px, else 12 px. A current label is as wide as before (its emphasis is painted; in forced colours it is underlined), so selecting an item never re-wraps the bar. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Bauprojekt\\u00ADübersicht\'`).',
       },
     },
   },
@@ -172,6 +173,44 @@ export const FiveDestinations: Story = {
       `<lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [variant]="variant" [ariaLabel]="ariaLabel" [fixed]="fixed" />`,
       '16px',
       'de',
+    ),
+  }),
+};
+
+/** Since 4.2: a column grows with its label, so five German labels stand on one line in the docked bar of a 320 px phone. */
+export const FiveLabelsDe: Story = {
+  name: 'Five Labels on a Small Phone (DE)',
+  args: {
+    items: [
+      { id: 'overview', label: 'Übersicht', icon: 'home', route: '/' },
+      { id: 'projects', label: 'Projekte', icon: 'folder', route: '/projects' },
+      { id: 'documents', label: 'Dokumente', icon: 'file-text', route: '/documents' },
+      { id: 'invoices', label: 'Rechnungen', icon: 'wallet', route: '/invoices' },
+    ],
+    activeRoute: '/documents',
+    showMore: true,
+    moreLabel: 'Mehr',
+    variant: 'docked',
+    ariaLabel: 'Hauptnavigation',
+  },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        story:
+          'Since 4.2 a column grows with its label, and the shorter ones give it the room. Equal columns of this bar would be 60.8 px wide on a phone of 320 px, less than "Dokumente" (61.3 px) and "Rechnungen" (66.7 px). Together the five labels fit, so each stands on one line and the bar is 73 px high instead of 85. No column is under 44 px. The floating bar is 20 px narrower than the phone and does so from 324 px on. The numbers come with the template, so a prerendered bar has its final height.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: args,
+    // 322 px: the frame's border is not part of the phone.
+    template: phoneFrame(
+      `<lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [showMore]="showMore" [moreLabel]="moreLabel" [variant]="variant"
+         [ariaLabel]="ariaLabel" [fixed]="fixed" (itemReselect)="itemReselect($event)" (moreClick)="moreClick()" />`,
+      '0',
+      'de',
+      322,
     ),
   }),
 };
@@ -374,7 +413,7 @@ export const MoreBadgeThreeCharacters: Story = {
     docs: {
       description: {
         story:
-          'Since 3.33: "99+" on the "More" entry of a five-entry bar at 360 px, docked and floating. On the last entry a badge that would pass the entry\'s edge moves left until it ends there (at 360 px the 99+ badge ends 8 px inside the docked and 9 px inside the floating bar\'s edge); a badge that fits ("3" in *More Badge*) stays where it always sat, 6 px right of the pill centre, and badges on the other entries ("2" on Projects) never move. The value is shown as passed, never shortened. Known limit (since 3.35): "99+" (37.4 px) starts 3.2 px (docked) / 3.4 px (floating) left of the pill centre and covers two of the More glyph\'s three dots; the label and the read badge text still name the entry.',
+          'Since 3.33: "99+" on the "More" entry of a five-entry bar at 360 px, docked and floating. On the last entry a badge that would pass the entry\'s edge moves left until it ends there (at 360 px the 99+ badge ends 8 px inside the docked and 9 px inside the floating bar\'s edge); a badge that fits ("3" in *More Badge*) stays where it always sat, 6 px right of the pill centre, and badges on the other entries ("2" on Projects) never move. The value is shown as passed, never shortened. Known limit (since 3.35): "99+" (37.4 px) starts 3.2 px (docked) / 3.5 px (floating) left of the pill centre and covers two of the More glyph\'s three dots; the label and the read badge text still name the entry.',
       },
     },
   },
@@ -552,14 +591,14 @@ export const FloatingLargeText: LargeTextStory = {
       <div lang="de" [attr.data-lc-story-text]="textSize"
            style="min-height: 100vh; box-sizing: border-box; padding: 1rem; background: var(--lc-sheet); color: var(--lc-ink);">
         <h1 style="margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.25;">Übersicht</h1>
-        <p style="margin: 0; font-size: 1rem; line-height: 1.5;">Die Leiste teilt die Breite gleichmäßig auf; ihre Beschriftungen brechen um, statt über den Rand zu laufen.</p>
+        <p style="margin: 0; font-size: 1rem; line-height: 1.5;">Jede Spalte ist so breit, wie ihre Beschriftung es braucht. Passen nicht alle in die Leiste, brechen sie um, statt über den Rand zu laufen.</p>
         <lc-bottom-nav [items]="items" [activeRoute]="activeRoute" [variant]="variant" [fixed]="fixed" [ariaLabel]="ariaLabel" />
       </div>
       ${largeTextStyle}`,
   }),
 };
 
-/** Since 4.1: a label a few pixels wider than its column stands on one line beside short ones. */
+/** A long label stands on one line beside short ones (since 4.1), also at 320 px (since 4.2). */
 export const LongLabelDe: Story = {
   name: 'Long Label Beside Short Ones (DE, fixed)',
   args: {
@@ -581,7 +620,7 @@ export const LongLabelDe: Story = {
     docs: {
       description: {
         story:
-          'Since 4.1 a label may reach up to 4 px past its column on each side where the labels beside it are short. "Rechnungen" is 66.7 px wide at 11 px and 72.0 px at 12 px. On a phone of 360 px its column is 64.4 px, at 375 px 67.4 px and at 390 px 70.4 px: beside "Projekte" and "Mehr" it stands on one line, and the bar is 74 px high instead of 86. At 320 px (56.4 px) it still wraps. Two long labels side by side wrap as before, so they never touch. The sheet does this alone, so a prerendered bar has its final height.',
+          'A long label stands on one line beside short ones. "Rechnungen" is 66.7 px wide at 11 px; five equal columns are 64.4 px wide on a phone of 360 px and 56.4 px at 320 px. Since 4.2 its column grows and the four others share the rest, so the bar is 74 px high instead of 86 from 320 px on (since 4.1 the label could reach 4 px past its column, which was enough from 360 px on). The numbers come with the template, so a prerendered bar has its final height.',
       },
       story: { inline: false, height: '260px' },
     },
@@ -608,7 +647,7 @@ export const ItemCountsLargeText: LargeTextStory = {
     docs: {
       description: {
         story:
-          'Three, four and five destinations, docked (full width) and floating (10 px from the sides), with the root text at 200 %. The items share the width; a label that does not fit wraps and hyphenates (`lang="de"`) instead of widening the bar. Open it in the canvas at 360 or 320 px.',
+          'Three, four and five destinations, docked (full width) and floating (10 px from the sides), with the root text at 200 %. A column grows with its label as long as all labels fit the bar together. Otherwise the items share the width equally, and a label that does not fit wraps and hyphenates (`lang="de"`) instead of widening the bar. Open it in the canvas at 360 or 320 px.',
       },
     },
   },

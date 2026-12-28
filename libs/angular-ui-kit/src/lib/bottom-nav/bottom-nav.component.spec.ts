@@ -300,12 +300,15 @@ describe('BottomNavComponent', () => {
   describe('styles (source contract)', () => {
     const scss = readFileSync(resolve(__dirname, 'bottom-nav.component.scss'), 'utf-8');
 
-    it('gives items 64 × 64 px where the bar has room (AS-1: ≥ 48 × 64)', () => {
-      expect(scss).toMatch(/\.lc-bottom-nav__item \{[^}]*min-width: min\(64px, 100%\);[^}]*min-height: 64px;/s);
+    // Stated reason (4.2): the column takes its width from the label, at least 44 px
+    // (bottom-nav.narrow-label.spec.ts), so the item asks for none of its own.
+    it('makes the item 64 px high and as wide as its column', () => {
+      expect(scss).toMatch(/\.lc-bottom-nav__item \{[^}]*min-width: 0;[^}]*min-height: 64px;/s);
     });
 
-    it('draws the 56 × 32 px pill', () => {
-      expect(scss).toMatch(/\.lc-bottom-nav__pill \{[^}]*width: 56px;[^}]*height: 32px;/s);
+    // Stated reason (4.2): a pill with a width of 56 px would keep a column at 56 px.
+    it('draws the 56 × 32 px pill, inside its column', () => {
+      expect(scss).toMatch(/\.lc-bottom-nav__pill \{[^}]*width: min\(56px, 100%\);[^}]*height: 32px;/s);
     });
 
     it('pads the safe-area inset (docked) and floats 10 px above it (floating, 4.0)', () => {
@@ -336,18 +339,10 @@ describe('BottomNavComponent', () => {
       expect(scss).not.toMatch(/\.lc-bottom-nav__item \{[^}]*justify-content: center;/s);
     });
 
-    // 3.62 (086 design §11, review r3 #5/#6): the 8 px reach at 100 % let two
-    // wrapped neighbours overlap, so it became 0. Since 4.1 (092 AC-109) up to
-    // 8 px are back beside short labels only: two copies of the neighbours'
-    // words take off what they need (bottom-nav.narrow-label.spec.ts).
-    it('lets a label reach up to 4 px a side at 100 % text and keeps a 4 px gutter from 150 % (AS-31)', () => {
-      expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*--_reach: clamp\(-4px, 32px - 1\.5rem, 8px\);/s);
-      expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*max-width: calc\(100% \+ var\(--_reach\)\);/s);
-      expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*margin-inline: calc\(var\(--_reach\) \/ -2\);/s);
-    });
-
-    it('keeps the pill inside its column (54 px with five floating items at 320 px)', () => {
-      expect(scss).toMatch(/\.lc-bottom-nav__pill \{[^}]*width: 56px;[^}]*max-width: 100%;/s);
+    // Stated reason (4.2): the column grows with its label, so no label reaches past it any more.
+    it('keeps a label inside its column (AS-31)', () => {
+      expect(scss).toMatch(/\.lc-bottom-nav__label \{[^}]*max-width: 100%;/s);
+      expect(scss).not.toMatch(/--_reach|\.lc-bottom-nav__label \{[^}]*margin-inline/s);
     });
   });
 });

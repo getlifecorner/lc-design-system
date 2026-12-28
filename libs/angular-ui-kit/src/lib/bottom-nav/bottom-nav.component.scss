@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 /**
  * Bottom navigation bar (AS-1) with the floating variant (LK-5).
  *
@@ -63,32 +65,66 @@
   margin: 0;
   padding: 4px 8px;
   list-style: none;
+  // `100cqi` below is the room for the columns.
+  container-type: inline-size;
 }
 
+// Since 4.2 a column is as wide as its own label needs, and the others share the rest. It holds the
+// label twice more, unseen: on one line (`::before`) and word by word (`::after`). A copy counts only
+// when all labels together fit the bar in that form, and never more than its estimate, so the row
+// can't pass the bar with any font. Where neither fits, the columns are equal. The numbers come with
+// the template (`--_label`, `--_word`, in em, and their sums `--_labels`, `--_words`), so a
+// prerendered bar has its final height.
 .lc-bottom-nav__entry {
-  display: flex;
   flex: 1 1 0;
-  min-width: 0;
-  // 3.62 (086 r2 #4): the query container of the narrow-column label rule at
-  // the end of this file. Its width comes from the bar, never from content.
-  container: lc-bottom-nav-entry / inline-size;
+  display: grid;
+  min-width: auto;
+  --_gutter: clamp(3px, 1.5rem - 27px, 4px);
+  // 11 px where equal columns are under 67 px, else 12 px. Not as `font-size` here: the badge would inherit it.
+  --_size: clamp(
+    var(--lc-font-size-2xs),
+    ((100cqi - var(--_pad, 0px)) / var(--_count) - 67px) * 1000 + var(--lc-font-size-xs),
+    var(--lc-font-size-xs)
+  );
+
+  &::before,
+  &::after {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    height: 0;
+    padding-inline: calc(var(--_gutter) / 2);
+    overflow: clip;
+    font-size: var(--_size);
+    font-weight: var(--lc-font-weight-medium);
+    white-space: pre;
+    visibility: hidden;
+  }
+
+  &::before {
+    content: attr(data-label);
+    max-width: clamp(0px, (100cqi - var(--_labels) * 1em) * 1000, var(--_label) * 1em);
+  }
+
+  &::after {
+    content: attr(data-words);
+    max-width: clamp(0px, (100cqi - var(--_words) * 1em) * 1000, var(--_word) * 1em);
+  }
 }
 
 // The whole column is the link: 64 px high and 64 px wide where the bar has
-// room (AS-1 asks 48 × 64; five items in a floating bar at 360 px get about
-// 62 px each), far above 2.5.8's 24 px. No side padding: the label may use the
+// room (AS-1 asks 48 × 64), and at least 44 px in a row of long labels. No side padding: the label may use the
 // whole column. The content is top-aligned, so every pill sits 6 px below the
 // item top, on one line across the bar, even when labels wrap to different
 // line counts (AS-31). A one-line item renders as when it was centred (6 + 2 =
 // 4 + 4), and the tallest item keeps its height.
 .lc-bottom-nav__item {
-  flex: 1;
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   gap: 4px;
-  min-width: min(64px, 100%);
+  min-width: 0;
   min-height: 64px;
   padding-block: 6px 2px;
   padding-inline: 0;
@@ -121,9 +157,8 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 56px;
   // Never wider than its column (54 px with five floating items at 320 px).
-  max-width: 100%;
+  width: min(56px, 100%);
   height: 32px;
   border-radius: var(--lc-radius-full);
   background-color: transparent;
@@ -141,28 +176,11 @@
   color: currentColor;
 }
 
-// One line of a label is as wide as its column. Where the words beside it are
-// short it may reach up to 4 px past the column on each side (4.1): on a 360 px
-// phone „Rechnungen“ (66.7 px) then stands on one line in its 64 px column and
-// the bar stays 74 px high. `::before` and `::after` hold the neighbours'
-// words, unseen: up to the column less 16 px they cost nothing, above that they
-// take back what they need. So a label that reaches keeps ≥ 4 px to the next
-// one, and two long labels wrap as before (3.62: a fixed reach let them
-// overlap). The reach ends with larger text: 0 from 133 %, and from 150 % a
-// label is 2 px narrower than its column on each side (AS-31). Nothing is
-// measured in JavaScript. A current label is as wide as the others (its
-// emphasis is painted). (11 px rule at the end of this file.)
+// 11 px in a narrow column, else 12 px (`--_size`, see the entry). A current label is as
+// wide as the others: its emphasis is painted.
 .lc-bottom-nav__label {
-  --_reach: clamp(-4px, 32px - 1.5rem, 8px);
-  --_side: calc(max(var(--_reach), 0px) / 2);
-  // 100cqi is the column (the entry is the container).
-  --_room: calc(100cqi - 8px - 2 * var(--_side));
-
-  display: flex;
-  justify-content: center;
-  max-width: calc(100% + var(--_reach));
-  margin-inline: calc(var(--_reach) / -2);
-  font-size: var(--lc-font-size-xs);
+  max-width: 100%;
+  font-size: var(--_size);
   line-height: 1rem;
   font-weight: var(--lc-font-weight-medium);
   text-align: center;
@@ -172,20 +190,6 @@
   // label out of the item's minimum width, so it can't widen the bar.
   overflow-wrap: anywhere;
   hyphens: auto;
-
-  &::before,
-  &::after {
-    content: attr(data-beside);
-    flex: none;
-    box-sizing: border-box;
-    min-width: var(--_room);
-    max-width: calc(var(--_room) + var(--_side));
-    height: 0;
-    margin-inline-start: calc(-1 * var(--_room));
-    overflow: hidden;
-    white-space: pre;
-    visibility: hidden;
-  }
 }
 
 // Current item: pill, heavier icon and emphasised ink (painted; underlined in
@@ -283,12 +287,15 @@
   }
 }
 
-// 3.62 (086 r2 #4, design §10/§11): in a column under 67 px the label is
-// 11 px („Documents“ 66 px at 12 px in a 62 px column). From 67 px the widest
-// 12 px story label („Dokumente“ 66.2) fits its column at 12 px.
-@container lc-bottom-nav-entry (width < 67px) {
+// Enlarged text: the bar gives its side padding to the columns, and two labels keep a gap.
+@include mix.enlarged-text {
+  .lc-bottom-nav__list {
+    padding-inline: 0;
+    --_pad: 16px;
+  }
+
   .lc-bottom-nav__label {
-    font-size: var(--lc-font-size-2xs);
+    max-width: calc(100% - var(--_gutter));
   }
 }
 

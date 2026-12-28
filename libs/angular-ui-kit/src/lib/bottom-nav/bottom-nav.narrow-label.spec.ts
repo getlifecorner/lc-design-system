@@ -5,72 +5,72 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { computedName } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 import { BottomNavComponent, type BottomNavItem } from './bottom-nav.component';
 
 /**
- * 3.62 (request 086, review r2 #4 and r3 #5/#6, design §10/§11): in a column
- * under 67 px a label is 11 px, and a current label is as wide as any other
- * (painted emphasis, underlined in forced colours since 3.63), so selecting an
- * item never re-wraps the bar. A label stays in its column, and since 4.1
- * (request 092, FI4-10, AC-109/110) it may reach 4 px a side beside short
- * labels: the sheet takes the width of the neighbours' words off the reach.
- * jsdom has no layout and no container queries: the compiled rules are pinned
- * here, the gaps and bar heights are measured in the stories (build.md 086,
- * build-frame.md 092).
+ * 3.62 (request 086, design §10/§11): in a bar with equal columns under 67 px a label is 11 px, and a
+ * current label is as wide as any other (painted emphasis, underlined in forced colours since 3.63), so
+ * selecting an item never re-wraps the bar.
+ *
+ * Stated reason for the rewrite (4.2): a column grows with its own label. The reach of 4.1 (a label up to
+ * 4 px past its column, less the words beside it) is gone, and so are its cases. jsdom has no layout and
+ * no container queries: the compiled rules and the numbers from the template are pinned here; the widths,
+ * gaps and bar heights are measured in the stories.
  */
-describe('lc-bottom-nav — labels in narrow columns (3.62, 086)', () => {
+describe('lc-bottom-nav — labels in narrow columns', () => {
+  const FILE = 'bottom-nav/bottom-nav.component.scss';
+  const ENLARGED = /^@container style\(--_lc-text-enlarged: 1px\)$/;
   const css = compile(resolve(__dirname, 'bottom-nav.component.scss')).css;
   const rule = (selector: string, from = 0) => {
     const at = css.indexOf(`\n${selector} {`, from);
     expect([selector, at > -1]).toEqual([selector, true]);
     return css.slice(at, css.indexOf('}', at));
   };
-  const query = '@container lc-bottom-nav-entry (width < 67px) {';
 
-  it('every entry is a named inline-size query container', () => {
-    expect(rule('.lc-bottom-nav__entry')).toMatch(
-      /display: flex;\s*flex: 1 1 0;\s*min-width: 0;\s*container: lc-bottom-nav-entry ?\/ ?inline-size;/,
-    );
+  it('the bar is the query container, and an entry can grow with its content', () => {
+    expect(valuesOf(FILE, '.lc-bottom-nav__list')['container-type']).toBe('inline-size');
+    const entry = valuesOf(FILE, '.lc-bottom-nav__entry');
+    expect(entry).toMatchObject({ flex: '1 1 0', 'min-width': 'auto', display: 'grid' });
+    // An entry with a container of its own would give its content no width to grow by.
+    expect(css).not.toMatch(/container: |container-name/);
   });
 
-  // §11: the reach line moved to the base rule; the block keeps the size only.
-  it('under 67 px the label is 11 px (the 2xs step)', () => {
-    const at = css.indexOf(query);
-    expect(at).toBeGreaterThan(-1);
-    const block = css.slice(at, css.indexOf('}\n}', at) + 3);
-    expect(block).toMatch(/\.lc-bottom-nav__label \{\s*font-size: var\(--lc-font-size-2xs\);\s*\}\s*\}$/);
-    // One container rule, after the base label rule (same weight: it must come later to win).
-    expect(css.split('@container').length - 1).toBe(1);
-    expect(at).toBeGreaterThan(css.indexOf('\n.lc-bottom-nav__label {'));
-  });
-
-  // Stated reason (design §11, review r3 #5/#6): the 8 px reach let two wrapped
-  // neighbours overlap (lazy German −4.0/−4.7/−5.4 px at 320/360/375) and only
-  // the reach kept bold current labels on one line; reach was 0 at 100 %.
-  // Stated reason (FI4-10, 4.1): with no reach a label 1.4 px too wide grew the
-  // bar from 74 to 86 px. The 8 px are back as an upper bound, and the copies
-  // below take back what the neighbours need, so two long labels wrap as before.
-  it('the base label rule: 12 px, up to 4 px of reach a side at 100 %, 4 px gutter from 150 % (AS-31)', () => {
-    const base = rule('.lc-bottom-nav__label');
-    expect(base).toMatch(/--_reach: clamp\(-4px, 32px - 1\.5rem, 8px\);/);
-    expect(base).toMatch(/max-width: calc\(100% \+ var\(--_reach\)\);\s*margin-inline: calc\(var\(--_reach\) \/ -2\);/);
-    expect(base).toMatch(/font-size: var\(--lc-font-size-xs\);/);
-    expect(base).toMatch(/line-height: 1rem;/);
-    expect(base).toMatch(/overflow-wrap: anywhere;\s*hyphens: auto;/);
-  });
-
-  it('two unseen copies of the words beside a label take their width off its reach', () => {
-    const base = rule('.lc-bottom-nav__label');
-    expect(base).toMatch(/--_side: calc\(max\(var\(--_reach\), 0px\) \/ 2\);\s*--_room: calc\(100cqi - 8px - 2 \* var\(--_side\)\);/);
-    expect(base).toMatch(/display: flex;\s*justify-content: center;/);
-    const copies = rule('.lc-bottom-nav__label::before, .lc-bottom-nav__label::after');
-    expect(copies).toMatch(/content: attr\(data-beside\);/);
-    // Both bounds: a short neighbour costs nothing, and a long one never more than the reach.
-    expect(copies).toMatch(/min-width: var\(--_room\);\s*max-width: calc\(var\(--_room\) \+ var\(--_side\)\);/);
-    expect(copies).toMatch(/margin-inline-start: calc\(-1 \* var\(--_room\)\);/);
-    // Neither seen nor read, and without a height of their own.
+  it('two unseen copies of the label give the column its width, and count only when all labels fit the bar', () => {
+    const copies = rule('.lc-bottom-nav__entry::before, .lc-bottom-nav__entry::after');
     expect(copies).toMatch(/height: 0;/);
-    expect(copies).toMatch(/overflow: hidden;\s*white-space: pre;\s*visibility: hidden;/);
+    expect(copies).toMatch(/overflow: clip;/);
+    expect(copies).toMatch(/white-space: pre;\s*visibility: hidden;/);
+    const caps = {
+      '::before': ['attr(data-label)', 'clamp(0px, (100cqi - var(--_labels) * 1em) * 1000, var(--_label) * 1em)'],
+      '::after': ['attr(data-words)', 'clamp(0px, (100cqi - var(--_words) * 1em) * 1000, var(--_word) * 1em)'],
+    };
+    for (const [copy, [content, cap]] of Object.entries(caps)) {
+      expect(valuesOf(FILE, `.lc-bottom-nav__entry${copy}`)).toMatchObject({ content, 'max-width': cap });
+    }
+  });
+
+  it('nothing in the item asks for a width, so without the copies the columns are equal', () => {
+    expect(valuesOf(FILE, '.lc-bottom-nav__item')['min-width']).toBe('0');
+    expect(valuesOf(FILE, '.lc-bottom-nav__pill')['width']).toBe('min(56px, 100%)');
+    const label = valuesOf(FILE, '.lc-bottom-nav__label');
+    expect(label).toMatchObject({ 'max-width': '100%', 'overflow-wrap': 'anywhere', hyphens: 'auto', 'line-height': '1rem' });
+    expect(Object.keys(label).filter((name) => /margin|^--/.test(name))).toEqual([]);
+    expect(css).not.toMatch(/label::(?:before|after)/);
+  });
+
+  it('11 px where equal columns are under 67 px, else 12 px; the badge keeps its size', () => {
+    const entry = valuesOf(FILE, '.lc-bottom-nav__entry');
+    expect(entry['--_size']).toBe(
+      'clamp( var(--lc-font-size-2xs), ((100cqi - var(--_pad, 0px)) / var(--_count) - 67px) * 1000 + var(--lc-font-size-xs), var(--lc-font-size-xs) )',
+    );
+    expect(entry['font-size']).toBeUndefined();
+    expect(valuesOf(FILE, '.lc-bottom-nav__label')['font-size']).toBe('var(--_size)');
+  });
+
+  it('with enlarged text the bar gives its side padding to the columns, and two labels keep a gap', () => {
+    expect(valuesOf(FILE, '.lc-bottom-nav__list', ENLARGED)).toEqual({ 'padding-inline': '0', '--_pad': '16px' });
+    expect(valuesOf(FILE, '.lc-bottom-nav__label', ENLARGED)).toEqual({ 'max-width': 'calc(100% - var(--_gutter))' });
   });
 
   it('the current label keeps the regular weight and paints its emphasis', () => {
@@ -94,14 +94,13 @@ describe('lc-bottom-nav — labels in narrow columns (3.62, 086)', () => {
 
   it('documents the label budget in the JSDoc', () => {
     const src = readFileSync(resolve(__dirname, 'bottom-nav.component.ts'), 'utf-8').replace(/\s*\n\s*\*\s*/g, ' ');
-    // 3.63.1: neutral sample compound in the JSDoc, so the example changed.
-    // Stated reason (FI4-10, 4.1): the budget now depends on the words beside a label.
+    // Stated reason (4.2): a column grows with its label, so the budget is the sum of all labels.
     expect(src).toContain(
-      'Label budget: on a 360 px phone five columns are 64 px wide with 11 px labels (in columns under 67 px), so „Dokumente“ (61.3 px, 9 characters) fits beside any label. A longer word may reach up to 4 px past its column on each side where the labels beside it are short („Rechnungen“, 66.7 px, between „Projekte“ and „Mehr“; since 4.1), and keeps at least 4 px to them. Otherwise it wraps (hyphenated by the page `lang`) and every item grows from 74 to 86 px. A current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Bauprojekt\\u00ADübersicht\'`).',
+      'Label budget: a column is at least 44 px wide and grows with its label (since 4.2), so five labels stand on one line as long as they fit the bar together („Übersicht“, „Projekte“, „Dokumente“, „Rechnungen“ and „Mehr“ in the docked bar of a 320 px phone). Otherwise the columns are equal and a long label wraps (hyphenated by the page `lang`): every item grows from 74 to 86 px. A current label is as wide as before (its emphasis is painted), so selecting an item never re-wraps the bar. Keep labels to one short word; give a long compound a soft hyphen at the joint (`\'Bauprojekt\\u00ADübersicht\'`).',
     );
   });
 
-  describe('the words beside a label (4.1)', () => {
+  describe('what a column needs (4.2)', () => {
     const item = (label: string, displayOrder?: number): BottomNavItem => ({ id: label, label, icon: 'folder', route: `/${label}`, displayOrder });
     const items = ['Übersicht', 'Aufgaben', 'Projekte', 'Rechnungen'].map((label) => item(label));
 
@@ -113,39 +112,90 @@ describe('lc-bottom-nav — labels in narrow columns (3.62, 086)', () => {
         fixture.detectChanges();
       };
       set(inputs);
-      const labels = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll('.lc-bottom-nav__label')];
-      return { set, labels, beside: () => labels().map((label) => label.getAttribute('data-beside')), el: fixture.nativeElement as HTMLElement };
+      const el = fixture.nativeElement as HTMLElement;
+      const entries = () => [...el.querySelectorAll<HTMLElement>('.lc-bottom-nav__entry')];
+      const list = () => (el.querySelector('.lc-bottom-nav__list') as HTMLElement).style;
+      return {
+        set,
+        el,
+        attr: (name: string) => entries().map((entry) => entry.getAttribute(name)),
+        em: (name: string) => entries().map((entry) => Number(entry.style.getPropertyValue(name))),
+        bar: () => ['--_count', '--_labels', '--_words'].map((name) => Number(list().getPropertyValue(name))),
+      };
     }
+    const sum = (values: number[]) => Math.round(values.reduce((total, value) => total + value, 0) * 100) / 100;
 
-    it('are the labels of the entries before and after, "More" included', () => {
-      const { beside } = render({ items, showMore: true, moreLabel: 'Mehr' });
-      expect(beside()).toEqual(['Aufgaben', 'Übersicht\nProjekte', 'Aufgaben\nRechnungen', 'Projekte\nMehr', 'Rechnungen']);
+    it('is its label on one line, and word by word', () => {
+      const { attr, em } = render({ items: [item('Übersicht'), item('Offene Rechnungen'), item('Material\u00ADübersicht')] });
+      expect(attr('data-label')).toEqual(['Übersicht', 'Offene Rechnungen', 'Material\u00ADübersicht']);
+      expect(attr('data-words')).toEqual(['Übersicht', 'Offene\nRechnungen', 'Material-\nübersicht']);
+      const [labels, words] = [em('--_label'), em('--_word')];
+      expect(words[0]).toBe(labels[0]);
+      expect(words[1]).toBeLessThan(labels[1]);
+      expect(words[2]).toBeLessThan(labels[2]);
     });
 
-    it('follow the order shown, a hidden destination and a changed label', () => {
-      const { set, beside } = render({ items: [item('Kunden', 2), item('Übersicht', 1)] });
-      expect(beside()).toEqual(['Kunden', 'Übersicht']);
-      // "Rechnungen" goes behind "More", so its word no longer counts.
+    it('is summed up for the bar, with the entries as shown: `items`, `maxItems` and `moreLabel`', () => {
+      const { set, attr, em, bar } = render({ items: [item('Kunden', 2), item('Übersicht', 1)] });
+      expect(attr('data-label')).toEqual(['Übersicht', 'Kunden']);
+      expect(bar()).toEqual([2, sum(em('--_label')), sum(em('--_word'))]);
+      // "Projekte" and "Rechnungen" go behind "More", so their words no longer count.
       set({ items, maxItems: 3, moreLabel: 'Mehr' });
-      expect(beside()).toEqual(['Aufgaben', 'Übersicht\nMehr', 'Aufgaben']);
-      set({ moreLabel: 'Weitere' });
-      expect(beside()).toEqual(['Aufgaben', 'Übersicht\nWeitere', 'Aufgaben']);
-      set({ items: items.slice(0, 1) });
-      expect(beside()).toEqual(['']);
+      expect(attr('data-label')).toEqual(['Übersicht', 'Aufgaben', 'Mehr']);
+      expect(bar()).toEqual([3, sum(em('--_label')), sum(em('--_word'))]);
+      const before = bar()[1];
+      set({ moreLabel: 'Weitere Seiten' });
+      expect(attr('data-words')[2]).toBe('Weitere\nSeiten');
+      expect(bar()[1]).toBeGreaterThan(before);
+      expect(bar()[2]).toBeLessThan(bar()[1]);
     });
 
-    it('stand in an attribute only: the text and the name of a link stay its own label', () => {
-      const { labels, el } = render({ items, showMore: true, moreLabel: 'Mehr' });
-      expect(labels().map((label) => label.textContent)).toEqual(['Übersicht', 'Aufgaben', 'Projekte', 'Rechnungen', 'Mehr']);
+    // A cap under the text's width would cut the copy and let the label wrap in a bar that has the room.
+    // Widest of three browser engines at 11 px, weight 500, in the system font; the column adds 3 px beside it.
+    it.each<[string, number]>([
+      ['Übersicht', 52.19],
+      ['Projekte', 44.41],
+      ['Dokumente', 61.3],
+      ['Rechnungen', 66.66],
+      ['Mehr', 27.41],
+      ['Aufgaben', 51.42],
+      ['Kunden', 40.47],
+      ['Kalender', 47.59],
+      ['Kosten', 36.95],
+      ['Eingang', 43.03],
+      ['Einstellungen', 72.17],
+      ['Bauprojektübersicht', 108.67],
+      ['Overview', 49.92],
+      ['Projects', 44.1],
+      ['Documents', 60.88],
+      ['Customers', 58.1],
+      ['Calendar', 48.1],
+      ['Tasks', 30.33],
+      ['More', 27.23],
+      ['Inbox', 29.22],
+    ])('the estimate for %s is at least its width of %d px and the gap of 3 px, and less than 1 em more', (label, width) => {
+      const [em] = render({ items: [item(label)] }).em('--_label');
+      expect(em * 11).toBeGreaterThanOrEqual(width + 3);
+      if (em > 4) expect(em - (width + 3) / 11).toBeLessThan(1);
+    });
+
+    it('is never under 44 px, so every column stays a full touch target', () => {
+      const { em } = render({ items: [item('Ja'), item('Mehr'), item('')] });
+      expect(em('--_label')).toEqual([4, 4, 4]);
+      expect(em('--_word')).toEqual([4, 4, 4]);
+    });
+
+    it('stands in attributes only: the text and the name of a link stay its own label', () => {
+      const { el } = render({ items, showMore: true, moreLabel: 'Mehr' });
+      expect([...el.querySelectorAll('.lc-bottom-nav__label')].map((label) => label.textContent)).toEqual(['Übersicht', 'Aufgaben', 'Projekte', 'Rechnungen', 'Mehr']);
       const links = [...el.querySelectorAll('.lc-bottom-nav__item')];
       expect(links.map((link) => computedName(el, link))).toEqual(['Übersicht', 'Aufgaben', 'Projekte', 'Rechnungen', 'Mehr']);
     });
 
-    it('come from the template, so the prerendered bar has its final height', () => {
-      // The attribute is there after the first render, before any browser callback runs.
+    it('comes from the template, so the prerendered bar has its final height', () => {
+      // The numbers are there after the first render, before any browser callback runs.
       const source = readFileSync(resolve(__dirname, 'bottom-nav.component.ts'), 'utf-8');
       expect(source).not.toMatch(/afterNextRender|afterRender|ResizeObserver|getBoundingClientRect|isPlatformBrowser/);
-      expect(readFileSync(resolve(__dirname, 'bottom-nav.component.html'), 'utf-8')).toContain('[attr.data-beside]="entry.beside"');
     });
   });
 });

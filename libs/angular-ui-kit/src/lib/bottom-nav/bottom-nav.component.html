@@ -1,7 +1,19 @@
 <nav [class]="navClasses()" [attr.aria-label]="ariaLabel()">
-  <ul class="lc-bottom-nav__list">
+  <ul
+    class="lc-bottom-nav__list"
+    [style.--_count]="entries().length"
+    [style.--_labels]="sums().labels"
+    [style.--_words]="sums().words"
+  >
     @for (entry of entries(); track entry.item.id) {
-      <li class="lc-bottom-nav__entry">
+      <!-- The label twice more, for the width of its column (see the styles). -->
+      <li
+        class="lc-bottom-nav__entry"
+        [attr.data-label]="entry.item.label"
+        [attr.data-words]="entry.words"
+        [style.--_label]="entry.labelEm"
+        [style.--_word]="entry.wordEm"
+      >
         @if (entry.more && !entry.item.route) {
           <button
             type="button"
@@ -37,7 +49,7 @@
       </span>
     }
   </span>
-  <span class="lc-bottom-nav__label" [attr.data-beside]="entry.beside">{{ entry.item.label }}</span>
+  <span class="lc-bottom-nav__label">{{ entry.item.label }}</span>
   @if (entry.item.badge) {
     <span class="lc-bottom-nav__sr-only">{{ badgeText(entry.item) }}</span>
   }

@@ -41,9 +41,32 @@ interface BottomNavEntry {
   item: BottomNavItem;
   current: boolean;
   more: boolean;
-  /** The labels of the entries before and after, one per line: the styles take their width off the label's reach. */
-  beside: string;
+  /** The label's words, one per line, as they stand below each other when it wraps. */
+  words: string;
+  /** Estimated width of the label on one line, in em. */
+  labelEm: number;
+  /** Estimated width of its longest word, in em. */
+  wordEm: number;
 }
+
+/** At least 44 px at 11 px, so every column stays a full touch target. */
+const LEAST_EM = 4;
+
+/** The width of a text in em, rather too wide than too narrow: the styles use it only as a cap and for "does it fit". */
+function estimateEm(text: string): number {
+  let sum = 0;
+  for (const letter of text) {
+    if (letter === '\u00AD') continue;
+    if ("ijlI.,:;'|!()".includes(letter)) sum += 0.28;
+    else if ('frt-/ '.includes(letter)) sum += 0.4;
+    else if ('mwMW@%&'.includes(letter) || letter > '\u024F') sum += 1;
+    else if (/[\p{Lu}\d]/u.test(letter)) sum += 0.72;
+    else sum += 0.6;
+  }
+  return round(Math.max(LEAST_EM, sum + 0.28));
+}
+
+const round = (value: number): number => Math.round(value * 100) / 100;
 
 /**
  * Bottom navigation bar for phones and tablets: the app's main destinations as
@@ -53,15 +76,15 @@ interface BottomNavEntry {
  *
  * - Renders `<nav aria-label><ul><li><a routerLink>` — links, not tabs — with
  *   `aria-current="page"` on the current destination.
- * - Items are at least 64 px high and 64 px wide: a 24 px icon over a 12 px
- *   label that is always visible and wraps at large text sizes.
- * - Label budget: on a 360 px phone five columns are 64 px wide with 11 px
- *   labels (in columns under 67 px), so „Dokumente“ (61.3 px, 9 characters)
- *   fits beside any label. A longer word may reach up to 4 px past its column
- *   on each side where the labels beside it are short („Rechnungen“, 66.7 px,
- *   between „Projekte“ and „Mehr“; since 4.1), and keeps at least 4 px to them.
- *   Otherwise it wraps (hyphenated by the page `lang`) and every item grows
- *   from 74 to 86 px. A current label is as wide as before (its emphasis is
+ * - Items are at least 64 px high and 44 px wide: a 24 px icon over a 12 px
+ *   label (11 px in narrow columns) that is always visible and wraps at large
+ *   text sizes.
+ * - Label budget: a column is at least 44 px wide and grows with its label
+ *   (since 4.2), so five labels stand on one line as long as they fit the bar
+ *   together („Übersicht“, „Projekte“, „Dokumente“, „Rechnungen“ and „Mehr“ in
+ *   the docked bar of a 320 px phone). Otherwise the columns are equal and a long label wraps
+ *   (hyphenated by the page `lang`): every item grows from 74 to 86 px.
+ *   A current label is as wide as before (its emphasis is
  *   painted), so selecting an item never re-wraps the bar. Keep labels to one
  *   short word; give a long compound a soft hyphen at the joint
  *   (`'Bauprojekt\u00ADübersicht'`).
@@ -231,20 +254,30 @@ export class BottomNavComponent {
   /** Path of `activeRoute` without query and fragment. */
   private readonly activePath = computed(() => this.activeRoute().split(/[?#]/)[0] || '/');
 
-  /** Entries as rendered, each with the labels of its neighbours. */
-  protected readonly entries = computed<BottomNavEntry[]>(() => {
-    const entries = this.shownEntries();
-    return entries.map((entry, index) => ({
-      ...entry,
-      beside: [entries[index - 1], entries[index + 1]].flatMap((next) => next?.item.label ?? []).join('\n'),
-    }));
+  /** Entries as rendered, each with what its column needs. */
+  protected readonly entries = computed<BottomNavEntry[]>(() =>
+    this.shownEntries().map((entry) => {
+      const label = entry.item.label;
+      // A soft hyphen shows as a hyphen where the label breaks.
+      const words = label.replace(/\u00AD/g, '-\n').replace(/ +/g, '\n');
+      return { ...entry, words, labelEm: estimateEm(label), wordEm: Math.max(...words.split('\n').map(estimateEm)) };
+    }),
+  );
+
+  /** What all labels need together: on one line each, and with one word a line. */
+  protected readonly sums = computed(() => {
+    const entries = this.entries();
+    return {
+      labels: round(entries.reduce((sum, entry) => sum + entry.labelEm, 0)),
+      words: round(entries.reduce((sum, entry) => sum + entry.wordEm, 0)),
+    };
   });
 
   /**
    * The destinations plus, on overflow or with `showMore`, the "More" entry,
    * which then takes one of the `maxItems` entries.
    */
-  private shownEntries(): Omit<BottomNavEntry, 'beside'>[] {
+  private shownEntries(): Pick<BottomNavEntry, 'item' | 'current' | 'more'>[] {
     const items = this.sortedItems();
     const max = Math.max(1, Math.floor(this.maxItems()));
     if (!this.showMore() && items.length <= max) {
