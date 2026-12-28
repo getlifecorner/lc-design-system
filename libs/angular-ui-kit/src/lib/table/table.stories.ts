@@ -191,6 +191,7 @@ Use for rows with columns to compare, sort, filter or select; one name per item 
 - Since 4.1: \`TableColumn.labelHidden\` hides the label of a column that holds only a button, a link or an icon. Screen readers still read it, and a sortable column shows an arrow (see *Hidden Column Heads (EN, DE)*)
 - Since 4.2: the caption of a table that scrolls sideways stays in view (see *Scroll Region De*)
 - Since 4.2: the \`footerRow\` follows \`size\`: 38, 46 and 60 px with a mouse, 4 px higher than a row (see *Footer Row Sizes De*)
+- Since 4.2: \`TableColumn.nowrap\` keeps the cells of a column on one line, for a state, a date or an amount in a narrow table (see *Nowrap Columns De*)
         `,
       },
     },
@@ -2580,12 +2581,12 @@ const varianceTable = (lang: 'en' | 'de') => {
   const texts = VARIANCE_TEXTS[lang];
   const day = new Intl.DateTimeFormat(locale, lang === 'de' ? { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' } : { dateStyle: 'medium', timeZone: 'UTC' });
   const columns: TableColumn[] = [
-    { key: 'name', label: texts.heads[0], sticky: 'start', sortable: true, cellStyle: { whiteSpace: 'nowrap' } },
+    { key: 'name', label: texts.heads[0], sticky: 'start', sortable: true, nowrap: true },
     { key: 'budget', label: texts.heads[1], align: 'end', sortable: true, formatter: wholeEuro(locale) },
     { key: 'actual', label: texts.heads[2], width: '200px' },
     { key: 'variance', label: texts.heads[3], align: 'end', sortable: true, width: '200px', bar: { diverging: true, tone: varianceTone, formatValue: wholeEuro(locale, true) } },
     { key: 'term', label: texts.heads[4], width: '232px' },
-    { key: 'notice', label: texts.heads[5], cellStyle: { whiteSpace: 'nowrap' }, formatter: (value) => (value ? day.format(new Date(String(value))) : '–') },
+    { key: 'notice', label: texts.heads[5], nowrap: true, formatter: (value) => (value ? day.format(new Date(String(value))) : '–') },
   ];
   return {
     props: { columns, data: varianceRows(lang), texts, locale, euro: wholeEuro(locale), scaleStart: '2026-10-01', scaleEnd: '2028-03-31', today: '2026-11-17' },
@@ -3219,6 +3220,49 @@ export const FooterRowSizesDe: Story = {
   }),
 };
 
+/** Since 4.2: `TableColumn.nowrap`, for values that are read as one piece. */
+export const NowrapColumnsDe: StoryObj<TableComponent & { nowrap: boolean }> = {
+  name: 'Nowrap Columns De',
+  args: { nowrap: true },
+  argTypes: {
+    nowrap: {
+      control: 'boolean',
+      description: '`TableColumn.nowrap` of the columns "Rechnung", "Fällig am" and "Betrag" (since 4.2): their cells stay on one line, the sum included',
+      table: { defaultValue: { summary: 'false' } },
+    },
+  },
+  parameters: {
+    controls: { include: ['nowrap'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: `nowrap: true` on a column keeps its cells on one line, and the column is at least as wide as its widest cell. In this narrow table the number, the date and the amount stay whole, and the customer takes a second line instead. Switch `nowrap` off to compare: the number and the date break. On a phone the table is wider than its place and scrolls; in the phone list (`phone`) a value goes on wrapping. A `cellClass` or `cellStyle` with its own `white-space` wins.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: {
+      columns: [
+        { key: 'number', label: 'Rechnung', nowrap: args.nowrap },
+        { key: 'customer', label: 'Kunde' },
+        { key: 'due', label: 'Fällig am', nowrap: args.nowrap },
+        { key: 'amount', label: 'Betrag', align: 'end', nowrap: args.nowrap, formatter: (value) => deEuro.format(Number(value)) },
+      ] satisfies TableColumn[],
+      data: [
+        { number: 'RE-2026-0408', customer: 'Wohnbau Halmgrund', due: '11. Nov. 2026', amount: 38400 },
+        { number: 'RE-2026-0409', customer: 'Tannlicht Lichtspiele', due: '18. Nov. 2026', amount: 1240.5 },
+        { number: 'RE-2026-0410', customer: 'Hotel Morgenbucht', due: '2. Dez. 2026', amount: 29400 },
+        { number: 'RE-2026-0411', customer: 'Rösterei Rotkessel', due: '9. Dez. 2026', amount: 890 },
+      ],
+      sum: { number: 'Summe', amount: 69930.5 },
+    },
+    template: `
+      <div lang="de" style="max-width: 27rem;">
+        <lc-table caption="Offene Rechnungen" idKey="number" rowHeaderKey="number" [framed]="true" [columns]="columns" [data]="data" [footerRow]="sum" />
+      </div>`,
+  }),
+};
+
 /** Since 4.1: `focusRow()` on a row that isn't clickable. */
 export const FocusAPlainRow: Story = {
   name: 'Focus A Plain Row',
@@ -3262,8 +3306,8 @@ const centreColumns = (): TableColumn[] => [
   { key: 'actual', label: 'Ist', align: 'end', formatter: wholeEuro('de-DE') },
   { key: 'forecast', label: 'Prognose', align: 'end', formatter: wholeEuro('de-DE') },
   { key: 'variance', label: 'Abweichung', align: 'end', formatter: wholeEuro('de-DE', true) },
-  { key: 'end', label: 'Vertrag bis', cellStyle: { whiteSpace: 'nowrap' }, formatter: deDate },
-  { key: 'notice', label: 'Kündigung bis', cellStyle: { whiteSpace: 'nowrap' }, formatter: deDate },
+  { key: 'end', label: 'Vertrag bis', nowrap: true, formatter: deDate },
+  { key: 'notice', label: 'Kündigung bis', nowrap: true, formatter: deDate },
 ];
 
 /** Since 4.1: the cells that name their row. */

@@ -142,6 +142,16 @@ export interface TableColumn {
    * @default false
    */
   labelHidden?: boolean;
+  /**
+   * Keeps every cell of the column on one line, the `footerRow` included
+   * (since 4.2): the column is at least as wide as its widest cell, for a
+   * state, a date or an amount in a narrow table. The columns without it give
+   * way, and a table that gets wider than its place scrolls. The label in the
+   * head may still wrap. A `cellClass` or `cellStyle` with its own
+   * `white-space` wins. In the phone list a value goes on wrapping.
+   * @default false
+   */
+  nowrap?: boolean;
 }
 
 /** The table width below which a column is hidden: 560, 760 or 900 px (since 4.0). */
@@ -414,6 +424,7 @@ function isFromNestedControl(event: Event): boolean {
  *   only a button, a link or an icon; screen readers still read it
  * - Since 4.2: the caption of a table that scrolls sideways stays in view
  * - Since 4.2: the `footerRow` follows `size`, 4 px higher than a row
+ * - Since 4.2: `TableColumn.nowrap` keeps the cells of a column on one line
  * - Accessible with proper table semantics
  *
  * @example
@@ -1498,6 +1509,7 @@ export class TableComponent {
     if (column.cssClass) classes.push(column.cssClass);
     if (column.align === 'end') classes.push('lc-table__cell--end');
     if (this.isStickyColumn(column)) classes.push('lc-table__cell--sticky');
+    if (column.nowrap) classes.push('lc-table__cell--nowrap');
     classes.push(...this.adaptiveClasses(column));
 
     if (typeof column.cellClass === 'string') {

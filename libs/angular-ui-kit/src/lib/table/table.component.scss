@@ -706,6 +706,12 @@
   font-size: var(--lc-font-size-base);
 }
 
+// Since 4.2: `TableColumn.nowrap`, for the cells of the body and the footer row. Zero
+// specificity, so a `cellClass` or `cellStyle` with its own `white-space` wins.
+:where(.lc-table__cell--nowrap) {
+  white-space: nowrap;
+}
+
 // 3.48: `showActionsLabel=false`: the
 // actions head keeps its name for screen readers only (the caption's recipe).
 .lc-table__sr-only {
@@ -1586,6 +1592,11 @@
       :where(#{&} tbody tr :is(td, th).lc-table__cell--phone-meta) {
         font-size: var(--lc-text-sm);
         color: var(--lc-ink-2);
+      }
+
+      // Since 4.2: a list has lines, not columns, so a value may wrap here (`TableColumn.nowrap`).
+      :where(#{&} .lc-table__cell--nowrap) {
+        white-space: normal;
       }
 
       // Since 4.2: the sum in the size of the details above it, which don't shrink with `size="sm"`.
