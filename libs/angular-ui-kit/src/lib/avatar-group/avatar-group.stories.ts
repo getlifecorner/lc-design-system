@@ -153,7 +153,7 @@ export const LargeText: StoryObj<AvatarGroupComponent & { textSize: StoryTextSiz
     docs: {
       description: {
         story:
-          'Since 4.2: from 125 % text size (a 20 px root) a group that is wider than its place wraps, and every line starts at the edge of the group with the same overlap. Until then six faces of size `md` were 440 px wide at 200 % and made the page wider than a phone. At 100 % (`textSize`) nothing changes. Where a second line has no room, `--lc-avatar-size` in px keeps the faces at one size. Open it in the canvas at 360 or 320 px.',
+          'Since 4.2: from 125 % text size (a 20 px root) a group that is wider than its place wraps, and every line starts at the edge of the group with the same overlap. Until then six faces of size `md` were 440 px wide at 200 % and made the page wider than a phone. At 100 % (`textSize`) nothing changes. Where a second line has no room, `--lc-avatar-size` in px keeps the faces at one size. At least two faces stay in a line. Beside a text in one row, let the text break (`min-width: 0; overflow-wrap: anywhere`): a single long word makes the row wider than a phone of 320 px otherwise. Open it in the canvas at 360 or 320 px.',
       },
     },
   },

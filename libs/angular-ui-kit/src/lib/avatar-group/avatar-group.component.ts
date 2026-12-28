@@ -41,6 +41,10 @@ export interface AvatarGroupItem {
  * - `showRing`: each avatar gets a ring in the page colour instead of the surface
  * border; with `overlap="4px"` it makes a compact member row
  *
+ * With enlarged text at least two faces stay in a line. Beside a text in one row, let
+ * the text break (`min-width: 0; overflow-wrap: anywhere`): a single long word makes
+ * the row wider than a phone of 320 px otherwise.
+ *
  * @example
  * ```html
  * <lc-avatar-group [avatars]="users" [maxItems]="5" size="md" />
