@@ -73,7 +73,11 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   color: var(--lc-mark);
   border: none;
   cursor: pointer;
+  // A label longer than the toast breaks.
+  max-width: 100%;
   padding: var(--lc-space-1) var(--lc-space-2);
+  overflow-wrap: anywhere;
+  hyphens: auto;
   border-radius: var(--lc-radius-badge);
   font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-semibold);
@@ -92,6 +96,28 @@ lc-toast:not(lc-toast-outlet lc-toast) {
 // A 44 px target in the 20 px slot of its glyph.
 .lc-toast__close {
   @include parts.close(20px);
+}
+
+// Since 4.2: where the message would keep less than 7rem beside an action, the action goes
+// below it, at the end of the line together with the ×. 36 px is the box of the icon.
+.lc-toast__container:has(> .lc-toast__action) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+
+  > .lc-toast__message {
+    flex-basis: min(7rem, 100% - 36px - var(--lc-space-3));
+  }
+}
+
+// Action and × wrap as one: the action keeps the room of the ×, which moves back into it.
+// The × stays 44 px with enlarged text, so its size is the one of `parts.close`, not `--lc-touch`.
+.lc-toast__action:has(+ .lc-toast__close) {
+  max-width: calc(100% - var(--lc-space-3) - 20px);
+  margin-inline-end: calc(var(--lc-space-3) + 20px);
+}
+
+.lc-toast__action + .lc-toast__close {
+  margin-inline-start: calc((20px - #{parts.$close-target}) / 2 - var(--lc-space-3) - 20px);
 }
 
 // The tone of the icon's box

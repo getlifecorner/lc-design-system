@@ -52,6 +52,29 @@ describe('ToastComponent layout', () => {
     expect(valuesOf('toast/toast.component.scss', selector)['font-size']).toBe('var(--lc-text)');
   });
 
+  it('4.2: an action goes below a message that would keep less than 7rem, at every text size', () => {
+    const SHEET = 'toast/toast.component.scss';
+    const row = '.lc-toast__container:has(> .lc-toast__action)';
+    expect(valuesOf(SHEET, row)).toEqual({ 'flex-wrap': 'wrap', 'justify-content': 'flex-end' });
+    expect(valuesOf(SHEET, `${row} > .lc-toast__message`)).toEqual({ 'flex-basis': 'min(7rem, 100% - 36px - var(--lc-space-3))' });
+    // Without an action the message keeps its row.
+    expect(valuesOf(SHEET, '.lc-toast__container')).not.toHaveProperty('flex-wrap');
+  });
+
+  it('4.2: the action wraps together with the ×, and a long label breaks', () => {
+    const SHEET = 'toast/toast.component.scss';
+    const action = valuesOf(SHEET, '.lc-toast__action');
+    expect([action['max-width'], action['overflow-wrap'], action['hyphens']]).toEqual(['100%', 'anywhere', 'auto']);
+    expect(valuesOf(SHEET, '.lc-toast__action:has(+ .lc-toast__close)')).toEqual({
+      'max-width': 'calc(100% - var(--lc-space-3) - 20px)',
+      'margin-inline-end': 'calc(var(--lc-space-3) + 20px)',
+    });
+    expect(valuesOf(SHEET, '.lc-toast__action + .lc-toast__close')).toEqual({
+      // The size of the × itself: with `--lc-touch` (88 px at 200 % text) it lay over the action.
+      'margin-inline-start': 'calc((20px - min(var(--lc-touch), 44px)) / 2 - var(--lc-space-3) - 20px)',
+    });
+  });
+
   it('4.1: from 125 % text on the parts wrap, and what wraps stands at the end; on one line nothing changes', () => {
     const SHEET = 'toast/toast.component.scss';
     expect(valuesOf(SHEET, '.lc-toast__container', /--_lc-text-enlarged: 1px/)).toEqual({ 'flex-wrap': 'wrap', 'justify-content': 'flex-end' });

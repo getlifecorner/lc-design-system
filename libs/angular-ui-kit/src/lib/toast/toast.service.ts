@@ -33,6 +33,11 @@ export interface ToastOptions {
   position?: ToastPosition;
   duration?: number;
   showCloseButton?: boolean;
+  /**
+   * A button after the message. Since 4.2 it goes below the message where the
+   * message would keep less than 7rem.
+   * @default undefined
+   */
   action?: ToastAction;
 }
 
