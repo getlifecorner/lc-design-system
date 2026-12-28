@@ -310,8 +310,9 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * also with `openOnFocus` off or when the field has the focus already. The
    * list then shows every option until the user types, with the choice marked, and
    * the arrow keys start at it. That click also selects the text of the choice, so
-   * typing replaces it. Text that is no choice goes when the focus leaves the field,
-   * and the text of the choice comes back. No effect with `multiple`.
+   * typing replaces it. When the focus leaves the field, the text of the choice comes
+   * back, also in an emptied field; the × is what clears the value. No effect with
+   * `multiple`.
    * @default false
    */
   readonly showArrow = input(false, { transform: booleanAttribute });
@@ -721,13 +722,14 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   }
 
   /**
-   * With `showArrow`: text that is no choice goes once the focus has left, at the moment the
-   * list closes. An emptied field stays empty, as without the arrow. When only the window
+   * With `showArrow`: the text goes back to the choice once the focus has left, at the moment
+   * the list closes. An emptied field gets it back too, because the value is still set and a
+   * form would save a choice nobody sees; the × is what clears it. When only the window
    * changes, the focus is still here and what the user typed stays.
    */
   private settleText(): void {
     const field = this.inputWrapper()?.nativeElement;
-    if (this.query() && !field?.contains(field.ownerDocument.activeElement)) this.reset();
+    if (!field?.contains(field.ownerDocument.activeElement)) this.reset();
   }
 
   protected onInputBlur(event: Event): void {

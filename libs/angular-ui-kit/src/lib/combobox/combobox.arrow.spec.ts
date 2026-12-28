@@ -265,13 +265,18 @@ describe('lc-combobox showArrow', () => {
       leave();
       expect(input().value).toBe('4712 Sales');
       expect(expanded()).toBe('false');
-      // An emptied field stays as it is, and without a choice the typed text goes.
+      // So does the text of an emptied field: the value is still set, and the form would save a
+      // choice the field no longer shows.
       input().focus();
       type('');
       leave();
+      expect(input().value).toBe('4712 Sales');
+      expect(clear()).not.toBeNull();
+      // The × clears the value for good, and without a choice the typed text goes.
+      press(clear() as Element);
+      leave();
       expect(input().value).toBe('');
-      fixture.componentInstance.value.set(null);
-      fixture.detectChanges();
+      expect(clear()).toBeNull();
       input().focus();
       type('Sa');
       leave();
