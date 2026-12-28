@@ -1,3 +1,5 @@
+import { resolve } from 'path';
+import { compile } from 'sass';
 import { rulesOf, valuesOf } from '../testing/css-rules';
 
 /**
@@ -70,5 +72,15 @@ describe('title classes', () => {
     expect(sizes.filter((size) => !/^var\(--lc-[\w-]+\)$/.test(size))).toEqual(['0.875em', '1em']);
     const declared = scale();
     expect(sizes.flatMap((size) => size.match(/--lc-[\w-]+/) ?? []).filter((name) => declared[name] === undefined)).toEqual([]);
+  });
+});
+
+// A style query compares only a registered property: without its line here, the blocks behind it never apply.
+describe('the switches a component reads in a style query', () => {
+  const source = compile(resolve(__dirname, 'index.scss')).css;
+
+  it.each(['--_lc-text-enlarged', '--_lc-pipeline-over'])('%s is registered as an inheriting length of 0px', (name) => {
+    const [, body] = source.match(new RegExp(`@property ${name} \\{([^}]*)\\}`)) ?? [];
+    expect(body?.trim().split(/\s*\n\s*/)).toEqual(['syntax: "<length>";', 'inherits: true;', 'initial-value: 0px;']);
   });
 });

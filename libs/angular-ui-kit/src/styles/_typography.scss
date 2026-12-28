@@ -16,6 +16,14 @@
   initial-value: 0px;
 }
 
+// The switch of a pipeline that finds its own direction (`orientation="auto"`): 1px where
+// its line doesn't fit, else 0px. Registered for the same reason; the pipeline sets it.
+@property --_lc-pipeline-over {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 body {
   --_lc-text-enlarged: clamp(0px, (1rem - 20px) * 1000 + 1px, 1px);
 
