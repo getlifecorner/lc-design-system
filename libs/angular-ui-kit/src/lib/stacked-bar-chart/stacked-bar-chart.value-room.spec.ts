@@ -26,6 +26,21 @@ describe('StackedBarChartComponent: room for names and totals', () => {
     expect(drawn).toMatch(/^Gew.*…$/);
   });
 
+  // In 4.1 a segment showed its value from 14 px on, also one that was wider than the segment.
+  it.each(['vertical', 'horizontal'] as const)('%s: a value wider than its segment is left out at 100 %% text too', (orientation) => {
+    const drawn = (values: number[], count = 1) =>
+      Array.from(
+        render({ categories: Array.from({ length: count }, (_, i) => ({ label: `${i + 1}`, values })), orientation, showValues: true, formatValue: (v: number) => `${v} €` }).querySelectorAll(
+          '.lc-stacked-bar-chart__segment-value'
+        )
+      ).map((el) => el.textContent?.trim());
+    // One wide column, or rows whose segments are long: every value has room.
+    expect(drawn([50000, 50000])).toEqual(['50000 €', '50000 €']);
+    // Ten columns of about 20 px, or a segment of about 23 px: no room for „10000 €“, but for a short one.
+    const [values, count] = orientation === 'vertical' ? [[50000, 50000], 10] : [[90000, 10000], 1];
+    expect(drawn(values, count)).toEqual(orientation === 'vertical' ? [] : ['90000 €']);
+  });
+
   it('vertical: a stack that ends at the top of the scale has 16 px over it for its total, one without totals 10', () => {
     const top = (inputs: Record<string, unknown>) => Math.min(...at(render({ categories: teams('A', 'B'), ...inputs }), 'rect', 'y'));
     expect(top({ showValues: true })).toBe(16);

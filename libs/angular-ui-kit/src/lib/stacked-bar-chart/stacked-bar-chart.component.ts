@@ -186,7 +186,8 @@ export class StackedBarChartComponent {
    */
   showLabels = input<boolean>(true);
   /**
-   * Show the value inside each segment (when it fits) and the total at the end of each stack.
+   * Show the value inside each segment (when it fits: since 4.2 also one that is wider than its
+   * segment is left out at every text size) and the total at the end of each stack.
    * The value is black or white, whichever is stronger on its segment: at least 4.5:1 (since 4.2).
    * @default false
    */
@@ -521,7 +522,7 @@ export class StackedBarChartComponent {
     const besideRows = growth && !isV
       ? placeRowTexts({ middles: cats.map((_, ci) => p.y + (ci + 0.5) * slot), fontPx: namePx, top: 0, bottom: p.y + p.h, keep: this.kept() })
       : null;
-    /** Whether a segment, `len` px long on the value axis, has room for its value. */
+    /** Whether a segment, `len` px long on the value axis, has room for its value; at every text size since 4.2. */
     const valueFits = (text: string, len: number) => {
       const [wide, high] = isV ? [thickness, len] : [len, thickness];
       return len >= MIN_SEGMENT_LABEL_PX && high >= 0.73 * px + 3 && wide >= labelWidth(text, px * SEMIBOLD_FIGURES);
@@ -558,7 +559,7 @@ export class StackedBarChartComponent {
           value: val,
           valueText,
           valueInk,
-          showValue: valueInk !== null && (growth ? valueFits(valueText, len) : len >= MIN_SEGMENT_LABEL_PX),
+          showValue: valueInk !== null && valueFits(valueText, len),
           valueX: rect.x + rect.w / 2,
           valueY: rect.y + rect.h / 2,
         };
