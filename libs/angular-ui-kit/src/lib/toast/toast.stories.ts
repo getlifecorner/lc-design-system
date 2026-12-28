@@ -97,7 +97,7 @@ export const WithAction: Story = {
           'never under the action, and with `lang="de"` it is hyphenated at a syllable („Benachrichti-/gungseinstellun-/gen“ at 360 px, since 3.19.1). ' +
           'Short English words are not hyphenated. A toast placed directly is at most 400 px wide and keeps 8 px below it. ' +
           '`closeAriaLabel` translates the close button’s name. ' +
-          'Since 4.2 the action goes below the message where the message would keep less than 7rem („Rückgängig“ at 360 px; „Undo“ stays beside it).',
+          'Since 4.2 the action goes below the message where the message would keep less than 6.75rem („Rückgängig“ at 360 px; „Undo“ stays beside it).',
       },
     },
   },

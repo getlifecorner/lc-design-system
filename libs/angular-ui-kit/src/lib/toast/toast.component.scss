@@ -97,14 +97,14 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   @include parts.close(20px);
 }
 
-// Since 4.2: where the message would keep less than 7rem beside an action, the action goes
+// Since 4.2: where the message would keep less than 6.75rem beside an action, the action goes
 // below it, at the end of the line together with the ×. 36 px is the box of the icon.
 .lc-toast__container:has(> .lc-toast__action) {
   flex-wrap: wrap;
   justify-content: flex-end;
 
   > .lc-toast__message {
-    flex-basis: min(7rem, 100% - 36px - var(--lc-space-3));
+    flex-basis: min(6.75rem, 100% - 36px - var(--lc-space-3));
   }
 }
 

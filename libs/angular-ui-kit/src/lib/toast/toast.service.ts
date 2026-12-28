@@ -35,7 +35,7 @@ export interface ToastOptions {
   showCloseButton?: boolean;
   /**
    * A button after the message. Since 4.2 it goes below the message where the
-   * message would keep less than 7rem.
+   * message would keep less than 6.75rem.
    * @default undefined
    */
   action?: ToastAction;

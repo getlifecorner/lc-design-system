@@ -53,11 +53,11 @@ describe('ToastComponent layout', () => {
     expect(valuesOf('toast/toast.component.scss', selector)['font-size']).toBe('var(--lc-text)');
   });
 
-  it('4.2: an action goes below a message that would keep less than 7rem, at every text size', () => {
+  it('4.2: an action goes below a message that would keep less than 6.75rem, at every text size', () => {
     const SHEET = 'toast/toast.component.scss';
     const row = '.lc-toast__container:has(> .lc-toast__action)';
     expect(valuesOf(SHEET, row)).toEqual({ 'flex-wrap': 'wrap', 'justify-content': 'flex-end' });
-    expect(valuesOf(SHEET, `${row} > .lc-toast__message`)).toEqual({ 'flex-basis': 'min(7rem, 100% - 36px - var(--lc-space-3))' });
+    expect(valuesOf(SHEET, `${row} > .lc-toast__message`)).toEqual({ 'flex-basis': 'min(6.75rem, 100% - 36px - var(--lc-space-3))' });
     // Without an action the message keeps its row.
     expect(valuesOf(SHEET, '.lc-toast__container')).not.toHaveProperty('flex-wrap');
   });
