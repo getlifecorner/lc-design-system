@@ -139,7 +139,11 @@
 
   // ── Lightbox ───────────────────────────────────────────────────────────
 
+  // The component shows it in the browser's top layer (`popover`), above every `z-index`.
+  // The number is for a browser without it and for `<html data-lc-top-layer="off">`.
   &__lightbox {
+    @include mix.popover-reset;
+
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -151,6 +155,11 @@
     // the dialog — never draw a ring on the container itself.
     &:focus {
       outline: none;
+    }
+
+    // An app's own rule for `::backdrop` would dim the page twice.
+    &::backdrop {
+      display: none;
     }
   }
 

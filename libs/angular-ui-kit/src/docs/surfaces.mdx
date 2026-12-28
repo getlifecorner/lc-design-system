@@ -108,16 +108,16 @@ On the page the `z-index` decides:
 Keep an own fixed element of a page below 900.
 
 Above the page is the browser's top layer, where no `z-index` counts and what opened last is on top. A dialog
-and a drawer with a backdrop stand there (since 4.1), as do the panels of a select, a date field and a tooltip,
-and the toasts while a dialog is open. So a dialog also covers what stands beside the sticky column it was
-opened from. The numbers of dialog, drawer and toast are for what stays on the page: a drawer without a
+and a drawer with a backdrop stand there (since 4.1), as do the gallery at full size (since 4.2), the panels of a
+select, a date field and a tooltip, and the toasts while a dialog is open. So a dialog also covers what stands beside the sticky column it was
+opened from. The numbers of dialog, drawer, toast and gallery are for what stays on the page: a drawer without a
 backdrop, a toast without a dialog, and everything in a browser without the top layer.
 
 The panels of `lc-popover` and of a menu at its own trigger are part of the text they stand in. In a dialog or
 a drawer they scroll with the body and are cut at its edge, so give them room below their button. A menu with
 `[anchor]` opens in the top layer and isn't cut.
 
-`data-lc-top-layer="off"` on `<html>` keeps dialogs, drawers and toasts on the page, with these numbers. Two
+`data-lc-top-layer="off"` on `<html>` keeps dialogs, drawers, the gallery and toasts on the page, with these numbers. Two
 cases need it:
 
 - The app sets `usePopover: false` for the overlays of `@angular/cdk` (`OVERLAY_DEFAULT_CONFIG`). The panels of

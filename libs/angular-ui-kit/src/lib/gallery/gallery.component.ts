@@ -6,6 +6,7 @@ import {
   Injector,
   OnDestroy,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
@@ -27,6 +28,7 @@ import {
 import { NgStyle } from '@angular/common';
 import { isSafeImageUrl } from '@lifecorner/angular-ui-kit/internal/url';
 import { nameWithText, readingKey } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { OverlayStackService, TopLayerService } from '@lifecorner/angular-ui-kit/internal/overlay';
 import { ZoomControl } from '@lifecorner/angular-ui-kit/internal/zoom';
 
 export type GalleryLayout = 'grid' | 'masonry';
@@ -60,7 +62,10 @@ const SIZE_COLUMNS: Record<GallerySize, number> = {
  * - Grid and masonry layout modes
  * - Responsive column count via size presets (sm, md, lg thumbnails)
  * - Configurable custom column count
- * - Lightbox overlay with navigation (prev/next)
+ * - Lightbox overlay with navigation (prev/next). It stands in the browser's top
+ *   layer (since 4.2), so it covers the whole window also when the gallery is in a
+ *   dialog, a drawer or a scrolling box; toasts stay above it. `<html
+ *   data-lc-top-layer="off">` keeps it on the page (`z-index` 9999, as up to 4.1)
  * - Keyboard navigation (Arrow keys, Escape); focus is trapped inside the
  *   lightbox and returned to the originating thumbnail on close: the clicked or
  *   tapped thumbnail, also in WebKit, where a tap doesn't focus it, so the
@@ -104,6 +109,8 @@ const SIZE_COLUMNS: Record<GallerySize, number> = {
   },
 })
 export class GalleryComponent implements OnDestroy {
+  private static nextId = 0;
+
   /** Array of gallery items to display */
   readonly items = input.required<GalleryItem[]>();
 
@@ -228,6 +235,13 @@ export class GalleryComponent implements OnDestroy {
   // ── Internal state ───────────────────────────────────────────────────
 
   private readonly injector = inject(Injector);
+  private readonly overlayStack = inject(OverlayStackService);
+  private readonly topLayer = inject(TopLayerService);
+  /** Identifies this lightbox in the overlay stack. */
+  private readonly layerId = `lc-gallery-${++GalleryComponent.nextId}`;
+  /** Whether the lightbox locked the page scroll: not when the dialog below it had done so. */
+  private lockedScroll = false;
+  private readonly lightbox = viewChild<ElementRef<HTMLElement>>('lightbox');
   private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
   private readonly lightboxContent = viewChild<ElementRef<HTMLElement>>('lightboxContent');
   /** Element that opened the lightbox — focus returns there on close. */
@@ -323,6 +337,16 @@ export class GalleryComponent implements OnDestroy {
 
   // ── Lifecycle ────────────────────────────────────────────────────────
 
+  constructor() {
+    // In the render that puts the lightbox into the document, before the focus goes in.
+    afterRenderEffect({
+      write: (onCleanup) => {
+        const lightbox = this.lightbox()?.nativeElement;
+        if (lightbox) onCleanup(this.topLayer.raise(lightbox));
+      },
+    });
+  }
+
   ngOnDestroy(): void {
     // No focus restore here: the injector is going away with the view.
     this.closeLightbox(false);
@@ -345,7 +369,11 @@ export class GalleryComponent implements OnDestroy {
     this.lightboxIndex.set(index);
     this.zoomControl.reset();
     this.lightboxOpen.emit(index);
-    document.body.style.overflow = 'hidden';
+    this.overlayStack.push(this.layerId);
+    if (document.body.style.overflow !== 'hidden') {
+      document.body.style.overflow = 'hidden';
+      this.lockedScroll = true;
+    }
     // The dialog is `@if`-rendered — move focus in once it exists.
     afterNextRender(() => this.closeBtn()?.nativeElement.focus(), { injector: this.injector });
   }
@@ -355,7 +383,11 @@ export class GalleryComponent implements OnDestroy {
     this.lightboxIndex.set(null);
     this.zoomControl.reset();
     this.lightboxClose.emit();
-    document.body.style.overflow = '';
+    this.overlayStack.remove(this.layerId);
+    if (this.lockedScroll) {
+      document.body.style.overflow = '';
+      this.lockedScroll = false;
+    }
     const trigger = this.triggerElement;
     this.triggerElement = null;
     if (restoreFocus && trigger?.isConnected) {
@@ -430,17 +462,20 @@ export class GalleryComponent implements OnDestroy {
   /**
    * Keyboard handling while the lightbox is open. Bound on the lightbox itself
    * (focus is trapped inside it) and, as a fallback, on `document`. A handled
-   * Escape stops propagating so an enclosing modal/drawer doesn't close too.
+   * Escape stops propagating so an enclosing modal/drawer doesn't close too; with
+   * a dialog opened above the lightbox, the keys belong to that dialog.
    * On a focused, zoomed-in image the arrow keys scroll it sideways instead of
    * changing the image, or its sides were out of reach for the keyboard.
    */
   @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (this.lightboxIndex() === null) return;
+    if (event.currentTarget === document && !this.overlayStack.isTop(this.layerId)) return;
     const onImage = this.lightboxScrolls() && event.target === this.lightboxContent()?.nativeElement;
     if (onImage && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return;
     switch (readingKey(event, this.lightboxContent()?.nativeElement)) {
       case 'Escape':
+        if (!this.overlayStack.claim(this.layerId, event)) return;
         event.stopPropagation();
         this.closeLightbox();
         break;
