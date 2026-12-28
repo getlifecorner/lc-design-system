@@ -241,10 +241,8 @@ describe('DescriptionListComponent — action and avatar (4.1)', () => {
 
     it('an action, a person or a chevron takes the 16 px of the invisible leader, not of a dotted one', () => {
       expect(valuesOf(FILE, '.lc-dl__leader')['min-width']).toBe('var(--lc-space-4)');
-      const rows = '.lc-dl--rows:not(.lc-dl--leaders) > .lc-dl__row';
-      for (const selector of [`${rows}:is(.lc-dl__row--with-action, .lc-dl__row--with-avatar) > .lc-dl__leader`, `.lc-dl--chevrons${rows} > .lc-dl__leader`]) {
-        expect([selector, valuesOf(FILE, selector)]).toEqual([selector, { 'min-width': '0' }]);
-      }
+      // Since 4.2 for every row without leaders (description-list.narrow-row.spec.ts), these among them.
+      expect(valuesOf(FILE, '.lc-dl--rows:not(.lc-dl--leaders) > .lc-dl__row > .lc-dl__leader')).toEqual({ 'min-width': '0' });
     });
 
     it('the avatar follows `--lc-avatar-size` and takes no part in the height of the text', () => {

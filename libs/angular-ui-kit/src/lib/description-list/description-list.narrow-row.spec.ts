@@ -1,5 +1,6 @@
 import { join } from 'path';
 import { compile } from 'sass';
+import { rulesOf, valuesOf } from '../../testing/css-rules';
 
 /**
  * 3.39: a rows-layout row moves its value onto its own line,
@@ -48,5 +49,18 @@ describe('DescriptionListComponent narrow rows (3.39)', () => {
   it('applies to the rows layout only, at 0,3,0 over the 0,2,0 share and the 0,1,0 dd margin reset', () => {
     for (const { selectors } of rules) for (const s of selectors) expect(s.startsWith('.lc-dl--rows > .lc-dl__row')).toBe(true);
     expect(block).not.toMatch(/stacked/);
+  });
+
+  it('a leader that is not drawn keeps no width, in every row (4.2)', () => {
+    // 16 px (two row gaps) stand between term and value, 32 px before: a row breaks 16 px later.
+    const file = 'description-list/description-list.component.scss';
+    const widths = rulesOf(file)
+      .filter((rule) => 'min-width' in rule.body && rule.selectors.some((selector) => selector.endsWith('.lc-dl__leader')))
+      .map((rule) => [rule.selectors, rule.body['min-width']]);
+    expect(widths).toEqual([
+      [['.lc-dl__leader'], 'var(--lc-space-4)'], // drawn leaders: at least 16 px of dots
+      [['.lc-dl--rows:not(.lc-dl--leaders) > .lc-dl__row > .lc-dl__leader'], '0'],
+    ]);
+    expect(valuesOf(file, '.lc-dl__row')['gap']).toBe('var(--lc-space-2)');
   });
 });

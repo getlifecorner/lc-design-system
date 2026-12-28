@@ -214,9 +214,9 @@ let nextUniqueId = 0;
  * - `rows` layout: term on the left, value on the right, with an optional
  *   dotted leader line connecting them.
  * - `rows`: a row that is too narrow is shared — term and value each keep their
- *   width up to half of the free width (row − 32 px); the longer one wraps in
- *   the rest: the term at spaces, the value at spaces or inside an unbroken
- *   string (since 3.26).
+ *   width up to half of the free width (row − 16 px, with drawn leaders
+ *   row − 32 px); the longer one wraps in the rest: the term at spaces, the
+ *   value at spaces or inside an unbroken string (since 3.26).
  * - `rows` (since 3.39): when term and value can't each keep `min(100%, 6em)`
  *   (or their whole text) side by side, the value moves onto its own line,
  *   right-aligned, so an amount like „214.300,00 €“ doesn't break inside. Terms

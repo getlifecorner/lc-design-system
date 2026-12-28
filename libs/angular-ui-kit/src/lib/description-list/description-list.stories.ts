@@ -51,8 +51,8 @@ Use for the fields of one record as term and value; a collection of items is \`l
 - Since 3.25: a clickable row holds a native button named by its term and value; the row
   keeps \`dl > div > dt + dd\` with no \`role\`, so assistive tech still reads the pairs
 - Since 3.26: \`rows\`: a row that is too narrow is shared — term and value each keep their
-  width up to half of the free width (row − 32 px); the longer one wraps in the rest: the term
-  at spaces, the value at spaces or inside an unbroken string. With \`showLeaders\` the dots sit on
+  width up to half of the free width (row − 16 px since 4.2, with drawn leaders row − 32 px); the
+  longer one wraps in the rest: the term at spaces, the value at spaces or inside an unbroken string. With \`showLeaders\` the dots sit on
   the first line, next to the value
 - Since 3.36: an item's value as a badge (\`badge\`, \`badgeTone\`), and a sum item (\`total\`) with the look
   of the \`footerRow\` of \`lc-table\`, announced with \`totalAriaLabel\` (see *Badge Values*, *Total Row*)

@@ -358,11 +358,10 @@ $_share: 1000000;
   padding-inline-end: calc(20px + var(--lc-space-2));
 }
 
-// An action, a person or a chevron takes room from term and value: there the invisible
-// leader gives up its 16 px, so a row breaks only when its texts need it (at least 16 px
-// between term and value, 32 px in a plain row).
-.lc-dl--rows:not(.lc-dl--leaders) > .lc-dl__row:is(.lc-dl__row--with-action, .lc-dl__row--with-avatar) > .lc-dl__leader,
-.lc-dl--chevrons.lc-dl--rows:not(.lc-dl--leaders) > .lc-dl__row > .lc-dl__leader {
+// The leader that is not drawn gives up its 16 px (4.1: in a row with an action, a person or
+// a chevron; since 4.2 in every row), so a row breaks only when its texts and the 16 px
+// between them need it.
+.lc-dl--rows:not(.lc-dl--leaders) > .lc-dl__row > .lc-dl__leader {
   min-width: 0;
 }
 
