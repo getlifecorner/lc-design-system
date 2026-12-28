@@ -2129,3 +2129,37 @@ export const HeaderStartDe: Story = {
       </div>`,
   }),
 };
+
+/** Since 4.2: the distance below a head with a framed control. */
+export const HeaderGapHookDe: Story = {
+  name: 'Header Gap Hook De',
+  decorators: [moduleMetadata({ imports: [ButtonComponent, ListComponent] })],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: `--lc-card-header-gap` is the distance below the head (default `6px`, `4px` with `headerSize="sm"`). On a phone a framed control beside the title is 44 px high and stands 1 px above the content; `12px` gives it 7 px. The first card has the default, the second one the hook.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      shifts: [
+        { id: 'crane', title: 'Kran', description: '9:00 bis 10:30, Tor Süd' },
+        { id: 'substrate', title: 'Substrat', description: '11:00 bis 12:00, Dach' },
+      ],
+    },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; align-items: start; max-width: 720px;">
+        <lc-card variant="outlined" [headingLevel]="2" title="Einsatzplan">
+          <lc-button card-header-action variant="secondary">Heute</lc-button>
+          <lc-list [items]="shifts" />
+        </lc-card>
+        <lc-card variant="outlined" [headingLevel]="2" title="Einsatzplan" style="--lc-card-header-gap: 12px">
+          <lc-button card-header-action variant="secondary">Heute</lc-button>
+          <lc-list [items]="shifts" />
+        </lc-card>
+      </div>`,
+  }),
+};

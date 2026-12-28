@@ -208,7 +208,7 @@ describe('lc-card 3.44', () => {
     });
 
     it('AC-14: sm head 4/4 (4.0, it was 8/12 around the line), collapsible head 32 px, toggle hit area 44 px (6 px above, 7 px below past the rule)', () => {
-      expect(rule('.card-header-sm .card__header')).toBe('margin-bottom: 4px; padding-bottom: 4px;');
+      expect(rule('.card-header-sm .card__header')).toBe('margin-bottom: var(--lc-card-header-gap, 4px); padding-bottom: 4px;');
       expect(rule('.card-collapsible.card-header-sm .card__header')).toBe('min-height: 32px;');
       expect(rule('.card-header-sm .card__toggle::after')).toBe('inset: -6px 0 -7px;');
       // The closed head still wins: after the sm rule at the same weight.

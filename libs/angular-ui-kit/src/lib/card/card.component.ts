@@ -71,6 +71,9 @@ function hasRoute(route: string | readonly unknown[] | null | undefined): boolea
  *   16 px compact and 17 px roomy)
  * - Divider hook: `--lc-card-divider-color` (default since 4.0: none under the
  * head; `var(--lc-hairline)` brings the line back)
+ * - Head distance hook (since 4.2): `--lc-card-header-gap` (default `6px`, `4px`
+ *   with `headerSize="sm"`) is the distance below the head. `12px` for a head with a
+ *   framed control, such as a select, that is 44 px high on a phone
  * - Subtitle size hook (since 3.53):
  *   `--lc-card-subtitle-font-size` (default `.8125rem`, 13 px);
  * `var(--lc-font-size-xs)` sets the 12 px step of the type scale
