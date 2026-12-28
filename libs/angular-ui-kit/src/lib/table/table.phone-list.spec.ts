@@ -93,13 +93,27 @@ describe('lc-table by its own width (4.0)', () => {
     const number = `.lc-table--phone-list tbody tr ${detail} ~ ${detail}.lc-table__cell--end`;
     const cell = '.lc-table--phone-list tbody tr :is(td, th).lc-table__cell--phone';
     // Not the first detail: that one starts on the edge of the title, as every first part of a line.
-    expect(valuesOf(file, number, list)).toEqual({ order: '3', 'margin-inline-start': 'auto', 'text-align': 'end' });
+    // Stated reason: the `auto` margin moved to the last number. On every number a middle one ended
+    // 16 px before the edge in a row that wraps, and three numbers stood like stairs.
+    expect(valuesOf(file, number, list)).toEqual({ order: '3', 'text-align': 'end' });
     // Between two numbers the distance of the details stays.
-    expect(valuesOf(file, `${number}:not(:has(~ ${detail}.lc-table__cell--end))`, list)).toEqual({ 'margin-inline-end': '0' });
+    expect(valuesOf(file, `${number}:not(:has(~ ${detail}.lc-table__cell--end))`, list)).toEqual({ 'margin-inline': 'auto 0' });
     expect(valuesOf(file, `${cell}-detail`, list)['margin-inline-end']).toBe('1rem');
     // After every other detail, and still before the break and the small print.
     const lines = [`${cell}-title`, `${cell}-detail`, number, '.lc-table--phone-list tbody tr::after', `${cell}-meta`];
     expect(lines.map((selector) => valuesOf(file, selector, list)['order'])).toEqual(['1', '2', '3', '4', '5']);
+  });
+
+  it('sends only the last of three numbers to the edge; the two before it follow the detail (4.2)', () => {
+    const number = (key: string): TableColumn => ({ key, label: key, align: 'end', phone: 'detail' });
+    host.columns.set([...PHONE, number('budget'), number('actual'), number('rest')]);
+    fixture.detectChanges();
+    const list = /^@container lc-table \(width < 560px\)$/;
+    const atEdge = rulesOf('table/table.component.scss').filter(({ at, body }) => list.test(at) && /^auto\b/.test(body['margin-inline'] ?? body['margin-inline-start'] ?? ''));
+    expect(atEdge).toHaveLength(1);
+    const cells = [...table().querySelectorAll('tbody tr:first-child .lc-table__cell--phone-detail')];
+    expect(cells).toHaveLength(4);
+    expect(cells.map((cell) => atEdge[0].selectors.some((selector) => cell.matches(selector)))).toEqual([false, false, false, true]);
   });
 
   it('ends the sum row with the sum below those numbers, and leaves no gap for a template that renders nothing (4.2)', () => {

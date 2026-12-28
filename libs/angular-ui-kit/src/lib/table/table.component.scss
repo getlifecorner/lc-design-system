@@ -1582,13 +1582,14 @@
 
     // Since 4.2: a number after another detail ends on the edge of the row, below one another and
     // above the sum. Behind a text of another length in each row it stood somewhere else each time.
+    // Of several numbers only the last one: the others follow the detail before them, so in a row
+    // that wraps they start on one line.
     tbody tr .lc-table__cell--phone-detail ~ .lc-table__cell--phone-detail.lc-table__cell--end {
       order: 3;
-      margin-inline-start: auto;
       text-align: end;
 
       &:not(:has(~ .lc-table__cell--phone-detail.lc-table__cell--end)) {
-        margin-inline-end: 0;
+        margin-inline: auto 0;
       }
     }
 
