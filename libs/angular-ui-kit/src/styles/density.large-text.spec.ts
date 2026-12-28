@@ -159,7 +159,7 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by forty-three components, each in one block after the rules it changes', () => {
+    it('is read by forty-four components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.2: the parts of a projected header wrap.
@@ -227,6 +227,8 @@ describe('rules for enlarged text only', () => {
         'stat-trend/stat-trend.component.scss',
         // Since 4.2: as in the dependency viewer.
         'state-strip/state-strip.component.scss',
+        // Since 4.3: two vertical steppers beside each other keep to the page.
+        'stepper/stepper.component.scss',
         // Since 4.2: the large number keeps to one line of the band.
         'summary-band/summary-band.component.scss',
         // Since 4.2: a word wider than the row gets a hyphen, as in checkbox and radio.

@@ -133,7 +133,7 @@
   }
 
   // 4.2: the column of a vertical stepper is narrow with large text, so a long word
-  // gets a hyphen. Beside each other the labels stand in one line and keep their words.
+  // gets a hyphen. Beside each other the labels do so only where they are crowded (below).
   &--vertical &__label {
     @include mix.hyphenate;
   }
@@ -279,6 +279,22 @@
   flex: none;
 }
 
+// 4.3: in the first third above the compact line the labels are crowded. The line between two
+// steps gives way first, then a long word gets a hyphen instead of breaking in a syllable.
+@container lc-stepper (36rem <= width < 50.5rem) {
+  .lc-stepper--horizontal .lc-stepper__connector {
+    min-width: 0.75rem;
+  }
+
+  .lc-stepper--horizontal .lc-stepper__label {
+    @include mix.hyphenate(6 3 3);
+  }
+
+  .lc-stepper--horizontal :is(.lc-stepper__title, .lc-stepper__description) {
+    @include mix.hyphenate-capital;
+  }
+}
+
 @container lc-stepper (width < 36rem) {
   .lc-stepper--horizontal > .lc-stepper__summary {
     display: block;
@@ -353,5 +369,28 @@
 @container lc-stepper (width < 8rem) or (width < 160px) {
   .lc-stepper--horizontal > .lc-stepper__summary {
     @include mix.hyphenate;
+  }
+}
+
+// 4.3: with enlarged text a vertical stepper gets as narrow as its column, so two beside each
+// other keep to the page; a word breaks at a hyphen, or inside where none fits. A label with
+// less than 4rem beside the circle stands below it. The least width is that of the row form.
+@include mix.enlarged-text {
+  .lc-stepper--vertical {
+    min-inline-size: min(6rem, 26vw);
+  }
+
+  .lc-stepper--vertical .lc-stepper__step {
+    flex-wrap: wrap;
+    row-gap: 0.125rem;
+  }
+
+  .lc-stepper--vertical .lc-stepper__label {
+    flex: 1 1 4rem;
+    overflow-wrap: anywhere;
+  }
+
+  .lc-stepper--vertical :is(.lc-stepper__title, .lc-stepper__description) {
+    @include mix.hyphenate-capital;
   }
 }

@@ -304,6 +304,8 @@ describe('StepperComponent (host)', () => {
 // below 36rem it is compact: a summary line and thin segments.
 describe('StepperComponent narrow form', () => {
   const css = compile(resolve(__dirname, 'stepper.component.scss')).css;
+  const CROWDED = '@container lc-stepper (36rem <= width < 50.5rem)';
+  const ENLARGED = '@container style(--_lc-text-enlarged: 1px)';
   const query = (size: string) => {
     const at = css.indexOf(`@container lc-stepper (width < ${size}) {`);
     expect(at).toBeGreaterThan(-1);
@@ -350,11 +352,39 @@ describe('StepperComponent narrow form', () => {
   });
 
   it('hides the labels of the steps visually only (the buttons keep their names)', () => {
-    // Since 4.2 only the vertical labels and the compact line's description are hyphenated.
-    const label = valuesOf('stepper/stepper.component.scss', '.lc-stepper__label');
-    expect(label['hyphens']).toBeUndefined();
-    expect(css).not.toMatch(/--horizontal[^{]*__label[^{]*\{[^}]*hyphens/);
-    expect(css).not.toMatch(/overflow-wrap: anywhere/);
+    // Since 4.2 the vertical labels and the compact line's description are hyphenated; since 4.3
+    // the labels of the row too, but only in its crowded third (below).
+    const sheet = 'stepper/stepper.component.scss';
+    expect(valuesOf(sheet, '.lc-stepper__label')['hyphens']).toBeUndefined();
+    const inTheRow = rulesOf(sheet).filter((rule) => rule.body['hyphens'] && rule.selectors.some((selector) => /--horizontal.*__label/.test(selector)));
+    expect(inTheRow.map((rule) => rule.at)).toEqual([CROWDED]);
+    // 4.3: a word breaks inside only with enlarged text, and only in the vertical form.
+    const anywhere = rulesOf(sheet).filter((rule) => rule.body['overflow-wrap'] === 'anywhere');
+    expect(anywhere.map(({ at, selectors }) => ({ at, selectors }))).toEqual([{ at: ENLARGED, selectors: ['.lc-stepper--vertical .lc-stepper__label'] }]);
+  });
+
+  // 4.3: at 608 to 820 px „Projektbeteiligte“ and „Zusammenfassung“ broke inside a syllable.
+  it('a crowded row gives the line between two steps away first, then a long word gets a hyphen', () => {
+    const sheet = 'stepper/stepper.component.scss';
+    const crowded = (part: string) => rulesOf(sheet).filter((rule) => rule.at === CROWDED && rule.selectors.some((selector) => selector.includes(part)));
+    expect(crowded('__connector').map((rule) => rule.body)).toEqual([{ 'min-width': '0.75rem' }]);
+    expect(crowded('__label').map((rule) => rule.body)).toEqual([{ hyphens: 'auto', 'hyphenate-limit-chars': 'var(--_lc-hyphenate-limit, 6 3 3)' }]);
+    // Chromium hyphenates an English word with a capital only with this.
+    expect(crowded('__title').flatMap((rule) => rule.selectors)).toEqual([expect.stringMatching(/:lang\(en\)::first-letter$/)]);
+    // Wider rows are as they were.
+    expect(valuesOf(sheet, '.lc-stepper__connector')['min-width']).not.toBe('0.75rem');
+  });
+
+  // 4.3: two vertical steppers beside each other widened the page by 156 px at 360 px and 200 % text.
+  it('with enlarged text a vertical stepper gets as narrow as its column; the label stands below the circle where it has no room beside it', () => {
+    const at = /--_lc-text-enlarged: 1px/;
+    const sheet = 'stepper/stepper.component.scss';
+    expect(valuesOf(sheet, '.lc-stepper--vertical', at)).toEqual({ 'min-inline-size': 'min(6rem, 26vw)' });
+    expect(valuesOf(sheet, '.lc-stepper--vertical .lc-stepper__step', at)).toEqual({ 'flex-wrap': 'wrap', 'row-gap': '0.125rem' });
+    expect(valuesOf(sheet, '.lc-stepper--vertical .lc-stepper__label', at)).toEqual({ flex: '1 1 4rem', 'overflow-wrap': 'anywhere' });
+    // The row and the compact form follow their own width already.
+    const enlarged = rulesOf(sheet).filter((rule) => at.test(rule.at));
+    expect(enlarged.flatMap((rule) => rule.selectors).filter((selector) => !selector.startsWith('.lc-stepper--vertical'))).toEqual([]);
   });
 
   // 4.2: 14 px in the compact density, 15 px below 1024 px, on touch and in the roomy one.

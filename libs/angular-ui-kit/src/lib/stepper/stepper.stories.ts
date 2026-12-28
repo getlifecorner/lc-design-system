@@ -188,7 +188,7 @@ export const HorizontalDe: Story = {
     docs: {
       description: {
         story:
-          'German steps, horizontal: from 36rem the circles stand in a row with their titles beside them, words wrap whole; below 36rem the compact form shows the German progress line and thin segments.',
+          'German steps, horizontal: from 36rem the circles stand in a row with their titles beside them; below 36rem the compact form shows the German progress line and thin segments. Since 4.3 a long word gets a hyphen while the row is crowded (up to 808 px of its own width), and the lines between the steps give way first; before, „Projektbeteiligte“ and „Zusammenfassung“ broke inside a syllable. Wider rows are as before.',
       },
     },
   },
@@ -284,6 +284,66 @@ export const InColumnsDe: Story = {
         </div>
         <div style="justify-self: center;">
           <lc-stepper [steps]="roof" [activeStep]="2" stepAriaLabel="Schritt {n} von {m}: {label}" progressLabel="Schritt {n} von {m}"></lc-stepper>
+        </div>
+      </div>
+    `,
+  }),
+};
+
+/** Since 4.3: a crowded row with long words that begin with a capital. */
+export const LongWordsInTheRow: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'English words with a capital, in a row of 608 to 820 px: since 4.3 „Responsibilities“ and „Collaborators“ get a hyphen instead of breaking anywhere. The first word of a label is hyphenated in Chromium too.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      steps: [
+        { label: 'Scope', description: 'What the project includes' },
+        { label: 'Collaborators', description: 'Who takes part', optional: true },
+        { label: 'Responsibilities', description: 'Who signs off' },
+        { label: 'Documentation', description: 'Check and create' },
+      ],
+    },
+    template: `<div lang="en"><lc-stepper [steps]="steps" [activeStep]="1"></lc-stepper></div>`,
+  }),
+};
+
+/** Since 4.3: two vertical steppers beside each other keep to the page at 200 % text. */
+export const VerticalInColumnsDe: Story = {
+  name: 'Vertical in Columns (German)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Two vertical steppers in equal columns. With text at 200 % they pushed a page of 360 px 156 px aside; since 4.3 each gets as narrow as its column, down to 96 px. A label with less than 4rem beside its circle stands below it. Words break at a hyphen, or inside where none fits, and only with enlarged text. At normal text nothing changes.',
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      roof: [
+        { label: 'Umfang', description: 'Was das Projekt umfasst' },
+        { label: 'Beteiligte', description: 'Wer am Projekt mitwirkt' },
+        { label: 'Freigabe', description: 'Prüfen und anlegen' },
+      ],
+      care: [
+        { label: 'Ortstermin' },
+        { label: 'Bepflanzung', description: 'Pflanzliste und Bewässerung' },
+        { label: 'Pflege', description: 'Nach festem Plan' },
+      ],
+    },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-inline-size: 640px;">
+        <div style="padding: 16px; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card);">
+          <lc-stepper orientation="vertical" [steps]="roof" [activeStep]="1" stepAriaLabel="Schritt {n} von {m}: {label}"></lc-stepper>
+        </div>
+        <div style="padding: 16px; background: var(--lc-surface); border: 1px solid var(--lc-hairline); border-radius: var(--lc-radius-card);">
+          <lc-stepper orientation="vertical" [steps]="care" [activeStep]="1" stepAriaLabel="Schritt {n} von {m}: {label}"></lc-stepper>
         </div>
       </div>
     `,
