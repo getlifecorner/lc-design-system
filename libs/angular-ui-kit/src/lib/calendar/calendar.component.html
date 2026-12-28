@@ -1,7 +1,7 @@
 <div class="lc-calendar">
   <!-- The title stands first, so the order of the focus is the one on screen. -->
   <div class="lc-calendar__header">
-    <span class="lc-calendar__title" aria-live="polite">{{ headerTitle().text }}@if (headerTitle().date; as date) {<span class="lc-calendar__title-date">{{ date }}</span>}</span>
+    <span class="lc-calendar__title" aria-live="polite"><bdi>{{ headerTitle().text }}@if (headerTitle().date; as date) {<span class="lc-calendar__title-date">{{ date }}</span>}</bdi></span>
     <div class="lc-calendar__nav">
       <button type="button" class="lc-calendar__nav-btn" (click)="navigatePrev()" [attr.aria-label]="text().previous">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>

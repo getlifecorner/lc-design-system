@@ -80,6 +80,9 @@ describe('CalendarComponent: views', () => {
       expect(one('.lc-calendar__title').textContent?.trim()).toBe('Dienstag, 17. November 2026');
       expect(one('.lc-calendar__title-date').textContent).toBe('17. November 2026');
       expect(valuesOf('calendar/calendar.component.scss', '.lc-calendar__title-date')).toEqual({ display: 'inline-block', 'text-wrap': 'wrap' });
+      // As a box the date is neutral in a line from right to left: without the isolation an
+      // English title read "November 17, 2026 Tuesday," there.
+      expect([...one('.lc-calendar__title').children].map((child) => child.tagName)).toEqual(['BDI']);
       show({ view: 'month' });
       expect(all('.lc-calendar__title-date')).toHaveLength(0);
     });
