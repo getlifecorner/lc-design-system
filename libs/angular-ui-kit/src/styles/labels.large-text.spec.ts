@@ -246,6 +246,8 @@ describe('the names in a sidenav', () => {
     const rows = names.filter((r) => !r.selectors[0].includes('__brand'));
     expect(rows.map((r) => r.selectors.join(', ').replaceAll('.lc-sidenav', ''))).toEqual([
       ' __nav-label',
+      // Since 4.3: the hyphen in an English name with a capital letter (`hyphenate-capital`).
+      ' __nav-label:lang(en)::first-letter',
       ' __section-title',
       ' __nav-children __nav-children',
       ' __nav-item--hint',

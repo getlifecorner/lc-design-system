@@ -867,7 +867,7 @@ $hamburger-box: 36px;
     margin-block: 8px calc(8px - var(--_lc-header-border-width, 1px));
   }
 
-  .lc-header__profile-trigger--avatar > lc-avatar ::ng-deep .lc-avatar {
+  .lc-header__profile-trigger--avatar > lc-avatar .lc-avatar {
     $box: min(var(--lc-avatar-size, 2rem), max(1.5rem, var(--lc-header-row-height, 64px) - 16px));
     width: $box;
     height: $box;

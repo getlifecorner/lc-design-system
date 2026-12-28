@@ -173,7 +173,7 @@ describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
       const box = 'min(var(--lc-avatar-size, 2rem), max(1.5rem, var(--lc-header-row-height, 64px) - 16px))';
       expect(rules.map(({ at, selectors, body }) => [at, selectors, body])).toEqual([
         [ENLARGED, ['.lc-header__profile-trigger--avatar'], { 'margin-block': '8px calc(8px - var(--_lc-header-border-width, 1px))' }],
-        [ENLARGED, ['.lc-header__profile-trigger--avatar > lc-avatar ::ng-deep .lc-avatar'], { width: box, height: box }],
+        [ENLARGED, ['.lc-header__profile-trigger--avatar > lc-avatar .lc-avatar'], { width: box, height: box }],
       ]);
     });
 
@@ -181,7 +181,8 @@ describe('lc-header phone end slot and nav hooks (3.56, request 077)', () => {
       TestBed.configureTestingModule({ imports: [AvatarHost], providers: [provideRouter([]), provideHttpClient(withXhr())] });
       const fixture = TestBed.createComponent(AvatarHost);
       fixture.detectChanges();
-      const sized = () => (fixture.nativeElement as HTMLElement).querySelectorAll('.lc-header__profile-trigger--avatar > lc-avatar .lc-avatar').length;
+      // The sheet's own selector: the header has no encapsulation, so a `::ng-deep` would make the rule invalid.
+      const sized = () => (fixture.nativeElement as HTMLElement).querySelectorAll(rules[1].selectors[0]).length;
       expect(sized()).toBe(2);
       for (const block of await fixture.getDeferBlocks()) await block.render(DeferBlockState.Complete);
       fixture.detectChanges();
