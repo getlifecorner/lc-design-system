@@ -1,4 +1,5 @@
 @use 'sass:math';
+@use '../../styles/mixins' as mix;
 @use '../../styles/tones';
 
 /**
@@ -310,5 +311,43 @@ $_chip-wrap-heights: (
     position: absolute;
     inset-block: min(0px, calc((100% - 44px) / 2));
     inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
+// Since 4.2: with enlarged text a label that is longer than its place wraps inside the
+// chip without `wrap` too, as the wrapping chip above does. `fit-content` keeps the chip on
+// one line in a row as long as the row has the room for it, and `break-word` keeps the
+// longest word whole while it fits.
+@include mix.enlarged-text {
+  :where(:host:has(> .lc-chip:not(.lc-chip--wrap))) {
+    min-inline-size: fit-content;
+  }
+
+  .lc-chip:not(.lc-chip--wrap) {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: var(--lc-line-height-tight);
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 4 3;
+
+    .lc-chip__content,
+    .lc-chip__action,
+    .lc-chip__label {
+      min-width: 0;
+    }
+
+    .lc-chip__label {
+      display: block;
+    }
+  }
+
+  @each $size, $height in $_chip-wrap-heights {
+    .lc-chip--#{$size}:not(.lc-chip--wrap) {
+      height: auto;
+      min-height: $height;
+      border-radius: var(--lc-chip-radius, #{math.div($height, 2)});
+    }
   }
 }

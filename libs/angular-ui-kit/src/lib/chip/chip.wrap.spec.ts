@@ -6,6 +6,7 @@ import { compile } from 'sass';
 import { provideLcIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_HEART } from '@lifecorner/angular-ui-kit/icons';
 import { ChipComponent } from './chip.component';
+import { valuesOf } from '../../testing/css-rules';
 
 /**
  * lc-chip `wrap` (3.40): a long
@@ -169,6 +170,33 @@ describe('lc-chip wrap (3.40)', () => {
         expect(body).not.toMatch(/(^|[\s;])(color|background(-color)?):/);
         expect(body).not.toMatch(/padding(-inline|-left|-right)?:/);
       }
+    });
+  });
+
+  // 4.2: at 320 px and 200 % text "Assigned to me" with an icon and a × needs 313 px of 256.
+  describe('without `wrap`, with enlarged text', () => {
+    const large = (selector: string) => valuesOf('chip/chip.component.scss', selector, /--_lc-text-enlarged/);
+
+    it('a label longer than its place wraps inside the chip', () => {
+      expect(large('.lc-chip:not(.lc-chip--wrap)')).toMatchObject({
+        'max-width': '100%',
+        'white-space': 'normal',
+        'line-height': 'var(--lc-line-height-tight)',
+        // Not `anywhere`: the longest word stays whole while it fits.
+        'overflow-wrap': 'break-word',
+      });
+      for (const part of ['content', 'action', 'label']) expect(large(`.lc-chip:not(.lc-chip--wrap) .lc-chip__${part}`)['min-width']).toBe('0');
+      // In a row the chip stays on one line while the row has the room for it. A chip with
+      // `wrap` keeps giving way there, as before.
+      expect(large(':where(:host:has(> .lc-chip:not(.lc-chip--wrap)))')).toEqual({ 'min-inline-size': 'fit-content' });
+    });
+
+    it.each([
+      ['sm', '1.75rem', '0.875rem'],
+      ['md', '2rem', '1rem'],
+      ['lg', '2.5rem', '1.25rem'],
+    ])('%s: the height of one line is the least, and two lines keep its corners', (size, height, radius) => {
+      expect(large(`.lc-chip--${size}:not(.lc-chip--wrap)`)).toEqual({ height: 'auto', 'min-height': height, 'border-radius': `var(--lc-chip-radius, ${radius})` });
     });
   });
 });

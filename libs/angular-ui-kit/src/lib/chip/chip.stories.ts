@@ -40,7 +40,7 @@ const meta: Meta<ChipComponent> = {
     wrap: {
       control: 'boolean',
       description:
-        'Since 3.40: a long label wraps onto centred lines instead of running out of its container (WCAG 1.4.10). The fixed height becomes a minimum height; the icon and the remove button stay on the first line. A label that fits looks as without `wrap`',
+        'Since 3.40: a long label wraps onto centred lines instead of running out of its container (WCAG 1.4.10). The fixed height becomes a minimum height; the icon and the remove button stay on the first line. A label that fits looks as without `wrap`. Since 4.2 a label longer than its place wraps without it too, with enlarged text (from 125 %)',
       table: { defaultValue: { summary: 'false' } },
     },
   },
@@ -152,7 +152,7 @@ export const Sizes: Story = {
   name: 'Size Comparison',
   render: () => ({
     template: `
-      <div style="display: flex; gap: 8px; align-items: center;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
         <lc-chip tone="primary" size="sm">Small</lc-chip>
         <lc-chip tone="primary" size="md">Medium</lc-chip>
         <lc-chip tone="primary" size="lg">Large</lc-chip>

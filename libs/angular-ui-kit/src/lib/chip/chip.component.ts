@@ -27,7 +27,8 @@ export type ChipSize = 'sm' | 'md' | 'lg';
  *   clickable + removable renders two sibling buttons (activate / remove) so
  *   no interactive control is ever nested in another
  * - Disabled state support
- * - `wrap` (since 3.40): a long label wraps onto centred lines (WCAG 1.4.10)
+ * - `wrap` (since 3.40): a long label wraps onto centred lines (WCAG 1.4.10).
+ *   With enlarged text (from 125 %) a label longer than its place wraps without it too (since 4.2)
  * - In a band (`lc-hero`, `.lc-band`) it takes the band's colours by itself
  * - CSS hooks `--lc-chip-bg`, `--lc-chip-fg`, `--lc-chip-border` and
  *   `--lc-chip-gap`, set on the chip or any ancestor (since 3.40 an ancestor
