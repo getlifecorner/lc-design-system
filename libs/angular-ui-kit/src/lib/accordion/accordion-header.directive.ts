@@ -18,6 +18,9 @@ import { Directive, TemplateRef, inject } from '@angular/core';
  * (`&ngsp;`), so they read as words ("Item label Done 12:04"), and set a
  * label only for context that the template doesn't show.
  *
+ * The parts stand on one line. With enlarged text (from 125 %) they wrap, so
+ * none leaves a narrow window (since 4.2).
+ *
  * @example
  * ```html
  * <lc-accordion variant="flat" chevronPosition="start">

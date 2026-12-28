@@ -162,6 +162,15 @@
   min-width: 0;
 }
 
+// Its parts keep one line at normal text, as they always did. With enlarged text they
+// wrap (since 4.2): side by side, a badge and a time stood outside a narrow window.
+@include mix.enlarged-text {
+  .lc-accordion__header-content {
+    flex-wrap: wrap;
+    row-gap: var(--lc-gap-xs);
+  }
+}
+
 .lc-accordion__icon {
   flex-shrink: 0;
   color: var(--lc-ink-3);
@@ -278,6 +287,13 @@
   .lc-accordion[open]::details-content {
     block-size: auto;
     transition-property: block-size;
+  }
+
+  // A field that takes the focus, or the target of a link, ends the movement of its section
+  // (since 4.2): the browser scrolls to it once, and a page that still grows stops too early.
+  .lc-accordion[open]:has(> .lc-accordion__column:focus-within)::details-content,
+  .lc-accordion[open]:has(> .lc-accordion__column :target)::details-content {
+    transition-property: none;
   }
 
   // Without the steps between (`animated`), for its own body and chevron only.

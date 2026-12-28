@@ -108,6 +108,39 @@ describe('lc-accordion, the focus in a section that has just been opened (4.2)',
   });
 });
 
+describe('lc-accordion, a place the browser scrolls to while the section opens (4.2)', () => {
+  const section = '.lc-accordion[open]:has(> .lc-accordion__column';
+  const field = `${section}:focus-within)::details-content`;
+  const target = `${section} :target)::details-content`;
+
+  it.each([['the field with the focus', field], ['the target of a link', target]])('%s ends the movement: the page has its height at once', (_, selector) => {
+    expect(valuesOf(SHEET, selector, MOTION)).toEqual({ 'transition-property': 'none' });
+  });
+
+  it('counts the body only, and nothing of it applies to a header with the focus', () => {
+    const ends = rulesOf(SHEET).filter((rule) => rule.body['transition-property'] === 'none');
+    expect(ends.flatMap((rule) => rule.selectors)).toEqual([field, target]);
+  });
+
+  it('comes after the rule that moves the height', () => {
+    const at = (selector: string) => rulesOf(SHEET).findIndex((rule) => MOTION.test(rule.at) && rule.selectors.includes(selector));
+    expect(at(field)).toBeGreaterThan(at('.lc-accordion[open]::details-content'));
+  });
+});
+
+describe('lc-accordion, a header of several parts (4.2)', () => {
+  const ENLARGED = /^@container style\(--_lc-text-enlarged: 1px\)$/;
+  const parts = '.lc-accordion__header-content';
+
+  it('wraps its parts with enlarged text', () => {
+    expect(valuesOf(SHEET, parts, ENLARGED)).toEqual({ 'flex-wrap': 'wrap', 'row-gap': 'var(--lc-gap-xs)' });
+  });
+
+  it('keeps them on one line at normal text', () => {
+    expect(valuesOf(SHEET, parts)).toEqual({ display: 'flex', 'align-items': 'center', gap: 'var(--lc-card-padding-sm)', 'min-width': '0' });
+  });
+});
+
 describe('lc-accordion with a line that never wraps (4.1)', () => {
   const alone = () => {
     const fixture = TestBed.createComponent(HostComponent);

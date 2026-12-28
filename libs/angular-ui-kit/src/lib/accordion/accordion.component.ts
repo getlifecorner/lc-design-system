@@ -113,7 +113,8 @@ export class AccordionComponent implements OnInit {
   /**
    * Whether the section is open (two-way binding). `true` renders
    * `<details open>`, also in prerendered HTML. Since 4.2 a field in the body
-   * can take the focus right after the next render (`afterNextRender`).
+   * can take the focus right after the next render (`afterNextRender`); the
+   * section is then open at once, so the browser can scroll to the field.
    * @default false
    */
   readonly expanded = model<boolean>(false);
