@@ -65,8 +65,9 @@ export class ButtonLinkComponent {
    * The form: `primary` is filled in the brand colour, `secondary` is a tint of it,
    * `outline` has a line, `ghost` neither, `link` looks like a link. On a band
    * (`lc-hero`, `lc-summary-band`, an own area with the class `lc-band`) the same
-   * forms are white. On a selected or a hovered row take `outline` or `ghost`: the tint
-   * of `secondary` comes on top of the row's.
+   * forms are white. On a selected or a hovered row of the kit `secondary`
+   * stands on the plain surface; a row an app tints itself sets
+   * `--lc-button-secondary-bg: var(--lc-surface)`.
    * @default 'primary'
    */
   readonly variant = input<ButtonVariant>('primary');

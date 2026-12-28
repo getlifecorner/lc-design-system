@@ -47,7 +47,8 @@ export type ButtonHitArea = 'visual' | 'touch';
  *   `ariaLabel`.
  * - Labels wrap instead of overflowing. `--lc-button-overflow-wrap: anywhere` on a wrapping
  *   row of buttons also breaks a single word that is wider than its line.
- * - CSS hooks: `--lc-button-radius` (`9999px` for a pill), `--lc-button-outline-bg`,
+ * - CSS hooks: `--lc-button-radius` (`9999px` for a pill), `--lc-button-secondary-bg` (since
+ *   4.2; default: 10 % of the label's colour), `--lc-button-outline-bg`,
  *   `--lc-button-ghost-bg`, `-fg`, `-hover-bg`, `-hover-fg`, `-active-bg`,
  *   `--lc-button-link-fg`, `-hover-fg`, `-active-fg`.
  *
@@ -76,8 +77,9 @@ export class ButtonComponent {
    * The form: `primary` is filled in the brand colour, `secondary` is a tint of it,
    * `outline` has a line, `ghost` neither, `link` looks like a link. On a band
    * (`lc-hero`, `lc-summary-band`, an own area with the class `lc-band`) the same
-   * forms are white. On a selected or a hovered row take `outline` or `ghost`: the tint
-   * of `secondary` comes on top of the row's.
+   * forms are white. On a selected or a hovered row of the kit `secondary`
+   * stands on the plain surface; a row an app tints itself sets
+   * `--lc-button-secondary-bg: var(--lc-surface)`.
    * @default 'primary'
    */
   readonly variant = input<ButtonVariant>('primary');

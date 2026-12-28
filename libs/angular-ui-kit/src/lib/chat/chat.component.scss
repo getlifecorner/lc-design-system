@@ -334,6 +334,7 @@
     border: 1px solid color-mix(in srgb, var(--lc-mark) 22%, transparent);
     border-radius: var(--lc-radius-card);
     background: color-mix(in srgb, var(--lc-mark) 10%, var(--lc-field));
+    --_lc-plate: var(--lc-surface); // the ground of a `secondary` button in it
   }
 
   // Assistant: no box — text flows as a document next to the rail dot.

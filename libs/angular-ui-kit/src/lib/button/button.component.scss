@@ -6,6 +6,9 @@
 //   --_fill, --_fill-hover, --_fill-active, --_on-fill   primary
 //   --_ink   secondary: its text, and a tint of it as the ground
 //   --_ink, --_ink-hover, --_line, --_soft, --_soft-active   outline, ghost, link
+//
+// Hooks: --lc-button-radius, --lc-button-secondary-bg (since 4.2; default: 10 % of the
+// label's colour), --lc-button-outline-bg, --lc-button-ghost-… and --lc-button-link-….
 
 .btn {
   display: inline-flex;
@@ -74,11 +77,13 @@ a.btn {
 
 // Between the filled button and the one with a line: a tint of its own text colour, 10 %
 // in every state. A deeper one takes the text below 4.5:1 on the selected entry of the
-// light frame, so hover and press draw a line instead.
+// light frame, so hover and press draw a line instead. On a row or a part that has a tint
+// of its own the two would add up (3.2 to 4.5:1): there the row sets `--_lc-plate`, and
+// the button stands on the plain surface (since 4.2).
 .btn-secondary {
   --_ink: var(--lc-mark);
 
-  background-color: color-mix(in oklab, var(--_ink) 10%, transparent);
+  background-color: var(--lc-button-secondary-bg, var(--_lc-plate, color-mix(in oklab, var(--_ink) 10%, transparent)));
   color: var(--_ink);
 
   &:hover:not(:disabled, .btn-loading) {
@@ -198,6 +203,17 @@ a.btn {
     --_soft: var(--lc-tone-#{$tone}-soft);
     --_soft-active: color-mix(in oklab, var(--_ink) 4%, var(--_soft));
   }
+}
+
+// In a band `secondary` with a tone stands on that tone's soft ground, as `lc-badge` does:
+// a tint of the tone over the band's own colour is too close to the label.
+.lc-band .btn-secondary:is(.btn-tone-success, .btn-tone-warning, .btn-tone-danger, .btn-tone-info):not(.lc-band :is(.lc-surface, lc-card, lc-next-step-card) *) {
+  background-color: var(--lc-button-secondary-bg, var(--_soft));
+}
+
+// A surface of its own inside a tinted row or section: the tint again.
+:where(.lc-surface, .card, .lc-next-step-card, .lc-list, .lc-table, .lc-alert, .lc-accordion--outlined, .lc-accordion-group--outlined, .lc-chat, .lc-toolbar--bg-surface, .lc-band) {
+  --_lc-plate: initial;
 }
 
 // Forced colours: a loading button looks like a disabled one.

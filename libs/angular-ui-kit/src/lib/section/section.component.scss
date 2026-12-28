@@ -32,4 +32,5 @@
 // ── Backgrounds ───────────────────────────────────────────────────────────
 :host(.section-bg-none)     { background-color: transparent; }
 :host(.section-bg-sunken)   { background-color: var(--lc-sunken); }
-:host(.section-bg-selected) { background-color: var(--lc-selected); }
+// `--_lc-plate`: a `secondary` button in it stands on the plain surface.
+:host(.section-bg-selected) { --_lc-plate: var(--lc-surface); background-color: var(--lc-selected); }

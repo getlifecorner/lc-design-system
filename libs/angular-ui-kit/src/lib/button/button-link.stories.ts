@@ -48,7 +48,7 @@ links to social profiles.
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description:
-        'Form of the link (same as lc-button). On a band with the class `lc-band` the same forms are white, on a bright band dark. On a selected or a hovered row take `outline` or `ghost`: the tint of `secondary` comes on top of the row’s.',
+        'Form of the link (same as lc-button). On a band with the class `lc-band` the same forms are white, on a bright band dark. On a selected or a hovered row of the kit `secondary` stands on the plain surface; a row an app tints itself sets `--lc-button-secondary-bg: var(--lc-surface)`.',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {

@@ -7,6 +7,11 @@ import { ProgressBarComponent } from '../progress-bar/progress-bar.component';
 import { MenuComponent } from '../menu/menu.component';
 import { CheckboxComponent } from '../checkbox/checkbox.component';
 import { CheckboxGroupComponent } from '../checkbox/checkbox-group.component';
+import { CardComponent } from '../card/card.component';
+import { ListComponent } from '../list/list.component';
+import { NextStepCardComponent } from '../next-step-card/next-step-card.component';
+import { SectionComponent } from '../section/section.component';
+import { TableComponent } from '../table/table.component';
 
 const meta: Meta<ButtonComponent> = {
   title: 'Components/Button',
@@ -28,7 +33,7 @@ const meta: Meta<ButtonComponent> = {
       control: 'select',
       options: ['primary', 'secondary', 'outline', 'ghost', 'link'],
       description:
-        'Form of the button: `primary` filled in the brand colour, `secondary` a tint of it, `outline` with a line, `ghost` with neither, `link` as a link. On a band with the class `lc-band` the same forms are white, on a bright band dark. On a selected or a hovered row take `outline` or `ghost`: the tint of `secondary` comes on top of the row’s.',
+        'Form of the button: `primary` filled in the brand colour, `secondary` a tint of it, `outline` with a line, `ghost` with neither, `link` as a link. On a band with the class `lc-band` the same forms are white, on a bright band dark. On a selected or a hovered row of the kit `secondary` stands on the plain surface; a row an app tints itself sets `--lc-button-secondary-bg: var(--lc-surface)`.',
       table: { defaultValue: { summary: 'primary' } },
     },
     tone: {
@@ -1223,4 +1228,194 @@ export const FormAttribute: Story = {
       </div>
     `,
   }),
+};
+
+const tintedRowsStyle = `<style>
+  .tinted-rows { display: grid; gap: var(--lc-gap); }
+  .tinted-rows__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--lc-gap); align-items: start; }
+  .tinted-rows__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lc-gap-sm); }
+  .tinted-rows__band { padding: var(--lc-card-padding); border-radius: var(--lc-radius-card); }
+  .tinted-rows__own { justify-content: space-between; padding: var(--lc-space-3) var(--lc-space-4); border-radius: var(--lc-radius-control); background-color: var(--lc-tone-info-soft); --lc-button-secondary-bg: var(--lc-surface); }
+</style>`;
+
+/** The first row of the table gets its tick: a table starts with nothing selected. */
+const selectFirstRow: Story['play'] = async ({ canvasElement }) => {
+  canvasElement.querySelector<HTMLInputElement>('tbody input[type="checkbox"]')?.click();
+};
+
+const tintedRows = (t: {
+  lang: string;
+  columns: unknown[];
+  rows: unknown[];
+  total: unknown;
+  caption: string;
+  tableLabels: string;
+  open: string;
+  openOf: string;
+  listName: string;
+  items: unknown[];
+  tones: [string, string, string][];
+  card: string;
+  cardInside: string;
+  edit: string;
+  section: string;
+  sectionAction: string;
+  band: string;
+  bandTone: string;
+  bandNone: string;
+  own: string;
+  ownAction: string;
+}) => ({
+  props: {
+    columns: t.columns,
+    rows: t.rows,
+    total: t.total,
+    actions: [{ id: 'open', label: t.open, variant: 'secondary', size: 'sm', ariaLabel: (row: Record<string, unknown>) => `${t.openOf} ${row['name']}` }],
+    items: t.items,
+  },
+  template: `
+    <div class="tinted-rows" lang="${t.lang}">
+      <lc-table [columns]="columns" [data]="rows" idKey="id" [footerRow]="total" [actions]="actions" [selectable]="true" [hoverable]="true" caption="${t.caption}" ${t.tableLabels} />
+      <lc-list [items]="items" actionVariant="secondary" actionSize="sm" variant="card" ariaLabel="${t.listName}" />
+      <div class="tinted-rows__pair">
+        ${t.tones
+          .map(
+            ([tone, title, action]) => `<lc-next-step-card variant="soft" tone="${tone}" title="${title}">
+          <a slot="actions" lcButton variant="secondary" tone="${tone}" href="#${tone}">${action}</a>
+        </lc-next-step-card>`,
+          )
+          .join('\n        ')}
+      </div>
+      <div class="tinted-rows__pair">
+        <lc-card [selected]="true" title="${t.card}">
+          <div style="display: grid; gap: var(--lc-gap-sm); justify-items: start;">
+            <lc-button variant="secondary">${t.edit}</lc-button>
+            <lc-card title="${t.cardInside}" padding="sm" style="width: 100%;"><lc-button variant="secondary">${t.edit}</lc-button></lc-card>
+          </div>
+        </lc-card>
+        <lc-section background="selected" spacing="sm">
+          <p style="margin: 0 0 var(--lc-gap-sm);">${t.section}</p>
+          <lc-button variant="secondary">${t.sectionAction}</lc-button>
+        </lc-section>
+      </div>
+      <div class="tinted-rows__pair">
+        <div class="lc-band tinted-rows__band"><p style="margin: 0 0 var(--lc-gap-sm);">${t.band}</p>
+          <div class="tinted-rows__row"><lc-button variant="secondary" tone="danger">${t.bandTone}</lc-button><lc-button variant="secondary">${t.bandNone}</lc-button></div></div>
+        <div class="lc-band lc-band--bright tinted-rows__band"><p style="margin: 0 0 var(--lc-gap-sm);">${t.band}</p>
+          <div class="tinted-rows__row"><lc-button variant="secondary" tone="danger">${t.bandTone}</lc-button><lc-button variant="secondary">${t.bandNone}</lc-button></div></div>
+      </div>
+      <div class="tinted-rows__row tinted-rows__own"><span>${t.own}</span><lc-button variant="secondary">${t.ownAction}</lc-button></div>
+    </div>${tintedRowsStyle}`,
+});
+
+const tintedRowsImports = moduleMetadata({
+  imports: [ButtonLinkComponent, CardComponent, ListComponent, NextStepCardComponent, SectionComponent, TableComponent],
+});
+
+/** Since 4.2: `secondary` on a row or a part with a tint of its own. */
+export const OnTintedRows: Story = {
+  name: 'On Tinted Rows',
+  decorators: [tintedRowsImports],
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: on a selected, a hovered or a total row, in a soft card, a selected card and a tinted section `secondary` stands on the plain surface, so its label keeps at least 4.5:1 with every brand colour, in both themes; a card inside them has the tint again. In a band `secondary` with a tone stands on the soft ground of that tone. The last row is tinted by the page itself and sets `--lc-button-secondary-bg: var(--lc-surface)`.',
+      },
+    },
+  },
+  render: () =>
+    tintedRows({
+      lang: 'en',
+      columns: [
+        { key: 'name', label: 'Project' },
+        { key: 'budget', label: 'Budget', align: 'end' },
+      ],
+      rows: [
+        { id: 'morgenbucht', name: 'Morgenbucht roof garden', budget: '€84,000.00' },
+        { id: 'ostkai', name: 'Ostkai courtyard', budget: '€46,500.00' },
+      ],
+      total: { name: 'Total', budget: '€130,500.00' },
+      caption: 'Projects with their budget',
+      tableLabels: 'actionsLabel="Actions" selectAllAriaLabel="Select all projects" selectRowAriaLabel="Select project"',
+      open: 'Open',
+      openOf: 'Open',
+      listName: 'Tasks of the week',
+      items: [
+        { id: 'beds', label: 'Order the raised beds', subtitle: 'Ben Ito', action: 'Assign', actionAriaLabel: 'Assign Order the raised beds', selected: true },
+        { id: 'plan', label: 'Agree the planting plan', subtitle: 'Aylin Demir', action: 'Assign', actionAriaLabel: 'Assign Agree the planting plan' },
+      ],
+      tones: [
+        ['neutral', 'Plan the site visit', 'Choose a date'],
+        ['primary', 'Invite the team', 'Invite'],
+        ['success', 'The planting plan is agreed', 'Order the plants'],
+        ['warning', 'The delivery is late', 'Move the date'],
+        ['danger', 'The invoice is overdue', 'Send a reminder'],
+        ['info', 'Garden care starts in March', 'See the schedule'],
+      ],
+      card: 'Halmgrund green roof',
+      cardInside: 'Irrigation',
+      edit: 'Edit',
+      section: 'Garden care on a fixed schedule: pruning, mowing and seasonal care.',
+      sectionAction: 'See the schedule',
+      band: 'The delivery for Monday is still open.',
+      bandTone: 'Cancel the delivery',
+      bandNone: 'Details',
+      own: 'A row the page tints itself',
+      ownAction: 'Open',
+    }),
+  play: selectFirstRow,
+};
+
+/** The same in German. */
+export const OnTintedRowsDe: Story = {
+  name: 'On Tinted Rows DE',
+  decorators: [tintedRowsImports],
+  parameters: {
+    controls: { disable: true },
+    docs: { description: { story: '*On Tinted Rows* in German: the longer labels wrap inside their row at 360 px.' } },
+  },
+  render: () =>
+    tintedRows({
+      lang: 'de',
+      columns: [
+        { key: 'name', label: 'Projekt' },
+        { key: 'budget', label: 'Budget', align: 'end' },
+      ],
+      rows: [
+        { id: 'morgenbucht', name: 'Dachgarten Morgenbucht', budget: '84.000,00 €' },
+        { id: 'ostkai', name: 'Innenhof Ostkai', budget: '46.500,00 €' },
+      ],
+      total: { name: 'Summe', budget: '130.500,00 €' },
+      caption: 'Projekte mit ihrem Budget',
+      tableLabels:
+        'actionsLabel="Aktionen" selectAllAriaLabel="Alle Projekte auswählen" selectRowAriaLabel="Projekt auswählen"',
+      open: 'Öffnen',
+      openOf: 'Öffnen:',
+      listName: 'Aufgaben der Woche',
+      items: [
+        { id: 'beds', label: 'Hochbeete bestellen', subtitle: 'Ben Ito', action: 'Zuweisen', actionAriaLabel: 'Zuweisen: Hochbeete bestellen', selected: true },
+        { id: 'plan', label: 'Pflanzplan abstimmen', subtitle: 'Aylin Demir', action: 'Zuweisen', actionAriaLabel: 'Zuweisen: Pflanzplan abstimmen' },
+      ],
+      tones: [
+        ['neutral', 'Den Ortstermin planen', 'Termin wählen'],
+        ['primary', 'Das Team einladen', 'Einladen'],
+        ['success', 'Der Pflanzplan ist abgestimmt', 'Pflanzen bestellen'],
+        ['warning', 'Die Lieferung verspätet sich', 'Termin verschieben'],
+        ['danger', 'Die Rechnung ist überfällig', 'Zahlungserinnerung senden'],
+        ['info', 'Die Gartenpflege beginnt im März', 'Pflegeplan ansehen'],
+      ],
+      card: 'Gründach Halmgrund',
+      cardInside: 'Bewässerung',
+      edit: 'Bearbeiten',
+      section: 'Gartenpflege nach festem Plan: Schnitt, Mähen und Saisonpflege.',
+      sectionAction: 'Pflegeplan ansehen',
+      band: 'Die Lieferung für Montag ist noch offen.',
+      bandTone: 'Lieferung stornieren',
+      bandNone: 'Einzelheiten',
+      own: 'Eine Zeile, die die Seite selbst tönt',
+      ownAction: 'Öffnen',
+    }),
+  play: selectFirstRow,
 };

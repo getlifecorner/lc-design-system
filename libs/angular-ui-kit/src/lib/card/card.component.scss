@@ -111,12 +111,15 @@
     cursor: pointer;
     user-select: none;
 
+    // `--_lc-plate`: a `secondary` button in the card stands on the plain surface.
     &:hover {
+      --_lc-plate: var(--lc-surface);
       background-color: var(--lc-hover);
       border-color: var(--lc-field-line);
     }
 
     &:active {
+      --_lc-plate: var(--lc-surface);
       background-color: var(--lc-selected);
     }
   }
@@ -160,6 +163,7 @@
 
   // Selected state
   &-selected {
+    --_lc-plate: var(--lc-surface);
     border: 1px solid var(--lc-mark);
     background-color: var(--lc-selected);
   }

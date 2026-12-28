@@ -190,6 +190,7 @@
 
 // Soft: the same card on a tint of its tone, without a border.
 .lc-next-step-card--soft {
+  --_lc-plate: var(--lc-surface); // the ground of a `secondary` button on the tint
   background: var(--_tone-soft);
   border-color: transparent;
 

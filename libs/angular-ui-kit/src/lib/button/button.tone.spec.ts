@@ -104,7 +104,10 @@ describe('lc-button / a[lcButton] — tone on the outline and ghost forms', () =
     });
 
     it('secondary keeps its tint in every state; the line is the sign of hover and press', () => {
-      expect(rule('.btn-secondary')).toContain('background-color: color-mix(in oklab, var(--_ink) 10%, transparent)');
+      // On a tinted row the ground is the row's own plate (`--_lc-plate`), elsewhere the tint.
+      expect(rule('.btn-secondary')).toContain(
+        'background-color: var(--lc-button-secondary-bg, var(--_lc-plate, color-mix(in oklab, var(--_ink) 10%, transparent)))',
+      );
       for (const [state, share] of [['hover', 30], ['active', 60]] as const) {
         const text = rule(`.btn-secondary:${state}:not(:disabled, .btn-loading)`);
         expect(text).toContain(`border-color: color-mix(in oklab, var(--_ink) ${share}%, transparent)`);
