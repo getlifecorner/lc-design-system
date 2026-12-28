@@ -13,7 +13,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { injectLang } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { injectLang, percentText } from '@lifecorner/angular-ui-kit/internal/a11y';
 import { CHART_TICK_FONT_PX, estimateTextWidth, observeTextSize } from '@lifecorner/angular-ui-kit/internal/chart';
 import { addDays, daysBetween, startOfDay, toDate } from '@lifecorner/angular-ui-kit/internal/date';
 import type { Tone } from '@lifecorner/angular-ui-kit/tone';
@@ -59,6 +59,8 @@ interface BarLayout {
   width: number;
   top: number;
   progress: number;
+  /** The task and its share, as the bar's tooltip and accessible name. */
+  name: string;
 }
 
 type GanttRow =
@@ -393,18 +395,21 @@ export class GanttChartComponent {
   protected readonly bars = computed((): BarLayout[] => {
     const start = this.timelineStart();
     const dw = this.columnWidth();
+    const lang = this.lang();
     const out: BarLayout[] = [];
     for (const row of this.rows()) {
       if (row.kind !== 'task') continue;
       const t = row.bar;
       const dayOffset = daysBetween(start, t.start);
       const duration = Math.max(daysBetween(t.start, t.end), 1);
+      const progress = Math.min(Math.max(t.progress, 0), 100);
       out.push({
         task: t,
         left: dayOffset * dw,
         width: duration * dw,
         top: row.top,
-        progress: Math.min(Math.max(t.progress, 0), 100),
+        progress,
+        name: `${t.title} (${percentText(progress, lang)})`,
       });
     }
     return out;

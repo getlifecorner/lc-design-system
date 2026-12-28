@@ -90,8 +90,8 @@
             [style.top.px]="bar.top + barInset()"
             [style.width.px]="bar.width"
             [style.height.px]="taskRowHeight() - 2 * barInset()"
-            [title]="bar.task.title + ' (' + bar.progress + '%)'"
-            [attr.aria-label]="bar.task.title + ' (' + bar.progress + '%)'"
+            [title]="bar.name"
+            [attr.aria-label]="bar.name"
             (click)="onTaskClick(bar.task)"
             (keydown)="onTaskKeydown($event, bar.task)"
           >

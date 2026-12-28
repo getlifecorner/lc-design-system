@@ -164,6 +164,18 @@ describe('GanttChartComponent', () => {
     expect(place(new Date(2026, 10, 2), new Date(2026, 10, 6))).toEqual(expected);
   });
 
+  it.each([
+    ['en', '', 'Design (100%)', 'Development (60%)', 'Testing (0%)'],
+    ['de', 'de-DE', 'Design (100\u00a0%)', 'Development (60\u00a0%)', 'Testing (0\u00a0%)'],
+  ])('writes the share in the name of a bar as %s does (4.2)', (_, locale, ...names) => {
+    fixture.componentRef.setInput('tasks', tasks);
+    fixture.componentRef.setInput('locale', locale);
+    fixture.detectChanges();
+    const bars = [...fixture.nativeElement.querySelectorAll('.lc-gantt__bar')] as HTMLElement[];
+    expect(bars.map((bar) => bar.getAttribute('aria-label'))).toEqual(names);
+    expect(bars.map((bar) => bar.title)).toEqual(names);
+  });
+
   // The ground of a bar is quiet (1.14:1 on the card), so the rim alone shows where an unfinished task ends.
   describe('the rim of a bar (4.1)', () => {
     const file = 'gantt-chart/gantt-chart.component.scss';
