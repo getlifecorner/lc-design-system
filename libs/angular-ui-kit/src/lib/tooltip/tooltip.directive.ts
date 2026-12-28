@@ -39,7 +39,8 @@ export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
         border-radius: var(--lc-radius-control);
         font-size: var(--lc-font-size-sm);
         line-height: 1.25rem;
-        max-width: 300px;
+        /* Since 4.2: a window below 316 px keeps 8 px at both sides */
+        max-width: min(300px, calc(100vw - 16px));
         word-wrap: break-word;
         box-shadow: 0 0 transparent;
         position: relative;
@@ -116,6 +117,15 @@ const POSITIONS: Record<TooltipPosition, ConnectedPosition> = {
 
 const POSITION_NAMES = Object.keys(POSITIONS) as TooltipPosition[];
 
+/** The positions beside the element. */
+const SIDES: readonly TooltipPosition[] = ['left', 'right'];
+
+/** The room in px between the element and its tooltip. */
+const GAP = 8;
+
+/** The room in px to the window's left and right edge (since 4.2). */
+const EDGE = 8;
+
 /** Fallback order when the preferred side does not fit the viewport. */
 const FALLBACKS: Record<TooltipPosition, TooltipPosition[]> = {
   top: ['bottom', 'right', 'left'],
@@ -139,7 +149,8 @@ const CONTROL =
  *
  * Uses Angular CDK Overlay for positioning; flips to the opposite side when
  * the preferred one does not fit the viewport, and can be dismissed with
- * Escape (WCAG 1.4.13).
+ * Escape (WCAG 1.4.13). It keeps 8 px to the window's left and right edge
+ * (since 4.2).
  *
  * The tooltip takes the `lang` of the host's closest `[lang]` (since 3.31).
  *
@@ -222,6 +233,7 @@ export class TooltipDirective implements OnDestroy {
   private overlayRef?: OverlayRef;
   private tooltipRef?: ComponentRef<TooltipContentComponent>;
   private positionStrategy?: FlexibleConnectedPositionStrategy;
+  private anchor?: HTMLElement;
   /** The element whose `aria-describedby` holds the tooltip id while shown. */
   private describedEl?: HTMLElement;
   private positionSubscription?: Subscription;
@@ -308,7 +320,8 @@ export class TooltipDirective implements OnDestroy {
       // Resolved at every show: the wrapped control is described, and it is the
       // anchor when it is the host's only child (since 3.32)
       const control = this.resolveControl();
-      this.positionStrategy?.setOrigin(this.resolveAnchor(control));
+      this.anchor = this.resolveAnchor(control);
+      this.positionStrategy?.setOrigin(this.anchor);
 
       const portal = new ComponentPortal(TooltipContentComponent, this.viewContainerRef);
       this.tooltipRef = this.overlayRef.attach(portal) as ComponentRef<TooltipContentComponent>;
@@ -421,6 +434,7 @@ export class TooltipDirective implements OnDestroy {
     positionStrategy.apply = () => {
       // The CDK measures the pane without the last clamp
       this.overlayRef?.overlayElement?.style.removeProperty('translate');
+      positionStrategy.withPositions(this.getPositions());
       apply();
       this.clampToViewport();
       this.overlayRef?.overlayElement?.style.removeProperty('pointer-events');
@@ -443,7 +457,9 @@ export class TooltipDirective implements OnDestroy {
    * Moves the pane back inside the viewport when the panel ends past an edge,
    * with the CSS `translate` property on top of the CDK's placement (rounded up
    * to 0.5 px, never past the opposite edge). A panel that fits leaves the
-   * pane's style exactly as the CDK set it (since 3.61).
+   * pane's style exactly as the CDK set it (since 3.61). Since 4.2 a panel above
+   * or below its element keeps 8 px to the left and right edge; beside it, the
+   * shift would take the 8 px between the two.
    */
   private clampToViewport(): void {
     const pane = this.overlayRef?.overlayElement;
@@ -453,15 +469,33 @@ export class TooltipDirective implements OnDestroy {
     if (!root) return;
     const rect = panel.getBoundingClientRect();
     if (!rect.width && !rect.height) return;
-    const dx = clampShift(rect.left, rect.right, root.clientWidth);
+    const beside = SIDES.some((side) => panel.classList.contains(`lc-tooltip--${side}`));
+    const dx = clampShift(rect.left, rect.right, root.clientWidth, beside ? 0 : EDGE);
     const dy = clampShift(rect.top, rect.bottom, root.clientHeight);
     if (dx || dy) pane.style.setProperty('translate', `${dx}px ${dy}px`);
   }
 
-  /** Preferred position first, then the fallbacks the overlay may flip to. */
+  /**
+   * Preferred position first, then the fallbacks the overlay may flip to. Since
+   * 4.2 a side of the element counts only with room for the tooltip, 8 px to the
+   * element and 8 px to the window's edge: pushed into the window it would take
+   * the first 8 px. Without room above and below it stays the last choice.
+   */
   private getPositions(): ConnectedPosition[] {
     const position = this.tooltipPosition();
-    return [position, ...FALLBACKS[position]].map((p) => POSITIONS[p]);
+    const order = [position, ...FALLBACKS[position]];
+    const panel = this.tooltipRef?.location.nativeElement as HTMLElement | undefined;
+    const root = this.anchor?.ownerDocument?.documentElement;
+    if (this.anchor && root && panel?.offsetWidth) {
+      const { left, right, top, bottom } = this.anchor.getBoundingClientRect();
+      const width = panel.offsetWidth + GAP + EDGE;
+      const height = panel.offsetHeight + GAP;
+      const beside = (left >= width ? ['left'] : []).concat(root.clientWidth - right >= width ? ['right'] : []);
+      const tight = order.filter((p) => SIDES.includes(p) && !beside.includes(p));
+      const last = top >= height || root.clientHeight - bottom >= height ? [] : tight;
+      return [...order.filter((p) => !tight.includes(p)), ...last].map((p) => POSITIONS[p]);
+    }
+    return order.map((p) => POSITIONS[p]);
   }
 
   private setPositionClass(position: TooltipPosition): void {
@@ -541,10 +575,12 @@ export class TooltipDirective implements OnDestroy {
 /**
  * The shift that brings `[start, end]` inside `[0, size]`: the overflow past
  * one edge rounded up to 0.5 px, but never past the other edge; 0 when it fits.
+ * `margin` stays free at both edges; without the room for it, both get the same rest.
  */
-function clampShift(start: number, end: number, size: number): number {
+function clampShift(start: number, end: number, size: number, margin = 0): number {
   const up = (value: number) => Math.ceil(value * 2) / 2;
-  if (end > size) return -Math.min(up(end - size), Math.max(0, start));
-  if (start < 0) return Math.min(up(-start), Math.max(0, size - end));
+  const edge = Math.max(0, Math.min(margin, (size - (end - start)) / 2));
+  if (end > size - edge) return -Math.min(up(end - size + edge), Math.max(0, start - edge));
+  if (start < edge) return Math.min(up(edge - start), Math.max(0, size - edge - end));
   return 0;
 }

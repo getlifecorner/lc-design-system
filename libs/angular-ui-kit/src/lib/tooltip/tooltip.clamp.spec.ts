@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -59,14 +61,16 @@ describe('lcTooltip — kept inside the viewport', () => {
     dir.show();
     panelRect = { left: 150, right: 383.2, top: 100, bottom: 140 };
     reposition();
-    expect(pane().style.getPropertyValue('translate')).toBe('-23.5px 0px');
+    // 383.2 − 352: since 4.2, 8 px stay free at the window's edge (−23.5 before)
+    expect(pane().style.getPropertyValue('translate')).toBe('-31.5px 0px');
   });
 
   it('past the left edge: moved right; past the bottom: moved up', () => {
     dir.show();
     panelRect = { left: -7.3, right: 120, top: 600, bottom: 652 };
     reposition();
-    expect(pane().style.getPropertyValue('translate')).toBe('7.5px -12px');
+    // 8 + 7.3 (7.5 before 4.2); above and below, the margin stays 0
+    expect(pane().style.getPropertyValue('translate')).toBe('15.5px -12px');
   });
 
   it('never past the opposite edge: a panel wider than the room stops at the left edge', () => {
@@ -80,9 +84,82 @@ describe('lcTooltip — kept inside the viewport', () => {
     dir.show();
     panelRect = { left: 150, right: 370, top: 100, bottom: 140 };
     reposition();
-    expect(pane().style.getPropertyValue('translate')).toBe('-10px 0px');
+    expect(pane().style.getPropertyValue('translate')).toBe('-18px 0px');
     panelRect = { left: 20, right: 200, top: 100, bottom: 140 };
     reposition();
     expect(pane().style.getPropertyValue('translate')).toBe('');
+  });
+});
+
+/** The tooltip keeps 8 px to the window's left and right edge and to its element (4.2). */
+@Component({
+  standalone: true,
+  imports: [TooltipDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<button id="trigger" type="button" lcTooltip="Weekly overview" tooltipPosition="left">i</button>`,
+})
+class SideHost {}
+
+describe('lcTooltip — 8 px to the window’s edges (4.2)', () => {
+  const show = (host: typeof Host | typeof SideHost, anchor: [number, number], panel: [number, number], tall = false) => {
+    const rect = ([left, right]: [number, number], top: number, bottom: number) => ({ left, right, top, bottom, x: left, y: top, width: right - left, height: bottom - top }) as DOMRect;
+    let id = '';
+    jest.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320);
+    jest.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(640);
+    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.id === id ? panel[1] - panel[0] : 0;
+    });
+    jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.id === id ? 40 : 0;
+    });
+    jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.id === 'trigger') return tall ? rect(anchor, 10, 630) : rect(anchor, 300, 344);
+      return this.id === id || this.classList.contains('cdk-overlay-pane') ? rect(panel, 200, 240) : rect([0, 0], 0, 0);
+    });
+    TestBed.resetTestingModule().configureTestingModule({ imports: [host] });
+    const fixture = TestBed.createComponent<Host | SideHost>(host);
+    document.body.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    const dir = fixture.debugElement.query(By.css('#trigger')).injector.get(TooltipDirective);
+    id = dir.tooltipId;
+    dir.show();
+    (dir as unknown as { overlayRef: { updatePosition(): void } }).overlayRef.updatePosition();
+    const pane = document.querySelector('.cdk-overlay-pane') as HTMLElement;
+    const side = ['top', 'bottom', 'left', 'right'].find((p) => document.getElementById(id)?.classList.contains(`lc-tooltip--${p}`));
+    const translate = pane.style.getPropertyValue('translate');
+    dir.hide();
+    fixture.destroy();
+    return { translate, side };
+  };
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('a panel that ends at the edge moves 8 px away from it', () => {
+    expect(show(Host, [270, 314], [40, 320]).translate).toBe('-8px 0px');
+    expect(show(Host, [6, 50], [0, 280]).translate).toBe('8px 0px');
+  });
+
+  it('without room for 8 px at both sides, both get the same rest', () => {
+    expect(show(Host, [270, 314], [8, 320]).translate).toBe('-4px 0px');
+  });
+
+  it('a side with 8 px to the edge is taken; with less, the opposite side is', () => {
+    // 116 px: the panel, 8 px to its element, 8 px to the edge
+    expect(show(SideHost, [116, 160], [8, 108]).side).toBe('left');
+    expect(show(SideHost, [115, 159], [7, 107]).side).toBe('right');
+  });
+
+  it('no side has the room: above the element, not pushed over it', () => {
+    // 4.1.0: left, pushed to 0..280 and 10 px over the element at 270
+    expect(show(SideHost, [270, 314], [40, 320])).toEqual({ translate: '-8px 0px', side: 'top' });
+  });
+
+  it('beside its element the panel doesn’t move: the 8 px between the two stay', () => {
+    // no room above and below an element as high as the window, 4 px to the edge on the left
+    expect(show(SideHost, [112, 210], [4, 104], true)).toEqual({ translate: '', side: 'left' });
+  });
+
+  it('the panel is at most as wide as the window less 8 px at both sides', () => {
+    expect(readFileSync(resolve(__dirname, 'tooltip.directive.ts'), 'utf8')).toContain('max-width: min(300px, calc(100vw - 16px));');
   });
 });
