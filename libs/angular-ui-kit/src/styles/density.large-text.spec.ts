@@ -291,7 +291,8 @@ describe('rules for enlarged text only', () => {
     expect(valuesOf(file, '.lc-stat-trend__value', ENLARGED)).toEqual(inside);
     // A change with words takes a second line: on one line it left its pill and the card.
     expect(valuesOf(file, '.lc-stat-trend__change', ENLARGED)).toEqual({ ...inside, 'white-space': 'normal', 'border-radius': 'var(--lc-radius-control)' });
-    expect(valuesOf(file, '.lc-stat-trend__label', ENLARGED)).toEqual({ 'min-inline-size': '0', 'overflow-wrap': 'break-word', hyphens: 'auto' });
+    // Its limit is the browser's, not the 12 letters of normal text (4.2).
+    expect(valuesOf(file, '.lc-stat-trend__label', ENLARGED)).toEqual({ 'min-inline-size': '0', 'overflow-wrap': 'break-word', hyphens: 'auto', 'hyphenate-limit-chars': 'auto' });
   });
 
   it('the empty state breaks a long word at every text size and hyphenates only the heading', () => {

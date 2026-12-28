@@ -63,7 +63,7 @@ describe('lc-stat-trend: iconVariant (4.1)', () => {
   it('beside a slot the label leaves room for the glyph and the gap', () => {
     const label = '.lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label:has(+ .lc-stat-trend__header-icon)';
     expect(valuesOf(SHEET, `${PLAIN} ${label}`)).toEqual({ 'max-inline-size': 'calc(100% - var(--lc-text-sm) - 0.5rem)' });
-    expect(valuesOf(SHEET, label)).toEqual({ 'max-inline-size': 'calc(100% - 20px - 0.5rem)' });
+    expect(valuesOf(SHEET, label)).toEqual({ 'max-inline-size': 'calc(100% - 1.625rem - 0.5rem)' });
   });
 
   it('every rule of the plain icon needs the class and none changes the tile', () => {

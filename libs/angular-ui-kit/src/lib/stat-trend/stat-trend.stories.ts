@@ -703,6 +703,41 @@ export const PlainIcons: Story = {
   }),
 };
 
+/** Long labels beside the icon (since 4.2): the label wraps, the tile stays inside its card. */
+export const LongLabels: Story = {
+  name: 'Long Labels (DE)',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "Since 4.2: a label that is longer than its card wraps beside the icon, and a word that is longer than the line breaks at a syllable (it needs the page's `lang`), so the icon keeps its size and stays inside the card's padding. Before, a long label pushed the icon up to 23 px out of its place. Three cards: a label of 61 letters, one of a single long word, and one with a badge in the `[stat-trend-end]` slot. German, at 320 px width and more.",
+      },
+    },
+  },
+  render: () => ({
+    props: { de: DE_LABELS },
+    template: `
+      <div lang="de" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--lc-gap);">
+        <lc-card variant="outlined">
+          <lc-stat-trend label="Durchschnittliche Bearbeitungszeit je Angebot in Arbeitstagen" value="4,5" change="−0,5" direction="down" tone="success" [labels]="de" icon="clock" [fullWidth]="true" />
+        </lc-card>
+        <lc-card variant="outlined">
+          <lc-stat-trend label="Grünflächenpflegevereinbarungen" value="38" change="+4" tone="success" [labels]="de" icon="file-text" />
+        </lc-card>
+        <lc-card variant="outlined">
+          <lc-stat-trend label="Durchschnittliche Bearbeitungszeit je Angebot in Arbeitstagen" value="4,5" icon="clock" iconPosition="after-label" [fullWidth]="true">
+            <lc-badge stat-trend-end tone="success" [rounded]="true">&ngsp;Im Plan</lc-badge>
+          </lc-stat-trend>
+        </lc-card>
+      </div>
+    `,
+    moduleMetadata: {
+      imports: [StatTrendComponent, CardComponent, BadgeComponent],
+    },
+  }),
+};
+
 /** Root text size of a large-text story: `200%` is a phone set to large text (not browser zoom). */
 type StoryTextSize = '200%' | '100%';
 

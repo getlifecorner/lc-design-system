@@ -8,6 +8,7 @@ import { StatTrendComponent, type StatTrendIconPosition } from './stat-trend.com
 import { CardComponent } from '../card/card.component';
 import { BadgeComponent } from '../badge/badge.component';
 import { LABEL_IN_NAME as RULE, audit, installFakeCanvas, outcomeFor, violations } from '../../testing/axe-jsdom';
+import { valuesOf } from '../../testing/css-rules';
 
 /**
  * 3.52 (AC-6 …
@@ -164,7 +165,7 @@ describe('lc-stat-trend — header arrangement (3.52)', () => {
       expect(body('.lc-stat-trend__header > ::ng-deep [stat-trend-end]')).toBe('display: flex;');
       expect(body('.lc-stat-trend__header:has(> [stat-trend-end])')).toBe('flex-wrap: wrap; row-gap: 0.25rem;');
       expect(body('.lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label')).toBe('overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 12 4 3;');
-      expect(body('.lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label:has(+ .lc-stat-trend__header-icon)')).toBe('max-inline-size: calc(100% - 20px - 0.5rem);');
+      expect(body('.lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label:has(+ .lc-stat-trend__header-icon)')).toBe('max-inline-size: calc(100% - 1.625rem - 0.5rem);');
       expect(body(':host(:not(.lc-stat-trend--icon-after-label)) .lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label')).toBe('margin-inline-end: auto;');
     });
 
@@ -248,5 +249,25 @@ describe('lc-stat-trend — [stat-trend-end] under axe-core 4.14 (3.52)', () => 
     const results = await audit(root);
     expect(outcomeFor(results, RULE, card)).toBe('violation');
     expect(results.violations.map((v) => v.id)).toEqual([RULE]);
+  });
+});
+
+/** 4.2: a long label gives up its room before the tile leaves the card. Positions: story *Long Labels (DE)*. */
+describe('lc-stat-trend: a long label beside its icon (4.2)', () => {
+  const SHEET = 'stat-trend/stat-trend.component.scss';
+
+  it('the label shrinks and breaks, the tile keeps its size', () => {
+    const label = valuesOf(SHEET, '.lc-stat-trend__label');
+    expect(label).toMatchObject({ 'min-inline-size': '0', 'overflow-wrap': 'break-word', hyphens: 'auto', 'hyphenate-limit-chars': '12 4 3' });
+    expect(label).not.toHaveProperty('white-space');
+    expect(valuesOf(SHEET, '.lc-stat-trend__header-icon')['flex-shrink']).toBe('0');
+  });
+
+  it('beside a slot the label leaves the room of the tile (26 px) and of the gap', () => {
+    // 1rem + 2 × 0.3125rem = 1.625rem
+    expect(valuesOf(SHEET, '.lc-stat-trend__header-icon')).toMatchObject({ 'box-sizing': 'content-box', 'inline-size': '1rem', padding: '0.3125rem' });
+    expect(valuesOf(SHEET, '.lc-stat-trend__header:has(> [stat-trend-end]) > .lc-stat-trend__label:has(+ .lc-stat-trend__header-icon)')).toEqual({
+      'max-inline-size': 'calc(100% - 1.625rem - 0.5rem)',
+    });
   });
 });
