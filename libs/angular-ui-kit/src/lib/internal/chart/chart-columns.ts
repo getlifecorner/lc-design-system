@@ -15,6 +15,12 @@ export const MAX_LABEL_SHARE = 0.4;
 /** The room that the values past the end of a column need, per px that the tick labels grow with enlarged text. */
 export const VALUE_RISE = 1.26;
 
+/** The height of a value's figures per px of the tick label's font: they are 0.73 of their size high. */
+export const FIGURES_PER_TICK_FONT = 1.3 * 0.73;
+
+/** The gap in px between the end of a column and the baseline of the value over it. */
+const VALUE_LIFT = 6;
+
 /** The least gap in px between a value and the next one or a bar beside it: figures of one width need less than names. */
 const VALUE_GAP = 1;
 
@@ -125,6 +131,17 @@ export function layoutColumns(chart: ColumnChart): ColumnLayout {
     nameStep,
     valueStep,
   };
+}
+
+/**
+ * The top band in which the value over every column stays inside the chart, at least `least`
+ * (since 4.2). `shares`: where the columns with a value end, as shares of the plot; `floor`: the
+ * height of the chart less the band under the plot; `tickPx`: the font of the tick labels. A
+ * column that ends lower has room over it anyway, so a plot whose values fit keeps its numbers.
+ */
+export function topBand(shares: readonly number[], floor: number, tickPx: number, least: number): number {
+  const needs = VALUE_LIFT + FIGURES_PER_TICK_FONT * tickPx;
+  return shares.reduce((band, share) => (share > 0 ? Math.max(band, Math.ceil((needs - (1 - share) * floor) / share)) : band), least);
 }
 
 /** A value over its column, as {@link placeValues} reads it: its middle and the box of its figures, in px. */

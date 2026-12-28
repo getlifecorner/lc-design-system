@@ -1,4 +1,4 @@
-import { ColumnChart, ColumnShape, ColumnValue, layoutColumns, placeValues, placeValuesWith, valueOnTick } from './chart-columns';
+import { ColumnChart, ColumnShape, ColumnValue, layoutColumns, placeValues, placeValuesWith, topBand, valueOnTick } from './chart-columns';
 import { labelWidth } from './chart-text';
 
 /** Since 4.1: names and values of vertical columns stay inside the chart and apart. */
@@ -243,5 +243,29 @@ describe('valueOnTick', () => {
   it('it meets the label whose figures are as high as its own, not one above or below them', () => {
     // A label's figures reach 7.3 px over and under its line.
     expect([20, 23, 24, 40, 57, 58, 70].map((tick) => meets(30, tick))).toEqual([false, false, true, true, true, false, false]);
+  });
+});
+
+/** Since 4.2: the room over the plot at 100 % text, where a value stood up to 5.4 px above the drawing. */
+describe('topBand', () => {
+  /** How far the figures over a column that ends at `share` of the plot reach above the chart. */
+  const above = (band: number, share: number, tickPx: number, floor = 170) => 6 + 0.949 * tickPx - (band + (1 - share) * (floor - band));
+
+  it('a column at the top of the plot needs 16 px, one at 0.975 12, and one in the middle nothing', () => {
+    expect([1, 0.975, 0.5].map((share) => topBand([share], 170, 10, 10))).toEqual([16, 12, 10]);
+  });
+
+  it('keeps every value inside, at every text size, and never takes more than a pixel too much', () => {
+    for (const px of [10, 12, 15, 20]) {
+      for (const share of [1, 0.99, 0.975, 0.95, 0.9, 0.5]) {
+        const band = topBand([share, 0.2], 170, px, 10);
+        expect(above(band, share, px)).toBeLessThanOrEqual(0);
+        if (band > 10) expect(above(band - 1, share, px)).toBeGreaterThan(-1);
+      }
+    }
+  });
+
+  it('nothing over the zero line, no column: the band as given', () => {
+    expect([topBand([], 170, 10, 10), topBand([0, -0.5], 170, 10, 18)]).toEqual([10, 18]);
   });
 });

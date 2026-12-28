@@ -88,9 +88,13 @@ const SHORT: [string, Type<unknown>, Inputs][] = [
   ['scatter titles', ScatterPlotComponent, { series: SCATTER, xAxisLabel: 'Weight', yAxisLabel: 'Height' }],
 ];
 
-/** The chart's SVG(s) without comments and Angular's attributes. */
+/**
+ * The chart's SVG(s) without comments and Angular's attributes. Since 4.2 a waterfall that has not
+ * measured itself carries its rows too; the hash stays the one of its columns.
+ */
 function serialise(host: HTMLElement): string {
   return Array.from(host.querySelectorAll('svg'))
+    .filter((svg) => !svg.closest('.lc-waterfall-chart__form--rows'))
     .map((svg) => svg.outerHTML)
     .join('\n')
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -125,13 +129,15 @@ function startTicks(host: HTMLElement): { texts: string[]; x: number[] } {
 // its hover, and the drawing at the width of its container.
 // Both area charts once more: the chart chooses the opacity of its areas, and a stacked
 // area ends on the line of the one below.
+// "bar percent" and "bar thousands" once more: their highest bar ends at the top of the scale,
+// so its value gets 16 px instead of 10 and stands inside the drawing (4.2).
 const BASELINE: Record<string, string> = {
   'bar vertical': '3e59ae2203b66c53',
   'bar horizontal': 'a5e6db91fa0d7a8d',
   'bar negative': 'e1e798a01c5aaef7',
   'bar negative horizontal': 'a78952afeb90dc95',
-  'bar percent': 'd3b1c9e9d997c40f',
-  'bar thousands': 'c4126cc74b97f32a',
+  'bar percent': 'b6676d1c1ef54a1e',
+  'bar thousands': '33b3de43bf7c7446',
   'bar no grid': '3c5d8fa6dbee0358',
   'bar empty': '9fa6a55c4dbe1f17',
   'bar width 600': '29426264511e1b13',

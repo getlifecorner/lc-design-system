@@ -88,6 +88,16 @@ describe('BarChartComponent: room of a horizontal chart (4.0)', () => {
     expect(values[0].x - valueWidth(values[0].text)).toBeGreaterThanOrEqual(labels[0].x);
   });
 
+  it('a negative value of ones stays 4 px clear of the names, one that fits keeps its band (4.2)', () => {
+    const band = (value: number) => {
+      const { plot, labels } = render({ data: [{ label: 'Q1', value }, { label: 'Q2', value: 40000 }], formatValue: (v: number) => v.toLocaleString('de-DE') });
+      return plot - 6 - labels[0].x;
+    };
+    // The figures have one width: „-11.111“ is drawn as wide as „-00.000“.
+    expect(band(-11111)).toBeGreaterThanOrEqual(1.04 * estimateTextWidth('-00.000', 13) + 4);
+    expect(band(-18)).toBe(29);
+  });
+
   it('tick labels that would touch are thinned, and zero keeps its label', () => {
     const wide = (value: number) => `${value.toLocaleString('de-DE')} Tokens`;
     const data = [{ label: 'Mo', value: -3400000 }, { label: 'Di', value: 2900000 }];

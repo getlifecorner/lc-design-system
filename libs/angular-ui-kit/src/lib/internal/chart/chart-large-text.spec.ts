@@ -358,7 +358,8 @@ describe('the charts with enlarged text (4.1)', () => {
       const bars: Inputs = { categories: TEAMS, showValues: true, orientation: 'horizontal', height: 300 };
       const axis = (name: string) => at('.lc-stacked-bar-chart__axis', name)[0];
       render(StackedBarChartComponent, bars, 312, 10);
-      expect(axis('x1')).toBe(40);
+      // Since 4.2 the names have their room at 100 % text too: 40 px let „Dachbegrünung“ start 48 px outside.
+      expect(axis('x1')).toBe(Math.ceil(labelWidth('Dachbegrünung', 11)) + 6);
       expect(at(TICK, 'y')[0]).toBe(282);
       render(StackedBarChartComponent, bars, 1000, 20);
       expect(axis('x1')).toBe(Math.ceil(labelWidth('Dachbegrünung', 22)) + 6);

@@ -105,8 +105,9 @@ describe('BarChartComponent', () => {
       const labels = gridLabels();
       expect(labels[labels.length - 1]).toBe('100');
       const topGridY = Number(fixture.nativeElement.querySelectorAll('.lc-bar-chart__grid-line')[labels.length - 1].getAttribute('y1'));
-      // Plot top = PADDING_TOP (10): the 100-bar reaches it, the 90-bar stays below.
-      expect(topGridY).toBe(10);
+      // The 100-bar reaches the plot's top, the 90-bar stays below. The value over a bar that ends
+      // there needs 16 px since 4.2; with PADDING_TOP (10) it stood 5.4 px above the drawing.
+      expect(topGridY).toBe(16);
       expect(pathBox(bars()[1]).y).toBeCloseTo(topGridY, 5);
       expect(pathBox(bars()[0]).y).toBeGreaterThan(topGridY);
     });

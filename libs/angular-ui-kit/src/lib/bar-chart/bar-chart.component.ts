@@ -13,9 +13,11 @@ import {
   axisName,
   barPath,
   chartColor,
+  CHART_LABEL_GAP,
   CHART_NAME_DROP,
   CHART_TICK_FONT_PX,
   CHART_TICK_GAP,
+  evenFigures,
   formatChartValue,
   niceScale,
   estimateTextWidth,
@@ -33,6 +35,7 @@ import {
   tickBandEnd,
   tickBandStart,
   toFinite,
+  topBand,
   VALUE_PER_TICK_FONT,
   VALUE_RISE,
   valueOnTick,
@@ -460,7 +463,7 @@ export class BarChartComponent {
       const value = values[i];
       if (value === null || value < 0) return band;
       const share = (Math.max(value, targets[i] ?? value) - min) / (max - min || 1);
-      const needs = tickBandStart([this.textOf(item, value, fmt)], 0, this.valueFontPx());
+      const needs = tickBandStart([evenFigures(this.textOf(item, value, fmt))], 0, this.valueFontPx());
       return share > 0 ? Math.max(band, Math.ceil(room - (room - needs) / share)) : band;
     }, least);
   }
@@ -474,16 +477,35 @@ export class BarChartComponent {
       const value = values[i];
       return value !== null && value < 0 ? [this.textOf(item, value, fmt)] : [];
     });
-    return texts.length ? tickBandStart(texts, 0, this.valueFontPx()) : 0;
+    if (!texts.length) return 0;
+    // Since 4.2: a value of several ones is wider than the estimate; it keeps the gap of two names.
+    const drawn = tickBandStart(texts.map(evenFigures), 0, VALUE_SIZE_PER_TICK_FONT * this._tickFontPx()) - CHART_TICK_GAP;
+    return Math.max(tickBandStart(texts, 0, this.valueFontPx()), drawn + CHART_LABEL_GAP);
+  });
+
+  /**
+   * Vertical: the room over the plot, in which the value over every bar stays inside the chart
+   * (since 4.2). A value that moved past its target needs no more than the 18 px it has.
+   */
+  private readonly paddingTop = computed(() => {
+    if (!this.isVertical()) return this.PADDING_TOP;
+    const least = this.PADDING_TOP + (this.labelsPassTicks() ? 8 : 0) + (this.wrapColumns() ? 0 : VALUE_RISE * this.textGrowth());
+    if (!this.showValues()) return least;
+    const { values } = this.numbers();
+    const { min, max } = this.scale();
+    const fmt = this.formatValue();
+    const shares = (this.data() ?? []).flatMap((item, i) => {
+      const value = values[i];
+      return value !== null && value >= 0 && this.textOf(item, value, fmt) ? [(value - min) / (max - min || 1)] : [];
+    });
+    return topBand(shares, this.height() - this.paddingBottom(), this._tickFontPx(), least);
   });
 
   private readonly plot = computed(() => {
     const w = this.effectiveWidth();
     const h = this.drawnHeight();
     const { left, right } = this.bands();
-    const vertical = this.isVertical();
-    const top =
-      this.PADDING_TOP + (vertical && this.labelsPassTicks() ? 8 : 0) + (vertical && !this.wrapColumns() ? VALUE_RISE * this.textGrowth() : 0);
+    const top = this.paddingTop();
     return {
       x: left,
       y: top,

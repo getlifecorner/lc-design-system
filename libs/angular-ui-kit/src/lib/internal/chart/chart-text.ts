@@ -75,6 +75,9 @@ export function tickBandStart(labels: readonly string[], min: number, fontPx = C
   return Math.max(min, Math.ceil(SAFETY * widest) + CHART_TICK_GAP);
 }
 
+/** A value for the width estimate (since 4.2): with figures of one width a 1 is as wide as a 0. */
+export const evenFigures = (text: string): string => text.replace(/1/g, '0');
+
 /**
  * The band at an end of an axis whose tick label is centred on the plot's
  * edge (`text-anchor="middle"`): `max(min, ceil(1.04 × estimate / 2))`.

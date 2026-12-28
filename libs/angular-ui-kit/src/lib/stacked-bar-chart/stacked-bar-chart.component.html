@@ -55,7 +55,7 @@
         <text [attr.x]="stack.totalPos.x" [attr.y]="stack.totalPos.y" [attr.text-anchor]="stack.totalPos.anchor" [attr.dominant-baseline]="isVertical() ? 'auto' : 'central'" class="lc-stacked-bar-chart__total" [class.lc-stacked-bar-chart__text--strong]="stack.strong">{{ stack.totalText }}</text>
       }
       @if (stack.showLabel) {
-        <text [attr.x]="stack.labelPos.x" [attr.y]="stack.labelPos.y" [attr.text-anchor]="isVertical() ? 'middle' : 'end'" [attr.dominant-baseline]="isVertical() ? 'auto' : 'central'" class="lc-stacked-bar-chart__label" [class.lc-stacked-bar-chart__text--strong]="stack.strong">{{ stack.label }}</text>
+        <text [attr.x]="stack.labelPos.x" [attr.y]="stack.labelPos.y" [attr.text-anchor]="isVertical() ? 'middle' : 'end'" [attr.dominant-baseline]="isVertical() ? 'auto' : 'central'" class="lc-stacked-bar-chart__label" [class.lc-stacked-bar-chart__text--strong]="stack.strong">@if (stack.title) {<title>{{ stack.title }}</title>}{{ stack.label }}</text>
       }
     }
   </svg>
