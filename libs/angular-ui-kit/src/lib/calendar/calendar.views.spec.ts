@@ -389,9 +389,53 @@ describe('CalendarComponent: views', () => {
       expect(one('.lc-calendar__agenda').hasAttribute('aria-live')).toBe(false);
     });
 
-    it('are not there in the day view, which shows its hours at every width', () => {
-      show({ view: 'day', events });
-      expect(all('.lc-calendar__agenda')).toHaveLength(0);
+    // Stated reason (4.2): the day has a list too, for enlarged text in a calendar of at most
+    // 15rem. Else the sheet keeps it away, so the day still shows its hours at every width.
+    it('name the events of the day, which shows its hours except at enlarged text in a very narrow calendar', () => {
+      const NARROW = /^@container lc-calendar \(max-width: 40rem\)$/;
+      const DAY = /^@container style\(--_lc-text-enlarged: 1px\) @container lc-calendar \(max-width: 15rem\)$/;
+      const GRID = '.lc-calendar__time-grid--day';
+      show({ view: 'day', date: at(24), events });
+      expect(entries()).toEqual(['Site visit', 'Substrate delivery']);
+      // The title above names the date, so nothing stands over the events.
+      expect(all('.lc-calendar__agenda-head')).toHaveLength(0);
+      expect(one('.lc-calendar__agenda').hasAttribute('aria-live')).toBe(false);
+
+      const file = 'calendar/calendar.component.scss';
+      expect(valuesOf(file, '.lc-calendar__agenda')).toEqual({ display: 'none' });
+      expect(valuesOf(file, `${GRID} ~ .lc-calendar__agenda`, NARROW)).toEqual({ display: 'none' });
+      expect(valuesOf(file, GRID, DAY)).toEqual({ display: 'none' });
+      expect(valuesOf(file, `${GRID} ~ .lc-calendar__agenda`, DAY)).toMatchObject({ display: 'block', 'border-block-start': 'none' });
+    });
+
+    it('say "No events" for an empty day, in a line of 44 px', () => {
+      show({ view: 'day', date: at(25), events });
+      expect(entries()).toEqual([]);
+      expect(all('.lc-calendar__agenda-date')).toHaveLength(0);
+      expect(plain(one('.lc-calendar__agenda-head').textContent)).toBe('No events');
+      expect(
+        valuesOf('calendar/calendar.component.scss', '.lc-calendar__time-grid--day ~ .lc-calendar__agenda .lc-calendar__agenda-head', /max-width: 15rem/)
+      ).toEqual({ 'align-items': 'center', 'min-block-size': '44px' });
+    });
+
+    it('emit the date on the free area of the day, and an event only its own click', () => {
+      const dates = jest.fn();
+      const clicked = jest.fn();
+      fixture.componentInstance.dateClick.subscribe(dates);
+      fixture.componentInstance.eventClick.subscribe(clicked);
+      show({ view: 'day', date: at(24), events });
+      one('.lc-calendar__agenda-day').click();
+      expect(dates.mock.calls.map(([date]) => date.getDate())).toEqual([24]);
+      one('.lc-calendar__entry').click();
+      expect(dates).toHaveBeenCalledTimes(1);
+      expect(clicked).toHaveBeenCalledTimes(1);
+
+      // The days of a month and a week keep their own buttons.
+      for (const view of ['month', 'week']) {
+        show({ view, date: at(24), events });
+        one('.lc-calendar__agenda-day').click();
+      }
+      expect(dates).toHaveBeenCalledTimes(1);
     });
 
     it('emit the click on an event', () => {

@@ -60,7 +60,7 @@ const meta: Meta<CalendarComponent> = {
     view: {
       control: 'inline-radio',
       options: ['day', 'week', 'month'],
-      description: 'Day, week or month. Two-way bindable; the switch in the head writes it.',
+      description: 'Day, week or month. Two-way bindable; the switch in the head writes it. Since 4.2 a day in a calendar of at most 15rem is the list of its events when the text is enlarged (from 125 %).',
       table: { defaultValue: { summary: "'month'" } },
     },
     date: {
@@ -123,7 +123,7 @@ Use for events with times on days and weeks; one date in a field is \`lc-datepic
 - A day of the month with more than four events shows three and "+n more", which opens the day (since 4.0)
 - Click handlers for events and date cells
 
-**In a narrow place** (since 4.0): the calendar follows its own width, not the window's. Below 40rem a month shows a dot per event and lists the picked day under the grid, and a week is a list of its seven days.
+**In a narrow place** (since 4.0): the calendar follows its own width, not the window's. Below 40rem a month shows a dot per event and lists the picked day under the grid, and a week is a list of its seven days. With enlarged text (from 125 %) a day in a calendar of at most 15rem is the list of its events (since 4.2).
 
 **Colour never stands alone:** \`accent\` says where an event belongs. Name the project in the title, or put a legend beside the calendar.
 `,
@@ -250,19 +250,21 @@ export const NarrowWeek: Story = {
 /** Root text size of a large-text story: `200%` is a phone set to large text (not browser zoom). */
 type StoryTextSize = '200%' | '100%';
 
+const TEXT_SIZE = {
+  control: 'inline-radio',
+  options: ['200%', '100%'],
+  description:
+    "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
+  table: { defaultValue: { summary: "'200%'" } },
+} as const;
+
+const TEXT_SIZE_STYLE = `<style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`;
+
 /** Since 4.1 (WCAG 1.4.4): every view, every name and every day in reach at enlarged text. */
 export const LargeText: StoryObj<CalendarComponent & { textSize: StoryTextSize }> = {
   name: 'Month at 200 % Text (phone)',
   args: { textSize: '200%' },
-  argTypes: {
-    textSize: {
-      control: 'inline-radio',
-      options: ['200%', '100%'],
-      description:
-        "Root font size of the canvas (`html { font-size }`), the way a phone's large-text setting raises it; every rem value doubles at `200%`. Story only, not a component input; the docs page stays at 100 %",
-      table: { defaultValue: { summary: "'200%'" } },
-    },
-  },
+  argTypes: { textSize: TEXT_SIZE },
   parameters: {
     layout: 'fullscreen',
     controls: { include: ['textSize'] },
@@ -279,7 +281,83 @@ export const LargeText: StoryObj<CalendarComponent & { textSize: StoryTextSize }
       <div [attr.data-lc-story-text]="textSize" style="padding: 16px;">
         <lc-calendar [date]="date" [today]="today" [events]="events" />
       </div>
-      <style>::ng-deep html:has(#storybook-root [data-lc-story-text="200%"]) { font-size: 200%; }</style>`,
+      ${TEXT_SIZE_STYLE}`,
+    moduleMetadata: { imports: [CalendarComponent] },
+  }),
+};
+
+export const LargeTextWeek: StoryObj<CalendarComponent & { textSize: StoryTextSize }> = {
+  name: 'Week at 200 % Text (phone)',
+  args: { textSize: '200%' },
+  argTypes: { textSize: TEXT_SIZE },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: the date of a day and the pill of today reach out by 8 px at every text size, so date, dot and title stand on one line and the focus ring of a date stays whole. Until then the ring of a date was cut at the edge of the calendar at 200 %. Open it in the canvas at 360 or 320 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, today, events: visits },
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="padding: 16px;">
+        <lc-calendar view="week" [date]="today" [today]="today" [events]="events" />
+      </div>
+      ${TEXT_SIZE_STYLE}`,
+    moduleMetadata: { imports: [CalendarComponent] },
+  }),
+};
+
+export const LargeTextDay: StoryObj<CalendarComponent & { textSize: StoryTextSize }> = {
+  name: 'Day at 200 % Text (phone)',
+  args: { textSize: '200%' },
+  argTypes: { textSize: TEXT_SIZE },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          'Since 4.2: from 125 % text size (a 20 px root) a calendar of at most 15rem (480 px at 200 %) shows its day as the list of its events, as a week does below 40rem: every name is whole, with its time below. In the hours, an event of one hour showed two of the four lines of its name and no time. A wider calendar keeps the hours, and at 100 % (`textSize`) nothing changes. Open it in the canvas at 360 or 320 px.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, today, date: at(24), events: visits },
+    template: `
+      <div [attr.data-lc-story-text]="textSize" style="padding: 16px;">
+        <lc-calendar view="day" [startHour]="7" [endHour]="18" [date]="date" [today]="today" [events]="events" />
+      </div>
+      ${TEXT_SIZE_STYLE}`,
+    moduleMetadata: { imports: [CalendarComponent] },
+  }),
+};
+
+/** The day as a list in German: long names break at a syllable. */
+export const LargeTextDayDe: StoryObj<CalendarComponent & { textSize: StoryTextSize }> = {
+  name: 'Day at 200 % Text (phone, DE)',
+  args: { textSize: '200%' },
+  argTypes: { textSize: TEXT_SIZE },
+  parameters: {
+    layout: 'fullscreen',
+    controls: { include: ['textSize'] },
+    docs: {
+      description: {
+        story:
+          'The day of the story above in German. Long names break at a syllable.',
+      },
+    },
+  },
+  render: (args) => ({
+    props: { ...args, today, date: at(24), labels: labelsDe, events: visitsDe },
+    template: `
+      <div lang="de" [attr.data-lc-story-text]="textSize" style="padding: 16px;">
+        <lc-calendar view="day" locale="de-DE" [startHour]="7" [endHour]="18" [labels]="labels" [date]="date" [today]="today" [events]="events" />
+      </div>
+      ${TEXT_SIZE_STYLE}`,
     moduleMetadata: { imports: [CalendarComponent] },
   }),
 };

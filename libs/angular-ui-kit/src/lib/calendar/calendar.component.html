@@ -172,23 +172,28 @@
     </div>
   }
 
-  <!-- Shown by a narrow calendar only: the picked day under the month, the days of the week. -->
+  <!-- Shown by a narrow calendar only: the picked day under the month, the days of the week, and at
+       enlarged text the day itself. -->
   @if (agenda().length) {
     <div class="lc-calendar__agenda" [attr.aria-live]="view() === 'month' ? 'polite' : null">
       @for (day of agenda(); track day.date.getTime()) {
-        <div class="lc-calendar__agenda-day">
-          <div class="lc-calendar__agenda-head">
-            @if (view() === 'week') {
-              <button type="button" class="lc-calendar__agenda-date" [attr.aria-current]="day.isToday ? 'date' : null" (click)="onDateClick(day.date)">
-                <span class="lc-calendar__date" [class.lc-calendar__date--today]="day.isToday">{{ day.label }}</span>
-              </button>
-            } @else {
-              <p class="lc-calendar__agenda-date">{{ day.label }}</p>
-            }
-            @if (!day.entries.length) {
-              <span class="lc-calendar__agenda-empty">{{ text().noEvents }}</span>
-            }
-          </div>
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- mouse target for the free area of a day, as the empty column; its events have their own buttons -->
+        <div class="lc-calendar__agenda-day" (click)="view() === 'day' && onDateClick(day.date)">
+          <!-- In the day view the title above names the date. -->
+          @if (view() !== 'day' || !day.entries.length) {
+            <div class="lc-calendar__agenda-head">
+              @if (view() === 'week') {
+                <button type="button" class="lc-calendar__agenda-date" [attr.aria-current]="day.isToday ? 'date' : null" (click)="onDateClick(day.date)">
+                  <span class="lc-calendar__date" [class.lc-calendar__date--today]="day.isToday">{{ day.label }}</span>
+                </button>
+              } @else if (view() === 'month') {
+                <p class="lc-calendar__agenda-date">{{ day.label }}</p>
+              }
+              @if (!day.entries.length) {
+                <span class="lc-calendar__agenda-empty">{{ text().noEvents }}</span>
+              }
+            </div>
+          }
           @for (entry of day.entries; track entry.event.id) {
             <button
               type="button"

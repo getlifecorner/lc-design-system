@@ -146,10 +146,25 @@ describe('a narrow calendar', () => {
     expect(valuesOf(file, `${SWITCH} button`, touch)).toEqual({ 'flex-basis': '44px' });
   });
 
+  // Stated reason (4.2): the date reaches out by 8 px at every text size. 0.5rem were 16 px at 200 %, with
+  // one of them left to the edge of the calendar, which clips: the focus ring of a date was cut.
   it('says "No events" under the date where both do not fit, and starts it where the date starts', () => {
+    const OVERHANG = 'min(0.5rem, 8px)';
     expect(valuesOf(file, '.lc-calendar__agenda-head', NARROW)).toEqual({ 'flex-wrap': 'wrap', 'row-gap': '0' });
-    expect(valuesOf(file, '.lc-calendar__agenda-date')['padding-inline']).toBe('0.5rem 0');
-    expect(valuesOf(file, '.lc-calendar__agenda-empty', NARROW)).toEqual({ 'padding-inline-start': '0.5rem' });
+    expect(valuesOf(file, '.lc-calendar__agenda-head')['padding-inline']).toBe(`calc(var(--lc-card-padding) - ${OVERHANG}) var(--lc-card-padding)`);
+    expect(valuesOf(file, '.lc-calendar__agenda-date')['padding-inline']).toBe(`${OVERHANG} 0`);
+    expect(valuesOf(file, '.lc-calendar__agenda-date .lc-calendar__date')).toEqual({ 'padding-inline': OVERHANG });
+    expect(valuesOf(file, '.lc-calendar__agenda-empty', NARROW)).toEqual({ 'padding-inline-start': OVERHANG });
+  });
+
+  it('gives a name in a day or above the hours the lines it needs', () => {
+    expect(valuesOf(file, '.lc-calendar__event-dot .lc-calendar__event-title', ENLARGED)).toEqual({
+      display: 'block',
+      'white-space': 'normal',
+      'overflow-wrap': 'break-word',
+      hyphens: 'auto',
+    });
+    expect(valuesOf(file, '.lc-calendar__entry-title', ENLARGED)).toEqual({ hyphens: 'auto' });
   });
 
   it('shows the letter of a weekday in columns narrower than its name', () => {

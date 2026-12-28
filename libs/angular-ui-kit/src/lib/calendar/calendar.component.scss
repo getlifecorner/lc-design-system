@@ -627,6 +627,11 @@ $event-tones: neutral primary success warning danger info;
 
 // ── Lists of a narrow calendar ───────────────────────────────────────────
 
+// The date of a week's day is a button and today's a pill: both reach out so far to the start
+// that the date stands on the edge of the other texts. 8 px at every text size (4.2), or the
+// focus ring would leave the calendar, which clips.
+$_overhang: mix.capped(0.5rem);
+
 .lc-calendar__agenda {
   display: none;
 }
@@ -644,13 +649,13 @@ $event-tones: neutral primary success warning danger info;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--lc-gap-sm);
-  padding-inline: calc(var(--lc-card-padding) - 0.5rem) var(--lc-card-padding);
+  padding-inline: calc(var(--lc-card-padding) - #{$_overhang}) var(--lc-card-padding);
 }
 
 .lc-calendar__agenda-date {
   margin: 0;
   padding: 0.5rem 0 0.25rem 0.5rem;
-  padding-inline: 0.5rem 0;
+  padding-inline: #{$_overhang} 0;
   font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-semibold);
 }
@@ -670,6 +675,10 @@ button.lc-calendar__agenda-date {
   .lc-calendar__date:not(.lc-calendar__date--today) {
     color: var(--lc-ink);
   }
+}
+
+.lc-calendar__agenda-date .lc-calendar__date {
+  padding-inline: #{$_overhang};
 }
 
 .lc-calendar__agenda-empty {
@@ -833,9 +842,13 @@ button.lc-calendar__agenda-date {
     }
   }
 
-  // The day scrolls with the page, not in a box of its own.
+  // The day scrolls with the page, not in a box of its own. Its list is for enlarged text.
   .lc-calendar__time-grid--day {
     max-block-size: none;
+
+    & ~ .lc-calendar__agenda {
+      display: none;
+    }
   }
 }
 
@@ -896,7 +909,40 @@ button.lc-calendar__agenda-date {
 
     // It starts where the date starts.
     .lc-calendar__agenda-empty {
-      padding-inline-start: 0.5rem;
+      padding-inline-start: #{$_overhang};
+    }
+  }
+
+  // Since 4.2: a name in a day of the month or above the hours takes the lines it needs, and
+  // the row grows with it.
+  .lc-calendar__event-dot .lc-calendar__event-title {
+    display: block;
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .lc-calendar__entry-title {
+    hyphens: auto;
+  }
+
+  // Since 4.2: where an event of an hour has no room for its name, the day is the list of its
+  // events, as a week is. The hours keep their scale: a block is as high as its time.
+  @container lc-calendar (max-width: 15rem) {
+    .lc-calendar__time-grid--day {
+      display: none;
+
+      & ~ .lc-calendar__agenda {
+        display: block;
+        border-block-start: none;
+        cursor: pointer;
+      }
+
+      // "No events" stands alone: the title above names the date.
+      & ~ .lc-calendar__agenda .lc-calendar__agenda-head {
+        align-items: center;
+        min-block-size: 44px;
+      }
     }
   }
 

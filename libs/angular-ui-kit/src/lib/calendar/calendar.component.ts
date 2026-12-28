@@ -192,6 +192,8 @@ export class CalendarComponent {
 
   /**
    * Current view mode. Two-way bindable; the view toggle writes it and emits `viewChange`.
+   * Since 4.2 a day in a calendar of at most 15rem is the list of its events when the text
+   * is enlarged (from 125 %).
    * @default 'month'
    */
   view = model<CalendarView>('month');
@@ -389,12 +391,10 @@ export class CalendarComponent {
    * decides by the calendar's width which of them shows.
    */
   protected readonly agenda = computed((): AgendaDay[] => {
-    const view = this.view();
-    if (view === 'day') return [];
     const d = this.currentDate();
     const loc = this.lang();
     const today = this.todayDate();
-    const week = view === 'week';
+    const week = this.view() === 'week';
     const first = week ? weekStart(d, this.firstDayOfWeek()) : d;
     return Array.from({ length: week ? 7 : 1 }, (_, i): AgendaDay => {
       const date = addDays(first, i);
