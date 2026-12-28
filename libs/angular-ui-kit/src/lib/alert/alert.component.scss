@@ -71,14 +71,16 @@
   align-self: center;
 }
 
+// Title, message and link are running text (since 4.2): 14 px, and 15 px below 1024 px,
+// on touch and in `roomy`, as a row of a list.
 .lc-alert__title {
   font-weight: var(--lc-font-weight-semibold);
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   line-height: var(--lc-line-height-normal);
 }
 
 .lc-alert__content {
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   line-height: var(--lc-line-height-normal);
 
   // One projected paragraph is the message, not a block with space around it.
@@ -172,7 +174,7 @@ $text-link: 'a:where(:not(.btn))';
   width: fit-content;
   max-width: 100%;
   min-width: var(--lc-touch);
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-semibold);
   line-height: var(--lc-line-height-normal);
   color: var(--lc-mark);

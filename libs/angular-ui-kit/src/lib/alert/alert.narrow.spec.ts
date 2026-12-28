@@ -161,17 +161,24 @@ describe('AlertComponent 3.13.1: narrow container (G-WL4)', () => {
 
   describe('default rendering unchanged (AC-7)', () => {
     // the container takes the card padding; the title keeps the text's line height.
+    // Since 4.2 title and message read the role of running text (15 px on a phone).
     it('keeps the wide 3.13 rules for container and content', () => {
       expect(baseRule('.lc-alert__container')).toMatch(
         /\{\s*display:\s*flex;\s*align-items:\s*flex-start;\s*gap:\s*var\(--lc-space-3\);\s*padding:\s*var\(--lc-card-padding\);\s*\}/,
       );
       expect(baseRule('.lc-alert__title')).toMatch(
-        /\{\s*font-weight:\s*var\(--lc-font-weight-semibold\);\s*font-size:\s*var\(--lc-font-size-sm\);\s*line-height:\s*var\(--lc-line-height-normal\);\s*\}/,
+        /\{\s*font-weight:\s*var\(--lc-font-weight-semibold\);\s*font-size:\s*var\(--lc-text\);\s*line-height:\s*var\(--lc-line-height-normal\);\s*\}/,
       );
       expect(baseRule('.lc-alert__content')).toMatch(
-        /\{\s*font-size:\s*var\(--lc-font-size-sm\);\s*line-height:\s*var\(--lc-line-height-normal\);\s*\}/,
+        /\{\s*font-size:\s*var\(--lc-text\);\s*line-height:\s*var\(--lc-line-height-normal\);\s*\}/,
       );
     });
+  });
+
+  it('4.2: title, message and a text link read the role of running text, not the base size', () => {
+    for (const selector of ['.lc-alert__title', '.lc-alert__content', '.lc-alert__action > a:where(:not(.btn))']) {
+      expect(baseRule(selector)).toMatch(/font-size:\s*var\(--lc-text\);/);
+    }
   });
 
   describe('AC-9: DOM order and roles unchanged', () => {

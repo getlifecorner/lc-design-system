@@ -43,10 +43,12 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   color: var(--lc-on-tone);
 }
 
+// Message and action are running text (since 4.2): 14 px, and 15 px below 1024 px, on
+// touch and in `roomy`.
 .lc-toast__message {
   flex: 1;
   min-width: 0;
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   line-height: var(--lc-line-height-normal);
   overflow-wrap: break-word;
   // Long compounds break at a syllable with a hyphen (needs `lang`), as in
@@ -73,7 +75,7 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   cursor: pointer;
   padding: var(--lc-space-1) var(--lc-space-2);
   border-radius: var(--lc-radius-badge);
-  font-size: var(--lc-font-size-sm);
+  font-size: var(--lc-text);
   font-weight: var(--lc-font-weight-semibold);
   transition: background-color 0.15s ease-in-out;
 

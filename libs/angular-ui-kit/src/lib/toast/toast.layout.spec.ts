@@ -48,6 +48,10 @@ describe('ToastComponent layout', () => {
     expect(message).toMatch(/hyphenate-limit-chars: 12 4 3;/);
   });
 
+  it.each(['.lc-toast__message', '.lc-toast__action'])('4.2: %s reads the role of running text, not the base size', (selector) => {
+    expect(valuesOf('toast/toast.component.scss', selector)['font-size']).toBe('var(--lc-text)');
+  });
+
   it('4.1: from 125 % text on the parts wrap, and what wraps stands at the end; on one line nothing changes', () => {
     const SHEET = 'toast/toast.component.scss';
     expect(valuesOf(SHEET, '.lc-toast__container', /--_lc-text-enlarged: 1px/)).toEqual({ 'flex-wrap': 'wrap', 'justify-content': 'flex-end' });
