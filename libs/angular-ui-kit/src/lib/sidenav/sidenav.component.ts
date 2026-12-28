@@ -1444,8 +1444,9 @@ export class SidenavComponent implements OnDestroy {
    * after the label.
    */
   protected badgeText(item: NavigationItem): string {
-    if (!item.badge) return '';
-    const text = item.badge.ariaLabel ?? this.badgeAriaLabel().replace('{value}', String(item.badge.value));
+    const badge = item.badge;
+    if (!badge) return '';
+    const text = badge.ariaLabel ?? this.badgeAriaLabel().replace('{value}', () => String(badge.value));
     return this.isRail() ? `${item.label} ${text}` : text;
   }
 

@@ -271,6 +271,14 @@ describe('BottomNavComponent', () => {
       expect(el.querySelector('.lc-bottom-nav__sr-only')?.textContent?.trim()).toBe('3 neu');
     });
 
+    it('reads a text badge with a dollar sign as it is', () => {
+      set({
+        items: [{ ...household, badge: { value: '$& $1 $$', variant: 'primary' } }],
+        badgeAriaLabel: 'Status: {value}',
+      });
+      expect(el.querySelector('.lc-bottom-nav__sr-only')?.textContent?.trim()).toBe('Status: $& $1 $$');
+    });
+
     it('renders no badge text without a badge', () => {
       set({ items: [household] });
       expect(el.querySelector('.lc-bottom-nav__badge')).toBeNull();

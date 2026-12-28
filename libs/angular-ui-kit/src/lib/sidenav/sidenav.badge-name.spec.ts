@@ -199,6 +199,11 @@ describe('SidenavComponent badgeAriaLabel (3.31, request 050)', () => {
       expect(srText('Offene Zuordnungen')).toBe('0 offen');
     });
 
+    it('reads a text badge with a dollar sign as it is', () => {
+      render({ ...docked, badgeAriaLabel: 'Status: {value}', items: [{ ...items[1], badge: { value: '$& $1 $$' } }] });
+      expect(srText('Offene Zuordnungen')).toBe('Status: $& $1 $$');
+    });
+
     it('replaces the first {value} only, as lc-bottom-nav does', () => {
       render({ ...docked, badgeAriaLabel: '{value} von {value}' });
       expect(srText('Offene Zuordnungen')).toBe('12 von {value}');

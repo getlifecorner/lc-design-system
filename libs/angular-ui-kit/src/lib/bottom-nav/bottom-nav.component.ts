@@ -309,7 +309,8 @@ export class BottomNavComponent {
 
   /** Visually hidden badge text for screen readers. */
   protected badgeText(item: BottomNavItem): string {
-    return item.badge ? this.badgeAriaLabel().replace('{value}', String(item.badge.value)) : '';
+    const badge = item.badge;
+    return badge ? this.badgeAriaLabel().replace('{value}', () => String(badge.value)) : '';
   }
 
   protected onItemClick(entry: BottomNavEntry): void {
