@@ -155,7 +155,7 @@ const SIDENAV = `<lc-sidenav ${SAMPLE_LOGO} ${SAMPLE_MARK} mode="docked" [mobile
           @if (bottomHeight) {
             <button sidenav-bottom type="button" aria-label="Ravi Menon" [style.height]="bottomHeight"
                     style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 0 8px; overflow: hidden; border: 0; border-radius: var(--lc-radius-control); background: none; color: var(--lc-ink); font: inherit; cursor: pointer;">
-              <span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lc-member-6); color: var(--lc-on-member); font-size: 11px; font-weight: 600;">RM</span>
+              <span aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lc-member-6); color: var(--lc-on-member);"><lc-icon name="user" size="xs" [decorative]="true" /></span>
               @if (!collapsed) {Ravi Menon}
             </button>
           }
