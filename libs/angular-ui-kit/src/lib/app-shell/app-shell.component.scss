@@ -359,6 +359,17 @@
     background-image: var(--lc-app-shell-bg-image, none);
   }
 
+  // Since 4.2: from 1024 px (A4 landscape) the shell paints the column of the side navigation
+  // with stronger rules, and nothing stands on it in print. The same selectors here, and the
+  // app's image as the one layer it is below 1024 px.
+  .lc-app-shell:not(:has(> .lc-app-shell__nav:empty)),
+  .lc-app-shell:not(:has(> .lc-app-shell__nav:empty)):dir(rtl) {
+    background-image: var(--lc-app-shell-bg-image, none);
+    background-position: 0 0;
+    background-size: auto;
+    background-repeat: repeat;
+  }
+
   .lc-app-shell__header {
     position: static;
     background: none;
