@@ -4,3 +4,4 @@
 - [Docs infra and 089 traps](project_docs-infra-and-089-traps.md) — CloudFront/DNS facts, sync --delete and 404 fallback, 301-vs-POST, hit-area overlap math
 - [090 desktop bundle traps](project_090-desktop-bundle-traps.md) — life-os desktop.md widths, interim = existing kit answer, old-host removal, touch-row growth, item 11 (sidenav 900 px arithmetic, table head, bar chart value)
 - [092 bundle traps](project_092-bundle-traps.md) — corrected dispatcher premises, K4 root causes, work-package method, spec type-check numbers, story-shots flags
+- [093 bundle traps](project_093-bundle-traps.md) — 134-point spec by generator script, build/design/close rule, premises fixed by grep (gantt clamp done, demo header = lc-header), hyphenation sweep
