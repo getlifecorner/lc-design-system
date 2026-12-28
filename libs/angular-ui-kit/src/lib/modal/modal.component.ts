@@ -21,7 +21,8 @@ import {
   Renderer2,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
-import { lateFocusTrap, needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { needsScrollStop } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { lateFocusTrap } from '@lifecorner/angular-ui-kit/internal/focus-trap';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { OverlayStackService, TopLayerService, focusReturnTarget } from '@lifecorner/angular-ui-kit/internal/overlay';

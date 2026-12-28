@@ -65,13 +65,15 @@ describe('secondary entries', () => {
   // 4.0: + summary-band, icon-tile, action-bar, bar-list, tone, internal/forms, internal/surface;
   // - character, character-svg, tokens, area-map, callout (lc-alert), disclosure (lc-accordion), pie-chart.
   // 4.1: + internal/date, internal/zoom.
-  it('has one entry per folder: 122 public and 11 internal', () => {
+  // 4.2: + internal/focus-trap.
+  it('has one entry per folder: 122 public and 12 internal', () => {
     expect(publicEntries).toHaveLength(122);
     for (const gone of ['character', 'character-svg', 'tokens', 'area-map', 'callout', 'disclosure']) expect(publicEntries).not.toContain(gone);
     expect(entries.filter((e) => e.startsWith('internal/'))).toEqual([
       'internal/a11y',
       'internal/chart',
       'internal/date',
+      'internal/focus-trap',
       'internal/forms',
       'internal/icon-set',
       'internal/image',
@@ -113,6 +115,13 @@ describe('secondary entries', () => {
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  // 41 entries read a helper of internal/a11y, lc-header among them, which has to stay without
+  // the CDK. tools/compat/check-entries.mjs checks the built package, but only in CI.
+  it('keeps the CDK out of internal/a11y', () => {
+    const offenders = librarySources(join(SRC_LIB, 'internal/a11y')).filter((file) => readFileSync(file, 'utf-8').includes("'@angular/cdk"));
+    expect(offenders.map((file) => relative(SRC_LIB, file))).toEqual([]);
   });
 
   it('has no cycle between entries', () => {

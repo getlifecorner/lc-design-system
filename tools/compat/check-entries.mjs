@@ -40,6 +40,10 @@
  * - 092 AC-30: the static import closure of the FESM files of modal, drawer
  *   and toast holds no @angular/cdk/overlay.
  *
+ * 4.2 (request 093): a helper with the CDK in an internal entry that many others
+ * read reaches all of them.
+ * - 093: no entry reads more of @angular/cdk (static import closure) than in 4.1.0.
+ *
  * Usage: node tools/compat/check-entries.mjs [--work=<dir>] [--keep] [--json=<file>] [--header-before=<version>]
  */
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -104,6 +108,7 @@ function unpack(source, dir) {
 const next = unpack(DIST, join(work, 'pkg-next'));
 const old = unpack(`${PKG}@3.4.1`, join(work, 'pkg-341'));
 const last = unpack(`${PKG}@3.65.0`, join(work, 'pkg-365'));
+const minor = unpack(`${PKG}@4.1.0`, join(work, 'pkg-410'));
 console.log(`${PKG}@${next.pkg.version} (this build) against ${PKG}@${old.pkg.version} (npm)\n`);
 
 function symbolKind(checker, symbol) {
@@ -172,8 +177,8 @@ const publicEntries = entries.filter((e) => !e.startsWith('internal/'));
 numbers.entries = { total: entries.length, public: publicEntries.length, internal: entries.length - publicEntries.length };
 // 131 since 4.0: + summary-band, icon-tile, action-bar, bar-list, tone, internal/forms;
 // - area-map, character, character-svg, tokens, callout, disclosure, pie-chart, error-display, field-group, stage-list.
-// 133 since 4.1: + internal/date, internal/zoom.
-check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 133 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
+// 133 since 4.1: + internal/date, internal/zoom. 134 since 4.2: + internal/focus-trap.
+check('AC-15', `${entries.length} subpaths (${publicEntries.length} public, ${entries.length - publicEntries.length} internal), each with types and default`, entries.length === 134 && subpaths.every((k) => existsSync(join(next.root, next.pkg.exports[k].types)) && existsSync(join(next.root, next.pkg.exports[k].default))));
 const declaredIn = [];
 const entryExports = exportsOf(subpaths.map((k) => join(next.root, next.pkg.exports[k].types)), declaredIn);
 const unresolved = subpaths.filter((_, i) => !entryExports[i]);
@@ -281,6 +286,17 @@ for (const entry of ['modal', 'drawer', 'toast']) {
   numbers.layerChains[entry] = { files: chain.files, cdk };
   check('092 AC-30', `the static import closure of fesm2022/${fileOf(entry)} (${chain.files} kit files) holds no @angular/cdk/overlay`, !cdk.includes('@angular/cdk/overlay'), cdk);
 }
+
+// 4.2 (request 093): what each entry of 4.1.0 reads of the CDK. An entry that needs more
+// of it on purpose gets an exception here, with its reason.
+const cdkOf = (pkgRoot, entry) => staticChain(pkgRoot, entry).specifiers.filter((s) => s.startsWith('@angular/cdk'));
+const compared = entries.filter((e) => existsSync(join(minor.root, 'fesm2022', fileOf(e))));
+const moreCdk = compared.flatMap((e) => {
+  const before = cdkOf(minor.root, e);
+  const more = cdkOf(next.root, e).filter((s) => !before.includes(s));
+  return more.length ? [`${e}: ${more.join(', ')}`] : [];
+});
+check('093', `none of the ${compared.length} entries of ${minor.pkg.version} reads more of @angular/cdk than there`, compared.length > 0 && moreCdk.length === 0, moreCdk);
 
 const headerBefore = typeof args['header-before'] === 'string' ? args['header-before'] : null;
 const oldHeader = headerBefore ? unpack(`${PKG}@${headerBefore}`, join(work, `pkg-${headerBefore}`)) : null;

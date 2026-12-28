@@ -28,7 +28,7 @@ import { NgTemplateOutlet, NgStyle } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { A11yModule } from '@angular/cdk/a11y';
-import { lateFocusTrap } from '@lifecorner/angular-ui-kit/internal/a11y';
+import { lateFocusTrap } from '@lifecorner/angular-ui-kit/internal/focus-trap';
 import {
   NavigationItem,
   NavigationItemActionEvent,

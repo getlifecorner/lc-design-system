@@ -1,0 +1,5 @@
+{
+  "lib": {
+    "entryFile": "../../src/lib/internal/focus-trap/index.ts"
+  }
+}
