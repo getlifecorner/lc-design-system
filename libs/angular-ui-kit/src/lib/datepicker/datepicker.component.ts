@@ -152,6 +152,8 @@ interface MonthCell {
   month: number;
   /** Visible name („Juli“). */
   name: string;
+  /** Visible name with enlarged text („Jul“), without the final dot some languages write. */
+  short: string;
   /** Accessible name with the year („Juli 2026“). */
   label: string;
   selected: boolean;
@@ -724,6 +726,7 @@ export class DatepickerComponent<V extends DatepickerValueType = 'date', M exten
       return {
         month,
         name: first.toLocaleDateString(lang, { month: 'long' }),
+        short: first.toLocaleDateString(lang, { month: 'short' }).replace(/\.$/, ''),
         label: first.toLocaleDateString(lang, { month: 'long', year: 'numeric' }),
         selected: !!selected && selected.getFullYear() === year && selected.getMonth() === month,
         current: today.getFullYear() === year && today.getMonth() === month,

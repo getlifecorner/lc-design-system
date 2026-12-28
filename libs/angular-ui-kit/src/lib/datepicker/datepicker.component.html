@@ -150,9 +150,10 @@
                   [attr.aria-current]="cell.current ? 'date' : null"
                   [attr.aria-disabled]="cell.disabled ? 'true' : null"
                   [attr.aria-label]="cell.label"
+                  [attr.data-short]="cell.short"
                   (click)="selectMonth(cell.month)"
                   (keydown)="onMonthKeydown($event, cell.month)"
-                >{{ cell.name }}</div>
+                ><span class="lc-datepicker-month__name">{{ cell.name }}</span></div>
               }
             </div>
           }

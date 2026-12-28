@@ -159,7 +159,7 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by thirty components, each in one block after the rules it changes', () => {
+    it('is read by thirty-one components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.1: the view switch takes rows, and a day keeps to its column.
@@ -171,6 +171,8 @@ describe('rules for enlarged text only', () => {
         'chip/chip.component.scss',
         'choice-prompt/choice-prompt.component.scss',
         'date-range-picker/date-range-picker.component.scss',
+        // Since 4.2: the months have their short names.
+        'datepicker/datepicker.component.scss',
         // Since 4.2: a long word in the legend breaks inside its entry.
         'dependency-viewer/dependency-viewer.component.scss',
         'description-list/description-list.component.scss',

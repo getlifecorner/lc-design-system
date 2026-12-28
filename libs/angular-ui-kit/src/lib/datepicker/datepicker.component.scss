@@ -461,6 +461,27 @@
   }
 }
 
+// 4.2: with enlarged text a third of the panel has no room for "January": the cell shows the
+// short name ("Jan"). Its name stays the long one with the year.
+@include mix.enlarged-text {
+  .lc-datepicker-months,
+  .lc-datepicker-month-row {
+    gap: mix.capped(0.5rem);
+  }
+
+  .lc-datepicker-month {
+    padding-inline: 0;
+
+    &::after {
+      content: attr(data-short);
+    }
+  }
+
+  .lc-datepicker-month__name {
+    display: none;
+  }
+}
+
 @media (forced-colors: active) {
   .lc-datepicker-month:focus-visible {
     outline-color: Highlight;

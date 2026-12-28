@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { resolve } from 'path';
 import { compile } from 'sass';
 import { DatepickerComponent, type DatepickerGranularity } from './datepicker.component';
+import { valuesOf } from '../../testing/css-rules';
 import type { DatepickerGranularity as PublicGranularity } from './index';
 
 /**
@@ -110,6 +111,26 @@ describe('lc-datepicker month granularity (3.29)', () => {
         'July', 'August', 'September', 'October', 'November', 'December',
       ]);
       expect(cell('July').getAttribute('aria-label')).toBe('July 2026');
+    });
+
+    // Until 4.1 the long name broke letter by letter with 200 % text.
+    it('with enlarged text a cell shows the short name and keeps its accessible one', () => {
+      create();
+      open();
+      expect(cells().map((c) => c.getAttribute('data-short'))).toEqual(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+      const sheet = 'datepicker/datepicker.component.scss';
+      const enlarged = /--_lc-text-enlarged/;
+      expect(valuesOf(sheet, '.lc-datepicker-month::after', enlarged)['content']).toBe('attr(data-short)');
+      expect(valuesOf(sheet, '.lc-datepicker-month__name', enlarged)['display']).toBe('none');
+      expect(valuesOf(sheet, '.lc-datepicker-month', enlarged)['padding-inline']).toBe('0');
+    });
+
+    it('writes the short name without the final dot of the language', () => {
+      create({ locale: 'de-DE' });
+      open();
+      expect(cells().map((c) => c.getAttribute('data-short')).join(' ')).not.toContain('.');
+      expect(cells()[0].getAttribute('data-short')).toBe('Jan');
+      expect(cells()[0].getAttribute('aria-label')).toBe('Januar 2026');
     });
 
     it('marks the selected month aria-selected (only it) and makes it the one tab stop', () => {
