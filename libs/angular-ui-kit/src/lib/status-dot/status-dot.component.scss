@@ -72,9 +72,12 @@ lc-status-dot {
   }
 }
 
-// Forced colours paint every ground in the page's own, and the dot would vanish.
+// Forced colours paint every ground in the page's own, and the dot would vanish. A light tone
+// of the dark theme can stand on a light page there, so a ring in the colour of the text holds
+// the shape (4.2).
 @media (forced-colors: active) {
   .lc-status-dot {
     forced-color-adjust: none;
+    box-shadow: 0 0 0 1px CanvasText;
   }
 }

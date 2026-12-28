@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { StatusDotComponent } from './status-dot.component';
+import { valuesOf } from '../../testing/css-rules';
 
 describe('StatusDotComponent', () => {
   let component: StatusDotComponent;
@@ -72,5 +73,12 @@ describe('StatusDotComponent', () => {
       expect(dot().getAttribute('aria-label')).toBe('In progress');
       expect(dot().hasAttribute('aria-hidden')).toBe(false);
     });
+  });
+
+  // Since 4.2: the tones of the dark theme are light, and on a white page of the system they have 2.3 to 2.6:1.
+  it('has a ring in the colour of the text in forced colours, and none outside them', () => {
+    const file = 'status-dot/status-dot.component.scss';
+    expect(valuesOf(file, '.lc-status-dot', /forced-colors/)).toEqual({ 'forced-color-adjust': 'none', 'box-shadow': '0 0 0 1px CanvasText' });
+    expect(valuesOf(file, '.lc-status-dot')['box-shadow']).toBeUndefined();
   });
 });
