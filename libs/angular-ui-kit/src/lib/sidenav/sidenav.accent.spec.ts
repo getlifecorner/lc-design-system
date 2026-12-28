@@ -5,6 +5,7 @@ import { join } from 'path';
 import { compile } from 'sass';
 import { readFileSync } from 'fs';
 import type { NavigationItem } from '@lifecorner/angular-ui-kit/models';
+import { valuesOf } from '../../testing/css-rules';
 import { SidenavComponent } from './sidenav.component';
 
 const ITEMS: NavigationItem[] = [
@@ -87,5 +88,18 @@ describe('lc-sidenav area colours and counts (4.0)', () => {
   it('the drawer and the current-item bar keep their hooks', () => {
     expect(css).toContain('padding-top: var(--lc-sidenav-drawer-top, 4rem);');
     expect(css).toContain('inset 2px 0 0 var(--lc-sidenav-active-indicator, transparent)');
+  });
+
+  it('the current-item bar stands where the line begins, from right to left at the right (4.2)', () => {
+    const marked = ['.lc-sidenav__nav-item--active', ".lc-sidenav__nav-item[aria-current=page]", ".lc-sidenav__rail-item[aria-current=page]", ".lc-sidenav__rail-item[aria-current=true]"];
+    const bar = (selector: string) => valuesOf('sidenav/sidenav.component.scss', selector)['box-shadow'];
+    for (const item of marked) {
+      const selector = item.includes('rail') ? `::ng-deep ${item}` : item;
+      expect([item, bar(selector), bar(`${selector}:dir(rtl)`)]).toEqual([
+        item,
+        'inset 2px 0 0 var(--lc-sidenav-active-indicator, transparent)',
+        'inset -2px 0 0 var(--lc-sidenav-active-indicator, transparent)',
+      ]);
+    }
   });
 });

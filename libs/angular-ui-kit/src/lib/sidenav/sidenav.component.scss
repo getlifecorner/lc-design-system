@@ -299,6 +299,11 @@
     font-weight: var(--lc-font-weight-semibold);
     box-shadow: inset 2px 0 0 var(--lc-sidenav-active-indicator, transparent);
 
+    // Shadows don't mirror: from right to left the bar stands at the right edge (since 4.2).
+    &:dir(rtl) {
+      box-shadow: inset -2px 0 0 var(--lc-sidenav-active-indicator, transparent);
+    }
+
     .lc-sidenav__nav-icon {
       color: var(--lc-sidenav-active-icon, var(--_lc-sidenav-t-active-icon));
     }
@@ -1313,6 +1318,10 @@
   color: var(--lc-sidenav-active-fg, var(--_lc-sidenav-t-active-fg));
   font-weight: var(--lc-font-weight-semibold);
   box-shadow: inset 2px 0 0 var(--lc-sidenav-active-indicator, transparent);
+
+  &:dir(rtl) {
+    box-shadow: inset -2px 0 0 var(--lc-sidenav-active-indicator, transparent);
+  }
 }
 
 // The label tooltip from `data-tooltip`, as the rail items'.
