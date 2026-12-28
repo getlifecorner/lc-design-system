@@ -836,7 +836,7 @@ const ACCOUNT: MenuItem[] = [
         <lc-button trigger variant="outline" (clicked)="open.set(!open())">Marlene Lindqvist<lc-icon slot="icon-after" name="chevron-down" size="sm" [decorative]="true" /></lc-button>
         <div header style="padding: 4px 16px 12px; border-bottom: 1px solid var(--lc-divider); margin-bottom: 8px;">
           <div style="font-weight: var(--lc-font-weight-semibold); color: var(--lc-ink);">Marlene Lindqvist</div>
-          <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2);">marlene.lindqvist&#64;example.com</div>
+          <div style="font-size: var(--lc-font-size-sm); color: var(--lc-ink-2); overflow-wrap: anywhere;">marlene.lindqvist&#64;example.com</div>
         </div>
       </lc-menu>
     </div>
@@ -855,7 +855,7 @@ export const AccountMenuSwatches: Story = {
     docs: {
       description: {
         story:
-          'Since 3.48: the account menu in `lc-menu`. The identity is the `[header]`; „Darstellung“ is a radio section whose items lead with a `swatch` (20 px, a 1 px rim; two colours draw the halves of „Wie das System“), after the radio dot; „Dichte“ is a radio section of three (the segmented look stays out: a toolbar inside `role="menu"` would break its arrow keys); „Töne“ and „Tastenkürzel anzeigen“ are checkbox items. Swatches are decorative (`aria-hidden`), the labels name the choice, and forced colours draw them as given with a CanvasText rim.',
+          'Since 3.48: the account menu in `lc-menu`. The identity is the `[header]`; „Darstellung“ is a radio section whose items lead with a `swatch` (20 px, a 1 px rim; two colours draw the halves of „Wie das System“), after the radio dot; „Dichte“ is a radio section of three (the segmented look stays out: a toolbar inside `role="menu"` would break its arrow keys); „Töne“ and „Tastenkürzel anzeigen“ are checkbox items. Swatches are decorative (`aria-hidden`), the labels name the choice, and forced colours draw them as given with a CanvasText rim. Since 4.2: at 200 % text in a window of 320 px a label whose longest word has no room beside its marks goes under its swatch, and the address in the header breaks.',
       },
     },
   },

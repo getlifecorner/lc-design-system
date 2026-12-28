@@ -356,6 +356,26 @@
   height: 1.5rem;
 }
 
+// In a panel with a cap (`maxWidth`) the marks of a row leave a long word no room at
+// 200 % text. The label then goes under its sample, on the text column of the other
+// rows, and only a word longer than the line breaks. On one line the two margins cancel out.
+.lc-menu__dropdown--capped .lc-menu__item--toggle:has(> .lc-menu__item-swatch) {
+  flex-wrap: wrap;
+  row-gap: var(--lc-gap-xs);
+
+  // The sample, or an icon after it.
+  > :has(+ .lc-menu__item-content) {
+    margin-inline-end: calc(-1.25rem - var(--_slot-gap));
+  }
+
+  > .lc-menu__item-content {
+    flex-basis: min-content;
+    min-inline-size: 0;
+    max-inline-size: calc(100% - 1.25rem - var(--_slot-gap));
+    margin-inline-start: calc(1.25rem + var(--_slot-gap));
+  }
+}
+
 // The busy row: padded as an item, a spinner and the status text.
 .lc-menu__loading {
   display: flex;
