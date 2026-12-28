@@ -775,4 +775,9 @@ $_list-row-padding: (
   .lc-list .lc-list__avatar-initials {
     font-size: calc(var(--_lc-list-lead) * 0.42);
   }
+
+  // Two lines hold half the words, so a description shows them all (4.2).
+  .lc-list .lc-list__description {
+    -webkit-line-clamp: none;
+  }
 }

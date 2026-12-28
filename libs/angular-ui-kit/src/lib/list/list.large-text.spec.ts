@@ -25,4 +25,10 @@ describe('ListComponent, rows at enlarged text', () => {
     expect(rules.length).toBeGreaterThan(0);
     expect(rules.flatMap((rule) => rule.selectors).filter((selector) => selector.includes('.lc-list__item'))).toEqual([]);
   });
+
+  it('a clamped description shows every line, and in a small list it stays away', () => {
+    expect(valuesOf(FILE, '.lc-list__description')['-webkit-line-clamp']).toBe('2');
+    expect(valuesOf(FILE, '.lc-list .lc-list__description', ENLARGED)).toEqual({ '-webkit-line-clamp': 'none' });
+    expect(valuesOf(FILE, '.lc-list--sm .lc-list__description')).toEqual({ display: 'none' });
+  });
 });

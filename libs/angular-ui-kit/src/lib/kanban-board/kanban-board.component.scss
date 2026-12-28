@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as mix;
+
 // Since 4.0 the board is a row of columns on the sheet: each column is a sunken
 // ground with a 20 px corner, each card a white card with a hairline. On a phone
 // the columns snap, one at a time, and the board scrolls sideways.
@@ -241,5 +243,12 @@
 
   .lc-kanban__column--drop-target {
     outline-color: Highlight;
+  }
+}
+
+// Enlarged text: two lines hold half the words, so the description of a card shows them all (4.2).
+@include mix.enlarged-text {
+  .lc-kanban__card-desc {
+    -webkit-line-clamp: none;
   }
 }

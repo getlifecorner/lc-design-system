@@ -178,11 +178,13 @@ describe('rules for enlarged text only', () => {
         'header/header.component.scss',
         // Since 4.1: the media goes below the text while the hero has no room for both.
         'hero/hero.component.scss',
-        // Since 4.1: the badge, metadata or action of a row goes below a text that has less than 7rem,
-        // and the initials stay inside their circle.
+        // Since 4.2: the description of a card shows every line.
+        'kanban-board/kanban-board.component.scss',
+        // Since 4.1: the initials stay inside their circle; since 4.2 a description shows every line.
+        // The place of a badge, metadata or action is one rule at every text size (`list.end-part.spec.ts`).
         'list/list.component.scss',
         'log-viewer/log-viewer.component.scss',
-        // Since 4.1: a long title takes a second line inside the panel.
+        // Since 4.1: a long title takes a second line inside the panel; since 4.2 that of a row, too.
         'notification-center/notification-center.component.scss',
         'pagination/pagination.component.scss',
         'radio/radio.component.scss',
