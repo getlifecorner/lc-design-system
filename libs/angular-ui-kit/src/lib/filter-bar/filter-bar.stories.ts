@@ -125,9 +125,9 @@ export const AboveTable: Story = {
             </tr>
           </thead>
           <tbody>
-            <tr style="border-bottom: 1px solid var(--lc-hairline);"><td style="padding: 8px 12px; font-size: 13px;">Marlene</td><td style="padding: 8px 12px; font-size: 13px;">marlene&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Admin</td></tr>
-            <tr style="border-bottom: 1px solid var(--lc-hairline);"><td style="padding: 8px 12px; font-size: 13px;">Ben</td><td style="padding: 8px 12px; font-size: 13px;">ben&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
-            <tr><td style="padding: 8px 12px; font-size: 13px;">Aylin</td><td style="padding: 8px 12px; font-size: 13px;">aylin&#64;example.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
+            <tr style="border-bottom: 1px solid var(--lc-hairline);"><td style="padding: 8px 12px; font-size: 13px;">Marlene</td><td style="padding: 8px 12px; font-size: 13px;">marlene&#64;<wbr>example.com</td><td style="padding: 8px 12px; font-size: 13px;">Admin</td></tr>
+            <tr style="border-bottom: 1px solid var(--lc-hairline);"><td style="padding: 8px 12px; font-size: 13px;">Ben</td><td style="padding: 8px 12px; font-size: 13px;">ben&#64;<wbr>example.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
+            <tr><td style="padding: 8px 12px; font-size: 13px;">Aylin</td><td style="padding: 8px 12px; font-size: 13px;">aylin&#64;<wbr>example.com</td><td style="padding: 8px 12px; font-size: 13px;">Member</td></tr>
           </tbody>
         </table>
       </div>`,
