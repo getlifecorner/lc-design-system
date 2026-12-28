@@ -110,7 +110,8 @@ let nextCardId = 0;
  * - CSS hook `--lc-next-step-card-min-height` (since 4.1; unset, with
  *   `layout="row"` from 44rem `5rem`): smallest height of the card in every
  *   layout, so a text that changes its length doesn't move the page. The card
- *   still grows with larger text
+ *   still grows with larger text, so an app with the density `roomy` takes the
+ *   height from there: from 768 px a long text needs more than in `compact`
  *
  * The host is a size container (`container-type: inline-size`) and takes the
  * full inline size of its parent.

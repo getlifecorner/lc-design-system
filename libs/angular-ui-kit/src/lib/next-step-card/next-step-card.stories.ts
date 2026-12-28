@@ -213,7 +213,7 @@ const meta: Meta<NextStepCardComponent> = {
     '--lc-next-step-card-min-height': {
       control: false,
       description:
-        "CSS hook on `lc-next-step-card` (since 4.1): smallest height of the card in every layout, so a text that changes its length doesn't move the page. The card still grows with larger text.",
+        "CSS hook on `lc-next-step-card` (since 4.1): smallest height of the card in every layout, so a text that changes its length doesn't move the page. The card still grows with larger text, so with the density `roomy` take the height from there: from 768 px a long text needs more than in `compact`.",
       table: { category: 'CSS hooks', defaultValue: { summary: 'unset; `layout="row"` from 44rem: 5rem' } },
     },
   } as Meta<NextStepCardComponent>['argTypes'],
@@ -991,7 +991,7 @@ export const MinHeightDe: Story = {
     docs: {
       description: {
         story:
-          "Since 4.1: `--lc-next-step-card-min-height` on the card. „Nächster Stand“ goes through messages of one, two and three lines: all three cards keep their height, so nothing below them moves. Give the hook the height of the longest text you expect in each width, here with a container query: 13rem while the button stands below the text, 8rem beside it, 7rem for the row, and 12rem for the third card, whose button stands below the text in every width. With larger text the card grows past it and nothing is cut. Unset, the card is as high as its content, and the row at least 5rem.",
+          "Since 4.1: `--lc-next-step-card-min-height` on the card. „Nächster Stand“ goes through messages of one, two and three lines: all three cards keep their height, so nothing below them moves. Give the hook the height of the longest text you expect in each width, here with a container query: 13rem while the button stands below the text, 8rem beside it, 7rem for the row, and 12rem for the third card, whose button stands below the text in every width. With larger text the card grows past it and nothing is cut. So with the density `roomy` the longest text makes a card higher than these values from 768 px (156.5 px instead of 128 for the first card, 114.5 instead of 112 for the row); there they are 10rem and 7.25rem. Unset, the card is as high as its content, and the row at least 5rem.",
       },
     },
   },
