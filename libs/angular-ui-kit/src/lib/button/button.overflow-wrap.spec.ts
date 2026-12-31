@@ -38,13 +38,16 @@ describe('--lc-button-overflow-wrap (3.11, AS-30)', () => {
   // in the body or the footer slot was cut at the band's edge.
   // 3.65 (request 090, AC-25): six places, the `equal-inline` footer of `lc-card`
   // joins below 12rem, where a word at 200 % text is wider than the footer.
-  it('is set to anywhere in exactly six places: the footer links, the page-header actions, the narrow card actions, the narrow alert actions (3.13.1), the hero body and footer slot (3.56), the narrow equal-inline card footer (3.65)', () => {
+  // 4.3 (request 094, AC-39): seven places, the image actions of `lc-file-upload`
+  // join with enlarged text only, where the field gets as narrow as the fields beside it.
+  it('is set to anywhere in exactly seven places: the footer links, the page-header actions, the narrow card actions, the narrow alert actions (3.13.1), the hero body and footer slot (3.56), the narrow equal-inline card footer (3.65), the image actions of the file upload with enlarged text (4.3)', () => {
     const setters = stylesheets()
       .filter((f) => /--lc-button-overflow-wrap:\s*anywhere/.test(readFileSync(join(lib, f), 'utf-8')))
       .map((f) => f.split('\\').join('/'));
     expect(setters).toEqual([
       'alert/alert.component.scss',
       'card/card.component.scss',
+      'file-upload/file-upload.component.scss',
       'footer/footer.component.scss',
       'hero/hero.component.scss',
       'next-step-card/next-step-card.component.scss',
