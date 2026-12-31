@@ -10,7 +10,7 @@ Tried by injecting the rules into the frozen 4.2.0 build; the trial sheets lie i
 | Print (WP1) | Extend. In print, `.lc-band` and `.lc-frame` declare the light roles again and paint white with a line; small fills behind text lose the fill, small shapes with a meaning keep it (`exact`) | One rule in the foundation turns all roles inside, so components need only what they paint themselves |
 | Selection (WP1) | One rule in the foundation with existing roles; **no new role** | `--lc-mark` with `--lc-on-tone` is already the kit's pair for a filled mark in both themes |
 | Tap (WP1) | One new role `--lc-tap` | It replaces the browser's light blue, and an app can change it in one place |
-| Combobox (WP3) | Extend: input `startAtChoice` for (a) and (b), implied by `showArrow`. Part (c), the label of the choice comes back on leaving, is a **bug fix for every single-choice field with a value** | §3.4 |
+| Combobox (WP3) | Extend: input `startAtChoice` for (a), (b) and (c), implied by `showArrow`. The plain field stays as in 4.2.0 (corrected in review WP3, R-3-1) | §3.4 |
 | Pipeline (WP2) | Extend: the upright line gets a second step below 7rem of its own width, label under the node; `orientation="auto"` as a third value of the existing input | A value of `orientation` can't contradict it, an extra boolean could (`vertical` and fit) |
 | List (WP2) | Extend: an end part with several parts grows only when it is alone on its line | The row's own wrap decides; §3.6 |
 | Assignment (WP2) | Equal tile boxes in the touch row at large text; headings stay (closed) | §3.7, §3.8 |
@@ -41,7 +41,7 @@ No new input, no new hook. `--lc-badge-bg/-fg`, `--lc-avatar-bg/-fg`, `--lc-foot
 |---|---|---|---|
 | `startAtChoice` | `boolean` (`booleanAttribute`) | `false` | Opens the list at the choice, as `lc-select` does (since 4.3): the list shows every option until the user types, with the choice marked, the arrow keys start at it, and typing replaces its text instead of adding to it. For a single choice from a given list. Text that is no choice goes when the focus leaves the field. `showArrow` includes it. No effect with `multiple`. |
 
-`queryChange`, JSDoc: "The text the user types; since 4.3 also the label of the choice when it comes back as the focus leaves the field." No other name or type changes.
+`queryChange` stays what the user types, JSDoc: "The text the user types. Not emitted when an option is chosen, the × clears the field or the label of a choice comes back." JSDoc of `startAtChoice` ends with: "A page that filters `options` itself passes all of them again on `touch`." No other name or type changes. (Corrected in review WP3, R-3-1.)
 
 ### WP2 · `lc-pipeline`
 
@@ -138,15 +138,16 @@ The ground keeps its rule and takes white from `--lc-band-1/2`: white, not trans
 | Click, tap, ArrowDown or `focus()` that opens | Caret in the text, typing appends | same | Text of the choice selected, typing replaces it |
 | First ArrowDown / ArrowUp | First / last option (AC-40) | same | The choice |
 | Click into a field that has the focus and a closed list | Opens only with `openOnFocus` off | same | Opens |
-| Leave with other or no text, value set and its option known | **Text stays, value is another one** | **Label of the choice comes back** | Label comes back |
+| Leave with other or no text, value set and its option known | Text stays | same | Label of the choice comes back, **no `queryChange`** (as `showArrow` in 4.2) |
 | Leave, value set, option not known (loader) | Text stays | same | Text goes (as `showArrow` in 4.2) |
 | Leave, no value | Text stays | same | Text goes (as `showArrow` in 4.2) |
 | × | Clears for good | same | same |
 
-**Why (c) is for every field.** The JSDoc of `value` promises that the field "shows the label from `options`"; after leaving, the field shows something else or its placeholder, and a form saves what nobody sees. No spec or story pins the leftover text. In the known consumer 13 single-choice fields in 8 templates have a fixed list and are read by `value`/`valueChange`; none binds `queryChange`. **Who could rely on it:** a page that takes the typed text from `queryChange` as a free text *after* an option was chosen. It would hold a text the field no longer shows, so putting the label back also emits `queryChange` with the label (only when the text differs): page and field agree again. Free text without a value stays untouched, and `allowCreate` is the way to an entry of one's own. It goes under *Fixed*, with that sentence.
-(a) and (b) change what a list shows and what a key does in a field that works, so they stay behind the input.
+**Change note (review WP3, 2026-12-29).** The first version put the label back in every single-choice field and emitted `queryChange` with it. That was wrong, and the build only followed it:
+- **Plain field.** "Free-text input with suggestions" is what the class documents. A page that takes a street from the list and lets the user add " b" reads the text from `queryChange`; it works in 4.2.0 and lost the text in the first version, with no input to get it back. AC-35 says "Off: … unchanged", and an assertion did pin the text (`combobox.arrow.spec.ts`). A field for a choice from a given list sets `startAtChoice`, one attribute.
+- **No event when the label comes back.** The label as a query leaves a page that filters `options` itself with a list of one, or of none where its server doesn't know the composed label (`showArrow` in 4.2.0: all options after emptying). `''` means "the user emptied the field" and makes a page that clears its value on it lose the choice. Choosing an option emits no `queryChange` either, so such a page needs `(touch)` to put its options back in both cases. Measured in `review-wp3.md`.
 
-**Build notes:** split `arrow()`: a new computed `startsAtChoice = (startAtChoice() || showArrow()) && !multiple()` takes its place in `showsChoice`, `chosenIndex`, scrolling, `onFrameClick`, `selectChoiceText`; `arrow()` keeps only the button and the class. `settleText()` runs for every single choice after the 200 ms; for a plain field only when `selectedSingle()` is set. `focus()` calls `selectChoiceText()` too. When only the window changes, nothing is put back (as now).
+**Build notes:** split `arrow()`: a new computed `startsAtChoice = (startAtChoice() || showArrow()) && !multiple()` takes its place in `showsChoice`, `chosenIndex`, scrolling, `onFrameClick`, `selectChoiceText`; `arrow()` keeps only the button and the class. `settleText()` runs for `startsAtChoice()` after the 200 ms, sets the label back and emits nothing. `focus()` calls `selectChoiceText()` too. When only the window changes, nothing is put back (as now).
 
 ### 3.5 Pipeline (AC-20, AC-22)
 
@@ -302,7 +303,7 @@ No new built-in text in any package. German is checked in the `-de` stories at 3
 |---|---|---|
 | WP1 | none new; the print rules, the selection and the tap change no rendering at rest. `docs/colors.mdx`: the table "what prints how", the dark band on paper, one paragraph each for selected text and the tap, with a small `.lc-band` sample to select in | review by PDF and by selecting |
 | WP3 | `form-combobox--starts-with-a-choice` sets `startAtChoice` (existing, named in the AC) | opening, marking, replacing |
-| WP3 | new `form-combobox--start-at-choice-de`: two fields side by side, „Kostenstelle“ with and without `startAtChoice`, value `4713 Bauleitung`, eight options; description says what to type | the difference, and in both the label coming back |
+| WP3 | new `form-combobox--start-at-choice-de`: two fields side by side, „Kostenstelle“ with and without `startAtChoice`, value `4713 Bauleitung`, eight options; description says what to type | the difference: left the label comes back on leaving, right the text stays |
 | WP2 | `components-pipeline--progress-in-columns` (existing) | label below at 360@32 |
 | WP2 | new `components-pipeline--auto-in-columns` and `--auto-in-columns-de`: five steps (the DE set of `long-labels-de`) with `orientation="auto"` in two cards, in four columns and in one wide card | upright only where the line doesn't fit |
 | WP2 | `data-display-list--link-rows-with-action-de` (existing): first row wrapped, second beside, third with one part; `--contact-list`, `--rich-items`, `--notification-list` at 360@32. One sentence in the description of `--link-rows-with-action`: where badge and action stand | the three cases side by side |
@@ -322,7 +323,7 @@ No new built-in text in any package. German is checked in the `-de` stories at 3
 | AC-13 | Computed values equal in the three engines with print media emulated |
 | AC-14 | `tmp/094/design/sel.mjs --engine=chrome\|webkit\|firefox`; spec computes both ratios for the brand colours of `role-contrast.spec.ts` and lists the dark parts |
 | AC-15 | Computed `-webkit-tap-highlight-color` on the six elements of the AC; pairs in `role-contrast.spec.ts` |
-| AC-35 | Specs: each row of the table in 3.4, typed `Sa` over „4713 Construction“ gives `Sa`; emptied with Backspace and left: label back, value unchanged, `queryChange` once with the label; loader without the option: text stays; `multiple`: nothing. Existing specs stay green |
+| AC-35 | Specs: each row of the table in 3.4, typed `Sa` over „4713 Construction“ gives `Sa`; emptied with Backspace and left, with `startAtChoice` and with `showArrow`: label back, value unchanged, no `queryChange`; plain field: text stays, no event; `multiple`: nothing. Existing specs stay green, `combobox.arrow.spec.ts` unchanged |
 | AC-20 | `progress-in-columns` 360@32: values of 3.5; the other pipeline stories hash-equal at 360, 1280 and 360@32; clickable steps and RTL looked at once |
 | AC-22 | The two new stories at 360, 768, 1280: values of 3.5; spec: `auto` sets the class and `--_n`, `horizontal` neither, `auto` with `activeStep` is the progress line; prerendered HTML has both |
 | AC-17 | `tmp/094/design/list.mjs` (boxes of every part, old against new) or the shots: values of 3.6; 1 of 40 stories differs at 360, none at 1280 (before AC-29). From right to left tried at 360: mirrored. The AC's "about 96 px" is 109 px, because the action is 44 px high there |
