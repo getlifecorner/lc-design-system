@@ -150,7 +150,7 @@ Use when the reader types a value, or when options come from a server (\`loadOpt
     startAtChoice: {
       control: 'boolean',
       description:
-        'Opens the list at the choice, as `lc-select` does (since 4.3): the list shows every option until the user types, with the choice marked, the arrow keys start at it, and typing replaces its text instead of adding to it. For a single choice from a given list. Text that is no choice goes when the focus leaves the field. `showArrow` includes it. No effect with `multiple`.',
+        'Opens the list at the choice, as `lc-select` does (since 4.3): the list shows every option until the user types, with the choice marked, the arrow keys start at it, and typing replaces its text instead of adding to it. For a single choice from a given list. When the focus leaves the field, the text of the choice comes back, also in an emptied field, and text without a choice goes; the × is what clears the value. `queryChange` doesn\'t report that: a page that filters `options` itself passes all of them again on `touch`. `showArrow` includes it. No effect with `multiple`.',
       table: { defaultValue: { summary: 'false' } },
     },
     required: {
@@ -815,7 +815,7 @@ export const StartAtChoiceDe: Story = {
     docs: {
       description: {
         story:
-          'Since 4.3: `startAtChoice` for a single choice from a given list, without the arrow. Click into the left field: the list shows all eight options with „4713 Bauleitung“ marked, and its text is selected, so typing „Ein“ leaves „4715 Einkauf“ alone. In the right field, without the input, the list holds the one option its text matches, and what you type is added to the text. Leave either field with other or no text in it: „4713 Bauleitung“ comes back, because the value is still set. Only the × clears it.',
+          'Since 4.3: `startAtChoice` for a single choice from a given list, without the arrow. Click into the left field: the list shows all eight options with „4713 Bauleitung“ marked, and its text is selected, so typing „Ein“ leaves „4715 Einkauf“ alone. In the right field, without the input, the list holds the one option its text matches, and what you type is added to the text. Then leave both fields with other or no text in them: on the left „4713 Bauleitung“ comes back, because the value is still set, and only the × clears it. On the right your text stays, so a page can take a suggestion and let the user add to it; `queryChange` reports that text.',
       },
     },
   },

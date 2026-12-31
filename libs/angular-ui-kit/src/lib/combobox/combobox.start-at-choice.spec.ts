@@ -4,8 +4,8 @@ import { NEVER, of, type Observable } from 'rxjs';
 import { ComboboxComponent, type ComboboxOption } from './combobox.component';
 
 /**
- * 4.3: `startAtChoice` opens the list at the choice, as `lc-select` does, without the arrow. In
- * every single choice the label comes back when the focus leaves the field with another text.
+ * 4.3: `startAtChoice` opens the list at the choice, as `lc-select` does, without the arrow, and
+ * the label comes back when the focus leaves the field. A plain field keeps the user's text.
  */
 const COST_CENTRES: ComboboxOption[] = [
   { value: '4711', label: '4711 Administration' },
@@ -18,25 +18,23 @@ const COST_CENTRES: ComboboxOption[] = [
   imports: [ComboboxComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (shown()) {
-      <lc-combobox
-        label="Cost centre"
-        [options]="options()"
-        [startAtChoice]="startAtChoice()"
-        [showArrow]="showArrow()"
-        [multiple]="multiple()"
-        [openOnFocus]="openOnFocus()"
-        [loadOptions]="loadOptions()"
-        [(value)]="value"
-        (valueChange)="values.push($event)"
-        (queryChange)="queries.push($event)"
-      />
-    }
+    <lc-combobox
+      label="Cost centre"
+      [options]="options()"
+      [startAtChoice]="startAtChoice()"
+      [showArrow]="showArrow()"
+      [multiple]="multiple()"
+      [openOnFocus]="openOnFocus()"
+      [loadOptions]="loadOptions()"
+      [(value)]="value"
+      (valueChange)="values.push($event)"
+      (queryChange)="search($event)"
+      (touch)="showAll()"
+    />
     <button type="button">Next</button>
   `,
 })
 class Host {
-  readonly shown = signal(true);
   readonly options = signal<ComboboxOption[]>(COST_CENTRES);
   readonly startAtChoice = signal(false);
   readonly showArrow = signal(false);
@@ -46,9 +44,20 @@ class Host {
   readonly value = signal<string | string[] | null>('4713');
   readonly values: unknown[] = [];
   readonly queries: string[] = [];
+  /** The page filters `options` itself, as one whose server searches does. */
+  filters = false;
+
+  search(query: string): void {
+    this.queries.push(query);
+    if (this.filters) this.options.set(COST_CENTRES.filter((option) => option.label.includes(query)));
+  }
+
+  showAll(): void {
+    if (this.filters) this.options.set(COST_CENTRES);
+  }
 }
 
-describe('lc-combobox: opening at the choice and the label that comes back', () => {
+describe('lc-combobox startAtChoice', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
   const root = () => fixture.nativeElement as HTMLElement;
@@ -184,6 +193,63 @@ describe('lc-combobox: opening at the choice and the label that comes back', () 
       leave();
       expect([input().value, host.queries, host.value()]).toEqual(['', ['Sa', 'Sa'], '4799']);
     });
+
+    it.each(['', 'Sa', '4713 ConstructionSa'])('left with „%s“: the label is back, the value unchanged, no `queryChange`', (text) => {
+      createWith();
+      press(input());
+      type(text);
+      leave();
+      expect(input().value).toBe('4713 Construction');
+      expect(host.value()).toBe('4713');
+      expect(host.values).toEqual([]);
+      expect(host.queries).toEqual([text]);
+    });
+
+    it('left for its ×: the text stays until the focus is out of both', () => {
+      createWith();
+      press(input());
+      type('Sa');
+      root().querySelector<HTMLElement>('.lc-combobox__clear')?.focus();
+      jest.advanceTimersByTime(200);
+      fixture.detectChanges();
+      expect(input().value).toBe('Sa');
+      leave();
+      expect(input().value).toBe('4713 Construction');
+    });
+
+    it.each([
+      ['typing', () => type('Sa'), '4713 Construction'],
+      ['emptying', () => (type('Sa'), type('')), '4713 Construction'],
+      ['choosing', () => (type('Sa'), list()[0].click()), '4712 Sales'],
+    ] as [string, () => void, string][])('a page that filters `options` itself shows all of them again after %s', (_name, act, label) => {
+      createWith((h) => (h.filters = true));
+      press(input());
+      act();
+      fixture.detectChanges();
+      leave();
+      expect(input().value).toBe(label);
+      press(input());
+      expect(texts(list())).toEqual(COST_CENTRES.map((option) => option.label));
+      expect(marked()).toEqual([label]);
+    });
+
+    it('a choice from a loader comes back too', () => {
+      createWith((h) => {
+        h.options.set([]);
+        h.value.set(null);
+        h.loadOptions.set((query) => of(COST_CENTRES.filter((option) => option.label.includes(query))));
+      });
+      input().focus();
+      type('Sales');
+      jest.advanceTimersByTime(1000);
+      fixture.detectChanges();
+      list()[0].click();
+      fixture.detectChanges();
+      expect(host.value()).toBe('4712');
+      type('Con');
+      leave();
+      expect([input().value, host.value(), host.queries]).toEqual(['4712 Sales', '4712', ['Sales', 'Con']]);
+    });
   });
 
   it('is off by default: the label filters, nothing is marked, the caret stays', () => {
@@ -213,61 +279,15 @@ describe('lc-combobox: opening at the choice and the label that comes back', () 
     expect([input().value, host.queries]).toEqual(['Sa', ['Sa']]);
   });
 
-  describe.each([
-    ['a plain field', () => undefined],
-    ['`startAtChoice`', (h: Host) => h.startAtChoice.set(true)],
-    ['`showArrow`', (h: Host) => h.showArrow.set(true)],
-  ] as [string, (host: Host) => void][])('the focus leaves %s', (_name, patch) => {
-    it.each(['', 'Sa', '4713 ConstructionSa'])('with „%s“: the label is back, the value unchanged, `queryChange` says so once', (text) => {
-      create(patch);
-      press(input());
-      type(text);
-      leave();
-      expect(input().value).toBe('4713 Construction');
-      expect(host.value()).toBe('4713');
-      expect(host.values).toEqual([]);
-      expect(host.queries).toEqual([text, '4713 Construction']);
-      // Nothing to put back: no event.
-      input().focus();
-      leave();
-      expect(host.queries).toHaveLength(2);
-    });
-
-    it('the × clears for good', () => {
-      create(patch);
-      press(root().querySelector('.lc-combobox__clear') as Element);
-      leave();
-      expect([input().value, host.value(), host.queries]).toEqual(['', null, []]);
-    });
-
-    it('for the × of the field: the text stays until the focus is out of both', () => {
-      create(patch);
-      press(input());
-      type('Sa');
-      root().querySelector<HTMLElement>('.lc-combobox__clear')?.focus();
-      jest.advanceTimersByTime(200);
-      expect(host.queries).toEqual(['Sa']);
-      leave();
-      expect(host.queries).toEqual(['Sa', '4713 Construction']);
-    });
-
-    it('as it leaves the page: no event from a field that is gone', () => {
-      // Angular warns of an event from a component that is gone.
-      const warn = jest.spyOn(console, 'warn').mockImplementation();
-      create(patch);
-      press(input());
-      type('Sa');
-      input().blur();
-      host.shown.set(false);
-      fixture.detectChanges();
-      expect(() => jest.advanceTimersByTime(400)).not.toThrow();
-      expect(host.queries).toEqual(['Sa']);
-      expect(warn).not.toHaveBeenCalled();
-      warn.mockRestore();
-    });
+  it.each(['', 'Sa', '4713 Construction b'])('a plain field left with „%s“ keeps the text of the user, and `queryChange` has it', (text) => {
+    create();
+    press(input());
+    type(text);
+    leave();
+    expect([input().value, host.value(), host.queries]).toEqual([text, '4713', [text]]);
   });
 
-  it('a plain field keeps free text without a choice, and text whose value no option is known for', () => {
+  it('a plain field keeps text without a choice, and text whose value no option is known for', () => {
     create((h) => h.value.set(null));
     input().focus();
     type('Sa');
@@ -283,21 +303,14 @@ describe('lc-combobox: opening at the choice and the label that comes back', () 
     expect([input().value, host.queries, host.value()]).toEqual(['Sa', ['Sa', 'Sa'], '4799']);
   });
 
-  it('a choice from a loader comes back too', () => {
-    create((h) => {
-      h.options.set([]);
-      h.value.set(null);
-      h.loadOptions.set((query) => of(COST_CENTRES.filter((option) => option.label.includes(query))));
-    });
-    input().focus();
-    type('Sales');
-    jest.advanceTimersByTime(1000);
-    fixture.detectChanges();
-    list()[0].click();
-    fixture.detectChanges();
-    expect(host.value()).toBe('4712');
-    type('Con');
+  it.each([
+    ['a plain field', () => undefined],
+    ['`startAtChoice`', (h: Host) => h.startAtChoice.set(true)],
+    ['`showArrow`', (h: Host) => h.showArrow.set(true)],
+  ] as [string, (host: Host) => void][])('%s: the × clears for good', (_name, patch) => {
+    create(patch);
+    press(root().querySelector('.lc-combobox__clear') as Element);
     leave();
-    expect([input().value, host.value()]).toEqual(['4712 Sales', '4712']);
+    expect([input().value, host.value(), host.queries]).toEqual(['', null, []]);
   });
 });

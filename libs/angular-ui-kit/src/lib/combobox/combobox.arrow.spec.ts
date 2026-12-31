@@ -295,7 +295,7 @@ describe('lc-combobox showArrow', () => {
       expect(input().value).toBe('Con');
     });
 
-    it('without the arrow the list and the caret stay as they were', () => {
+    it('without the arrow all of this stays as it was', () => {
       create({ showArrow: false });
       press(input());
       expect(chosen()).toEqual([]);
@@ -304,8 +304,8 @@ describe('lc-combobox showArrow', () => {
       key('ArrowDown');
       expect(chosen()).toEqual(['4712 Sales']);
       type('4712 SalesSa');
+      leave();
       expect(input().value).toBe('4712 SalesSa');
-      // 4.3: only the text comes back there too (`combobox.start-at-choice.spec.ts`).
     });
   });
 

@@ -7,7 +7,6 @@ import {
   signal,
   computed,
   afterRenderEffect,
-  DestroyRef,
   effect,
   ElementRef,
   viewChild,
@@ -319,8 +318,10 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * Opens the list at the choice, as `lc-select` does (since 4.3): the list shows
    * every option until the user types, with the choice marked, the arrow keys start
    * at it, and typing replaces its text instead of adding to it. For a single choice
-   * from a given list. Text that is no choice goes when the focus leaves the field.
-   * `showArrow` includes it. No effect with `multiple`.
+   * from a given list. When the focus leaves the field, the text of the choice comes back,
+   * also in an emptied field, and text without a choice goes; the × is what clears the
+   * value. `queryChange` doesn't report that: a page that filters `options` itself passes
+   * all of them again on `touch`. `showArrow` includes it. No effect with `multiple`.
    * @default false
    */
   readonly startAtChoice = input(false, { transform: booleanAttribute });
@@ -330,8 +331,6 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * the option's `value` string. With `multiple` an array of them,
    * `null` without a choice. Shows the label from `options`; a value they don't
    * hold yet shows an empty field (no chip) and is filled in when they do.
-   * Since 4.3 the label of a single choice comes back when the focus leaves the field
-   * with other or no text in it; the × is what clears the value.
    * Emits `valueChange` on every choice, removal and clear of the user; a value
    * written by the page or a form does not emit. The option object comes with
    * `optionSelect`.
@@ -351,8 +350,8 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   private readonly written = followWritten(this.value, 'value', this.controlled);
 
   /**
-   * The text the user types; since 4.3 also the label of the choice when it comes back
-   * as the focus leaves the field.
+   * The text the user types. Not emitted when an option is chosen, the × clears the field
+   * or the text of the choice comes back.
    */
   readonly queryChange = output<string>();
 
@@ -533,8 +532,6 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
 
   constructor() {
     fieldListLayer(this.isOpen);
-    // The field may leave the page with the focus in it, e.g. in a dialog that closes.
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.settling));
     // Async loading pipe. `debounce` (not `debounceTime`) reads the signal per
     // emission, so `debounceMs` is honoured after inputs are populated.
     this.querySubject
@@ -742,27 +739,19 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   protected onPartBlur(event: Event): void {
     if (!focusLeft(event, this.inputWrapper()?.nativeElement)) return;
     this.touch.emit();
-    if (this.multiple()) return;
-    clearTimeout(this.settling);
-    this.settling = setTimeout(() => this.settleText(), 200);
+    if (this.startsAtChoice()) setTimeout(() => this.settleText(), 200);
   }
 
-  private settling?: ReturnType<typeof setTimeout>;
-
   /**
-   * The text goes back to the choice once the focus has left, at the moment the list closes, also
-   * in an emptied field: the value is still set, and a form would save a choice nobody sees. The ×
-   * is what clears it. Text without a choice (or with one no option is known for) stays, except
-   * with `startAtChoice`. When only the window changes, the focus is still here and nothing goes.
+   * With `startAtChoice`: the text goes back to the choice once the focus has left, at the moment
+   * the list closes. An emptied field gets it back too, because the value is still set and a
+   * form would save a choice nobody sees; the × is what clears it. No `queryChange`: as a query
+   * the label would leave a page that filters `options` itself with a list of one. When only
+   * the window changes, the focus is still here and what the user typed stays.
    */
   private settleText(): void {
     const field = this.inputWrapper()?.nativeElement;
-    if (field?.contains(field.ownerDocument.activeElement)) return;
-    const choice = this.selectedSingle();
-    const label = this.selectedLabel();
-    if (this.query() === label || (!choice && !this.startsAtChoice())) return;
-    this.query.set(label);
-    if (choice) this.queryChange.emit(label);
+    if (!field?.contains(field.ownerDocument.activeElement)) this.reset();
   }
 
   protected onInputBlur(event: Event): void {
