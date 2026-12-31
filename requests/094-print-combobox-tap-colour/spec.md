@@ -121,10 +121,10 @@ Four packages by folder; no file is edited by two of them except those named bel
 | Component | Where | Why |
 |---|---|---|
 | print only: band, frame, hero, avatar, badge, button, icon-tile, progress-bar, gantt-chart, pipeline, calendar; by the design also logo, summary-band, footer, pagination, chip (`emphasis`), gallery (active filter), list (initials in a member colour); by the review of WP1 (R-1-1 to R-1-4) also every floating part (no shadow), checkbox, radio, switch, slider, stepper, timeline, card, next-step-card, alert, toast, notification-center, chat, kanban-board, log-viewer, color-picker, assignment, avatar-group, gallery ("+6") | `@media print` and PDFs; every screen hash equal | AC-9 to AC-11, AC-24, AC-25 |
-| `lc-list` | rows with two end parts that wrapped: `link-rows-with-action-de` at 360 (first row 137 → 109 px, design §3.6), at 200 % text also `rich-items`, `contact-list`, `notification-list`, `focus-item`, `chevron-rows`, `german-labels`; `headings-in-columns` last row of each group (all widths) | AC-17, AC-29 |
+| `lc-list` | rows with two end parts that wrapped: `link-rows-with-action-de` at 360 (first row 137 → 109 px, design §3.6), at 200 % text also `rich-items`, `contact-list`, `notification-list`, `focus-item`, `chevron-rows`, `german-labels`, `link-rows-with-action`, `jump-marks`; `headings-in-columns` last row of each group (all widths) | AC-17, AC-29 |
 | `lc-gauge`, `lc-stacked-bar-chart` | only data that lapped or touched; no story expected | AC-18, AC-19 |
 | `lc-pipeline` | `progress-in-columns` at 360@32 (label below the node); nothing else | AC-20 |
-| `lc-assignment` | tile row on touch at large text only: equal tile boxes (`de` at 320 and 360@32). The phone headings stay (AC-26 closed, design §3.7) | AC-27 |
+| `lc-assignment` | tile row on touch at large text only: equal tile boxes (`de` at 320 and 360@32). On touch below 36rem at 100 % the pool is as high as its content (`de` 224 → 237 px, `long-pool-label-de` → 241 px); a value of the hook counts as before (review WP2, R-2-2). The phone headings stay (AC-26 closed, design §3.7) | AC-27 |
 | `lc-file-upload`, `lc-stepper` vertical, `lc-bottom-nav`, `lc-header` | 320@32 or 360@32 only | AC-38, AC-39, AC-43, AC-44 (`lc-avatar-group` unchanged: AC-28 closed, design §3.9) |
 | `lc-stepper` row form | 608 to 840 px, long words | AC-37 |
 | `lc-sidenav` | docked rail at 125 % text and more, English names | AC-41 |

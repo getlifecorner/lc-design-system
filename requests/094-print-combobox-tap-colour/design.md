@@ -48,7 +48,7 @@ No new input, no new hook. `--lc-badge-bg/-fg`, `--lc-avatar-bg/-fg`, `--lc-foot
 | API | Change | JSDoc |
 |---|---|---|
 | `PipelineOrientation` | `'horizontal' \| 'vertical' \| 'auto'` (one value more) | – |
-| `orientation` | default stays `'horizontal'` | Layout direction. A horizontal line needs the room of its nodes and gaps: five `md` steps 172 px, five `sm` steps 116 px. In a narrower place, such as two cards side by side on a phone, it widens the page: put the cards below each other, or use `vertical`, or `auto` (since 4.3): horizontal, and upright where the line's own nodes don't fit. With `auto` a line in a place that gives it no width asks for 16rem. With `activeStep` a horizontal line stands upright below 16rem anyway, and `auto` does the same. |
+| `orientation` | default stays `'horizontal'` | Layout direction. A horizontal line needs the room of its nodes and gaps: five `md` steps 172 px, five `sm` steps 116 px. In a narrower place, such as two cards side by side on a phone, it widens the page: put the cards below each other, or use `vertical`, or `auto` (since 4.3): horizontal, and upright where a step has less than 2.75rem, so five steps below 252 px (`md`) or 236 px (`sm`). Below 7rem `auto` puts the labels under the nodes, which `vertical` doesn't. With `auto` a line in a place that gives it no width asks for 16rem. With `activeStep` a horizontal line stands upright below 16rem anyway, and `auto` does the same. |
 
 ## 3. Anatomy and layout
 
@@ -178,12 +178,13 @@ upright, label beside (≥ 7rem)     upright, label below (< 7rem: 112 px at 100
 :host(.lc-pipeline-host--auto) { /* grid as in `measured`, but */ > .lc-pipeline-frame { container: lc-pipeline-auto / inline-size; } }   // stands before the two rules with `measured`, so they win
 .lc-pipeline--auto {            // [style.--_n]="steps().length", so it is in the prerendered HTML
   flex-wrap: wrap; row-gap: 0;
-  --_lc-pipeline-over: clamp(0px, (var(--_n) * var(--lc-pipeline-node-size) + (var(--_n) - 1) * var(--lc-pipeline-gap) - 100cqi) * 1000, 1px);
+  --_lc-pipeline-over: clamp(0px, (var(--_n) * max(var(--lc-pipeline-node-size), 2.75rem) + (var(--_n) - 1) * var(--lc-pipeline-gap) - 100cqi) * 1000, 1px);
 }
 @container style(--_lc-pipeline-over: 1px) { /* the upright rules of the 16rem block as a mixin, but `__step { flex: 0 0 100% }` instead of a column direction on the list */ }
 @container style(--_lc-pipeline-over: 1px) { @container lc-pipeline-auto (width < 7rem) { /* label below */ } }
 ```
 
+- **Changed in the review of WP2 (R-2-1):** a step counts with at least 2.75rem, not with its node alone. In 172 px the nodes just fitted and a label had 28 px (DE 18 breaks inside words). Five `md` steps turn below 252 px, close to the 16rem of a progress line. The upright `auto` line keeps the small label below 480 px (tried: 14 px breaks more German words).
 - The other container name keeps the 16rem rule away at normal text. With enlarged text the 4.2 rule applies (`lc-pipeline`, 16rem), with `auto` too.
 - `@property --_lc-pipeline-over { syntax: '<length>'; inherits: true; initial-value: 0px }` is needed for the style query. It goes beside `--_lc-text-enlarged` in `styles/_typography.scss`: **WP1 adds these five lines**, WP2 asks for nothing else there.
 - The 16rem block, the two `auto` blocks and the 7rem block share two mixins (`upright`, `label-below`).
@@ -196,7 +197,8 @@ Measured with the trial sheet, the same in Chromium, Firefox and WebKit:
 | `progress-in-columns` 360 and 1280 at 100 % (120, 580 px), `narrow-de`, `long-labels-de` | – | Same boxes |
 | Five steps in two cards at 360 | page +84 | `auto`: 122 × 254 px, page +0 |
 | Five steps in four columns of 70 px at 360 | page +392 | `auto`: label below, 70 × 421 px, page +0 |
-| Five steps in three cards at 768 (201 px), one card at 360 and 1280 | horizontal | `auto`: horizontal, same boxes |
+| Five steps in four columns at 768 (172 px), DE | horizontal, label 28 px | `auto`: upright, 172 × 233 px, 0 breaks |
+| One card at 360 (292 px), two cards at 768 (324 px), four columns at 1280 (300 px) | horizontal | `auto`: horizontal, same boxes |
 
 ### 3.6 List, end part (AC-17)
 
@@ -254,7 +256,7 @@ Equal tile boxes, only with enlarged text. In the existing `mix.enlarged-text` b
 
 Rejected: wider tiles (at 85 % the next tile just shows, wider hides that the row goes on), two rows (needs the height the pool saves on a phone). Widths, row height (156, 120 px) and the other stories stay the same; Chromium, Firefox and WebKit alike.
 
-Seen beside it, for the backlog (4.2.0, 360 px, 100 % text, touch): the pool's limit of 14rem leaves no room under a tile with two lines (`de`, 0 of 13 px) and lets the row reach 4 px out of the pool under a long heading (`long-pool-label-de`).
+Seen beside it (4.2.0, 360 px, 100 % text, touch), **built in WP2 with the rule of review WP2, R-2-2** (only the default changes; a page's value counts as before): the pool's limit of 14rem leaves no room under a tile with two lines (`de`, 0 of 13 px) and lets the row reach 4 px out of the pool under a long heading (`long-pool-label-de`).
 
 ### 3.9 Avatar group beside a text (AC-28, closed)
 
