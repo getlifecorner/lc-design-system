@@ -10,4 +10,14 @@
   #storybook-docs table tr:nth-of-type(2n) {
     background-color: #153746;
   }
+
+  /* A sample of a theme keeps the text of that theme; Storybook colours paragraphs and code for its own dark page. */
+  #storybook-docs :is(.lc-theme-light, .lc-theme-dark) :is(p, li, :not(pre) > code) {
+    color: var(--lc-ink);
+  }
+
+  #storybook-docs :is(.lc-theme-light, .lc-theme-dark) :not(pre) > code {
+    background: transparent;
+    border-color: var(--lc-hairline);
+  }
 </style>
