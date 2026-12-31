@@ -331,5 +331,17 @@ $dark-parts: ".lc-theme-dark, .lc-band:not(.lc-band--bright), :root:not([data-lc
       outline: 1px solid var(--lc-field-line);
       outline-offset: -1px;
     }
+
+    // Nothing floats on paper: a browser prints a shadow as a grey block, with grounds and
+    // without. The line of the part stays. Every rule that declares the roles is listed.
+    :root,
+    .lc-theme-light,
+    .lc-theme-dark,
+    .lc-band,
+    .lc-band--bright,
+    #{$frame},
+    #{$surfaces} {
+      --lc-shadow-float: 0 0 transparent;
+    }
   }
 }

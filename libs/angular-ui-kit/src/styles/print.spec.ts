@@ -23,7 +23,8 @@ describe('a band and the frame on paper', () => {
   it.each(PARTS)('%s has every role of the light page again and a white ground', (part) => {
     const values = valuesOf(FOUNDATION, part, IN_LAYER);
     const page = valuesOf(FOUNDATION, '.lc-theme-light', /^@layer lc\.foundation$/);
-    const roles = Object.keys(page).filter((name) => name.startsWith('--lc-') && !name.startsWith('--lc-frame'));
+    // The shadow is the one role that paper has of its own.
+    const roles = Object.keys(page).filter((name) => name.startsWith('--lc-') && !name.startsWith('--lc-frame') && name !== '--lc-shadow-float');
     expect(roles.length).toBeGreaterThan(60);
     for (const name of roles) expect([name, values[name]]).toEqual([name, page[name]]);
     expect(values['color']).toBe('var(--lc-ink)');
@@ -71,6 +72,18 @@ describe('a band and the frame on paper', () => {
 
   it('takes the ground of a dark footer too, also one that the app set', () => {
     for (const variant of ['primary', 'dark']) expect(printed('footer', `.footer--${variant}`)).toEqual({ background: 'var(--lc-band-1)' });
+  });
+});
+
+describe('a shadow on paper', () => {
+  // A selector that declares the roles and is missing here would print its grey block again.
+  it('is left out wherever the roles are declared, after all of them', () => {
+    const rules = rulesOf(FOUNDATION);
+    const last = rules.reduce((found, rule, index) => ('--lc-shadow-float' in rule.body ? index : found), -1);
+    expect([rules[last].at, rules[last].body]).toEqual(['@layer lc.foundation @media print', { '--lc-shadow-float': '0 0 transparent' }]);
+    const declared = rules.slice(0, last).filter((rule) => '--lc-shadow-float' in rule.body);
+    expect(declared.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(declared.flatMap((rule) => rule.selectors))).toEqual(new Set(rules[last].selectors));
   });
 });
 
