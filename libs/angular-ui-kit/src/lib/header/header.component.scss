@@ -867,6 +867,11 @@ $hamburger-box: 36px;
     margin-block: 8px calc(8px - var(--_lc-header-border-width, 1px));
   }
 
+  // No line box around the avatar: at 200 % its baseline put the avatar 3 px lower and the bar was higher.
+  .lc-header__profile-trigger--avatar > lc-avatar {
+    display: flex;
+  }
+
   .lc-header__profile-trigger--avatar > lc-avatar .lc-avatar {
     $box: min(var(--lc-avatar-size, 2rem), max(1.5rem, var(--lc-header-row-height, 64px) - 16px));
     width: $box;
