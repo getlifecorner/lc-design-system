@@ -199,6 +199,33 @@ describe('pipeline: an upright line in a column narrower than 7rem (4.3)', () =>
   });
 });
 
+/**
+ * 4.3: at 200 % text Safari left "Bestands-" 42 px out of a column of 62 px, on top of the next one. The other
+ * engines break a syllable that is wider than its line; they don't know the font and don't see the block.
+ */
+describe('pipeline: a syllable wider than its column in Safari (4.3)', () => {
+  const SAFARI = '@supports (font: -apple-system-body)';
+  const TEXTS = '.lc-pipeline--horizontal :is(.lc-pipeline__label, .lc-pipeline__caption)';
+
+  it('has two rules for Safari only: the hyphens of normal text, and none where no syllable has room', () => {
+    const rules = rulesOf(SHEET).filter((rule) => rule.at.includes('-apple-system-body'));
+    expect(rules.map((rule) => [rule.at, rule.selectors, rule.body])).toEqual([
+      // `initial` leaves the fallback of `hyphenate(inherit)`: the limit of the text around it, as at normal text.
+      [SAFARI, ['.lc-pipeline--horizontal'], { '--_lc-hyphenate-limit': 'initial' }],
+      [`${SAFARI} @container lc-pipeline (width < 3.25rem)`, [TEXTS], { hyphens: 'manual' }],
+    ]);
+    expect(css.match(/hyphens: manual/g)).toHaveLength(1);
+  });
+
+  it('stands after the hyphens it takes back, which weigh the same', () => {
+    expect(css.indexOf('hyphens: manual')).toBeGreaterThan(css.indexOf('hyphens: auto'));
+  });
+
+  it("reaches the texts with Angular's scope too", () => {
+    expect(encapsulateStyle(css, 'c1')).toMatch(/\.lc-pipeline--horizontal\[_ngcontent-c1\]\s+:is\(\.lc-pipeline__label\[_ngcontent-c1\],\s*\.lc-pipeline__caption\[_ngcontent-c1\]\)/);
+  });
+});
+
 /** 4.3: five steps in two cards side by side on a phone widened the page by 84 px. */
 describe('pipeline: orientation="auto" (4.3)', () => {
   const OVER = /^@container style\(--_lc-pipeline-over: 1px\)$/;
