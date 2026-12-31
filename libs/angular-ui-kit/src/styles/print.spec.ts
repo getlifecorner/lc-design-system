@@ -138,15 +138,35 @@ describe('text on a fill, on paper', () => {
 
 describe('a shape that has a meaning, on paper', () => {
   const SHAPES: [name: string, selectors: string[]][] = [
+    ['assignment', ['.lc-assignment__ring']],
     ['avatar', ['.lc-avatar__status']],
     ['badge', ['.lc-badge__dot']],
+    ['card', ['.card__icon']],
+    ['chat', ['.lc-chat__dot']],
+    ['checkbox', ['.checkbox-box']],
+    ['color-picker', ['.color-picker__dot', '.color-picker__native']],
+    ['gallery', ['.gallery__more']],
     ['gantt-chart', ['.lc-gantt__bar', '.lc-gantt__bar-progress', '.lc-gantt__today']],
     ['icon-tile', [':host']],
+    ['kanban-board', ['.lc-kanban__column-dot']],
+    ['log-viewer', ['.lc-log-viewer__live-dot', '.lc-log-viewer__level-dot']],
+    ['next-step-card', ['.lc-next-step-card__icon']],
+    ['notification-center', ['.lc-nc__item-tile']],
     ['progress-bar', ['.progress-bar__track', '.progress-bar__fill']],
+    ['radio', ['.radio-circle']],
+    ['slider', ['.slider__tick']],
+    ['stepper', ['.lc-stepper__indicator', '.lc-stepper__connector', '.lc-stepper__step::after']],
+    ['switch', ['.lc-switch-track']],
+    ['timeline', ['.timeline__dot']],
+    ['toast', ['.lc-toast__icon']],
   ];
 
   it.each(SHAPES)('%s prints it with its colour', (name, selectors) => {
     for (const selector of selectors) expect([selector, printed(name, selector)]).toEqual([selector, { 'print-color-adjust': 'exact' }]);
+  });
+
+  it('alert has it in the rule of the tile itself', () => {
+    expect(valuesOf(sheet('alert'), '.lc-alert__icon')['print-color-adjust']).toBe('exact');
   });
 
   // `exact` would print the whole band, about half a sheet of ink, and take the choice from the reader.

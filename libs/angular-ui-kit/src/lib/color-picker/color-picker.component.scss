@@ -251,6 +251,14 @@
   }
 }
 
+// The colours are the content, on paper too (since 4.3).
+@media print {
+  .color-picker__dot,
+  .color-picker__native {
+    print-color-adjust: exact;
+  }
+}
+
 // Forced colours: the colours are the content and stay; the ring is Highlight.
 @media (forced-colors: active) {
   .color-picker__dot,

@@ -127,6 +127,13 @@
   }
 }
 
+// The ground says "chosen", so it is printed with its check (since 4.3).
+@media print {
+  .checkbox-box {
+    print-color-adjust: exact;
+  }
+}
+
 .checkbox-icon {
   width: 100%;
   height: 100%;

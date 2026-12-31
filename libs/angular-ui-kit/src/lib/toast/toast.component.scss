@@ -43,6 +43,13 @@ lc-toast:not(lc-toast-outlet lc-toast) {
   color: var(--lc-on-tone);
 }
 
+// The icon is light on its tile, so the tile is printed too (since 4.3).
+@media print {
+  .lc-toast__icon {
+    print-color-adjust: exact;
+  }
+}
+
 // Message and action are running text (since 4.2): 14 px, and 15 px below 1024 px, on
 // touch and in `roomy`.
 .lc-toast__message {

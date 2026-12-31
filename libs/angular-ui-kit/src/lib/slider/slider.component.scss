@@ -170,6 +170,13 @@
   }
 }
 
+// The dots say which steps are passed, so they are printed too (since 4.3).
+@media print {
+  .slider__tick {
+    print-color-adjust: exact;
+  }
+}
+
 // 4.1: the thumb reaches 8 px below the track. Where the track is the last line of the
 // slider, the help text and the error keep their 4 px to the thumb, not to the track.
 .slider:has(> .slider__track-wrapper:last-child) + :is(lc-field-help, lc-field-error) {

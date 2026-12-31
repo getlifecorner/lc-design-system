@@ -215,6 +215,13 @@
   background-color: var(--lc-attention);
 }
 
+// The icon is light on its tile, so the tile is printed too, with the dot of an unread entry (since 4.3).
+@media print {
+  .lc-nc__item-tile {
+    print-color-adjust: exact;
+  }
+}
+
 .lc-nc__item-icon {
   --lc-icon-size: 20px;
 

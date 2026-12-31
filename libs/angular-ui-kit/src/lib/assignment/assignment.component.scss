@@ -434,6 +434,13 @@
   mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
 }
 
+// The ring is the count as a shape, so it is printed too (since 4.3).
+@media print {
+  .lc-assignment__ring {
+    print-color-adjust: exact;
+  }
+}
+
 .lc-assignment__group-label {
   min-inline-size: 0;
   font-size: var(--lc-text-sm);

@@ -381,6 +381,13 @@
   100% { background-position: -200% 0; }
 }
 
+// The count is light on its veil, so the veil is printed too (since 4.3).
+@media print {
+  .gallery__more {
+    print-color-adjust: exact;
+  }
+}
+
 // Forced colours: the ring is Highlight.
 @media (forced-colors: active) {
   .gallery__filter-btn:focus-visible,

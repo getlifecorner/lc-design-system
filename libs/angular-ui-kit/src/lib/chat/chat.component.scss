@@ -229,6 +229,13 @@
   }
 }
 
+// The dot names the sender, so it is printed too (since 4.3).
+@media print {
+  .lc-chat__dot {
+    print-color-adjust: exact;
+  }
+}
+
 // While the agent is streaming, its rail dot emits a soft expanding ring.
 .lc-chat__message--streaming .lc-chat__dot--agent {
   animation: dot-pulse 1.4s ease-out infinite;

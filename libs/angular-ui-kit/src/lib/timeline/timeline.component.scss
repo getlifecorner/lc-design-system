@@ -159,6 +159,13 @@
   }
 }
 
+// The dot names the state, so it is printed too (since 4.3).
+@media print {
+  .timeline__dot {
+    print-color-adjust: exact;
+  }
+}
+
 .timeline__icon {
   color: var(--_tone);
 }

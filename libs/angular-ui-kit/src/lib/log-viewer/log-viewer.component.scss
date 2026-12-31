@@ -75,6 +75,14 @@
   background-color: var(--lc-ink-3);
 }
 
+// The dots of the stream and of a level are printed too (since 4.3).
+@media print {
+  .lc-log-viewer__live-dot,
+  .lc-log-viewer__level-dot {
+    print-color-adjust: exact;
+  }
+}
+
 .lc-log-viewer__toolbar-left,
 .lc-log-viewer__toolbar-right {
   display: flex;

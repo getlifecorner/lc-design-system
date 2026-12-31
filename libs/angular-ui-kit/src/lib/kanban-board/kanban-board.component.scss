@@ -64,6 +64,13 @@
   }
 }
 
+// The dot has the colour of the column, so it is printed too (since 4.3).
+@media print {
+  .lc-kanban__column-dot {
+    print-color-adjust: exact;
+  }
+}
+
 .lc-kanban__column-title {
   flex: 1;
   min-width: 0;

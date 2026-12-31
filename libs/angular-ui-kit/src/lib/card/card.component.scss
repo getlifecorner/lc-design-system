@@ -474,6 +474,13 @@
   }
 }
 
+// The icon is light on its tile, so the tile is printed too (since 4.3).
+@media print {
+  .card__icon {
+    print-color-adjust: exact;
+  }
+}
+
 // Links and controls projected into a link card (3.24) stay clickable above
 // the card's link overlay (z-index 1). `:where()` keeps it at (0,1,0), so a
 // control's own `position: absolute` (password toggle, hidden native input) wins.

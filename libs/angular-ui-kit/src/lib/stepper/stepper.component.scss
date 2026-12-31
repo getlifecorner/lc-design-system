@@ -228,6 +228,15 @@
   }
 }
 
+// Circle, line and segment say how far it is, so they are printed too (since 4.3).
+@media print {
+  .lc-stepper__indicator,
+  .lc-stepper__connector,
+  .lc-stepper__step::after {
+    print-color-adjust: exact;
+  }
+}
+
 // Since 3.64: below 1024 px a step that can be opened (32 to 41 px high) takes taps
 // on at least 44 × 44 px through an unpainted, centred layer. Every step is
 // positioned, also a disabled one, so crowded steps paint in the same order as before.

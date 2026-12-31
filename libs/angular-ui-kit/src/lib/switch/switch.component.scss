@@ -231,6 +231,13 @@
   padding: 2px;
 }
 
+// The ground says "on", so it is printed with its thumb (since 4.3).
+@media print {
+  .lc-switch-track {
+    print-color-adjust: exact;
+  }
+}
+
 .lc-switch-thumb {
   position: relative;
   display: flex;

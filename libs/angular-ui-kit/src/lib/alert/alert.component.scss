@@ -59,6 +59,7 @@
   width: 36px;
   height: 36px;
   border-radius: var(--lc-radius-control);
+  print-color-adjust: exact; // light on its tile, so the tile is printed too (since 4.3)
   background-color: var(--lc-alert-icon, var(--_tone-mark));
   color: var(--lc-alert-on-icon, var(--lc-on-tone));
 }
