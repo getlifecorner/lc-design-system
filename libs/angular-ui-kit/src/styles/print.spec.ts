@@ -101,8 +101,9 @@ describe('text on a fill, on paper', () => {
     expect(printed('avatar', '.lc-avatar:not(:has(> .lc-avatar__image))')).toEqual({
       'box-sizing': 'border-box',
       border: '1px solid var(--_ring, var(--lc-field-line))',
-      background: 'none',
+      background: 'var(--lc-surface)',
       color: 'var(--lc-ink)',
+      'print-color-adjust': 'exact',
     });
     expect(printed('badge', '.lc-badge')).toEqual({ border: '1px solid currentColor', 'background-color': 'transparent', color: 'var(--_tone)' });
     expect(printed('pagination', '.lc-pagination__button--active')).toEqual(OUTLINE);
@@ -127,6 +128,17 @@ describe('text on a fill, on paper', () => {
     const last = rules.reduce((found, rule, index) => (rule.at === '' && rule.selectors.some((one) => tones.test(one)) ? index : found), -1);
     expect(last).toBeGreaterThan(-1);
     expect(at).toBeGreaterThan(last);
+  });
+
+  // The faces of a stack overlap: a white disc covers the ring of the one before.
+  it('the count of a stack is a white disc in a ring, just inside its white border', () => {
+    expect(printed('avatar-group', '.avatar-group__overflow')).toEqual({
+      'background-color': 'var(--lc-surface)',
+      'print-color-adjust': 'exact',
+      outline: '1px solid var(--lc-field-line)',
+      'outline-offset': '-3px',
+    });
+    expect(printed('avatar-group', '.avatar-group--ring .avatar-group__overflow')).toEqual({ 'outline-offset': '-1px' });
   });
 
   it('a member keeps the colour in the ring', () => {

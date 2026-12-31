@@ -91,6 +91,21 @@ $_sizes: (
   }
 }
 
+// On paper (since 4.3) the count is a white disc in a ring, like the faces before it. The ring
+// is an outline just inside the white border, so the count keeps its size.
+@media print {
+  .avatar-group__overflow {
+    background-color: var(--lc-surface);
+    print-color-adjust: exact;
+    outline: 1px solid var(--lc-field-line);
+    outline-offset: -3px;
+  }
+
+  .avatar-group--ring .avatar-group__overflow {
+    outline-offset: -1px;
+  }
+}
+
 // Enlarged text (since 4.2): a group wider than its place takes a second line, so every
 // name keeps its initials. The faces overlap in each line as in the first; that every line
 // starts at the group's edge, the group pads what the first face of a line reaches out.

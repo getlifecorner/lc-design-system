@@ -169,13 +169,15 @@ $_sizes: (
 
 // ── Paper (since 4.3) ────────────────────────────────────────────────────
 // A browser leaves the disc out, so initials and the person glyph are dark in a ring; a
-// member keeps the colour in it. The dot names a status by its colour and shape: it stays.
+// member keeps the colour in it. The white of the disc is printed: in a stack the ring of the
+// face before ran through the initials. The dot names a status by its colour and shape: it stays.
 @media print {
   .lc-avatar:not(:has(> .lc-avatar__image)) {
     box-sizing: border-box;
     border: 1px solid var(--_ring, var(--lc-field-line));
-    background: none;
+    background: var(--lc-surface);
     color: var(--lc-ink);
+    print-color-adjust: exact;
   }
 
   @for $index from 1 through 6 {
