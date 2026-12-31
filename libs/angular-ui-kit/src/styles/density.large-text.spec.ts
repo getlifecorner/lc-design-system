@@ -159,7 +159,7 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by forty-five components, each in one block after the rules it changes', () => {
+    it('is read by forty-six components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.2: the parts of a projected header wrap.
@@ -238,6 +238,8 @@ describe('rules for enlarged text only', () => {
         // Since 4.2: the title of a phone row shows all of its lines.
         'table/table.component.scss',
         'textarea/textarea.component.scss',
+        // Since 4.3: a badge wider than its entry takes a second line.
+        'timeline/timeline.component.scss',
         'toast/toast.component.scss',
         'toggle-group/toggle-group.component.scss',
       ]);

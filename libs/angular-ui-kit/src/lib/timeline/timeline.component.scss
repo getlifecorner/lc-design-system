@@ -223,12 +223,6 @@
   gap: 0.5rem;
 }
 
-// 4.3: a badge that is wider than the entry takes a second line, with a hyphen in a long word.
-.timeline__header > lc-badge {
-  min-inline-size: 0;
-  @include mix.hyphenate(inherit);
-}
-
 .timeline__title {
   margin: 0;
   font-family: inherit;
@@ -431,5 +425,26 @@
   .timeline__item--selected .timeline__button::before {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+}
+
+// 4.3: with enlarged text a badge wider than its entry takes a second line, with a hyphen in a
+// long word: the lines of `lc-badge` with `wrap`. At normal text its `sm` frame would stand half
+// a pixel higher with `wrap`, so the badge stays as it is there.
+@include mix.enlarged-text {
+  .timeline__header > lc-badge {
+    min-inline-size: 0;
+    @include mix.hyphenate(inherit);
+  }
+
+  :host ::ng-deep .timeline__header > lc-badge > .lc-badge {
+    height: auto;
+    min-height: 1.25rem;
+    max-width: 100%;
+    padding-block: max(0px, calc((1.25rem - 2px) / 2 - var(--lc-line-height-tight) * 0.5em));
+    line-height: var(--lc-line-height-tight);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 }

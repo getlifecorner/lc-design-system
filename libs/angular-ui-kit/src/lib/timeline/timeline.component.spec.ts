@@ -218,9 +218,11 @@ describe('TimelineComponent transcript extensions', () => {
   });
 
   // 4.3: „Fehlgeschlagen“ made the page 2 px wider than 320 px at 200 % text.
-  it('a badge that is wider than its entry wraps, with a hyphen in a long word', () => {
-    expect(fixture.debugElement.query(By.css('.timeline__header .lc-badge')).nativeElement.classList).toContain('lc-badge--wrap');
-    expect(valuesOf('timeline/timeline.component.scss', '.timeline__header > lc-badge')).toMatchObject({ 'min-inline-size': '0', hyphens: 'auto' });
+  it('with enlarged text a badge wider than its entry wraps, with a hyphen in a long word; at normal text it keeps its line', () => {
+    expect(fixture.debugElement.query(By.css('.timeline__header .lc-badge')).nativeElement.classList).not.toContain('lc-badge--wrap');
+    const at = (selector: string) => valuesOf('timeline/timeline.component.scss', selector, /^@container style\(--_lc-text-enlarged: 1px\)$/);
+    expect(at('.timeline__header > lc-badge')).toMatchObject({ 'min-inline-size': '0', hyphens: 'auto' });
+    expect(at(':host ::ng-deep .timeline__header > lc-badge > .lc-badge')).toMatchObject({ height: 'auto', 'max-width': '100%', 'white-space': 'normal' });
   });
 
   it('renders the live meta template per item (static meta and live ticker)', () => {
