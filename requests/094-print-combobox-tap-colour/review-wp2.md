@@ -84,3 +84,47 @@ All of `build-wp2.md` → *Deviations*: the chart specs pinned an overlap that A
 - A condition for "does it fit" must count the text and the finger, not only the shape: nodes that just fit leave 28 px for a label (R-2-1).
 - To change only the default of a public hook in one place, declare the private variable again there with another fallback; `property: none` kills the page's value (R-2-2).
 - A smaller label font isn't always worse: beside a node, 11 px keeps "Pflanzplanung" whole in 80 px, 14 px doesn't.
+
+## Round 2 — 2027-01-01, commit `a073d80c`: the missed value in WebKit
+
+**Decision: neither (1) nor (2). Build R-2-4, a third way.** Not acceptable as a limit: at 360@32 the words of four columns stand on top of each other ("Bestands-" 42 px out, the gap is 16 px), so text at 200 % can't be read (WCAG 1.4.4) on every iPhone, in a feature that is new. `hyphens: manual` for all labels would cost hyphens in places where nothing is wrong.
+
+**Cause:** the kit's limit for enlarged text (`6 3 3`, `_typography.scss`) doesn't allow "Be-stands-", so the first piece is "Bestands-". Chromium and Firefox break a piece that is still too wide anywhere; WebKit lets it stick out. `overflow-wrap: break-word` and `word-break: break-word` change nothing there.
+
+| ID | Severity | Where | Actual | What to build |
+|---|---|---|---|---|
+| R-2-4 | **should-fix** (WCAG 1.4.4) | `pipeline.component.scss`, after the block of `lc-pipeline (width < 7rem)` | WebKit, enlarged text: 42 px out at 62 px, 35 px at 97 px; also in a horizontal line with labels of 95 px: 37 px (in 4.2.0 too) | Rule E |
+
+**E**
+```scss
+// Safari lets a syllable stand out that is wider than its line, where the other engines break it.
+// With enlarged text it may divide as at normal text ("Be-stands-"), and where even one syllable
+// has no room, a word breaks anywhere, as in the other engines.
+@supports (font: -apple-system-body) {
+  .lc-pipeline--horizontal {
+    --_lc-hyphenate-limit: initial; // the fallback of `hyphenate(inherit)`, so normal text stays as it is
+  }
+
+  @container lc-pipeline (width < 3.25rem) {
+    .lc-pipeline--horizontal :is(.lc-pipeline__label, .lc-pipeline__caption) {
+      hyphens: manual;
+    }
+  }
+}
+```
+Tried by injection on `tmp/094/storybook-wp2` (`tmp/story-shots/094/review-wp2/r2/wk.mjs`, mode `fix`), text out of its label and page:
+
+| WebKit, `auto-in-columns-de` | `a073d80c` | With E |
+|---|---|---|
+| 360@32, columns 62 px | 42 px, page +10 | 0 px, page +0, line 1,137 → 1,105 px high |
+| 500@32, columns 97 px | 35 px, page +3 | 0 px, page +0 |
+| 640@32, columns 132 px; card with a horizontal line, labels 95 px | 0; 37 px | 0; 4 px (gap 16 px) |
+| 360@32, two cards (104 px) and one card | 0, hyphens | 0, the same boxes; the cards keep their hyphens |
+| 360 at 100 %; EN 360@32; `narrow-de` in 140 px at 200 % | 0 | the same lines |
+
+Chromium and Firefox don't know `-apple-system-body`: the shots at 360@32 with and without E are byte-equal. The words in the 62 px columns then read as in those two ("Besta/ndsau/fnah/me"). `narrow-de` in 140 px at 100 % (`horizontal`, labels of 29 px) stays as in 4.2.0, 12 px out: a line for four nodes, `auto` is the way out.
+
+**Check:** the table in WebKit, one shot each in Chromium and Firefox equal to `a073d80c`; a spec pins the `@supports`, the 3.25rem and the `initial`. No JSDoc, the changelog gets no line (new in 4.3). **If the table holds, WP2 is approved and can be joined without another review.**
+
+### For the memory
+- WebKit lets a hyphenated piece stick out of its box where Chromium and Firefox break it anywhere. A higher least number of letters makes the pieces longer. Cure behind `@supports (font: -apple-system-body)` (WebKit only): lower limit, and `hyphens: manual` where no syllable fits.

@@ -82,3 +82,27 @@ Storybook `tmp/094/storybook-wp1`, contact sheets `tmp/094/sheets-wp1/`. Own pri
 - A gradient with a `transparent` stop prints as a full bar in macOS' renderer; two opaque colours or a sized background print right.
 - MDX wraps a text on lines of its own in `<p>`, and Storybook colours that paragraph: a sample's inherited colour doesn't reach it.
 - An injected rule needs more weight than `[_ngcontent]`; a print that looks the same as before may only have lost the cascade (compare the sizes of the PDFs).
+
+## Round 2 — 2027-01-01, commits `9b4f4da4` and `fce93150`
+
+Looked at: the developer's sheets `tmp/094/sheets-wp1/r2-*.png`, the diff of the rules, and own prints of what the sheets leave open, from `tmp/094/storybook-wp1b` (`tmp/story-shots/094/review-wp1/r2/`, `sheet.png`; left without graphics, right with).
+
+| Finding | Result | Evidence |
+|---|---|---|
+| R-1-1 | closed | `r2-start`, `r2-more`: no grey block, every floating part keeps its line |
+| R-1-2 | closed | Check box (also read-only, disabled, partly), radio, stepper, icon tiles, timeline and dots are the same with and without graphics. Own prints: the switch that is off, disabled or in a card keeps its outline and its thumb |
+| R-1-3 | closed | Slider with ticks, bar up to the thumb, from the right in `dir="rtl"`. Own prints: disabled, with help and in the error state (bar and line red) the same. Send button: arrow in a line |
+| R-1-4 | closed | Each face covers the ring of the one before, "+2" has its own ring, also in `dir="rtl"` and in members' colours on the demo start page |
+| R-1-5 | closed | *Surfaces*, 56 texts in the samples, at 1280 px light and dark and at 360 px: lowest 7.29:1; page around unchanged |
+| R-1-6 | closed | *On paper* names the shadow, the shapes, the send button and the boxes to tick |
+
+**Deviations, all three agreed:** (1) the square of the stop button (`r2-rest`, `chat--stop-active-de`): an empty box there would be my rule's fault. (2) `.lc-band--bright` in rule A: it declares the shadow again through `on-paper`, so the rule was incomplete without it. (3) The line in the tile's own rule in `lc-alert`: no effect on a screen. The two changed assertions are agreed too.
+
+**`parts.tick-box` (`fce93150`): agreed, and already seen.** Printed `data-display-table--with-selection` with two rows selected: both ticks and the partly chosen box in the head are on paper without graphics, where only the tint of the row is left out. The task list is in `r2-rest`; `lc-select` has the same mixin and a pin. One place instead of two print blocks is better than what I asked for. No second look on the joined state is needed.
+
+| ID | Severity | Where | Actual | Expected |
+|---|---|---|---|---|
+| R-1-7 | nit | Changelog draft in `build-wp1.md`, *Shapes that say something by their colour* | Names `lc-checkbox` to `lc-badge`, not the boxes `fce93150` adds | Add "the boxes to tick in `lc-table`, `lc-select` and `lc-markdown`", as *On paper* does. For whoever writes the changelog; no build |
+| R-1-8 | nit (backlog) | Docs page *Surfaces* at 360 px | The table of the corners makes the page 67 px wider; the same in 4.2.0 | Tables of the docs pages scroll in a box of their own |
+
+**Verdict: approved.** WP1 can be joined.

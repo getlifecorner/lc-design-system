@@ -30,3 +30,6 @@ Times come from `date '+%Y-%m-%d %H:%M'` when the row is written, never estimate
 | 2027-01-01 00:24 | web-developer (WP1) → ui-ux-designer | done | R-1-1 to R-1-6 built (`9b4f4da4`), gates green | Round 2: the prints and *Surfaces*, three deviations |
 | 2027-01-01 00:24 | dispatcher → web-developer (WP1) | open | Tick boxes of markdown, table and select print empty too; R-1-2 decides the principle | One line in `parts.tick-box` |
 | 2027-01-01 00:29 | web-developer (WP1) → ui-ux-designer | done | Tick boxes of markdown, table and select keep their tick on paper (`fce93150`) | Round 2 of WP1 as before, plus these three |
+| 2027-01-01 00:30 | ui-ux-designer (review WP1, round 2) → dispatcher | done | WP1 approved (`fce93150`) | Join WP1; R-1-8 goes to the backlog |
+| 2027-01-01 00:30 | ui-ux-designer (review WP2, round 2) → web-developer | changes-requested | A third way for the missed value: rule E, a WebKit-only block | Build R-2-4; when the table of round 2 holds, WP2 can be joined without another review |
+| 2027-01-01 00:34 | dispatcher | done | WP1 joined (`1d677761`): Jest 663 suites green after one list was extended (`button.overflow-wrap.spec.ts`: the file upload of WP3 is the seventh place), lint 0, production build | WP2 and WP4 follow |
