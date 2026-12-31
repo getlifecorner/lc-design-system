@@ -72,7 +72,7 @@ describe('lc-bottom-nav — labels in narrow columns', () => {
   // 57.2 px wide at 200 % text, the label 55.6 px).
   it('with enlarged text the bar gives its side padding to the columns, two labels keep a gap, the letters stand closer', () => {
     expect(valuesOf(FILE, '.lc-bottom-nav__list', ENLARGED)).toEqual({ 'padding-inline': '0', '--_pad': '16px' });
-    expect(valuesOf(FILE, '.lc-bottom-nav__label', ENLARGED)).toEqual({ 'max-width': 'calc(100% - var(--_gutter))', 'letter-spacing': '-0.02em' });
+    expect(valuesOf(FILE, '.lc-bottom-nav__label', ENLARGED)).toEqual({ 'max-width': 'calc(100% - var(--_gutter))', 'letter-spacing': '-0.025em' });
   });
 
   it('the current label keeps the regular weight and paints its emphasis', () => {
