@@ -563,6 +563,11 @@ describe('SidenavPlaceholderComponent (AS-18)', () => {
       ]);
     });
 
+    it('4.3: a shape on the rail is 44 px wide and stays inside its slot when the text is enlarged', () => {
+      const shape = rules(css('sidenav-placeholder.component.scss')).find((r) => r.selector === '.lc-sidenav-placeholder__top--rail');
+      expect(shape?.declarations).toEqual(['inline-size: var(--lc-touch)', 'max-inline-size: 100%']);
+    });
+
     it('4.2: what stands beside a name has its box from 125 % text on, as wide as in lc-sidenav, and none below', () => {
       const own = rules(css('sidenav-placeholder.component.scss'));
       const value = (list: typeof own, selector: string, property: string) =>

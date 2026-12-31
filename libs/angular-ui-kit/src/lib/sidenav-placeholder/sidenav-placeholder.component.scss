@@ -118,12 +118,14 @@
   }
 }
 
-// What stands in a slot of lc-sidenav, as high as the input says; on the rail 44 px wide.
+// What stands in a slot of lc-sidenav, as high as the input says; on the rail 44 px wide, and
+// with enlarged text no wider than the slot: the rail keeps its 66 px while `--lc-touch` grows.
 .lc-sidenav-placeholder__top {
   border-radius: var(--lc-radius-control);
 
   &--rail {
     inline-size: var(--lc-touch);
+    max-inline-size: 100%;
   }
 }
 
