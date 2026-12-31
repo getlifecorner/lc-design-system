@@ -66,6 +66,11 @@ describe('the value of a gauge beside the ends of its scale', () => {
     }
   );
 
+  it('a small sign counts as one: "37 °C" of "50 °C" has room', () => {
+    const { baseline, cy, fontPx } = draw({ value: 37, max: 50, suffix: ' °C' });
+    expect([baseline - cy, fontPx]).toEqual([8, 32]);
+  });
+
   it('gets smaller where it stands first, and only as far as it has to', () => {
     const { baseline, cy, fontPx } = draw({ value: 950, max: 1000, suffix: ' €' });
     expect([baseline - cy, fontPx]).toEqual([8, 28]);

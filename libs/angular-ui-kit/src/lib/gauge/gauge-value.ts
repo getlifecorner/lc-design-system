@@ -38,6 +38,9 @@ const ARC_GAP = 2;
 /** Down to this share of its font a value stays on its baseline; one that needs less moves up. */
 const LEAST_SHARE = 0.75;
 
+/** The text for the width estimate: even figures, and small signs, which the table counts as a letter, as an "r" (0.4 em). */
+const measured = (text: string): string => evenFigures(text).replace(/[°²³]/g, 'r');
+
 /**
  * The font and the baseline of the value in the middle of a gauge (since 4.3). A value that has room
  * between the ends of the scale keeps both. A wider one takes a smaller font, in steps; one that would
@@ -46,8 +49,8 @@ const LEAST_SHARE = 0.75;
  */
 export function placeGaugeValue(text: string, room: GaugeValueRoom): GaugeValuePlace {
   const { fontPx, baseline, step, least, middle, inner, scaleBaseline } = room;
-  const half = (px: number) => (labelWidth(evenFigures(text), px) * SEMIBOLD_FIGURES) / 2;
-  const clear = Math.min(inner, ...room.ends.map((end) => middle - labelWidth(evenFigures(end), SCALE_PX)));
+  const half = (px: number) => (labelWidth(measured(text), px) * SEMIBOLD_FIGURES) / 2;
+  const clear = Math.min(inner, ...room.ends.map((end) => middle - labelWidth(measured(end), SCALE_PX)));
 
   for (let px = fontPx; px >= fontPx * LEAST_SHARE; px -= step) {
     if (half(px) <= clear) return { fontPx: px, baseline };
