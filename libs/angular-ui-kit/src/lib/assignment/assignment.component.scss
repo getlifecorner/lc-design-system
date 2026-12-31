@@ -814,10 +814,11 @@
       max-inline-size: 60%;
     }
 
-    // One row of tiles, so nothing in the pool scrolls: it is as high as what it holds (4.3).
-    // Under a heading of two lines the row lay 4 px over the slots.
-    .lc-assignment .lc-assignment__pool {
-      max-block-size: none;
+    // One row of tiles, so nothing in the pool scrolls: without a value of the page it is as high as
+    // what it holds (4.3). Under a heading of two lines the row lay 4 px over the slots. 100rem is no
+    // limit; the rules above read the variable, so a page's value counts as everywhere.
+    .lc-assignment__pool {
+      --_pool-max: var(--lc-assignment-pool-max-height, 100rem);
     }
   }
 }

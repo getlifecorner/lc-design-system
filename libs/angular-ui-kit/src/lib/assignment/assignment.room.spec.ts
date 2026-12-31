@@ -189,17 +189,10 @@ describe('AssignmentComponent, the pool at enlarged text below 36rem', () => {
 // Under a heading of two lines the pool of 224 px was 17 px too low at 360 px: the row of tiles reached 4 px over the slots.
 describe('AssignmentComponent, the pool on a phone at normal text (4.3)', () => {
   const SWIPED = /^@container lc-assignment \(width < 36rem\) @media \(pointer: coarse\)$/;
-  const pool = '.lc-assignment .lc-assignment__pool';
 
-  it('is as high as what it holds, where its items are one row that keeps its height', () => {
-    expect(valuesOf(FILE, pool, SWIPED)).toEqual({ 'max-block-size': 'none' });
+  it('is as high as what it holds, where its items are one row that keeps its height; a value of the page counts', () => {
+    expect(valuesOf(FILE, '.lc-assignment__pool', SWIPED)).toEqual({ '--_pool-max': 'var(--lc-assignment-pool-max-height, 100rem)' });
     expect(valuesOf(FILE, '.lc-assignment__items', SWIPED)).toMatchObject({ 'flex-wrap': 'nowrap', 'flex-shrink': '0', overflow: 'auto hidden' });
-  });
-
-  it('comes after the limit of a pool that sticks, which has the same weight', () => {
-    const at = (selector: string, value: string) => rulesOf(FILE).findIndex((rule) => rule.selectors.includes(selector) && rule.body['max-block-size'] === value);
-    expect(at('.lc-assignment--sticky .lc-assignment__pool', 'var(--_pool-max)')).toBeGreaterThan(-1);
-    expect(at(pool, 'none')).toBeGreaterThan(at('.lc-assignment--sticky .lc-assignment__pool', 'var(--_pool-max)'));
   });
 });
 

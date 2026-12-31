@@ -210,8 +210,9 @@ let nextId = 0;
  * `invalidSlots`, as a message or as `true` for a slot that is only empty.
  *
  * Hooks: `--lc-assignment-pool-max-height` (default `min(40dvh, 14rem)`; on a phone,
- * where the items are one row to swipe, the pool is as high as its content),
- * `--lc-assignment-pool-top` (below the header of `lc-app-shell`).
+ * where the items are one row to swipe, as high as its content. A value counts there
+ * too, and one lower than that row lays the items over the slots: set such a value for
+ * `(pointer: fine)` only), `--lc-assignment-pool-top` (below the header of `lc-app-shell`).
  *
  * @example
  * ```html
