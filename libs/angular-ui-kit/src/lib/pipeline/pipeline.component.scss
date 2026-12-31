@@ -413,13 +413,15 @@
   }
 }
 
-// `auto` (4.3): the line compares its place with the room its own nodes and gaps need, and stands
-// upright where it is wider. A style query reaches the steps, not the list that sets the property,
-// so every step takes a line of its own instead of the list turning.
+// `auto` (4.3): the line compares its place with the room its own steps and gaps need, and stands
+// upright where it is wider. A step needs its node, and at least 2.75rem: room for a finger and for
+// a label (where the nodes alone just fit, a label has 28 px and breaks letter by letter). A style
+// query reaches the steps, not the list that sets the property, so every step takes a line of its
+// own instead of the list turning.
 .lc-pipeline--auto {
   flex-wrap: wrap;
   row-gap: 0;
-  --_lc-pipeline-over: clamp(0px, (var(--_n) * var(--lc-pipeline-node-size) + (var(--_n) - 1) * var(--lc-pipeline-gap) - 100cqi) * 1000, 1px);
+  --_lc-pipeline-over: clamp(0px, (var(--_n) * max(var(--lc-pipeline-node-size), 2.75rem) + (var(--_n) - 1) * var(--lc-pipeline-gap) - 100cqi) * 1000, 1px);
 }
 
 @container style(--_lc-pipeline-over: 1px) {

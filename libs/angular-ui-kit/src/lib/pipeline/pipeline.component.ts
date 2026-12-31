@@ -88,8 +88,9 @@ const STATUS_ICON: Record<PipelineStatus, string> = {
  * flex row, `width: fit-content`), and gets narrower in a column (since 4.2). Below
  * 7rem the label of such a stacked line stands below its node, not beside it (since 4.3).
  *
- * For a place that may be narrower than the nodes themselves (cards in columns), set
- * `orientation="auto"` (since 4.3): the line turns upright only where it doesn't fit.
+ * For a place that may be too narrow for the steps (cards in columns), set
+ * `orientation="auto"` (since 4.3): the line stands upright only where a step has
+ * less than 2.75rem.
  *
  * @example
  * ```html
@@ -126,11 +127,12 @@ export class PipelineComponent {
    * Layout direction. A horizontal line needs the room of its nodes and gaps: five
    * `md` steps 172 px, five `sm` steps 116 px. In a narrower place, such as two cards
    * side by side on a phone, it widens the page: put the cards below each other, or
-   * use `vertical`, or `auto` (since 4.3): horizontal, and upright where the line's
-   * own nodes don't fit. With `auto` a line in a place that gives it no width asks
-   * for 16rem. With `activeStep` a horizontal line stands upright below 16rem anyway,
-   * and `auto` does the same. Compare the stories *Long Labels DE*, *Progress in
-   * columns* and *Auto in columns*.
+   * use `vertical`, or `auto` (since 4.3): horizontal, and upright where a step has
+   * less than 2.75rem, so five steps below 252 px (`md`) or 236 px (`sm`). Below 7rem
+   * `auto` puts the labels under the nodes, which `vertical` doesn't. With `auto` a
+   * line in a place that gives it no width asks for 16rem. With `activeStep` a
+   * horizontal line stands upright below 16rem anyway, and `auto` does the same.
+   * Compare the stories *Long Labels DE*, *Progress in columns* and *Auto in columns*.
    * @default 'horizontal'
    */
   readonly orientation = input<PipelineOrientation>('horizontal');

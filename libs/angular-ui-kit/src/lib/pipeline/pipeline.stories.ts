@@ -30,7 +30,7 @@ pending. Nothing is focusable. Every step's state is read after its label (\`sta
     },
   },
   argTypes: {
-    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical', 'auto'], description: 'Layout direction. A horizontal line needs the room of its nodes and gaps: five `md` steps 172 px, five `sm` steps 116 px. In a narrower place it widens the page: put the cards below each other, or use `vertical`, or `auto` (since 4.3): horizontal, and upright where the line\'s own nodes don\'t fit', table: { defaultValue: { summary: 'horizontal' } } },
+    orientation: { control: 'inline-radio', options: ['horizontal', 'vertical', 'auto'], description: 'Layout direction. A horizontal line needs the room of its nodes and gaps: five `md` steps 172 px, five `sm` steps 116 px. In a narrower place it widens the page: put the cards below each other, or use `vertical`, or `auto` (since 4.3): horizontal, and upright where a step has less than 2.75rem, so five steps below 252 px (`md`) or 236 px (`sm`). Below 7rem `auto` puts the labels under the nodes, which `vertical` doesn\'t', table: { defaultValue: { summary: 'horizontal' } } },
     size: { control: 'inline-radio', options: ['sm', 'md'], description: 'Scale of the nodes: `md`, or `sm` for a compact line with smaller nodes and thinner connectors', table: { defaultValue: { summary: 'md' } } },
     clickable: { control: 'boolean', description: 'Whether nodes are clickable (emits `stepClick`). Ignored with `activeStep`.', table: { defaultValue: { summary: 'false' } } },
     activeStep: {
@@ -247,7 +247,7 @@ export const AutoInColumns: Story = {
     docs: {
       description: {
         story:
-          'Since 4.3: `orientation="auto"` with five steps in two cards side by side, in four columns and in one card over the whole width. Five `md` nodes with their gaps need 172 px. Where they fit, the line is horizontal, as without `auto`. On a phone of 360 px each of the two cards has 122 px for it: there it stands upright. A column of 70 px has no room beside a node, so the label stands below it. The page never gets wider, and it works before a script runs.',
+          'Since 4.3: `orientation="auto"` with five steps in two cards side by side, in four columns and in one card over the whole width. Five `md` steps need 172 px for their nodes; `auto` keeps at least 44 px per step, so it turns below 252 px. Where the line has more, it is horizontal, as without `auto`. On a phone of 360 px each of the two cards has 122 px for it: there it stands upright. A column of 70 px has no room beside a node, so the label stands below it. The page never gets wider, and it works before a script runs.',
       },
     },
   },

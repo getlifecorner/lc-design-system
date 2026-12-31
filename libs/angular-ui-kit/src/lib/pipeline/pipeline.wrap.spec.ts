@@ -233,10 +233,11 @@ describe('pipeline: orientation="auto" (4.3)', () => {
     expect(auto).toEqual(horizontal);
   });
 
-  it('compares the room of the nodes and gaps with the place, in the sheet', () => {
+  // With the node alone (28 px) five steps just fitted in 172 px, with labels of 28 px.
+  it('compares the room of the steps and gaps with the place, in the sheet; a step has room for a finger', () => {
     expect(valuesOf(SHEET, '.lc-pipeline--auto')).toMatchObject({
       'flex-wrap': 'wrap',
-      '--_lc-pipeline-over': 'clamp(0px, (var(--_n) * var(--lc-pipeline-node-size) + (var(--_n) - 1) * var(--lc-pipeline-gap) - 100cqi) * 1000, 1px)',
+      '--_lc-pipeline-over': 'clamp(0px, (var(--_n) * max(var(--lc-pipeline-node-size), 2.75rem) + (var(--_n) - 1) * var(--lc-pipeline-gap) - 100cqi) * 1000, 1px)',
     });
   });
 
