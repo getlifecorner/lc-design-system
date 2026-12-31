@@ -161,7 +161,6 @@ describe('a shape that has a meaning, on paper', () => {
     ['badge', ['.lc-badge__dot']],
     ['card', ['.card__icon']],
     ['chat', ['.lc-chat__dot', '.lc-chat__send-btn--stop::after']],
-    ['checkbox', ['.checkbox-box']],
     ['color-picker', ['.color-picker__dot', '.color-picker__native']],
     ['gallery', ['.gallery__more']],
     ['gantt-chart', ['.lc-gantt__bar', '.lc-gantt__bar-progress', '.lc-gantt__today']],
@@ -171,7 +170,6 @@ describe('a shape that has a meaning, on paper', () => {
     ['next-step-card', ['.lc-next-step-card__icon']],
     ['notification-center', ['.lc-nc__item-tile']],
     ['progress-bar', ['.progress-bar__track', '.progress-bar__fill']],
-    ['radio', ['.radio-circle']],
     ['slider', ['.slider__tick']],
     ['stepper', ['.lc-stepper__indicator', '.lc-stepper__connector', '.lc-stepper__step::after']],
     ['switch', ['.lc-switch-track']],
@@ -183,8 +181,16 @@ describe('a shape that has a meaning, on paper', () => {
     for (const selector of selectors) expect([selector, printed(name, selector)]).toEqual([selector, { 'print-color-adjust': 'exact' }]);
   });
 
-  it('alert has it in the rule of the tile itself', () => {
-    expect(valuesOf(sheet('alert'), '.lc-alert__icon')['print-color-adjust']).toBe('exact');
+  // The boxes to tick have it from one mixin, so a new one can't forget it.
+  it.each([
+    ['alert', '.lc-alert__icon'],
+    ['checkbox', '.checkbox-box'],
+    ['radio', '.radio-circle'],
+    ['markdown', '.lc-markdown__checkbox'],
+    ['table', '.lc-table__checkbox'],
+    ['select', '.lc-select__checkbox'],
+  ])('%s has it in the rule of the part itself', (name, selector) => {
+    expect(valuesOf(sheet(name), selector)['print-color-adjust']).toBe('exact');
   });
 
   it('the track of a slider is a thin line, with the value as a bar from its start', () => {

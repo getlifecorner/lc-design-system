@@ -289,12 +289,14 @@ $close-ground: min(2rem, 32px);
 // ── A box to tick ────────────────────────────────────────────────────────
 
 // An empty box: a field in small. lc-checkbox, the rows of a table, the options of a
-// select and the tasks in a text have the same one; lc-radio has it as a circle.
+// select and the tasks in a text have the same one; lc-radio has it as a circle. Its ground
+// says "chosen", so it is printed with its tick (since 4.3): without it the box looks empty.
 @mixin tick-box($radius: var(--lc-radius-mark)) {
   box-sizing: border-box;
   border: 1.5px solid var(--lc-field-line);
   border-radius: $radius;
   background-color: var(--lc-field);
+  print-color-adjust: exact;
 }
 
 // The tick of a box that has no icon in it, for its `::before`: the path of lc-checkbox.

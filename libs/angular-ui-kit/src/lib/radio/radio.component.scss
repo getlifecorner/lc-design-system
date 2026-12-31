@@ -106,13 +106,6 @@
   }
 }
 
-// The ground says "chosen", so it is printed with its dot (since 4.3).
-@media print {
-  .radio-circle {
-    print-color-adjust: exact;
-  }
-}
-
 .radio-dot {
   width: 50%;
   height: 50%;
