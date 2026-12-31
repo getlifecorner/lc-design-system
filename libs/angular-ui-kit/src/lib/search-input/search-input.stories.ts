@@ -307,7 +307,7 @@ export const SignalForm: Story = {
   render: () => ({ template: '<lc-story-search-signal-form />' }),
 };
 
-const longPlaceholder = (story: string, fields: string, value: string): Story => ({
+const longPlaceholder = (story: string, fields: string, value: string, lang = 'en'): Story => ({
   parameters: { controls: { disable: true }, docs: { description: { story } } },
   render: () => ({
     moduleMetadata: { imports: [ComboboxComponent, DatepickerComponent, InputComponent, NumberInputComponent, TagInputComponent] },
@@ -317,7 +317,7 @@ const longPlaceholder = (story: string, fields: string, value: string): Story =>
         { value: 'ostkai', label: 'Ostkai' },
       ],
     },
-    template: `<div style="display: grid; grid-template-columns: repeat(auto-fill, 128px); gap: 16px; align-items: start">${fields}</div>`,
+    template: `<div lang="${lang}" style="display: grid; grid-template-columns: repeat(auto-fill, 128px); gap: 16px; align-items: start">${fields}</div>`,
   }),
 });
 
@@ -345,4 +345,5 @@ export const LongPlaceholderDe: Story = longPlaceholder(
     <lc-datepicker label="Fällig am" placeholder="Tag, Monat und Jahr" />
     <lc-number-input label="Aufwand" placeholder="Stunden, ungefähr" />`,
   'Dachgarten Morgenbucht',
+  'de',
 );
