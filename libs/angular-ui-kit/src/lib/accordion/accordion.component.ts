@@ -315,8 +315,9 @@ export class AccordionComponent implements OnInit {
         .split(/\s+/)
         .map((id) => root.getElementById(id))
         .filter((element) => body.contains(element));
-      // The field comes last, so it wins when both don't fit. `?.()`: jsdom has no `scrollIntoView`.
-      for (const element of [...messages, field]) element?.scrollIntoView?.({ block: 'nearest' });
+      // The field comes last, so it wins when both don't fit. At once: where the app sets
+      // `scroll-behavior: smooth`, the second call would stop the first. `?.()`: jsdom has no `scrollIntoView`.
+      for (const element of [...messages, field]) element?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
     });
   }
 }

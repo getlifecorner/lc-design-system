@@ -67,7 +67,7 @@ describe('lc-accordion, a field that takes the focus as its section opens (4.3)'
     expect(calls.length).toBeGreaterThan(0);
     for (const call of calls) {
       expect(call.element).toBe(fixture.nativeElement.querySelector('.field'));
-      expect(call.options).toEqual({ block: 'nearest' });
+      expect(call.options).toEqual({ block: 'nearest', behavior: 'instant' });
     }
   });
 
@@ -80,7 +80,8 @@ describe('lc-accordion, a field that takes the focus as its section opens (4.3)'
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     // `form-note` lies outside the section and `missing` nowhere: both are left alone.
     expect(calls.map((call) => call.element.id || call.element.className)).toEqual(['hint', 'message', 'described']);
-    expect(calls.map((call) => call.options)).toEqual(Array(3).fill({ block: 'nearest' }));
+    // At once: with `scroll-behavior: smooth` each call would stop the one before.
+    expect(calls.map((call) => call.options)).toEqual(Array(3).fill({ block: 'nearest', behavior: 'instant' }));
   });
 
   it('leaves the page where it is when the focus is elsewhere, or on the header', async () => {
