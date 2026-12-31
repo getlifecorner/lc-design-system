@@ -125,9 +125,11 @@ Four packages by folder; no file is edited by two of them except those named bel
 | `lc-gauge`, `lc-stacked-bar-chart` | only data that lapped or touched; no story expected | AC-18, AC-19 |
 | `lc-pipeline` | `progress-in-columns` at 360@32 (label below the node); nothing else | AC-20 |
 | `lc-assignment` | tile row on touch at large text only: equal tile boxes (`de` at 320 and 360@32). On touch below 36rem at 100 % the pool is as high as its content (`de` 224 → 237 px, `long-pool-label-de` → 241 px); a value of the hook counts as before (review WP2, R-2-2). The phone headings stay (AC-26 closed, design §3.7) | AC-27 |
-| `lc-file-upload`, `lc-stepper` vertical, `lc-bottom-nav`, `lc-header` | 320@32 or 360@32 only | AC-38, AC-39, AC-43, AC-44 (`lc-avatar-group` unchanged: AC-28 closed, design §3.9) |
+| `lc-file-upload`, `lc-stepper` vertical | 320@32 or 360@32 only | AC-38, AC-39 (`lc-avatar-group` unchanged: AC-28 closed, design §3.9) |
+| `lc-bottom-nav` | text at 125 % and more: labels 0.025em closer, English names with a hyphen; fewer lines, so a lower bar (`five-labels-de` 320@32 181 → 149 px, `five-destinations` 360@32 182 → 118 px, `floating-large-text`, `item-counts-large-text`) | AC-43, review WP4 |
+| `lc-header` with `userMenuTrigger="avatar"` | text at 125 % and more, **every width**: avatar at most 48 px, 8 px to both edges; the actions can fit beside the name again (360@32 150 → 86 px high; `signed-in-large-text`, `-german`) | AC-44, review WP4 |
 | `lc-stepper` row form | 608 to 840 px, long words | AC-37 |
-| `lc-sidenav` | docked rail at 125 % text and more, English names | AC-41 |
+| `lc-sidenav` | docked rail at 125 % text and more, English names; a name can take one line more (`group-links` 1280@32 +42 px) | AC-41 |
 | `lc-combobox`, `lc-search-input`, assignment search | a cut placeholder shows „…“ (`combobox--in-a-narrow-column`) | AC-33, AC-34 |
 | `lc-menu` | a panel at the window edge shifts to 8 px | AC-50 |
 | stories | `description-list` (2), `timeline--entry-tones`, `row-actions-de`, `chat--padding-hooks-de`, `list--settings-menu` (names only) | AC-23, AC-31, AC-45 |

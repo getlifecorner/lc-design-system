@@ -50,6 +50,20 @@ When an option is **chosen**, 4.2.0 emits no `queryChange`, and neither does 4.3
 
 **Verdict:** changes requested (R-3-1, R-3-2, R-3-3; R-3-4 along the way). Everything else in WP3 is approved and needs no second look. Round 2 checks only the combobox: its two specs, the story texts and the table above on the new library build.
 
+## Round 2 — 2027-01-01, commit `8e55cf4f` (combobox only)
+
+| ID | Result | Evidence |
+|---|---|---|
+| R-3-1 | fixed | `settleText()` starts only with `startsAtChoice()` and is the `reset()` of 4.2.0. `combobox.arrow.spec.ts` has no difference from `a7917d10`. Own sample: „4715 Einkauf“ chosen, „ b“ added, left: field and page „4715 Einkauf b“, as in 4.2.0 |
+| R-3-2 | fixed | No event on leaving in my 17 cases on the new build. Server that searches names only, plain and `showArrow`: 8 of 8 as in 4.2.0. `startAtChoice` with a reset on `touch`: 4 of 4 open all six, the choice marked. `startAtChoice`, page clears its value on an empty query: „Ein“ typed and left keeps the choice |
+| R-3-3 | fixed | JSDoc and argType as in design §2, `value` as in 4.2.0. The story says: left the label comes back, right the text stays. The *Fixed* entry is gone from the draft, *Added* names `touch` |
+| R-3-4 | fixed | The wrapper has `lang="de"` |
+| AC-35 | **pass** | Specs run here: 67 of 67 (`start-at-choice`, `arrow` and one more file of the name) |
+
+The developer's 56 cases are not repeated; my samples agree with them. R-3-5 to R-3-7 stay for the backlog.
+
+**Verdict:** approved. WP3 can be joined.
+
 ## For the memory
 - `lc-combobox` emits `queryChange` only for typed text: not on a choice, the × or a reset. A page that filters `options` itself puts them back on `touch`.
 - "No spec pins it" needs a grep of the specs *and* of what the class docs promise (free text) before a behaviour is called a bug.
