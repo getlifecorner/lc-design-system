@@ -110,6 +110,12 @@ describe('text on a fill, on paper', () => {
     expect(printed('chip', '.lc-chip--emphasis')).toEqual({ '--_tone-soft': 'transparent', '--_tone': 'var(--lc-mark)', '--_tone-line': 'currentColor' });
   });
 
+  it('the send button of a chat is its arrow in a line, under the pointer too', () => {
+    for (const state of ['', ':hover:not(:disabled)']) {
+      expect(printed('chat', `.lc-chat__send-btn${state}`)).toEqual({ background: 'transparent', color: 'var(--lc-mark)', border: '1px solid currentColor' });
+    }
+  });
+
   // `.btn-tone-…` and `.lc-chip--…` weigh as much as the rule that undoes them.
   it.each([
     ['button', '.btn-primary', /^\.btn-tone-/],
@@ -142,7 +148,7 @@ describe('a shape that has a meaning, on paper', () => {
     ['avatar', ['.lc-avatar__status']],
     ['badge', ['.lc-badge__dot']],
     ['card', ['.card__icon']],
-    ['chat', ['.lc-chat__dot']],
+    ['chat', ['.lc-chat__dot', '.lc-chat__send-btn--stop::after']],
     ['checkbox', ['.checkbox-box']],
     ['color-picker', ['.color-picker__dot', '.color-picker__native']],
     ['gallery', ['.gallery__more']],
@@ -167,6 +173,18 @@ describe('a shape that has a meaning, on paper', () => {
 
   it('alert has it in the rule of the tile itself', () => {
     expect(valuesOf(sheet('alert'), '.lc-alert__icon')['print-color-adjust']).toBe('exact');
+  });
+
+  it('the track of a slider is a thin line, with the value as a bar from its start', () => {
+    const line = 'linear-gradient(var(--lc-mark), var(--lc-mark))';
+    expect(printed('slider', '.slider__input')).toEqual({
+      'print-color-adjust': 'exact',
+      background: `${line} var(--_start, left)/var(--fill-percent, 0%) 100% no-repeat, ${line} center/100% 1px no-repeat`,
+    });
+    expect(printed('slider', '.slider__input:dir(rtl)')).toEqual({ '--_start': 'right' });
+    // Below 1024 px, as wide as a sheet, the input has borders of its own: the paper comes after them.
+    const rules = rulesOf(sheet('slider')).map((rule) => rule.at);
+    expect(rules.indexOf('@media print')).toBeGreaterThan(rules.lastIndexOf('@media (max-width: 1023.98px)'));
   });
 
   // `exact` would print the whole band, about half a sheet of ink, and take the choice from the reader.

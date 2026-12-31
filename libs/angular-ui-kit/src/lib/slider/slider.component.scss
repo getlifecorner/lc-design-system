@@ -170,13 +170,6 @@
   }
 }
 
-// The dots say which steps are passed, so they are printed too (since 4.3).
-@media print {
-  .slider__tick {
-    print-color-adjust: exact;
-  }
-}
-
 // 4.1: the thumb reaches 8 px below the track. Where the track is the last line of the
 // slider, the help text and the error keep their 4 px to the thumb, not to the track.
 .slider:has(> .slider__track-wrapper:last-child) + :is(lc-field-help, lc-field-error) {
@@ -195,6 +188,26 @@
     background-clip: padding-box;
     // 2 px along the track and, after the 20 px borders, 2 px across it: both ends are round.
     border-radius: 2px / 22px;
+  }
+}
+
+// On paper (since 4.3): the whole range is a thin line, the value a bar on it, and both are
+// printed, as the dots are. The stops of the gradient of the screen printed the bar over the
+// whole length. The shorthand resets the clip above, which two sized layers don't need.
+@media print {
+  .slider__input {
+    print-color-adjust: exact;
+    background:
+      linear-gradient(var(--lc-mark), var(--lc-mark)) var(--_start, left) / var(--fill-percent, 0%) 100% no-repeat,
+      linear-gradient(var(--lc-mark), var(--lc-mark)) center / 100% 1px no-repeat;
+
+    &:dir(rtl) {
+      --_start: right;
+    }
+  }
+
+  .slider__tick {
+    print-color-adjust: exact;
   }
 }
 

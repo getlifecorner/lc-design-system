@@ -554,6 +554,20 @@
   @include mix.focus-ring;
 }
 
+// On paper the fill is left out, and the arrow stands in a line (since 4.3).
+@media print {
+  .lc-chat__send-btn,
+  .lc-chat__send-btn:hover:not(:disabled) {
+    background: transparent;
+    color: var(--lc-mark);
+    border: 1px solid currentColor;
+  }
+
+  .lc-chat__send-btn--stop::after {
+    print-color-adjust: exact;
+  }
+}
+
 // 3.53 (request 074, fragen row 1): the character counter from 80 % of
 // `maxLength`, at the end of the action row before the send button (which
 // then drops its auto margin); at the limit in the warning ink, 600.
