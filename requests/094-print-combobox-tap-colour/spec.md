@@ -120,7 +120,7 @@ Four packages by folder; no file is edited by two of them except those named bel
 
 | Component | Where | Why |
 |---|---|---|
-| print only: band, frame, hero, avatar, badge, button, icon-tile, progress-bar, gantt-chart, pipeline, calendar; by the design also logo, summary-band, footer, pagination, chip (`emphasis`), gallery (active filter), list (initials in a member colour) | `@media print` and PDFs; every screen hash equal | AC-9 to AC-11, AC-24, AC-25 |
+| print only: band, frame, hero, avatar, badge, button, icon-tile, progress-bar, gantt-chart, pipeline, calendar; by the design also logo, summary-band, footer, pagination, chip (`emphasis`), gallery (active filter), list (initials in a member colour); by the review of WP1 (R-1-1 to R-1-4) also every floating part (no shadow), checkbox, radio, switch, slider, stepper, timeline, card, next-step-card, alert, toast, notification-center, chat, kanban-board, log-viewer, color-picker, assignment, avatar-group, gallery ("+6") | `@media print` and PDFs; every screen hash equal | AC-9 to AC-11, AC-24, AC-25 |
 | `lc-list` | rows with two end parts that wrapped: `link-rows-with-action-de` at 360 (first row 137 → 109 px, design §3.6), at 200 % text also `rich-items`, `contact-list`, `notification-list`, `focus-item`, `chevron-rows`, `german-labels`; `headings-in-columns` last row of each group (all widths) | AC-17, AC-29 |
 | `lc-gauge`, `lc-stacked-bar-chart` | only data that lapped or touched; no story expected | AC-18, AC-19 |
 | `lc-pipeline` | `progress-in-columns` at 360@32 (label below the node); nothing else | AC-20 |

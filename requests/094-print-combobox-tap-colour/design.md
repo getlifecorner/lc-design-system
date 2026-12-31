@@ -64,7 +64,7 @@ The sheet is the same with and without background graphics and from the light an
 | `lc-footer` `primary`, `dark` | White with the line of the foundation | `background: var(--lc-band-1)` (also over `--lc-footer-bg`; `dark` paints `--lc-ground-0` itself, 31 % ink without this) |
 | `lc-logo` `theme="auto"` in a band or frame | The logo for light grounds | Put the `.lc-band` and frame selectors of `on-dark` into the existing `@media screen` block. An explicit `theme="dark"` stays the page's choice |
 | `lc-button` `primary`, all tones, also `lc-button-link`, `lc-split-button` | No fill, border and label in the tone's ink, like `outline` | After the tones, at least as heavy as `.btn-tone-*`: `.btn-primary { --_fill: transparent; --_fill-hover: transparent; --_fill-active: transparent; --_on-fill: var(--_ink, var(--lc-mark)); border-color: currentColor }`. Other variants and disabled unchanged |
-| `lc-avatar` with initials or an icon | No fill, `--lc-ink`, a ring | `.lc-avatar:not(:has(> .lc-avatar__image))`: `box-sizing: border-box; background: none; color: var(--lc-ink); border: 1px solid var(--_ring, var(--lc-field-line))`; `.lc-avatar--member-n { --_ring: var(--lc-member-n) }`; `__status` `print-color-adjust: exact` |
+| `lc-avatar` with initials or an icon | No fill, `--lc-ink`, a ring | `.lc-avatar:not(:has(> .lc-avatar__image))`: `box-sizing: border-box; background: var(--lc-surface); print-color-adjust: exact; color: var(--lc-ink); border: 1px solid var(--_ring, var(--lc-field-line))` (white, so it covers its neighbour in a stack); `.lc-avatar--member-n { --_ring: var(--lc-member-n) }`; `__status` `print-color-adjust: exact` |
 | `lc-badge` | No fill, text and the existing `currentColor` border in the tone | `background-color: transparent; color: var(--_tone)`; `__dot` `exact` |
 | `lc-progress-bar`, `lc-icon-tile`, `lc-gantt-chart` | As on the light page | `print-color-adjust: exact` on `.progress-bar__track`, `.progress-bar__fill`, the tile's host, `.lc-gantt__bar`, `.lc-gantt__bar-progress`, `.lc-gantt__today` |
 | `lc-pipeline`, `lc-calendar` (WP2) | As on the light page | `exact` on `.lc-pipeline__node`, `.lc-pipeline__connector`; on the calendar's entries, dots and the mark of today, whose number keeps its light-page pair |
@@ -76,6 +76,9 @@ The sheet is the same with and without background graphics and from the light an
 | `lc-pagination` current page · `lc-chip` `emphasis` | `background: transparent; color: var(--lc-mark); border-color: currentColor`: 6.31:1. In the chip by its own names: `--_tone-soft: transparent; --_tone: var(--lc-mark); --_tone-line: currentColor` | WP1 |
 | `lc-gallery` active filter | the same | WP4 |
 | `lc-list` initials in a member colour | `.lc-list__avatar--member-n`: `background: none; box-shadow: inset 0 0 0 1px var(--lc-member-n)`; its `.lc-list__avatar-initials`: `color: var(--lc-ink)` | WP2 |
+| Every floating part: `--lc-shadow-float` | `0 0 transparent` wherever the roles are declared; the hairline stays. A blurred shadow is a solid grey block in macOS' renderer | WP1 (review R-1-1) |
+| Check box, radio, switch, stepper, timeline, the icon tiles of card, next-step card, alert and toast, and the small marks of eight more | `print-color-adjust: exact`; the list is in `review-wp1.md`, B | WP1 (R-1-2) |
+| `lc-slider` · send button of `lc-chat` · count of `lc-avatar-group` | The value as a bar on a 1 px line · an outline like `lc-button` · a ring | WP1 (R-1-3, R-1-4) |
 | Left as they are | Tooltips, the skip link, a picked or dragged item (never there in a print at rest); the dark `lc-provider-button` (a brand's own colours); disabled texts | – |
 
 **Why fills go and shapes stay:** a button's, badge's or avatar's fill says nothing the label doesn't; a bar's length, a tile's tone and a node's state are only in the colour. `exact` on the bands was rejected: 46 % ink, and it takes the choice from the reader.
@@ -103,13 +106,14 @@ The ground keeps its rule and takes white from `--lc-band-1/2`: white, not trans
 ```css
 @media print {
   .lc-band {
-    print-color-adjust: exact;
-    color: #fff;
-    --lc-ink: #fff; --lc-ink-2: #fff; --lc-mark: #fff;
-    --lc-band-1: #0d2e3c; --lc-band-2: #0d2e3c;
+    print-color-adjust: exact; /* also without the background graphics */
+    color-scheme: dark;
+    --lc-surface: #0d2e3c; /* the ground of the band */
   }
 }
 ```
+
+**Changed 2027-01-01 (review of WP1):** the snippet above is the developer's, shorter and with every role inside; new are the rows for shadows, small marks, slider, send button and count, and the white ground of the avatar. The selector `.lc-band.lc-band` in the block above is built as `.lc-band`: the order in the layer is enough.
 
 ### 3.2 Selected text (AC-14)
 
