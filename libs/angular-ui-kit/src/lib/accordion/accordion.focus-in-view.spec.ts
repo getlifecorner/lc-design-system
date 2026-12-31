@@ -6,16 +6,21 @@ import { AccordionComponent } from './accordion.component';
  * 4.3: an app opens a section and puts the focus into its field, as a form does with the first
  * wrong field. After a key press Firefox scrolls only as far as the line of the caret, and in the
  * body of a dialog the lower edge of the field could stay outside. The section now asks for the
- * whole field once it is open. jsdom has no layout, so the call is checked; the place is measured
- * in the browsers (story *First Wrong Field In A Dialog*).
+ * whole field once it is open, and before it for the message that `aria-describedby` names: it says
+ * what is wrong and stands below the field. jsdom has no layout, so the calls are checked; the place
+ * is measured in the browsers (story *First Wrong Field In A Dialog*).
  */
 @Component({
   imports: [AccordionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input class="outside" />
+    <p id="form-note">Fields with a star are required.</p>
     <lc-accordion title="Access" [(expanded)]="open">
       <input class="field" />
+      <input class="described" aria-describedby="hint form-note missing message" />
+      <p id="hint">First and last name</p>
+      <p id="message">Enter who has the key.</p>
       <lc-accordion title="More" [(expanded)]="inner"><p>Text</p></lc-accordion>
     </lc-accordion>
   `,
@@ -64,6 +69,18 @@ describe('lc-accordion, a field that takes the focus as its section opens (4.3)'
       expect(call.element).toBe(fixture.nativeElement.querySelector('.field'));
       expect(call.options).toEqual({ block: 'nearest' });
     }
+  });
+
+  it('comes with its message: first the descriptions in this section, then the field, which wins when both don\'t fit', async () => {
+    fixture.componentInstance.show('.described');
+    fixture.detectChanges();
+    await settle();
+    calls = [];
+    fixture.nativeElement.querySelector('details').dispatchEvent(new Event('toggle'));
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    // `form-note` lies outside the section and `missing` nowhere: both are left alone.
+    expect(calls.map((call) => call.element.id || call.element.className)).toEqual(['hint', 'message', 'described']);
+    expect(calls.map((call) => call.options)).toEqual(Array(3).fill({ block: 'nearest' }));
   });
 
   it('leaves the page where it is when the focus is elsewhere, or on the header', async () => {

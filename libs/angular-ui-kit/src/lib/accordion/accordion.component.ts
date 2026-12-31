@@ -116,7 +116,8 @@ export class AccordionComponent implements OnInit {
    * `<details open>`, also in prerendered HTML. Since 4.2 a field in the body
    * can take the focus right after the next render (`afterNextRender`); the
    * section is then open at once, so the browser can scroll to the field.
-   * Since 4.3 the whole field stands in view, also in a dialog in Firefox.
+   * Since 4.3 the whole field with its message (`aria-describedby`) stands in view, in a
+   * dialog or a drawer too; where both don't fit, the field does.
    * @default false
    */
   readonly expanded = model<boolean>(false);
@@ -300,14 +301,22 @@ export class AccordionComponent implements OnInit {
   }
 
   /**
-   * A field in the body that took the focus as the section opened stands in view as a whole (since 4.3).
-   * After a key press Firefox scrolls back until only the line of the caret shows, which can be after this
-   * event, so the next frame asks for the field. In view already, nothing scrolls.
+   * A field in the body that took the focus as the section opened stands in view as a whole, with its
+   * message (since 4.3). After a key press Firefox scrolls back until only the line of the caret shows, which
+   * can be after this event, so the next frame asks for both. In view already, nothing scrolls.
    */
   private showFocusedField(details: HTMLDetailsElement): void {
-    requestAnimationFrame(() =>
-      // `?.()`: jsdom has no `scrollIntoView`.
-      details.querySelector(':scope > .lc-accordion__column :focus')?.scrollIntoView?.({ block: 'nearest' }),
-    );
+    requestAnimationFrame(() => {
+      const body = details.querySelector(':scope > .lc-accordion__column');
+      const field = body?.querySelector(':focus');
+      if (!body || !field) return;
+      const root = field.getRootNode() as Document | ShadowRoot;
+      const messages = (field.getAttribute('aria-describedby') ?? '')
+        .split(/\s+/)
+        .map((id) => root.getElementById(id))
+        .filter((element) => body.contains(element));
+      // The field comes last, so it wins when both don't fit. `?.()`: jsdom has no `scrollIntoView`.
+      for (const element of [...messages, field]) element?.scrollIntoView?.({ block: 'nearest' });
+    });
   }
 }

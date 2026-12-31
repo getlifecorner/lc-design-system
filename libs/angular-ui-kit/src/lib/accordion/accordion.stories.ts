@@ -687,7 +687,7 @@ afterNextRender(() => field().focusBoundControl(), { injector: this.injector });
   render: () => ({ template: '<lc-story-first-wrong-field />' }),
 };
 
-/** Since 4.3: the field stands in view in the scrolling body of a dialog too. */
+/** Since 4.3: the field and its message stand in view in the scrolling body of a dialog too. */
 export const FirstWrongFieldInADialog: Story = {
   name: 'First Wrong Field In A Dialog',
   decorators: [moduleMetadata({ imports: [WrongFieldInOverlayStoryComponent] })],
@@ -696,7 +696,7 @@ export const FirstWrongFieldInADialog: Story = {
     docs: {
       description: {
         story:
-          'Since 4.3: press Enter in "Project". The section with the wrong field opens, the field takes the focus and stands completely inside the scrolling body of the dialog, in every browser (before, Firefox could leave its lower edge outside).',
+          'Since 4.3: press Enter in "Project". The section with the wrong field opens, the field takes the focus and stands completely inside the scrolling body of the dialog, with the message below it, in every browser (before, the message could stay below the edge, in Firefox also a part of the field).',
       },
     },
   },
@@ -712,7 +712,7 @@ export const FirstWrongFieldInADrawer: Story = {
     controls: { disable: true },
     docs: {
       description: {
-        story: 'Since 4.3: the same form in a drawer. Enter in "Project" opens the second section, and its field stands completely in the drawer\'s scrolling body.',
+        story: 'Since 4.3: the same form in a drawer. Enter in "Project" opens the second section, and its field stands completely in the drawer\'s scrolling body, with its message.',
       },
     },
   },
