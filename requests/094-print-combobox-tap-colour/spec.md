@@ -131,7 +131,6 @@ Four packages by folder; no file is edited by two of them except those named bel
 | `lc-combobox`, `lc-search-input`, assignment search | a cut placeholder shows „…“ (`combobox--in-a-narrow-column`) | AC-33, AC-34 |
 | `lc-menu` | a panel at the window edge shifts to 8 px | AC-50 |
 | stories | `description-list` (2), `timeline--entry-tones`, `row-actions-de`, `chat--padding-hooks-de`, `list--settings-menu` (names only) | AC-23, AC-31, AC-45 |
-| `lc-combobox`, behaviour | after leaving, every single-choice field with a value shows the label of its choice again, and `queryChange` emits it if the text differed; `startAtChoice` is not needed for it (design §3.4, *Fixed*) | AC-35 |
 | behaviour, no pixels | ArrowUp, one layer per click, gallery focus, accordion in Firefox and with a target, calendar hit area | AC-30, AC-36, AC-40, AC-42, AC-46, AC-47 |
 | roles, seen only when used | selection on dark parts, tap tint on touch | AC-14, AC-15 |
 

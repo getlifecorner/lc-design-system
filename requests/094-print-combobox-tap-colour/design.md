@@ -39,9 +39,9 @@ No new input, no new hook. `--lc-badge-bg/-fg`, `--lc-avatar-bg/-fg`, `--lc-foot
 
 | Input | Type | Default | JSDoc |
 |---|---|---|---|
-| `startAtChoice` | `boolean` (`booleanAttribute`) | `false` | Opens the list at the choice, as `lc-select` does (since 4.3): the list shows every option until the user types, with the choice marked, the arrow keys start at it, and typing replaces its text instead of adding to it. For a single choice from a given list. Text that is no choice goes when the focus leaves the field. `showArrow` includes it. No effect with `multiple`. |
+| `startAtChoice` | `boolean` (`booleanAttribute`) | `false` | Opens the list at the choice, as `lc-select` does (since 4.3): the list shows every option until the user types, with the choice marked, the arrow keys start at it, and typing replaces its text instead of adding to it. For a single choice from a given list. When the focus leaves the field, the text of the choice comes back, also in an emptied field, and text without a choice goes; the × is what clears the value. `queryChange` doesn't report that: a page that filters `options` itself passes all of them again on `touch`. `showArrow` includes it. No effect with `multiple`. |
 
-`queryChange` stays what the user types, JSDoc: "The text the user types. Not emitted when an option is chosen, the × clears the field or the label of a choice comes back." JSDoc of `startAtChoice` ends with: "A page that filters `options` itself passes all of them again on `touch`." No other name or type changes. (Corrected in review WP3, R-3-1.)
+`queryChange` stays what the user types, JSDoc: "The text the user types. Not emitted when an option is chosen, the × clears the field or the text of the choice comes back." The JSDoc of `value` stays as in 4.2.0. No other name or type changes. (Corrected in review WP3, R-3-1.)
 
 ### WP2 · `lc-pipeline`
 
@@ -144,7 +144,7 @@ The ground keeps its rule and takes white from `--lc-band-1/2`: white, not trans
 | × | Clears for good | same | same |
 
 **Change note (review WP3, 2026-12-29).** The first version put the label back in every single-choice field and emitted `queryChange` with it. That was wrong, and the build only followed it:
-- **Plain field.** "Free-text input with suggestions" is what the class documents. A page that takes a street from the list and lets the user add " b" reads the text from `queryChange`; it works in 4.2.0 and lost the text in the first version, with no input to get it back. AC-35 says "Off: … unchanged", and an assertion did pin the text (`combobox.arrow.spec.ts`). A field for a choice from a given list sets `startAtChoice`, one attribute.
+- **Plain field.** "Free-text input with suggestions" is what the class documents. A page that takes a street from the list and lets the user add " b" reads the text from `queryChange`; it works in 4.2.0 and lost the text in the first version, with no input to get it back (tried `[value]="null"` with `controlled` too). AC-35 says "Off: … unchanged", and an assertion did pin the text (`combobox.arrow.spec.ts`). A field for a choice from a given list sets `startAtChoice`, one attribute.
 - **No event when the label comes back.** The label as a query leaves a page that filters `options` itself with a list of one, or of none where its server doesn't know the composed label (`showArrow` in 4.2.0: all options after emptying). `''` means "the user emptied the field" and makes a page that clears its value on it lose the choice. Choosing an option emits no `queryChange` either, so such a page needs `(touch)` to put its options back in both cases. Measured in `review-wp3.md`.
 
 **Build notes:** split `arrow()`: a new computed `startsAtChoice = (startAtChoice() || showArrow()) && !multiple()` takes its place in `showsChoice`, `chosenIndex`, scrolling, `onFrameClick`, `selectChoiceText`; `arrow()` keeps only the button and the class. `settleText()` runs for `startsAtChoice()` after the 200 ms, sets the label back and emits nothing. `focus()` calls `selectChoiceText()` too. When only the window changes, nothing is put back (as now).
