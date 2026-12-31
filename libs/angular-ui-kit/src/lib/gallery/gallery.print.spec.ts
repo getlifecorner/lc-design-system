@@ -23,7 +23,10 @@ describe('lc-gallery on paper', () => {
     expect(CSS.indexOf('.gallery__filter-btn--active:hover')).toBeLessThan(PRINT_AT);
   });
 
-  it('leaves the choice of printing fills to the reader', () => {
-    expect(PRINT).not.toContain('print-color-adjust');
+  // The tile that counts the hidden pictures is the one fill of the sheet that is always
+  // printed: its light number stands on it. The filter needs none.
+  it('leaves the choice of printing the fill of a filter to the reader', () => {
+    const exact = [...CSS.matchAll(/([^{}]*)\{([^{}]*print-color-adjust[^{}]*)\}/g)].map((rule) => rule[1].trim());
+    expect(exact).toEqual(['.gallery__more']);
   });
 });
