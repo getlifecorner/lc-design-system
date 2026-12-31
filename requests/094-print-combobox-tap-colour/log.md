@@ -33,3 +33,6 @@ Times come from `date '+%Y-%m-%d %H:%M'` when the row is written, never estimate
 | 2027-01-01 00:30 | ui-ux-designer (review WP1, round 2) → dispatcher | done | WP1 approved (`fce93150`) | Join WP1; R-1-8 goes to the backlog |
 | 2027-01-01 00:30 | ui-ux-designer (review WP2, round 2) → web-developer | changes-requested | A third way for the missed value: rule E, a WebKit-only block | Build R-2-4; when the table of round 2 holds, WP2 can be joined without another review |
 | 2027-01-01 00:34 | dispatcher | done | WP1 joined (`1d677761`): Jest 663 suites green after one list was extended (`button.overflow-wrap.spec.ts`: the file upload of WP3 is the seventh place), lint 0, production build | WP2 and WP4 follow |
+| 2027-01-01 00:35 | web-developer (WP2) → dispatcher | done | R-2-4 built (`0d242c64`), the table of round 2 holds | Join WP2 |
+| 2027-01-01 00:39 | web-developer (WP4) → dispatcher | done | R-4-1 and R-4-2 built (`6cb10097`), measured in three engines | Join WP4 |
+| 2027-01-01 00:39 | dispatcher | done | WP2 joined (`1896e1b1`): lint 0, production build, Jest 667 suites, two of them again alone (the button list grew to eight places; a Jest worker crashed in the month grid, green alone) | WP4 follows |
