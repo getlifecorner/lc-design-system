@@ -36,3 +36,6 @@ Times come from `date '+%Y-%m-%d %H:%M'` when the row is written, never estimate
 | 2027-01-01 00:35 | web-developer (WP2) → dispatcher | done | R-2-4 built (`0d242c64`), the table of round 2 holds | Join WP2 |
 | 2027-01-01 00:39 | web-developer (WP4) → dispatcher | done | R-4-1 and R-4-2 built (`6cb10097`), measured in three engines | Join WP4 |
 | 2027-01-01 00:39 | dispatcher | done | WP2 joined (`1896e1b1`): lint 0, production build, Jest 667 suites, two of them again alone (the button list grew to eight places; a Jest worker crashed in the month grid, green alone) | WP4 follows |
+| 2027-01-01 00:48 | dispatcher | done | WP4 joined (`90bcf01a`), all four parts together: lint 0, typecheck, Jest 669 suites (one assertion of `gallery.print.spec.ts` corrected: WP1 prints the tile with the number), `test:tools` 140, Storybook 1,792 stories, demo and guard, entries 34, consumer check, trusted types 194 | Joined build report and one changelog draft |
+| 2027-01-01 00:48 | dispatcher → web-developer (WP1) | open | The release needs one report and one draft | `build.md`, changelog draft, docs pages, causes of all picture differences, axe |
+| 2027-01-01 00:48 | dispatcher → ui-ux-designer (WP4) | open | Three points were left for the joined state | Accordion stories, placeholder on the rail, gallery on paper |
