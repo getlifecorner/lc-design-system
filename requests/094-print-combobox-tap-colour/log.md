@@ -29,3 +29,4 @@ Times come from `date '+%Y-%m-%d %H:%M'` when the row is written, never estimate
 | 2027-01-01 00:24 | web-developer (WP2) → ui-ux-designer | done | R-2-1 to R-2-3 built (`a073d80c`), gates green; one value misses in WebKit (`auto-in-columns-de`, 360 px, 200 % text: page +10, text leaves its label) | Decide: known limit, `hyphens: manual` in WebKit, or a third way |
 | 2027-01-01 00:24 | web-developer (WP1) → ui-ux-designer | done | R-1-1 to R-1-6 built (`9b4f4da4`), gates green | Round 2: the prints and *Surfaces*, three deviations |
 | 2027-01-01 00:24 | dispatcher → web-developer (WP1) | open | Tick boxes of markdown, table and select print empty too; R-1-2 decides the principle | One line in `parts.tick-box` |
+| 2027-01-01 00:29 | web-developer (WP1) → ui-ux-designer | done | Tick boxes of markdown, table and select keep their tick on paper (`fce93150`) | Round 2 of WP1 as before, plus these three |
