@@ -7,7 +7,7 @@ const meta: Meta<GaugeComponent> = {
   tags: ['autodocs'],
   argTypes: {
     tone: { control: 'select', options: ['primary', 'neutral', 'success', 'warning', 'danger', 'info'], description: 'Tone of the value arc.', table: { defaultValue: { summary: 'primary' } } },
-    size: { control: 'select', options: ['sm', 'md', 'lg'], description: "Size preset: the arc's diameter is 100, 160 or 220 px at most; the gauge takes less than its cell, never more.", table: { defaultValue: { summary: 'md' } } },
+    size: { control: 'select', options: ['sm', 'md', 'lg'], description: "Size preset: the arc's diameter is 100, 160 or 220 px at most; the gauge takes less than its cell, never more. `sm` has room for a scale up to four figures; for more use `formatValue` or turn `showScale` off.", table: { defaultValue: { summary: 'md' } } },
     chartLabel: { control: 'text', description: 'The words the generated name starts with (since 4.1); the title of the chart works too, and an empty string leaves them out. Not used with `ariaLabel`, nor with `label`.', table: { defaultValue: { summary: "'Gauge'" } } },
     valueOfLabel: { control: 'text', description: 'The value and its maximum in the generated name (since 4.1).', table: { defaultValue: { summary: "'{value} of {max}'" } } },
   },

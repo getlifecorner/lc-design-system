@@ -60,7 +60,8 @@ export class GaugeComponent {
   /**
    * Size preset: the arc's diameter is 100, 160 or 220 px at most; the gauge takes
    * less than its cell, never more. With enlarged text it grows as a whole, as far as
-   * its cell is wide (since 4.1).
+   * its cell is wide (since 4.1). `sm` has room for a scale up to four figures; for
+   * more use `formatValue` or turn `showScale` off.
    * @default 'md'
    */
   size = input<GaugeSize>('md');
