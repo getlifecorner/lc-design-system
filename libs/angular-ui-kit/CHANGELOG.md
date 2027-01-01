@@ -2,6 +2,80 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.3.0] - 2027-01-01
+
+Paper that says the same as the screen, a combobox that starts at its choice, and text that keeps its room when it grows. Bands and the frame print light, and what says something by its colour is on paper without the browser's option "Background graphics" too. A tap on a phone shows a tint of your own colour, a pipeline finds its direction itself, a click beside an open list closes only the list, and more parts hold at 200 % text. No API breaks; what looks or behaves differently without a change of yours is named under *Changed* and *Fixed*.
+
+### Added
+
+- **`lc-combobox startAtChoice`**: opens the list at the choice, as `lc-select` does, for a single choice from a given list. The list shows every option until the user types, with the choice marked; the arrow keys start at it, and typing replaces its text instead of adding to it. When the focus leaves the field, the text of the choice comes back, also in an emptied field, so the field shows what a form saves; the × clears the value. `queryChange` doesn't report that: a page that filters `options` itself passes all of them again on `touch`. `showArrow` includes it. Off by default, and without effect with `multiple`.
+- **`lc-pipeline orientation="auto"`**: a line that finds its direction itself. It is horizontal, and stands upright where its steps have less than 44 px (five steps below 252 px), for example in two cards side by side on a phone, where five steps made the page wider than the screen. It needs no list of breakpoints and holds in prerendered HTML. The default stays `horizontal`; with `activeStep` a line did this already.
+- **`lc-sidenav-placeholder showCollapseToggle`**: draws the row of the collapse button that `lc-sidenav showCollapseToggle` has at its bottom. Set it on both, and nothing moves when the navigation takes the placeholder's place (0 px at 1280 px, also with enlarged text). Off by default.
+- **`--lc-tap`**, the tint that a phone lays over a link, a button or a row while it is tapped: 10 % of `--lc-mark` in place of the browser's light blue or grey, in both themes, on a band and in the frame. Text keeps at least 4.5:1 under it. A part that shows the tap in its own way switches the tint off with `-webkit-tap-highlight-color: transparent`, as `lc-bottom-nav` does.
+
+### Changed
+
+- **On paper, colours that say something are always there, and nothing prints as white on white.** A browser leaves background graphics out unless the reader asks for them, so a dark band printed its light text on white (2.6:1), a checked box printed empty and a switch not at all. Nothing changes on screen; now a sheet reads the same with and without the graphics:
+  - **Bands and the frame print light.** `.lc-band`, `.lc-frame`, `lc-hero`, `lc-summary-band` and a dark `lc-footer` are white, with dark text (16.5:1, no text below 4.5:1) and a line around them, and `lc-logo` shows its file for light grounds. To keep a dark band, see *Colors → On paper* in the docs.
+  - **Filled parts print as an outline**, with the text in the colour of their tone (from 5.9:1): `lc-button`, `lc-badge`, the current page of `lc-pagination`, `lc-chip variant="emphasis"`, the send button of `lc-chat` and the active filter of `lc-gallery`. Initials in `lc-avatar`, and those in a member's colour in `lc-list`, are dark in a ring; in `lc-avatar-group` each face covers the ring of the one before. The colours of your own in `--lc-badge-bg`, `--lc-badge-fg`, `--lc-avatar-bg`, `--lc-avatar-fg` and the `--lc-footer-bg` of a dark footer are not read on paper.
+  - **Shapes are always printed**: `lc-checkbox`, `lc-radio`, `lc-switch`, `lc-slider`, `lc-stepper`, `lc-timeline`, `lc-progress-bar`, the boxes to tick in `lc-table`, `lc-select` and `lc-markdown`, `lc-icon-tile` and the icon tiles of `lc-card`, `lc-alert` and `lc-toast`, the steps and lines of `lc-pipeline`, the events, the marks and today in `lc-calendar`, the bars and the line of today in `lc-gantt-chart`, the tile with the number in `lc-gallery`, the status of `lc-avatar` and the dot of `lc-badge`.
+  - **Shadows are left out**; the line of the part stays. Some print systems drew a soft shadow as a solid grey block.
+- **One layer per click**: with the list of `lc-select`, `lc-combobox`, `lc-datepicker` or `lc-date-range-picker` open in an `lc-popover`, `lc-modal` or `lc-drawer`, a click beside both closes only the list. The next click closes what is around it. Before, one click could close both. Escape has always gone in these two steps.
+- **A placeholder wider than its field ends in "…"** in every field of one line; before, it was cut inside a letter. While the field has the focus, Chrome and Safari show it without the dots. A value that is too long is cut as before.
+- **`lc-list`, a badge and an action below the text**: where the end of a row has a line of its own, its parts stand side by side at the end edge instead of one below the other. A row with a badge and a button on a phone is 109 px high instead of 137; with enlarged text such rows are 43 to 48 px less high. Beside the text they stand as before.
+- **`lc-assignment` on phones**: the row of items keeps its room below, also when its heading or an item takes two lines (the items could reach 4 px out of their area). On such a screen (touch, a place narrower than 36rem) `--lc-assignment-pool-max-height` no longer has a default limit; a value that a page sets counts as before.
+- **`lc-header userMenuTrigger="avatar"` with enlarged text**: the avatar grows to 48 px at most and keeps at least 8 px to both edges of the bar, which it touched before. At 360 px and 200 % the actions fit beside the name again: a header is 86 px high instead of 150. Normal text size is unchanged.
+
+### Fixed
+
+**Colours and forms**
+
+- **Selected text on a dark ground** can be read: 9.7:1 in a dark field, where the reader's light colour lay under light text (1.3:1). It applies on a dark page, in `.lc-theme-dark`, on a band and in the frame. A light page and forced colours keep the reader's own colour, and a `::selection` of your app wins.
+- **`lc-combobox`, ArrowUp** with nothing highlighted goes to the last option; it went to the last but one.
+- **`lc-stepper` in a crowded row** (608 to 840 px): long labels get a hyphen instead of breaking inside a syllable, and the lines between the steps give way first, so more text stays on one line. Wider rows and the compact form are as before.
+
+**Lists, dialogs and navigation**
+
+- **`lc-accordion` in a dialog or a drawer**: a field that takes the focus as its section opens (the first wrong field of a form) stands completely in view, together with the message that its `aria-describedby` names. Before, the message could stay below the edge, and in Firefox a part of the field. It holds with `scroll-behavior: smooth` too.
+- **`lc-accordion` with a link target inside**: while the address names a target in a section, its header opens and closes it with the usual motion. A link into a closed section still opens it at once.
+- **`lc-gallery`**: Next and Previous by keyboard up to the last and the first picture keep the focus in the full-size view; it fell to the page when the button disappeared.
+- **`lc-menu`**: a panel at the edge of the window keeps the 8 px its documentation promises, also at the right edge in RTL and when it opens upwards (0 to 7 px before).
+- **`lc-list multiColumn`**: no line under the last row of a column group.
+- **`lc-calendar`, month on a tablet**: a tap near the edge of a day picks that day; the area of the number reached 4 px into its neighbours.
+
+**Charts and progress**
+
+- **`lc-pipeline` in a narrow column**: a progress line (`activeStep`) with less than 7rem of room puts each label below its node, where it has the whole column. In a column of 104 px at 200 % text a label had 24 px and broke every one or two letters. In Safari with enlarged text a long word of a horizontal line no longer runs into the next label (it stood up to 38 px out of its column).
+- **`lc-gauge`**: a value of many figures ("1000000 €") no longer runs into the ends of the scale: it gets smaller, in steps, and then stands higher in the arc (`md`, `lg`). A value that had room is unchanged.
+- **`lc-stacked-bar-chart`**: long names and totals that would touch are shortened or thinned out at normal text size too. A chart in which nothing touches is unchanged.
+
+**Text at 125 to 200 %** (at 100 % nothing changes)
+
+- **`lc-stepper orientation="vertical"`**: two steppers beside each other keep to the page. On a 360 px phone with text at 200 % they were 156 px wider than the window. A label with little room stands below its circle.
+- **`lc-file-upload` beside a long text** gets as narrow as the other fields (118 px on a 320 px phone at 200 %); before, it asked for 216 px, with `variant="image"` for 320 px, and the page ran out of the window.
+- **`lc-sidenav` and `lc-bottom-nav`**: a capitalised name that doesn't fit its line breaks at a syllable, with a hyphen, in Chromium too. The bottom bar gets lower by it: at 320 px and 200 %, five German names take 149 instead of 181 px.
+- **`lc-sidenav-placeholder`**: the shapes for `railTopHeight` and `bottomHeight` stay inside the collapsed rail (at 200 % they were 88 px wide on a rail of 66 px).
+- **`lc-description-list` and `lc-timeline`**: a long word in the action of a row or in a badge gets a hyphen and stays inside its entry.
+- **`lc-assignment`**: the items of the row on a phone are equally high.
+
+**Docs**
+
+- `lc-pipeline orientation` names the room a line needs, `lc-table caption` the case of a box as wide as its content, `lc-list action` the name a symbol needs, `lc-avatar-group` the text beside it, and `lc-gauge size` which scales `sm` has room for.
+
+### Compatibility
+
+- **No API breaks.** Every new input is optional and off by default, and a page renders as in 4.2, except for what is listed under *Changed* and *Fixed*. No new dependency; the peer range stays `^22.0.0`.
+- **Visual baselines that move at normal text size**: fields whose placeholder is wider than the field, `lc-list` rows whose badge and action stand below the text, the last row of a group in `lc-list multiColumn`, `lc-stepper` in a crowded row, `lc-gauge` and `lc-stacked-bar-chart` where texts touched, and every printed page.
+
+### Migration
+
+Nothing has to change. Worth a look after the update:
+
+- A rule for `-webkit-tap-highlight-color` on the `:root` of your app can go; `--lc-tap` sets the tint.
+- A `--lc-assignment-pool-max-height` lower than the row lays the items over the fields on a phone: set such a value for `(pointer: fine)` only.
+- Print rules of your own that turned a band or a filled part light, or that forced their colours, can go.
+- A test that closes a dialog or a popover by one click beside it, while a list is open in it, needs a second click.
+
 ## [4.2.0] - 2026-12-28
 
 Lists and tables that read well on a phone, text that stays whole at 200 %, and contrast that holds in every state: a badge goes below its text before it squeezes it, the amounts of a phone list stand below one another, running text has one size across the kit, and labels on coloured or tinted grounds have at least 4.5:1. New are a combobox that looks like a select, fields that show only what the page decides, a number field as wide as its column, lists that close their card from a component of your own, and a placeholder for every form of the side navigation. A dark page prints in the light theme. No API breaks; what looks or behaves differently without a change of yours is named under *Changed* and *Fixed*, and the visual baselines that move under *Compatibility*.
