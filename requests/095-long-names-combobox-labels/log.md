@@ -14,3 +14,4 @@ Times come from `date '+%Y-%m-%d %H:%M'` when the row is written, never estimate
 |---|---|---|---|---|
 | 2027-01-01 22:30 | dispatcher → spec-writer | open | New bundle, started by the owner | Write the spec for this request |
 | 2027-01-01 22:32 | spec-writer → web-developer | done | No item needs a new API or visual design; each follows an existing rule of the kit | Implement AC-1 to AC-19 of requests/095-long-names-combobox-labels/spec.md on a branch (4.3.1, patch), comparing against the frozen 4.3.0 builds and tmp/story-shots/094/all |
+| 2027-01-02 00:06 | web-developer → ui-ux-designer | done | AC-1 to AC-19 are built on `fix/4.3.1-long-names-combobox-labels` (`2108cd12`), all gates green, no design question open | Review request 095 (stories `charts-bar-chart--many-long-names`, `-de`; combobox, field labels at 200 %, collapse button, docs page *Surfaces* at 360 px) |
