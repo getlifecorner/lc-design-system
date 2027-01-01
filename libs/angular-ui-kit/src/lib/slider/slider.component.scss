@@ -249,3 +249,12 @@
     background-color: Highlight;
   }
 }
+
+// Enlarged text: a word wider than the room beside the value breaks, with a hyphen in the
+// page's `lang` (4.3.1). The text is a flex item, so the letter of its own is the item's.
+@include mix.enlarged-text {
+  .slider__text {
+    min-inline-size: 0;
+    @include mix.field-label-enlarged;
+  }
+}

@@ -145,11 +145,14 @@ describe('BarChartComponent with enlarged text', () => {
     expect(moved).toBeGreaterThan(0);
   });
 
-  it('axis shortens names to their column with enlarged text only', () => {
+  it('axis shortens names to their column with enlarged text, and where two would touch at 100 % (4.3.1)', () => {
     render(312, 15, { data: DEPARTMENTS });
     expect(texts('.lc-bar-chart__label')).toEqual(['Planung', 'Gewäch…', 'Dachbe…']);
+    render(312, 10, { data: DEPARTMENTS });
+    expect(texts('.lc-bar-chart__label')).toEqual(['Planung', 'Gewächshaus', 'Dachbegrünung']);
+    // In 180 px the second name lay over the third one.
     render(180, 10, { data: DEPARTMENTS });
-    expect(texts('.lc-bar-chart__label').slice(0, 2)).toEqual(['Planung', 'Gewächshaus']);
+    expect(texts('.lc-bar-chart__label')).toEqual(['Plan…', 'Gew…', 'Dach…']);
   });
 
   it('values that would overlap are left out at 100 % text too, and the name keeps every one', () => {

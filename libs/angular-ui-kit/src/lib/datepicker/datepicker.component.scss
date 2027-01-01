@@ -485,6 +485,11 @@
   .lc-datepicker-month__name {
     display: none;
   }
+
+  // 4.3.1: an English word with a capital letter gets its hyphen in Chromium too.
+  .lc-datepicker__label {
+    @include mix.hyphenate-capital;
+  }
 }
 
 @media (forced-colors: active) {

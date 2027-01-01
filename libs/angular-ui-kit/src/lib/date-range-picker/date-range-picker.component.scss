@@ -94,11 +94,6 @@
     white-space: nowrap;
 
     &--placeholder { color: var(--lc-ink-3); }
-
-    // Enlarged text: both days stay readable, on two lines if need be.
-    @include mix.enlarged-text {
-      white-space: normal;
-    }
   }
 
   // Since 4.0 the kit's ×, in front of the calendar icon as in lc-datepicker. It lies over
@@ -284,5 +279,17 @@
 
   .lc-drp__day.lc-drp__day--disabled {
     color: GrayText;
+  }
+}
+
+// Enlarged text: both days stay readable, on two lines if need be, and a word of the label
+// wider than the field gets a hyphen in the page's `lang` (4.3.1).
+@include mix.enlarged-text {
+  .lc-drp__value {
+    white-space: normal;
+  }
+
+  .lc-drp__label {
+    @include mix.field-label-enlarged;
   }
 }

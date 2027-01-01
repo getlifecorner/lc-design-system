@@ -159,7 +159,7 @@ describe('rules for enlarged text only', () => {
       expect([10, 16, 18, 20, 32].map(at)).toEqual([0, 0, 0, 1, 1]);
     });
 
-    it('is read by forty-six components, each in one block after the rules it changes', () => {
+    it('is read by fifty-six components, each in one block after the rules it changes', () => {
       const readers = componentSheets.filter((file) => rulesOf(file).some((rule) => rule.at.includes('--_lc-text-enlarged')));
       expect(readers).toEqual([
         // Since 4.2: the parts of a projected header wrap.
@@ -175,11 +175,19 @@ describe('rules for enlarged text only', () => {
         // Since 4.1: the view switch takes rows, and a day keeps to its column.
         'calendar/calendar.component.scss',
         'card/card.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'checkbox/checkbox-group.component.scss',
         // Since 4.1: a word wider than the field gets a hyphen (`labels.large-text.spec.ts`).
         'checkbox/checkbox.component.scss',
         // Since 4.2: a label longer than its place wraps inside the chip.
         'chip/chip.component.scss',
         'choice-prompt/choice-prompt.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'color-picker/color-picker.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'combobox/combobox.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'copy-field/copy-field.component.scss',
         'date-range-picker/date-range-picker.component.scss',
         // Since 4.2: the months have their short names.
         'datepicker/datepicker.component.scss',
@@ -210,9 +218,15 @@ describe('rules for enlarged text only', () => {
         'month-grid/month-grid.component.scss',
         // Since 4.1: a long title takes a second line inside the panel; since 4.2 that of a row, too.
         'notification-center/notification-center.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'number-input/number-input.component.scss',
         'pagination/pagination.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'password-input/password-input.component.scss',
         // Since 4.2: every horizontal line stacks in a narrow place, as the progress line does.
         'pipeline/pipeline.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'radio/radio-group.component.scss',
         'radio/radio.component.scss',
         // Since 4.1: at enlarged text the value of the stars may take a line of its own at every width.
         'rating/rating.component.scss',
@@ -224,6 +238,8 @@ describe('rules for enlarged text only', () => {
         'sidenav-placeholder/sidenav-placeholder.component.scss',
         // Since 4.1 the drawer, since 4.2 the docked rail: every name is whole.
         'sidenav/sidenav.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'slider/slider.component.scss',
         // Since 4.1: as in the donut chart.
         'stacked-bar-chart/stacked-bar-chart.component.scss',
         'stat-trend/stat-trend.component.scss',
@@ -237,11 +253,15 @@ describe('rules for enlarged text only', () => {
         'switch/switch.component.scss',
         // Since 4.2: the title of a phone row shows all of its lines.
         'table/table.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'tag-input/tag-input.component.scss',
         'textarea/textarea.component.scss',
         // Since 4.3: a badge wider than its entry takes a second line.
         'timeline/timeline.component.scss',
         'toast/toast.component.scss',
         'toggle-group/toggle-group.component.scss',
+        // Since 4.3.1: a long word in the label gets a hyphen (`field-labels.spec.ts`).
+        'verification-code-input/verification-code-input.component.scss',
       ]);
       for (const file of readers) {
         const rules = rulesOf(file);

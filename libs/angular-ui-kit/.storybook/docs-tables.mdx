@@ -1,0 +1,55 @@
+import { AnchorMdx, ArgTypes, CodeOrSourceMdx, Controls, HeadersMdx, Markdown } from '@storybook/addon-docs/blocks';
+import { useEffect, useRef, useState } from 'react';
+
+{/* The tables of the docs pages. One that would pass the window's edge scrolls sideways in a box of its own, so the page
+stays as wide as the window. Only then the box is a tab stop with a name; otherwise it is a plain div and the page looks
+as if it weren't there. The table inside stays a table. The styles are in preview-head.html. */}
+
+export const TableBox = ({ children }) => {
+  const box = useRef(null);
+  const [name, setName] = useState('');
+  useEffect(() => {
+    // The page already put this table into a box that scrolls (Sample Company).
+    if (box.current.parentElement.closest('[tabindex="0"]')) return;
+    const seen = new ResizeObserver(() => {
+      const table = box.current.querySelector('table');
+      if (table) seen.observe(table);
+      const heads = [...(table?.querySelectorAll('thead th') ?? [])].map((head) => head.textContent.trim()).filter(Boolean);
+      const edge = box.current.getBoundingClientRect().left + box.current.scrollWidth;
+      setName(edge > document.documentElement.clientWidth ? `Table: ${heads.join(', ')}` : '');
+    });
+    seen.observe(box.current);
+    seen.observe(document.documentElement);
+    return () => seen.disconnect();
+  }, []);
+  return (
+    <div ref={box} data-lc-docs-table="" {...(name && { tabIndex: 0, role: 'group', 'aria-label': name })}>
+      {children}
+    </div>
+  );
+};
+
+export const TableInBox = (props) => (
+  <TableBox>
+    <table {...props} />
+  </TableBox>
+);
+
+export const markdownParts = { code: CodeOrSourceMdx, a: AnchorMdx, ...HeadersMdx, table: TableInBox };
+
+{/* By the names Storybook looks them up with: a table of an .mdx page, of a Markdown text, and of the inputs. */}
+
+export const docsTables = {
+  table: TableInBox,
+  Markdown: (props) => <Markdown {...props} options={{ ...props.options, forceBlock: true, overrides: { ...markdownParts, ...props.options?.overrides } }} />,
+  Controls: (props) => (
+    <TableBox>
+      <Controls {...props} />
+    </TableBox>
+  ),
+  ArgTypes: (props) => (
+    <TableBox>
+      <ArgTypes {...props} />
+    </TableBox>
+  ),
+};

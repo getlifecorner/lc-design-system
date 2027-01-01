@@ -22,7 +22,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { FormValueControl } from '@angular/forms/signals';
 import { OverlayModule } from '@angular/cdk/overlay';
-import { Observable, Subject, catchError, debounce, defer, of, switchMap, timer } from 'rxjs';
+import { Observable, Subject, catchError, debounce, defer, map, of, switchMap, timer } from 'rxjs';
 import { IconComponent, ɵprovideKitIcons } from '@lifecorner/angular-ui-kit/icon';
 import { ICON_PLUS, ICON_X_MARK } from '@lifecorner/angular-ui-kit/icons';
 import { SpinnerComponent } from '@lifecorner/angular-ui-kit/spinner';
@@ -295,8 +295,8 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   /**
    * Whether the list opens when the field gets focus (since 3.32). With
    * `false`, focus alone (`focus()` from the page, Tab) leaves the list closed
-   * and `aria-expanded="false"`; a click or tap on the field, typing or
-   * ArrowDown opens it. Use it in forms that move focus into the field
+   * and `aria-expanded="false"`; a click or tap on the field, typing or an
+   * arrow key opens it. Use it in forms that move focus into the field
    * themselves, on open or to the first invalid field after a rejected save.
    * Escape and choosing an option work as before.
    * @default true
@@ -321,7 +321,9 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    * from a given list. When the focus leaves the field, the text of the choice comes back,
    * also in an emptied field, and text without a choice goes; the × is what clears the
    * value. `queryChange` doesn't report that: a page that filters `options` itself passes
-   * all of them again on `touch`. `showArrow` includes it. No effect with `multiple`.
+   * all of them again on `touch`. With `loadOptions` the list shows results that hold the
+   * choice; where there are none, it stays closed until the user types (since 4.3.1).
+   * `showArrow` includes it. No effect with `multiple`.
    * @default false
    */
   readonly startAtChoice = input(false, { transform: booleanAttribute });
@@ -488,6 +490,16 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   );
 
   /**
+   * With `startAtChoice` and a loader: the field shows its choice, and the results don't hold it. Nothing
+   * was loaded for a value that the page wrote, or the results went with the text they answer. Such a
+   * list would deny the choice, so it stays closed until the user types.
+   */
+  private readonly lacksChoice = computed(() => !!this.loadOptions() && this.showsChoice() && this.chosenIndex() < 0);
+
+  /** Whether the loader's results answer text that the user typed since the last choice. */
+  private resultsOfText = false;
+
+  /**
    * Whether to offer "Create": not for a label that an option has, nor for one
    * chosen already, which the list of a multiple choice no longer shows.
    */
@@ -540,18 +552,24 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
         switchMap((q) => {
           const loader = this.loadOptions();
           if (!loader || q.length < this.minChars()) {
-            return of([] as ComboboxOption[]);
+            return of({ q, results: [] as ComboboxOption[] });
           }
           this.isLoading.set(true);
           // `defer` turns a synchronously throwing loader into an error
           // notification; `catchError` keeps the pipe alive for the next query.
-          return defer(() => loader(q)).pipe(catchError(() => of([] as ComboboxOption[])));
+          return defer(() => loader(q)).pipe(
+            catchError(() => of([] as ComboboxOption[])),
+            map((results) => ({ q, results })),
+          );
         }),
         takeUntilDestroyed()
       )
-      .subscribe((results) => {
-        this.asyncOptions.set(results);
+      .subscribe(({ q, results }) => {
         this.isLoading.set(false);
+        // With `startAtChoice`: an answer to text that gave way to the choice comes too late.
+        if (this.showsChoice() && q !== this.query()) return;
+        this.asyncOptions.set(results);
+        this.resultsOfText = q !== '';
       });
 
     // Keep the highlighted option visible while navigating with the keyboard
@@ -596,8 +614,16 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     this.written.chosen();
   }
 
-  /** Called by Angular's forms on a reset (since 4.0): typed text that is no choice goes too. */
+  /**
+   * Called by Angular's forms on a reset (since 4.0): typed text that is no choice goes too. Where the
+   * choice comes back with `startAtChoice`, the loader's results for that text go with it.
+   */
   reset(): void {
+    const dropped = this.startsAtChoice() && this.values().length > 0 && this.query() !== this.selectedLabel();
+    if (dropped && this.resultsOfText) {
+      this.asyncOptions.set([]);
+      this.resultsOfText = false;
+    }
     this.query.set(this.selectedLabel());
   }
 
@@ -623,8 +649,10 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    */
   focus(options?: FocusOptions): void {
     const wasOpen = this.isOpen();
+    const hadFocus = this.hasFocus();
     this.inputEl()?.nativeElement.focus(options);
-    if (!wasOpen && this.isOpen()) this.selectChoiceText();
+    const staysClosed = this.openOnFocus() && this.lacksChoice() && !hadFocus;
+    if (!wasOpen && (this.isOpen() || staysClosed)) this.selectChoiceText();
   }
 
   /**
@@ -655,12 +683,21 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   /** Whether the list was closed before a click: the focus opens it on the press, or as the label is clicked. */
   private pressedClosed = false;
 
+  /** Whether the field had the focus before a click. */
+  private pressedFocused = false;
+
+  private hasFocus(): boolean {
+    const input = this.inputEl()?.nativeElement;
+    return !!input && input.ownerDocument.activeElement === input;
+  }
+
   /**
    * Since 3.30: a press on the frame beside the input and its buttons keeps
    * focus where it is (no blur, so the list stays open).
    */
   protected onFrameMousedown(event: MouseEvent): void {
     this.pressedClosed = !this.isOpen();
+    this.pressedFocused = this.hasFocus();
     if (!this.hitsFrameControl(event)) event.preventDefault();
   }
 
@@ -678,8 +715,10 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       if (this.hitsFrameControl(event)) return;
       this.inputEl()?.nativeElement.focus();
     }
-    const opens = this.pressedClosed || !this.isOpen();
+    // A list that stays closed is no reason to select the text again: the second click sets the caret.
+    const opens = (this.pressedClosed || !this.isOpen()) && !(this.pressedFocused && this.lacksChoice());
     this.pressedClosed = false;
+    this.pressedFocused = false;
     if (!this.openOnFocus() || this.startsAtChoice()) this.openIfAny();
     if (opens) this.selectChoiceText();
   }
@@ -728,8 +767,12 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     this.openIfAny();
   }
 
-  /** Opens the list when there is something to show: a long enough query, or options (a loader's come with the query). */
+  /**
+   * Opens the list when there is something to show: a long enough query, or options (a loader's
+   * come with the query, and not without the choice that the field shows).
+   */
   private openIfAny(): void {
+    if (this.lacksChoice()) return;
     if (this.query().length >= this.minChars() || (!this.loadOptions() && this.options().length > 0)) {
       this.isOpen.set(true);
     }
@@ -766,18 +809,17 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
 
     switch (event.key) {
       case 'ArrowDown':
+      case 'ArrowUp': {
         event.preventDefault();
-        if (!this.isOpen()) this.selectChoiceText();
-        this.isOpen.set(true);
-        this.moveHighlight(1, total);
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        if (!this.isOpen()) this.openByArrow(step);
+        if (this.isOpen()) this.moveHighlight(step, total);
         break;
-      case 'ArrowUp':
-        event.preventDefault();
-        this.moveHighlight(-1, total);
-        break;
+      }
       case 'Enter':
         event.preventDefault();
-        if (this.highlightedIndex() >= 0) {
+        // What was highlighted in a list that has closed is no choice: nobody sees it.
+        if (this.isOpen() && this.highlightedIndex() >= 0) {
           if (this.highlightedIndex() === flat.length && this.showCreateOption()) {
             this.onCreateNew();
           } else {
@@ -816,6 +858,17 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   }
 
   /**
+   * An arrow key on a closed list opens it, as in lc-select. Back, and with `startAtChoice` both
+   * ways, it starts anew and not at what was highlighted when the focus left the list.
+   */
+  private openByArrow(step: 1 | -1): void {
+    this.selectChoiceText();
+    if (this.lacksChoice()) return;
+    if (step < 0 || this.startsAtChoice()) this.highlightedIndex.set(-1);
+    this.isOpen.set(true);
+  }
+
+  /**
    * One option on, or back. With nothing highlighted, on goes to the first and back to the
    * last. With `startAtChoice` the first press goes to the choice, as in lc-select; once the user
    * has typed, to the first match.
@@ -838,6 +891,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       this.commit([...new Set([...this.values(), option.value])]);
     } else {
       this.selection.set([option]);
+      this.resultsOfText = false;
       this.commit([option.value]);
       this.query.set(option.label);
     }

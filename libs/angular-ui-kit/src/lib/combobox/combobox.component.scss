@@ -414,3 +414,10 @@
     min-block-size: var(--lc-touch);
   }
 }
+
+// Enlarged text: an English word with a capital letter gets its hyphen in Chromium too (4.3.1).
+@include mix.enlarged-text {
+  .lc-combobox__label {
+    @include mix.hyphenate-capital;
+  }
+}

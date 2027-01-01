@@ -554,4 +554,9 @@ $_clear-margin: calc((44px - #{$_clear}) / 2 - #{mix.capped(0.25rem)});
     -webkit-line-clamp: none;
     line-clamp: none;
   }
+
+  // 4.3.1: an English word with a capital letter gets its hyphen in Chromium too.
+  .lc-select__label {
+    @include mix.hyphenate-capital;
+  }
 }

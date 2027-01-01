@@ -8,6 +8,7 @@ import type { Preview } from '@storybook/angular';
 // The tools have no package name, so they are reached by path.
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { sourceName, withInputRows, type InputRows } from '../../../tools/components-manifest/input-rows.mjs';
+import { docsTables } from './docs-tables.mdx';
 
 // Import all components so render templates in stories can use any selector
 import { AccordionComponent } from '../src/lib/accordion/accordion.component';
@@ -181,6 +182,8 @@ const preview: Preview = {
     },
     docs: {
       theme: lcDocsTheme,
+      // A table wider than the window scrolls in a box of its own.
+      components: docsTables,
       source: {
         type: 'dynamic',
         state: 'open',

@@ -1,7 +1,8 @@
 <div [class]="sliderClasses()">
   @if (label()) {
     <label class="slider__label" [for]="inputId">
-      {{ label() }}
+      <!-- The space at its end keeps the name "Volume 50" in two words -->
+      <span class="slider__text">{{ label() }} </span>
       @if (showValue()) {
         <span class="slider__value">{{ shownValue() }}</span>
       }

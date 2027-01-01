@@ -89,3 +89,10 @@
     row-gap: var(--lc-gap-sm);
   }
 }
+
+// Enlarged text: a word wider than the field gets a hyphen in the page's `lang` (4.3.1).
+@include mix.enlarged-text {
+  .lc-radio-group__legend {
+    @include mix.field-label-enlarged;
+  }
+}

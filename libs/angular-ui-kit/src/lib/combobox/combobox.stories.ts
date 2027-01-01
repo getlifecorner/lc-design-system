@@ -120,7 +120,7 @@ Use when the reader types a value, or when options come from a server (\`loadOpt
     openOnFocus: {
       control: 'boolean',
       description:
-        'Whether the list opens when the field gets focus (since 3.32). With `false`, focus alone (`focus()` from the page, Tab) leaves the list closed and `aria-expanded="false"`; a click or tap on the field, typing or ArrowDown opens it. Use it in forms that move focus into the field themselves, on open or to the first invalid field after a rejected save. Escape and choosing an option work as before.',
+        'Whether the list opens when the field gets focus (since 3.32). With `false`, focus alone (`focus()` from the page, Tab) leaves the list closed and `aria-expanded="false"`; a click or tap on the field, typing or an arrow key opens it. Use it in forms that move focus into the field themselves, on open or to the first invalid field after a rejected save. Escape and choosing an option work as before.',
       table: { defaultValue: { summary: 'true' } },
     },
     announceError: {
@@ -150,7 +150,7 @@ Use when the reader types a value, or when options come from a server (\`loadOpt
     startAtChoice: {
       control: 'boolean',
       description:
-        'Opens the list at the choice, as `lc-select` does (since 4.3): the list shows every option until the user types, with the choice marked, the arrow keys start at it, and typing replaces its text instead of adding to it. For a single choice from a given list. When the focus leaves the field, the text of the choice comes back, also in an emptied field, and text without a choice goes; the × is what clears the value. `queryChange` doesn\'t report that: a page that filters `options` itself passes all of them again on `touch`. `showArrow` includes it. No effect with `multiple`.',
+        'Opens the list at the choice, as `lc-select` does (since 4.3): the list shows every option until the user types, with the choice marked, the arrow keys start at it, and typing replaces its text instead of adding to it. For a single choice from a given list. When the focus leaves the field, the text of the choice comes back, also in an emptied field, and text without a choice goes; the × is what clears the value. `queryChange` doesn\'t report that: a page that filters `options` itself passes all of them again on `touch`. With `loadOptions` the list shows results that hold the choice; where there are none, it stays closed until the user types (since 4.3.1). `showArrow` includes it. No effect with `multiple`.',
       table: { defaultValue: { summary: 'false' } },
     },
     required: {
@@ -565,7 +565,7 @@ export const OpenOnFocusOff: Story = {
     docs: {
       description: {
         story:
-          'Since 3.32: `[openOnFocus]="false"`. The form moves focus into the field itself (on open, or to the first invalid field after a rejected save, here on load), and the list stays closed: `aria-expanded="false"`, no listbox, so the error text below the field stays visible. A click or tap on the field, typing or ArrowDown opens the list; Escape and choosing an option work as before. With the default `true` the list opens on every focus, as before.',
+          'Since 3.32: `[openOnFocus]="false"`. The form moves focus into the field itself (on open, or to the first invalid field after a rejected save, here on load), and the list stays closed: `aria-expanded="false"`, no listbox, so the error text below the field stays visible. A click or tap on the field, typing or an arrow key opens the list; Escape and choosing an option work as before. With the default `true` the list opens on every focus, as before.',
       },
     },
   },
@@ -597,7 +597,7 @@ export const OpenOnFocusOffDe: Story = {
     docs: {
       description: {
         story:
-          'Since 3.32: `[openOnFocus]="false"` with `multiple`, in German. Focus from the page leaves the list closed and the error text visible; a click or tap on the field, typing or ArrowDown opens it. With `removeAriaLabel="{label} entfernen"` (since 4.1) the × of a chosen chip names its choice.',
+          'Since 3.32: `[openOnFocus]="false"` with `multiple`, in German. Focus from the page leaves the list closed and the error text visible; a click or tap on the field, typing or an arrow key opens it. With `removeAriaLabel="{label} entfernen"` (since 4.1) the × of a chosen chip names its choice.',
       },
     },
   },
@@ -635,7 +635,7 @@ export const FocusOnOpen: Story = {
     docs: {
       description: {
         story:
-          'Since 3.35: `focus()` moves the focus into the field\'s `<input>`. „Monat einfrieren“ opens an `lc-modal` (`placement="auto"`: a bottom sheet below 640 px) and the page calls `afterNextRender(() => this.month().focus(), { injector })` with `month = viewChild.required(ComboboxComponent)` and its own `injector = inject(Injector)`; that runs after the dialog moved the focus to its first control, so the focus is in „Monat“. With `[openOnFocus]="false"` the list stays closed (`aria-expanded="false"`); a click or tap on the field, typing or ArrowDown opens it. The field shows the same 2 px ring as after Tab (since 3.35; it was a 1 px border and a faint halo). `returnFocusTo` gives the focus back to the trigger on close. In the story view the trigger is clicked on load without focusing it, as a WebKit tap.',
+          'Since 3.35: `focus()` moves the focus into the field\'s `<input>`. „Monat einfrieren“ opens an `lc-modal` (`placement="auto"`: a bottom sheet below 640 px) and the page calls `afterNextRender(() => this.month().focus(), { injector })` with `month = viewChild.required(ComboboxComponent)` and its own `injector = inject(Injector)`; that runs after the dialog moved the focus to its first control, so the focus is in „Monat“. With `[openOnFocus]="false"` the list stays closed (`aria-expanded="false"`); a click or tap on the field, typing or an arrow key opens it. The field shows the same 2 px ring as after Tab (since 3.35; it was a 1 px border and a faint halo). `returnFocusTo` gives the focus back to the trigger on close. In the story view the trigger is clicked on load without focusing it, as a WebKit tap.',
       },
       story: { inline: false, height: '520px' },
     },
@@ -801,7 +801,7 @@ export const WithArrow: Story = {
     docs: {
       description: {
         story:
-          'Since 4.2: `showArrow` for a single choice from a given list. A click on the field opens the list with every option and the choice marked, and selects its text, so typing replaces it and filters as before; the arrow closes the list again. Text that is no choice goes when the focus leaves the field. The keyboard keeps ArrowDown, which starts at the choice, and Escape, so the arrow is no tab stop and has no name. Without it the field says „type here“, which is right for a search with `loadOptions`.',
+          'Since 4.2: `showArrow` for a single choice from a given list. A click on the field opens the list with every option and the choice marked, and selects its text, so typing replaces it and filters as before; the arrow closes the list again. Text that is no choice goes when the focus leaves the field. The keyboard has the arrow keys, which start at the choice, and Escape, so the arrow is no tab stop and has no name. Without it the field says „type here“, which is right for a search with `loadOptions`.',
       },
     },
   },

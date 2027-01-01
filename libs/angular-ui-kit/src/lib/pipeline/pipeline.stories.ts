@@ -299,7 +299,7 @@ export const NarrowDe: Story = {
     docs: {
       description: {
         story:
-          'Four steps in the room of a card on a 360 px page. A word wider than its step breaks at a syllable, with a hyphen („Freigege-ben“, since 4.1); one that fits stays whole. The page or a part of it has to name the language of the words (`lang`): without it a single word breaks into even halves, in Safari where the step ends. In a text of several words Firefox and Safari may also hyphenate a word that would fit the next line. Six `md` steps in less than 290 px have no room for a syllable with its hyphen: use `size="sm"`.',
+          'Four steps in the room of a card on a 360 px page. A word wider than its step breaks at a syllable, with a hyphen („Freigege-ben“, since 4.1); one that fits stays whole. The page or a part of it has to name the language of the words (`lang`): without it a single word breaks into even halves, in Safari where the step ends. In a text of several words Firefox and Safari may also hyphenate a word that would fit the next line. Six `md` steps in less than 290 px have no room for a syllable with its hyphen: use `size="sm"`. In a step under about 45 px Safari lets such a syllable stand out, where the other browsers break it: there `orientation="auto"` stands upright.',
       },
     },
   },

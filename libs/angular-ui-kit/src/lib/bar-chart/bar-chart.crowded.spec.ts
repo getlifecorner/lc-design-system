@@ -1,0 +1,135 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { labelWidth } from '@lifecorner/angular-ui-kit/internal/chart';
+import { BarChartComponent, BarChartItem } from './bar-chart.component';
+
+/**
+ * Names that would touch under the columns at 100 % text (4.3.1). jsdom has no layout, so the
+ * widths are the estimate of the kit; the drawn boxes are measured in the stories "Many Long Names".
+ */
+describe('BarChartComponent with crowded names at 100 % text', () => {
+  let fixture: ComponentFixture<BarChartComponent>;
+
+  const NAMES = [
+    'Planning of courtyards', 'Green roofs, new build', 'Green roofs, repairs', 'Irrigation, new build', 'Irrigation, service', 'Lighting of courtyards',
+    'Garden care in spring', 'Garden care in summer', 'Garden care in autumn', 'Machine service', 'Greenhouse heating', 'Storage and transport',
+  ];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+  const bars = (names: readonly string[], item: (i: number) => Partial<BarChartItem> = (i) => ({ value: 40 + 5 * i })): BarChartItem[] =>
+    names.map((label, i) => ({ label, value: 0, ...item(i) }));
+
+  const draw = (width: number, inputs: Record<string, unknown>) => {
+    fixture = TestBed.createComponent(BarChartComponent);
+    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+    fixture.componentInstance['_containerWidth'].set(width);
+    fixture.detectChanges();
+  };
+  const all = (selector: string) => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll(selector));
+  const at = (selector: string, name: string) => all(selector).map((el) => Number(el.getAttribute(name)));
+
+  /** The boxes of the centred texts: a line is as high above its baseline as its font, and a quarter of it below. */
+  const texts = (part: 'label' | 'value', px: number, size: number) =>
+    all(`.lc-bar-chart__${part}`).map((el) => {
+      const text = Array.from(el.childNodes).filter((node) => node.nodeType === 3).map((node) => node.textContent).join('').trim();
+      const half = labelWidth(text, px) / 2;
+      const [x, y] = ['x', 'y'].map((name) => Number(el.getAttribute(name)));
+      return { text, start: x - half, end: x + half, top: y - size, bottom: y + size / 4, title: el.querySelector('title')?.textContent };
+    });
+  const names = () => texts('label', 11, 11);
+  const values = () => texts('value', 13.8, 13);
+  const touching = () => {
+    const found = [...names(), ...values()].filter(({ text }) => text);
+    return found.flatMap((a, i) =>
+      found.slice(i + 1).filter((b) => b.start < a.end && b.end > a.start && b.top < a.bottom && b.bottom > a.top).map((b) => `${a.text} | ${b.text}`)
+    );
+  };
+
+  it.each([300, 328, 700, 1200])('at %i px no two texts touch: plain, with targets and a legend, with negative values', (width) => {
+    for (const data of [
+      bars(NAMES),
+      bars(NAMES, (i) => ({ value: 40 + 5 * i, target: 70 - i })),
+      bars(NAMES, (i) => ({ value: (i % 3 ? 1 : -1) * 20 * (1 + (i % 4)) })),
+      bars(NAMES, (i) => ({ value: (i % 3 ? 1 : -1) * 20 * (1 + (i % 4)), target: i % 2 ? 50 : -60 })),
+    ]) {
+      draw(width, { data, showLegend: true });
+      expect(names().length).toBeGreaterThan(1);
+      expect(touching()).toEqual([]);
+    }
+  });
+
+  it('a cut name keeps its full text as a title, and the accessible name keeps every name', () => {
+    draw(1000, { data: bars(NAMES) });
+    const [first] = names();
+    expect(first.text).toMatch(/^Plan.*…$/);
+    expect(first.title).toBe('Planning of courtyards');
+    const label = all('svg')[0].getAttribute('aria-label');
+    for (const name of NAMES) expect(label).toContain(name);
+  });
+
+  it('where a cut name would have fewer than three letters, every n-th name is drawn whole', () => {
+    draw(328, { data: bars(NAMES) });
+    const drawn = names().map(({ text }) => text);
+    expect(drawn.length).toBeLessThan(12);
+    expect(drawn[0]).toBe('Planning of courtyards');
+    expect(all('.lc-bar-chart__bar')).toHaveLength(12);
+  });
+
+  it('the value under a bar at the end of the plot gets its own line over the names', () => {
+    const data = bars(NAMES, (i) => ({ value: i % 2 ? 20 : -20 }));
+    draw(1000, { data });
+    expect(Math.min(...at('.lc-bar-chart__label', 'y')) - Math.max(...at('.lc-bar-chart__value', 'y'))).toBeGreaterThanOrEqual(14);
+    expect(touching()).toEqual([]);
+  });
+
+  it('a tick label at the height of the first value gives way where they meet', () => {
+    const ticks = () => all('.lc-bar-chart__grid-label').map((el) => el.textContent?.trim());
+    // The value over the first, narrow column reaches the band of the ticks.
+    draw(400, { data: bars(NAMES, () => ({ value: 56000 })) });
+    expect(ticks()).toEqual(['0', '20000', '40000', '']);
+    draw(400, { data: bars(MONTHS, () => ({ value: 56000 })) });
+    expect(ticks()).toEqual(['0', '20000', '40000', '60000']);
+  });
+
+  it('the server draws the same: names that would touch in its 400 px give way', () => {
+    fixture = TestBed.createComponent(BarChartComponent);
+    fixture.componentRef.setInput('data', bars(NAMES));
+    fixture.detectChanges();
+    expect(all('svg')[0].getAttribute('viewBox')).toMatch(/^0 0 400 /);
+    expect(touching()).toEqual([]);
+  });
+
+  describe('everything else is drawn as before', () => {
+    it('a chart whose names have room: every name, the bands of its ticks, the names 14 px above the bottom', () => {
+      for (const data of [bars(MONTHS), bars(MONTHS, (i) => ({ value: i % 2 ? 20 : -20 }))]) {
+        draw(328, { data });
+        expect(names().map(({ text }) => text)).toEqual(MONTHS);
+        expect(at('.lc-bar-chart__axis', 'x1')).toEqual([40]);
+        expect(Math.max(...at('.lc-bar-chart__grid-line', 'y1'))).toBe(170);
+        expect(new Set(at('.lc-bar-chart__label', 'y'))).toEqual(new Set([186]));
+      }
+    });
+
+    it('names that come close without touching stay whole', () => {
+      // Two names of 62 px in columns of 63 px: thin keeps 4 px between them, axis doesn't need it.
+      const data = bars(Array.from({ length: 6 }, () => 'Greenhouse'));
+      const slot = labelWidth('Greenhouse', 11) + 1;
+      draw(50 + 6 * slot, { data });
+      expect(names().map(({ text }) => text)).toEqual(data.map(({ label }) => label));
+      draw(50 + 6 * slot, { data, labelLayout: 'thin' });
+      expect(names().length).toBeLessThan(6);
+    });
+
+    it('horizontal bars and wrapped names have no such rule', () => {
+      draw(328, { data: bars(NAMES), orientation: 'horizontal', height: 400 });
+      expect(names()).toHaveLength(12);
+      draw(328, { data: bars(NAMES, (i) => ({ value: i % 2 ? 20 : -20 })), labelLayout: 'wrap' });
+      expect(all('.lc-bar-chart__category-label').map((el) => el.textContent)).toEqual(NAMES);
+      expect(Math.max(...at('.lc-bar-chart__grid-line', 'y1'))).toBe(182);
+    });
+
+    it('a chart without names has nothing to shorten', () => {
+      draw(328, { data: bars(NAMES), showLabels: false });
+      expect(names()).toEqual([]);
+      expect(at('.lc-bar-chart__axis', 'x1')).toEqual([40]);
+    });
+  });
+});

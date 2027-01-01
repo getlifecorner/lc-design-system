@@ -37,7 +37,7 @@ export interface PipelineStep {
   id?: string;
 }
 
-/** `auto` (since 4.3): horizontal, and upright where the line's own nodes don't fit. */
+/** `auto` (since 4.3): horizontal, and upright where a step has less than 2.75rem. */
 export type PipelineOrientation = 'horizontal' | 'vertical' | 'auto';
 export type PipelineSize = 'sm' | 'md';
 

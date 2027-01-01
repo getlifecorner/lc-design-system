@@ -1,0 +1,16 @@
+# Log 095: Long names in the bar chart, the closed combobox, long field labels, and the whole backlog of 4.3
+
+## Owner decisions
+
+- 2027-01-01 22:30: the status of 4.3.0 („Für das nächste Paket liegen weiterhin bereit: die langen Namen im Balkendiagramm … die sieben Kleinigkeiten 094-n1 bis 094-n7 … Wenn du das Paket starten willst, reicht „alles umsetzen“.“) → **"alles umsetzen"**. Read as: the bundle starts now; all seven rows of `requests/BACKLOG.md` and the inbox item are in scope, one request and one version.
+- Standing (082, 085, 090): requirements that arrive in the inbox while this bundle runs are folded into it without asking, as long as the release hasn't started. Older faults found late (from about the third review round) go into the inbox for the next bundle.
+- Standing design decisions of the owner for kit 4 (from the concept, 2026-12), which every change keeps: structure "Ebenen" (levels) · a hairline around cards · corners 12 px for controls and 20 px for cards · messages with an icon box · accents and one head surface in every app · compact, 42 px per row (button 36, touch 44) · a collapsed side navigation shows icons only (66 px) · system font · light frame · only Angular 22 · dark mode petrol blue and deep (page `#0d2e3c`, card `#1c3f4f`), no black and no brown · lists load on scrolling · more colour · `warning` and accents 2 and 4 are never grey · `lc-area-map` is gone · `lc-assignment` keeps its 4.0 look, because the owner disliked the old one · lists on phones must not look squeezed · tabs keep distance to their content · the hero ground with light tiles is liked · section heads that nobody needs can go.
+
+## Handoffs
+
+Times come from `date '+%Y-%m-%d %H:%M'` when the row is written, never estimated.
+
+| Time | From → to | Status | Reason | Task |
+|---|---|---|---|---|
+| 2027-01-01 22:30 | dispatcher → spec-writer | open | New bundle, started by the owner | Write the spec for this request |
+| 2027-01-01 22:32 | spec-writer → web-developer | done | No item needs a new API or visual design; each follows an existing rule of the kit | Implement AC-1 to AC-19 of requests/095-long-names-combobox-labels/spec.md on a branch (4.3.1, patch), comparing against the frozen 4.3.0 builds and tmp/story-shots/094/all |

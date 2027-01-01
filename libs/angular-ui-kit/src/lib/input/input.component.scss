@@ -23,11 +23,8 @@
   display: block;
   // 4.0: every field's label has this size, colour and 6 px to the field, so
   // fields side by side stand on one line.
-  font-size: var(--lc-text-sm);
-  font-weight: var(--lc-font-weight-medium);
-  line-height: var(--lc-line-height-normal);
-  color: var(--lc-ink-2);
   margin-bottom: 0.125rem;
+  @include mix.field-label;
 
   // 3.12: the same 4 px gap as lc-textarea, from the margin alone (the
   // template has no space before the `*`, so it also can't wrap onto its own line)
@@ -280,10 +277,6 @@
 .input-error,
 .input-helper {
   overflow-wrap: anywhere;
-
-  @include mix.enlarged-text {
-    @include mix.hyphenate;
-  }
 }
 
 .char-count {
@@ -296,3 +289,16 @@
 
 // Dark mode support - use inverted CSS custom properties
 // No :host-context overrides needed as theme handles color inversion
+
+// Enlarged text: a word wider than the field gets a hyphen in the page's `lang`, in a message
+// (4.2) and in the label (4.3.1).
+@include mix.enlarged-text {
+  .input-error,
+  .input-helper {
+    @include mix.hyphenate;
+  }
+
+  .input-label {
+    @include mix.field-label-enlarged;
+  }
+}

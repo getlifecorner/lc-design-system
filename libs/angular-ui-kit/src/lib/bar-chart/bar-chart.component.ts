@@ -23,6 +23,7 @@ import {
   estimateTextWidth,
   joinParts,
   LABEL_PER_TICK_FONT,
+  labelsApart,
   labelWidth,
   layoutColumns,
   MAX_LABEL_SHARE,
@@ -110,6 +111,9 @@ const VALUE_DROP = 0.95;
 
 /** The size of a value (0.8125rem) per px of the tick labels; `VALUE_PER_TICK_FONT` is the one for its width. */
 const VALUE_SIZE_PER_TICK_FONT = 1.3;
+
+/** What the value under a negative bar that ends at the plot's end needs to stand clear of the names, in px at 100 % text. */
+const NEGATIVE_VALUE_LINE = 12;
 
 /** The least height of a horizontal bar's row with enlarged text, in lines: the height of a line in the kit's font. */
 const ROW_LINE = 1.2;
@@ -205,7 +209,10 @@ export class BarChartComponent {
   showValues = input<boolean>(true);
 
   /**
-   * Show axis labels.
+   * Show the category labels. Under vertical columns a name that has no room ends in „…“,
+   * or only every second, third, … column keeps its name: with enlarged text (since 4.1), and
+   * at every text size where two names would touch (since 4.3.1). The accessible name keeps
+   * every name; `orientation="horizontal"` has room for many long ones.
    * @default true
    */
   showLabels = input<boolean>(true);
@@ -215,9 +222,9 @@ export class BarChartComponent {
    * category axis, left of a horizontal bar or centred under a vertical column.
    * Beside horizontal bars the band is as wide as the longest label needs, from
    * 40 px up to 40 % of the chart; a longer label ends in an ellipsis (since 4.0),
-   * and the accessible name keeps all of it. Under vertical columns long labels
-   * can run into each other; with enlarged text they end in an ellipsis instead, or
-   * are left out as in `'thin'` (since 4.1). `'thin'` (since 3.65): as `'axis'`, but
+   * and the accessible name keeps all of it. Under vertical columns labels that
+   * would touch end in an ellipsis, or are left out as in `'thin'` (with enlarged
+   * text since 4.1, at every text size since 4.3.1). `'thin'` (since 3.65): as `'axis'`, but
    * where the labels under vertical columns would come closer than 4 px, only every
    * second (third, …) one is drawn, from the first on. The last drawn label ends
    * inside the chart (since 4.1). For a sequence such as months or days, where the
@@ -364,15 +371,15 @@ export class BarChartComponent {
     return Math.max(height, Math.ceil(this.PADDING_TOP + this.PADDING_BOTTOM + (this.data()?.length ?? 0) * ROW_LINE * px));
   });
 
-  /** Vertical with the labels in the SVG: the side bands, and which names and values are drawn (since 4.1). */
-  private readonly columns = computed(() => {
+  /** Vertical with the labels in the SVG: what the columns are laid out from. */
+  private readonly columnTexts = computed(() => {
     const data = this.data() ?? [];
     const px = this._tickFontPx();
     const width = this.effectiveWidth();
     const fmt = this.formatValue();
     const { values } = this.numbers();
     const named = this.showLabels() && !this.wrapColumns();
-    return layoutColumns({
+    return {
       width,
       names: data.map((item) => (named ? item.label ?? '' : '')),
       values: data.map((item, i) => {
@@ -384,8 +391,25 @@ export class BarChartComponent {
       left: tickBandStart(this.tickLabels(), this.PADDING_LEFT, px),
       right: this.PADDING_RIGHT,
       most: width * MAX_LABEL_SHARE,
-      crowded: this.labelLayout() === 'thin' ? 'thin' : this.textGrowth() > 0 ? 'shorten' : 'keep',
-    });
+    };
+  });
+
+  /**
+   * Vertical `'axis'` at 100 % text: whether two names would touch with every one drawn (since 4.3.1).
+   * Then the rules for enlarged text hold; a chart whose names have room keeps its drawing.
+   */
+  private readonly crowded = computed(() => {
+    if (!this.isVertical() || this.labelLayout() !== 'axis' || this.textGrowth()) return false;
+    const texts = this.columnTexts();
+    const { left, right, names } = layoutColumns({ ...texts, crowded: 'keep' });
+    const widths = names.map((name) => labelWidth(name, texts.namePx));
+    return !labelsApart(widths, (texts.width - left - right) / names.length, 1, 0);
+  });
+
+  /** Vertical with the labels in the SVG: the side bands, and which names and values are drawn (since 4.1). */
+  private readonly columns = computed(() => {
+    const shorten = this.textGrowth() > 0 || this.crowded();
+    return layoutColumns({ ...this.columnTexts(), crowded: this.labelLayout() === 'thin' ? 'thin' : shorten ? 'shorten' : 'keep' });
   });
 
   /** The numbers drawn: bars (`null` without a value) and targets (`null` without one). */
@@ -407,6 +431,7 @@ export class BarChartComponent {
    * `'wrap'` labels sit under the SVG, so only 2 are left, or 18 when a
    * negative bar's value label hangs below it. A negative target adds 14, and
    * such a value takes more with enlarged text (since 4.1, with `'wrap'` since 4.2).
+   * Over crowded names (since 4.3.1) the value of a negative bar gets its own line.
    */
   private readonly paddingBottom = computed(() => {
     const { values, targets } = this.numbers();
@@ -414,7 +439,7 @@ export class BarChartComponent {
     const negative = this.showValues() && values.some((v) => (v ?? 0) < 0);
     const rise = this.isVertical() && negative ? VALUE_RISE * this.textGrowth() : 0;
     if (this.wrapColumns()) return (negative ? 18 : 2) + pastTick + rise;
-    return this.PADDING_BOTTOM + pastTick + rise;
+    return this.PADDING_BOTTOM + Math.max(pastTick, negative && this.crowded() ? NEGATIVE_VALUE_LINE : 0) + rise;
   });
 
   /** The formatted axis ticks (none without data or with `showGrid` off). */
@@ -550,11 +575,11 @@ export class BarChartComponent {
     });
   });
 
-  /** With enlarged text the tick label at the height of the first value gives way where they meet (since 4.1). */
+  /** With enlarged text (since 4.1) or crowded names (since 4.3.1) the tick label at the height of the first value gives way where they meet. */
   private meetsFirstValue(pos: number): boolean {
     const bar = this.bars()[0];
     const middle = this.valueMiddles()[0] ?? null;
-    if (!this.textGrowth() || !this.showValues() || this.wrapColumns() || middle === null) return false;
+    if (!(this.textGrowth() || this.crowded()) || !this.showValues() || this.wrapColumns() || middle === null) return false;
     const start = middle - labelWidth(bar.valueText, this.valueFontPx()) / 2;
     return valueOnTick({ start, baseline: bar.valueY }, pos, this.plot().x - CHART_TICK_GAP, this._tickFontPx());
   }

@@ -1,0 +1,101 @@
+# Spec 095: Long names in the bar chart, the closed combobox, long field labels, and the whole backlog of 4.3
+
+- **Status:** ready
+- **Type:** bug fixes (one of them in the docs only, one a comment only)
+- **Affected:** `lc-bar-chart`, `lc-combobox`, `mix.field-label` (`styles/_mixins.scss`), `lc-sidenav` + `lc-sidenav-placeholder` (`_sidenav-docked.scss`), `lc-pipeline`, `.storybook/` (docs pages)
+- **Semver impact:** patch (**4.3.1**): only faults are fixed; no new input, class, hook or text, no API break. What renders differently was overlapping, outside its box or unusable before
+
+## Need
+
+Long names and long labels run into each other, the closed combobox can take a row nobody saw and can open with a wrong or empty list, and small faults of 4.3.0 remain. The owner wants all of it in one version (`request.md`, `log.md`).
+
+## What the kit has today
+
+- `lc-stacked-bar-chart` (4.3) shortens or thins names only when a pair touches (`crowded` computed, `layoutColumns`). `lc-bar-chart` calls the same `layoutColumns` with `crowded: 'keep'` at 100 % text, so names lie over each other; `labelLayout="thin"` or `"wrap"` avoid it, but the default `"axis"` does not. Values are already stepped at every size.
+- Combobox: **ArrowDown on a closed list already opens it** (`onKeydown`); only ArrowUp moves the highlight of a closed list, and Enter takes a highlight also while the list is closed. `settleText` puts the label back but keeps `asyncOptions`.
+- `mix.field-label` has no break rule. The collapse button is `var(--lc-touch)` (grows with text) in the mixin `collapse-row`, shared with the placeholder.
+
+## Scope
+
+- In: the eight items below.
+- Not in: new inputs; a change to `labelLayout` values, to horizontal bars or to `lc-stacked-bar-chart`; loading for the label when a combobox loses its query; any change of `--lc-touch`.
+
+## Route per item
+
+No item needs a design step: each follows an existing rule of the kit. All go to the `web-developer`; the design review after the build looks at them as usual.
+
+## Acceptance criteria
+
+Verified by: U = Jest spec, S = story shot or measurement (`story-shots.mjs`; Firefox and WebKit where named), B = reading the source.
+
+### Item 2, bar chart (follow-up of 094 AC-19)
+
+| ID | Criterion | By |
+|---|---|---|
+| AC-1 | `lc-bar-chart`, vertical, `labelLayout="axis"`, 100 % text: twelve names of about 20 letters give **0 pairs of intersecting text boxes** at 360, 768 and 1280 px (4.3.0: 58, 22, 12). The rule is the one of `lc-stacked-bar-chart` 4.3: names shortened with „…“, else every n-th kept; also with `target`, legend and negative values | U, S |
+| AC-2 | The rule applies only to a chart in which two names would touch: every chart without such a pair renders as in 4.3.0, as do `horizontal`, `thin`, `wrap` and enlarged text | U, S (hash) |
+| AC-3 | The accessible name of the chart keeps every full name; the server-rendered HTML follows the same rule; `showLabels` JSDoc says it | U, B |
+| AC-4 | New stories `charts-bar-chart--many-long-names` and `-de`, light and dark, AC-1 holds in both languages | S |
+
+### Backlog 094-n3 and n4, combobox
+
+| ID | Criterion | By |
+|---|---|---|
+| AC-5 | **n4** ArrowUp on a closed list (after Escape, or `openOnFocus` off) opens it, as ArrowDown does and `lc-select` does. The highlight is where 4.3.0 puts it (the choice with `startAtChoice`/`showArrow`, else the last row); `aria-expanded` is `true` and `aria-activedescendant` names a visible row. With `startAtChoice` the text is selected, as on ArrowDown. Also with `multiple` | U |
+| AC-6 | **n4** Enter on a closed list never picks a highlighted row (also after a click outside or a blur closed it). "Create" from typed text and the handling of the key event stay as they are | U |
+| AC-7 | **n3** `loadOptions` with `startAtChoice` or `showArrow`: after the field got the label of its choice back (emptied or typed, then left), focus, click, arrow keys and the arrow button never show the results of the dropped text, nor "No results" under the set choice. A late answer of the loader to the dropped text changes nothing | U |
+| AC-8 | **n3** Where there are no results that hold the choice while the field shows it (also a value written by the page, never typed), the list stays closed (`aria-expanded="false"`) until the user types; typing loads and opens as now. No loader call and no `queryChange` is added. Results that hold the choice (just picked, or `minChars="0"` after emptying) are still shown with the choice marked | U |
+| AC-9 | Fields without `loadOptions`, and loader fields without `startAtChoice`/`showArrow`, open and filter as in 4.3.0 (except AC-5, AC-6); existing combobox specs pass unchanged | U |
+
+### Backlog 094-n2, field labels
+
+| ID | Criterion | By |
+|---|---|---|
+| AC-10 | 360 px at 200 % text, two columns: the label „Schlagworte“ of `lc-tag-input` ends inside its column (4.3.0: 17 px outside), with a hyphen where `lang` is set. The same for every field and group legend that uses `mix.field-label` and for the kit's other field labels (input, textarea, select, combobox, datepicker …): no label text outside its own field, EN and DE | U (styles spec), S |
+| AC-11 | At 100 % text every label that fit before renders as in 4.3.0; no field changes its height or width there | S (hash) |
+
+### Backlog 094-n5, collapse button
+
+| ID | Criterion | By |
+|---|---|---|
+| AC-12 | `showCollapseToggle` at 100 % and 200 % text, collapsed and expanded: the button is 44 × 44 px (4.3.0 at 200 %: 88 × 88 on a 66 px rail), inside the rail, its icon centred on the items' icon column; the row is as high as the button and its padding (4.3.0: 121 px) | U, S |
+| AC-13 | `lc-sidenav-placeholder` has the same box in the same states, so nothing jumps when the navigation replaces it; 100 % text renders as in 4.3.0 | S (hash) |
+
+### Backlog 094-n6 and n7, pipeline
+
+| ID | Criterion | By |
+|---|---|---|
+| AC-14 | **n6** The comment of `PipelineOrientation` says the same as the JSDoc of `orientation`: upright where a step has less than 2.75rem | B |
+| AC-15 | **n7** Story `charts`/pipeline `narrow-de` (140 px, 100 % text) in WebKit: no text stands outside the component (4.3.0: 12 px), and no new break of a word that fits. Chromium, Firefox and the other pipeline stories render as in 4.3.0 | S (three engines) |
+
+### Backlog 094-n1, docs tables
+
+| ID | Criterion | By |
+|---|---|---|
+| AC-16 | Docs page *Surfaces* at 360 px: the document is as wide as the window (4.3.0: 67 px more); no other docs page is wider than the window because of a table | S |
+| AC-17 | A table that does not fit scrolls sideways in a box of its own, reachable by keyboard, still read as a table (rows and column headers), light and dark; at 1280 px the docs pages look as in 4.3.0 | S, axe |
+
+### For all
+
+| ID | Criterion | By |
+|---|---|---|
+| AC-18 | Shots of the stories against `tmp/story-shots/094/all` differ only for new stories and the cases above; demo guard, axe (new and changed stories), full tests, lint, build and compat are green | gates |
+| AC-19 | Changelog 4.3.1: *Fixed* entries for bar chart, combobox, field labels and collapse button, neutral; no *Added*, no migration. Pipeline only if AC-15 changes the library; docs and comment rows have no entry | B |
+
+## Constraints
+
+- Peer range `^22.0.0` unchanged, no new runtime dependency, no API break.
+- AC-16/17 are solved in `.storybook/` (or the docs sources), not in the library's table styles.
+- The 4.3.0 builds for comparing: `tmp/094/storybook-joined` (one row of `colors.mdx` differs from the release), `tmp/094/demo-joined`.
+
+## Assumptions
+
+- Assumption: the bar chart gets the cure as its default behaviour, without an opt-out, as the stacked one did in 4.3; an axis „0“ and a first name sharing a few pixels of box without ink is accepted as there.
+- Assumption (n3): "keep the list closed until the user types" (the backlog's second option), because loading for the label would give a list of one and an extra server call.
+- Assumption (n5): 44 px fixed, as the row says; it meets the touch target at every text size.
+- Assumption (n7): if WebKit cannot be fixed without changing another rendering, the developer records the engine limit with its measurement in `build.md` and the row is closed, not put back into the backlog.
+- Assumption: a new assertion may replace one that pins the overlap or the old list behaviour, with the reason in `build.md`.
+
+## Open questions
+
+None.

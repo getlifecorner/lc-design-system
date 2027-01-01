@@ -47,6 +47,16 @@
   font-weight: var(--lc-font-weight-medium);
   line-height: var(--lc-line-height-normal);
   color: var(--lc-ink-2);
+  // 4.3.1: a word wider than its field breaks instead of running into the field beside it.
+  // Not `anywhere`: a grid or a row still asks for the longest word.
+  overflow-wrap: break-word;
+}
+
+// The hyphens of a field's label, for the `enlarged-text` block of its sheet (4.3.1): at
+// 100 % text a label keeps its lines. `styles/field-labels.spec.ts` lists the labels.
+@mixin field-label-enlarged {
+  @include hyphenate;
+  @include hyphenate-capital;
 }
 
 // Beside a text without a width (a flex row, `1fr auto`, a table cell) the browser gives a

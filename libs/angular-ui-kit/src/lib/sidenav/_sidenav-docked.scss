@@ -709,7 +709,9 @@
 
 // The collapse button (`showCollapseToggle`): last in the rail, on the icon
 // column of the items (4.0: its 44 px box puts the icon's centre where an item's
-// icon sits: nav inset + item inset + 10 px); 50 px on the transparent rail.
+// icon sits: nav inset + item inset + 10 px). In px since 4.3.1, as the 66 px of the
+// rail: `--lc-touch` grows with the text and left the rail. On the transparent rail
+// the item inset is that of its pill, which grows with the text.
 @mixin collapse-row {
   .lc-sidenav__collapse-row {
     display: flex;
@@ -724,12 +726,12 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    width: var(--lc-touch);
-    height: var(--lc-touch);
+    width: 44px;
+    height: 44px;
   }
 
   .lc-sidenav--transparent .lc-sidenav__collapse-row {
-    padding: var(--lc-space-2) var(--lc-space-7);
+    padding: var(--lc-space-2) calc(24px + var(--lc-space-4) - 12px);
   }
 
   .lc-sidenav--collapsed .lc-sidenav__collapse-row {
@@ -809,7 +811,7 @@
       }
 
       &.lc-sidenav--transparent:not(.lc-sidenav--collapsed) .lc-sidenav__collapse-row {
-        padding-inline: var(--lc-space-8);
+        padding-inline: calc(24px + var(--lc-space-4) - 8px);
       }
     }
   }

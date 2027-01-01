@@ -11,6 +11,24 @@
     background-color: #153746;
   }
 
+  /* A table wider than the window (docs-tables.mdx): the box takes the table's margin and shows its own focus. */
+  [data-lc-docs-table][tabindex] {
+    overflow-x: auto;
+  }
+
+  [data-lc-docs-table][tabindex]:has(> table) {
+    margin-block: 16px;
+  }
+
+  [data-lc-docs-table][tabindex] > table {
+    margin-block: 0;
+  }
+
+  [data-lc-docs-table]:focus-visible {
+    outline: 2px solid #a1d3de;
+    outline-offset: 2px;
+  }
+
   /* A sample of a theme keeps the text of that theme; Storybook colours paragraphs and code for its own dark page. */
   #storybook-docs :is(.lc-theme-light, .lc-theme-dark) :is(p, li, :not(pre) > code) {
     color: var(--lc-ink);

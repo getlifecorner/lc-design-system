@@ -23,7 +23,7 @@ const meta: Meta<BarChartComponent> = {
       control: 'select',
       options: ['axis', 'thin', 'wrap'],
       description:
-        "How the category labels are set. `'axis'`: one line of SVG text on the category axis (beside horizontal bars the band is as wide as the longest label needs, 40 px to 40 % of the chart). `'thin'` (since 3.65): the same, but only every second (third, …) label where the labels under vertical columns would come closer than 4 px, for a sequence such as months or days. In both, the last label under the columns ends inside the chart (since 4.1), and with enlarged text long names under `'axis'` end in an ellipsis. `'wrap'`: HTML text that wraps and follows the text size; a horizontal chart becomes rows (label and value on a line, the bar below across the full width; `height`, `barGap` and `showGrid` don't apply), a vertical chart wraps each label within its column",
+        "How the category labels are set. `'axis'`: one line of SVG text on the category axis (beside horizontal bars the band is as wide as the longest label needs, 40 px to 40 % of the chart). `'thin'` (since 3.65): the same, but only every second (third, …) label where the labels under vertical columns would come closer than 4 px, for a sequence such as months or days. In both, the last label under the columns ends inside the chart (since 4.1). Names that would touch under `'axis'` end in an ellipsis, or only every n-th one is drawn (with enlarged text since 4.1, at every text size since 4.3.1). `'wrap'`: HTML text that wraps and follows the text size; a horizontal chart becomes rows (label and value on a line, the bar below across the full width; `height`, `barGap` and `showGrid` don't apply), a vertical chart wraps each label within its column",
       table: { defaultValue: { summary: "'axis'" } },
     },
     showValues: {
@@ -90,6 +90,7 @@ Use when the scale, the grid or a target is the point, with one value per catego
 - Configurable grid and axis labels
 - Adjustable bar gap spacing
 - Responsive SVG rendering
+- Names under the columns that would touch end in an ellipsis or are left out in steps, at every text size (since 4.3.1)
 - \`labelLayout="wrap"\`: labels that wrap instead of running out of the chart, at any width and text size, also before JavaScript runs (a horizontal chart becomes a ranking: label and value on a line, the bar below)
 - One series is one hue (the first area colour); \`group\` gives each series its colour and its legend entry (since 4.0)
 - Bars up to 36 px thick, rounded at their end only; values above the bars in ink
@@ -650,7 +651,7 @@ export const LongNamesAtTheEdgesDe: Story = {
     docs: {
       description: {
         story:
-          "Long names at both ends of the category axis, with values (since 4.1). `labelLayout=\"thin\"` draws as many months as the width and the text size allow, and the last drawn one ends inside the chart: the plot makes room at the edge. The three names below stay whole while they fit; with enlarged text on a phone `'axis'` ends them in an ellipsis. Values that would run into each other are left out in steps. The accessible names keep every name and every value.",
+          "Long names at both ends of the category axis, with values (since 4.1). `labelLayout=\"thin\"` draws as many months as the width and the text size allow, and the last drawn one ends inside the chart: the plot makes room at the edge. The three names below stay whole while they fit; where two would touch, `'axis'` ends them in an ellipsis. Values that would run into each other are left out in steps. The accessible names keep every name and every value.",
       },
     },
   },
@@ -670,6 +671,58 @@ export const LongNamesAtTheEdgesDe: Story = {
           <h3 style="margin: 0 0 var(--lc-space-3)">Arbeitsstunden im November</h3>
           <lc-bar-chart [data]="hours" [showValues]="showValues" [formatValue]="formatValue" labelLayout="axis" chartLabel="Arbeitsstunden im November" />
         </section>
+      </div>`,
+  }),
+};
+
+const LONG_NAMES = [
+  'Planning of courtyards', 'Green roofs, new build', 'Green roofs, repairs', 'Irrigation, new build', 'Irrigation, service', 'Lighting of courtyards',
+  'Garden care in spring', 'Garden care in summer', 'Garden care in autumn', 'Machine service', 'Greenhouse heating', 'Storage and transport',
+];
+
+const LONG_NAMES_DE = [
+  'Planung der Innenhöfe', 'Dachbegrünung, Neubau', 'Dachbegrünung, Pflege', 'Bewässerung, Neubau', 'Bewässerung, Wartung', 'Beleuchtung, Innenhof',
+  'Gartenpflege, Frühling', 'Gartenpflege, Sommer', 'Gartenpflege, Herbst', 'Maschinenwartung', 'Gewächshausheizung', 'Lager und Transport',
+];
+
+/** Twelve services with names of about 20 letters: their hours, and their results in thousands beside the plan. */
+const hoursOf = (names: readonly string[]): BarChartItem[] => [310, 480, 265, 390, 220, 145, 520, 610, 455, 180, 95, 240].map((value, i) => ({ label: names[i], value }));
+const resultsOf = (names: readonly string[]): BarChartItem[] =>
+  [42, 64, -18, 38, 12, -20, 55, 71, 33, -7, -12, 9].map((value, i) => ({ label: names[i], value, target: [40, 50, 10, 45, 15, 5, 50, 60, 40, -5, -15, 15][i] }));
+
+export const ManyLongNames: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Names under the columns that would touch give way at every text size (since 4.3.1; before, only with enlarged text): a name ends in „…“, or only every second, third, … column keeps its name. The columns, the targets and the accessible name stay complete. A chart whose names have room is drawn as before. For many long names `orientation="horizontal"` is the better form: the last chart has the data of the first.',
+      },
+    },
+  },
+  args: { chartLabel: 'Hours by service', targetLabel: 'Plan', valueLegend: 'Result' },
+  render: (args) => ({
+    props: { ...args, hours: hoursOf(LONG_NAMES), results: resultsOf(LONG_NAMES) },
+    template: `
+      <div style="display: grid; gap: var(--lc-space-6); grid-template-columns: minmax(0, 1fr);">
+        <lc-bar-chart [data]="hours" [chartLabel]="chartLabel" [height]="240" />
+        <lc-bar-chart [data]="results" chartLabel="Result by service in thousands" [targetLabel]="targetLabel" [valueLegend]="valueLegend" [showLegend]="true" [height]="260" />
+        <lc-bar-chart orientation="horizontal" [data]="hours" [chartLabel]="chartLabel" [height]="420" />
+      </div>`,
+  }),
+};
+
+export const ManyLongNamesDe: Story = {
+  ...ManyLongNames,
+  name: 'Many Long Names (DE)',
+  parameters: { lang: 'de', docs: { description: { story: 'The same in German (since 4.3.1).' } } },
+  args: { chartLabel: 'Stunden je Leistung', targetLabel: 'Plan', valueLegend: 'Ergebnis' },
+  render: (args) => ({
+    props: { ...args, hours: hoursOf(LONG_NAMES_DE), results: resultsOf(LONG_NAMES_DE) },
+    template: `
+      <div lang="de" style="display: grid; gap: var(--lc-space-6); grid-template-columns: minmax(0, 1fr);">
+        <lc-bar-chart [data]="hours" [chartLabel]="chartLabel" [height]="240" />
+        <lc-bar-chart [data]="results" chartLabel="Ergebnis je Leistung in Tausend" [targetLabel]="targetLabel" [valueLegend]="valueLegend" [showLegend]="true" [height]="260" />
+        <lc-bar-chart orientation="horizontal" [data]="hours" [chartLabel]="chartLabel" [height]="420" />
       </div>`,
   }),
 };
