@@ -64,3 +64,14 @@ No `must-fix` and no `should-fix` of the reviews is open. The touching names in 
 
 - **Closes:** FI-18 and backlog 093-n1 to 093-n27.
 - **Stories:** `form-combobox--start-at-choice-de`, `components-pipeline--auto-in-columns`, `navigation-sidenav-placeholder--collapse-toggle`.
+
+## Outcome (written after the tag, so not in the release commit)
+
+| Step | Run | Result |
+|---|---|---|
+| CI on `d1bb2969` | 53063496258 | green, about 8 min |
+| Deploy Docs on `d1bb2969` | 53063496212 | green; `index.json` lists the three story IDs, `/demo/` 200, `/mcp` answers `tools/list` |
+| Tag `v4.3.0` on `d1bb2969` | pushed alone | confirmed by `git fetch --tags` |
+| Publish to npm | 53064495882 | green, about 6 min |
+
+**npm stage ID: `6a691006-1f28-4028-bf46-aa3c748defc6`** (from the run log). Public once the owner approves it: `npm stage approve 6a691006-1f28-4028-bf46-aa3c748defc6`.
