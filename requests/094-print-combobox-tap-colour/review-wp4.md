@@ -36,6 +36,20 @@ Samples only; `build-wp4.md` is the evidence for the rest. "320@32" = 320 px wid
 
 **Verdict:** changes requested, R-4-1 with R-4-2. No round 2 before joining: the developer measures the message in the two new stories in three engines, then WP4 can be joined; I look at both stories and at the gallery's print on the joined state.
 
+## Joined state — 2027-01-01, code `90bcf01a`, Storybook `tmp/094/storybook-joined`
+
+| Point | Result | Evidence |
+|---|---|---|
+| R-4-1 | **fixed** | 9 of 9 runs: the whole field, its message and its ring (2 px outline) are in view. Below the input at least 24 px are free. Dialog 360×640 in C and W: the message ends on the edge (0.2 px), 24 px of it were hidden before. Dialog and drawer 320×500@32 in F, two runs each: it ends 0.2 to 127 px inside (86 and 47 px outside before). Drawer 360×640 in C: 12 px inside. `behavior: 'instant'` is right: two smooth scrolls in a row stop each other (developer's measurement, code read) |
+| R-4-2 | **fixed** | Rail at 1280@32, with a shape in both slots (`railTopHeight` 40 px, `bottomHeight` 44 px): 41 px wide, 12 and 13 px to the edges of the 66 px, no shape outside. At 100 %: 44 px as before |
+| Gallery on paper (§3.1, with WP1's `.gallery__more`) | **pass** | `with-categories` with `maxItems: 5`, so the filters and "+7" stand on one A4 page; PDFs from a light and a dark page, each with and without background graphics. All four read. The active filter has no fill, its text and edge are petrol: 6.34:1 on white, 5.98:1 on the tinted ground of the dark preview. The other filters 7.72 and 7.28:1. "+7" keeps its veil in all four: white on it is at least 4.76:1, also over a white picture |
+
+- The two print rules don't touch each other: only `.gallery__more` is `exact`, the filters stay `economy`.
+- The tinted page in the PDF from the dark page with background graphics is Storybook's own preview (`preview-head.html`), not the kit.
+- Nothing new found. R-4-3 stays for the backlog.
+
+**Verdict:** approved. WP4 has no open point on the joined state.
+
 ## For the memory
 
 - A focused field "in view" says nothing about its message and its ring: measure the element of `aria-describedby` too.
