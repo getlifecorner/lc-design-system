@@ -58,3 +58,64 @@ None is a deviation from the spec. R-1-2 to R-1-6 are in 4.3.0 too (there 136 do
 The draft does not say that values go with the names. Add to the *Fixed* entry of `lc-bar-chart`, and to *Visual baselines that move*: where there is no room for every value, the values follow the step of the names, as in `lc-stacked-bar-chart`; a chart of twelve long names shows 2 values at 360 px instead of 5. The default accessible name still lists every value.
 
 **Verdict:** approved. No must-fix; R-1-1 to R-1-4 queue, R-1-5 to R-1-7 backlog.
+
+## Round 2 — 2027-01-02, commit 8295ab6f
+
+`git diff --quiet 8295ab6f -- libs tools apps .storybook` holds, so the gates were not repeated. Round 2 = `tmp/095/storybook-b`, 4.3.0 = `tmp/094/storybook-joined`. Scripts, logs, shots: `tmp/story-shots/095/r2/`.
+
+| AC | Result | Evidence |
+|---|---|---|
+| AC-20 | pass as written; the open point is decided in R-2-1 | `many-long-names` at 360 px, opened: hours 6, results 6, totals 4 of 12. The total "1,110" has 1.2 px of its last figure under the next column (R-2-3) |
+| AC-21 | pass | "-25", "-500", "-2000" over their names: boxes 2 px apart, baselines 16 px (`neg.mjs`) |
+| AC-22 | pass | 140 docs pages at 320 px: 0 wider at rest. While it loads, a table is wide for under 0.5 s, until its box is there (`docs320.mjs`) |
+| AC-23 | pass | `#b97ddf` on `#0d2e3c` = 4.79:1; 31 places on *Installation* read |
+| AC-24 | pass | Real keys, `startAtChoice` and `showArrow`: after dropped text ArrowDown gave "Braunschweig" in 4.3.0, now "No results"; the same loader calls in both builds |
+| AC-25 | pass | Icon 33 = items 33 at a root of 16, 24, 32 px (transparent 50, 58, 66); button 36 × 36, hit area 44 × 44 by `elementFromPoint` in all four `sm` rails; shot opened |
+| AC-26 | pass | 8 sets of names × 96 widths, Chromium: no pair touches, least gap 0.5 px; WebKit, Firefox and server HTML by the developer |
+
+### Decision 1, fewer values: no step, but every value that has room (R-2-1)
+
+Four variants seen side by side at 412 px (`bars-412.png`). Even steps do not help the reader: the values stand on bars of different heights, not in a row, and covered ones are missing irregularly already. 12 long names, hours, 412 px: 4.3.0 6 values, now 3, uneven step 5, **fill 9**. The fill reads best: what is missing is only what has no room.
+
+| Values drawn of 12 | 4.3.0 | now | fill |
+|---|---|---|---|
+| Hours, 320–340 / 348–396 / 404–428 px | 3–4 / 5 / 6 | 2 / 5–6 / 3 | 5–8 / 7–8 / 9–11 |
+| Results with `target` and negative values, 316–396 px | 6 | 2–12 | 8–12 |
+| Months, five figures, 316–332 / 340–412 px | 1 / 1–3 | 0 / 1–3 | 3–4 / 4 |
+| Months with negative values, 316 px | 4 | 3 | 5 |
+
+360 random bar and 360 random stacked charts, the three rules against now: 99 and 96 show more, none fewer; values drawn 2117 → 2352 and 2222 → 2434; charts without any value 7 → 0. Against 4.3.0 one of 360 bar charts has fewer (7 → 5), because columns with a name keep their value first. **Accepted.** In the 37 stories of both charts at five widths, 100 and 200 % text, nothing goes; only "1,110" and "1,185" of *Many Long Names* move, by 1 to 4 px (R-2-3).
+
+### Decision 2, covered totals: build it now (R-2-2)
+
+`stack-412.png`: "31000" reads "3100", "52000" reads "5200". 4.3.0 has the fault too, but this version adds windows where it happens (336–340 px), and a wrong number is worse than a missing one. Covered totals now: months of five figures 7–8 of 12 at 340–460 px, "31.000 €" 8 at 348–548 px, eight quarters of six figures 5 of 8 up to 388 px. Random charts: 29 → 0. Drawn after the cure: five figures 4 at 340–348, 6–8 at 356–412, 9 at 420–468, 12 from 476 px; "31.000 €" 4, from 476 px 6–7; the quarters 5–6, from 404 px 8 of 8. Moving every total aside (the crowded rule) was tried and leaves only 4–5.
+
+### Build list for 4.3.1 (one round)
+
+All three rules run in `tmp/story-shots/095/r2/sb-j`, a patched copy of `storybook-b` (`patch-g.mjs`, `patch-i.mjs`, `patch-j.mjs`); use it as the reference, with `sweep.mjs` and `random1.mjs`. New criteria: `spec.md` AC-27 to AC-29.
+
+**R-2-1, should-fix: fill the free room with values.** Vertical `lc-bar-chart` and `lc-stacked-bar-chart`, wherever values are drawn in steps or with enlarged text today.
+
+1. `layoutColumns` stays as built: names, steps, plot and bands don't change. `valueMeetsName` keeps counting only the columns of the step.
+2. After the values of the named columns and of the step are placed, a third pass goes over all other columns that have a value, left to right.
+3. Such a value is drawn where it, all at once: (a) stands at least 1 px clear **sideways** of every value already placed, the risen `emphasized` one included, whatever their heights; (b) keeps clear of bars and targets beside it as the others do: aside by up to half its bar, inside the chart's width; (c) in `lc-bar-chart` does not lie on a drawn name, tested at its final place. Box of a name: its `labelWidth`, from 0.95 × `namePx` over its baseline to 0.2 × under it.
+4. Else it is left out. The pass never moves or removes a value or a name. `valueOnTick` counts the added values like all others.
+5. Unchanged: `valueStep === 1` at 100 % text, `horizontal`, `wrap`, segment values, the accessible name.
+
+**R-2-2, must-fix: a total under the column beside it.** Vertical `lc-stacked-bar-chart` (also `plain`), 100 % text, where `columns()` is `null`.
+
+1. A total is **covered** when its drawn box reaches into a column beside it, left or right; no gap is asked for. Width of the box: 1.03 × `estimateTextWidth(evenFigures(text), 1.3 × tick font)`; height as the boxes for `placeValuesWith`. Don't use the wider box of R-2-3 for this test: its reserve of 2–7 % drops totals that are not covered (476–516 px).
+2. No total covered: nothing changes.
+3. Else only the covered ones go through `placeValuesWith(emphasized ?? -1, covered boxes, [...columns, ...boxes of the uncovered totals, as shapes of their own column], width)`: aside by up to half the bar, else left out; the `emphasized` one rises.
+4. Every uncovered total keeps its exact place. So do names, bands, ticks, segment values, `horizontal` and the accessible name, which keeps every total.
+
+**R-2-3, should-fix: a "1" is as wide as any figure.** Values and totals are drawn with `tabular-nums`, but `labelWidth` takes a "1" for narrower. So a number with ones reaches under the next bar: "1,110" in *Many Long Names* of the stacked chart at 360 px reads "1,11C". 720 random charts whose figures are mostly ones: 125 of 4,751 values partly covered now (4.3.0: 128), 9 on another value; with the rule 0 and 0, at 200 % text too.
+
+1. One width for a value, as a helper in `chart-text.ts`: the larger of `labelWidth(text, px)` and 1.03 × `estimateTextWidth(evenFigures(text), drawn font)`, where the drawn font is 1.3 × the tick font. Text without many ones keeps its width, so nothing else moves.
+2. Both vertical charts use it wherever they measure a value: `valueWidths` in `layoutColumns`, the boxes for `placeValues` and `placeValuesWith`, `valueMeetsName`, the start for `valueOnTick`, `totalWidths` in `crowded`. Names, `horizontal` and segment values keep theirs.
+
+**With all three:** specs for each rule (the fill is additive; a covered total moves, goes or rises; uncovered ones keep their place; a chart without one has its old hash; "1,111" beside a higher bar) · JSDoc of `showValues` and `showLabels`, text of *Many Long Names* · a story of `lc-stacked-bar-chart` with twelve months of five-figure totals, which shows R-2-2 at 360 px · changelog draft: "in even steps" goes, new numbers from the build, *Fixed* entries for covered totals and for numbers with ones, *Visual baselines that move* · the gates and the shot comparison.
+
+**Backlog (nit):** the first or last total of a `plain` chart can stand a few px past the chart's edge (7–16 of 360 random charts; 4.3.0 too; not cut, `overflow: visible`).
+
+**Verdict:** changes requested. R-1-1 to R-1-7 are done; R-2-2 must-fix, R-2-1 and R-2-3 should-fix, all into 4.3.1.
