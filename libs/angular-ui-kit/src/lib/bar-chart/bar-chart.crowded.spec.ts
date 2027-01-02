@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { drawnWidth, labelWidth } from '@lifecorner/angular-ui-kit/internal/chart';
+import { drawnWidth, labelWidth, valueWidth } from '@lifecorner/angular-ui-kit/internal/chart';
 import { BarChartComponent, BarChartItem } from './bar-chart.component';
 
 /**
@@ -89,6 +89,29 @@ describe('BarChartComponent with crowded names at 100 % text', () => {
     }
     draw(328, { data: bars(NAMES, (i) => ({ value: RESULTS[i], target: RESULTS[i] - 4 })) });
     expect(all('.lc-bar-chart__value')).toHaveLength(12);
+  });
+
+  it('two values at the same height never read as one number: an added one keeps the width of a space', () => {
+    // The months of the story "Long Names At The Edges De": "171" and "168" stood 0.9 px apart at 360 px.
+    const COSTS = [148, 162, 155, 171, 168, 159, 143, 151, 176, 182, 169, 1204];
+    const YEAR = ['Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember', 'Januar'];
+    let added = 0;
+    for (let width = 288; width <= 448; width += 4) {
+      draw(width, { data: COSTS.map((value, i) => ({ label: YEAR[i], value })), labelLayout: 'thin', showValues: true });
+      const { valueStep } = fixture.componentInstance['columns']();
+      const drawn = fixture.componentInstance['bars']().flatMap((bar, i) => {
+        const x = fixture.componentInstance['valueMiddles']()[i];
+        return x === null ? [] : [{ text: bar.valueText, x, y: bar.valueY, half: valueWidth(bar.valueText, 13.8) / 2, added: i % valueStep > 0 }];
+      });
+      added += drawn.filter((value) => value.added).length;
+      for (const [i, one] of drawn.slice(1).entries()) {
+        const before = drawn[i];
+        const gap = one.x - one.half - before.x - before.half;
+        const level = Math.abs(one.y - before.y) < 9.49;
+        expect([width, before.text, one.text, gap > (level && (one.added || before.added) ? 3.899 : 0.999)]).toEqual([width, before.text, one.text, true]);
+      }
+    }
+    expect(added).toBeGreaterThan(50);
   });
 
   it('a value with ones keeps clear of a higher bar beside it: a 1 is drawn as wide as any figure', () => {

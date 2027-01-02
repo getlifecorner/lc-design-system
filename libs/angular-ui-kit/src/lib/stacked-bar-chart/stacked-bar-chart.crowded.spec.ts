@@ -167,6 +167,72 @@ describe('totals beside a higher column at 100 % text', () => {
     expect(totals().map((total) => [total.text, wouldBeCovered(total, totals()), total.x, total.y]).filter(([, hit]) => !hit)).toEqual(before);
   });
 
+  /** The top of the figures of a total: they are 9.49 px high at 100 % text. */
+  const inkTop = (total: Total) => total.y - 9.49;
+  const plot = () => fixture.componentInstance['plot']();
+
+  it.each([
+    ['axes', 328, 'chart'], ['axes', 388, 'chart'], ['plain', 300, 'plain'], ['plain', 328, 'plain'],
+  ])('%s, %i px: the emphasized total stays inside at the top, and the plot starts lower only for that', (_, width, variant) => {
+    draw(width, { categories: columns(COSTS), variant });
+    const free = plot();
+    let lower = 0;
+    COSTS.forEach((cost, emphasized) => {
+      draw(width, { categories: columns(COSTS), variant, emphasized });
+      const all = totals();
+      const own = all[emphasized];
+      const { x, y, w, h } = plot();
+      expect([own.text, own.drawn]).toEqual([String(cost), true]);
+      expect([own.text, inkTop(own) >= 0.999]).toEqual([own.text, true]);
+      // The floor, the sides and the height of the drawing stay.
+      expect([x, w, Math.round(1000 * (y + h))]).toEqual([free.x, free.w, Math.round(1000 * (free.y + free.h))]);
+      expect(host().querySelector('svg')?.getAttribute('viewBox')).toBe(`0 0 ${width} 240`);
+      expect(all.filter((total) => total.drawn && covered(total, total.x, total.y, all)).map(({ text }) => text)).toEqual([]);
+      if (y === free.y) return;
+      lower++;
+      expect(y - free.y).toBeGreaterThan(0);
+      // It rises over a total that stands, and no more room is made than it needs.
+      expect(own.y).toBeLessThan(own.top - 6);
+      expect(inkTop(own)).toBeLessThan(2.5);
+    });
+    // August and May stand beside July and June: each of these charts has at least one such column.
+    expect(lower).toBeGreaterThan(0);
+    expect(lower).toBeLessThan(6);
+  });
+
+  it('the plot makes no room for a total that is not drawn or rises over the columns alone', () => {
+    for (const inputs of [
+      { showValues: false }, { emphasized: -1 }, { emphasized: 12 }, { emphasized: undefined }, { orientation: 'horizontal' },
+      // Names that touch: the other totals give way, so the bold one is no higher than the highest of them.
+      { categories: columns(COSTS).map((category) => ({ ...category, label: `${category.label} of the year` })) },
+    ]) {
+      draw(328, { categories: columns(COSTS), emphasized: 7, ...inputs });
+      expect([inputs, fixture.componentInstance['room']()]).toEqual([inputs, 0]);
+    }
+  });
+
+  it('random charts from 100 to 320 px high: the risen total is inside, and a plot is left', () => {
+    let seed = 11;
+    const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    draw(328, { categories: columns(COSTS) });
+    let made = 0;
+    for (let round = 0; round < 6000; round++) {
+      const least = next();
+      const count = 5 + Math.floor(next() * 9);
+      const emphasized = Math.floor(next() * count);
+      const height = 100 + 20 * Math.floor(next() * 12);
+      const categories = Array.from({ length: count }, (_, i) => ({ label: YEAR[i % 12], values: [Math.round(99999 * (least + (1 - least) * next()))] }));
+      for (const [name, value] of Object.entries({ categories, emphasized, height, variant: round % 2 ? 'plain' : 'chart' })) fixture.componentRef.setInput(name, value);
+      fixture.componentInstance['_containerWidth'].set(240 + Math.floor(next() * 300));
+      if (!fixture.componentInstance['room']()) continue;
+      made++;
+      const own = totals()[emphasized];
+      expect(inkTop(own)).toBeGreaterThan(0.999);
+      expect(plot().h).toBeGreaterThan(30);
+    }
+    expect(made).toBeGreaterThan(15);
+  });
+
   it('a tick label gives way where a total had to move onto it', () => {
     draw(328, { categories: columns(COSTS) });
     expect(ticks()).toEqual(['0', '', '40000', '60000']);
@@ -182,6 +248,17 @@ describe('totals beside a higher column at 100 % text', () => {
       draw(width, { categories: columns(totalsOf) });
       for (const total of totals()) expect([total.text, total.drawn, total.x, total.y]).toEqual([total.text, true, total.middle, total.top - 6]);
     }
+  });
+
+  it('the server makes the same room for the emphasized total', () => {
+    const places = () => [plot(), ...totals().map(({ text, drawn, x, y }) => [text, drawn, x, y])];
+    draw(400, { categories: columns(COSTS), emphasized: 7 });
+    const browser = places();
+    expect(fixture.componentInstance['room']()).toBeGreaterThan(0);
+    fixture = TestBed.createComponent(StackedBarChartComponent);
+    for (const [name, value] of Object.entries({ showValues: true, height: 240, categories: columns(COSTS), emphasized: 7 })) fixture.componentRef.setInput(name, value);
+    fixture.detectChanges();
+    expect(places()).toEqual(browser);
   });
 
   it('the server leaves out the same', () => {

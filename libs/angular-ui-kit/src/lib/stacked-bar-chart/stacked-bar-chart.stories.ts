@@ -419,7 +419,7 @@ export const TwelveMonths: Story = {
     docs: {
       description: {
         story:
-          'Totals that are wider than their columns (since 4.3.1). In a narrow chart a total reached under the higher column beside it, and "31000" read "3100". Such a total now moves aside over its own column, and is left out where it has no room; the `emphasized` one always stays and rises over the column beside it. The other totals keep their place, and the accessible name has every total. A chart whose totals are free is drawn as before.',
+          'Totals that are wider than their columns (since 4.3.1). In a narrow chart a total reached under the higher column beside it, and "31000" read "3100". Such a total now moves aside over its own column, and is left out where it has no room; the `emphasized` one always stays: it rises over the columns beside it and their totals, and where it would leave the chart at the top, the plot starts a few px lower (the third chart). The other totals keep their place over their columns, and the accessible name has every total. A chart whose totals are free is drawn as before.',
       },
     },
   },
@@ -436,6 +436,7 @@ export const TwelveMonths: Story = {
       <div style="display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr);">
         <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showValues]="showValues" [chartLabel]="chartLabel" [height]="240" />
         <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showValues]="showValues" [chartLabel]="chartLabel + ', November in bold'" [emphasized]="10" [height]="240" />
+        <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showValues]="showValues" [chartLabel]="chartLabel + ', August in bold'" [emphasized]="7" [height]="240" />
       </div>`,
   }),
 };

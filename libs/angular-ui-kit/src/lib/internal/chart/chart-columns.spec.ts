@@ -288,27 +288,47 @@ describe('fillValues', () => {
 
   it('a value with room between the placed ones is added, one without is left out', () => {
     const values = [value(0, 8), value(1, 8), value(2, 8), value(3, 14), value(4, 8)];
-    expect(fillValues(at(10, null, 50, null, 90), values, [], 100)).toEqual(at(10, 30, 50, null, 90));
+    expect(fillValues(at(10, null, 50, null, 90), values, [], 100, 0)).toEqual(at(10, 30, 50, null, 90));
   });
 
   it('moves aside over its own bar, and keeps clear of a higher bar beside it', () => {
     // The value before it ends at 18, so this one starts at 19.
-    expect(fillValues(at(10, null, null), [value(0, 8), value(1, 12), null], [], 60)).toEqual(at(10, 31, null));
+    expect(fillValues(at(10, null, null), [value(0, 8), value(1, 12), null], [], 60, 0)).toEqual(at(10, 31, null));
     // The bar after it starts at 43 and is higher: no room for 24 px between 19 and 42.
-    expect(fillValues(at(10, null, null), [value(0, 8), value(1, 12), null], [bar(2, 30)], 60)).toEqual(at(10, null, null));
-    expect(fillValues(at(null, null), [value(0, 12), null], [], 60)).toEqual(at(12, null));
+    expect(fillValues(at(10, null, null), [value(0, 8), value(1, 12), null], [bar(2, 30)], 60, 0)).toEqual(at(10, null, null));
+    expect(fillValues(at(null, null), [value(0, 12), null], [], 60, 0)).toEqual(at(12, null));
   });
 
   it('keeps beside a placed value at every height, also beside one that has risen', () => {
     const values = [value(0, 8), value(1, 12, 120), value(2, 15, 80)];
     // Their boxes lie 60 px apart in height, and still the two would read as one column of numbers.
-    expect(fillValues([null, null, { middle: 45, bottom: 20 }], values, [], 60)).toEqual([{ middle: 10, bottom: 60 }, null, { middle: 45, bottom: 20 }]);
+    expect(fillValues([null, null, { middle: 45, bottom: 20 }], values, [], 60, 0)).toEqual([{ middle: 10, bottom: 60 }, null, { middle: 45, bottom: 20 }]);
+  });
+
+  it('keeps the width of a space from a value at the same height, and 1 px from one higher or lower', () => {
+    // 0.3 of a font of 13 px are 3.9 px. The value before it ends at 18, so this one starts at 21.9.
+    const beside = (top: number, half: number) => fillValues([{ middle: 10, bottom: top + 20 }, null], [value(0, 8, top), value(1, half)], [], 60, 13)[1];
+    expect(beside(40, 10)?.middle).toBeCloseTo(31.9);
+    expect(beside(21, 10)?.middle).toBeCloseTo(31.9);
+    expect(beside(59, 10)?.middle).toBeCloseTo(31.9);
+    // Their boxes only touch in height: 1 px, as between every two values.
+    expect(beside(20, 10)?.middle).toBe(30);
+    expect(beside(60, 13)?.middle).toBe(32);
+    // Without the room for it the value is left out, though 1 px would do.
+    expect(beside(40, 18)).toBeNull();
+    expect(beside(60, 18)?.middle).toBe(37);
+  });
+
+  it('two added values keep the space too, and a small font never less than 1 px', () => {
+    const values = [value(0, 9), value(1, 9), value(2, 9)];
+    expect(fillValues(at(null, null, null), values, [], 80, 13).map((place) => place && Math.round(10 * place.middle) / 10)).toEqual([10, 31.9, 53.8]);
+    expect(fillValues(at(10, null, null), [value(0, 9), value(1, 12), null], [], 80, 2)).toEqual(at(10, 32, null));
   });
 
   it('a value refused by `clear` takes no room, and `clear` is asked for the place where it would stand', () => {
     const values = [value(0, 12), value(1, 12), null];
     const asked: number[][] = [];
-    const places = fillValues(at(null, null, null), values, [], 60, (column, middle, half) => {
+    const places = fillValues(at(null, null, null), values, [], 60, 0, (column, middle, half) => {
       asked.push([column, middle, half]);
       return column !== 0;
     });
@@ -328,7 +348,7 @@ describe('fillValues', () => {
       const step = 1 + Math.floor(next() * 4);
       const shapes = tops.map((top, i) => bar(i, top));
       const places = placeValuesWith(round % 3 ? -1 : 0, values.map((one, i) => (i % step ? null : one)), shapes, width);
-      const filled = fillValues(places, values, shapes, width);
+      const filled = fillValues(places, values, shapes, width, 0);
 
       places.forEach((place, i) => place && expect(filled[i]).toBe(place));
       added += filled.filter((place, i) => place && !places[i]).length;

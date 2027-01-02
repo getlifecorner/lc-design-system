@@ -767,7 +767,8 @@ export class BarChartComponent {
       }));
     });
     const inSteps = placeValuesWith(-1, values.map((value, i) => (i % valueStep ? null : value)), shapes, width, (column) => column % nameStep === 0);
-    const places = fillValues(inSteps, values, shapes, width, (column, middle, half) => !this.standsOnName(middle, half, bars[column].valueY));
+    const fontPx = VALUE_SIZE_PER_TICK_FONT * this._tickFontPx();
+    const places = fillValues(inSteps, values, shapes, width, fontPx, (column, middle, half) => !this.standsOnName(middle, half, bars[column].valueY));
     return places.map((place) => place?.middle ?? null);
   });
 

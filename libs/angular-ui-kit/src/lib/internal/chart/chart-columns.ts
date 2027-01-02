@@ -21,6 +21,9 @@ const VALUE_LIFT = 6;
 /** The least gap in px between a value and the next one or a bar beside it: figures of one width need less than names. */
 const VALUE_GAP = 1;
 
+/** The least gap between an added value and one beside it at the same height, as a share of the font: a space, or the two read as one number. */
+const VALUE_SPACE = 0.3;
+
 /** The bands and the columns depend on each other; after four rounds they move by less than half a pixel. */
 const ROUNDS = 4;
 
@@ -255,22 +258,28 @@ export function placeValuesWith(
 /**
  * The places that {@link placeValuesWith} found, and one for every other value that has room between them
  * (since 4.3.1), from the first to the last. None of these moves or hides a value that stands already: it
- * keeps 1 px beside each of them, whatever their heights, so no two values stand over each other. `clear`
- * tells whether nothing else is in the way where such a value would stand.
+ * keeps 1 px beside each of them, whatever their heights, so no two values stand over each other, and the
+ * width of a space beside one at the same height. `fontPx`: the font size of the values. `clear` tells
+ * whether nothing else is in the way where such a value would stand.
  */
 export function fillValues(
   places: readonly (ValuePlace | null)[],
   values: readonly (ColumnValue | null)[],
   shapes: readonly ColumnShape[],
   width: number,
+  fontPx: number,
   clear: (column: number, middle: number, half: number) => boolean = () => true
 ): (ValuePlace | null)[] {
   const filled = [...places];
+  const space = Math.max(VALUE_GAP, VALUE_SPACE * fontPx);
   values.forEach((value, column) => {
     if (!value || filled[column]) return;
     const placed = values.flatMap((other, i) => {
       const place = filled[i];
-      return other && place ? [{ column: i, start: place.middle - other.half, end: place.middle + other.half, top: -Infinity, bottom: Infinity }] : [];
+      if (!other || !place) return [];
+      const beside = place.bottom > value.top && place.bottom - (other.bottom - other.top) < value.bottom;
+      const half = other.half + (beside ? space - VALUE_GAP : 0);
+      return [{ column: i, start: place.middle - half, end: place.middle + half, top: -Infinity, bottom: Infinity }];
     });
     const middle = placeRow(values.map((other, i) => (i === column ? other : null)), [...shapes, ...placed], width)[column];
     if (middle !== null && clear(column, middle, value.half)) filled[column] = { middle, bottom: value.bottom };

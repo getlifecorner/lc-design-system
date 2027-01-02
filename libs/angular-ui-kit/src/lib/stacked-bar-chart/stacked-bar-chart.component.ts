@@ -46,6 +46,7 @@ import {
   topBand,
   VALUE_PER_TICK_FONT,
   VALUE_RISE,
+  VALUE_SIZE_PER_TICK_FONT,
   valueOnTick,
   ValuePlace,
   valueWidth,
@@ -79,6 +80,14 @@ export type StackedBarChartLegendAlign = 'center' | 'start';
 /** Percentages are rounded so the prerendered markup is the same everywhere. */
 const roundPercent = (value: number): number => Math.round(value * 10000) / 10000;
 
+/** The box of the bars in the chart, in px. */
+interface PlotBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 /** viewBox width used until the container has been measured. */
 const DEFAULT_WIDTH = 400;
 
@@ -90,6 +99,9 @@ const MIN_SEGMENT_LABEL_PX = 14;
 
 /** The names of `variant="plain"` (0.75rem) are 1.2 times as large as the tick labels. */
 const PLAIN_LABEL_PER_TICK_FONT = 1.2;
+
+/** How often the plot may start lower for the `emphasized` total: each time the columns are lower, and so is what it stands over. */
+const ROOM_ROUNDS = 5;
 
 /** An area colour token, such as `var(--lc-area-1)`. */
 const AREA_TOKEN = /^var\(--lc-area-\d\)$/;
@@ -198,8 +210,9 @@ export class StackedBarChartComponent {
    * segment is left out at every text size) and the total at the end of each stack.
    * In a vertical chart a total that would end under a higher stack beside it moves aside over its own
    * stack or is left out, and the `emphasized` one rises over it (since 4.3.1; before, only with enlarged
-   * text or crowded names). Where only some columns keep their name, their totals come first, and every other
-   * one is drawn where it has room between them (since 4.3.1). The accessible name keeps every total.
+   * text or crowded names); where that one would leave the chart at the top, the plot starts lower.
+   * Where only some columns keep their name, their totals come first, and every other one is drawn where
+   * it has room between them (since 4.3.1). The accessible name keeps every total.
    * The value is black or white, whichever is stronger on its segment: at least 4.5:1 (since 4.2).
    * @default false
    */
@@ -455,14 +468,33 @@ export class StackedBarChartComponent {
     }, least);
   }
 
-  private readonly plot = computed(() => {
+  /** The box of the bars, `room` px lower than the paddings ask for. */
+  private plotWith(room: number): PlotBox {
     const { left, right } = this.bands();
-    return {
-      x: left,
-      y: this.pads().t,
-      w: this.effectiveWidth() - left - right,
-      h: this.height() - this.pads().t - this.pads().b,
-    };
+    const { t, b } = this.pads();
+    const y = t + room;
+    return { x: left, y, w: this.effectiveWidth() - left - right, h: this.height() - y - b };
+  }
+
+  private readonly plot = computed(() => this.plotWith(this.room()));
+
+  /**
+   * Vertical: how many px lower the plot starts so that the `emphasized` total, which rises over the columns
+   * beside it and their totals, stays inside the chart (since 4.3.1). 0 wherever it is inside already, and with
+   * enlarged or crowded texts, where it rises over the columns alone. Not in {@link pads}: {@link crowded} reads them.
+   */
+  private readonly room = computed(() => {
+    const strong = this.emphasized() ?? -1;
+    if (!this.isVertical() || strong < 0 || !this.drawsTotals() || this.columns()) return 0;
+    // The figures end 1 px over the end of their box, and 1 px stays free above them.
+    const needs = FIGURES_PER_TICK_FONT * this._tickFontPx() + 2;
+    let room = 0;
+    for (let round = 0; round < ROOM_ROUNDS; round++) {
+      const place = this.placeTotals(this.plotWith(room))[strong];
+      if (!place || place.bottom >= needs) break;
+      room += Math.ceil(needs - place.bottom);
+    }
+    return room;
   });
 
   /** Positive and negative stack extents per category (positives and negatives stack separately). */
@@ -492,9 +524,8 @@ export class StackedBarChartComponent {
     return niceScale(min, max, 4);
   });
 
-  private valueToPos(value: number): number {
+  private valueToPos(value: number, p = this.plot()): number {
     const { min, max } = this.scale();
-    const p = this.plot();
     const frac = (value - min) / (max - min || 1);
     return this.isVertical() ? p.y + p.h - frac * p.h : p.x + frac * p.w;
   }
@@ -522,13 +553,27 @@ export class StackedBarChartComponent {
     });
   }
 
+  /** How the bars stand side by side in the plot `p`: the length of a slot, the thickness of a bar, and where each bar starts. */
+  private lanes(p: PlotBox) {
+    const isV = this.isVertical();
+    const gap = this.barGap();
+    const slot = (isV ? p.w : p.h) / this.extents().length;
+    const thickness = this.isPlain() ? Math.min(slot * (1 - gap), PLAIN_MAX_BAR_PX) : slot * (1 - gap);
+    const off = (slot - thickness) / 2;
+    return { slot, thickness, startOf: (ci: number) => (isV ? p.x : p.y) + ci * slot + off };
+  }
+
   /**
-   * Vertical: where the totals stand, `null` for one that is left out and `undefined` for one that stands as
-   * given, 6 px over the middle of its stack. With enlarged text (since 4.1) or crowded ones (since 4.3) the
+   * Vertical: where the totals stand in the plot `p`, `null` for one that is left out and `undefined` for one
+   * that stands as given, 6 px over the middle of its stack. With enlarged text (since 4.1) or crowded ones (since 4.3) the
    * totals of the step keep clear of the stacks beside them, and so does every other one that has room between
    * them (since 4.3.1). Else only a total that ends under a stack beside it moves aside or is left out (since 4.3.1).
    */
-  private placeTotals(stacks: readonly ColumnShape[], thickness: number): (ValuePlace | null | undefined)[] {
+  private placeTotals(p: PlotBox): (ValuePlace | null | undefined)[] {
+    const { thickness, startOf } = this.lanes(p);
+    const stacks: ColumnShape[] = this.extents().map(({ pos, neg }, column) => ({
+      column, start: startOf(column), end: startOf(column) + thickness, top: this.valueToPos(pos, p), bottom: this.valueToPos(neg, p),
+    }));
     const { totals, totalPx } = this.texts();
     const columns = this.columns();
     const width = this.effectiveWidth();
@@ -542,7 +587,8 @@ export class StackedBarChartComponent {
     });
     if (columns) {
       const inSteps = boxes.map((box, ci) => (this.inStep(ci, columns.valueStep) ? box : null));
-      return fillValues(placeValuesWith(emphasized, inSteps, stacks, width, (ci) => this.inStep(ci, columns.nameStep)), boxes, stacks, width);
+      const places = placeValuesWith(emphasized, inSteps, stacks, width, (ci) => this.inStep(ci, columns.nameStep));
+      return fillValues(places, boxes, stacks, width, VALUE_SIZE_PER_TICK_FONT * this._tickFontPx());
     }
 
     const covered = boxes.map((box, ci) => {
@@ -567,14 +613,9 @@ export class StackedBarChartComponent {
     const p = this.plot();
     const h = this.height();
     const isV = this.isVertical();
-    const gap = this.barGap();
     const fmt = this.formatValue();
     const ext = this.extents();
-
-    const slot = (isV ? p.w : p.h) / cats.length;
-    const thickness = this.isPlain() ? Math.min(slot * (1 - gap), PLAIN_MAX_BAR_PX) : slot * (1 - gap);
-    const off = (slot - thickness) / 2;
-    const alongOf = (ci: number) => (isV ? p.x : p.y) + ci * slot + off;
+    const { slot, thickness, startOf: alongOf } = this.lanes(p);
 
     // With enlarged text (since 4.1) or crowded ones (since 4.3) not every text is drawn.
     const px = this._tickFontPx();
@@ -582,12 +623,7 @@ export class StackedBarChartComponent {
     const columns = this.columns();
     const { totals, namePx } = this.texts();
     const middleOf = (ci: number) => alongOf(ci) + thickness / 2;
-    const overColumns = isV
-      ? this.placeTotals(
-          ext.map(({ pos, neg }, ci) => ({ column: ci, start: alongOf(ci), end: alongOf(ci) + thickness, top: this.valueToPos(pos), bottom: this.valueToPos(neg) })),
-          thickness
-        )
-      : [];
+    const overColumns = isV ? this.placeTotals(p) : [];
     const besideRows = growth && !isV
       ? placeRowTexts({ middles: cats.map((_, ci) => p.y + (ci + 0.5) * slot), fontPx: namePx, top: 0, bottom: p.y + p.h, keep: this.kept() })
       : null;

@@ -104,16 +104,16 @@ describe('BarChartComponent with enlarged text', () => {
     const named = at('.lc-bar-chart__label', 'x');
     const values = all('.lc-bar-chart__value').map((el) => ({ x: Number(el.getAttribute('x')), half: labelWidth(el.textContent ?? '', 27.6) / 2 }));
     expect(values.filter(({ x }) => named.includes(x))).toHaveLength(2);
-    // Since 4.3.1 the value of September stands between those of June and November.
+    // Since 4.3.1 the value of October stands between those of June and November, the width of a space (0.3 of 26 px) from each.
     expect(values).toHaveLength(3);
-    for (const [i, { x, half }] of values.slice(1).entries()) expect(x - half - (values[i].x + values[i].half)).toBeGreaterThan(0.99);
+    for (const [i, { x, half }] of values.slice(1).entries()) expect(x - half - (values[i].x + values[i].half)).toBeGreaterThan(7.79);
     expect(all('.lc-bar-chart__bar')).toHaveLength(12);
   });
 
   it('a value keeps clear of the bars and targets beside it, else it is left out', () => {
     // A bar of the next column is painted over a value that is wider than its own column.
     render(296, 20, { data: YEAR, labelLayout: 'thin' });
-    expect(texts('.lc-bar-chart__value')).toEqual(['148', '159', '176']);
+    expect(texts('.lc-bar-chart__value')).toEqual(['148', '159', '182']);
     expect(all('svg')[0].getAttribute('aria-label')).toContain('November 169');
 
     const PLAN: BarChartItem[] = [47, 48, 42, 45, 49, 44, 46, 52, 47, 43, 50, 49].map((value, i) => ({ label: MONTHS[i][0], value, target: 40 + ((i * 5) % 12) }));
