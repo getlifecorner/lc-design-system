@@ -182,3 +182,57 @@ Both run in `tmp/story-shots/095/r3/sb-l`, a patched copy of `storybook-e` (`pat
 - *Visual baselines that move*, add: "either chart with numbers of many ones where its values are close together, with values a few px aside, more or fewer".
 
 **Verdict:** changes requested, R-3-1 and R-3-2, both small and with a reference.
+
+## Round 4 — 2027-01-02, commit 0586011f
+
+Only AC-30 and AC-31. `git diff --quiet 0586011f -- libs tools apps .storybook` holds, so the gates were not repeated. Build `tmp/095/storybook-f`; scripts, logs, shots: `tmp/story-shots/095/r4/`.
+
+| AC | Result | Evidence |
+|---|---|---|
+| AC-30 · R-3-1 | pass | *Twelve Months* at 360 px: "45500" 1.1 px under the edge, chart 240 px high, page not wider. Each month in bold in turn, 320 to 640 px: over the edge 0 of 204 (`axes`) and 0 of 204 (`plain`), counted from 0.5 px; in `build.md` also 0, from 0.05 px. 300 random charts with a bold total: 0 over, 0 covered, 0 on another, height kept. `lc-card padding="none"`, 320 to 480 px: whole (round 3: cut whole). Under a card title: at least 15.9 px free at 100 %, 24.3 px at 200 % (round 3: 0.4 px into the "g") |
+| AC-31 · R-3-2 | pass | *Long Names At The Edges (DE)*, 320 to 480 px: least gap 3.8 px, under 3 px at 0 of 21 widths; "171 168" reads as two numbers at 360 px |
+| Against `sb-l` | equal | 1,440 random views at 100 % text, half of them of many ones: every value in the same place |
+
+### The close pairs that are left: none reads as one number
+
+20 pairs of values of the step stand closer than 0.3 × the font size and did not in 4.3.0. All of them looked up in the same chart of 4.3.0; the five closest and a sixth opened at 1 × and 3 ×, beside two that 4.3.0 has too (`pairs.png`):
+
+| Pair | Gap | Why it reads as two |
+|---|---|---|
+| "111.151 € 115.914 €" · "114 € 115 €" | 0.6 · 1.8 px | The unit stands between them. In 4.3.0 three pairs of the first chart lay up to 1.8 px **over** each other |
+| "111922 111191" · "11111 11911" | 2.4 · 2.8 px | The gap is clearly wider than the one between two figures |
+| "-2811 -1316" | 2.8 px | A sign, and 9 px difference in height |
+| 13 more at 100 % text | 3.3 to 3.9 px | The width of a space, or near it |
+| "-2607 -1771" · "838 900" at 200 % | 4.2 · 5.9 px | 7 and 12 px difference in height, the first with a sign |
+
+What read as one number in round 3 was 0.9 px at the same height with no sign between. Such pairs under 1.5 px, 4.3.0 → now: 1 → 1 and 2 → 0 (random, 100 and 200 %), 27 → 1 (ones), 3 → 2 (bold). None of those left is new. One old pair came closer, "111111 152611" from 2.9 to 1.1 px, with 7 px difference in height; it reads as two (`pairs.png`). So this is not the fault of R-3-2, and it goes to the backlog.
+
+### *Findings* in `build.md`
+
+| Finding | Decision |
+|---|---|
+| 1 Two values of the step less than a space apart | Backlog, see above |
+| 2 Added value 3.4 instead of 3.9 px beside a bold total, 1 of 1,440 views | Accepted, no route: still a clear gap |
+| 3 A total over its **own** column 0 to 1 px under the edge | **Confirmed, it may stay.** As in 4.3.0. Five of the closest (0.00 to 0.24 px) shot at 3 × with and without a clip at the edge: the clip takes 0 pixels. "Every total at least 1 px" in AC-30 was my wording and wider than the fault; the AC now says it exactly |
+
+No must-fix and no new finding in this version's code.
+
+### Final routing (replaces round 3)
+
+| Finding | Route |
+|---|---|
+| **R-4-1** `lc-bar-chart`: the value of a high first column on a number of the y axis (19 of 1,440 random views; 4.3.0: 52). `valueOnTick` is asked only for crowded or enlarged text | `queue`, should-fix |
+| **R-4-2** `lc-stacked-bar-chart`, mostly `variant="plain"`: the first or last total passes the chart's side edge. Was backlog with "a few px" in round 3; measured again it is up to 9 px with plain numbers and 21 px with "1.180.833 €" (with axes up to 4.4 px). Twelve months at 440 px in `lc-card padding="none"`: 4.3 px of "14500" and "12500" are cut (`side-f.png`). 4.3.0 has it too and more often (this chart: at 320 to 520 px, now 440 to 520). Cure: an outer total moves in until it ends at the edge. `lc-bar-chart` has none of it any more | `queue`, should-fix |
+| **R-4-3** Both charts: values of the step keep only 1 px beside each other at the same height; they could keep the space of `VALUE_SPACE` too | `backlog` |
+| **R-4-4** Docs page of `lc-table` paints after 18 to 35 s (4.3.0 too) | `backlog` |
+
+R-4-1 and R-4-2 are older than this version and rarer in it than in 4.3.0, so they don't hold the release.
+
+### Last check of `tmp/095/changelog-draft.md`
+
+The three sentences of round 3 are in, and the text is neutral. Two edits for the release-manager, both where my own wording was too small:
+
+1. *Covered totals*: "the plot starts a few px lower" → "the plot starts up to 18 px lower" (*Twelve Months* at 360 px: 16 px, not "a few"; 18 px is the most in 80,000 charts of `build.md`).
+2. *Visual baselines that move*: "a vertical `lc-stacked-bar-chart` with a total under the column beside it, with fewer totals" → "…, with fewer totals, the `emphasized` one higher up and, where that needs the room, the columns a little shorter".
+
+**Verdict:** approved. 4.3.1 can be released.
