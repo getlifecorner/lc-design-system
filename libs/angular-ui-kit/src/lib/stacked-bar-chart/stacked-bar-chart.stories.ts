@@ -365,7 +365,7 @@ export const ManyLongNames: Story = {
     docs: {
       description: {
         story:
-          'Names or totals that would touch give way at every text size (since 4.3; before, only with enlarged text): a name ends in „…“, or only every second, third, … column keeps its name and its total. The columns, the parts and the accessible name stay complete. A chart whose texts have room is drawn as before. For many long names `orientation="horizontal"` is the better form: the second chart has the same data.',
+          'Names or totals that would touch give way at every text size (since 4.3; before, only with enlarged text): a name ends in „…“, or only every second, third, … column keeps its name. A column with a name keeps its total, and between two of them stand as many totals as have room (since 4.3.1). The columns, the parts and the accessible name stay complete. A chart whose texts have room is drawn as before. For many long names `orientation="horizontal"` is the better form: the second chart has the same data.',
       },
     },
   },

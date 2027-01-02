@@ -65,6 +65,7 @@ const SHORT: [string, Type<unknown>, Inputs][] = [
   ['bar vertical', BarChartComponent, { data: BAR }],
   ['bar horizontal', BarChartComponent, { data: BAR, orientation: 'horizontal' }],
   ['bar negative', BarChartComponent, { data: [{ value: -20, label: 'A' }, { value: 35, label: 'B' }] }],
+  ['bar negative clear of its name', BarChartComponent, { data: [{ value: -12, label: 'A' }, { value: 35, label: 'B' }] }],
   ['bar negative horizontal', BarChartComponent, { data: [{ value: -20, label: 'A' }, { value: 35, label: 'B' }], orientation: 'horizontal' }],
   ['bar percent', BarChartComponent, { data: [{ value: 100, label: 'A' }, { value: 64, label: 'B' }], formatValue: pct }],
   ['bar thousands', BarChartComponent, { data: [{ value: 1000, label: 'A' }, { value: 640, label: 'B' }], formatValue: de }],
@@ -131,10 +132,13 @@ function startTicks(host: HTMLElement): { texts: string[]; x: number[] } {
 // area ends on the line of the one below.
 // "bar percent" and "bar thousands" once more: their highest bar ends at the top of the scale,
 // so its value gets 16 px instead of 10 and stands inside the drawing (4.2).
+// "bar negative": its value stood on the name "A" and gets a line of its own (4.3.1); one that is
+// clear of its name is as it was.
 const BASELINE: Record<string, string> = {
   'bar vertical': '3e59ae2203b66c53',
   'bar horizontal': 'a5e6db91fa0d7a8d',
-  'bar negative': 'e1e798a01c5aaef7',
+  'bar negative clear of its name': '772a32a1211068e4',
+  'bar negative': 'f4038d92f5028933',
   'bar negative horizontal': 'a78952afeb90dc95',
   'bar percent': 'b6676d1c1ef54a1e',
   'bar thousands': '33b3de43bf7c7446',

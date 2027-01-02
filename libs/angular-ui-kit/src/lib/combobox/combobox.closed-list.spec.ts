@@ -342,6 +342,69 @@ describe('lc-combobox: the closed list', () => {
       expect(marked()).toBe('Library');
     });
 
+    it.each([
+      ['left', () => leave()],
+      ['left, and answered late', () => { leave(); calls.at(-1)?.answer.next(matches('sch')); }],
+      ['cleared by the page', () => host.field().clear()],
+      ['reset with its form', () => host.field().reset()],
+    ] as const)('without a choice yet, the emptied field shows nothing of the text it had: %s', (way, empty) => {
+      createLoader((h) => h.value.set(null));
+      press();
+      type('sch');
+      wait(250);
+      if (!way.includes('late')) answer();
+      expect(rows()).toEqual(way.includes('late') ? [] : ['School annex']);
+      empty();
+      wait(250);
+      expect(input().value).toBe('');
+      const { length } = calls;
+      key('ArrowDown');
+      expect(rows()).toEqual([]);
+      expect(active()).toBeNull();
+      expect(calls).toHaveLength(length);
+      load('town');
+      expect(rows()).toEqual(['Town hall']);
+    });
+
+    it('a choice that is cleared takes the results with it that it was picked from', () => {
+      createLoader((h) => h.value.set(null));
+      press();
+      load('sch');
+      key('ArrowDown');
+      key('Enter');
+      expect(input().value).toBe('School annex');
+      press(root().querySelector('.lc-combobox__clear') as Element);
+      expect(host.value()).toBeNull();
+      key('ArrowDown');
+      expect(rows()).toEqual([]);
+      // With the value taken back by the page they go once the focus leaves the field.
+      load('town');
+      key('ArrowDown');
+      key('Enter');
+      host.value.set(null);
+      fixture.detectChanges();
+      leave();
+      key('ArrowDown');
+      expect(rows()).toEqual([]);
+    });
+
+    it('with `minChars` 0 an emptied field without a choice keeps every option', () => {
+      createLoader((h) => {
+        h.minChars.set(0);
+        h.value.set(null);
+      });
+      press();
+      load('');
+      leave();
+      press();
+      expect(rows()).toHaveLength(4);
+      key('ArrowDown');
+      key('Enter');
+      press(root().querySelector('.lc-combobox__clear') as Element);
+      key('ArrowDown');
+      expect(rows()).toHaveLength(4);
+    });
+
     it('without a choice it opens as before', () => {
       createLoader((h) => h.value.set(null));
       input().focus();

@@ -685,6 +685,7 @@
 @include docked.collapse-row;
 
 .lc-sidenav__collapse-toggle {
+  position: relative;
   padding: 0;
   border: none;
   border-radius: var(--lc-radius-control);

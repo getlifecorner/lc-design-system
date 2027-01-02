@@ -68,7 +68,8 @@ export interface ColumnLayout {
 /**
  * The names under and the values over the columns of one SVG (since 4.1). The side
  * bands grow until the first and the last drawn name end inside the chart. Values
- * that would run into each other are drawn in steps, always over a named column.
+ * that would run into each other are drawn in steps, and every named column keeps its
+ * value as long as the names stand further apart than the values (since 4.3.1).
  * Pure, so the prerendered HTML follows the same rules.
  */
 export function layoutColumns(chart: ColumnChart): ColumnLayout {
@@ -115,11 +116,11 @@ export function layoutColumns(chart: ColumnChart): ColumnLayout {
   }
 
   const slot = slotOf(bands);
+  const apart = (step: number) => labelsApart(valueWidths, slot, step, VALUE_GAP, keep);
+  // Between two named columns as many values as stand apart, in even steps (since 4.3.1).
   let valueStep = 1;
-  if (!labelsApart(valueWidths, slot, 1, VALUE_GAP)) {
-    valueStep = nameStep;
-    while (valueStep < count && !labelsApart(valueWidths, slot, valueStep, VALUE_GAP, keep)) valueStep += nameStep;
-  }
+  while (valueStep < nameStep && (nameStep % valueStep || !apart(valueStep))) valueStep++;
+  while (valueStep < count && !apart(valueStep)) valueStep += nameStep;
 
   return {
     ...bands,
@@ -169,8 +170,24 @@ export interface ColumnShape {
  * (since 4.1). A value that is wider than its column reaches over the columns beside it,
  * and a higher bar or a target there is painted over it. Such a value moves aside until it
  * is clear of them, as long as its middle stays over its own bar; else it is left out.
+ * `named` tells which columns have a name: their values are placed first, and one between
+ * them never takes their room (since 4.3.1).
  */
-export function placeValues(values: readonly (ColumnValue | null)[], shapes: readonly ColumnShape[], width: number): (number | null)[] {
+export function placeValues(
+  values: readonly (ColumnValue | null)[], shapes: readonly ColumnShape[], width: number, named: (column: number) => boolean = () => true
+): (number | null)[] {
+  const first = placeRow(values.map((value, i) => (named(i) ? value : null)), shapes, width);
+  if (values.every((value, i) => !value || named(i))) return first;
+  const placed = values.flatMap((value, column) => {
+    const middle = first[column];
+    return value && middle !== null ? [{ column, start: middle - value.half, end: middle + value.half, top: value.top, bottom: value.bottom }] : [];
+  });
+  const between = placeRow(values.map((value, i) => (named(i) ? null : value)), [...shapes, ...placed], width);
+  return first.map((middle, i) => middle ?? between[i]);
+}
+
+/** {@link placeValues} for values of one rank, from the first to the last. */
+function placeRow(values: readonly (ColumnValue | null)[], shapes: readonly ColumnShape[], width: number): (number | null)[] {
   let last = 0;
   return values.map((value, column) => {
     if (!value) return null;
@@ -213,8 +230,10 @@ export interface ValuePlace {
  * the value of the column `keep` has no room over its own column, it moves inside the chart and rises
  * over every column that it crosses, and the other values keep clear of it.
  */
-export function placeValuesWith(keep: number, values: readonly (ColumnValue | null)[], shapes: readonly ColumnShape[], width: number): (ValuePlace | null)[] {
-  let middles = placeValues(values, shapes, width);
+export function placeValuesWith(
+  keep: number, values: readonly (ColumnValue | null)[], shapes: readonly ColumnShape[], width: number, named?: (column: number) => boolean
+): (ValuePlace | null)[] {
+  let middles = placeValues(values, shapes, width, named);
   const value = values[keep];
   const own = shapes.find(({ column }) => column === keep);
   let raised: ValuePlace | null = null;
@@ -225,7 +244,7 @@ export function placeValuesWith(keep: number, values: readonly (ColumnValue | nu
     const rise = own.top - Math.min(own.top, ...crossed.map((shape) => shape.top));
     raised = { middle, bottom: bottom - rise };
     const box = { column: keep, start: middle - half, end: middle + half, top: top - rise, bottom: bottom - rise };
-    middles = placeValues(values.map((other, i) => (i === keep ? null : other)), [...shapes, box], width);
+    middles = placeValues(values.map((other, i) => (i === keep ? null : other)), [...shapes, box], width, named);
   }
   return middles.map((middle, i) => (i === keep && raised ? raised : middle === null ? null : { middle, bottom: values[i]?.bottom ?? 0 }));
 }

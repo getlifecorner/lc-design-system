@@ -127,6 +127,17 @@ export function labelWidth(label: string, fontPx: number): number {
   return SAFETY * estimateTextWidth(label.trim(), fontPx);
 }
 
+/** From this size on regular text of the kit's font is at most 1.007 × the table wide, in Chromium, WebKit and Firefox. */
+const TABLE_FITS_PX = 10.9;
+
+/**
+ * The width in px that `label` has as regular text (since 4.3.1), to tell whether two names touch.
+ * {@link labelWidth} keeps a reserve of 4 % and would count names as touching that stand up to 3 px apart.
+ */
+export function drawnWidth(label: string, fontPx: number): number {
+  return (fontPx < TABLE_FITS_PX ? SAFETY : 1.01) * estimateTextWidth(label.trim(), fontPx);
+}
+
 /**
  * Whether the labels 0, n, 2n, … (n = `step`), centred under slots of `slot` px, stand at least
  * `gap` px apart. With `keep` it is the row of steps that contains this label.

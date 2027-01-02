@@ -57,10 +57,12 @@ A step is 4 px. The scale is in `rem`, so it grows with the reader's text size.
 <Sheet>
   <div style={{ display: 'grid', gap: 8 }}>
     {['0-5', '1', '1-5', '2', '2-5', '3', '3-5', '4', '5', '6', '7', '8', '9', '10', '11', '12', '14', '16'].map((step) => (
-      <div key={step} style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      <div key={step} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 16px' }}>
         <span style={{ ...label, width: 130 }}>--lc-space-{step}</span>
         <span style={{ width: 48, fontSize: 13, color: 'var(--lc-ink-2)' }}>{Number(step.replace('-', '.')) * 4} px</span>
-        <span style={{ width: `var(--lc-space-${step})`, height: 14, background: 'var(--lc-area-1)', borderRadius: 2 }}></span>
+        <span style={{ flex: '1 0 var(--lc-space-16)' }}>
+          <span style={{ display: 'block', width: `var(--lc-space-${step})`, height: 14, background: 'var(--lc-area-1)', borderRadius: 2 }}></span>
+        </span>
       </div>
     ))}
   </div>

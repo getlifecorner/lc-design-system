@@ -807,7 +807,7 @@
       }
 
       &:not(.lc-sidenav--collapsed) .lc-sidenav__collapse-row {
-        padding-inline: calc(var(--lc-sidenav-nav-padding-inline) + 2px);
+        padding-inline: calc(var(--lc-sidenav-nav-padding-inline) + var(--lc-sidenav-item-padding-inline) - 8px);
       }
 
       &.lc-sidenav--transparent:not(.lc-sidenav--collapsed) .lc-sidenav__collapse-row {
@@ -818,12 +818,19 @@
 }
 
 // What only lc-sidenav draws: the row action's hit area (44 × 44: the 28 px
-// button and an 8 px ring) and an app's rail item.
+// button and an 8 px ring), that of the collapse button (the 36 px button and a
+// 4 px ring, since 4.3.1) and an app's rail item.
 @mixin items-sm-rest {
   @include items-sm-query {
     .lc-sidenav--docked.lc-sidenav--items-sm {
       .lc-sidenav__nav-item-row .lc-sidenav__action-btn::before {
         inset-block: -4px;
+      }
+
+      .lc-sidenav__collapse-toggle::before {
+        content: '';
+        position: absolute;
+        inset: -4px;
       }
     }
 

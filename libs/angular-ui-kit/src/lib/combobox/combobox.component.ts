@@ -496,8 +496,11 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
    */
   private readonly lacksChoice = computed(() => !!this.loadOptions() && this.showsChoice() && this.chosenIndex() < 0);
 
-  /** Whether the loader's results answer text that the user typed since the last choice. */
-  private resultsOfText = false;
+  /** The text that the loader's results answer. */
+  private resultsFor = '';
+
+  /** Whether the choice was picked from the loader's results: they stay with it when other text goes. */
+  private resultsChosen = false;
 
   /**
    * Whether to offer "Create": not for a label that an option has, nor for one
@@ -566,10 +569,11 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       )
       .subscribe(({ q, results }) => {
         this.isLoading.set(false);
-        // With `startAtChoice`: an answer to text that gave way to the choice comes too late.
-        if (this.showsChoice() && q !== this.query()) return;
+        // With `startAtChoice`: an answer to text that gave way to the choice, or to the empty field, comes too late.
+        if (this.startsAtChoice() && this.query() === this.selectedLabel() && q !== this.query()) return;
         this.asyncOptions.set(results);
-        this.resultsOfText = q !== '';
+        this.resultsFor = q;
+        this.resultsChosen = false;
       });
 
     // Keep the highlighted option visible while navigating with the keyboard
@@ -615,16 +619,20 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
   }
 
   /**
-   * Called by Angular's forms on a reset (since 4.0): typed text that is no choice goes too. Where the
-   * choice comes back with `startAtChoice`, the loader's results for that text go with it.
+   * Called by Angular's forms on a reset (since 4.0): typed text that is no choice goes too. With
+   * `startAtChoice` the loader's results for that text go with it, and an empty field keeps none.
    */
   reset(): void {
-    const dropped = this.startsAtChoice() && this.values().length > 0 && this.query() !== this.selectedLabel();
-    if (dropped && this.resultsOfText) {
-      this.asyncOptions.set([]);
-      this.resultsOfText = false;
-    }
+    const dropped = this.query() !== this.selectedLabel() && !this.resultsChosen;
+    if (dropped || !this.values().length) this.dropResults();
     this.query.set(this.selectedLabel());
+  }
+
+  /** With `startAtChoice`: the loader's results go with the text they answer. */
+  private dropResults(): void {
+    if (!this.startsAtChoice() || !this.resultsFor) return;
+    this.asyncOptions.set([]);
+    this.resultsFor = '';
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -663,6 +671,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
     this.query.set('');
     this.highlightedIndex.set(-1);
     this.isOpen.set(false);
+    this.dropResults();
     this.commit([]);
   }
 
@@ -891,7 +900,7 @@ export class ComboboxComponent<T extends string | string[] = string> implements 
       this.commit([...new Set([...this.values(), option.value])]);
     } else {
       this.selection.set([option]);
-      this.resultsOfText = false;
+      this.resultsChosen = true;
       this.commit([option.value]);
       this.query.set(option.label);
     }

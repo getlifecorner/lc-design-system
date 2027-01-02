@@ -1,4 +1,4 @@
-import { CHART_LABEL_GAP, CHART_TICK_FONT_PX, estimateTextWidth, labelStep, readSvgTextFontPx, shortenToWidth, SOFT_HYPHEN, thinTickLabels, tickBandEnd, tickBandStart } from './chart-text';
+import { CHART_LABEL_GAP, CHART_TICK_FONT_PX, drawnWidth, estimateTextWidth, labelStep, labelWidth, readSvgTextFontPx, shortenToWidth, SOFT_HYPHEN, thinTickLabels, tickBandEnd, tickBandStart } from './chart-text';
 
 /** 3.63 (request 087, AC-10): the shared width estimate and the tick bands. */
 describe('chart-text', () => {
@@ -97,6 +97,19 @@ describe('chart-text', () => {
   });
 
   /** 3.65 (request 090): thinning of crowded category labels. */
+  describe('drawnWidth', () => {
+    it('has no reserve that would count names as touching that stand apart (since 4.3.1)', () => {
+      expect(drawnWidth('Greenhouse', 11) / labelWidth('Greenhouse', 11)).toBeCloseTo(1.01 / 1.04, 5);
+      expect(drawnWidth(' Greenhouse ', 11)).toBe(drawnWidth('Greenhouse', 11));
+      expect(drawnWidth('', 11)).toBe(0);
+    });
+
+    it('keeps the reserve under 11 px, where the font sets its letters wider', () => {
+      expect(drawnWidth('Greenhouse', 9.6)).toBe(labelWidth('Greenhouse', 9.6));
+      expect(drawnWidth('Greenhouse', 10 * 1.1)).toBeLessThan(labelWidth('Greenhouse', 10 * 1.1));
+    });
+  });
+
   describe('labelStep', () => {
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

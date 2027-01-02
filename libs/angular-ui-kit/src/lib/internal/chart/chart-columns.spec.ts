@@ -104,17 +104,43 @@ describe('layoutColumns', () => {
     expect(220 - ticks.left - ticks.right).toBeGreaterThanOrEqual(15);
   });
 
-  it('draws every value while they stand 1 px apart, else in steps over named columns', () => {
+  it('draws every value while they stand 1 px apart, else in steps that reach every named column, or over named columns only', () => {
     for (const [width, px] of [[328, 10], [312, 15], [296, 20], [256, 20]]) {
       for (const names of [MONTHS, SHORT, MONTHS.map((month) => month[0]), MONTHS.map(() => '')]) {
         const options = chart(width, px, { names, values: COSTS });
         const { nameStep, valueStep } = layoutColumns(options);
-        expect(valueStep === 1 || valueStep % nameStep === 0).toBe(true);
+        expect(nameStep % valueStep === 0 || valueStep % nameStep === 0).toBe(true);
         expect(Math.min(...gaps(boxes(options, 'values')), 1)).toBeGreaterThan(0.99);
       }
     }
     expect(layoutColumns(chart(328, 10, { names: SHORT, values: SHORT.map(() => '42') })).valueStep).toBe(1);
     expect(layoutColumns(chart(312, 15, { names: SHORT, values: SHORT.map(() => '42') }))).toMatchObject({ nameStep: 2, valueStep: 2 });
+  });
+
+  it('between two named columns as many values stand as have room, in even steps (since 4.3.1)', () => {
+    const NAMES = Array.from({ length: 12 }, () => 'Green roofs, new build');
+    const HOURS = [310, 480, 265, 390, 220, 145, 520, 610, 455, 180, 95, 240].map(String);
+    const steps = (width: number, px = 10, part: Partial<ColumnChart> = {}) => {
+      const { nameStep, valueStep } = layoutColumns(chart(width, px, { names: NAMES, values: HOURS, crowded: 'shorten', ...part }));
+      return [nameStep, valueStep];
+    };
+    // A step of five has no divisor in which these values stand apart: they follow the names.
+    expect([328, 388, 448, 600].map((width) => steps(width))).toEqual([[6, 2], [5, 5], [1, 1], [1, 1]]);
+    // Values wider than two names need a multiple.
+    expect(steps(296, 20, { names: SHORT, values: HOURS.map((hours) => `${hours}.000 €`) })).toEqual([3, 9]);
+
+    for (let width = 240; width <= 1000; width += 4) {
+      for (const px of [10, 15, 20]) {
+        for (const keep of [0, 7]) {
+          const options = chart(width, px, { names: NAMES, values: HOURS, crowded: 'shorten', keep });
+          const { nameStep, valueStep } = layoutColumns(options);
+          expect(Math.min(...gaps(boxes(options, 'values')), 1)).toBeGreaterThan(0.99);
+          if (valueStep > nameStep) continue;
+          const valued = boxes(options, 'values').map((box) => box.column);
+          for (const { column } of boxes(options, 'names')) expect(valued).toContain(column);
+        }
+      }
+    }
   });
 
   it.each([0, 5, 10, 11])('the column %i that keeps its texts has its name and its value at every text size', (keep) => {
@@ -184,6 +210,17 @@ describe('placeValues', () => {
   it('keeps 1 px to the value before it and stays inside the chart', () => {
     expect(placeValues([value(0, { middle: 16 }), value(1, { middle: 44 })], [], 80)).toEqual([16, 47]);
     expect(placeValues([value(0), value(1, { middle: 50 })], [], 62)).toEqual([15, 47]);
+  });
+
+  it('the value of a named column never gives way to one between the names (since 4.3.1)', () => {
+    // The value of the first column moves 4 px aside and takes the room of the second.
+    const values = [value(0, { middle: 16 }), value(1, { middle: 44 })];
+    const target: ColumnShape = { column: -1, start: 0, end: 4, top: 45, bottom: 47 };
+    expect(placeValues(values, [target], 72)).toEqual([20, 51]);
+    expect(placeValues(values, [target], 72, (column) => column === 1)).toEqual([null, 44]);
+    expect(placeValues(values, [target], 72, () => true)).toEqual([20, 51]);
+    // With room for both, both stand.
+    expect(placeValues([value(0, { middle: 15 }), value(1, { middle: 50 })], [], 72, (column) => column === 1)).toEqual([15, 50]);
   });
 
   describe('with one that is never left out', () => {

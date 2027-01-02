@@ -19,6 +19,7 @@ import {
   CHART_TICK_GAP,
   chartNameStart,
   ChartValueFormatter,
+  drawnWidth,
   evenFigures,
   FIGURES_PER_TICK_FONT,
   formatChartValue,
@@ -182,8 +183,9 @@ export class StackedBarChartComponent {
   /**
    * Show the category labels. With enlarged text (since 4.1), and at every text size where two
    * names or two totals under and over the columns would touch (since 4.3), a name that has no
-   * room ends in „…“, or only every second, third, … column keeps its name and its total, the
-   * `emphasized` one always. `orientation="horizontal"` has room for many long names.
+   * room ends in „…“, or only every second, third, … column keeps its name, the `emphasized` one
+   * always. The totals between them stay as long as they stand apart (since 4.3.1).
+   * `orientation="horizontal"` has room for many long names.
    * @default true
    */
   showLabels = input<boolean>(true);
@@ -381,19 +383,23 @@ export class StackedBarChartComponent {
   /**
    * Vertical: whether two names, or two totals at about the same height, would touch with every text drawn
    * (since 4.3). Read from the texts and the bands of the ticks alone, before anything gives way.
+   * An emphasized name is bold, so its chart keeps the reserve of the estimate; `plain` has figures of one width.
    */
   private readonly crowded = computed(() => {
     const { names, totals, namePx, totalPx } = this.texts();
     const { left, right } = this.tickBands();
     const slot = (this.effectiveWidth() - left - right) / names.length;
-    if (!labelsApart(names.map((name) => labelWidth(labelText(name), namePx)), slot, 1, 0)) return true;
+    const widths = names.map(labelText).map((name) =>
+      this.emphasized() !== undefined ? labelWidth(name, namePx) : drawnWidth(this.isPlain() ? evenFigures(name) : name, namePx)
+    );
+    if (!labelsApart(widths, slot, 1, 0)) return true;
     const { min, max } = this.scale();
     const { t, b } = this.pads();
     const ends = this.extents().map(({ pos }) => ((pos - min) / (max - min || 1)) * (this.height() - t - b));
-    const widths = totals.map((text) => labelWidth(text, totalPx));
+    const totalWidths = totals.map((text) => labelWidth(text, totalPx));
     const level = FIGURES_PER_TICK_FONT * this._tickFontPx() + 1;
-    return widths.some((width, i) =>
-      widths.some((other, k) => k > i && width > 0 && other > 0 && (k - i) * slot < (width + other) / 2 && Math.abs(ends[i] - ends[k]) < level)
+    return totalWidths.some((width, i) =>
+      totalWidths.some((other, k) => k > i && width > 0 && other > 0 && (k - i) * slot < (width + other) / 2 && Math.abs(ends[i] - ends[k]) < level)
     );
   });
 
@@ -535,7 +541,8 @@ export class StackedBarChartComponent {
               : null;
           }),
           ext.map(({ pos, neg }, ci) => ({ column: ci, start: alongOf(ci), end: alongOf(ci) + thickness, top: this.valueToPos(pos), bottom: this.valueToPos(neg) })),
-          this.effectiveWidth()
+          this.effectiveWidth(),
+          (ci) => inStep(ci, columns.nameStep)
         )
       : [];
     const besideRows = growth && !isV

@@ -11,6 +11,23 @@
     background-color: #153746;
   }
 
+  /* Storybook keeps inline code on one line. Code, an address or a word that is longer than the line breaks in it,
+     so the page stays as wide as the window; what fits its line stays as it was. Not in a story, nor in a table,
+     which has a box that scrolls. */
+  #storybook-docs :is(p, li, h1, h2, h3, h4, h5, h6, summary):not(.sb-unstyled *) {
+    overflow-wrap: break-word;
+  }
+
+  #storybook-docs :is(p, li, h1, h2, h3, h4, h5, h6, summary):not(.sb-unstyled *) code:not(table *) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* Storybook's purple for attribute values and keywords (#b474dd) has 4.40:1 on the page (#0d2e3c). This one has 4.79:1. */
+  #storybook-docs pre .token:is(.attr-value, .keyword, .atrule):not(.punctuation, .operator, .function, .class-name, .selector, .attr-name, .property) {
+    color: #b97ddf;
+  }
+
   /* A table wider than the window (docs-tables.mdx): the box takes the table's margin and shows its own focus. */
   [data-lc-docs-table][tabindex] {
     overflow-x: auto;

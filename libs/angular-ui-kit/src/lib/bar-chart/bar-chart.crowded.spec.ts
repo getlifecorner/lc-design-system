@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { labelWidth } from '@lifecorner/angular-ui-kit/internal/chart';
+import { drawnWidth, labelWidth } from '@lifecorner/angular-ui-kit/internal/chart';
 import { BarChartComponent, BarChartItem } from './bar-chart.component';
 
 /**
@@ -73,6 +73,24 @@ describe('BarChartComponent with crowded names at 100 % text', () => {
     expect(all('.lc-bar-chart__bar')).toHaveLength(12);
   });
 
+  it('between the names stand as many values as have room, and every named column keeps its value', () => {
+    const HOURS = [310, 480, 265, 390, 220, 145, 520, 610, 455, 180, 95, 240];
+    const RESULTS = [42, 64, -18, 38, 12, -20, 55, 71, 33, -7, -12, 9];
+    // The widths that the chart has in windows of 360, 420 and 480 px.
+    for (const inputs of [{ data: bars(NAMES, (i) => ({ value: HOURS[i] })) }, { data: bars(NAMES, (i) => ({ value: HOURS[i] })), labelLayout: 'thin' }]) {
+      const counts = [328, 388, 448].map((width) => {
+        draw(width, inputs);
+        expect(touching()).toEqual([]);
+        const valued = at('.lc-bar-chart__value', 'x');
+        for (const x of at('.lc-bar-chart__label', 'x')) expect(valued).toContain(x);
+        return valued.length;
+      });
+      expect(counts).toEqual([6, 3, 12]);
+    }
+    draw(328, { data: bars(NAMES, (i) => ({ value: RESULTS[i], target: RESULTS[i] - 4 })) });
+    expect(all('.lc-bar-chart__value')).toHaveLength(6);
+  });
+
   it('the value under a bar at the end of the plot gets its own line over the names', () => {
     const data = bars(NAMES, (i) => ({ value: i % 2 ? 20 : -20 }));
     draw(1000, { data });
@@ -99,7 +117,8 @@ describe('BarChartComponent with crowded names at 100 % text', () => {
 
   describe('everything else is drawn as before', () => {
     it('a chart whose names have room: every name, the bands of its ticks, the names 14 px above the bottom', () => {
-      for (const data of [bars(MONTHS), bars(MONTHS, (i) => ({ value: i % 2 ? 20 : -20 }))]) {
+      // The lowest bar of the second chart ends 21 px above the end of the plot.
+      for (const data of [bars(MONTHS), bars(MONTHS, (i) => ({ value: i % 2 ? 40 : -12 }))]) {
         draw(328, { data });
         expect(names().map(({ text }) => text)).toEqual(MONTHS);
         expect(at('.lc-bar-chart__axis', 'x1')).toEqual([40]);
@@ -109,9 +128,9 @@ describe('BarChartComponent with crowded names at 100 % text', () => {
     });
 
     it('names that come close without touching stay whole', () => {
-      // Two names of 62 px in columns of 63 px: thin keeps 4 px between them, axis doesn't need it.
+      // Names of 63 px in columns of 64 px: thin keeps 4 px between them, axis doesn't need it.
       const data = bars(Array.from({ length: 6 }, () => 'Greenhouse'));
-      const slot = labelWidth('Greenhouse', 11) + 1;
+      const slot = drawnWidth('Greenhouse', 11) + 0.1;
       draw(50 + 6 * slot, { data });
       expect(names().map(({ text }) => text)).toEqual(data.map(({ label }) => label));
       draw(50 + 6 * slot, { data, labelLayout: 'thin' });
