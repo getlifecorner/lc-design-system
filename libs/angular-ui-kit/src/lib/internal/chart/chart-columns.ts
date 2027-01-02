@@ -1,13 +1,10 @@
-import { CHART_LABEL_GAP, labelsApart, labelText, labelWidth, shortenToWidth } from './chart-text';
+import { CHART_LABEL_GAP, labelsApart, labelText, labelWidth, shortenToWidth, VALUE_SIZE_PER_TICK_FONT, valueWidth } from './chart-text';
 
 /** Category labels (0.6875rem) are 1.1 times as large as the tick labels (0.625rem). */
 export const LABEL_PER_TICK_FONT = 1.1;
 
 /** Semibold figures of one width take about 6 % more room than the estimate's. */
 export const SEMIBOLD_FIGURES = 1.06;
-
-/** Values over a column (0.8125rem) are 1.3 times as large as the tick labels, in semibold figures. */
-export const VALUE_PER_TICK_FONT = 1.38;
 
 /** The most room a side band takes for the category labels, as a share of the chart's width. */
 export const MAX_LABEL_SHARE = 0.4;
@@ -16,7 +13,7 @@ export const MAX_LABEL_SHARE = 0.4;
 export const VALUE_RISE = 1.26;
 
 /** The height of a value's figures per px of the tick label's font: they are 0.73 of their size high. */
-export const FIGURES_PER_TICK_FONT = 1.3 * 0.73;
+export const FIGURES_PER_TICK_FONT = VALUE_SIZE_PER_TICK_FONT * 0.73;
 
 /** The gap in px between the end of a column and the baseline of the value over it. */
 const VALUE_LIFT = 6;
@@ -69,7 +66,8 @@ export interface ColumnLayout {
  * The names under and the values over the columns of one SVG (since 4.1). The side
  * bands grow until the first and the last drawn name end inside the chart. Values
  * that would run into each other are drawn in steps, and every named column keeps its
- * value as long as the names stand further apart than the values (since 4.3.1).
+ * value as long as the names stand further apart than the values; {@link fillValues} adds
+ * the others that have room (since 4.3.1).
  * Pure, so the prerendered HTML follows the same rules.
  */
 export function layoutColumns(chart: ColumnChart): ColumnLayout {
@@ -80,7 +78,7 @@ export function layoutColumns(chart: ColumnChart): ColumnLayout {
   if (!count) return { left: chart.left, right: chart.right, names: [], nameStep: 1, valueStep: 1 };
 
   const nameWidths = names.map((name) => labelWidth(name, chart.namePx));
-  const valueWidths = chart.values.map((value) => labelWidth(value, chart.valuePx));
+  const valueWidths = chart.values.map((value) => valueWidth(value, chart.valuePx));
   const least = { left: chart.left, right: chart.right };
   const slotOf = (bands: { left: number; right: number }) => (width - bands.left - bands.right) / count;
 
@@ -228,7 +226,7 @@ export interface ValuePlace {
 /**
  * The places of all values, as {@link placeValues} finds them, and one that is never left out: where
  * the value of the column `keep` has no room over its own column, it moves inside the chart and rises
- * over every column that it crosses, and the other values keep clear of it.
+ * over every shape in its way, and the other values keep clear of it.
  */
 export function placeValuesWith(
   keep: number, values: readonly (ColumnValue | null)[], shapes: readonly ColumnShape[], width: number, named?: (column: number) => boolean
@@ -240,11 +238,42 @@ export function placeValuesWith(
   if (value && own && middles[keep] === null) {
     const { half, top, bottom } = value;
     const middle = Math.max(half, Math.min(value.middle, width - half));
-    const crossed = shapes.filter(({ start, end }) => start - VALUE_GAP < middle + half && end + VALUE_GAP > middle - half);
-    const rise = own.top - Math.min(own.top, ...crossed.map((shape) => shape.top));
+    const beside = shapes.filter(({ start, end }) => start - VALUE_GAP < middle + half && end + VALUE_GAP > middle - half);
+    let rise = 0;
+    // A shape that ends over the value, as another value does, is not in its way.
+    for (let end = own.top; end < Infinity; ) {
+      rise = own.top - end;
+      end = Math.min(...beside.filter((shape) => shape.top < end && shape.bottom > top - rise).map((shape) => shape.top));
+    }
     raised = { middle, bottom: bottom - rise };
     const box = { column: keep, start: middle - half, end: middle + half, top: top - rise, bottom: bottom - rise };
     middles = placeValues(values.map((other, i) => (i === keep ? null : other)), [...shapes, box], width, named);
   }
   return middles.map((middle, i) => (i === keep && raised ? raised : middle === null ? null : { middle, bottom: values[i]?.bottom ?? 0 }));
+}
+
+/**
+ * The places that {@link placeValuesWith} found, and one for every other value that has room between them
+ * (since 4.3.1), from the first to the last. None of these moves or hides a value that stands already: it
+ * keeps 1 px beside each of them, whatever their heights, so no two values stand over each other. `clear`
+ * tells whether nothing else is in the way where such a value would stand.
+ */
+export function fillValues(
+  places: readonly (ValuePlace | null)[],
+  values: readonly (ColumnValue | null)[],
+  shapes: readonly ColumnShape[],
+  width: number,
+  clear: (column: number, middle: number, half: number) => boolean = () => true
+): (ValuePlace | null)[] {
+  const filled = [...places];
+  values.forEach((value, column) => {
+    if (!value || filled[column]) return;
+    const placed = values.flatMap((other, i) => {
+      const place = filled[i];
+      return other && place ? [{ column: i, start: place.middle - other.half, end: place.middle + other.half, top: -Infinity, bottom: Infinity }] : [];
+    });
+    const middle = placeRow(values.map((other, i) => (i === column ? other : null)), [...shapes, ...placed], width)[column];
+    if (middle !== null && clear(column, middle, value.half)) filled[column] = { middle, bottom: value.bottom };
+  });
+  return filled;
 }

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { labelWidth } from '@lifecorner/angular-ui-kit/internal/chart';
+import { figuresWidth, labelWidth } from '@lifecorner/angular-ui-kit/internal/chart';
 import { StackedBarChartComponent } from './stacked-bar-chart.component';
 
 /**
@@ -75,5 +75,134 @@ describe('crowded columns at 100 % text', () => {
     draw(328, { categories: columns(NAMES, () => 100000), showValues: true, orientation: 'horizontal', height: 400 });
     expect(fixture.componentInstance['columns']()).toBeNull();
     expect(totals()).toHaveLength(12);
+  });
+});
+
+/**
+ * A total that ends under a higher column beside it (4.3.1), in a chart whose names and totals don't touch
+ * each other. The widths are those of the figures, which a browser draws up to 1 % narrower.
+ */
+describe('totals beside a higher column at 100 % text', () => {
+  let fixture: ComponentFixture<StackedBarChartComponent>;
+
+  const YEAR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const COSTS = [14500, 25500, 34000, 44500, 36500, 48000, 58000, 45500, 54500, 33000, 24000, 12500];
+  const columns = (totals: readonly number[]) => totals.map((total, i) => ({ label: YEAR[i], values: [0.6 * total, 0.4 * total] }));
+
+  const draw = (width: number, inputs: Record<string, unknown>) => {
+    fixture = TestBed.createComponent(StackedBarChartComponent);
+    for (const [name, value] of Object.entries({ showValues: true, height: 240, ...inputs })) fixture.componentRef.setInput(name, value);
+    fixture.componentInstance['_containerWidth'].set(width);
+    fixture.detectChanges();
+  };
+  const host = () => fixture.nativeElement as HTMLElement;
+  const ticks = () => Array.from(host().querySelectorAll('.lc-stacked-bar-chart__grid-label')).map((el) => el.textContent?.trim());
+
+  /** Every column with the place of its total, and where the total would stand over the middle of the column. */
+  const totals = () =>
+    fixture.componentInstance['stacks']().map(({ segments, totalText, totalPos, showTotal, strong }) => {
+      const { x, w } = segments[0];
+      const top = Math.min(...segments.map((segment) => segment.y));
+      const half = figuresWidth(totalText, 13.8) / 2;
+      return { text: totalText, drawn: showTotal, strong, x: totalPos.x, y: totalPos.y, middle: x + w / 2, half, left: x, right: x + w, top };
+    });
+  type Total = ReturnType<typeof totals>[number];
+  /** Whether a total with its middle at `x` and its baseline at `y` reaches into a column beside its own. */
+  const covered = (total: Total, x: number, y: number, all: readonly Total[]) =>
+    all.some((other) => other !== total && other.left < x + total.half && other.right > x - total.half && other.top < y);
+  const wouldBeCovered = (total: Total, all: readonly Total[]) => covered(total, total.middle, total.top - 6, all);
+
+  it.each([
+    ['axes', 328], ['axes', 388], ['axes', 436], ['plain', 300], ['plain', 328], ['plain', 388],
+  ])('%s, %i px: a covered total moves aside or goes, every other one keeps its place', (variant, width) => {
+    draw(width, { categories: columns(COSTS), variant });
+    const all = totals();
+    const hit = all.filter((total) => wouldBeCovered(total, all));
+    expect(fixture.componentInstance['columns']()).toBeNull();
+    expect(hit.length).toBeGreaterThan(2);
+    for (const total of all) {
+      if (!hit.includes(total)) expect([total.text, total.drawn, total.x, total.y]).toEqual([total.text, true, total.middle, total.top - 6]);
+      else if (total.drawn) {
+        expect(Math.abs(total.x - total.middle)).toBeGreaterThan(0);
+        expect(Math.abs(total.x - total.middle)).toBeLessThanOrEqual((total.right - total.left) / 2);
+        expect([total.text, total.y, covered(total, total.x, total.y, all)]).toEqual([total.text, total.top - 6, false]);
+      }
+    }
+    // No two of them touch, and the accessible name has them all.
+    const drawn = all.filter((total) => total.drawn);
+    for (const [i, one] of drawn.entries()) {
+      for (const other of drawn.slice(i + 1)) expect(Math.abs(one.x - other.x) >= one.half + other.half || Math.abs(one.y - other.y) > 9.49).toBe(true);
+    }
+    for (const total of COSTS) expect(host().querySelector('svg')?.getAttribute('aria-label')).toContain(String(total));
+  });
+
+  it('some are moved and some are left out', () => {
+    draw(388, { categories: columns(COSTS) });
+    const all = totals();
+    const hit = all.filter((total) => wouldBeCovered(total, all));
+    expect(hit.filter((total) => total.drawn).length).toBeGreaterThan(0);
+    expect(hit.filter((total) => !total.drawn).length).toBeGreaterThan(0);
+  });
+
+  it('the emphasized total always stays: covered, it rises over the column beside it', () => {
+    COSTS.forEach((cost, emphasized) => {
+      draw(328, { categories: columns(COSTS), emphasized });
+      const all = totals();
+      const own = all[emphasized];
+      expect([own.text, own.drawn, own.strong]).toEqual([String(cost), true, true]);
+      expect([own.text, covered(own, own.x, own.y, all)]).toEqual([own.text, false]);
+      for (const other of all) {
+        if (other === own || !other.drawn) continue;
+        expect([own.text, other.text, Math.abs(own.x - other.x) >= own.half + other.half || Math.abs(own.y - other.y) > 9.49]).toEqual([own.text, other.text, true]);
+      }
+    });
+    draw(328, { categories: columns(COSTS), emphasized: 10 });
+    // Over the column of October, and not over the total of September, which stands far above it.
+    const [september, october, november] = totals().slice(8);
+    expect(november.y).toBe(october.top - 6);
+    expect(november.y).toBeGreaterThan(september.y + 50);
+    // The totals that stood stay as they are without an emphasized one.
+    const before = totals().map((total) => [total.text, wouldBeCovered(total, totals()), total.x, total.y]).filter(([, hit]) => !hit);
+    draw(328, { categories: columns(COSTS) });
+    expect(totals().map((total) => [total.text, wouldBeCovered(total, totals()), total.x, total.y]).filter(([, hit]) => !hit)).toEqual(before);
+  });
+
+  it('a tick label gives way where a total had to move onto it', () => {
+    draw(328, { categories: columns(COSTS) });
+    expect(ticks()).toEqual(['0', '', '40000', '60000']);
+    draw(900, { categories: columns(COSTS) });
+    expect(ticks()).toEqual(['0', '20000', '40000', '60000']);
+  });
+
+  it('a chart without a covered total is drawn as before', () => {
+    for (const [width, totalsOf] of [
+      // Each total stands over its column; those of the narrow chart end beside lower columns or have the room of their own.
+      [900, COSTS], [328, COSTS.map((cost) => cost / 1000)], [328, COSTS.slice(0, 6)],
+    ] as const) {
+      draw(width, { categories: columns(totalsOf) });
+      for (const total of totals()) expect([total.text, total.drawn, total.x, total.y]).toEqual([total.text, true, total.middle, total.top - 6]);
+    }
+  });
+
+  it('the server leaves out the same', () => {
+    draw(400, { categories: columns(COSTS) });
+    const places = () => totals().map(({ text, drawn, x, y }) => [text, drawn, x, y]);
+    const browser = places();
+    fixture = TestBed.createComponent(StackedBarChartComponent);
+    for (const [name, value] of Object.entries({ showValues: true, height: 240, categories: columns(COSTS) })) fixture.componentRef.setInput(name, value);
+    fixture.detectChanges();
+    expect(host().querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 400 240');
+    expect(places()).toEqual(browser);
+    expect(places().some(([, drawn]) => !drawn)).toBe(true);
+  });
+
+  it('a total with ones has the room of its figures, which all have one width', () => {
+    // The hours of the story "Many Long Names": "1,110" ended under the column after it.
+    const values = [310, 480, 265, 390, 220, 145, 520, 610, 455, 180, 95, 240].map((hours) => 1111 * Math.round(hours / 100));
+    for (const width of [328, 388, 448]) {
+      draw(width, { categories: values.map((value, i) => ({ label: YEAR[i], values: [value] })) });
+      const all = totals();
+      expect(all.filter((total) => total.drawn && covered(total, total.x, total.y, all)).map((total) => total.text)).toEqual([]);
+    }
   });
 });

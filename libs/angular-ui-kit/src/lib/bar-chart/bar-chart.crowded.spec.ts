@@ -85,10 +85,30 @@ describe('BarChartComponent with crowded names at 100 % text', () => {
         for (const x of at('.lc-bar-chart__label', 'x')) expect(valued).toContain(x);
         return valued.length;
       });
-      expect(counts).toEqual([6, 3, 12]);
+      expect(counts).toEqual([7, 11, 12]);
     }
     draw(328, { data: bars(NAMES, (i) => ({ value: RESULTS[i], target: RESULTS[i] - 4 })) });
-    expect(all('.lc-bar-chart__value')).toHaveLength(6);
+    expect(all('.lc-bar-chart__value')).toHaveLength(12);
+  });
+
+  it('a value with ones keeps clear of a higher bar beside it: a 1 is drawn as wide as any figure', () => {
+    // The drawn width at 13 px, semibold, in Chromium, WebKit and Firefox.
+    const DRAWN = { '1,111': 38.1, '2,777': 38.1 };
+    const HEIGHTS = [1, 4, 1, 0.5];
+    for (const [text, width] of Object.entries(DRAWN)) {
+      const low = Number(text.replace(',', ''));
+      for (const chart of [328, 344, 360, 376]) {
+        draw(chart, { data: bars([...MONTHS, ...MONTHS], (i) => ({ value: low * HEIGHTS[i % 4] })), formatValue: (value: number) => value.toLocaleString('en-US') });
+        const drawn = fixture.componentInstance['bars']();
+        const placed = all('.lc-bar-chart__value').filter((el) => el.textContent?.trim() === text).map((el) => Number(el.getAttribute('x')));
+        expect(placed.length).toBeGreaterThan(3);
+        for (const x of placed) {
+          const own = drawn.findIndex((bar) => Math.abs(bar.valueX - x) <= bar.width / 2);
+          const beside = drawn.filter((bar, i) => i !== own && bar.value > low && bar.x < x + width / 2 && bar.x + bar.width > x - width / 2);
+          expect([text, chart, own, beside.length]).toEqual([text, chart, own, 0]);
+        }
+      }
+    }
   });
 
   it('the value under a bar at the end of the plot gets its own line over the names', () => {

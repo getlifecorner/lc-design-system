@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { labelWidth } from '@lifecorner/angular-ui-kit/internal/chart';
 import { BarChartComponent, BarChartItem } from './bar-chart.component';
 
 /**
@@ -97,20 +98,22 @@ describe('BarChartComponent with enlarged text', () => {
     expect(at('.lc-bar-chart__label', 'y')[0]).toBe(186);
   });
 
-  it('thin draws full month names in steps, and a value only over a named month', () => {
+  it('thin draws full month names in steps, and a value over a named month or where one has room between them', () => {
     render(296, 20, { data: YEAR, labelLayout: 'thin' });
     expect(texts('.lc-bar-chart__label')).toEqual(['Januar', 'Juni', 'November']);
     const named = at('.lc-bar-chart__label', 'x');
-    const valued = at('.lc-bar-chart__value', 'x');
-    expect(valued.length).toBeGreaterThan(0);
-    for (const x of valued) expect(named).toContain(x);
+    const values = all('.lc-bar-chart__value').map((el) => ({ x: Number(el.getAttribute('x')), half: labelWidth(el.textContent ?? '', 27.6) / 2 }));
+    expect(values.filter(({ x }) => named.includes(x))).toHaveLength(2);
+    // Since 4.3.1 the value of September stands between those of June and November.
+    expect(values).toHaveLength(3);
+    for (const [i, { x, half }] of values.slice(1).entries()) expect(x - half - (values[i].x + values[i].half)).toBeGreaterThan(0.99);
     expect(all('.lc-bar-chart__bar')).toHaveLength(12);
   });
 
   it('a value keeps clear of the bars and targets beside it, else it is left out', () => {
     // A bar of the next column is painted over a value that is wider than its own column.
     render(296, 20, { data: YEAR, labelLayout: 'thin' });
-    expect(texts('.lc-bar-chart__value')).toEqual(['148', '159']);
+    expect(texts('.lc-bar-chart__value')).toEqual(['148', '159', '176']);
     expect(all('svg')[0].getAttribute('aria-label')).toContain('November 169');
 
     const PLAN: BarChartItem[] = [47, 48, 42, 45, 49, 44, 46, 52, 47, 43, 50, 49].map((value, i) => ({ label: MONTHS[i][0], value, target: 40 + ((i * 5) % 12) }));

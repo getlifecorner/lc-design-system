@@ -295,14 +295,16 @@ describe('the charts with enlarged text (4.1)', () => {
       }
     });
 
-    it('a total stands over a named column only', () => {
+    it('a named column has its total first, and another one where it has room between them (since 4.3.1)', () => {
       render(StackedBarChartComponent, { categories: YEAR, showValues: true }, 312, 20);
       const named = at(NAME, 'x');
       const slot = (at('.lc-stacked-bar-chart__axis', 'x2')[0] - at('.lc-stacked-bar-chart__axis', 'x1')[0]) / 12;
       expect(texts(NAME)[0]).toBe('Januar');
       expect(texts(NAME).length).toBeLessThan(12);
-      expect(texts(TOTAL).length).toBeGreaterThan(1);
-      for (const x of at(TOTAL, 'x')) expect(Math.min(...named.map((name) => Math.abs(name - x)))).toBeLessThan(slot / 2);
+      const over = at(TOTAL, 'x').filter((x) => named.some((name) => Math.abs(name - x) < slot / 2));
+      expect(over.length).toBeGreaterThan(1);
+      expect(texts(TOTAL).length).toBeGreaterThan(over.length);
+      expect(findings(20)).toEqual([]);
       // At 100 % text every name has room in 900 px; in 312 px they lay over each other (4.3: thinned out there too).
       render(StackedBarChartComponent, { categories: YEAR, showValues: true }, 900, 10);
       expect(texts(NAME)).toEqual(MONTHS);

@@ -19,6 +19,8 @@ import {
   CHART_TICK_GAP,
   drawnWidth,
   evenFigures,
+  FIGURES_PER_TICK_FONT,
+  fillValues,
   formatChartValue,
   niceScale,
   estimateTextWidth,
@@ -29,7 +31,7 @@ import {
   layoutColumns,
   MAX_LABEL_SHARE,
   percentOf,
-  placeValues,
+  placeValuesWith,
   observeTextSize,
   readSvgTextFontPx,
   shortenToWidth,
@@ -40,7 +42,9 @@ import {
   topBand,
   VALUE_PER_TICK_FONT,
   VALUE_RISE,
+  VALUE_SIZE_PER_TICK_FONT,
   valueOnTick,
+  valueWidth,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
 export interface BarChartItem {
@@ -109,9 +113,6 @@ const SERIES_COLOR = 'var(--lc-area-1)';
  * below a negative bar moves down, so its figures stay clear of the bar.
  */
 const VALUE_DROP = 0.95;
-
-/** The size of a value (0.8125rem) per px of the tick labels; `VALUE_PER_TICK_FONT` is the one for its width. */
-const VALUE_SIZE_PER_TICK_FONT = 1.3;
 
 /** The line that a value under a negative bar gets where it would stand on a name, per px of the tick labels: 12 px at 100 % text. */
 const NEGATIVE_VALUE_LINE = 1.2;
@@ -206,10 +207,10 @@ export class BarChartComponent {
 
   /**
    * Show value labels on bars. In horizontal `'wrap'` rows the value sits at
-   * the end of the label line. Values that would run into each other are left out
-   * in steps, and so is one that a higher bar beside it would cover; the accessible
-   * name keeps every value (since 4.1). Where only every third column keeps its name,
-   * the values between them stay as long as they stand apart (since 4.3.1).
+   * the end of the label line. Where values would run into each other, or a higher bar
+   * beside one would cover it, it moves aside over its own bar or is left out; the
+   * accessible name keeps every value (since 4.1). A column with a name keeps its value
+   * first, and so does every other one where it has room between them (since 4.3.1).
    * @default true
    */
   showValues = input<boolean>(true);
@@ -453,22 +454,27 @@ export class BarChartComponent {
   /** Vertical: whether the value under a negative bar would stand on a name, with `bottom` px under the plot. */
   private valueMeetsName(bottom: number): boolean {
     const { values, targets, min, max } = { ...this.numbers(), ...this.scale() };
-    const { width, values: texts, namePx, valuePx } = this.columnTexts();
-    const { left, right, names, nameStep, valueStep } = this.columns();
+    const { width, values: texts, valuePx } = this.columnTexts();
+    const { left, right, names, valueStep } = this.columns();
     const slot = (width - left - right) / names.length;
     const floor = this.height() - bottom;
     const room = floor - this.topOver(bottom);
     const posOf = (value: number) => floor - ((value - min) / (max - min || 1)) * room;
-    const under = LINE_UNDER * VALUE_SIZE_PER_TICK_FONT * this._tickFontPx();
-    const nameTop = this.nameY() - LINE_OVER * namePx;
     return values.some((value, i) => {
       if (value === null || value >= 0 || i % valueStep || !texts[i]) return false;
       const target = targets[i];
       const y = this.valueYPastTick(posOf(value) + this.valueDrop(), value, target === null ? null : posOf(target));
-      if (y + under <= nameTop) return false;
-      const half = labelWidth(texts[i], valuePx) / 2;
-      return names.some((name, k) => !!name && k % nameStep === 0 && Math.abs(k - i) * slot < half + labelWidth(name, namePx) / 2);
+      return this.standsOnName(left + (i + 0.5) * slot, valueWidth(texts[i], valuePx) / 2, y);
     });
+  }
+
+  /** Vertical: whether a value with its middle at `middle`, `half` of its width and the baseline `y` stands on a name that is drawn. */
+  private standsOnName(middle: number, half: number, y: number): boolean {
+    const { width, namePx } = this.columnTexts();
+    const { left, right, names, nameStep } = this.columns();
+    const slot = (width - left - right) / names.length;
+    if (y + LINE_UNDER * VALUE_SIZE_PER_TICK_FONT * this._tickFontPx() <= this.nameY() - LINE_OVER * namePx) return false;
+    return names.some((name, k) => !!name && k % nameStep === 0 && Math.abs(left + (k + 0.5) * slot - middle) < half + labelWidth(name, namePx) / 2);
   }
 
   /** Vertical: the baseline of the names under the columns. */
@@ -609,17 +615,20 @@ export class BarChartComponent {
     const texts = vertical ? labels : thinTickLabels(labels, ticks, this.plot().w, this._tickFontPx());
     return ticks.map((tick, i) => {
       const pos = this.valueToPos(tick);
-      return { pos, label: vertical && this.meetsFirstValue(pos) ? '' : texts[i] };
+      return { pos, label: vertical && this.meetsValue(pos) ? '' : texts[i] };
     });
   });
 
-  /** With enlarged text (since 4.1) or crowded names (since 4.3.1) the tick label at the height of the first value gives way where they meet. */
-  private meetsFirstValue(pos: number): boolean {
-    const bar = this.bars()[0];
-    const middle = this.valueMiddles()[0] ?? null;
-    if (!(this.textGrowth() || this.crowded()) || !this.showValues() || this.wrapColumns() || middle === null) return false;
-    const start = middle - labelWidth(bar.valueText, this.valueFontPx()) / 2;
-    return valueOnTick({ start, baseline: bar.valueY }, pos, this.plot().x - CHART_TICK_GAP, this._tickFontPx());
+  /** With enlarged text (since 4.1) or crowded names (since 4.3.1) the tick label at the height of a value gives way where they meet. */
+  private meetsValue(pos: number): boolean {
+    if (!(this.textGrowth() || this.crowded()) || !this.showValues() || this.wrapColumns()) return false;
+    const middles = this.valueMiddles();
+    return this.bars().some((bar, i) => {
+      const middle = middles[i];
+      if (middle === null) return false;
+      const start = middle - valueWidth(bar.valueText, this.valueFontPx()) / 2;
+      return valueOnTick({ start, baseline: bar.valueY }, pos, this.plot().x - CHART_TICK_GAP, this._tickFontPx());
+    });
   }
 
   protected readonly bars = computed(() => {
@@ -725,40 +734,41 @@ export class BarChartComponent {
   /**
    * Where the value of each bar stands along the category axis, `null` for none. Vertical
    * with values drawn in steps or with enlarged text, a value keeps clear of the bars and
-   * the targets beside it (since 4.1); everywhere else it stands where its bar puts it.
+   * the targets beside it (since 4.1), and every other value that has room between those of
+   * the step is drawn too (since 4.3.1); everywhere else it stands where its bar puts it.
    */
   private readonly valueMiddles = computed<(number | null)[]>(() => {
     const bars = this.bars();
     const { valueStep, nameStep } = this.isVertical() ? this.columns() : { valueStep: 1, nameStep: 1 };
-    const drawn = bars.map((bar, i) => (bar.drawn && i % valueStep === 0 ? bar.valueX : null));
-    if (!this.isVertical() || this.wrapColumns() || (valueStep === 1 && !this.textGrowth())) return drawn;
-    // Figures are 0.73 of their size high, and a value has 1.3 times the tick label's size.
-    const figures = 0.73 * 1.3 * this._tickFontPx();
-    return placeValues(
-      bars.map((bar, i) =>
-        drawn[i] === null || !bar.valueText
-          ? null
-          : {
-              middle: bar.valueX,
-              half: labelWidth(bar.valueText, this.valueFontPx()) / 2,
-              top: bar.valueY - figures - 1,
-              bottom: bar.valueY + 1,
-              reach: bar.width / 2,
-            }
-      ),
-      bars.flatMap((bar, column) => {
-        const target = this.targetBox(bar);
-        return [...(bar.drawn && bar.height ? [bar] : []), ...(target ? [target] : [])].map(({ x, y, width, height }) => ({
-          column,
-          start: x,
-          end: x + width,
-          top: y,
-          bottom: y + height,
-        }));
-      }),
-      this.effectiveWidth(),
-      (column) => column % nameStep === 0
+    if (!this.isVertical() || this.wrapColumns() || (valueStep === 1 && !this.textGrowth())) {
+      return bars.map((bar, i) => (bar.drawn && i % valueStep === 0 ? bar.valueX : null));
+    }
+    const figures = FIGURES_PER_TICK_FONT * this._tickFontPx();
+    const width = this.effectiveWidth();
+    const values = bars.map((bar) =>
+      bar.drawn && bar.valueText
+        ? {
+            middle: bar.valueX,
+            half: valueWidth(bar.valueText, this.valueFontPx()) / 2,
+            top: bar.valueY - figures - 1,
+            bottom: bar.valueY + 1,
+            reach: bar.width / 2,
+          }
+        : null
     );
+    const shapes = bars.flatMap((bar, column) => {
+      const target = this.targetBox(bar);
+      return [...(bar.drawn && bar.height ? [bar] : []), ...(target ? [target] : [])].map(({ x, y, width, height }) => ({
+        column,
+        start: x,
+        end: x + width,
+        top: y,
+        bottom: y + height,
+      }));
+    });
+    const inSteps = placeValuesWith(-1, values.map((value, i) => (i % valueStep ? null : value)), shapes, width, (column) => column % nameStep === 0);
+    const places = fillValues(inSteps, values, shapes, width, (column, middle, half) => !this.standsOnName(middle, half, bars[column].valueY));
+    return places.map((place) => place?.middle ?? null);
   });
 
   /** The tick of a bar's target across the bar; `null` without a target. */

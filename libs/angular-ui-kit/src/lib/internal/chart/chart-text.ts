@@ -127,6 +127,28 @@ export function labelWidth(label: string, fontPx: number): number {
   return SAFETY * estimateTextWidth(label.trim(), fontPx);
 }
 
+/** The size of a value over a column (0.8125rem) per px of the tick labels. */
+export const VALUE_SIZE_PER_TICK_FONT = 1.3;
+
+/** The same with the room that semibold figures take more than the estimate's: the size to measure a value with. */
+export const VALUE_PER_TICK_FONT = 1.38;
+
+/**
+ * The width in px that a value over a column is drawn in, by its {@link evenFigures} (since 4.3.1): semibold
+ * ones take up to 3 % more than the table. `valuePx` is `VALUE_PER_TICK_FONT` × the tick font.
+ */
+export function figuresWidth(value: string, valuePx: number): number {
+  return 1.03 * estimateTextWidth(evenFigures(value.trim()), (valuePx * VALUE_SIZE_PER_TICK_FONT) / VALUE_PER_TICK_FONT);
+}
+
+/**
+ * The room in px that a value over a column gets (since 4.3.1): its {@link labelWidth}, or its {@link figuresWidth}
+ * where it has many ones. The estimate takes a 1 for narrower, so "1,110" ended under the column beside it.
+ */
+export function valueWidth(value: string, valuePx: number): number {
+  return Math.max(labelWidth(value, valuePx), figuresWidth(value, valuePx));
+}
+
 /** From this size on regular text of the kit's font is at most 1.007 × the table wide, in Chromium, WebKit and Firefox. */
 const TABLE_FITS_PX = 10.9;
 

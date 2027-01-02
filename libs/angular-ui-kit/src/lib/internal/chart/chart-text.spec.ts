@@ -1,4 +1,4 @@
-import { CHART_LABEL_GAP, CHART_TICK_FONT_PX, drawnWidth, estimateTextWidth, labelStep, labelWidth, readSvgTextFontPx, shortenToWidth, SOFT_HYPHEN, thinTickLabels, tickBandEnd, tickBandStart } from './chart-text';
+import { CHART_LABEL_GAP, CHART_TICK_FONT_PX, drawnWidth, estimateTextWidth, figuresWidth, labelStep, labelWidth, readSvgTextFontPx, shortenToWidth, SOFT_HYPHEN, thinTickLabels, tickBandEnd, tickBandStart, VALUE_PER_TICK_FONT, valueWidth } from './chart-text';
 
 /** 3.63 (request 087, AC-10): the shared width estimate and the tick bands. */
 describe('chart-text', () => {
@@ -93,6 +93,28 @@ describe('chart-text', () => {
       expect(thinTickLabels(LABELS, TICKS, 268, 11)).toEqual([LABELS[0], '', '0', '', LABELS[4]]);
       // Zero is the second tick: it keeps its text.
       expect(thinTickLabels(LABELS.slice(1), TICKS.slice(1), 200, 11)).toEqual(['', '0', '', LABELS[4]]);
+    });
+  });
+
+  /** 4.3.1: a value is drawn with figures of one width, so a 1 takes as much room as a 0. */
+  describe('valueWidth', () => {
+    /** The size to measure with at 100 % text, where a value is drawn at 13 px. */
+    const PX = 10 * VALUE_PER_TICK_FONT;
+
+    it('covers the drawn width, and no more than 6 % over it', () => {
+      // Measured at 13 px, semibold; Chromium, WebKit and Firefox differ by 0.07 px at most.
+      for (const [text, drawn] of Object.entries({ '1,110': 38.1, '11111': 42.4, '31000': 42.4, '77777': 42.4, '-1,240': 44.3, '11.111 €': 58.7 })) {
+        expect([text, valueWidth(text, PX) >= drawn, valueWidth(text, PX) < 1.06 * drawn]).toEqual([text, true, true]);
+      }
+      // Ones between narrow figures: half a px short at each end, less than the gap of 1 px beside a value.
+      expect(42.4 - valueWidth('17171', PX)).toBeLessThan(1);
+      // The estimate of a text with proportional figures is far under it.
+      expect(labelWidth('11111', PX)).toBeLessThan(34);
+      expect(figuresWidth('11111', PX)).toBe(figuresWidth('00000', PX));
+    });
+
+    it('keeps the room of a text whose estimate is enough', () => {
+      for (const text of ['480', '2,850', '40000', '54.000 €', '', ' 65 ']) expect(valueWidth(text, PX)).toBe(labelWidth(text, PX));
     });
   });
 

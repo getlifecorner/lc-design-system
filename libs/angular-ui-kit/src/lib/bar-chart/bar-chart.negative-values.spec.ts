@@ -69,6 +69,19 @@ describe('BarChartComponent, values of negative bars and names', () => {
     }
   });
 
+  it('a value between the names is left out where it would stand on one of them', () => {
+    const NAMES = ['Planning of courtyards', 'Green roofs, new build', 'Green roofs, repairs', 'Irrigation, new build', 'Irrigation, service', 'Lighting of courtyards'];
+    const values = [30, -20, 42, 38, 12, 40, 55, -20, 33, 35, 31, 9];
+    draw(328, 10, { data: bars(values, NAMES) });
+    const drawn = boxes('value', 13.8, 13).map(({ text }) => text);
+    // The plot has no line for them, as the columns with a name end above it.
+    expect(plotEnd()).toBe(170);
+    expect(drawn).not.toContain('-20');
+    expect(drawn).toHaveLength(10);
+    expect(meeting(10)).toEqual([]);
+    expect(all('svg')[0].getAttribute('aria-label')).toContain('-20');
+  });
+
   it('nowhere a value on a name: 100, 150 and 200 % text, with and without targets, in every layout of one line', () => {
     const LONG = ['Planung der Außenanlagen', 'Dachpflege', 'Gärten', 'Öffentlichkeitsarbeit'];
     // A fixed row of numbers, so a failure can be repeated.

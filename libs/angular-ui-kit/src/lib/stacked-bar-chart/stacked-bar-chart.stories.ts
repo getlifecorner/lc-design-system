@@ -365,7 +365,7 @@ export const ManyLongNames: Story = {
     docs: {
       description: {
         story:
-          'Names or totals that would touch give way at every text size (since 4.3; before, only with enlarged text): a name ends in „…“, or only every second, third, … column keeps its name. A column with a name keeps its total, and between two of them stand as many totals as have room (since 4.3.1). The columns, the parts and the accessible name stay complete. A chart whose texts have room is drawn as before. For many long names `orientation="horizontal"` is the better form: the second chart has the same data.',
+          'Names or totals that would touch give way at every text size (since 4.3; before, only with enlarged text): a name ends in „…“, or only every second, third, … column keeps its name. A column with a name keeps its total, and so does every other column where it has room between the totals beside it (since 4.3.1). The columns, the parts and the accessible name stay complete. A chart whose texts have room is drawn as before. For many long names `orientation="horizontal"` is the better form: the second chart has the same data.',
       },
     },
   },
@@ -404,6 +404,38 @@ export const ManyLongNamesDe: Story = {
       <div lang="de" style="display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr);">
         <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showValues]="showValues" [formatValue]="formatValue" [chartLabel]="chartLabel" [height]="240" />
         <lc-stacked-bar-chart orientation="horizontal" [categories]="categories" [legends]="legends" [showValues]="showValues" [formatValue]="formatValue" [chartLabel]="chartLabel" [height]="420" />
+      </div>`,
+  }),
+};
+
+/** Twelve months, each higher or lower than the next by more than the height of its total. */
+const MONTHLY_COSTS = ([
+  ['Jan', 9000, 5500], ['Feb', 15000, 10500], ['Mar', 19000, 15000], ['Apr', 24000, 20500], ['May', 21000, 15500], ['Jun', 26000, 22000],
+  ['Jul', 31000, 27000], ['Aug', 25000, 20500], ['Sep', 29000, 25500], ['Oct', 20000, 13000], ['Nov', 14000, 10000], ['Dec', 8000, 4500],
+] as [string, number, number][]).map(([label, ...values]) => ({ label, values }));
+
+export const TwelveMonths: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Totals that are wider than their columns (since 4.3.1). In a narrow chart a total reached under the higher column beside it, and "31000" read "3100". Such a total now moves aside over its own column, and is left out where it has no room; the `emphasized` one always stays and rises over the column beside it. The other totals keep their place, and the accessible name has every total. A chart whose totals are free is drawn as before.',
+      },
+    },
+  },
+  args: {
+    categories: MONTHLY_COSTS,
+    legends: [{ label: 'Wages' }, { label: 'Material' }],
+    showValues: true,
+    chartLabel: 'Costs by month in euros',
+  },
+  render: (args) => ({
+    props: args,
+    moduleMetadata: { imports: [StackedBarChartComponent] },
+    template: `
+      <div style="display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr);">
+        <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showValues]="showValues" [chartLabel]="chartLabel" [height]="240" />
+        <lc-stacked-bar-chart [categories]="categories" [legends]="legends" [showValues]="showValues" [chartLabel]="chartLabel + ', November in bold'" [emphasized]="10" [height]="240" />
       </div>`,
   }),
 };

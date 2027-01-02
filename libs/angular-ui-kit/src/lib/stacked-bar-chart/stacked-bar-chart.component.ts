@@ -19,9 +19,12 @@ import {
   CHART_TICK_GAP,
   chartNameStart,
   ChartValueFormatter,
+  ColumnShape,
   drawnWidth,
   evenFigures,
   FIGURES_PER_TICK_FONT,
+  figuresWidth,
+  fillValues,
   formatChartValue,
   LABEL_PER_TICK_FONT,
   labelsApart,
@@ -44,6 +47,8 @@ import {
   VALUE_PER_TICK_FONT,
   VALUE_RISE,
   valueOnTick,
+  ValuePlace,
+  valueWidth,
 } from '@lifecorner/angular-ui-kit/internal/chart';
 
 export interface StackedBarCategory {
@@ -184,14 +189,17 @@ export class StackedBarChartComponent {
    * Show the category labels. With enlarged text (since 4.1), and at every text size where two
    * names or two totals under and over the columns would touch (since 4.3), a name that has no
    * room ends in „…“, or only every second, third, … column keeps its name, the `emphasized` one
-   * always. The totals between them stay as long as they stand apart (since 4.3.1).
-   * `orientation="horizontal"` has room for many long names.
+   * always. `orientation="horizontal"` has room for many long names.
    * @default true
    */
   showLabels = input<boolean>(true);
   /**
    * Show the value inside each segment (when it fits: since 4.2 also one that is wider than its
    * segment is left out at every text size) and the total at the end of each stack.
+   * In a vertical chart a total that would end under a higher stack beside it moves aside over its own
+   * stack or is left out, and the `emphasized` one rises over it (since 4.3.1; before, only with enlarged
+   * text or crowded names). Where only some columns keep their name, their totals come first, and every other
+   * one is drawn where it has room between them (since 4.3.1). The accessible name keeps every total.
    * The value is black or white, whichever is stronger on its segment: at least 4.5:1 (since 4.2).
    * @default false
    */
@@ -380,6 +388,11 @@ export class StackedBarChartComponent {
   /** The column whose name and total are drawn in any case. */
   private readonly kept = computed(() => Math.max(0, this.emphasized() ?? 0));
 
+  /** Whether the column `ci` is one of every `step`-th, counted from {@link kept}. */
+  private inStep(ci: number, step = 1): boolean {
+    return (ci - this.kept()) % step === 0;
+  }
+
   /**
    * Vertical: whether two names, or two totals at about the same height, would touch with every text drawn
    * (since 4.3). Read from the texts and the bands of the ticks alone, before anything gives way.
@@ -396,7 +409,7 @@ export class StackedBarChartComponent {
     const { min, max } = this.scale();
     const { t, b } = this.pads();
     const ends = this.extents().map(({ pos }) => ((pos - min) / (max - min || 1)) * (this.height() - t - b));
-    const totalWidths = totals.map((text) => labelWidth(text, totalPx));
+    const totalWidths = totals.map((text) => valueWidth(text, totalPx));
     const level = FIGURES_PER_TICK_FONT * this._tickFontPx() + 1;
     return totalWidths.some((width, i) =>
       totalWidths.some((other, k) => k > i && width > 0 && other > 0 && (k - i) * slot < (width + other) / 2 && Math.abs(ends[i] - ends[k]) < level)
@@ -497,14 +510,53 @@ export class StackedBarChartComponent {
     });
   });
 
-  /** With enlarged or crowded texts the tick label at the height of a total gives way where they meet (since 4.1). */
+  /**
+   * With enlarged or crowded texts the tick label at the height of a total gives way where they meet (since 4.1),
+   * as it does for a total that had to move aside (since 4.3.1).
+   */
   private meetsTotal(tick: number): boolean {
-    if (!this.columns()) return false;
     const { totalPx } = this.texts();
-    return this.stacks().some(({ showTotal, totalText, totalPos }) => {
-      const start = totalPos.x - labelWidth(totalText, totalPx) / 2;
-      return showTotal && valueOnTick({ start, baseline: totalPos.y }, tick, this.plot().x - CHART_TICK_GAP, this._tickFontPx());
+    return this.stacks().some(({ placed, totalText, totalPos }) => {
+      const start = totalPos.x - valueWidth(totalText, totalPx) / 2;
+      return placed && valueOnTick({ start, baseline: totalPos.y }, tick, this.plot().x - CHART_TICK_GAP, this._tickFontPx());
     });
+  }
+
+  /**
+   * Vertical: where the totals stand, `null` for one that is left out and `undefined` for one that stands as
+   * given, 6 px over the middle of its stack. With enlarged text (since 4.1) or crowded ones (since 4.3) the
+   * totals of the step keep clear of the stacks beside them, and so does every other one that has room between
+   * them (since 4.3.1). Else only a total that ends under a stack beside it moves aside or is left out (since 4.3.1).
+   */
+  private placeTotals(stacks: readonly ColumnShape[], thickness: number): (ValuePlace | null | undefined)[] {
+    const { totals, totalPx } = this.texts();
+    const columns = this.columns();
+    const width = this.effectiveWidth();
+    const emphasized = this.emphasized() ?? -1;
+    const figures = FIGURES_PER_TICK_FONT * this._tickFontPx();
+    const boxes = totals.map((text, ci) => {
+      const bottom = stacks[ci].top - 6;
+      return text
+        ? { middle: stacks[ci].start + thickness / 2, half: valueWidth(text, totalPx) / 2, top: bottom - figures - 1, bottom: bottom + 1, reach: thickness / 2 }
+        : null;
+    });
+    if (columns) {
+      const inSteps = boxes.map((box, ci) => (this.inStep(ci, columns.valueStep) ? box : null));
+      return fillValues(placeValuesWith(emphasized, inSteps, stacks, width, (ci) => this.inStep(ci, columns.nameStep)), boxes, stacks, width);
+    }
+
+    const covered = boxes.map((box, ci) => {
+      const half = figuresWidth(totals[ci], totalPx) / 2;
+      return !!box && stacks.some(({ column, start, end, top, bottom }) =>
+        column !== ci && start < box.middle + half && end > box.middle - half && top < box.bottom && bottom > box.top
+      );
+    });
+    if (!covered.includes(true)) return [];
+    const standing = boxes.flatMap((box, column) =>
+      box && !covered[column] ? [{ column, start: box.middle - box.half, end: box.middle + box.half, top: box.top, bottom: box.bottom }] : []
+    );
+    const places = placeValuesWith(emphasized, boxes.map((box, ci) => (covered[ci] ? box : null)), [...stacks, ...standing], width);
+    return places.map((place, ci) => (covered[ci] ? place : undefined));
   }
 
   protected readonly stacks = computed(() => {
@@ -524,25 +576,16 @@ export class StackedBarChartComponent {
     const off = (slot - thickness) / 2;
     const alongOf = (ci: number) => (isV ? p.x : p.y) + ci * slot + off;
 
-    // With enlarged text (since 4.1) or crowded ones (since 4.3): what is drawn, and where a total keeps clear of the stacks beside it.
+    // With enlarged text (since 4.1) or crowded ones (since 4.3) not every text is drawn.
     const px = this._tickFontPx();
     const growth = this.textGrowth();
     const columns = this.columns();
-    const { totals, namePx, totalPx } = this.texts();
-    const inStep = (ci: number, step = 1) => (ci - this.kept()) % step === 0;
+    const { totals, namePx } = this.texts();
     const middleOf = (ci: number) => alongOf(ci) + thickness / 2;
-    const overColumns = columns
-      ? placeValuesWith(
-          this.emphasized() ?? -1,
-          totals.map((text, ci) => {
-            const bottom = this.valueToPos(ext[ci].pos) - 6;
-            return text && inStep(ci, columns.valueStep)
-              ? { middle: middleOf(ci), half: labelWidth(text, totalPx) / 2, top: bottom - FIGURES_PER_TICK_FONT * px - 1, bottom: bottom + 1, reach: thickness / 2 }
-              : null;
-          }),
+    const overColumns = isV
+      ? this.placeTotals(
           ext.map(({ pos, neg }, ci) => ({ column: ci, start: alongOf(ci), end: alongOf(ci) + thickness, top: this.valueToPos(pos), bottom: this.valueToPos(neg) })),
-          this.effectiveWidth(),
-          (ci) => inStep(ci, columns.nameStep)
+          thickness
         )
       : [];
     const besideRows = growth && !isV
@@ -609,11 +652,12 @@ export class StackedBarChartComponent {
         title: name?.title,
         segments,
         labelPos,
-        showLabel: this.showLabels() && name !== null && row !== null && inStep(ci, columns?.nameStep),
+        showLabel: this.showLabels() && name !== null && row !== null && this.inStep(ci, columns?.nameStep),
         total,
         totalText: totals[ci],
         totalPos,
-        showTotal: this.drawsTotals() && row !== null && (!columns || !!place),
+        placed: !!place,
+        showTotal: this.drawsTotals() && row !== null && place !== null,
         strong: ci === this.emphasized(),
       };
     });

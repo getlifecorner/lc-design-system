@@ -1,4 +1,4 @@
-import { ColumnChart, ColumnShape, ColumnValue, layoutColumns, placeValues, placeValuesWith, topBand, valueOnTick } from './chart-columns';
+import { ColumnChart, ColumnShape, ColumnValue, fillValues, layoutColumns, placeValues, placeValuesWith, topBand, ValuePlace, valueOnTick } from './chart-columns';
 import { labelWidth } from './chart-text';
 
 /** Since 4.1: names and values of vertical columns stay inside the chart and apart. */
@@ -238,6 +238,17 @@ describe('placeValues', () => {
       expect(placeValuesWith(1, [null, value(1), null], bars, 60)).toEqual([null, { middle: 30, bottom: 14 }, null]);
     });
 
+    it('rises over another value only where that one is in its way (since 4.3.1)', () => {
+      const bars = [bar(0, 50), bar(1, 66), bar(2, 50)];
+      const over = (top: number): ColumnShape => ({ column: 2, start: 35, end: 65, top, bottom: top + 20 });
+      const place = (...others: ColumnShape[]) => placeValuesWith(1, [null, value(1), null], [...bars, ...others], 60)[1];
+      expect(place()).toEqual({ middle: 30, bottom: 44 });
+      expect(place(over(4))).toEqual({ middle: 30, bottom: 44 });
+      expect(place(over(20))).toEqual({ middle: 30, bottom: 14 });
+      // Past the first one it meets the next, and rises over both.
+      expect(place(over(20), { ...over(-8), start: 50, end: 80 }, { ...over(-8), start: 41 })).toEqual({ middle: 30, bottom: -14 });
+    });
+
     it('moves inside at the edge of the chart, as far as it has to', () => {
       const wide = value(2, { half: 25, top: 40, bottom: 60 });
       expect(placeValuesWith(-1, [null, null, wide], [bar(2, 66)], 60)).toEqual([null, null, null]);
@@ -264,6 +275,76 @@ describe('placeValues', () => {
       expect(placeValuesWith(1, values, bars, 80)).toEqual(plain);
       expect(placeValuesWith(7, values, bars, 80)).toEqual(plain);
     });
+  });
+});
+
+/** Since 4.3.1: the values between those of the step stand where they have room. */
+describe('fillValues', () => {
+  /** Columns of 20 px with bars of 14 px; the figures of a value are 20 px high. */
+  const SLOT = 20;
+  const value = (column: number, half: number, top = 40): ColumnValue => ({ middle: SLOT * column + 10, half, top, bottom: top + 20, reach: 7 });
+  const bar = (column: number, top: number): ColumnShape => ({ column, start: SLOT * column + 3, end: SLOT * column + 17, top, bottom: 200 });
+  const at = (...middles: (number | null)[]): (ValuePlace | null)[] => middles.map((middle) => (middle === null ? null : { middle, bottom: 60 }));
+
+  it('a value with room between the placed ones is added, one without is left out', () => {
+    const values = [value(0, 8), value(1, 8), value(2, 8), value(3, 14), value(4, 8)];
+    expect(fillValues(at(10, null, 50, null, 90), values, [], 100)).toEqual(at(10, 30, 50, null, 90));
+  });
+
+  it('moves aside over its own bar, and keeps clear of a higher bar beside it', () => {
+    // The value before it ends at 18, so this one starts at 19.
+    expect(fillValues(at(10, null, null), [value(0, 8), value(1, 12), null], [], 60)).toEqual(at(10, 31, null));
+    // The bar after it starts at 43 and is higher: no room for 24 px between 19 and 42.
+    expect(fillValues(at(10, null, null), [value(0, 8), value(1, 12), null], [bar(2, 30)], 60)).toEqual(at(10, null, null));
+    expect(fillValues(at(null, null), [value(0, 12), null], [], 60)).toEqual(at(12, null));
+  });
+
+  it('keeps beside a placed value at every height, also beside one that has risen', () => {
+    const values = [value(0, 8), value(1, 12, 120), value(2, 15, 80)];
+    // Their boxes lie 60 px apart in height, and still the two would read as one column of numbers.
+    expect(fillValues([null, null, { middle: 45, bottom: 20 }], values, [], 60)).toEqual([{ middle: 10, bottom: 60 }, null, { middle: 45, bottom: 20 }]);
+  });
+
+  it('a value refused by `clear` takes no room, and `clear` is asked for the place where it would stand', () => {
+    const values = [value(0, 12), value(1, 12), null];
+    const asked: number[][] = [];
+    const places = fillValues(at(null, null, null), values, [], 60, (column, middle, half) => {
+      asked.push([column, middle, half]);
+      return column !== 0;
+    });
+    expect(asked).toEqual([[0, 12, 12], [1, 30, 12]]);
+    expect(places).toEqual(at(null, 30, null));
+  });
+
+  it('moves and hides no value that stands, and no two come closer than 1 px: random columns', () => {
+    let seed = 7;
+    const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let added = 0;
+    for (let round = 0; round < 400; round++) {
+      const count = 4 + Math.floor(next() * 10);
+      const width = SLOT * count;
+      const tops = Array.from({ length: count }, () => 30 + Math.round(next() * 150));
+      const values = tops.map((top, i) => (next() < 0.1 ? null : value(i, 4 + next() * 20, top - 26)));
+      const step = 1 + Math.floor(next() * 4);
+      const shapes = tops.map((top, i) => bar(i, top));
+      const places = placeValuesWith(round % 3 ? -1 : 0, values.map((one, i) => (i % step ? null : one)), shapes, width);
+      const filled = fillValues(places, values, shapes, width);
+
+      places.forEach((place, i) => place && expect(filled[i]).toBe(place));
+      added += filled.filter((place, i) => place && !places[i]).length;
+      const boxes = filled.flatMap((place, i) => {
+        const half = values[i]?.half ?? 0;
+        return place ? [{ column: i, start: place.middle - half, end: place.middle + half, added: !places[i] }] : [];
+      });
+      for (const box of boxes.filter((one) => one.added)) {
+        for (const other of boxes) if (other !== box) expect(Math.max(box.start - other.end, other.start - box.end)).toBeGreaterThan(0.999);
+        const { top, bottom } = values[box.column] as ColumnValue;
+        const under = shapes.filter((shape) => shape.column !== box.column && shape.start < box.end && shape.end > box.start && shape.top < bottom && shape.bottom > top);
+        expect(under).toEqual([]);
+        expect(Math.min(box.start, width - box.end)).toBeGreaterThan(-0.001);
+      }
+    }
+    expect(added).toBeGreaterThan(300);
   });
 });
 
