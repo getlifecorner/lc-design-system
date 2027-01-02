@@ -1,7 +1,7 @@
 # Build 095: Long names in the bar chart, the closed combobox, long field labels, and the whole backlog of 4.3 (4.3.1)
 
 - **Branch:** `fix/4.3.1-long-names-combobox-labels`, on `1b5f5e1f`, linear, not pushed
-- **Commits:** `2108cd12` round 1 (AC-1 to AC-19) · `8295ab6f` round 2 (R-1-1 to R-1-7, AC-20 to AC-26) · `66866779` round 3 (R-2-1 to R-2-3, AC-27 to AC-29). Gates and shots below are those of round 3
+- **Commits:** `2108cd12` round 1 (AC-1 to AC-19) · `8295ab6f` round 2 (R-1-1 to R-1-7, AC-20 to AC-26) · `66866779` round 3 (R-2-1 to R-2-3, AC-27 to AC-29) · `0586011f` round 4 (R-3-1, R-3-2, AC-30, AC-31). Gates below are those of round 4
 - There is no `design.md`: `spec.md` is the base. "360@32" = 360 px wide, text at 200 %.
 
 ## Files changed
@@ -21,6 +21,45 @@ No new input, class, hook or dependency; peer range and version unchanged, `CHAN
 
 **Round 3** (`git show 66866779`, 13 files): `internal/chart/chart-columns.ts` (`fillValues`, the rise in `placeValuesWith`), `chart-text.ts` (`figuresWidth`, `valueWidth`), `bar-chart` and `stacked-bar-chart` (component, JSDoc, text of *Many Long Names*), story *Twelve Months* (`charts-stacked-bar-chart--twelve-months`), six specs.
 
+**Round 4** (`git show 0586011f`, 8 files, +210 −43): `internal/chart/chart-columns.ts` (`fillValues` takes the font size) and its spec, `stacked-bar-chart` (component, JSDoc of `showValues`, third chart in *Twelve Months*), `bar-chart.component.ts` (one argument), three specs of the two charts.
+
+## Round 4: R-3-1 and R-3-2
+
+Reference `sb-l`; build of this round `tmp/095/storybook-f`; scripts, logs and results `tmp/095/m4/`.
+
+| AC | Done | Measured (`66866779` → now) |
+|---|---|---|
+| 30 · R-3-1 | `room` in `plot()`, by your five rules; the third chart of *Twelve Months* has August in bold | Each month in bold in turn, 320 to 640 px: over the top edge 8 of 204 views (`plain` 6), by up to 15.3 px → 0. In the story "45500" stands 1.1 px under the edge, all standing totals over their columns, 240 px high as before. 80,000 charts of 44 to 320 px height: `room` ≤ 18 px, never more than 30 % of the plot, so it has no other limit |
+| 31 · R-3-2 | `fillValues` takes the font size; 0.3 × of it beside a value at the same height, else 1 px | *Long Names At The Edges (DE)*, 320 to 480 px: a pair under 3 px at 13 of 21 widths → none, least gap 0.94 → 3.84 px; 8 values at 360 px as before. The sweep (14 charts × 31 windows) gives every number of `sb-l`. Random charts, 100 and 200 %, by the table of widths (Jest): none of 3,598 added values stands closer. As drawn one pair has 3.4 px, see *Findings* |
+
+**Random charts in three engines**, counted in the drawn page (C / W / F where the engines differ). "Too close": under 0.3 × the font size at the same height.
+
+| Charts (views) | Count | 4.3.0 | `66866779` | `0586011f` |
+|---|---|---|---|---|
+| 480 random, 100 % text (1,440) | Totals or values covered by a column | 67 | 0 | 0 |
+| | Pairs too close (of them not in 4.3.0) | 16 / 16 / 15 | 75 / 75 / 74 (59) | 18 / 18 / 17 (3) |
+| | Texts over the top edge · past a side edge | 0 · 23 | 2 · 20 | 0 · 20 |
+| | Names that meet something | 3,647 / 3,671 / 3,642 | 0 | 0 |
+| The same, 200 % (1,440) | Covered | 12 | 0 | 0 |
+| | Too close | 12 | 115 (103) | 13 (2) |
+| | Top · side | 0 · 9 | 0 · 1 | 0 · 1 |
+| | Names | 4 | 0 | 0 |
+| 240 of mostly ones, 100 % (720) | Covered | 211 / 209 / 206 | 0 | 0 |
+| | Too close | 164 | 152 (58) | 93 / 91 / 90 (15 / 14 / 13) |
+| | Top · side | 0 · 35 | 0 · 3 | 0 · 3 |
+| | Names | 2,139 / 2,146 / 2,137 | 0 | 0 |
+| 144 with a bold total beside a higher column, 100 % (600) | Covered | 1,103 | 0 | 0 |
+| | Too close | 40 / 38 / 38 | 70 / 67 / 67 (36 / 35 / 35) | 34 / 32 / 32 (0) |
+| | Top · side | 0 · 203 | 15 · 80 | 0 · 80 |
+| | Names | 0 | 0 | 0 |
+
+- **Same places in the three engines:** all 4,200 views, every value. The bold set equals `sb-l` in 600 of 600 views. One WebKit run had 6 deviating views (chart width stuck at 288 px under load); two repeats and a full second run had none, and the table uses the second run. Values drawn, `66866779` → now: 9,645 → 9,613, 5,085 → 5,007, 4,832 → 4,806, 4,339 → 4,321.
+- **The pairs that are left** stand by the step, whose rule is 1 px as in 4.3.0 (a check in Jest over the same charts), all but one: *Findings*, 1 and 2.
+- **Past the side edge:** almost only totals of `plain` stacked charts, by up to 21.4 px as in 4.3.0; the backlog item of your round 3. Names reach up to 1.3 px past it in 2 or 3 views, the same in all three builds.
+- **A total over its own column** may stand less than 1 px under the top edge, as in 4.3.0 and in `sb-l`: see *Findings*, 3. The rule of R-3-1 is about a risen total, so it leaves this one.
+
+**Changed assertion:** `bar-chart.large-text.spec` (176 → 182): at 200 % text September has no space of 7.8 px beside June's value any more, October has (AC-31). Its check of the gaps is tighter (> 0.99 → > 7.79 px).
+
 ## Round 3: R-2-1 to R-2-3
 
 Reference `sb-j`; build of this round `tmp/095/storybook-e`; scripts and logs `tmp/095/m3/`.
@@ -33,13 +72,7 @@ Reference `sb-j`; build of this round `tmp/095/storybook-e`; scripts and logs `t
 
 **Three engines:** 480 random charts × 3 widths × 100 and 200 % text = 2,880 views with 15,362 values: **every value stands in the same place in Chromium, WebKit and Firefox**; none covered, on another value, on a name or over the top edge. Firefox has three contacts of ≤ 0.1 px in the figures' empty side space. Drawn widths differ by ≤ 0.07 px. Server HTML: same places (spec), and the consumer check.
 
-**For your decision, each measured:**
-
-1. **The rise of the `emphasized` total (differs from the rule's letter).** Rule 3 gives the boxes of the uncovered totals to `placeValuesWith` as shapes, and that function rose over every shape beside the value, also over a total that stands far above it. In *Twelve Months* at 360 px the bold "24000" stood 118 px over its column, 4 px over the drawing's top. Now it rises only over what is in its way: 6 px over October's column. Crowded and enlarged charts are unchanged, as columns always are in the way.
-2. **What is left of it:** a bold total between two higher columns whose totals stand (45500 in August beside 58000) goes over them and ends up to 15 px over the drawing's top edge: 8 of 288 charts with each column in bold in turn, 9 of 288 `plain` ones. Not cut (`overflow: visible`), on no legend. The other way is that the standing total gives way, as in crowded charts; rule 4 forbids it, so I left it.
-3. **A tick label gives way to a total that had to move onto it.** Rule 4 keeps the ticks, but "14500" stood on "20000" in *Twelve Months* at 360 to 468 px. Only for a total that moved; the ticks beside it still tell its number.
-4. **Fewer values than `sb-j` in 4 of 720 random charts (22 of 1,440 with ones):** the text of the rule is stricter than the patch. In three bar charts `valueMeetsName` counts only the step's columns, so the plot gives no line to an added negative value; in the others an added total keeps clear of the risen one at any height.
-5. **Numbers that are mostly ones:** in 19 of 720 charts of ones fewer values than in `8295ab6f`, in `sb-j` too: six figures need 51 px, so a slot of 51 px shows every second one. AC-29 allows it.
+**Decided in `review.md`, round 3:** items 1 (the bold total rises only over what is in its way) and 3 (a tick label gives way to a moved total) agreed, 4 and 5 accepted, 2 is R-3-1. Details: `git show c6e98270`.
 
 **Changed assertions**, all pinned the even steps of round 2 (AC-27): `bar-chart.crowded.spec` (counts 6, 3, 12 → 7, 11, 12; results 6 → 12), `bar-chart.large-text.spec` (a value between two named months, a third value in one chart), `chart-large-text.spec` (totals stand over named columns first, others between them).
 
@@ -75,20 +108,22 @@ Reference `sb-j`; build of this round `tmp/095/storybook-e`; scripts and logs `t
 
 ## Gates
 
-All gates ran on commit `66866779` (later agents skip a gate while `git diff --quiet 66866779 -- libs tools apps` holds).
+All gates ran on the tree of commit `0586011f` (later agents skip a gate while `git diff --quiet 0586011f -- libs tools apps .storybook` holds).
 
 | Gate | Result |
 |---|---|
-| Jest (`--ci --maxWorkers=4`) | exit 0: 674 suites, 12,097 tests passed, 8 skipped (round 2: 12,075). **Two runs before it with the default number of workers were red:** 2 and 1 suites lost their worker to SIGSEGV (`tooltip.lang`, `sortable-head`; `combobox.arrow`), no assertion failed, alone they pass. The crash reports show V8's garbage collector (`ClearStaleLeftTrimmedPointerVisitor`) in Node 24.21.0, as in round 2. One green run doesn't prove that fewer workers cure it |
+| Jest (`--ci --maxWorkers=4`) | exit 0 at the first run: 674 suites, 12,107 tests passed, 8 skipped (round 3: 12,097); no worker crashed |
 | lint · typecheck | 0 errors, 165 warnings (as 4.3.0) · green |
 | `test:tools` · production build · manifest | 140 of 140 · green · green (125 components) |
-| `build-storybook` | green, 1,795 stories; copy in `tmp/095/storybook-e` |
+| `build-storybook` | green, 1,795 stories; copy in `tmp/095/storybook-f` |
 | Consumer check `--only=22` · `check-entries` · `check-trusted-types` | green (core 22.3.4) · 34 of 34 · 194 of 194 |
 | axe | 0 violations in 152 views: the 38 stories of both bar charts, 360 and 1280 px, both themes. Other stories: round 2, unchanged since |
 
-**Demo:** no file changed; `demo:build`, `demo:guard` and `guard --html` green. 128 views: 0 axe violations, no page wider than the window, nothing in the console; 124 equal to round 2, 4 differ by 1 of 255 levels in at most 34 pixels (*not-found*, *tasks/import*, no chart there).
+**Demo:** no file changed; `demo:build`, `demo:guard` and `guard --html` green. 128 views: 0 axe violations, no page wider than the window, nothing in the console; 126 equal to round 3, 2 differ by 1 of 255 levels in at most 32 pixels (*not-found*, *tasks/import*, no chart there).
 
 ## Comparison of all stories
+
+**Round 4:** only the files of the two vertical charts changed since `66866779`, and only those two call `fillValues`, the one shared function that changed, so the table below (round 3) holds for every other story. The 169 chart stories shot again (676 shots, `tmp/story-shots/095/all4`): against round 3 670 equal, 6 differ, both meant: *Twelve Months* (third chart) and `bar-chart--long-names-at-the-edges-de` at 360 px. Against 4.3.0 658 equal, 12 new, 6 differ: the three stories of the row *Meant, round 3*.
 
 7,180 shots (`tmp/story-shots/095/all3`, 1,795 stories, 360 and 1280 px, both themes), by hash against 4.3.0 (`094/all`) and round 2 (`095/all2`); `tmp/095/m3/tally.py` lists both.
 
@@ -106,29 +141,35 @@ The other 32 stories of the two charts have the hash of 4.3.0.
 
 ## Deviations from the design
 
-Rounds 1 and 2: none. Round 3: two, for the designer to agree, items 1 and 3 of *For your decision*. Changed assertions of round 1, each for a reason of the spec: `bar-chart.large-text.spec` (pinned the overlap of AC-1), `density.large-text.spec` (56 instead of 46 sheets have rules for enlarged text), `number-input.label-074.spec` (the label's rule gains `overflow-wrap: break-word`).
+Rounds 1 and 2: none. Round 3: two, both agreed (`review.md`, round 3). Round 4: none. Changed assertions of round 1, each for a reason of the spec: `bar-chart.large-text.spec` (pinned the overlap of AC-1), `density.large-text.spec` (56 instead of 46 sheets have rules for enlarged text), `number-input.label-074.spec` (the label's rule gains `overflow-wrap: break-word`).
 
 Round 2, each because the finding asks for it: `chart-columns.spec` (the values' step was 1 or a multiple of the names' step, now also a divisor: R-1-1), `chart-tick-band.spec` (hash of *bar negative*, whose value stood on a name: R-1-2; a chart clear of its name is pinned to 4.3.0 beside it), `bar-chart.crowded.spec` (the chart "as before" has negative values that don't reach the names: R-1-2; the limit of a name's width: R-1-7).
 
 ## Findings, not changed
 
-**A value on a number of the y axis (`queue`, older fault):** in `lc-bar-chart` a high first column can put its value on a tick label. 13 of 720 random views at 308 to 481 px, wide values ("777877" on the top tick); 4.3.0 has the same 13 and 15 more, `8295ab6f` and `sb-j` the same. The chart asks `valueOnTick` only where `crowded()` or enlarged text applies. `lc-stacked-bar-chart`: 0.
+**A value on a number of the y axis (`queue`, older fault):** in `lc-bar-chart` a high first column can put its value on a tick label. 19 of 1,440 random views of round 4 (4.3.0: 52); in round 3, 13 of 720 at 308 to 481 px, wide values ("777877" on the top tick); 4.3.0 has the same 13 and 15 more, `8295ab6f` and `sb-j` the same. The chart asks `valueOnTick` only where `crowded()` or enlarged text applies. `lc-stacked-bar-chart`: 0.
 
 **The docs page of `lc-table` opens slowly (as in 4.3.0, backlog):** about 35 s in Chromium and 18 to 20 s in WebKit until its first paint, with some 90 tables of live stories on one page. The boxes of wide tables work right after it; a measuring script must wait for that.
+
+**New in round 4, all `backlog`, none of them cut or covered:**
+
+1. Two values **of the step** may stand less than a space apart (rule 1 px, which AC-31 keeps): "114 €" and "115 €" 1.8 px apart. Against 4.3.0 new in 3 of 1,440 random views and 13 to 15 of 720 of mostly ones, through the divisor of R-1-1; 4.3.0 has 16 and 164 of its own.
+2. An added value beside the **bold** total has 3.4 instead of 3.9 px as drawn, in 1 of 1,440 views: bold figures are 0.5 px wider than the table.
+3. A total over its **own** column, not risen, the bold one included, may stand 0 to 1 px under the top edge: 87 of 600 views of the bold set (4.3.0: 86, `sb-l`: 87). `lc-bar-chart` does it too: 164 of 1,440 random views of both charts (4.3.0: 135, with fewer values). Nothing is over the edge. By the letter of AC-30 a total needs 1 px; please confirm that this may stay.
 
 ## Changelog draft
 
 `tmp/095/changelog-draft.md`, passed by `neutral-content.spec` (39 of 39) while pasted into `CHANGELOG.md`; the release-manager sets the date.
 
-### [4.3.1] - 2027-01-01
+### [4.3.1] - 2027-01-02
 
 Long names and long labels keep to their own place: the names under a bar chart no longer lie over each other, and a field's label no longer runs into the field beside it. A closed `lc-combobox` takes nothing that nobody saw, and the collapse button of `lc-sidenav` stays in its rail at 200 % text. Charts show more of their values on a phone, and none that a column beside it cuts off. No API breaks.
 
 #### Fixed
 
 - **`lc-bar-chart`, names that would touch**: in a vertical chart with `labelLayout="axis"`, the default, a long name ends in "…", or only every second, third, … column keeps its name, as in `lc-stacked-bar-chart` since 4.3. Twelve names of about 20 letters lay over each other in 58 places at 360 px, 22 at 768 and 12 at 1280; now in none, also with `target`, a legend and negative values. A column with a name keeps its value first, and every other column has its value where there is room between them: 7 to 12 of 12 at 360 px. The accessible name of the chart keeps every name and every value in full, and prerendered HTML follows the same rule. A chart in which no names touch keeps its names and values, as do `wrap` and horizontal bars. Many long names have the most room with `orientation="horizontal"`.
-- **`lc-stacked-bar-chart`, and `lc-bar-chart` with `labelLayout="thin"` or enlarged text, show more values**: where only every second, third, … column keeps its name, every other column has its value where there is room, and the value may stand up to half a bar beside its middle. A chart of twelve long names shows 4 to 7 values at 360 px instead of 2. Names in `lc-stacked-bar-chart` are shortened only where they would touch; until now a gap of up to 2.6 px already shortened them.
-- **`lc-stacked-bar-chart showValues`, a total under the column beside it**: in a vertical chart at normal text size, a total wider than its column ended under a higher column beside it and read as another number, "31000" as "3100". With twelve months and totals of five figures this happened to 8 of 12 at 360 px; now to none. Such a total moves aside over its own column, and is left out where it has no room there; the `emphasized` one always stays and rises over the column beside it. A tick label that such a total would touch gives way. The other totals keep their place, and the accessible name has every total. A chart whose totals are free is drawn as before.
+- **`lc-stacked-bar-chart`, and `lc-bar-chart` with `labelLayout="thin"` or enlarged text, show more values**: where only every second, third, … column keeps its name, every other column has its value where there is room, and the value may stand up to half a bar beside its middle. A chart of twelve long names shows 4 to 7 values at 360 px instead of 2. An added value keeps at least the width of a space from the value beside it. Names in `lc-stacked-bar-chart` are shortened only where they would touch; until now a gap of up to 2.6 px already shortened them.
+- **`lc-stacked-bar-chart showValues`, a total under the column beside it**: in a vertical chart at normal text size, a total wider than its column ended under a higher column beside it and read as another number, "31000" as "3100". With twelve months and totals of five figures this happened to 8 of 12 at 360 px; now to none. Such a total moves aside over its own column, and is left out where it has no room there; the `emphasized` one always stays: it rises over the columns beside it and their totals, and where it would leave the chart at the top, the plot starts a few px lower. A tick label that such a total would touch gives way. The other totals keep their place over their columns, and the accessible name has every total. A chart whose totals are free is drawn as before.
 - **`lc-bar-chart` and `lc-stacked-bar-chart`, numbers with many ones**: the charts took a "1" for narrower than it is drawn, so "1,110" ended under the next column and read "1,11". Every figure now counts with its drawn width.
 - **`lc-bar-chart`, the value of a negative bar**: where a bar reached the lower end of the chart, its value stood on the name under it ("-25" on "Care"). Such a chart now gives the value a line of 12 px of its own. A chart in which the two don't meet is unchanged.
 - **`lc-combobox`, the keyboard on a closed list**: ArrowUp opens the list, as ArrowDown does and as in `lc-select`; before, it moved a highlight that nobody saw. Enter takes an option only while the list is open. Creating an entry from typed text works as before.
@@ -139,4 +180,4 @@ Long names and long labels keep to their own place: the names under a bar chart 
 #### Compatibility
 
 - **No API breaks**, no new input and no new dependency; the peer range stays `^22.0.0`. Nothing has to change in an app.
-- **Visual baselines that move at normal text size**: a vertical `lc-bar-chart` whose names touched, with more values and its names shortened or left out; one with a negative value that met a name, its plot 12 px shorter; a vertical `lc-stacked-bar-chart` and a `thin` `lc-bar-chart` that left out names, with more values; a vertical `lc-stacked-bar-chart` with a total under the column beside it, with fewer totals; the collapse button of an expanded `lc-sidenav` with `itemSize="sm"`, 3 px further in; and a field with a word in its label that is wider than the field.
+- **Visual baselines that move at normal text size**: a vertical `lc-bar-chart` whose names touched, with more values and its names shortened or left out; one with a negative value that met a name, its plot 12 px shorter; a vertical `lc-stacked-bar-chart` and a `thin` `lc-bar-chart` that left out names, with more values; a vertical `lc-stacked-bar-chart` with a total under the column beside it, with fewer totals; either chart with numbers of many ones where its values are close together, with values a few px aside, more or fewer; the collapse button of an expanded `lc-sidenav` with `itemSize="sm"`, 3 px further in; and a field with a word in its label that is wider than the field.

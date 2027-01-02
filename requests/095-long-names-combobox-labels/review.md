@@ -119,3 +119,66 @@ All three rules run in `tmp/story-shots/095/r2/sb-j`, a patched copy of `storybo
 **Backlog (nit):** the first or last total of a `plain` chart can stand a few px past the chart's edge (7–16 of 360 random charts; 4.3.0 too; not cut, `overflow: visible`).
 
 **Verdict:** changes requested. R-1-1 to R-1-7 are done; R-2-2 must-fix, R-2-1 and R-2-3 should-fix, all into 4.3.1.
+
+## Round 3 — 2027-01-02, commit 66866779
+
+`git diff --quiet 66866779 -- libs tools apps .storybook` holds, so the gates were not repeated. Round 3 = `tmp/095/storybook-e`. Scripts, logs, shots: `tmp/story-shots/095/r3/`.
+
+| AC | Result | Evidence |
+|---|---|---|
+| AC-27 | pass; its gap was my mistake, R-3-2 | The sweep (14 charts × 31 windows) is equal to `sb-j`. 720 random charts: 194 show more than `8295ab6f`, none has fewer readable values; 4,782 values (4.3.0: 4,303) |
+| AC-28 | pass; the rise needs a limit, R-3-1 | Covered totals: 0 of 720 random charts (4.3.0: 29 totals) and 0 of 300 with a bold total (4.3.0: 17). *Twelve Months* opened at 360 px, light and dark |
+| AC-29 | pass | 720 charts of ones: 0 covered (4.3.0: 128), 0 on another value. "1,110" whole at 360 px |
+
+### Your items
+
+| Item | Decision |
+|---|---|
+| 1 Rise only over what is in the way | **Agreed.** This is what the rule meant; "24000" stands 6 px over October's column and reads well |
+| 2 Bold total over the top edge | **Not accepted, R-3-1.** It is cut, and it touches a title |
+| 3 Tick label gives way to a moved total | **Agreed**, the same rule as with enlarged text since 4.1; the line stays |
+| 4 Fewer values than `sb-j` in 4 of 720 | **Accepted**, the text of the rule counts |
+| 5 Fewer values with many ones | **Accepted**, AC-29 allows it (19 of 720 charts) |
+
+### Findings
+
+**R-3-1, must-fix, caused by this version: the bold total leaves the drawing.** "45500" in August beside "58000", 240 px high, 100 % text (4.3.0: covered, but never over the edge):
+
+| Place | Now | With the cure |
+|---|---|---|
+| `lc-card padding="none"`, 360–460 px | **cut whole**, 9.4 of 9.4 px (the card clips) | whole, 1.2 px under the edge |
+| `lc-card` with a title over it, 400–480 px | 15.3 px over the edge, **0.4 px into the "g" of the title** | 16 px free |
+| `plain`, the same card | 12 px over the edge, 2.9 px to the title | 15.9 px free |
+
+It is rare (8 of 204 and 6 of 204 views with each month in bold in turn, 0 of 300 random charts), but it is the one number the page points at, and `withTotal` promises that totals stay inside. Rule:
+
+1. Vertical, `emphasized` set, totals drawn, `columns()` is `null`. Else nothing changes.
+2. The plot starts `room` px lower. Place the totals with the plot as it is; while the top of the bold total's figures is less than 1 px under the top edge, add the missing px (rounded up) to `room` and place again, at most 5 times. `room` is 0 wherever the bold total is inside already.
+3. `room` belongs in `plot()`, not in `pads()`: `crowded()` reads `pads()`, and that would be a cycle.
+4. No standing total gives way for it, and the height of the SVG stays. A margin over the SVG works too, but then the chart's height depends on its width, and a page with classic scroll bars might not come to rest.
+5. *Twelve Months* gets a third chart with August in bold (`emphasized` 7).
+
+**R-3-2, must-fix, caused by this version: two added values read as one number.** My rule of round 2 asked for 1 px. In *Long Names At The Edges (DE)* at 360 px "171" and "168" stand 0.9 px apart and read "171168", so do "148 162" and "143 151"; under 3 px at 13 of 21 widths from 320 to 480 px (4.3.0: at least 7.7 px, `zoom.png`). Values of months are often about equal, so this is the usual case. Rule: in `fillValues` an added value keeps **0.3 × its font size** (a space, 3.9 px at 100 % text) from every placed value whose box overlaps its own in height, else 1 px as now. The step keeps its 1 px, as in 4.3.0.
+
+Both run in `tmp/story-shots/095/r3/sb-l`, a patched copy of `storybook-e` (`patch-l.mjs`; `room` and `near` there are the two rules). Measured on it:
+- 720 random charts: 4,764 values instead of 4,782, 0 covered, 2 charts with fewer readable values than 4.3.0. With many ones 4,988 instead of 5,015.
+- The sweep changes only in *months with negative values*. Of the 38 stories at 100 %, two change: *Long Names At The Edges (DE)* (at 360 px the added values move 3 px and none goes; 3 go at 320 and 2 at 412 px) and *Actuals And Plan (DE)* at 320 px.
+- R-3-1 changes none of these charts.
+
+**Round 4 is a check of AC-30 and AC-31 only**; everything else is approved.
+
+### Final routing
+
+| Finding | Route |
+|---|---|
+| `lc-bar-chart`: the value of a high first column on a number of the y axis (13 of 720 random views; 4.3.0: 28). `valueOnTick` is asked only for crowded or enlarged text | queue, should-fix |
+| First or last total of a `plain` chart a few px past the chart's side edge (14 of 360; 4.3.0: 16) | backlog |
+| Docs page of `lc-table` paints after 18 to 35 s (4.3.0 too) | backlog |
+
+### Changelog, to change in the draft
+
+- *Covered totals*: "the `emphasized` one always stays and rises over the column beside it" → "the `emphasized` one always stays: it rises over the columns beside it and their totals, and where it would leave the chart at the top, the plot starts a few px lower".
+- *More values*, at the end: "An added value keeps at least the width of a space from the value beside it."
+- *Visual baselines that move*, add: "either chart with numbers of many ones where its values are close together, with values a few px aside, more or fewer".
+
+**Verdict:** changes requested, R-3-1 and R-3-2, both small and with a reference.

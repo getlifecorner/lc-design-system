@@ -33,7 +33,7 @@ Verified by: U = Jest spec, S = story shot or measurement (`story-shots.mjs`; Fi
 | ID | Criterion | By |
 |---|---|---|
 | AC-1 | `lc-bar-chart`, vertical, `labelLayout="axis"`, 100 % text: twelve names of about 20 letters give **0 pairs of intersecting text boxes** at 360, 768 and 1280 px (4.3.0: 58, 22, 12). The rule is the one of `lc-stacked-bar-chart` 4.3: names shortened with „…“, else every n-th kept; also with `target`, legend and negative values | U, S |
-| AC-2 | The rule applies only to a chart in which two names would touch: every chart without such a pair renders as in 4.3.0, as do `horizontal`, `thin`, `wrap` and enlarged text. *Relaxed in round 2, only for AC-20, AC-21 and AC-26 to AC-29: such a chart may show more values than in 4.3.0, a value off the name under it, or names that stand clear whole; nothing else moves* | U, S (hash) |
+| AC-2 | The rule applies only to a chart in which two names would touch: every chart without such a pair renders as in 4.3.0, as do `horizontal`, `thin`, `wrap` and enlarged text. *Relaxed in round 2, only for AC-20, AC-21 and AC-26 to AC-31: such a chart may show more values than in 4.3.0, a value off the name under it, or names that stand clear whole; nothing else moves* | U, S (hash) |
 | AC-3 | The accessible name of the chart keeps every full name; the server-rendered HTML follows the same rule; `showLabels` JSDoc says it | U, B |
 | AC-4 | New stories `charts-bar-chart--many-long-names` and `-de`, light and dark, AC-1 holds in both languages | S |
 
@@ -89,6 +89,8 @@ Verified by: U = Jest spec, S = story shot or measurement (`story-shots.mjs`; Fi
 | AC-27 | **R-2-1** Vertical bar and stacked charts that draw values in steps or with enlarged text also draw every other value that has room, by the rule in `review.md` round 2. Against the build of `8295ab6f` no value and no name moves or goes, except by AC-29. Hours of `many-long-names`: at least 5 of 12 at 320–340 px and 9 at 404–428 px. Replaces the list of fewer values in AC-20; a chart with fewer than 4.3.0 because named columns go first is accepted | U, S |
 | AC-28 | **R-2-2** In a vertical `lc-stacked-bar-chart` no total lies under a column beside it, at any width from 320 px: a covered one moves aside by up to half its bar or is left out, the `emphasized` one rises. A chart without a covered total renders as in 4.3.0, and every uncovered total keeps its place | U, S |
 | AC-29 | **R-2-3** In both vertical charts a value with many ones ("1,110", "11111") has the room it is drawn in: none reaches under a bar or onto another value, at 100 % and 200 % text. `many-long-names` of the stacked chart at 360 px shows "1,110" whole | U, S |
+| AC-30 | **R-3-1** In a vertical `lc-stacked-bar-chart` every total stays inside the drawing, at least 1 px under its top edge, the risen `emphasized` one included: where it has no room, the plot starts lower, and the height of the component stays. Every chart whose bold total is inside already renders as in `66866779`. Exception to AC-28: there the other totals move down with their columns | U, S |
+| AC-31 | **R-3-2** An added value (AC-27) keeps at least 0.3 × its font size (3.9 px at 100 % text) from a value beside it at the same height. `long-names-at-the-edges-de`, 320–480 px: no pair closer than 3 px. Values by the step keep their rule | U, S |
 
 ### For all
 
