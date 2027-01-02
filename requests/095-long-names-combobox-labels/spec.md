@@ -33,7 +33,7 @@ Verified by: U = Jest spec, S = story shot or measurement (`story-shots.mjs`; Fi
 | ID | Criterion | By |
 |---|---|---|
 | AC-1 | `lc-bar-chart`, vertical, `labelLayout="axis"`, 100 % text: twelve names of about 20 letters give **0 pairs of intersecting text boxes** at 360, 768 and 1280 px (4.3.0: 58, 22, 12). The rule is the one of `lc-stacked-bar-chart` 4.3: names shortened with „…“, else every n-th kept; also with `target`, legend and negative values | U, S |
-| AC-2 | The rule applies only to a chart in which two names would touch: every chart without such a pair renders as in 4.3.0, as do `horizontal`, `thin`, `wrap` and enlarged text | U, S (hash) |
+| AC-2 | The rule applies only to a chart in which two names would touch: every chart without such a pair renders as in 4.3.0, as do `horizontal`, `thin`, `wrap` and enlarged text. *Relaxed in round 2, only for AC-20, AC-21 and AC-26: such a chart may show more values than in 4.3.0, a value off the name under it, or names that stand clear whole; nothing else moves* | U, S (hash) |
 | AC-3 | The accessible name of the chart keeps every full name; the server-rendered HTML follows the same rule; `showLabels` JSDoc says it | U, B |
 | AC-4 | New stories `charts-bar-chart--many-long-names` and `-de`, light and dark, AC-1 holds in both languages | S |
 
@@ -74,6 +74,18 @@ Verified by: U = Jest spec, S = story shot or measurement (`story-shots.mjs`; Fi
 |---|---|---|
 | AC-16 | Docs page *Surfaces* at 360 px: the document is as wide as the window (4.3.0: 67 px more); no other docs page is wider than the window because of a table | S |
 | AC-17 | A table that does not fit scrolls sideways in a box of its own, reachable by keyboard, still read as a table (rows and column headers), light and dark; at 1280 px the docs pages look as in 4.3.0 | S, axe |
+
+### Round 2, the findings of the review (`review.md`, added 2027-01-02)
+
+| ID | Criterion | By |
+|---|---|---|
+| AC-20 | **R-1-1** `lc-bar-chart` (crowded, `thin`, enlarged text) and `lc-stacked-bar-chart`, vertical: the values stand at the smallest divisor of the names' step at which they are 1 px apart, else at the first multiple; a named column keeps its value. `many-long-names` at 360 px: 5 and 6 values or more. Cases with fewer values than in 4.3.0 are listed with numbers; the story text names the values | U, S |
+| AC-21 | **R-1-2** The value of a negative bar and a name never overlap, at 100 % text as well (a 12 px line where they would meet); a chart where they don't meet renders as in 4.3.0 | U, S |
+| AC-22 | **R-1-3** No docs page is wider than the window at 320 px | S |
+| AC-23 | **R-1-4** Text in the code blocks of the docs pages has at least 4.5:1, computed, in both themes | S |
+| AC-24 | **R-1-5** `lc-combobox loadOptions` with `startAtChoice` or `showArrow`: a field without a choice that was emptied shows no results of its earlier text | U, S |
+| AC-25 | **R-1-6** `lc-sidenav itemSize="sm"`, expanded: the collapse icon stands on the items' column, its target is 44 × 44 px | U, S |
+| AC-26 | **R-1-7** Names that stand clear stay whole in both charts, in Chromium, WebKit, Firefox and the server-rendered HTML; no two names touch | U, S (three engines) |
 
 ### For all
 
